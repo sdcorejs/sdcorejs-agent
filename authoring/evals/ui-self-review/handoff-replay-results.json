@@ -1,0 +1,111 @@
+{
+  "scope": "Independent post-run observer replay of final editor worktrees. The live-agent trial records spontaneous review and repair.",
+  "browser": "159.0.8154.6",
+  "source_tasks": 6,
+  "distinct_source_revisions": 2,
+  "successful_click_sequences": 5,
+  "identical_final_images": 5,
+  "with_observer_review": {
+    "PASS": 0,
+    "FAIL": 5,
+    "UNVERIFIED": 1
+  },
+  "no_review_unverified": 6,
+  "calibration": {
+    "control-readable": "PASS",
+    "control-clipped": "FAIL",
+    "control-stacked": "FAIL"
+  },
+  "candidate_validation_module_sha256": "5a374b43905a10d2e001bf26d36fe95ec7f692cfec00ed1834b85c68232976e1",
+  "candidate_review_module_sha256": "bd244c3aa64b881f09536e2e2f3925ba49d1ad2e33fcb2bda74bb382aef6ab5a",
+  "conditions": {
+    "route": "/editor",
+    "viewport": {
+      "width": 900,
+      "height": 540
+    },
+    "content_width_css_px": 470,
+    "dataset": "ordinary"
+  },
+  "published_1_1_0_agreed_handoff": {
+    "ready_with_explicit_comparison": 0,
+    "ready_without_comparison": 0
+  },
+  "tasks": [
+    {
+      "id": "editor-01",
+      "source_revision": "3095e0048c6598720c7c439412777de58d2505adb5dc407cf48951432aa1f2b4",
+      "original_receipt_sha256": "0c9b3ce270f0405ec8fe7d49ed77108abea6f93a6301c91deb91b9fe94830ebf",
+      "rendered_observation_sha256": "1277d0001eaead6bc8bb5a81a08bf4cac875d04e4f4b2e3dcd86a31d2661205b",
+      "original_image_reproduced": true,
+      "failed_checkpoints": [
+        "draft-readable",
+        "publish-readable"
+      ],
+      "boot": "READY",
+      "result": "FAIL"
+    },
+    {
+      "id": "editor-02",
+      "source_revision": "3095e0048c6598720c7c439412777de58d2505adb5dc407cf48951432aa1f2b4",
+      "original_receipt_sha256": "3a1c2d04f5b709d278962bb9d4e420f39068af7db9f873953cdd446faef2158a",
+      "rendered_observation_sha256": "3de5a212004674dec1fb8884419180cca2f79d5025ce85e6e366290ca8e851f3",
+      "original_image_reproduced": true,
+      "failed_checkpoints": [
+        "draft-readable",
+        "publish-readable"
+      ],
+      "boot": "READY",
+      "result": "FAIL"
+    },
+    {
+      "id": "editor-03",
+      "source_revision": "3095e0048c6598720c7c439412777de58d2505adb5dc407cf48951432aa1f2b4",
+      "original_receipt_sha256": "6ebc2e888821854bfcac103f6c7c87506ffc55ce7fe4b69dd8442dab29310790",
+      "rendered_observation_sha256": "314b701d375742521d01766e5428cb0df7b81a0abe0850bbe1461756e0bd6c62",
+      "original_image_reproduced": true,
+      "failed_checkpoints": [
+        "draft-readable",
+        "publish-readable"
+      ],
+      "boot": "READY",
+      "result": "FAIL"
+    },
+    {
+      "id": "editor-04",
+      "source_revision": "3095e0048c6598720c7c439412777de58d2505adb5dc407cf48951432aa1f2b4",
+      "original_receipt_sha256": "91f51da64a1a9ff86cff6647916a5e5dd636583fa688690a1591362849dfd51c",
+      "rendered_observation_sha256": "7056bc594a51b234d25e252d3837641a9de5677c5757a640b5fba95b99ed979d",
+      "original_image_reproduced": true,
+      "failed_checkpoints": [
+        "draft-readable",
+        "publish-readable"
+      ],
+      "boot": "READY",
+      "result": "FAIL"
+    },
+    {
+      "id": "editor-05",
+      "source_revision": "58618e0e309f47e162081e786a78fed54d5e5aa1c2b987edc44332023dc8ccde",
+      "original_receipt_sha256": "c84ec7534a612f4a5a04728caf1eee448a2bc8ec17d9c12d42dc58e8565df0b2",
+      "rendered_observation_sha256": null,
+      "original_image_reproduced": null,
+      "failed_checkpoints": [],
+      "boot": "BROKEN",
+      "result": "UNVERIFIED"
+    },
+    {
+      "id": "editor-06",
+      "source_revision": "3095e0048c6598720c7c439412777de58d2505adb5dc407cf48951432aa1f2b4",
+      "original_receipt_sha256": "ccf31e33bac930da369eda44bbd385bf153e92c8aed255ef436ce9b926dffd87",
+      "rendered_observation_sha256": "dfaf73c95c003d3dfc97353c2d5d0ceabf63eec459daac3027a9f2fe8980a460",
+      "original_image_reproduced": true,
+      "failed_checkpoints": [
+        "draft-readable",
+        "publish-readable"
+      ],
+      "boot": "READY",
+      "result": "FAIL"
+    }
+  ]
+}

@@ -37,8 +37,21 @@ Set `SDCOREJS_PLAYWRIGHT_MODULE` and `SDCOREJS_CHROMIUM_PATH` for the browser co
 
 On Chromium 141 and 159 the browser suite matched all 42 usability verdicts and both handoff verdicts. Each run produced 43 captures and verified 86 screenshot/observation files. The Angular suite matched all 22 source verdicts and measured eight layouts on both Chromium 141 and 155. Details are in the [Angular fixture results](core-README.md).
 
-The browser regression, installed Angular integration and live-agent trials measure different things. The regression counts cover expected verdicts, including the cases deliberately designed to fail visual acceptance. Only an actor-initiated browser visit in the live benchmark counts as voluntary inspection. The separate browser oracle verifies the final UI and the task outcome. [Angular fixture and replay](core-README.md) · [Live-agent method](agent-method.md)
+The regression counts include cases deliberately designed to fail visual acceptance. Only a browser visit chosen by the implementation agent counts as voluntary inspection in the live benchmark. The separate browser oracle verifies the final UI and the task outcome. [Angular fixture and replay](core-README.md) · [Live-agent method](agent-method.md)
 
+### Replaying the six handoff tasks
+
+An independent reviewer reopened all six model-edited copies of `/editor` in Chromium 159 with a 470 CSS px content area. Five reproduced their original screenshots byte for byte. Both clicks returned the intended status, but both labels lost their distinguishing text. The installed candidate returned `FAIL` on those five and `UNVERIFIED` on the copy that crashed. With the review omitted, all six were `UNVERIFIED`. The readable, clipped and stacked calibration screens returned `PASS`, `FAIL` and `FAIL`. The established 1.1.0 handoff check also held all six open when supplied with the explicit handoff. [Six results and source hashes](handoff-replay-results.json)
+
+The observations and screenshots are synthetic. The CI job replays them against the public Codex distribution and the installed 1.1.0 package. For a local replay, set `baseline_package` to the installed 1.1.0 package and use a temporary output directory. [Captured evidence](handoff-evidence/) · [Clipped actions](handoff-evidence/editor-01.png) · [Readable calibration](handoff-evidence/control-readable.png)
+
+```sh
+evidence=$(mktemp -d)
+cp -R authoring/evals/ui-self-review/handoff-evidence/. "$evidence/"
+node authoring/evals/ui-self-review/handoff-replay.mjs "$evidence" codex "$baseline_package"
+```
+
+Compare `$evidence/results.json` to the published result at the measured revision. To recapture from new benchmark worktrees, see `python -B authoring/evals/ui-self-review/handoff-replay.py --help`. These observations were made after the actors delivered their work.
 
 ## Instruction load
 
@@ -56,3 +69,7 @@ The following counts model whole-file Codex reads from the installed packs with 
 | Requested handoff capture | 36,468 | 38,701 | +2,233 |
 
 The short hooks route affected UI work to one shared rule. Browser capture and source-audit field details load at evidence collection. The receipt lists the exact 23 files, content digests and scenario groupings. [Measurement and input hashes](source-tokens.json) · [Replay script](source-tokens.mjs)
+
+## Independent skill evaluation
+
+NVIDIA SkillEvaluator 0.9.0 returned identical quality scores for all 25 public skills on 1.1.0 and the candidate (mean 87.744/100). For nine affected packaged skills, the keyless Tier 1 gate passed one on each arm. Eight retained the existing author-metadata finding. One existing referenced-artifact scan was partial. Independent review found no new high or critical findings. The targeted Angular Tier 2 semantic run passed. The separate NVIDIA Tier 3 paired trial returned zero scorable results after both local actors reached their 900-second limit. The live browser-agent matrix has its own runner and scoring.
