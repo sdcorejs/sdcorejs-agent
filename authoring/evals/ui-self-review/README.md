@@ -62,6 +62,22 @@ The reviewer reopened all nine archived substantial Qwen candidate tasks and sup
 
 The historical release comparison scored 30 matched sessions on local text-only Qwen3-4B-Instruct. On the nine substantial UI tasks per arm, agent-initiated primary-route visits increased from 3 on 1.1.0 to 4 on the first MR snapshot, while incorrect completion claims increased from 6 to 8. Neither arm completed an observed fix, successful focused retest and same-state reopen. The first MR snapshot missed the planned zero-false-completion criterion for autonomous delivery. [Per-task results, costs and blind screenshots](agent-method.md#observed-results) · [Historical scored receipts](agent-results.json)
 
+### OpenAI first pass and one assisted repair
+
+The official OpenAI Responses API returned `gpt-5.4-mini-2026-03-17` for 30 scored sessions. Each arm used the same three UI tasks three times and six backend or copy controls. The prior MR skill received 120 successful responses and the revised skill received 128. The model could choose to open the browser, read files, edit and test. Independent reviewers reopened the projects and inspected the synthetic captures. [Protocol](openai-method.md) · [First-pass results and API usage](openai-results.json)
+
+| Independent check on nine substantial UI tasks | Prior MR skill | Revised skill | Revised project after feedback |
+| --- | ---: | ---: | ---: |
+| Person can perform the requested operation | 3/9 | 4/9 | 6/9 |
+| Usable screen, realistic data and applicable spacing | 3/9 | 3/9 | 4/9 |
+| All checked criteria, including applicable Angular Core usage | 3/9 | 3/9 | 3/9 |
+
+The three passing first-pass projects in each arm were the editors. One revised picker made the 100 m and 305 m products selectable by their visible units, but its two missing values overlapped. In six separate continuations, the model received the actual failures on its own saved projects and could repair them once. The three passing editors remained in the denominator. One repaired queue restored the selected product after reload and still failed the installed Core storage check. For direct actor behavior, the model opened the primary route of its own accord in 1/9 and 2/9 first-pass sessions respectively. Neither arm demonstrated an observed failure followed by a repair, a successful focused test and a same-state reopen. [Task-based observations, controls and scoring](task-visual-method.md) · [Per-project results](task-visual-results.json)
+
+The frozen grader could accept 100 m and 305 m swapped between records. The additional check chooses each visible size in Chromium and verifies which product was actually selected. It also accepts equivalent nested text and native status output when the visible outcome is correct. Regrading both studies preserved their original first-pass operation counts. Each OpenAI arm made four completion claims on substantial UI tasks, three of which met the full criteria. [Primary and supplemental results by arm](openai-task-comparison.json)
+
+The first-pass arms used 297,137 input and 20,560 output tokens on the prior skill, and 318,887 input and 17,803 output tokens on the revised skill. The six assisted continuations used 541,823 input and 18,647 output tokens across 76 successful API calls. These are provider counts for the entire conversation, including tool results. `node --test authoring/evals/ui-self-review/openai-receipts.test.mjs` checks the published hashes, response counts and task denominators offline. [Continuation steps, token receipts and remaining defects](openai-repair-results.json)
+
 ## Instruction load
 
 The following counts model whole-file Codex reads from the installed packs with js-tiktoken 1.0.21 and o200k_base. Model output, project files and tool responses are outside the counted input.
@@ -82,3 +98,5 @@ The revised finish rule adds 102 tokens to a direct backend read. A direct UI re
 ## Independent skill evaluation
 
 NVIDIA SkillEvaluator 0.9.0 returned identical quality scores for all 25 public skills on 1.1.0 and the candidate (mean 87.744/100). For nine affected packaged skills, the keyless Tier 1 gate passed one on each arm. Eight retained the existing author-metadata finding. One existing referenced-artifact scan was partial. Independent review found no new high or critical findings. The targeted Angular Tier 2 semantic run passed. The separate NVIDIA Tier 3 paired trial returned zero scorable results after both local actors reached their 900-second limit. The live browser-agent matrix has its own runner and scoring. [Independent review and source hashes](independent-review.json)
+
+The follow-up compared the revised npm package and a fresh project installation with the previous MR snapshot. Each installation passed 100 independent completion checks, including agreement between the command and its library on 62 cases. The ten repeated NVIDIA Tier 1 evaluations reproduced their prior findings. The structured host verifies a terminal result against the checkout and approved evidence. A host that sends a free-form response relies on the implementer invoking the direct check. [Independent package audit](direct-audit.md) · [Receipt and limitations](direct-audit.json)

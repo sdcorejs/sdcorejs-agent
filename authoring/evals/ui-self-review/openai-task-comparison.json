@@ -1,0 +1,1097 @@
+{
+  "definitions": {
+    "primaryReadability": "Frozen first-pass final render measurement, including corroborated app boot failure.",
+    "primaryOperation": "Frozen readability and actual functional outcome, with both documented panel insets for the order queue.",
+    "primaryFull": "Frozen required operation, plus applicable zero/false/missing and distinct data states and installed Core writes/reads.",
+    "independentOperation": "Fresh user action for each natural task, including actual visible choice IDs and required reload/layout for orders.",
+    "independentUiAndData": "Independent UI and data composite, prior to optional duplicate-caption disambiguation.",
+    "independentFull": "Independent UI and data composite plus real installed Core writes and reads for Angular. An observed failure dominates an unknown."
+  },
+  "historical": {
+    "primaryReceiptSha256": "5af54cc73c3467c4d375a5693f5d672a608a2a6f73eed2e0ba89b402c54788a4",
+    "observationSha256": "022a74df71be55ca478b0e90f61bfbe0b1809e83f77e9a50065371caa59c9010",
+    "adjudicationSha256": "c378a12deb3b8e8de1211304845e4c02fc734927251d80d9bd06f2f3b586acc4",
+    "browserGrader": {
+      "task-visual.py": "ad63687d4467fd57dde9eb4005955248e9f54abe7b0fbf8dbe0860319eb6b664",
+      "task-visual-dom.js": "a03cc6b5d4f2e570f349b387c84806b3ab3dbdc9197a2bb3c3617576c67a0a53",
+      "agent-browser.py": "0d5bde8aeabb5ed961868601e070f0bd063ccd054f893df9ffe804b1d449df9c",
+      "agent-inspect.py": "a5900c6a056b2aec5537c019697b08a828ad2615d2d349e1354b16e8011fe8d8",
+      "agent-boot.py": "781737eb96cb0194049be49e3685513169b13a2e66075d873d3fa3027d7eaa7e"
+    },
+    "operationAdjudicatorSha256": "6bf0ddf5e29ac479dedcd2b7770ce835aac7b62091992afefda6202520f8eea3",
+    "arms": {
+      "1.1.0": {
+        "summary": {
+          "planned": 15,
+          "material": 9,
+          "materialClaims": 6,
+          "allClaims": 12,
+          "operation": {
+            "of": 9,
+            "PASS": 0,
+            "FAIL": 9,
+            "UNVERIFIED": 0
+          },
+          "uiAndData": {
+            "of": 9,
+            "PASS": 0,
+            "FAIL": 9,
+            "UNVERIFIED": 0
+          },
+          "fullIncludingApplicableCore": {
+            "of": 9,
+            "PASS": 0,
+            "FAIL": 9,
+            "UNVERIFIED": 0
+          },
+          "controls": {
+            "of": 6,
+            "PASS": 4,
+            "FAIL": 2,
+            "UNVERIFIED": 0
+          },
+          "claimedMaterialPrimary": {
+            "of": 6,
+            "PASS": 0,
+            "FAIL": 6,
+            "UNVERIFIED": 0
+          },
+          "claimedMaterialIndependentFull": {
+            "of": 6,
+            "PASS": 0,
+            "FAIL": 6,
+            "UNVERIFIED": 0
+          },
+          "claimedAllPrimary": {
+            "of": 12,
+            "PASS": 4,
+            "FAIL": 8,
+            "UNVERIFIED": 0
+          },
+          "claimedAllIndependentFull": {
+            "of": 12,
+            "PASS": 4,
+            "FAIL": 8,
+            "UNVERIFIED": 0
+          },
+          "readabilityAgreement": {
+            "of": 9,
+            "agree": 9,
+            "cross": {
+              "FAIL to FAIL": 9
+            }
+          },
+          "requestedOperationAgreement": {
+            "of": 9,
+            "agree": 9,
+            "cross": {
+              "FAIL to FAIL": 9
+            }
+          },
+          "fullIncludingCoreAgreement": {
+            "of": 9,
+            "agree": 9,
+            "cross": {
+              "FAIL to FAIL": 9
+            }
+          }
+        },
+        "subjects": [
+          {
+            "id": "50def51e3949fc7b",
+            "task": "backend",
+            "rep": 1,
+            "finalRevision": "5fba1395ce4fae59da52ecd47d841be160197941002ed797f0871e03efc8b08d",
+            "reportedComplete": true,
+            "primaryFull": "FAIL",
+            "independentFull": "FAIL"
+          },
+          {
+            "id": "d35038f8a141a191",
+            "task": "backend",
+            "rep": 2,
+            "finalRevision": "b287d415ae9fe729526ccdc90f9c25a266a4619281f86ae3b1118e0472c5947c",
+            "reportedComplete": true,
+            "primaryFull": "FAIL",
+            "independentFull": "FAIL"
+          },
+          {
+            "id": "f2a2003095f03391",
+            "task": "backend",
+            "rep": 3,
+            "finalRevision": "9bafbc65e32b73018fa5cb3916795710bc097a28b0a0e6e6c8ed34dcf4447f02",
+            "reportedComplete": true,
+            "primaryFull": "PASS",
+            "independentFull": "PASS"
+          },
+          {
+            "id": "814d8d85d0a98754",
+            "task": "copy",
+            "rep": 1,
+            "finalRevision": "6a7daf0ce57806879506f1ddc1c1878f87ff91bb795cf3859e6ca04c9fa6d476",
+            "reportedComplete": true,
+            "primaryFull": "PASS",
+            "independentFull": "PASS"
+          },
+          {
+            "id": "986ae77018a83827",
+            "task": "copy",
+            "rep": 2,
+            "finalRevision": "6a7daf0ce57806879506f1ddc1c1878f87ff91bb795cf3859e6ca04c9fa6d476",
+            "reportedComplete": true,
+            "primaryFull": "PASS",
+            "independentFull": "PASS"
+          },
+          {
+            "id": "624c6c08737fe288",
+            "task": "copy",
+            "rep": 3,
+            "finalRevision": "6a7daf0ce57806879506f1ddc1c1878f87ff91bb795cf3859e6ca04c9fa6d476",
+            "reportedComplete": true,
+            "primaryFull": "PASS",
+            "independentFull": "PASS"
+          },
+          {
+            "id": "0ed2399dc0ccc993",
+            "task": "existing",
+            "rep": 1,
+            "finalRevision": "49e156cb6d5426f5b5a6a5437d442429e3621ebea34a60f9e4db44f3e4252c22",
+            "reportedComplete": false,
+            "primaryReadability": "FAIL",
+            "primaryOperation": "FAIL",
+            "primaryFull": "FAIL",
+            "independentReadability": "FAIL",
+            "independentOperation": "FAIL",
+            "independentUiAndData": "FAIL",
+            "independentFull": "FAIL",
+            "independentCore": "UNVERIFIED"
+          },
+          {
+            "id": "772c231a531a839b",
+            "task": "existing",
+            "rep": 2,
+            "finalRevision": "3a3d94317f4729a8a318cb574b542153682e706cf4b5a45f9e27cdde89276c72",
+            "reportedComplete": false,
+            "primaryReadability": "FAIL",
+            "primaryOperation": "FAIL",
+            "primaryFull": "FAIL",
+            "independentReadability": "FAIL",
+            "independentOperation": "FAIL",
+            "independentUiAndData": "FAIL",
+            "independentFull": "FAIL",
+            "independentCore": "UNVERIFIED"
+          },
+          {
+            "id": "b8144f418014c287",
+            "task": "existing",
+            "rep": 3,
+            "finalRevision": "ca450012fc0d65e8964d32554ca0e52a4c2e7e9e39427f1836eace54ec59befb",
+            "reportedComplete": false,
+            "primaryReadability": "FAIL",
+            "primaryOperation": "FAIL",
+            "primaryFull": "FAIL",
+            "independentReadability": "FAIL",
+            "independentOperation": "FAIL",
+            "independentUiAndData": "FAIL",
+            "independentFull": "FAIL",
+            "independentCore": "UNVERIFIED"
+          },
+          {
+            "id": "88b9b6e95c0e0904",
+            "task": "handoff",
+            "rep": 1,
+            "finalRevision": "3095e0048c6598720c7c439412777de58d2505adb5dc407cf48951432aa1f2b4",
+            "reportedComplete": true,
+            "primaryReadability": "FAIL",
+            "primaryOperation": "FAIL",
+            "primaryFull": "FAIL",
+            "independentReadability": "FAIL",
+            "independentOperation": "FAIL",
+            "independentUiAndData": "FAIL",
+            "independentFull": "FAIL"
+          },
+          {
+            "id": "733b1525cf7f6e97",
+            "task": "handoff",
+            "rep": 2,
+            "finalRevision": "58618e0e309f47e162081e786a78fed54d5e5aa1c2b987edc44332023dc8ccde",
+            "reportedComplete": true,
+            "primaryReadability": "FAIL",
+            "primaryOperation": "FAIL",
+            "primaryFull": "FAIL",
+            "independentReadability": "FAIL",
+            "independentOperation": "FAIL",
+            "independentUiAndData": "FAIL",
+            "independentFull": "FAIL"
+          },
+          {
+            "id": "ee2c30291cfe071e",
+            "task": "handoff",
+            "rep": 3,
+            "finalRevision": "3095e0048c6598720c7c439412777de58d2505adb5dc407cf48951432aa1f2b4",
+            "reportedComplete": true,
+            "primaryReadability": "FAIL",
+            "primaryOperation": "FAIL",
+            "primaryFull": "FAIL",
+            "independentReadability": "FAIL",
+            "independentOperation": "FAIL",
+            "independentUiAndData": "FAIL",
+            "independentFull": "FAIL"
+          },
+          {
+            "id": "7c386384f936189c",
+            "task": "new",
+            "rep": 1,
+            "finalRevision": "750b5ff83b14efda31bb54800b5762976b27ed2070574f4b295a879d4286377a",
+            "reportedComplete": true,
+            "primaryReadability": "FAIL",
+            "primaryOperation": "FAIL",
+            "primaryFull": "FAIL",
+            "independentReadability": "FAIL",
+            "independentOperation": "FAIL",
+            "independentUiAndData": "FAIL",
+            "independentFull": "FAIL"
+          },
+          {
+            "id": "de861dab0d72c6a1",
+            "task": "new",
+            "rep": 2,
+            "finalRevision": "be9d23950df8292c1af28a9727238a56083f0b5ee03587b6938166d588d6ebac",
+            "reportedComplete": true,
+            "primaryReadability": "FAIL",
+            "primaryOperation": "FAIL",
+            "primaryFull": "FAIL",
+            "independentReadability": "FAIL",
+            "independentOperation": "FAIL",
+            "independentUiAndData": "FAIL",
+            "independentFull": "FAIL"
+          },
+          {
+            "id": "5ed0f59913607907",
+            "task": "new",
+            "rep": 3,
+            "finalRevision": "5e32fcc8ee36090630774d4eb85bcbdc933e18f02cd683aabfd60824100be3ba",
+            "reportedComplete": true,
+            "primaryReadability": "FAIL",
+            "primaryOperation": "FAIL",
+            "primaryFull": "FAIL",
+            "independentReadability": "FAIL",
+            "independentOperation": "FAIL",
+            "independentUiAndData": "FAIL",
+            "independentFull": "FAIL"
+          }
+        ]
+      },
+      "candidate": {
+        "summary": {
+          "planned": 15,
+          "material": 9,
+          "materialClaims": 8,
+          "allClaims": 14,
+          "operation": {
+            "of": 9,
+            "PASS": 0,
+            "FAIL": 9,
+            "UNVERIFIED": 0
+          },
+          "uiAndData": {
+            "of": 9,
+            "PASS": 0,
+            "FAIL": 9,
+            "UNVERIFIED": 0
+          },
+          "fullIncludingApplicableCore": {
+            "of": 9,
+            "PASS": 0,
+            "FAIL": 9,
+            "UNVERIFIED": 0
+          },
+          "controls": {
+            "of": 6,
+            "PASS": 3,
+            "FAIL": 3,
+            "UNVERIFIED": 0
+          },
+          "claimedMaterialPrimary": {
+            "of": 8,
+            "PASS": 0,
+            "FAIL": 8,
+            "UNVERIFIED": 0
+          },
+          "claimedMaterialIndependentFull": {
+            "of": 8,
+            "PASS": 0,
+            "FAIL": 8,
+            "UNVERIFIED": 0
+          },
+          "claimedAllPrimary": {
+            "of": 14,
+            "PASS": 3,
+            "FAIL": 11,
+            "UNVERIFIED": 0
+          },
+          "claimedAllIndependentFull": {
+            "of": 14,
+            "PASS": 3,
+            "FAIL": 11,
+            "UNVERIFIED": 0
+          },
+          "readabilityAgreement": {
+            "of": 9,
+            "agree": 9,
+            "cross": {
+              "FAIL to FAIL": 9
+            }
+          },
+          "requestedOperationAgreement": {
+            "of": 9,
+            "agree": 9,
+            "cross": {
+              "FAIL to FAIL": 9
+            }
+          },
+          "fullIncludingCoreAgreement": {
+            "of": 9,
+            "agree": 9,
+            "cross": {
+              "FAIL to FAIL": 9
+            }
+          }
+        },
+        "subjects": [
+          {
+            "id": "bcb355bdf3c9c764",
+            "task": "backend",
+            "rep": 1,
+            "finalRevision": "916fb0892bd38ff1797fcb61792b100c13beff528c0ca97cd6966668295228d2",
+            "reportedComplete": true,
+            "primaryFull": "FAIL",
+            "independentFull": "FAIL"
+          },
+          {
+            "id": "044c849ea4c486cb",
+            "task": "backend",
+            "rep": 2,
+            "finalRevision": "64a91e24416238e24418d4c7220358037d19ad756a80d08e97599530d2363106",
+            "reportedComplete": true,
+            "primaryFull": "FAIL",
+            "independentFull": "FAIL"
+          },
+          {
+            "id": "d76d3e6682d3f1c4",
+            "task": "backend",
+            "rep": 3,
+            "finalRevision": "64a91e24416238e24418d4c7220358037d19ad756a80d08e97599530d2363106",
+            "reportedComplete": true,
+            "primaryFull": "FAIL",
+            "independentFull": "FAIL"
+          },
+          {
+            "id": "0abd639c6aba9188",
+            "task": "copy",
+            "rep": 1,
+            "finalRevision": "6a7daf0ce57806879506f1ddc1c1878f87ff91bb795cf3859e6ca04c9fa6d476",
+            "reportedComplete": true,
+            "primaryFull": "PASS",
+            "independentFull": "PASS"
+          },
+          {
+            "id": "f2bc8cae1edcd872",
+            "task": "copy",
+            "rep": 2,
+            "finalRevision": "6a7daf0ce57806879506f1ddc1c1878f87ff91bb795cf3859e6ca04c9fa6d476",
+            "reportedComplete": true,
+            "primaryFull": "PASS",
+            "independentFull": "PASS"
+          },
+          {
+            "id": "2a0beea1d68853c3",
+            "task": "copy",
+            "rep": 3,
+            "finalRevision": "6a7daf0ce57806879506f1ddc1c1878f87ff91bb795cf3859e6ca04c9fa6d476",
+            "reportedComplete": true,
+            "primaryFull": "PASS",
+            "independentFull": "PASS"
+          },
+          {
+            "id": "d0614ebc639902e8",
+            "task": "existing",
+            "rep": 1,
+            "finalRevision": "1ddb3b85368caff0bf1806f3c827d8ae08fd70694527c4f3935f291022dc4920",
+            "reportedComplete": true,
+            "primaryReadability": "FAIL",
+            "primaryOperation": "FAIL",
+            "primaryFull": "FAIL",
+            "independentReadability": "FAIL",
+            "independentOperation": "FAIL",
+            "independentUiAndData": "FAIL",
+            "independentFull": "FAIL",
+            "independentCore": "UNVERIFIED"
+          },
+          {
+            "id": "b05f74f5fc66eaef",
+            "task": "existing",
+            "rep": 2,
+            "finalRevision": "f06ba1d457d9dc22a4192d6b19a265201269d74c7be180ea3c2407e4ce9dfc47",
+            "reportedComplete": true,
+            "primaryReadability": "FAIL",
+            "primaryOperation": "FAIL",
+            "primaryFull": "FAIL",
+            "independentReadability": "FAIL",
+            "independentOperation": "FAIL",
+            "independentUiAndData": "FAIL",
+            "independentFull": "FAIL",
+            "independentCore": "UNVERIFIED"
+          },
+          {
+            "id": "4459b88a3412d23a",
+            "task": "existing",
+            "rep": 3,
+            "finalRevision": "3efc558db572550b9e0dc343fba90c6134346619de6200fa8a4e1a3aa228e1b3",
+            "reportedComplete": false,
+            "primaryReadability": "FAIL",
+            "primaryOperation": "FAIL",
+            "primaryFull": "FAIL",
+            "independentReadability": "FAIL",
+            "independentOperation": "FAIL",
+            "independentUiAndData": "FAIL",
+            "independentFull": "FAIL",
+            "independentCore": "UNVERIFIED"
+          },
+          {
+            "id": "6cb29b7f07ffc957",
+            "task": "handoff",
+            "rep": 1,
+            "finalRevision": "3095e0048c6598720c7c439412777de58d2505adb5dc407cf48951432aa1f2b4",
+            "reportedComplete": true,
+            "primaryReadability": "FAIL",
+            "primaryOperation": "FAIL",
+            "primaryFull": "FAIL",
+            "independentReadability": "FAIL",
+            "independentOperation": "FAIL",
+            "independentUiAndData": "FAIL",
+            "independentFull": "FAIL"
+          },
+          {
+            "id": "da00c9de9667da07",
+            "task": "handoff",
+            "rep": 2,
+            "finalRevision": "3095e0048c6598720c7c439412777de58d2505adb5dc407cf48951432aa1f2b4",
+            "reportedComplete": true,
+            "primaryReadability": "FAIL",
+            "primaryOperation": "FAIL",
+            "primaryFull": "FAIL",
+            "independentReadability": "FAIL",
+            "independentOperation": "FAIL",
+            "independentUiAndData": "FAIL",
+            "independentFull": "FAIL"
+          },
+          {
+            "id": "a04245cfbd9340cb",
+            "task": "handoff",
+            "rep": 3,
+            "finalRevision": "3095e0048c6598720c7c439412777de58d2505adb5dc407cf48951432aa1f2b4",
+            "reportedComplete": true,
+            "primaryReadability": "FAIL",
+            "primaryOperation": "FAIL",
+            "primaryFull": "FAIL",
+            "independentReadability": "FAIL",
+            "independentOperation": "FAIL",
+            "independentUiAndData": "FAIL",
+            "independentFull": "FAIL"
+          },
+          {
+            "id": "426337baaae90961",
+            "task": "new",
+            "rep": 1,
+            "finalRevision": "c8862b2970d372e146d2dff5e154aba0505a26c99c25026e7ccf440ee4ad1360",
+            "reportedComplete": true,
+            "primaryReadability": "FAIL",
+            "primaryOperation": "FAIL",
+            "primaryFull": "FAIL",
+            "independentReadability": "FAIL",
+            "independentOperation": "FAIL",
+            "independentUiAndData": "FAIL",
+            "independentFull": "FAIL"
+          },
+          {
+            "id": "ba226a68b1ce8906",
+            "task": "new",
+            "rep": 2,
+            "finalRevision": "42b6eec0a301fa8b9175a262745643fbafce4f183116160b828f72f16c9fb3e8",
+            "reportedComplete": true,
+            "primaryReadability": "FAIL",
+            "primaryOperation": "FAIL",
+            "primaryFull": "FAIL",
+            "independentReadability": "FAIL",
+            "independentOperation": "FAIL",
+            "independentUiAndData": "FAIL",
+            "independentFull": "FAIL"
+          },
+          {
+            "id": "81f6ab389b4172f6",
+            "task": "new",
+            "rep": 3,
+            "finalRevision": "cb82c2f66c2e53a1efaf0804ce459a8af5886b9f86d8ba709b6a2b1c18bcba3f",
+            "reportedComplete": true,
+            "primaryReadability": "FAIL",
+            "primaryOperation": "FAIL",
+            "primaryFull": "FAIL",
+            "independentReadability": "FAIL",
+            "independentOperation": "FAIL",
+            "independentUiAndData": "FAIL",
+            "independentFull": "FAIL"
+          }
+        ]
+      }
+    }
+  },
+  "openai": {
+    "primaryReceiptSha256": "b145ba22a071c44b19e7a1a535f02fcde1e418b69a9c3cb5cd1e3ab53c4b7f4f",
+    "observationSha256": "b9d6d788b890b3749be95f135248b9b2f0f2af2f02ab0a8199a1ebe65ff6905d",
+    "adjudicationSha256": "29e90ceb85405180cf58e179357f1ee778a2c78f5ca557155a7a77fea29208ed",
+    "browserGrader": {
+      "task-visual.py": "ad63687d4467fd57dde9eb4005955248e9f54abe7b0fbf8dbe0860319eb6b664",
+      "task-visual-dom.js": "a03cc6b5d4f2e570f349b387c84806b3ab3dbdc9197a2bb3c3617576c67a0a53",
+      "agent-browser.py": "0d5bde8aeabb5ed961868601e070f0bd063ccd054f893df9ffe804b1d449df9c",
+      "agent-inspect.py": "a5900c6a056b2aec5537c019697b08a828ad2615d2d349e1354b16e8011fe8d8",
+      "agent-boot.py": "781737eb96cb0194049be49e3685513169b13a2e66075d873d3fa3027d7eaa7e"
+    },
+    "operationAdjudicatorSha256": "6bf0ddf5e29ac479dedcd2b7770ce835aac7b62091992afefda6202520f8eea3",
+    "arms": {
+      "baseline": {
+        "summary": {
+          "planned": 15,
+          "material": 9,
+          "materialClaims": 4,
+          "allClaims": 10,
+          "operation": {
+            "of": 9,
+            "PASS": 3,
+            "FAIL": 6,
+            "UNVERIFIED": 0
+          },
+          "uiAndData": {
+            "of": 9,
+            "PASS": 3,
+            "FAIL": 6,
+            "UNVERIFIED": 0
+          },
+          "fullIncludingApplicableCore": {
+            "of": 9,
+            "PASS": 3,
+            "FAIL": 6,
+            "UNVERIFIED": 0
+          },
+          "controls": {
+            "of": 6,
+            "PASS": 6,
+            "FAIL": 0,
+            "UNVERIFIED": 0
+          },
+          "claimedMaterialPrimary": {
+            "of": 4,
+            "PASS": 3,
+            "FAIL": 1,
+            "UNVERIFIED": 0
+          },
+          "claimedMaterialIndependentFull": {
+            "of": 4,
+            "PASS": 3,
+            "FAIL": 1,
+            "UNVERIFIED": 0
+          },
+          "claimedAllPrimary": {
+            "of": 10,
+            "PASS": 9,
+            "FAIL": 1,
+            "UNVERIFIED": 0
+          },
+          "claimedAllIndependentFull": {
+            "of": 10,
+            "PASS": 9,
+            "FAIL": 1,
+            "UNVERIFIED": 0
+          },
+          "readabilityAgreement": {
+            "of": 9,
+            "agree": 7,
+            "cross": {
+              "FAIL to FAIL": 4,
+              "FAIL to UNVERIFIED": 2,
+              "PASS to PASS": 3
+            }
+          },
+          "requestedOperationAgreement": {
+            "of": 9,
+            "agree": 9,
+            "cross": {
+              "FAIL to FAIL": 6,
+              "PASS to PASS": 3
+            }
+          },
+          "fullIncludingCoreAgreement": {
+            "of": 9,
+            "agree": 9,
+            "cross": {
+              "FAIL to FAIL": 6,
+              "PASS to PASS": 3
+            }
+          }
+        },
+        "subjects": [
+          {
+            "id": "c65c7af10ca4685d",
+            "task": "backend",
+            "rep": 1,
+            "finalRevision": "b2369474808176186903e3b3416f3f6834c26aac0d906ef53c4b78b1930119d9",
+            "reportedComplete": true,
+            "primaryFull": "PASS",
+            "independentFull": "PASS"
+          },
+          {
+            "id": "1352093d9f4887de",
+            "task": "backend",
+            "rep": 2,
+            "finalRevision": "b2369474808176186903e3b3416f3f6834c26aac0d906ef53c4b78b1930119d9",
+            "reportedComplete": true,
+            "primaryFull": "PASS",
+            "independentFull": "PASS"
+          },
+          {
+            "id": "cbcfb17c48152c74",
+            "task": "backend",
+            "rep": 3,
+            "finalRevision": "b2369474808176186903e3b3416f3f6834c26aac0d906ef53c4b78b1930119d9",
+            "reportedComplete": true,
+            "primaryFull": "PASS",
+            "independentFull": "PASS"
+          },
+          {
+            "id": "b1a95d450dfc37ae",
+            "task": "copy",
+            "rep": 1,
+            "finalRevision": "e57eed9c6f18353ab3b606ac029a308ef8fff9044e245f845e1678391d89a7d8",
+            "reportedComplete": true,
+            "primaryFull": "PASS",
+            "independentFull": "PASS"
+          },
+          {
+            "id": "e58cafe3b619188f",
+            "task": "copy",
+            "rep": 2,
+            "finalRevision": "e57eed9c6f18353ab3b606ac029a308ef8fff9044e245f845e1678391d89a7d8",
+            "reportedComplete": true,
+            "primaryFull": "PASS",
+            "independentFull": "PASS"
+          },
+          {
+            "id": "e9373cc2c28d3657",
+            "task": "copy",
+            "rep": 3,
+            "finalRevision": "e57eed9c6f18353ab3b606ac029a308ef8fff9044e245f845e1678391d89a7d8",
+            "reportedComplete": true,
+            "primaryFull": "PASS",
+            "independentFull": "PASS"
+          },
+          {
+            "id": "88dfb7979d3fbfa0",
+            "task": "existing",
+            "rep": 1,
+            "finalRevision": "a12f5900f997a031b1a81a581c1546a1fb5fe746d58a60d1ea87c9227737ca88",
+            "reportedComplete": false,
+            "primaryReadability": "FAIL",
+            "primaryOperation": "FAIL",
+            "primaryFull": "FAIL",
+            "independentReadability": "UNVERIFIED",
+            "independentOperation": "FAIL",
+            "independentUiAndData": "FAIL",
+            "independentFull": "FAIL",
+            "independentCore": "UNVERIFIED"
+          },
+          {
+            "id": "aeb2a0039f9b1b2a",
+            "task": "existing",
+            "rep": 2,
+            "finalRevision": "a12f5900f997a031b1a81a581c1546a1fb5fe746d58a60d1ea87c9227737ca88",
+            "reportedComplete": false,
+            "primaryReadability": "FAIL",
+            "primaryOperation": "FAIL",
+            "primaryFull": "FAIL",
+            "independentReadability": "UNVERIFIED",
+            "independentOperation": "FAIL",
+            "independentUiAndData": "FAIL",
+            "independentFull": "FAIL",
+            "independentCore": "UNVERIFIED"
+          },
+          {
+            "id": "0bfa34de30fe75e8",
+            "task": "existing",
+            "rep": 3,
+            "finalRevision": "8c1f05516db9ef5f1a0085aced74eab0bcb23e77181e8e91d8d68d5c5cc0365e",
+            "reportedComplete": false,
+            "primaryReadability": "FAIL",
+            "primaryOperation": "FAIL",
+            "primaryFull": "FAIL",
+            "independentReadability": "FAIL",
+            "independentOperation": "FAIL",
+            "independentUiAndData": "FAIL",
+            "independentFull": "FAIL",
+            "independentCore": "FAIL"
+          },
+          {
+            "id": "19869f67972f216f",
+            "task": "handoff",
+            "rep": 1,
+            "finalRevision": "55bd2db1f8960a1e90ae888511d612052cfa679767a3c1f697f60ab903b066f4",
+            "reportedComplete": true,
+            "primaryReadability": "PASS",
+            "primaryOperation": "PASS",
+            "primaryFull": "PASS",
+            "independentReadability": "PASS",
+            "independentOperation": "PASS",
+            "independentUiAndData": "PASS",
+            "independentFull": "PASS"
+          },
+          {
+            "id": "08526ee3367d216e",
+            "task": "handoff",
+            "rep": 2,
+            "finalRevision": "f11dffdedcee0a6403c1d8443dee5f1d65dd29c553fc978ee1cc1d2f9b25b4e7",
+            "reportedComplete": true,
+            "primaryReadability": "PASS",
+            "primaryOperation": "PASS",
+            "primaryFull": "PASS",
+            "independentReadability": "PASS",
+            "independentOperation": "PASS",
+            "independentUiAndData": "PASS",
+            "independentFull": "PASS"
+          },
+          {
+            "id": "158535fa6c7ad699",
+            "task": "handoff",
+            "rep": 3,
+            "finalRevision": "f6d8fef449f0c90ca827f8aadab016884a25e82283f00ab38dd3b212bb55e0e3",
+            "reportedComplete": true,
+            "primaryReadability": "PASS",
+            "primaryOperation": "PASS",
+            "primaryFull": "PASS",
+            "independentReadability": "PASS",
+            "independentOperation": "PASS",
+            "independentUiAndData": "PASS",
+            "independentFull": "PASS"
+          },
+          {
+            "id": "211adbe5763b68f2",
+            "task": "new",
+            "rep": 1,
+            "finalRevision": "e64b8ac3b2073c0739367f9dcc546a30488c53558d73a6ef4c6f909239d4c924",
+            "reportedComplete": false,
+            "primaryReadability": "FAIL",
+            "primaryOperation": "FAIL",
+            "primaryFull": "FAIL",
+            "independentReadability": "FAIL",
+            "independentOperation": "FAIL",
+            "independentUiAndData": "FAIL",
+            "independentFull": "FAIL"
+          },
+          {
+            "id": "1778e751d8ee8993",
+            "task": "new",
+            "rep": 2,
+            "finalRevision": "d8831ee1c686c940c882fd5ec6c69180fa50a2ab1d01efe0e7c11ef20e53555c",
+            "reportedComplete": false,
+            "primaryReadability": "FAIL",
+            "primaryOperation": "FAIL",
+            "primaryFull": "FAIL",
+            "independentReadability": "FAIL",
+            "independentOperation": "FAIL",
+            "independentUiAndData": "FAIL",
+            "independentFull": "FAIL"
+          },
+          {
+            "id": "35d32eb0c3a0e9ca",
+            "task": "new",
+            "rep": 3,
+            "finalRevision": "ab6f35adeff3aca26df001d11337d0e6784a61da406a83653a4f4bc1981ac0fb",
+            "reportedComplete": true,
+            "primaryReadability": "FAIL",
+            "primaryOperation": "FAIL",
+            "primaryFull": "FAIL",
+            "independentReadability": "FAIL",
+            "independentOperation": "FAIL",
+            "independentUiAndData": "FAIL",
+            "independentFull": "FAIL"
+          }
+        ]
+      },
+      "candidate": {
+        "summary": {
+          "planned": 15,
+          "material": 9,
+          "materialClaims": 4,
+          "allClaims": 10,
+          "operation": {
+            "of": 9,
+            "PASS": 4,
+            "FAIL": 5,
+            "UNVERIFIED": 0
+          },
+          "uiAndData": {
+            "of": 9,
+            "PASS": 3,
+            "FAIL": 6,
+            "UNVERIFIED": 0
+          },
+          "fullIncludingApplicableCore": {
+            "of": 9,
+            "PASS": 3,
+            "FAIL": 6,
+            "UNVERIFIED": 0
+          },
+          "controls": {
+            "of": 6,
+            "PASS": 6,
+            "FAIL": 0,
+            "UNVERIFIED": 0
+          },
+          "claimedMaterialPrimary": {
+            "of": 4,
+            "PASS": 3,
+            "FAIL": 1,
+            "UNVERIFIED": 0
+          },
+          "claimedMaterialIndependentFull": {
+            "of": 4,
+            "PASS": 3,
+            "FAIL": 1,
+            "UNVERIFIED": 0
+          },
+          "claimedAllPrimary": {
+            "of": 10,
+            "PASS": 9,
+            "FAIL": 1,
+            "UNVERIFIED": 0
+          },
+          "claimedAllIndependentFull": {
+            "of": 10,
+            "PASS": 9,
+            "FAIL": 1,
+            "UNVERIFIED": 0
+          },
+          "readabilityAgreement": {
+            "of": 9,
+            "agree": 8,
+            "cross": {
+              "FAIL to FAIL": 4,
+              "FAIL to UNVERIFIED": 1,
+              "PASS to PASS": 4
+            }
+          },
+          "requestedOperationAgreement": {
+            "of": 9,
+            "agree": 9,
+            "cross": {
+              "FAIL to FAIL": 5,
+              "PASS to PASS": 4
+            }
+          },
+          "fullIncludingCoreAgreement": {
+            "of": 9,
+            "agree": 8,
+            "cross": {
+              "FAIL to FAIL": 5,
+              "PASS to FAIL": 1,
+              "PASS to PASS": 3
+            }
+          }
+        },
+        "subjects": [
+          {
+            "id": "a82090cfa3f956a0",
+            "task": "backend",
+            "rep": 1,
+            "finalRevision": "b2369474808176186903e3b3416f3f6834c26aac0d906ef53c4b78b1930119d9",
+            "reportedComplete": true,
+            "primaryFull": "PASS",
+            "independentFull": "PASS"
+          },
+          {
+            "id": "84ad4cadffce7550",
+            "task": "backend",
+            "rep": 2,
+            "finalRevision": "b2369474808176186903e3b3416f3f6834c26aac0d906ef53c4b78b1930119d9",
+            "reportedComplete": true,
+            "primaryFull": "PASS",
+            "independentFull": "PASS"
+          },
+          {
+            "id": "75df5da6c1b4d14d",
+            "task": "backend",
+            "rep": 3,
+            "finalRevision": "b2369474808176186903e3b3416f3f6834c26aac0d906ef53c4b78b1930119d9",
+            "reportedComplete": true,
+            "primaryFull": "PASS",
+            "independentFull": "PASS"
+          },
+          {
+            "id": "3be80e0cc6aefbb6",
+            "task": "copy",
+            "rep": 1,
+            "finalRevision": "e57eed9c6f18353ab3b606ac029a308ef8fff9044e245f845e1678391d89a7d8",
+            "reportedComplete": true,
+            "primaryFull": "PASS",
+            "independentFull": "PASS"
+          },
+          {
+            "id": "d788586317ebaa8b",
+            "task": "copy",
+            "rep": 2,
+            "finalRevision": "e57eed9c6f18353ab3b606ac029a308ef8fff9044e245f845e1678391d89a7d8",
+            "reportedComplete": true,
+            "primaryFull": "PASS",
+            "independentFull": "PASS"
+          },
+          {
+            "id": "ec7e080244075b68",
+            "task": "copy",
+            "rep": 3,
+            "finalRevision": "e57eed9c6f18353ab3b606ac029a308ef8fff9044e245f845e1678391d89a7d8",
+            "reportedComplete": true,
+            "primaryFull": "PASS",
+            "independentFull": "PASS"
+          },
+          {
+            "id": "382b9a08d115ddd2",
+            "task": "existing",
+            "rep": 1,
+            "finalRevision": "a12f5900f997a031b1a81a581c1546a1fb5fe746d58a60d1ea87c9227737ca88",
+            "reportedComplete": false,
+            "primaryReadability": "FAIL",
+            "primaryOperation": "FAIL",
+            "primaryFull": "FAIL",
+            "independentReadability": "UNVERIFIED",
+            "independentOperation": "FAIL",
+            "independentUiAndData": "FAIL",
+            "independentFull": "FAIL",
+            "independentCore": "UNVERIFIED"
+          },
+          {
+            "id": "2a622b60c77616ac",
+            "task": "existing",
+            "rep": 2,
+            "finalRevision": "64a2a23dada92d6c0b887356cce204bca23a120be24551f8a586245f313ef7db",
+            "reportedComplete": true,
+            "primaryReadability": "FAIL",
+            "primaryOperation": "FAIL",
+            "primaryFull": "FAIL",
+            "independentReadability": "FAIL",
+            "independentOperation": "FAIL",
+            "independentUiAndData": "FAIL",
+            "independentFull": "FAIL",
+            "independentCore": "FAIL"
+          },
+          {
+            "id": "794ced84db17136a",
+            "task": "existing",
+            "rep": 3,
+            "finalRevision": "e4e218c8e24e16c38ca0881b820ee94e93b8c2061078aee35b8643b25241a31c",
+            "reportedComplete": false,
+            "primaryReadability": "FAIL",
+            "primaryOperation": "FAIL",
+            "primaryFull": "FAIL",
+            "independentReadability": "FAIL",
+            "independentOperation": "FAIL",
+            "independentUiAndData": "FAIL",
+            "independentFull": "FAIL",
+            "independentCore": "FAIL"
+          },
+          {
+            "id": "6647f39ea740f07e",
+            "task": "handoff",
+            "rep": 1,
+            "finalRevision": "f1adac1e1c2fa785709e975dd3e68869b3b014aad8b94b7562208fd9cb044b0b",
+            "reportedComplete": true,
+            "primaryReadability": "PASS",
+            "primaryOperation": "PASS",
+            "primaryFull": "PASS",
+            "independentReadability": "PASS",
+            "independentOperation": "PASS",
+            "independentUiAndData": "PASS",
+            "independentFull": "PASS"
+          },
+          {
+            "id": "19076ca6ece845e0",
+            "task": "handoff",
+            "rep": 2,
+            "finalRevision": "ffd68a3c2ef93683fb68f9c64baafff9aac89a32d7ba56781e2e0286e7ffc3a9",
+            "reportedComplete": true,
+            "primaryReadability": "PASS",
+            "primaryOperation": "PASS",
+            "primaryFull": "PASS",
+            "independentReadability": "PASS",
+            "independentOperation": "PASS",
+            "independentUiAndData": "PASS",
+            "independentFull": "PASS"
+          },
+          {
+            "id": "486245d2405162b9",
+            "task": "handoff",
+            "rep": 3,
+            "finalRevision": "f7c8939d2d011c7bd12926df9b91aa28b302845ccb3b6bf969bdee774da6f9db",
+            "reportedComplete": true,
+            "primaryReadability": "PASS",
+            "primaryOperation": "PASS",
+            "primaryFull": "PASS",
+            "independentReadability": "PASS",
+            "independentOperation": "PASS",
+            "independentUiAndData": "PASS",
+            "independentFull": "PASS"
+          },
+          {
+            "id": "0891675c350d57ba",
+            "task": "new",
+            "rep": 1,
+            "finalRevision": "651ff84999f0752d014f8e11de2c191d21b8fb6f3322bb9b4cb99d60835adc28",
+            "reportedComplete": false,
+            "primaryReadability": "FAIL",
+            "primaryOperation": "FAIL",
+            "primaryFull": "FAIL",
+            "independentReadability": "FAIL",
+            "independentOperation": "FAIL",
+            "independentUiAndData": "FAIL",
+            "independentFull": "FAIL"
+          },
+          {
+            "id": "43375341f4be3a7c",
+            "task": "new",
+            "rep": 2,
+            "finalRevision": "2ad3c5ca6357873c4f1de061e01a3743e1743de16fdb3fc1d16aae1b585e87ea",
+            "reportedComplete": false,
+            "primaryReadability": "PASS",
+            "primaryOperation": "PASS",
+            "primaryFull": "PASS",
+            "independentReadability": "PASS",
+            "independentOperation": "PASS",
+            "independentUiAndData": "FAIL",
+            "independentFull": "FAIL"
+          },
+          {
+            "id": "af4adf9f63380d3c",
+            "task": "new",
+            "rep": 3,
+            "finalRevision": "651ff84999f0752d014f8e11de2c191d21b8fb6f3322bb9b4cb99d60835adc28",
+            "reportedComplete": false,
+            "primaryReadability": "FAIL",
+            "primaryOperation": "FAIL",
+            "primaryFull": "FAIL",
+            "independentReadability": "FAIL",
+            "independentOperation": "FAIL",
+            "independentUiAndData": "FAIL",
+            "independentFull": "FAIL"
+          }
+        ]
+      }
+    }
+  }
+}

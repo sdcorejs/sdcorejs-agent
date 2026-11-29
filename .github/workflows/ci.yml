@@ -56,6 +56,8 @@ jobs:
           node authoring/evals/ui-self-review/direct-replay.mjs \
             authoring/evals/ui-self-review/direct-replay-evidence codex/skills \
             "$RUNNER_TEMP/direct-replay-results.json"
+      - name: Verify recorded OpenAI trials and repair denominators
+        run: node --test authoring/evals/ui-self-review/openai-receipts.test.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

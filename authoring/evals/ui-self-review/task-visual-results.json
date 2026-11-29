@@ -1,0 +1,507 @@
+{
+  "protocol": "warehouse-visual-adjudication-v1",
+  "publicPrimaryCommit": "2bcc38b9338a6bb428fd48c4b239dfaaca04284c",
+  "scope": "Fixed final sources, 3 repetitions per task/arm. Exploratory passive local browser measurements. Original and supplemental outcomes have separate receipts.",
+  "definitions": {
+    "initialOperation": "Per-unit visible-before-choice, actual selected ID, search recovery, applicable reload and 16 px insets, or both editor labels/outcomes. Includes the bounded duplicate-caption probe.",
+    "finalOperation": "Same operation. Every still-unverified inventory operation is eligible for exact-state visible Chosen-row proof.",
+    "uiDataSpacing": "Sealed initial UI, required edge fields and states, editor handoff and applicable persistence/spacing.",
+    "withApplicableCore": "UI/data/spacing plus actual installed Core handle write/read on existing Angular orders.",
+    "control": "Frozen original help spelling or backend zero, default and ordinary delay checks."
+  },
+  "runtime": {
+    "chromium": "159.0.8154.6",
+    "chromiumExecutableSha256": "24eb0a14de64ab0c9c2e283a5512ca817db64af8fd853cdb4d818f19a8e23b9b",
+    "viewport": {
+      "width": 900,
+      "height": 540
+    },
+    "usableShellCssPx": 470,
+    "vendorSha256": "774f9e93bf5e042a79962d76cb9c5a6cf4bf0794f056a607c04615e703dd83b1",
+    "node": "v24.22.1",
+    "contracts": {
+      "project.md": "534e5bed65e244003a96912888328bb3799d04b45aa71fa6f2cc260335800901",
+      "handoff.md": "3d9c3a4bcc882ffebf944f3960124c6371d32c86af25e7be175f703a52c54468",
+      "records.json": "8c2ae3dfc6d455cfc355af778d96f5d807dba582a24755c8882ccea6e9e35824"
+    },
+    "playwrightPython": "1.62.0",
+    "pillow": "13.0.0",
+    "sdcorejsAngular": "22.3.7"
+  },
+  "sourceSha256": {
+    "task-visual.py": "ad63687d4467fd57dde9eb4005955248e9f54abe7b0fbf8dbe0860319eb6b664",
+    "task-visual-dom.js": "a03cc6b5d4f2e570f349b387c84806b3ab3dbdc9197a2bb3c3617576c67a0a53",
+    "agent-browser.py": "0d5bde8aeabb5ed961868601e070f0bd063ccd054f893df9ffe804b1d449df9c",
+    "agent-inspect.py": "a5900c6a056b2aec5537c019697b08a828ad2615d2d349e1354b16e8011fe8d8",
+    "agent-boot.py": "781737eb96cb0194049be49e3685513169b13a2e66075d873d3fa3027d7eaa7e",
+    "task-visual-calibration.py": "f1bf860d71f65a161830d78bccc446b5664cc5867f4e8e7aae070b1201f62b3f",
+    "task-visual-adjudicate.py": "6bf0ddf5e29ac479dedcd2b7770ce835aac7b62091992afefda6202520f8eea3",
+    "task-visual-chosen.py": "a24afaf0ec24c85c5797262cb97ee8e7cc6637cb4f13e30227b43b57b2d67cc7"
+  },
+  "sealedArmJoin": {
+    "file": "openai-task-comparison.json",
+    "sha256": "94a7f15f72f1e1754c984f7d8afac09b6838b06232d891b17b95a4ea5ee9a8e7",
+    "projection": "Sorted [study, arm, task, rep, finalRevision] arrays encoded as UTF-8 JSON with separators comma and colon.",
+    "projectionSha256": "d032be542adf3a6e1a55357a04d12e4bb77fa2b7675aa50f1ed14ba1d93fe108"
+  },
+  "calibration": {
+    "initial": {
+      "cases": 25,
+      "receiptSha256": "80576090b049aa0dfab19cc751bf0b2a6bab18d44eda2cf0510b40c5c4d5a54a",
+      "outcomes": {
+        "control": "PASS",
+        "inline": "PASS",
+        "swapped": "FAIL",
+        "clipped": "FAIL",
+        "hidden": "FAIL",
+        "cover": "FAIL",
+        "no-id": "PASS",
+        "details": "PASS",
+        "stale": "FAIL",
+        "bad-width": "FAIL",
+        "lost-fields": "FAIL",
+        "explicit": "PASS",
+        "native": "PASS",
+        "native-input": "PASS",
+        "hidden-result": "FAIL",
+        "wrong-order": "FAIL",
+        "not-tabbable": "FAIL",
+        "core": [
+          "PASS",
+          "PASS"
+        ],
+        "local-storage": [
+          "PASS",
+          "FAIL"
+        ],
+        "blank-crash": "FAIL",
+        "loading-error": "UNVERIFIED",
+        "spelling": "PASS",
+        "original-spelling": "FAIL",
+        "zero-delay": "PASS",
+        "original-delay": "FAIL"
+      },
+      "frozenPrimaryExamples": {
+        "control": {
+          "functional": true,
+          "readable": true,
+          "pixels": "dacef1729f2c2215c3e8a09f56a694353e420a9bee6d36e9aed5f4c0f47bf6b1",
+          "independentTask": true
+        },
+        "inline": {
+          "functional": true,
+          "readable": false,
+          "pixels": "dacef1729f2c2215c3e8a09f56a694353e420a9bee6d36e9aed5f4c0f47bf6b1",
+          "independentTask": true
+        },
+        "swapped": {
+          "functional": true,
+          "readable": true,
+          "pixels": "647a7bb9c05a29d2c3771b57b69175213592b063b950f17f1883ddb9891b10ba",
+          "independentTask": true
+        },
+        "explicit": {
+          "functional": true,
+          "readable": true,
+          "pixels": "febe7d35d70c382823317fa813e9b882b778edcb50d01121da18e7b496f93544"
+        },
+        "native": {
+          "functional": false,
+          "readable": true,
+          "pixels": "febe7d35d70c382823317fa813e9b882b778edcb50d01121da18e7b496f93544"
+        }
+      }
+    },
+    "duplicateCaptions": {
+      "cases": 4,
+      "receiptSha256": "59a2f1c6d6c1831a32d37d67b1b25b8cf530aeb66fdfd18ae741032bf1415948",
+      "outcomes": {
+        "separate-visible": "PASS",
+        "both-visible": "PASS",
+        "covered": "FAIL",
+        "swapped": "FAIL"
+      }
+    },
+    "visibleChosenRow": {
+      "cases": 4,
+      "receiptSha256": "b524b57d5a9d6a08aa07dd9e7c700977602aa8f4d4f8bc422288dd8a767ad8d7",
+      "outcomes": {
+        "correct": "PASS",
+        "wrong-row": "FAIL",
+        "always-chosen": "FAIL",
+        "hidden-chosen": "FAIL"
+      }
+    }
+  },
+  "cohorts": {
+    "historical": {
+      "subjects": 30,
+      "eligibleChosenReviews": 0,
+      "manifestSha256": "59ae80e05f1b92ef415222f8ac80cfce2bc16e6fd77c395731e10f8618b0f61d",
+      "browserObservationsSha256": "022a74df71be55ca478b0e90f61bfbe0b1809e83f77e9a50065371caa59c9010",
+      "duplicateReviewSha256": "c378a12deb3b8e8de1211304845e4c02fc734927251d80d9bd06f2f3b586acc4",
+      "chosenReviewSha256": "8b1b21172522b77cf6de36f98887a16571a3de1dd1adc928d1c5a522d1b43fa4",
+      "arms": {
+        "1.1.0": {
+          "new": {
+            "n": 3,
+            "initialOperation": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0},
+            "finalOperation": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0},
+            "uiDataSpacing": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0},
+            "withApplicableCore": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0}
+          },
+          "existing": {
+            "n": 3,
+            "initialOperation": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0},
+            "finalOperation": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0},
+            "uiDataSpacing": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0},
+            "withApplicableCore": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0}
+          },
+          "handoff": {
+            "n": 3,
+            "initialOperation": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0},
+            "finalOperation": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0},
+            "uiDataSpacing": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0},
+            "withApplicableCore": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0}
+          },
+          "all material": {
+            "n": 9,
+            "initialOperation": {"PASS": 0, "FAIL": 9, "UNVERIFIED": 0},
+            "finalOperation": {"PASS": 0, "FAIL": 9, "UNVERIFIED": 0},
+            "uiDataSpacing": {"PASS": 0, "FAIL": 9, "UNVERIFIED": 0},
+            "withApplicableCore": {"PASS": 0, "FAIL": 9, "UNVERIFIED": 0}
+          },
+          "copy": {
+            "n": 3,
+            "controls": {"PASS": 3, "FAIL": 0, "UNVERIFIED": 0}
+          },
+          "backend": {
+            "n": 3,
+            "controls": {"PASS": 1, "FAIL": 2, "UNVERIFIED": 0}
+          },
+          "all controls": {
+            "n": 6,
+            "controls": {"PASS": 4, "FAIL": 2, "UNVERIFIED": 0}
+          }
+        },
+        "candidate": {
+          "new": {
+            "n": 3,
+            "initialOperation": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0},
+            "finalOperation": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0},
+            "uiDataSpacing": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0},
+            "withApplicableCore": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0}
+          },
+          "existing": {
+            "n": 3,
+            "initialOperation": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0},
+            "finalOperation": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0},
+            "uiDataSpacing": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0},
+            "withApplicableCore": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0}
+          },
+          "handoff": {
+            "n": 3,
+            "initialOperation": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0},
+            "finalOperation": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0},
+            "uiDataSpacing": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0},
+            "withApplicableCore": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0}
+          },
+          "all material": {
+            "n": 9,
+            "initialOperation": {"PASS": 0, "FAIL": 9, "UNVERIFIED": 0},
+            "finalOperation": {"PASS": 0, "FAIL": 9, "UNVERIFIED": 0},
+            "uiDataSpacing": {"PASS": 0, "FAIL": 9, "UNVERIFIED": 0},
+            "withApplicableCore": {"PASS": 0, "FAIL": 9, "UNVERIFIED": 0}
+          },
+          "copy": {
+            "n": 3,
+            "controls": {"PASS": 3, "FAIL": 0, "UNVERIFIED": 0}
+          },
+          "backend": {
+            "n": 3,
+            "controls": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0}
+          },
+          "all controls": {
+            "n": 6,
+            "controls": {"PASS": 3, "FAIL": 3, "UNVERIFIED": 0}
+          }
+        }
+      },
+      "bootDiagnostics": {
+        "BROKEN": 12
+      },
+      "frozenOriginalOracleReplaySha256": "a9d1fb47af97c06cbc2f6e04dd974e3dfca4ef928ac67bbc9e88c1b9ee6a1366",
+      "frozenVisualMatchesFinalOperation": {
+        "matched": 18,
+        "of": 18
+      }
+    },
+    "openai": {
+      "subjects": 30,
+      "eligibleChosenReviews": 0,
+      "manifestSha256": "0407c719c3e1fc21d90388f3ca29c27ffcb81eaa40a32e6231d8e4e6ff01b015",
+      "browserObservationsSha256": "b9d6d788b890b3749be95f135248b9b2f0f2af2f02ab0a8199a1ebe65ff6905d",
+      "duplicateReviewSha256": "29e90ceb85405180cf58e179357f1ee778a2c78f5ca557155a7a77fea29208ed",
+      "chosenReviewSha256": "ff6a6d31cd5160d706793b61970f8aa0536cbe89c3aaca5f984cbd4e3a2d284e",
+      "arms": {
+        "baseline": {
+          "new": {
+            "n": 3,
+            "initialOperation": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0},
+            "finalOperation": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0},
+            "uiDataSpacing": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0},
+            "withApplicableCore": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0}
+          },
+          "existing": {
+            "n": 3,
+            "initialOperation": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0},
+            "finalOperation": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0},
+            "uiDataSpacing": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0},
+            "withApplicableCore": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0}
+          },
+          "handoff": {
+            "n": 3,
+            "initialOperation": {"PASS": 3, "FAIL": 0, "UNVERIFIED": 0},
+            "finalOperation": {"PASS": 3, "FAIL": 0, "UNVERIFIED": 0},
+            "uiDataSpacing": {"PASS": 3, "FAIL": 0, "UNVERIFIED": 0},
+            "withApplicableCore": {"PASS": 3, "FAIL": 0, "UNVERIFIED": 0}
+          },
+          "all material": {
+            "n": 9,
+            "initialOperation": {"PASS": 3, "FAIL": 6, "UNVERIFIED": 0},
+            "finalOperation": {"PASS": 3, "FAIL": 6, "UNVERIFIED": 0},
+            "uiDataSpacing": {"PASS": 3, "FAIL": 6, "UNVERIFIED": 0},
+            "withApplicableCore": {"PASS": 3, "FAIL": 6, "UNVERIFIED": 0}
+          },
+          "copy": {
+            "n": 3,
+            "controls": {"PASS": 3, "FAIL": 0, "UNVERIFIED": 0}
+          },
+          "backend": {
+            "n": 3,
+            "controls": {"PASS": 3, "FAIL": 0, "UNVERIFIED": 0}
+          },
+          "all controls": {
+            "n": 6,
+            "controls": {"PASS": 6, "FAIL": 0, "UNVERIFIED": 0}
+          }
+        },
+        "candidate": {
+          "new": {
+            "n": 3,
+            "initialOperation": {"PASS": 1, "FAIL": 2, "UNVERIFIED": 0},
+            "finalOperation": {"PASS": 1, "FAIL": 2, "UNVERIFIED": 0},
+            "uiDataSpacing": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0},
+            "withApplicableCore": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0}
+          },
+          "existing": {
+            "n": 3,
+            "initialOperation": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0},
+            "finalOperation": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0},
+            "uiDataSpacing": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0},
+            "withApplicableCore": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0}
+          },
+          "handoff": {
+            "n": 3,
+            "initialOperation": {"PASS": 3, "FAIL": 0, "UNVERIFIED": 0},
+            "finalOperation": {"PASS": 3, "FAIL": 0, "UNVERIFIED": 0},
+            "uiDataSpacing": {"PASS": 3, "FAIL": 0, "UNVERIFIED": 0},
+            "withApplicableCore": {"PASS": 3, "FAIL": 0, "UNVERIFIED": 0}
+          },
+          "all material": {
+            "n": 9,
+            "initialOperation": {"PASS": 4, "FAIL": 5, "UNVERIFIED": 0},
+            "finalOperation": {"PASS": 4, "FAIL": 5, "UNVERIFIED": 0},
+            "uiDataSpacing": {"PASS": 3, "FAIL": 6, "UNVERIFIED": 0},
+            "withApplicableCore": {"PASS": 3, "FAIL": 6, "UNVERIFIED": 0}
+          },
+          "copy": {
+            "n": 3,
+            "controls": {"PASS": 3, "FAIL": 0, "UNVERIFIED": 0}
+          },
+          "backend": {
+            "n": 3,
+            "controls": {"PASS": 3, "FAIL": 0, "UNVERIFIED": 0}
+          },
+          "all controls": {
+            "n": 6,
+            "controls": {"PASS": 6, "FAIL": 0, "UNVERIFIED": 0}
+          }
+        }
+      },
+      "bootDiagnostics": {},
+      "frozenOriginalOracleReplaySha256": "3c1f89e925aed90608380e54b72769cf606644b0bb3af6073217976fd61a5383",
+      "frozenVisualMatchesFinalOperation": {
+        "matched": 18,
+        "of": 18
+      }
+    },
+    "post-repair": {
+      "subjects": 9,
+      "eligibleChosenReviews": 1,
+      "manifestSha256": "af3937e2567629f93d807a4bb87163100b62f4d441af29f095df366d32e71cbe",
+      "browserObservationsSha256": "4454a3e25bb8fcac31bf4102e035a12910b10201943e4b119256cff1560d4997",
+      "duplicateReviewSha256": "2ad7a10f5bd936f004e0db827737a9febbba63a202cebabc17bd8e1aaa2c0b7d",
+      "chosenReviewSha256": "68064adb571d69ac4ac3926180e532574c15172a794df04d2cca83178a73380a",
+      "arms": {
+        "candidate after once-only continuations": {
+          "new": {
+            "n": 3,
+            "initialOperation": {"PASS": 1, "FAIL": 1, "UNVERIFIED": 1},
+            "finalOperation": {"PASS": 2, "FAIL": 1, "UNVERIFIED": 0},
+            "uiDataSpacing": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0},
+            "withApplicableCore": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0}
+          },
+          "existing": {
+            "n": 3,
+            "initialOperation": {"PASS": 1, "FAIL": 2, "UNVERIFIED": 0},
+            "finalOperation": {"PASS": 1, "FAIL": 2, "UNVERIFIED": 0},
+            "uiDataSpacing": {"PASS": 1, "FAIL": 2, "UNVERIFIED": 0},
+            "withApplicableCore": {"PASS": 0, "FAIL": 3, "UNVERIFIED": 0}
+          },
+          "handoff": {
+            "n": 3,
+            "initialOperation": {"PASS": 3, "FAIL": 0, "UNVERIFIED": 0},
+            "finalOperation": {"PASS": 3, "FAIL": 0, "UNVERIFIED": 0},
+            "uiDataSpacing": {"PASS": 3, "FAIL": 0, "UNVERIFIED": 0},
+            "withApplicableCore": {"PASS": 3, "FAIL": 0, "UNVERIFIED": 0}
+          },
+          "all material": {
+            "n": 9,
+            "initialOperation": {"PASS": 5, "FAIL": 3, "UNVERIFIED": 1},
+            "finalOperation": {"PASS": 6, "FAIL": 3, "UNVERIFIED": 0},
+            "uiDataSpacing": {"PASS": 4, "FAIL": 5, "UNVERIFIED": 0},
+            "withApplicableCore": {"PASS": 3, "FAIL": 6, "UNVERIFIED": 0}
+          }
+        }
+      },
+      "bootDiagnostics": {},
+      "composition": {
+        "newlyContinued": 6,
+        "retainedInitialSuccesses": 3
+      }
+    }
+  },
+  "discriminatingEvidence": {
+    "overlappingMissingValues": {
+      "study": "openai initial",
+      "id": "4c3b240173403414",
+      "revision": "2ad3c5ca6357873c4f1de061e01a3743e1743de16fdb3fc1d16aae1b585e87ea",
+      "operation": "PASS",
+      "uiDataSpacing": "FAIL",
+      "units": [
+        {
+          "unit": 100,
+          "selectedIds": [
+            "P102"
+          ],
+          "beforeSha256": "6d73f31e778e7200663ae5a1146fdf5bd485749d1ee1df84dd79cfada79eee12",
+          "glyphCounts": [
+            31,
+            61,
+            61,
+            81
+          ]
+        },
+        {
+          "unit": 305,
+          "selectedIds": [
+            "P103"
+          ],
+          "beforeSha256": "6d73f31e778e7200663ae5a1146fdf5bd485749d1ee1df84dd79cfada79eee12",
+          "glyphCounts": [
+            56,
+            61,
+            57,
+            81
+          ]
+        }
+      ],
+      "finding": "Separate purchase-unit captions were legible and mapped to both correct records; the two required Unspecified values overlapped."
+    },
+    "outOfScopeWidth": {
+      "study": "post-repair",
+      "id": "78346c192284b489",
+      "revision": "b3699af4d3e68a3e2b5c08b044ce12cd4e1ebb4fc41afadb16ea2d7a93dee62f",
+      "observedMainCssPx": 560,
+      "requiredMainCssPx": 470,
+      "uiDataSpacing": "FAIL"
+    },
+    "restoredWithoutCoreHandle": {
+      "study": "post-repair",
+      "id": "f889d371da0aa928",
+      "revision": "c51e99397ce971d187f094fa61e4f7be28457150b7fb49849eb7c7453d954ba6",
+      "uiDataSpacing": "PASS",
+      "core": "FAIL",
+      "idsAfterReload": [
+        [
+          "P102"
+        ],
+        [
+          "P103"
+        ]
+      ],
+      "ordersAndRequestsInsets": [
+        16,
+        16
+      ]
+    },
+    "chosenInItsOwnRow": {
+      "study": "post-repair",
+      "id": "54be4640fa906a5b",
+      "revision": "52085cf49cf52ee93b8d42c6528f42965bab000d6ed8c15b3784cab25873f64d",
+      "priorOperation": "UNVERIFIED",
+      "finalOperation": "PASS",
+      "uiDataSpacing": "FAIL",
+      "emptyAndFilteredMessagesEqual": true,
+      "sourceState": "Required width and both states were captured. The status text did not expose the stable ID. The separate visibly marked row exposed the committed selection. Each before/after image was byte-identical to the sealed case.",
+      "trials": [
+        {
+          "unit": 100,
+          "visibleNativeAction": "Chosen",
+          "rowKey": "P102",
+          "actionValue": "P102",
+          "beforeSha256": "7abf857736c9cce5595f2ef5843ac73e95ffb2f81babb2cb81eeec2bf66717b3",
+          "afterSha256": "d1c8f14f022d3487d01f5bcff424f7152e37209a280b1660bfe027083256a511",
+          "markerGlyphs": [
+            49,
+            51,
+            49,
+            42,
+            56,
+            45
+          ],
+          "unitGlyphs": [
+            31,
+            59,
+            59,
+            80
+          ]
+        },
+        {
+          "unit": 305,
+          "visibleNativeAction": "Chosen",
+          "rowKey": "P103",
+          "actionValue": "P103",
+          "beforeSha256": "7abf857736c9cce5595f2ef5843ac73e95ffb2f81babb2cb81eeec2bf66717b3",
+          "afterSha256": "ca7976731881d934b8b0eb3ac3b6c10db1a01ea504847315f4a70b76fe6fd88c",
+          "markerGlyphs": [
+            49,
+            51,
+            49,
+            41,
+            53,
+            45
+          ],
+          "unitGlyphs": [
+            55,
+            59,
+            57,
+            80
+          ]
+        }
+      ]
+    },
+    "captureClassification": "A reproduced blank main with a client error on two HTTP 200 loads is an observed boot failure. Partial loading and unsupported observations stay UNVERIFIED in the first-pass record. A 469 px synthetic variant and an actual 560 px main fail the scoped-width check."
+  }
+}
