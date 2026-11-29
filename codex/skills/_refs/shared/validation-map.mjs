@@ -721,7 +721,8 @@ function validateModuleProvenance({ row, run, current, path, blockers }) {
 }
 
 // Used by the validation map and delivery gates, including legacy or direct work without a plan.
-export function evaluateChangeUiSelfReview({ validation_map = [], test_evidence, current, changedPaths } = {}) {
+export function evaluateChangeUiSelfReview({ validation_map = [], test_evidence, current, changedPaths,
+  requireImpactClassification = false } = {}) {
   if (!Array.isArray(validation_map)) return evaluateUiSelfReview({ planned: null });
   const rows = validation_map;
   const planned = [];
@@ -739,7 +740,7 @@ export function evaluateChangeUiSelfReview({ validation_map = [], test_evidence,
   const visual = applicable.some(row => row.levels.includes('ui-evidence-capture'));
   const browser = applicable.some(row => row.levels.includes('browser-e2e') &&
     !(row.authorization_boundary && row.levels.includes('api-e2e')));
-  const uiSignal = visual || (browser && 'browser');
+  const uiSignal = visual || ((browser || requireImpactClassification) && 'browser');
   return evaluateUiSelfReview({ planned, scope: current?.ui_self_review, reviews: test_evidence?.ui_self_review,
     current, changedPaths: changedPaths === undefined ? current?.changed_paths : changedPaths, uiSignal });
 }

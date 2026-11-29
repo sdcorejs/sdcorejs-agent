@@ -41,6 +41,7 @@ const fixtureExpectation = (fixture, checkpoint) => {
 
 const sourceKinds = new Set(['core-reuse', 'css-scope']);
 const coreProfiles = new Set(['core-ui-angular', 'legacy-core-ui-angular']);
+export const isCoreUiProfile = profile => coreProfiles.has(profile);
 const point = (code, path, message) => ({ code, path, message });
 const sourceList = values => Array.isArray(values) && new Set(values).size === values.length &&
   values.every(value => sourceKinds.has(value));
@@ -114,6 +115,21 @@ function preservesApproved(approved, actual) {
     (approved.source_checks ?? []).every(k => actual.source_checks?.includes(k));
 }
 
+export function preservesUiReviewScope(required, actual) {
+  if (required === undefined) return true;
+  const impacts = ['none', 'minor', 'substantial'];
+  if (!impacts.includes(required?.impact) || !impacts.includes(actual?.impact) ||
+      impacts.indexOf(actual.impact) < impacts.indexOf(required.impact) ||
+      !Array.isArray(required.targets) || !Array.isArray(actual.targets) ||
+      (required.targets.length && validateUiReviewTargets(required.targets, 'execution.ui_self_review').length) ||
+      (actual.targets.length && validateUiReviewTargets(actual.targets, 'current.ui_self_review').length)) return false;
+  const checks = required.source_checks ?? [];
+  const currentChecks = actual.source_checks ?? [];
+  return sourceList(checks) && sourceList(currentChecks) &&
+    checks.every(kind => currentChecks.includes(kind) || actual.targets.some(t => t.source_checks?.includes(kind))) &&
+    required.targets.every(t => preservesApproved(t, actual.targets.find(other => other.id === t.id)));
+}
+
 function currentProof(records, current) {
   if (!isUiText(current?.associated_HEAD_or_diff) || !isUiFingerprint(current.config_fingerprint) ||
       !isUiFingerprint(current.environment_fingerprint)) return [];
@@ -121,6 +137,44 @@ function currentProof(records, current) {
 }
 
 const attributable = record => isUiText(record.evidence_ref) && record.redactions_applied === true && isUiText(record.critique);
+
+function compareSample(target, fixture, record, observations) {
+  const path = 'ui_self_review.' + target.id + '.' + fixture.id;
+  const blockers = target.checkpoints.filter(p => observations.get(p.id) !== fixtureExpectation(fixture, p))
+    .map(p => point('UI_REVIEW_CHECKPOINT_MISMATCH', path + '.' + p.id, 'the running UI failed the expected observation'));
+  const { screen, route, state, device, content_width_css_px, evidence_ref } = record;
+  return { blockers, sample: { target_id: target.id, fixture_id: fixture.id, screen, route, state, device,
+    content_width_css_px, evidence_ref, result: blockers.length ? 'FAIL' : 'PASS' } };
+}
+
+// An independent browser measurement can disprove a claim even when its reviewer never supplied a critique.
+// Check unreviewed current measurements from a validated inventory, including repeats of a selected sample.
+export function independentlyFailedUiSamples(current, review) {
+  const disputed = new Set(review.blockers
+    .filter(b => b.path.startsWith('ui_self_review.') &&
+      ['UI_REVIEW_NOT_VERIFIED', 'UI_REVIEW_CAPTURE_UNVERIFIED'].includes(b.code)).map(b => b.path));
+  if ((!disputed.size && !review.samples.length) || !Array.isArray(current?.ui_self_review?.targets)) return [];
+  const captures = currentProof(projectUiCaptureManifest(current.ui_captures) ?? [], current);
+  const failures = [];
+  for (const target of current.ui_self_review.targets) {
+    for (const fixture of target.fixtures) {
+      const selected = review.samples.find(s => s.target_id === target.id && s.fixture_id === fixture.id);
+      if (!selected && !disputed.has('ui_self_review.' + target.id + '.' + fixture.id)) continue;
+      const matches = captures.filter(c => c.target_id === target.id && c.fixture_id === fixture.id &&
+        c.source === 'real-browser' && isUiFingerprint(c.evidence_hash) && isUiText(c.evidence_ref) &&
+        [...uiSurfaceFields, 'content_width_css_px'].every(k => c[k] === target[k]) &&
+        (target.persona === undefined || target.persona === c.persona) && c.evidence_ref !== selected?.evidence_ref);
+      for (const capture of matches) {
+        if (!distinct(capture.observations, p => reviewValue(p.observed))) continue;
+        const observed = new Map(capture.observations.map(p => [p.id, p.observed]));
+        if (!target.checkpoints.every(p => observed.has(p.id)) || observed.size !== target.checkpoints.length) continue;
+        const comparison = compareSample(target, fixture, capture, observed);
+        if (comparison.blockers.length) failures.push(comparison);
+      }
+    }
+  }
+  return failures;
+}
 
 function reviewSample(target, fixture, records, captures) {
   const path = 'ui_self_review.' + target.id + '.' + fixture.id;
@@ -147,11 +201,7 @@ function reviewSample(target, fixture, records, captures) {
   if (!target.checkpoints.every(p => observations.has(p.id))) {
     return { blockers: [point('UI_REVIEW_NOT_VERIFIED', path, 'an expected checkpoint has no observation')] };
   }
-  const blockers = target.checkpoints.filter(p => observations.get(p.id) !== fixtureExpectation(fixture, p))
-    .map(p => point('UI_REVIEW_CHECKPOINT_MISMATCH', path + '.' + p.id, 'the running UI failed the expected observation'));
-  const { screen, route, state, device, content_width_css_px, evidence_ref } = record;
-  return { blockers, sample: { target_id: target.id, fixture_id: fixture.id, screen, route, state, device,
-    content_width_css_px, evidence_ref, result: blockers.length ? 'FAIL' : 'PASS' } };
+  return compareSample(target, fixture, record, observations);
 }
 
 function reviewSource(kind, records) {

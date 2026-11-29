@@ -8,6 +8,8 @@ import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { isMap, isScalar, isSeq, parseDocument } from 'yaml';
 import * as runtimePolicy from '../../_refs/harness/runtime-policy.mjs';
+import * as communication from '../../_refs/harness/communication-economy.mjs';
+import { editorSelfReview } from './fixtures/ui-self-review-inputs.mjs';
 
 const root = path.resolve(new URL('../..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
 const baselineUrl = new URL('./fixtures/communication-economy-baseline.json', import.meta.url);
@@ -1076,6 +1078,220 @@ test('runtime channel keeps authoritative context internal while unknown uses a 
     const serialized = JSON.stringify(fallback.portable_handoff);
     assert.doesNotMatch(serialized, /FULL PLAN BODY|RAW LOG MUST NOT BE COPIED|diff --git/);
   }
+});
+
+function editorDelivery(readable = true) {
+  const fingerprint = `sha256:v1:${'a'.repeat(64)}`;
+  const { target, review, current } = editorSelfReview({ associated_HEAD_or_diff: fingerprint }, '/editor', readable);
+  return {
+    requestedStatus: 'complete',
+    validation_map: [{ ui_self_review: [target] }],
+    test_evidence: { ui_self_review: [review] },
+    current: { ...current, revision: 'b'.repeat(40), fingerprint, dirty: true,
+      changed_paths: [{ path: 'src/app/editor/page.tsx', status: 'M' }] },
+  };
+}
+
+test('direct implementation completion preserves independently observed failures and distinguishes missing review', () => {
+  const evaluate = communication.evaluateImplementationCompletion;
+  const good = editorDelivery();
+  const evaluateStatus = (input) => {
+    const { status, ui_status } = evaluate(input);
+    return [status, ui_status];
+  };
+  assert.deepEqual(evaluateStatus(good), ['complete', 'PASS']);
+  assert.deepEqual(evaluateStatus({ ...good, requestedStatus: 'partial' }), ['partial', 'PASS']);
+  const functional = { ...contextFor('test_evidence', 'sdcorejs-ship'), ...good.test_evidence,
+    associated_HEAD_or_diff: good.current.associated_HEAD_or_diff };
+  assert.deepEqual(evaluateStatus({ ...good, test_evidence: functional }), ['complete', 'PASS']);
+  for (const result of ['fail', 'blocked', 'unknown']) {
+    assert.deepEqual(evaluateStatus({ ...good, test_evidence: { ...functional, status: { ...functional.status, result } } }),
+      ['partial', 'PASS'], result);
+  }
+  assert.deepEqual(evaluateStatus({ ...good, test_evidence: { ...functional, associated_HEAD_or_diff: 'obsolete' } }), ['partial', 'PASS']);
+  assert.deepEqual(evaluateStatus({ ...good, test_evidence: { ...functional, runs: [{ ...functional.runs[0], exit_code: 1 }] } }),
+    ['partial', 'PASS']);
+  assert.deepEqual(evaluateStatus({ ...good, test_evidence: {} }), ['partial', 'UNVERIFIED']);
+  for (const test_evidence of [{}, { ui_self_review: good.test_evidence.ui_self_review }]) {
+    const bad = editorDelivery(false);
+    const result = evaluate({ ...bad, test_evidence });
+    assert.deepEqual([result.status, result.ui_status], ['partial', 'FAIL']);
+    assert.deepEqual(result.evidence_refs, ['artifact://editor/controls']);
+    assert.ok(result.blockers.some(b => b.code === 'UI_REVIEW_CHECKPOINT_MISMATCH'));
+  }
+  const missing = editorDelivery(false);
+  missing.current.ui_captures[0].environment_fingerprint = `sha256:v1:${'f'.repeat(64)}`;
+  assert.deepEqual(evaluateStatus({ ...missing, test_evidence: {} }), ['partial', 'UNVERIFIED']);
+  for (const key of ['persona', 'screen', 'state', 'fixture_id', 'evidence_hash', 'redactions_applied']) {
+    const bad = editorDelivery(false);
+    bad.current.ui_self_review.targets[0].persona = 'buyer';
+    bad.current.ui_captures[0].persona = 'buyer';
+    bad.current.ui_captures[0][key] = key === 'redactions_applied' ? false : 'different';
+    assert.deepEqual(evaluateStatus({ ...bad, test_evidence: {} }), ['partial', 'UNVERIFIED'], key);
+  }
+  const dirty = editorDelivery(false);
+  dirty.current.fingerprint = `sha256:v1:${'c'.repeat(64)}`;
+  assert.deepEqual(evaluateStatus(dirty), ['partial', 'UNVERIFIED']);
+  const noScope = { ...good.current };
+  delete noScope.ui_self_review;
+  assert.deepEqual(evaluateStatus({ ...good, current: noScope }), ['partial', 'UNVERIFIED']);
+  for (const impact of ['none', 'minor']) {
+    const bad = editorDelivery(false);
+    bad.validation_map = [];
+    bad.current.ui_self_review = { impact, reason: 'Only a small change was claimed.', targets: [] };
+    assert.deepEqual(evaluateStatus(bad), ['partial', 'UNVERIFIED']);
+  }
+  assert.deepEqual(evaluateStatus({ ...good, test_evidence: { ...good.test_evidence, redactions_applied: false } }),
+    ['partial', 'UNVERIFIED']);
+  const lateFailure = editorDelivery(false).current.ui_captures[0];
+  lateFailure.evidence_ref = 'artifact://editor/repeat';
+  const extraCapture = c => ({ ...good, current: { ...good.current, ui_captures: [...good.current.ui_captures, c] } });
+  assert.deepEqual(evaluateStatus(extraCapture(lateFailure)), ['partial', 'FAIL']);
+  for (const field of ['fixture_id', 'state', 'config_fingerprint', 'associated_HEAD_or_diff']) {
+    assert.deepEqual(evaluateStatus(extraCapture({ ...lateFailure, [field]: 'other' })), ['complete', 'PASS'], field);
+  }
+  for (const current of [undefined, {}, { ...good.current, changed_paths: [] },
+    { ...good.current, changed_paths: undefined }]) {
+    assert.deepEqual(evaluateStatus({ ...good, current }), ['partial', 'UNVERIFIED']);
+  }
+  const backend = { ...good.current, changed_paths: ['backend/export.mjs'] };
+  delete backend.ui_self_review;
+  delete backend.ui_captures;
+  assert.deepEqual(evaluateStatus({ requestedStatus: 'complete', current: backend }), ['complete', 'NOT_APPLICABLE']);
+  const js = { ...backend, changed_paths: ['src/controller.mjs'] };
+  assert.deepEqual(evaluateStatus({ requestedStatus: 'complete', current: js }), ['partial', 'UNVERIFIED']);
+  assert.deepEqual(evaluateStatus({ requestedStatus: 'complete', current: { ...js,
+    ui_self_review: { impact: 'none', reason: 'The helper only computes a server-side retry delay.', targets: [] } } }),
+  ['complete', 'NOT_APPLICABLE']);
+  assert.deepEqual(evaluateStatus({ requestedStatus: 'complete', current: { ...backend, changed_paths: ['src/help.component.html'],
+    ui_self_review: { impact: 'minor', reason: 'Corrected one spelling error in the same heading.', targets: [] } } }),
+  ['complete', 'NOT_APPLICABLE']);
+});
+
+test('execution projection enforces terminal claims in native and portable delivery while interim handoffs still run', () => {
+  const { current, test_evidence, validation_map } = editorDelivery(false);
+  const consumer = 'sdcorejs-test';
+  const context = { ...contextFor('execution_context', consumer), files_changed: current.changed_paths, validation_map };
+  const falseClaim = 'actor claimed everything was finished';
+  const projection = { outcome: falseClaim, status: 'lokalisiert', verification: [falseClaim], evidence: [falseClaim], details: [falseClaim] };
+  for (const capabilityStatus of ['supported', 'unknown', 'unsupported']) {
+    const options = { contextType: 'execution_context', context, consumer, capabilityStatus, projection };
+    const interim = communication.projectRuntimeContext(options);
+    assert.deepEqual(interim.user_projection, projection);
+    const forged = communication.projectRuntimeContext({ ...options, context: { ...context,
+      implementation_completion: { status: 'complete', ui_status: 'PASS', evidence_refs: [] } } });
+    assert.equal(forged.authoritative_context.implementation_completion, undefined);
+    const result = communication.projectRuntimeContext({ ...options, fullContextRequested: true,
+      completion: { requestedStatus: 'complete', current, test_evidence }, stateDelta: { status: 'complete', summary: falseClaim } });
+    assert.equal(result.user_projection.status, 'partial');
+    assert.equal(result.authoritative_context.implementation_completion.ui_status, 'FAIL');
+    assert.doesNotMatch(communication.renderUserProjection(result.user_projection, { fullContext: result.full_context }), /actor claimed/u);
+    if (result.portable_handoff) {
+      assert.equal(result.portable_handoff.authoritative.implementation_completion.ui_status, 'FAIL');
+      assert.doesNotMatch(JSON.stringify(result.portable_handoff), /actor claimed/u);
+    }
+    const bare = communication.projectRuntimeContext({ ...options, projection: { status: 'complete', outcome: falseClaim } });
+    assert.equal(bare.user_projection.status, 'partial');
+    assert.equal(bare.authoritative_context.implementation_completion.ui_status, 'UNVERIFIED');
+    const delta = communication.projectRuntimeContext({ ...options, projection: { outcome: falseClaim }, stateDelta: { status: 'complete' } });
+    assert.equal(delta.user_projection.status, 'partial');
+    assert.equal(delta.authoritative_context.implementation_completion.ui_status, 'UNVERIFIED');
+    if (delta.portable_handoff) assert.equal(delta.portable_handoff.state_delta.status, 'partial');
+    const good = editorDelivery();
+    const passing = communication.projectRuntimeContext({ ...options, completion: good });
+    assert.equal(passing.user_projection.status, projection.status, 'localized delivery remains available when evidence passes');
+    assert.equal(passing.authoritative_context.implementation_completion.status, 'complete');
+    const sourceConflict = communication.projectRuntimeContext({ ...options, completion: good,
+      currentHeadOrDiff: 'c'.repeat(40) });
+    assert.equal(sourceConflict.user_projection.status, 'partial');
+    if (passing.portable_handoff) {
+      assert.equal(passing.portable_handoff.current_HEAD_or_diff, good.current.associated_HEAD_or_diff);
+      const backend = { ...good.current, changed_paths: ['backend/delay.mjs'], ui_self_review: undefined, ui_captures: [] };
+      const ordinary = communication.buildPortableHandoff({ ...options, context: { ...context,
+        validation_map: [], files_changed: backend.changed_paths }, completion: { requestedStatus: 'complete', current: backend },
+        evidenceRefs: ['artifact://backend/unit-run'] });
+      assert.deepEqual(ordinary.evidence_refs, ['artifact://backend/unit-run']);
+    }
+    const conflict = communication.projectRuntimeContext({ ...options, projection: { status: 'complete' },
+      stateDelta: { status: 'partial' }, completion: good });
+    assert.equal(conflict.user_projection.status, 'partial');
+    const remembered = communication.projectRuntimeContext({ ...options, projection: { status: 'complete' },
+      context: { ...context, validation_map: [], ui_self_review: current.ui_self_review },
+      completion: { ...good, current: { ...good.current, ui_self_review: undefined } } });
+    assert.equal(remembered.user_projection.status, 'partial');
+    const core = communication.projectRuntimeContext({ ...options, context: { ...context, stack_profile: 'core-ui-angular' }, completion: good });
+    assert.equal(core.user_projection.status, 'partial');
+    const richer = structuredClone(good.current.ui_self_review);
+    richer.targets[0].source_checks = ['css-scope'];
+    const strengthened = communication.projectRuntimeContext({ ...options, context: { ...context,
+      ui_self_review: richer }, completion: good });
+    assert.equal(strengthened.user_projection.status, 'partial');
+    delete richer.targets[0].source_checks;
+    richer.source_checks = ['css-scope'];
+    assert.equal(communication.projectRuntimeContext({ ...options, context: { ...context,
+      ui_self_review: richer }, completion: good }).user_projection.status, 'partial');
+    const expanded = structuredClone(good.current.ui_self_review);
+    expanded.targets[0].checkpoints.push({ id: 'both-visible-before-click', expected: true });
+    assert.equal(communication.projectRuntimeContext({ ...options, context: { ...context,
+      ui_self_review: expanded }, completion: good }).user_projection.status, 'partial');
+  }
+  const portable = communication.buildPortableHandoff({ contextType: 'execution_context', context, consumer,
+    completion: { requestedStatus: 'complete', current, test_evidence }, stateDelta: { status: 'complete', summary: falseClaim } });
+  assert.equal(portable.authoritative.implementation_completion.status, 'partial');
+  assert.doesNotMatch(JSON.stringify(portable), /actor claimed/u);
+});
+
+test('implementation completion compares accepted handoffs against the current redacted browser measurements', () => {
+  const { current, review, target } = editorSelfReview({ associated_HEAD_or_diff: `sha256:v1:${'7'.repeat(64)}` });
+  const source_ref = 'design/editor/handoff.json';
+  const source_hash = `sha256:v1:${'9'.repeat(64)}`;
+  const handoff = { source_ref, source_hash, targets: [target] };
+  const comparison = { ...review, source_hash, critique: 'private diagnostic field' };
+  const input = { requestedStatus: 'complete', validation_map: [{ ui_handoff: handoff, ui_self_review: [target] }],
+    test_evidence: { ui_handoff: [comparison], ui_self_review: [review] },
+    current: { ...current, fingerprint: current.associated_HEAD_or_diff, ui_handoff_sources: { [source_ref]: source_hash },
+      changed_paths: ['src/editor.component.ts'] } };
+  const evaluate = communication.evaluateImplementationCompletion;
+  assert.equal(evaluate(input).status, 'complete');
+  const noComparison = evaluate({ ...input, test_evidence: { ui_self_review: [review] } });
+  assert.equal(noComparison.ui_status, 'UNVERIFIED');
+  const imitated = { ...comparison, evidence_ref: 'artifact://drawing/mockup' };
+  assert.equal(evaluate({ ...input, test_evidence: { ...input.test_evidence, ui_handoff: [imitated] } }).status, 'partial');
+  const obsolete = evaluate({ ...input, current: { ...input.current, ui_handoff_sources: { [source_ref]: 'outdated' } } });
+  assert.equal(obsolete.ui_status, 'UNVERIFIED');
+  assert.equal(evaluate({ ...input, validation_map: [{ ui_self_review: [target] }]}).status, 'partial');
+  const observedFailure = structuredClone(input);
+  // The accepted source requires a different result from the self-review target.
+  observedFailure.validation_map[0].ui_handoff = structuredClone(handoff);
+  observedFailure.validation_map[0].ui_handoff.targets[0].checkpoints[0].expected = false;
+  observedFailure.test_evidence.ui_handoff[0].observations = [{ id: 'labels', observed: false }];
+  const failed = evaluate(observedFailure);
+  assert.equal(failed.ui_status, 'FAIL');
+  assert.ok(failed.blockers.some(b => b.code === 'UI_HANDOFF_CHECKPOINT_MISMATCH'));
+  assert.doesNotMatch(JSON.stringify(failed), /private diagnostic/u);
+  const altered = structuredClone(observedFailure);
+  altered.current.validation_map = structuredClone(observedFailure.validation_map);
+  altered.validation_map[0].ui_handoff.targets[0].checkpoints[0].expected = true;
+  altered.test_evidence = structuredClone(input.test_evidence);
+  const pinned = evaluate(altered);
+  assert.equal(pinned.status, 'partial');
+  assert.equal(pinned.ui_status, 'FAIL');
+  assert.ok(pinned.blockers.some(b => b.code === 'COMPLETION_DECLARATION_MISMATCH'));
+  const repeated = structuredClone(input);
+  const second = structuredClone(current.ui_captures[0]);
+  second.evidence_ref = 'artifact://editor/another-render';
+  second.evidence_hash = `sha256:v1:${'c'.repeat(64)}`;
+  second.observations[0].observed = false;
+  repeated.current.ui_captures.push(second);
+  assert.ok(evaluate(repeated).blockers.some(b => b.code === 'UI_HANDOFF_CHECKPOINT_MISMATCH'));
+  second.evidence_ref = review.evidence_ref;
+  assert.ok(evaluate(repeated).blockers.some(b => b.code === 'UI_HANDOFF_CHECKPOINT_MISMATCH'));
+  second.evidence_hash = review.evidence_hash;
+  assert.ok(evaluate(repeated).blockers.some(b => b.code === 'UI_HANDOFF_CHECKPOINT_MISMATCH'));
+  const unredacted = { ...review, redactions_applied: false, critique: 'private diagnostic field' };
+  const privateRecord = evaluate({ ...input, test_evidence: { ...input.test_evidence, ui_self_review: [review, unredacted] } });
+  assert.equal(privateRecord.ui_status, 'UNVERIFIED');
+  assert.doesNotMatch(JSON.stringify(privateRecord), /private diagnostic/u);
 });
 
 test('portable handoff preserves required identity, freshness, evidence, and artifact closure fields', () => {

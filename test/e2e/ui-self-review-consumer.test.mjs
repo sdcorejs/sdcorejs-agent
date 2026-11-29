@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import { mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -9,6 +11,69 @@ import { editorSelfReview } from './fixtures/ui-self-review-inputs.mjs';
 const root = process.env.SDCOREJS_UI_SKILL_ROOT ?? fileURLToPath(new URL('../../codex/skills', import.meta.url));
 const owners = { angular: 'sdcorejs-angular', next: 'sdcorejs-nextjs', generic: 'sdcorejs-execute-plan' };
 const runtime = await import(pathToFileURL(resolve(root, '_refs/shared/validation-map.mjs')));
+
+test('direct UI completion checks the final editor evidence at the installed command', () => {
+  const command = resolve(root, '_refs/harness/verify-ui.mjs');
+  const revision = 'a'.repeat(40);
+  function run(labelsReadable, includeReview) {
+    const { current, target, review } = editorSelfReview({ associated_HEAD_or_diff: revision }, '/editor', labelsReadable);
+    Object.assign(current, {
+      revision, fingerprint: `sha256:v1:${'b'.repeat(64)}`, dirty: false,
+      changed_paths: ['src/app/editor/page.tsx'],
+    });
+    const request = { current, validation_map: [{ ui_self_review: [target] }],
+      test_evidence: { ui_self_review: includeReview ? [review] : [] } };
+    const reply = spawnSync(process.execPath, [command], { input: JSON.stringify(request), encoding: 'utf8' });
+    assert.equal(reply.stderr, '');
+    const result = JSON.parse(reply.stdout);
+    return { exit: reply.status, status: result.status, ui: result.ui_status };
+  }
+  assert.deepEqual(run(true, true), { exit: 0, status: 'complete', ui: 'PASS' });
+  assert.deepEqual(run(false, true), { exit: 1, status: 'partial', ui: 'FAIL' });
+  assert.deepEqual(run(true, false), { exit: 1, status: 'partial', ui: 'UNVERIFIED' });
+  assert.deepEqual(run(false, false), { exit: 1, status: 'partial', ui: 'FAIL' });
+  const malformed = spawnSync(process.execPath, [command], { input: 'private-diagnostic{', encoding: 'utf8' });
+  assert.equal(malformed.status, 2);
+  assert.doesNotMatch(malformed.stdout + malformed.stderr, /private-diagnostic/);
+  const unknown = spawnSync(process.execPath, [command], { input: '{}', encoding: 'utf8' });
+  assert.notEqual(unknown.status, 0);
+});
+
+test('a linked skill command still rejects missing proof', { skip: process.platform === 'win32' && 'Creating symlinks can require elevated privileges' }, async t => {
+  const directory = await mkdtemp(resolve(tmpdir(), 'sdcorejs-direct-ui-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const linked = resolve(directory, 'verify-ui.mjs');
+  await symlink(resolve(root, '_refs/harness/verify-ui.mjs'), linked);
+  const result = spawnSync(process.execPath, [linked], { input: '{}', encoding: 'utf8' });
+  assert.equal(result.status, 1, result.stderr);
+  assert.equal(JSON.parse(result.stdout).status, 'partial');
+});
+
+test('a separately supplied observer record controls terminal UI verification', async t => {
+  const directory = await mkdtemp(resolve(tmpdir(), 'sdcorejs-ui-observer-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const revision = 'a'.repeat(40);
+  const failed = editorSelfReview({ associated_HEAD_or_diff: revision }, '/editor', false);
+  const claimed = editorSelfReview({ associated_HEAD_or_diff: revision }, '/editor', true);
+  const approved = [{ ui_self_review: [failed.target] }];
+  Object.assign(failed.current, { revision, dirty: false, changed_paths: ['app/editor/page.tsx'], validation_map: approved });
+  const observer = resolve(directory, 'current.json');
+  await writeFile(observer, JSON.stringify(failed.current));
+  const command = resolve(root, '_refs/harness/verify-ui.mjs');
+  const run = request => spawnSync(process.execPath, [command, '--current', observer], { input: JSON.stringify(request), encoding: 'utf8' });
+  const review = { test_evidence: { ui_self_review: [claimed.review] } };
+  const checked = run(review);
+  assert.equal(checked.status, 1, checked.stderr);
+  assert.equal(JSON.parse(checked.stdout).ui_status, 'FAIL');
+  assert.equal(run({ ...review, validation_map: approved }).status, 1);
+  const weakened = structuredClone(approved);
+  weakened[0].ui_self_review[0].checkpoints[0].expected = false;
+  assert.equal(run({ ...review, validation_map: weakened }).status, 2);
+  assert.equal(run({ ...review, validation_map: [] }).status, 2);
+  assert.equal(run({ ...review, current: claimed.current }).status, 2);
+  assert.equal(run({ ...review, changedPaths: ['server/report.mjs'] }).status, 2);
+});
+
 for (const [track, executor] of Object.entries(owners)) {
   for (const approved of [false, true]) {
     test('installed ' + track + (approved ? ' approved plan' : ' direct execution') + ' exposes and enforces the review contract', async () => {
