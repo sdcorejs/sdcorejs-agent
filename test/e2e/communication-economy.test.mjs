@@ -1168,6 +1168,21 @@ test('direct implementation completion preserves independently observed failures
   ['complete', 'NOT_APPLICABLE']);
 });
 
+test('root repository documents need no UI review while site content and explicit UI commitments do', () => {
+  const { current, validation_map } = editorDelivery();
+  const source = { fingerprint: current.fingerprint, associated_HEAD_or_diff: current.associated_HEAD_or_diff };
+  const check = (changed_paths, plan) => communication.evaluateImplementationCompletion({
+    requestedStatus: 'complete', current: { ...source, changed_paths }, validation_map: plan,
+  });
+  for (const name of ['README.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'LICENSE', '.gitattributes', '.gitignore']) {
+    assert.equal(check([name]).ui_status, 'NOT_APPLICABLE', name);
+  }
+  for (const name of ['content/README.md', 'site/CHANGELOG.md', 'README.mdx', 'src/app/catalog/page.mdx', 'package.json']) {
+    assert.equal(check(['README.md', name]).status, 'partial', name);
+  }
+  assert.equal(check(['README.md'], validation_map).status, 'partial');
+});
+
 test('execution projection enforces terminal claims in native and portable delivery while interim handoffs still run', () => {
   const { current, test_evidence, validation_map } = editorDelivery(false);
   const consumer = 'sdcorejs-test';

@@ -86,6 +86,7 @@ const apiPath = /(?:^|\/)(?:pages\/api\/|app\/(?:.*\/)?route\.[jt]s$)/iu;
 const uiPath = /\.(?:html?|tsx|jsx|vue|svelte|astro|razor|xaml|cshtml)$|\.(?:component|view|screen)\.[jt]s$/iu;
 const auxiliaryPath = /(?:^|\/)(?:node_modules|__tests__|__fixtures__|fixtures|e2e|tests?|stories)(?:\/|$)|\.(?:test|spec|stories)\.[^.]+$/iu;
 const nonProductRoot = /^(?:docs?|documentation|tests?|e2e|fixtures|__fixtures__|examples?\/fixtures)\//iu;
+const rootRepositoryFile = /^(?:\.\/)?(?:(?:readme|changelog|contributing|code_of_conduct|security)\.md|(?:license|notice)(?:\.(?:md|txt))?|\.(?:gitignore|gitattributes|mailmap|editorconfig))$/iu;
 const angularRoutes = /(?:^|\/)(?:[^/]+\.routes|[^/]+-routing\.module)\.ts$|(?:^|\/)app\/(?:.*\/)?routes\.ts$/iu;
 const backendPath = /(?:^|\/)(?:backend|server|api)\/|\.(?:controller|resolver)\.[jt]s$/iu;
 
@@ -94,7 +95,7 @@ function inspectPaths(changes) {
   let onlyKnownNonVisual = changes.length > 0;
   for (const change of changes) {
     const path = (typeof change === 'string' ? change : change.path).replaceAll('\\', '/');
-    if (nonProductRoot.test(path) || apiPath.test(path)) continue;
+    if (rootRepositoryFile.test(path) || nonProductRoot.test(path) || apiPath.test(path)) continue;
     const route = routePath.test(path);
     if (!route && auxiliaryPath.test(path)) continue;
     const visiblePath = route || angularRoutes.test(path) || uiPath.test(path) || stylePath.test(path);
