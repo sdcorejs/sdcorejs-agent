@@ -30,6 +30,7 @@ jobs:
           cp authoring/evals/ui-self-review/core-fixture/package.json "$deps/"
           npm install --prefix "$deps" --ignore-scripts --no-audit --no-fund
           npm install --prefix "$driver" --no-audit --no-fund playwright-core@1.56.1
+          npm install --prefix "$RUNNER_TEMP/ui-release" --ignore-scripts --no-audit --no-fund sdcorejs-agent@1.1.0
           "$driver/node_modules/.bin/playwright-core" install --with-deps chromium
           chromium="$(node -e 'process.stdout.write(require(process.argv[1]).chromium.executablePath())' "$driver/node_modules/playwright-core")"
           printf 'SDCOREJS_PLAYWRIGHT_MODULE=%s/node_modules/playwright-core/index.mjs\nSDCOREJS_CHROMIUM_PATH=%s\n' "$driver" "$chromium" >> "$GITHUB_ENV"
@@ -38,6 +39,8 @@ jobs:
         run: |
           set -euo pipefail
           node authoring/evals/ui-self-review/browser.mjs "$RUNNER_TEMP/ui-browser-results"
+          node authoring/evals/ui-self-review/browser-compare.mjs "$RUNNER_TEMP/ui-browser-results" \
+            "$RUNNER_TEMP/ui-release/node_modules/sdcorejs-agent" --timing > "$RUNNER_TEMP/ui-browser-results/comparison.json"
           node authoring/evals/ui-self-review/core-browser.mjs "$RUNNER_TEMP/ui-core" "$RUNNER_TEMP/ui-core-results"
       - uses: actions/upload-artifact@v4
         if: always()
