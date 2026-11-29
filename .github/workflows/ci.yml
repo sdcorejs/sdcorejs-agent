@@ -12,7 +12,8 @@ permissions:
 jobs:
   ui-self-review:
     name: UI self-review in Chromium
-    runs-on: ubuntu-latest
+    # Playwright 1.56.1 supplies the Chromium 141 binary used by the benchmark on Ubuntu 24.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
