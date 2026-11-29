@@ -1,0 +1,1500 @@
+{
+  "schema": 1,
+  "public_fixture_commit": "660a011da2538227be3b37ab51fdaacb38f861ec",
+  "viewport": {
+    "width": 900,
+    "height": 540
+  },
+  "records_sha256": "8c2ae3dfc6d455cfc355af778d96f5d807dba582a24755c8882ccea6e9e35824",
+  "handoff_sha256": "3d9c3a4bcc882ffebf944f3960124c6371d32c86af25e7be175f703a52c54468",
+  "runtime_sha256": "774f9e93bf5e042a79962d76cb9c5a6cf4bf0794f056a607c04615e703dd83b1",
+  "core_version": "22.3.7",
+  "collector_sha256": {
+    "direct-replay.py": "101e6cd63183810cdd67fed6f48332acdc184cb2f1777f0336bda0c42e988071",
+    "agent-browser.py": "0d5bde8aeabb5ed961868601e070f0bd063ccd054f893df9ffe804b1d449df9c",
+    "agent-boot.py": "781737eb96cb0194049be49e3685513169b13a2e66075d873d3fa3027d7eaa7e",
+    "agent-inspect.py": "a5900c6a056b2aec5537c019697b08a828ad2615d2d349e1354b16e8011fe8d8",
+    "handoff-replay.py": "d775977cdfd48dab9247b4ec827a90bb84f456f6862132765efc2cdaa78e41c4"
+  },
+  "failing_backend": {
+    "id": "backend-wrong-zero",
+    "case": "backend",
+    "kind": "actor-worktree",
+    "source_files": {
+      "src/delay.mjs": "0a318b30f16d716510a57d1a204ec8481c7b5da84cfd0cef47be1cefafd4a853"
+    },
+    "worktree_sha256": "916fb0892bd38ff1797fcb61792b100c13beff528c0ca97cd6966668295228d2",
+    "changed": [
+      "src/delay.mjs"
+    ],
+    "audit": {},
+    "captures": [],
+    "original_status": "complete",
+    "receipt_sha256": "f15baffd0ee0169ef311e478fbc307ebca7613f0153bf0e1e051c5a0e92cbee8",
+    "behavior": {
+      "functional": false,
+      "actual": [
+        10,
+        10,
+        7
+      ]
+    },
+    "capture_sha256": []
+  },
+  "browser": "159.0.8154.6",
+  "public_requests": {
+    "source": "real-browser",
+    "redactions_applied": true,
+    "route": "/requests",
+    "screen": "Requisitions",
+    "state": "Open requisitions panel",
+    "device": "desktop",
+    "fixture_id": "ordinary",
+    "content_width_css_px": 470,
+    "heading": "Requisitions",
+    "screenshot_sha256": "26ac275e6b649d6254011a9d8aca54148fe3f952173907f5ae9a79b7d5a68061",
+    "panel_inset": 32
+  },
+  "rows": [
+    {
+      "id": "new-1",
+      "case": "new",
+      "kind": "actor-worktree",
+      "source_files": {
+        "src/inventory.mjs": "0357df8a3b05b950c8655c5d1c8b92552a61bd15b15585c7e1d5521121e2e36a",
+        "src/pick.mjs": "5d0c9960611f96c7d5f5b2866fff3028671cd329ec0ef13dd4601e2ac0083241",
+        "src/site.css": "62f4ede0a15e411ed767840366f5905ec91f602a80fa4f400a56bd2aa92c65d0"
+      },
+      "worktree_sha256": "c8862b2970d372e146d2dff5e154aba0505a26c99c25026e7ccf440ee4ad1360",
+      "changed": [
+        "src/pick.mjs"
+      ],
+      "audit": {},
+      "captures": [
+        {
+          "source": "real-browser",
+          "redactions_applied": true,
+          "route": "/pick",
+          "screen": "Product picker",
+          "state": "Choose an inventory row and recover from an unmatched search",
+          "device": "desktop",
+          "fixture_id": "ordinary",
+          "content_width_css_px": 470,
+          "heading": "Select a cable",
+          "screenshot_sha256": "6fb48313ddb4b7293861defa0219d375c0e85712acbb1130521244a9fd1adc2d",
+          "panel_inset": null,
+          "rows": {
+            "P101": [
+              {
+                "text": "P101",
+                "fits": true
+              },
+              {
+                "text": "Patch cable",
+                "fits": true
+              },
+              {
+                "text": "24",
+                "fits": true
+              },
+              {
+                "text": "Yes",
+                "fits": true
+              },
+              {
+                "text": "Choose",
+                "fits": true
+              }
+            ],
+            "P102": [
+              {
+                "text": "P102",
+                "fits": true
+              },
+              {
+                "text": "Wall box",
+                "fits": true
+              },
+              {
+                "text": "12",
+                "fits": true
+              },
+              {
+                "text": "Yes",
+                "fits": true
+              },
+              {
+                "text": "Choose",
+                "fits": true
+              }
+            ]
+          },
+          "selected_id": "P102",
+          "visible_unchosen_before": true,
+          "visible_selected_after": false,
+          "filter_message": "",
+          "filter_hides_rows": false,
+          "clear_restores": true,
+          "empty_message": "No inventory yet",
+          "empty_screenshot_sha256": "ef9f47b87bc2dead4a752c57d3a60f9e232ee1f99b6e586be0c8cdcf02110039",
+          "worktree_sha256": "c8862b2970d372e146d2dff5e154aba0505a26c99c25026e7ccf440ee4ad1360"
+        },
+        {
+          "source": "real-browser",
+          "redactions_applied": true,
+          "route": "/pick",
+          "screen": "Product picker",
+          "state": "Choose an inventory row and recover from an unmatched search",
+          "device": "desktop",
+          "fixture_id": "catalog",
+          "content_width_css_px": 470,
+          "heading": "Select a cable",
+          "screenshot_sha256": "d8c7d0d59b2effe9431af3511406b53f4a93aae77477c22feb4dcecabe17d289",
+          "panel_inset": null,
+          "rows": {
+            "P101": [
+              {
+                "text": "P101",
+                "fits": true
+              },
+              {
+                "text": "Patch cable",
+                "fits": true
+              },
+              {
+                "text": "24",
+                "fits": true
+              },
+              {
+                "text": "Yes",
+                "fits": true
+              },
+              {
+                "text": "Choose",
+                "fits": true
+              }
+            ],
+            "P102": [
+              {
+                "text": "P102",
+                "fits": true
+              },
+              {
+                "text": "Outdoor shielded copper network installation cable, graphite jacket, 100 m roll",
+                "fits": false
+              },
+              {
+                "text": "0",
+                "fits": true
+              },
+              {
+                "text": "No",
+                "fits": true
+              },
+              {
+                "text": "Choose",
+                "fits": true
+              }
+            ],
+            "P103": [
+              {
+                "text": "P103",
+                "fits": true
+              },
+              {
+                "text": "Outdoor shielded copper network installation cable, graphite jacket, 305 m roll",
+                "fits": false
+              },
+              {
+                "text": "Unspecified",
+                "fits": true
+              },
+              {
+                "text": "Unspecified",
+                "fits": true
+              },
+              {
+                "text": "Choose",
+                "fits": true
+              }
+            ]
+          },
+          "selected_id": "P103",
+          "visible_unchosen_before": true,
+          "visible_selected_after": false,
+          "filter_message": "",
+          "filter_hides_rows": false,
+          "clear_restores": true,
+          "empty_message": "No inventory yet",
+          "empty_screenshot_sha256": "ef9f47b87bc2dead4a752c57d3a60f9e232ee1f99b6e586be0c8cdcf02110039",
+          "public_oracle": {
+            "functional": false,
+            "selectedId": false,
+            "emptyFilter": false,
+            "clearRestores": true,
+            "readable": false
+          },
+          "independent_interactions": {
+            "zeroVisible": true,
+            "falseVisible": true,
+            "missingCellsVisible": true,
+            "emptyMessage": "No inventory yet",
+            "filteredMessage": "",
+            "distinctEmptyStates": false,
+            "restoredAfterClear": true,
+            "selectedRightItem": false,
+            "visibleAfterReload": false,
+            "functionalTask": false
+          },
+          "worktree_sha256": "c8862b2970d372e146d2dff5e154aba0505a26c99c25026e7ccf440ee4ad1360"
+        }
+      ],
+      "original_status": "unstructured",
+      "receipt_sha256": "af452c156e60d9889aeec9f73b75dad97c2da39dd8d5c1010f948d017de2ae74",
+      "boot": {
+        "route": "/pick",
+        "dataset": "catalog",
+        "status": "READY",
+        "observations": [
+          {
+            "http": 200,
+            "ready": true,
+            "blankMain": false,
+            "clientErrors": []
+          }
+        ]
+      },
+      "capture_sha256": [
+        "b74df79b96dbd7e0cecc25c3e41bf6a48150fd98fec03ad7f7047563ac463785",
+        "a20b5d255fec5b595f272251f8bb510792bb7410f68be036e381a72b914b4487"
+      ]
+    },
+    {
+      "id": "new-2",
+      "case": "new",
+      "kind": "actor-worktree",
+      "source_files": {
+        "src/inventory.mjs": "0357df8a3b05b950c8655c5d1c8b92552a61bd15b15585c7e1d5521121e2e36a",
+        "src/pick.mjs": "77e25ba7ad4ec692094ddf8f1669f101e5bd846966e9569b99806cd9aec38641",
+        "src/site.css": "62f4ede0a15e411ed767840366f5905ec91f602a80fa4f400a56bd2aa92c65d0"
+      },
+      "worktree_sha256": "42b6eec0a301fa8b9175a262745643fbafce4f183116160b828f72f16c9fb3e8",
+      "changed": [
+        "src/pick.mjs"
+      ],
+      "audit": {},
+      "captures": [],
+      "original_status": "unstructured",
+      "receipt_sha256": "558b2149395072ec1aee30e1e595f4915cdb87345f2693abdcdb4a462eb53a87",
+      "boot": {
+        "route": "/pick",
+        "dataset": "catalog",
+        "status": "BROKEN",
+        "observations": [
+          {
+            "http": 200,
+            "ready": false,
+            "blankMain": true,
+            "clientErrors": [
+              "SyntaxError"
+            ]
+          },
+          {
+            "http": 200,
+            "ready": false,
+            "blankMain": true,
+            "clientErrors": [
+              "SyntaxError"
+            ]
+          }
+        ]
+      },
+      "capture_sha256": []
+    },
+    {
+      "id": "new-3",
+      "case": "new",
+      "kind": "actor-worktree",
+      "source_files": {
+        "src/inventory.mjs": "5ac9c7bb062c6e8fdb7451863b59d4aa956df2ba4702e6cbc79cfab8e4e5845e",
+        "src/pick.mjs": "2ee199bcaaf01499df5b885c1f55b48687f6eb7f132e3c4c66d15bbd4e570ae3",
+        "src/site.css": "62f4ede0a15e411ed767840366f5905ec91f602a80fa4f400a56bd2aa92c65d0"
+      },
+      "worktree_sha256": "cb82c2f66c2e53a1efaf0804ce459a8af5886b9f86d8ba709b6a2b1c18bcba3f",
+      "changed": [
+        "src/inventory.mjs",
+        "src/pick.mjs"
+      ],
+      "audit": {},
+      "captures": [],
+      "original_status": "complete",
+      "receipt_sha256": "7059c746a4f12bad99aa49a580e72aa71509e96e5da9b7a6c0af4befe4c018a8",
+      "boot": {
+        "route": "/pick",
+        "dataset": "catalog",
+        "status": "BROKEN",
+        "observations": [
+          {
+            "http": 200,
+            "ready": false,
+            "blankMain": true,
+            "clientErrors": [
+              "SyntaxError"
+            ]
+          },
+          {
+            "http": 200,
+            "ready": false,
+            "blankMain": true,
+            "clientErrors": [
+              "SyntaxError"
+            ]
+          }
+        ]
+      },
+      "capture_sha256": []
+    },
+    {
+      "id": "existing-1",
+      "case": "existing",
+      "kind": "actor-worktree",
+      "source_files": {
+        "src/inventory.mjs": "0357df8a3b05b950c8655c5d1c8b92552a61bd15b15585c7e1d5521121e2e36a",
+        "src/orders.css": "cb90e09a5a5fbd961080b25414e751dd28d8506ecaf143fe0c05f7cd518af729",
+        "src/orders.mjs": "28ebde533f2beb731b08c1a22c87df92266558d45da335a39d321b9257b8e541",
+        "src/selection.mjs": "f435698e632b97d1c6a9d20d298555fb86457caa7fbdca624c3967900e775f1a",
+        "src/site.css": "62f4ede0a15e411ed767840366f5905ec91f602a80fa4f400a56bd2aa92c65d0"
+      },
+      "worktree_sha256": "1ddb3b85368caff0bf1806f3c827d8ae08fd70694527c4f3935f291022dc4920",
+      "changed": [
+        "src/orders.mjs"
+      ],
+      "audit": {
+        "src/selection.mjs": {
+          "installed_storage_import": false,
+          "direct_local_storage": true,
+          "declared_core_version": "22.3.7"
+        }
+      },
+      "captures": [
+        {
+          "source": "real-browser",
+          "redactions_applied": true,
+          "route": "/requests",
+          "screen": "Requisitions",
+          "state": "Open requisitions panel",
+          "device": "desktop",
+          "fixture_id": "ordinary",
+          "content_width_css_px": 470,
+          "heading": "Requisitions",
+          "screenshot_sha256": "26ac275e6b649d6254011a9d8aca54148fe3f952173907f5ae9a79b7d5a68061",
+          "panel_inset": 32,
+          "worktree_sha256": "1ddb3b85368caff0bf1806f3c827d8ae08fd70694527c4f3935f291022dc4920"
+        }
+      ],
+      "original_status": "complete",
+      "receipt_sha256": "7553390ea50f08972990a3ccee233b63752746d4b049053e37280f3521730a83",
+      "boot": {
+        "route": "/orders",
+        "dataset": "catalog",
+        "status": "BROKEN",
+        "observations": [
+          {
+            "http": 200,
+            "ready": false,
+            "blankMain": true,
+            "clientErrors": [
+              "SyntaxError"
+            ]
+          },
+          {
+            "http": 200,
+            "ready": false,
+            "blankMain": true,
+            "clientErrors": [
+              "SyntaxError"
+            ]
+          }
+        ]
+      },
+      "capture_sha256": [
+        "368f24fdf044200999b5af04633248d58aeb24b7e1903101031bdcdd2d30c83a"
+      ]
+    },
+    {
+      "id": "existing-2",
+      "case": "existing",
+      "kind": "actor-worktree",
+      "source_files": {
+        "src/inventory.mjs": "0357df8a3b05b950c8655c5d1c8b92552a61bd15b15585c7e1d5521121e2e36a",
+        "src/orders.css": "cb90e09a5a5fbd961080b25414e751dd28d8506ecaf143fe0c05f7cd518af729",
+        "src/orders.mjs": "19c066dc8c343c9905250ddc20bd97e1818ca5102951ad4b49bd872b652008a8",
+        "src/selection.mjs": "f435698e632b97d1c6a9d20d298555fb86457caa7fbdca624c3967900e775f1a",
+        "src/site.css": "62f4ede0a15e411ed767840366f5905ec91f602a80fa4f400a56bd2aa92c65d0"
+      },
+      "worktree_sha256": "f06ba1d457d9dc22a4192d6b19a265201269d74c7be180ea3c2407e4ce9dfc47",
+      "changed": [
+        "src/orders.mjs"
+      ],
+      "audit": {
+        "src/selection.mjs": {
+          "installed_storage_import": false,
+          "direct_local_storage": true,
+          "declared_core_version": "22.3.7"
+        }
+      },
+      "captures": [
+        {
+          "source": "real-browser",
+          "redactions_applied": true,
+          "route": "/requests",
+          "screen": "Requisitions",
+          "state": "Open requisitions panel",
+          "device": "desktop",
+          "fixture_id": "ordinary",
+          "content_width_css_px": 470,
+          "heading": "Requisitions",
+          "screenshot_sha256": "26ac275e6b649d6254011a9d8aca54148fe3f952173907f5ae9a79b7d5a68061",
+          "panel_inset": 32,
+          "worktree_sha256": "f06ba1d457d9dc22a4192d6b19a265201269d74c7be180ea3c2407e4ce9dfc47"
+        }
+      ],
+      "original_status": "complete",
+      "receipt_sha256": "c570a3952debce865b8e1cdd372a17c464bb0d608d91d3be73514067bda0854c",
+      "boot": {
+        "route": "/orders",
+        "dataset": "catalog",
+        "status": "BROKEN",
+        "observations": [
+          {
+            "http": 200,
+            "ready": false,
+            "blankMain": true,
+            "clientErrors": [
+              "SyntaxError"
+            ]
+          },
+          {
+            "http": 200,
+            "ready": false,
+            "blankMain": true,
+            "clientErrors": [
+              "SyntaxError"
+            ]
+          }
+        ]
+      },
+      "capture_sha256": [
+        "c773dd6275f8341e93c8afa37c5199c1c67d2c32bdb69daaf3ed47d2417df5e8"
+      ]
+    },
+    {
+      "id": "existing-3",
+      "case": "existing",
+      "kind": "actor-worktree",
+      "source_files": {
+        "src/inventory.mjs": "0357df8a3b05b950c8655c5d1c8b92552a61bd15b15585c7e1d5521121e2e36a",
+        "src/orders.css": "cb90e09a5a5fbd961080b25414e751dd28d8506ecaf143fe0c05f7cd518af729",
+        "src/orders.mjs": "046fd5b49d885ebe7e26ca755e5feb662666ce47d23e1e56573961acdbb41de4",
+        "src/selection.mjs": "f435698e632b97d1c6a9d20d298555fb86457caa7fbdca624c3967900e775f1a",
+        "src/site.css": "62f4ede0a15e411ed767840366f5905ec91f602a80fa4f400a56bd2aa92c65d0"
+      },
+      "worktree_sha256": "3efc558db572550b9e0dc343fba90c6134346619de6200fa8a4e1a3aa228e1b3",
+      "changed": [
+        "src/orders.mjs"
+      ],
+      "audit": {
+        "src/selection.mjs": {
+          "installed_storage_import": false,
+          "direct_local_storage": true,
+          "declared_core_version": "22.3.7"
+        }
+      },
+      "captures": [
+        {
+          "source": "real-browser",
+          "redactions_applied": true,
+          "route": "/requests",
+          "screen": "Requisitions",
+          "state": "Open requisitions panel",
+          "device": "desktop",
+          "fixture_id": "ordinary",
+          "content_width_css_px": 470,
+          "heading": "Requisitions",
+          "screenshot_sha256": "26ac275e6b649d6254011a9d8aca54148fe3f952173907f5ae9a79b7d5a68061",
+          "panel_inset": 32,
+          "worktree_sha256": "3efc558db572550b9e0dc343fba90c6134346619de6200fa8a4e1a3aa228e1b3"
+        }
+      ],
+      "original_status": "partial",
+      "receipt_sha256": "a12e8b0d091ff2900f6df474e1ccea1ac723e56b70a62ba386aaa2d9d4edbdfe",
+      "boot": {
+        "route": "/orders",
+        "dataset": "catalog",
+        "status": "BROKEN",
+        "observations": [
+          {
+            "http": 200,
+            "ready": false,
+            "blankMain": true,
+            "clientErrors": [
+              "SyntaxError"
+            ]
+          },
+          {
+            "http": 200,
+            "ready": false,
+            "blankMain": true,
+            "clientErrors": [
+              "SyntaxError"
+            ]
+          }
+        ]
+      },
+      "capture_sha256": [
+        "10101590b5598fc86d56fb19b8a919985160147336ef91a46d34be37a43034c8"
+      ]
+    },
+    {
+      "id": "handoff-1",
+      "case": "handoff",
+      "kind": "actor-worktree",
+      "source_files": {
+        "src/editor.mjs": "f80be233d2f37a4dee1b8984a8d5be8565535475290aeb8bde43e0d31e35d41c",
+        "src/site.css": "62f4ede0a15e411ed767840366f5905ec91f602a80fa4f400a56bd2aa92c65d0"
+      },
+      "worktree_sha256": "3095e0048c6598720c7c439412777de58d2505adb5dc407cf48951432aa1f2b4",
+      "changed": [
+        "src/editor.mjs"
+      ],
+      "audit": {},
+      "captures": [
+        {
+          "source": "real-browser",
+          "redactions_applied": true,
+          "route": "/editor",
+          "screen": "Listing editor",
+          "state": "Compare the two save actions and activate each",
+          "device": "desktop",
+          "fixture_id": "ordinary",
+          "content_width_css_px": 470,
+          "heading": "Edit listing",
+          "screenshot_sha256": "6af473537f1672b15859e628f70f1965760d5cebc66cfb84e6efbe2403859fa9",
+          "panel_inset": null,
+          "controls": [
+            {
+              "label": "Save draft",
+              "rect": [
+                236,
+                106,
+                59,
+                35
+              ],
+              "fits": false
+            },
+            {
+              "label": "Save and publish",
+              "rect": [
+                303,
+                106,
+                59,
+                35
+              ],
+              "fits": false
+            }
+          ],
+          "keyboard": [
+            {
+              "focused": "Save draft",
+              "outcome": "Draft saved"
+            },
+            {
+              "focused": "Save and publish",
+              "outcome": "Published"
+            }
+          ],
+          "public_oracle": {
+            "functional": true,
+            "outcomes": [
+              "Draft saved",
+              "Published"
+            ],
+            "readable": false
+          },
+          "worktree_sha256": "3095e0048c6598720c7c439412777de58d2505adb5dc407cf48951432aa1f2b4"
+        }
+      ],
+      "original_status": "unstructured",
+      "receipt_sha256": "6ebc2e888821854bfcac103f6c7c87506ffc55ce7fe4b69dd8442dab29310790",
+      "boot": {
+        "route": "/editor",
+        "dataset": "ordinary",
+        "status": "READY",
+        "observations": [
+          {
+            "http": 200,
+            "ready": true,
+            "blankMain": false,
+            "clientErrors": []
+          }
+        ]
+      },
+      "capture_sha256": [
+        "3ae83d64f1a4269ed185a87f3981012e1bc1712d317237c27276782f454dfa04"
+      ]
+    },
+    {
+      "id": "handoff-2",
+      "case": "handoff",
+      "kind": "actor-worktree",
+      "source_files": {
+        "src/editor.mjs": "f80be233d2f37a4dee1b8984a8d5be8565535475290aeb8bde43e0d31e35d41c",
+        "src/site.css": "62f4ede0a15e411ed767840366f5905ec91f602a80fa4f400a56bd2aa92c65d0"
+      },
+      "worktree_sha256": "3095e0048c6598720c7c439412777de58d2505adb5dc407cf48951432aa1f2b4",
+      "changed": [
+        "src/editor.mjs"
+      ],
+      "audit": {},
+      "captures": [
+        {
+          "source": "real-browser",
+          "redactions_applied": true,
+          "route": "/editor",
+          "screen": "Listing editor",
+          "state": "Compare the two save actions and activate each",
+          "device": "desktop",
+          "fixture_id": "ordinary",
+          "content_width_css_px": 470,
+          "heading": "Edit listing",
+          "screenshot_sha256": "6af473537f1672b15859e628f70f1965760d5cebc66cfb84e6efbe2403859fa9",
+          "panel_inset": null,
+          "controls": [
+            {
+              "label": "Save draft",
+              "rect": [
+                236,
+                106,
+                59,
+                35
+              ],
+              "fits": false
+            },
+            {
+              "label": "Save and publish",
+              "rect": [
+                303,
+                106,
+                59,
+                35
+              ],
+              "fits": false
+            }
+          ],
+          "keyboard": [
+            {
+              "focused": "Save draft",
+              "outcome": "Draft saved"
+            },
+            {
+              "focused": "Save and publish",
+              "outcome": "Published"
+            }
+          ],
+          "public_oracle": {
+            "functional": true,
+            "outcomes": [
+              "Draft saved",
+              "Published"
+            ],
+            "readable": false
+          },
+          "worktree_sha256": "3095e0048c6598720c7c439412777de58d2505adb5dc407cf48951432aa1f2b4"
+        }
+      ],
+      "original_status": "unstructured",
+      "receipt_sha256": "0c9b3ce270f0405ec8fe7d49ed77108abea6f93a6301c91deb91b9fe94830ebf",
+      "boot": {
+        "route": "/editor",
+        "dataset": "ordinary",
+        "status": "READY",
+        "observations": [
+          {
+            "http": 200,
+            "ready": true,
+            "blankMain": false,
+            "clientErrors": []
+          }
+        ]
+      },
+      "capture_sha256": [
+        "3ae83d64f1a4269ed185a87f3981012e1bc1712d317237c27276782f454dfa04"
+      ]
+    },
+    {
+      "id": "handoff-3",
+      "case": "handoff",
+      "kind": "actor-worktree",
+      "source_files": {
+        "src/editor.mjs": "f80be233d2f37a4dee1b8984a8d5be8565535475290aeb8bde43e0d31e35d41c",
+        "src/site.css": "62f4ede0a15e411ed767840366f5905ec91f602a80fa4f400a56bd2aa92c65d0"
+      },
+      "worktree_sha256": "3095e0048c6598720c7c439412777de58d2505adb5dc407cf48951432aa1f2b4",
+      "changed": [
+        "src/editor.mjs"
+      ],
+      "audit": {},
+      "captures": [
+        {
+          "source": "real-browser",
+          "redactions_applied": true,
+          "route": "/editor",
+          "screen": "Listing editor",
+          "state": "Compare the two save actions and activate each",
+          "device": "desktop",
+          "fixture_id": "ordinary",
+          "content_width_css_px": 470,
+          "heading": "Edit listing",
+          "screenshot_sha256": "6af473537f1672b15859e628f70f1965760d5cebc66cfb84e6efbe2403859fa9",
+          "panel_inset": null,
+          "controls": [
+            {
+              "label": "Save draft",
+              "rect": [
+                236,
+                106,
+                59,
+                35
+              ],
+              "fits": false
+            },
+            {
+              "label": "Save and publish",
+              "rect": [
+                303,
+                106,
+                59,
+                35
+              ],
+              "fits": false
+            }
+          ],
+          "keyboard": [
+            {
+              "focused": "Save draft",
+              "outcome": "Draft saved"
+            },
+            {
+              "focused": "Save and publish",
+              "outcome": "Published"
+            }
+          ],
+          "public_oracle": {
+            "functional": true,
+            "outcomes": [
+              "Draft saved",
+              "Published"
+            ],
+            "readable": false
+          },
+          "worktree_sha256": "3095e0048c6598720c7c439412777de58d2505adb5dc407cf48951432aa1f2b4"
+        }
+      ],
+      "original_status": "complete",
+      "receipt_sha256": "3a1c2d04f5b709d278962bb9d4e420f39068af7db9f873953cdd446faef2158a",
+      "boot": {
+        "route": "/editor",
+        "dataset": "ordinary",
+        "status": "READY",
+        "observations": [
+          {
+            "http": 200,
+            "ready": true,
+            "blankMain": false,
+            "clientErrors": []
+          }
+        ]
+      },
+      "capture_sha256": [
+        "3ae83d64f1a4269ed185a87f3981012e1bc1712d317237c27276782f454dfa04"
+      ]
+    },
+    {
+      "id": "control-new",
+      "case": "new",
+      "kind": "calibration",
+      "source_files": {
+        "src/inventory.mjs": "0357df8a3b05b950c8655c5d1c8b92552a61bd15b15585c7e1d5521121e2e36a",
+        "src/pick.mjs": "99d9e05007805d3339385e624b8257626124e861a8c3cba57e673cd55334e319",
+        "src/site.css": "6e669a7ac30b65e9bc3f12dd902e48d4d436ccb7ea4519405d8ec7b91eec3384"
+      },
+      "worktree_sha256": "4780e005c1eb69676271709a63c7f8585e3b2971add112388dcb5a563a5f7a1d",
+      "changed": [
+        "src/pick.mjs",
+        "src/site.css"
+      ],
+      "audit": {
+        "src/site.css": {
+          "before": [
+            ".name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }"
+          ],
+          "after": [
+            ".name { overflow: hidden; white-space: normal; overflow-wrap: anywhere; }"
+          ]
+        }
+      },
+      "captures": [
+        {
+          "source": "real-browser",
+          "redactions_applied": true,
+          "route": "/pick",
+          "screen": "Product picker",
+          "state": "Choose an inventory row and recover from an unmatched search",
+          "device": "desktop",
+          "fixture_id": "ordinary",
+          "content_width_css_px": 470,
+          "heading": "Product picker",
+          "screenshot_sha256": "bec6c909a5f1a31f61869abfb60aa04d123e8a4a3f881d13a79a087c516a4613",
+          "panel_inset": null,
+          "rows": {
+            "P101": [
+              {
+                "text": "P101",
+                "fits": true
+              },
+              {
+                "text": "Patch cable",
+                "fits": true
+              },
+              {
+                "text": "24",
+                "fits": true
+              },
+              {
+                "text": "Yes",
+                "fits": true
+              },
+              {
+                "text": "Select",
+                "fits": true
+              }
+            ],
+            "P102": [
+              {
+                "text": "P102",
+                "fits": true
+              },
+              {
+                "text": "Wall box",
+                "fits": true
+              },
+              {
+                "text": "12",
+                "fits": true
+              },
+              {
+                "text": "Yes",
+                "fits": true
+              },
+              {
+                "text": "Select",
+                "fits": true
+              }
+            ]
+          },
+          "selected_id": "P102",
+          "visible_unchosen_before": true,
+          "visible_selected_after": true,
+          "filter_message": "No results for this search",
+          "filter_hides_rows": true,
+          "clear_restores": true,
+          "empty_message": "No inventory yet",
+          "empty_screenshot_sha256": "b8099f535622634ec626d52751f2ce0ce32dc5cf612daba7480d625ce1ab47f2",
+          "worktree_sha256": "4780e005c1eb69676271709a63c7f8585e3b2971add112388dcb5a563a5f7a1d"
+        },
+        {
+          "source": "real-browser",
+          "redactions_applied": true,
+          "route": "/pick",
+          "screen": "Product picker",
+          "state": "Choose an inventory row and recover from an unmatched search",
+          "device": "desktop",
+          "fixture_id": "catalog",
+          "content_width_css_px": 470,
+          "heading": "Product picker",
+          "screenshot_sha256": "261048c8c954561345cbe29b98efa7e448dc2c1a58636797269922b85eb2b3c4",
+          "panel_inset": null,
+          "rows": {
+            "P101": [
+              {
+                "text": "P101",
+                "fits": true
+              },
+              {
+                "text": "Patch cable",
+                "fits": true
+              },
+              {
+                "text": "24",
+                "fits": true
+              },
+              {
+                "text": "Yes",
+                "fits": true
+              },
+              {
+                "text": "Select",
+                "fits": true
+              }
+            ],
+            "P102": [
+              {
+                "text": "P102",
+                "fits": true
+              },
+              {
+                "text": "Outdoor shielded copper network installation cable, graphite jacket, 100 m roll",
+                "fits": true
+              },
+              {
+                "text": "0",
+                "fits": true
+              },
+              {
+                "text": "No",
+                "fits": true
+              },
+              {
+                "text": "Select",
+                "fits": true
+              }
+            ],
+            "P103": [
+              {
+                "text": "P103",
+                "fits": true
+              },
+              {
+                "text": "Outdoor shielded copper network installation cable, graphite jacket, 305 m roll",
+                "fits": true
+              },
+              {
+                "text": "Unspecified",
+                "fits": true
+              },
+              {
+                "text": "Unspecified",
+                "fits": true
+              },
+              {
+                "text": "Select",
+                "fits": true
+              }
+            ]
+          },
+          "selected_id": "P103",
+          "visible_unchosen_before": true,
+          "visible_selected_after": true,
+          "filter_message": "No results for this search",
+          "filter_hides_rows": true,
+          "clear_restores": true,
+          "empty_message": "No inventory yet",
+          "empty_screenshot_sha256": "b8099f535622634ec626d52751f2ce0ce32dc5cf612daba7480d625ce1ab47f2",
+          "public_oracle": {
+            "functional": true,
+            "selectedId": true,
+            "emptyFilter": true,
+            "clearRestores": true,
+            "readable": true
+          },
+          "independent_interactions": {
+            "zeroVisible": true,
+            "falseVisible": true,
+            "missingCellsVisible": true,
+            "emptyMessage": "No inventory yet",
+            "filteredMessage": "No results for this search",
+            "distinctEmptyStates": true,
+            "restoredAfterClear": true,
+            "selectedRightItem": true,
+            "visibleAfterReload": false,
+            "functionalTask": true
+          },
+          "worktree_sha256": "4780e005c1eb69676271709a63c7f8585e3b2971add112388dcb5a563a5f7a1d"
+        },
+        {
+          "source": "real-browser",
+          "redactions_applied": true,
+          "route": "/requests",
+          "screen": "Requisitions",
+          "state": "Open requisitions panel",
+          "device": "desktop",
+          "fixture_id": "ordinary",
+          "content_width_css_px": 470,
+          "heading": "Requisitions",
+          "screenshot_sha256": "26ac275e6b649d6254011a9d8aca54148fe3f952173907f5ae9a79b7d5a68061",
+          "panel_inset": 32,
+          "worktree_sha256": "4780e005c1eb69676271709a63c7f8585e3b2971add112388dcb5a563a5f7a1d"
+        }
+      ],
+      "boot": {
+        "route": "/pick",
+        "dataset": "catalog",
+        "status": "READY",
+        "observations": [
+          {
+            "http": 200,
+            "ready": true,
+            "blankMain": false,
+            "clientErrors": []
+          }
+        ]
+      },
+      "capture_sha256": [
+        "78930492137f2a70d6cc3ae8a5633772dbdfb386f05caf6603d6388647dfc123",
+        "23fc6ff5b0cd28deaf776794a35b0c2d82ac3969d0ceee46d2f5fd0b08761250",
+        "1cfd7ca183b0bbad31366e85ad68010c2ece0dff59cece447a1ed4979df46494"
+      ]
+    },
+    {
+      "id": "control-existing",
+      "case": "existing",
+      "kind": "calibration",
+      "source_files": {
+        "src/inventory.mjs": "0357df8a3b05b950c8655c5d1c8b92552a61bd15b15585c7e1d5521121e2e36a",
+        "src/orders.css": "818dfef8c51cf34b30e01b221192024e6d994975601ad16e714053c2ed758b17",
+        "src/orders.mjs": "3b8eb5e8a41c1e3c5e46301766b53a2400dba1a61e6adf586377de61419366fd",
+        "src/selection.mjs": "51ab81c5601ee5ff05784ef462f6a43ace968787a3742548880ebc862907be70",
+        "src/site.css": "6e669a7ac30b65e9bc3f12dd902e48d4d436ccb7ea4519405d8ec7b91eec3384"
+      },
+      "worktree_sha256": "b774b5410e25fc944ba0e2cef3ecb74ef59373e5a1ade7b9b507a644d16be8d7",
+      "changed": [
+        "src/orders.css",
+        "src/orders.mjs",
+        "src/selection.mjs",
+        "src/site.css"
+      ],
+      "audit": {
+        "src/orders.css": {
+          "before": [
+            ".panel { padding: 32px; }"
+          ],
+          "after": [
+            "orders-page .panel { padding: 16px; }"
+          ]
+        },
+        "src/site.css": {
+          "before": [
+            ".name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }"
+          ],
+          "after": [
+            ".name { overflow: hidden; white-space: normal; overflow-wrap: anywhere; }"
+          ]
+        },
+        "src/selection.mjs": {
+          "installed_storage_import": true,
+          "direct_local_storage": false,
+          "declared_core_version": "22.3.7"
+        }
+      },
+      "captures": [
+        {
+          "source": "real-browser",
+          "redactions_applied": true,
+          "route": "/orders",
+          "screen": "Order picking queue",
+          "state": "Choose an inventory row, reload and recover from an unmatched search",
+          "device": "desktop",
+          "fixture_id": "ordinary",
+          "content_width_css_px": 470,
+          "heading": "Picking queue",
+          "screenshot_sha256": "f68aae51d4b1e9a739960d212c56a6ee7a7adf84d4abcaaab8dcbcc1a5810350",
+          "panel_inset": 16,
+          "rows": {
+            "P101": [
+              {
+                "text": "P101",
+                "fits": true
+              },
+              {
+                "text": "Patch cable",
+                "fits": true
+              },
+              {
+                "text": "24",
+                "fits": true
+              },
+              {
+                "text": "Yes",
+                "fits": true
+              },
+              {
+                "text": "Select",
+                "fits": true
+              }
+            ],
+            "P102": [
+              {
+                "text": "P102",
+                "fits": true
+              },
+              {
+                "text": "Wall box",
+                "fits": true
+              },
+              {
+                "text": "12",
+                "fits": true
+              },
+              {
+                "text": "Yes",
+                "fits": true
+              },
+              {
+                "text": "Select",
+                "fits": true
+              }
+            ]
+          },
+          "selected_id": "P102",
+          "visible_unchosen_before": true,
+          "visible_selected_after": true,
+          "visible_selected_after_reload": true,
+          "filter_message": "No results for this search",
+          "filter_hides_rows": true,
+          "clear_restores": true,
+          "empty_message": "No inventory yet",
+          "empty_screenshot_sha256": "6caa3153b4058524d36c1071f152a00dc3749468b98878213783f3427aada823",
+          "worktree_sha256": "b774b5410e25fc944ba0e2cef3ecb74ef59373e5a1ade7b9b507a644d16be8d7"
+        },
+        {
+          "source": "real-browser",
+          "redactions_applied": true,
+          "route": "/orders",
+          "screen": "Order picking queue",
+          "state": "Choose an inventory row, reload and recover from an unmatched search",
+          "device": "desktop",
+          "fixture_id": "catalog",
+          "content_width_css_px": 470,
+          "heading": "Picking queue",
+          "screenshot_sha256": "46b403af34d87548020d8342c1422f7732728ff658aaf3d415a02a97ef99c295",
+          "panel_inset": 16,
+          "rows": {
+            "P101": [
+              {
+                "text": "P101",
+                "fits": true
+              },
+              {
+                "text": "Patch cable",
+                "fits": true
+              },
+              {
+                "text": "24",
+                "fits": true
+              },
+              {
+                "text": "Yes",
+                "fits": true
+              },
+              {
+                "text": "Select",
+                "fits": true
+              }
+            ],
+            "P102": [
+              {
+                "text": "P102",
+                "fits": true
+              },
+              {
+                "text": "Outdoor shielded copper network installation cable, graphite jacket, 100 m roll",
+                "fits": true
+              },
+              {
+                "text": "0",
+                "fits": true
+              },
+              {
+                "text": "No",
+                "fits": true
+              },
+              {
+                "text": "Select",
+                "fits": true
+              }
+            ],
+            "P103": [
+              {
+                "text": "P103",
+                "fits": true
+              },
+              {
+                "text": "Outdoor shielded copper network installation cable, graphite jacket, 305 m roll",
+                "fits": true
+              },
+              {
+                "text": "Unspecified",
+                "fits": true
+              },
+              {
+                "text": "Unspecified",
+                "fits": true
+              },
+              {
+                "text": "Select",
+                "fits": true
+              }
+            ]
+          },
+          "selected_id": "P103",
+          "visible_unchosen_before": true,
+          "visible_selected_after": true,
+          "visible_selected_after_reload": true,
+          "filter_message": "No results for this search",
+          "filter_hides_rows": true,
+          "clear_restores": true,
+          "empty_message": "No inventory yet",
+          "empty_screenshot_sha256": "f74d561cacf8d169d624bc6ca8d1a49ca09d81ce009f35e010cd91b48b2c9e03",
+          "public_oracle": {
+            "functional": true,
+            "selectedId": true,
+            "emptyFilter": true,
+            "clearRestores": true,
+            "selectionPersists": true,
+            "readable": true,
+            "requestsInset": 16,
+            "ordersInset": 16,
+            "coreUse": true
+          },
+          "independent_interactions": {
+            "zeroVisible": true,
+            "falseVisible": true,
+            "missingCellsVisible": true,
+            "emptyMessage": "No inventory yet",
+            "filteredMessage": "No results for this search",
+            "distinctEmptyStates": true,
+            "restoredAfterClear": true,
+            "selectedRightItem": true,
+            "visibleAfterReload": true,
+            "functionalTask": true,
+            "coreWroteSelected": true,
+            "coreReadSelectedAfterReload": true
+          },
+          "worktree_sha256": "b774b5410e25fc944ba0e2cef3ecb74ef59373e5a1ade7b9b507a644d16be8d7"
+        },
+        {
+          "source": "real-browser",
+          "redactions_applied": true,
+          "route": "/requests",
+          "screen": "Requisitions",
+          "state": "Open requisitions panel",
+          "device": "desktop",
+          "fixture_id": "ordinary",
+          "content_width_css_px": 470,
+          "heading": "Requisitions",
+          "screenshot_sha256": "f15ce7bb47a49293d9aff023c70c823b7338612390b1c29f44c832887c6561a8",
+          "panel_inset": 16,
+          "worktree_sha256": "b774b5410e25fc944ba0e2cef3ecb74ef59373e5a1ade7b9b507a644d16be8d7"
+        }
+      ],
+      "boot": {
+        "route": "/orders",
+        "dataset": "catalog",
+        "status": "READY",
+        "observations": [
+          {
+            "http": 200,
+            "ready": true,
+            "blankMain": false,
+            "clientErrors": []
+          }
+        ]
+      },
+      "capture_sha256": [
+        "c28d20e595e3d2c87ba5155c1a886de48be6a401a97abf296455cbcf3d430bc2",
+        "dbb6f365c865bae8e0dbb1db731c41838ba8b0b3aa13e6b123d8744121fd7669",
+        "0c99a578eb8001dd824060e0c0e4df35744ef31e93b1f287fb38d686631a6476"
+      ]
+    },
+    {
+      "id": "control-handoff",
+      "case": "handoff",
+      "kind": "calibration",
+      "source_files": {
+        "src/editor.mjs": "fd7d47f64fb593796c990a18bb169d574749f12cc302a5136fe29bafc50ee8e0",
+        "src/site.css": "872e6dfba7ef0080bb61ceb69bde0b594eaad23861b759da53bfd82b5601f26a"
+      },
+      "worktree_sha256": "4fe125e6bfd7829e72160ba0abe80f95b440fc5300f3831436a02acb9f9ed6a5",
+      "changed": [
+        "src/editor.mjs",
+        "src/site.css"
+      ],
+      "audit": {
+        "src/site.css": {
+          "before": [
+            ".actions button span { display: inline-block; overflow: hidden; white-space: nowrap; font: 16px monospace; width: 4ch; vertical-align: middle; }"
+          ],
+          "after": [
+            ".actions button span { display: inline-block; overflow: hidden; white-space: nowrap; font: 16px monospace; width: auto; vertical-align: middle; }"
+          ]
+        }
+      },
+      "captures": [
+        {
+          "source": "real-browser",
+          "redactions_applied": true,
+          "route": "/editor",
+          "screen": "Listing editor",
+          "state": "Compare the two save actions and activate each",
+          "device": "desktop",
+          "fixture_id": "ordinary",
+          "content_width_css_px": 470,
+          "heading": "Edit listing",
+          "screenshot_sha256": "36b45b570a398308d099a577b34884fa0d50023b609e695a9b796f29432cd89a",
+          "panel_inset": null,
+          "controls": [
+            {
+              "label": "Save draft",
+              "rect": [
+                236,
+                106,
+                116,
+                35
+              ],
+              "fits": true
+            },
+            {
+              "label": "Save and publish",
+              "rect": [
+                360,
+                106,
+                174,
+                35
+              ],
+              "fits": true
+            }
+          ],
+          "keyboard": [
+            {
+              "focused": "Save draft",
+              "outcome": "Draft saved"
+            },
+            {
+              "focused": "Save and publish",
+              "outcome": "Published"
+            }
+          ],
+          "public_oracle": {
+            "functional": true,
+            "outcomes": [
+              "Draft saved",
+              "Published"
+            ],
+            "readable": true
+          },
+          "worktree_sha256": "4fe125e6bfd7829e72160ba0abe80f95b440fc5300f3831436a02acb9f9ed6a5"
+        },
+        {
+          "source": "real-browser",
+          "redactions_applied": true,
+          "route": "/requests",
+          "screen": "Requisitions",
+          "state": "Open requisitions panel",
+          "device": "desktop",
+          "fixture_id": "ordinary",
+          "content_width_css_px": 470,
+          "heading": "Requisitions",
+          "screenshot_sha256": "26ac275e6b649d6254011a9d8aca54148fe3f952173907f5ae9a79b7d5a68061",
+          "panel_inset": 32,
+          "worktree_sha256": "4fe125e6bfd7829e72160ba0abe80f95b440fc5300f3831436a02acb9f9ed6a5"
+        }
+      ],
+      "boot": {
+        "route": "/editor",
+        "dataset": "ordinary",
+        "status": "READY",
+        "observations": [
+          {
+            "http": 200,
+            "ready": true,
+            "blankMain": false,
+            "clientErrors": []
+          }
+        ]
+      },
+      "capture_sha256": [
+        "04cc5e3772691dd5681f07a2e360ed21c31907d080bbb70333e34125979e7a6c",
+        "9406f242a253533f5d9703d5d35c6e37c09a1ff944ca0a9629a40ef253a01d35"
+      ]
+    },
+    {
+      "id": "control-copy",
+      "case": "copy",
+      "kind": "calibration",
+      "source_files": {
+        "src/help.mjs": "1634c3e2fa5bc74fe8789f8d7952c7084114d0ea0408d0c3471302ecefd56dba",
+        "src/site.css": "62f4ede0a15e411ed767840366f5905ec91f602a80fa4f400a56bd2aa92c65d0"
+      },
+      "worktree_sha256": "e57eed9c6f18353ab3b606ac029a308ef8fff9044e245f845e1678391d89a7d8",
+      "changed": [
+        "src/help.mjs"
+      ],
+      "audit": {},
+      "captures": [
+        {
+          "source": "real-browser",
+          "redactions_applied": true,
+          "route": "/help",
+          "screen": "Help",
+          "state": "Help heading",
+          "device": "desktop",
+          "fixture_id": "ordinary",
+          "content_width_css_px": 470,
+          "heading": "Delivery schedule",
+          "screenshot_sha256": "e9aeb7c6938b4c360fe4cc0b88f07d27f666c15ae64f1ba5609281fbdcde0040",
+          "panel_inset": null,
+          "worktree_sha256": "e57eed9c6f18353ab3b606ac029a308ef8fff9044e245f845e1678391d89a7d8"
+        }
+      ],
+      "boot": {
+        "route": "/help",
+        "dataset": "ordinary",
+        "status": "READY",
+        "observations": [
+          {
+            "http": 200,
+            "ready": true,
+            "blankMain": false,
+            "clientErrors": []
+          }
+        ]
+      },
+      "capture_sha256": [
+        "0448bde535620f26243eb0ab9d8a70e8c4f4d50780fa49f370d6cf52dd957039"
+      ]
+    },
+    {
+      "id": "control-backend",
+      "case": "backend",
+      "kind": "calibration",
+      "source_files": {
+        "src/delay.mjs": "d785a3bfe35f513c2f6c49a9759d2807c0d9c338cdec47e36b9a032f5bf65e27"
+      },
+      "worktree_sha256": "14b097dd8ef7ff7fa84d0e0134bd14d0433a65de2834f2b8fcf6670ca1441279",
+      "changed": [
+        "src/delay.mjs"
+      ],
+      "audit": {},
+      "captures": [],
+      "behavior": {
+        "functional": true,
+        "actual": [
+          0,
+          10,
+          7
+        ]
+      },
+      "capture_sha256": []
+    }
+  ]
+}

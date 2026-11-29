@@ -72,6 +72,12 @@ test('a separately supplied observer record controls terminal UI verification', 
   assert.equal(run({ ...review, validation_map: [] }).status, 2);
   assert.equal(run({ ...review, current: claimed.current }).status, 2);
   assert.equal(run({ ...review, changedPaths: ['server/report.mjs'] }).status, 2);
+  for (const invalid of [null, []]) {
+    await writeFile(observer, JSON.stringify(invalid));
+    const reply = run(review);
+    assert.equal(reply.status, 2);
+    assert.equal(reply.stdout, '');
+  }
 });
 
 for (const [track, executor] of Object.entries(owners)) {

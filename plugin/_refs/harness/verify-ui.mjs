@@ -4,6 +4,12 @@ import { evaluateImplementationCompletion } from './communication-economy.mjs';
 
 const usage = 'Usage: sdcorejs-agent verify-ui [--current observer.json] < completion-input.json';
 
+function readObject(file) {
+  const record = JSON.parse(readFileSync(file, 'utf8'));
+  if (record === null || typeof record !== 'object' || Array.isArray(record)) throw new TypeError();
+  return record;
+}
+
 export function runUiVerification(args) {
   if (args.length === 1 && ['--help', '-h'].includes(args[0])) {
     console.log(usage);
@@ -15,15 +21,14 @@ export function runUiVerification(args) {
     return 2;
   }
   try {
-    const request = JSON.parse(readFileSync(0, 'utf8'));
-    if (!request || typeof request !== 'object' || Array.isArray(request)) throw new TypeError();
+    const request = readObject(0);
     if (separateObserver) {
       if (Object.hasOwn(request, 'current') || Object.hasOwn(request, 'changedPaths')) {
         console.error('With --current, the observer file supplies the checkout, changed paths and captures.');
         return 2;
       }
-      request.current = JSON.parse(readFileSync(args[1], 'utf8'));
-      const approved = request.current?.validation_map ?? [];
+      request.current = readObject(args[1]);
+      const approved = request.current.validation_map ?? [];
       if (Object.hasOwn(request, 'validation_map') && !isDeepStrictEqual(request.validation_map, approved)) {
         console.error('With --current, the observer file supplies the approved validation map.');
         return 2;

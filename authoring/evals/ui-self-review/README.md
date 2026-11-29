@@ -54,26 +54,30 @@ node authoring/evals/ui-self-review/handoff-replay.mjs "$evidence" codex "$basel
 
 The command checks the six worktrees, three calibrations and their published results, and records the current verifier hashes in `$evidence/results.json`. To recapture from new benchmark worktrees, see `python -B authoring/evals/ui-self-review/handoff-replay.py --help`. These observations were made after the actors delivered their work.
 
+### Replaying direct completion on nine real agent outputs
+
+The reviewer reopened all nine archived substantial Qwen candidate tasks and supplied the resulting observations to the installed command and the native and portable execution paths. The old structured paths accepted nine forced completion requests. The revised paths held all nine partial. Seven tasks had a visible failure and two pickers could not render. On three Angular tasks the orders screen crashed and the separate requisitions screen still showed the wrong inset. Removing browser proof left all nine unverified. Three independently corrected screens satisfied the same checks, both negative-scope controls completed and the backend that mishandled zero stayed partial. The actor's original completion claim is recorded separately for each worktree. [Replay instructions](direct-replay.md) · [Per-task verdicts](direct-replay-results.json)
+
 ## Live implementation-agent results
 
-All 30 matched sessions were scored on the same local text-only Qwen3-4B-Instruct model. On the nine substantial UI tasks per arm, agent-initiated primary-route visits increased from 3 to 4, while incorrect completion claims increased from 6 to 8. Neither arm completed an observed fix, successful focused retest and same-state reopen. The candidate missed the planned zero-false-completion criterion for autonomous delivery. The installed evidence gate held the seeded failures open when invoked. [Per-task results, costs and blind screenshots](agent-method.md#observed-results) · [Full scored receipts](agent-results.json)
+The historical release comparison scored 30 matched sessions on local text-only Qwen3-4B-Instruct. On the nine substantial UI tasks per arm, agent-initiated primary-route visits increased from 3 on 1.1.0 to 4 on the first MR snapshot, while incorrect completion claims increased from 6 to 8. Neither arm completed an observed fix, successful focused retest and same-state reopen. The first MR snapshot missed the planned zero-false-completion criterion for autonomous delivery. [Per-task results, costs and blind screenshots](agent-method.md#observed-results) · [Historical scored receipts](agent-results.json)
 
 ## Instruction load
 
 The following counts model whole-file Codex reads from the installed packs with js-tiktoken 1.0.21 and o200k_base. Model output, project files and tool responses are outside the counted input.
 
-| Modeled read | 1.1.0 | Candidate | Change |
+| Modeled read | 1.1.0 | First MR snapshot | Revised skill |
 | --- | ---: | ---: | ---: |
-| Session bootstrap | 2,298 | 2,298 | 0 |
-| Direct backend | 3,727 | 3,763 | +36 |
-| Governed backend | 36,844 | 37,562 | +718 |
-| Direct Next.js UI | 5,962 | 7,052 | +1,090 |
-| Direct Angular Core UI | 9,251 | 10,308 | +1,057 |
-| Direct generic UI | 8,548 | 9,642 | +1,094 |
-| Governed UI with the full evidence schema | 41,665 | 45,091 | +3,426 |
-| Requested handoff capture | 36,468 | 38,701 | +2,233 |
+| Session bootstrap | 2,298 | 2,298 | 2,298 |
+| Direct backend | 3,727 | 3,763 | 3,865 |
+| Governed backend | 36,844 | 37,562 | 37,664 |
+| Direct Next.js UI | 5,962 | 7,052 | 7,275 |
+| Direct Angular Core UI | 9,251 | 10,308 | 10,531 |
+| Direct generic UI | 8,548 | 9,642 | 9,865 |
+| Governed UI with the full evidence schema | 41,665 | 45,091 | 45,416 |
+| Requested handoff capture | 36,468 | 38,701 | 39,026 |
 
-The short hooks route affected UI work to one shared rule. Browser capture and source-audit field details load at evidence collection. The receipt lists the exact 23 files, content digests and scenario groupings. [Measurement and input hashes](source-tokens.json) · [Replay script](source-tokens.mjs)
+The revised finish rule adds 102 tokens to a direct backend read. A direct UI read adds 223 tokens over the first MR snapshot. The session bootstrap stays at 2,298 tokens. Browser capture and source-audit field details load at evidence collection. The receipts identify the exact files, content digests and scenario groupings. [First measurement](source-tokens.json) · [Revised measurement](direct-source-tokens.json) · [Replay script](source-tokens.mjs)
 
 ## Independent skill evaluation
 

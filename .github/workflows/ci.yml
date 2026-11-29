@@ -51,6 +51,11 @@ jobs:
           node authoring/evals/ui-self-review/handoff-replay.mjs "$RUNNER_TEMP/ui-handoff-replay" \
             "$GITHUB_WORKSPACE/codex" "$RUNNER_TEMP/ui-release/node_modules/sdcorejs-agent" \
             authoring/evals/ui-self-review/handoff-replay-results.json
+      - name: Check direct completion on the nine agent-edited UI tasks and controls
+        run: |
+          node authoring/evals/ui-self-review/direct-replay.mjs \
+            authoring/evals/ui-self-review/direct-replay-evidence codex/skills \
+            "$RUNNER_TEMP/direct-replay-results.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -59,6 +64,7 @@ jobs:
             ${{ runner.temp }}/ui-browser-results
             ${{ runner.temp }}/ui-core-results
             ${{ runner.temp }}/ui-handoff-replay/results.json
+            ${{ runner.temp }}/direct-replay-results.json
           if-no-files-found: ignore
 
   skills:
