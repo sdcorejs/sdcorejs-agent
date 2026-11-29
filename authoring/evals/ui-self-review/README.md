@@ -21,6 +21,8 @@ node authoring/evals/ui-self-review/browser.mjs "$browser_evidence"
 node authoring/evals/ui-self-review/browser-compare.mjs "$browser_evidence" "$baseline_package" "$candidate_package"
 ```
 
+Append `--timing` to the comparison command to time the same four validation inputs in memory. On Node 24.22.1, after 100 warm-up batches, 500 alternating batches took a median of 0.806 ms on 1.1.0 and 0.913 ms on the candidate. Their respective p95s were 1.275 and 1.466 ms. These timings cover the evidence checks for four cases on a shared runner. Starting Chromium and gathering the evidence happen outside that interval.
+
 Set `SDCOREJS_PLAYWRIGHT_MODULE` and `SDCOREJS_CHROMIUM_PATH` for the browser command. To check the project installation itself, point `SDCOREJS_UI_SKILL_ROOT` at its installed `.agents/skills` directory and run `node --test test/e2e/ui-self-review-consumer.test.mjs`. That test follows public skill references and executes the packaged validator for direct and approved Angular Core, Next.js and generic/plain Angular work. An independently routed source audit checks the installed Core components and services.
 
 ## Coverage

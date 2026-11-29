@@ -5,8 +5,11 @@ import { basename, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { legacyBackendControl } from './browser-legacy-backend.mjs';
 
-const [capturePath, baselinePackage, candidatePackage] = process.argv.slice(2);
-assert.ok(capturePath && baselinePackage, 'Usage: node browser-compare.mjs <browser-output> <installed-1.1.0-package> [installed-candidate-package]');
+const args = process.argv.slice(2);
+const measureTiming = args.at(-1) === '--timing';
+if (measureTiming) args.pop();
+const [capturePath, baselinePackage, candidatePackage] = args;
+assert.ok(capturePath && baselinePackage, 'Usage: node browser-compare.mjs <browser-output> <installed-1.1.0-package> [installed-candidate-package] [--timing]');
 const output = resolve(capturePath);
 const installedModule = (directory, name) => pathToFileURL(join(resolve(directory), 'skills', '_refs', 'shared', name + '.mjs')).href;
 const baseline = await import(installedModule(baselinePackage, 'validation-map'));
@@ -51,6 +54,7 @@ const coverage = baseline.projectCoverageMatrix([row]);
 const receipts = report.reviews.filter(r => r.target_id === 'save-actions' && r.screen === 'Edit listing' && r.route === '/editor' && r.state === 'published');
 assert.equal(receipts.length, 2, 'Compare exactly one clipped render and one repaired render');
 const outcomes = [];
+const inputs = [];
 for (const receipt of receipts) {
   const origins = manifest.filter(c => c.evidence_ref === receipt.evidence_ref);
   assert.equal(origins.length, 1, receipt.evidence_ref);
@@ -91,6 +95,7 @@ for (const receipt of receipts) {
   for (const present of [false, true]) {
     const input = { validation_map: [row], coverage_matrix: coverage, decision_coverage: decisions, current,
       test_evidence: { ...evidence, ui_self_review: present ? [receipt] : [] } };
+    inputs.push(input);
     const old = baseline.evaluateValidationEvidence(structuredClone(input));
     const updated = candidate.evaluateValidationEvidence(structuredClone(input));
     const expectedUi = present ? (proof.build === 'drift' ? 'FAIL' : 'PASS') : 'UNVERIFIED';
@@ -103,4 +108,26 @@ for (const receipt of receipts) {
 }
 assert.deepEqual([...new Set(outcomes.map(c => c.build))].sort(), ['drift', 'fixed']);
 const backend_control = await legacyBackendControl(baseline, candidate);
-console.log(JSON.stringify({ baseline_package_version: pkg.version, browser: report.browser, outcomes, backend_control }, null, 2));
+const result = { baseline_package_version: pkg.version, browser: report.browser, outcomes, backend_control };
+if (measureTiming) result.timing = compareReadinessTime(inputs, baseline, candidate);
+console.log(JSON.stringify(result, null, 2));
+
+function compareReadinessTime(inputs, baseline, candidate) {
+  const validators = { baseline, candidate };
+  const durations = { baseline: [], candidate: [] };
+  const warmup = 100, batches = 500;
+  for (let i = 0; i < warmup + batches; i++) {
+    for (const arm of i % 2 === 0 ? ['baseline', 'candidate'] : ['candidate', 'baseline']) {
+      const start = performance.now();
+      for (const input of inputs) validators[arm].evaluateValidationEvidence(input);
+      if (i >= warmup) durations[arm].push(performance.now() - start);
+    }
+  }
+  function quantiles(measurements) {
+    measurements.sort((a, b) => a - b);
+    const ms = percentile => Number(measurements[Math.ceil(measurements.length * percentile) - 1].toFixed(3));
+    return { median_ms: ms(0.5), p95_ms: ms(0.95) };
+  }
+  return { node: process.version, cases_per_batch: inputs.length, warmup_batches: warmup, measured_batches: batches,
+    baseline: quantiles(durations.baseline), candidate: quantiles(durations.candidate) };
+}
