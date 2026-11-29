@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
+import { projectUiCaptureManifest } from '../shared/ui-self-review.mjs';
 import {
   validateDispatchContext,
   validateResultIdentity,
@@ -12,7 +13,8 @@ const OPTIONAL_SHARED_RUNTIME_FIELDS = Object.freeze({
   cleanup: 'nullable-object',
 });
 function optionalRuntimeFields(contextType) {
-  if (contextType === 'test_evidence') return { ...OPTIONAL_SHARED_RUNTIME_FIELDS, ui_handoff: 'array' };
+  if (contextType === 'test_evidence') return { ...OPTIONAL_SHARED_RUNTIME_FIELDS, ui_handoff: 'array', ui_self_review: 'array' };
+  if (contextType === 'execution_context' || contextType === 'test_context') return { ...OPTIONAL_SHARED_RUNTIME_FIELDS, ui_self_review: 'object', ui_captures: 'array' };
   if (contextType === 'simplify_context') return {
     ...OPTIONAL_SHARED_RUNTIME_FIELDS, source_revision: 'string', final_diff_scope_hash: 'string',
     behavior_evidence: 'nullable-object',
@@ -1723,6 +1725,10 @@ function normalizeCompatibilityInput(contextType, context) {
   if (!isPlainObject(context)) return { context, errors: [] };
   const normalized = cloneValue(context);
   const errors = [];
+  if ((contextType === 'test_context' || contextType === 'execution_context') && Object.hasOwn(normalized, 'ui_captures')) {
+    normalized.ui_captures = projectUiCaptureManifest(normalized.ui_captures);
+    if (!normalized.ui_captures) errors.push(`${contextType} ui_captures requires redacted capture metadata`);
+  }
   for (const [legacyField, canonicalField] of Object.entries(
     CONTEXT_INPUT_ALIASES[contextType] ?? {},
   )) {
@@ -1849,6 +1855,9 @@ function validateContextSemantics(contextType, consumer, context) {
 
 function validateTestEvidenceSemantics(consumer, context) {
   const errors = [];
+  if (Array.isArray(context.ui_self_review) && context.ui_self_review.some(sample => sample?.redactions_applied !== true)) {
+    errors.push(contextSemanticError('test_evidence', consumer, 'ui_self_review', 'requires redacted observations'));
+  }
   const pass = context.status?.result === 'pass';
 
   if (pass && context.schema_version !== 2) {

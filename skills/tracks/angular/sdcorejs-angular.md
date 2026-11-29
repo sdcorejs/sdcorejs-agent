@@ -79,6 +79,9 @@ The UI preflight also searches `.sdcorejs/design/specs/**` and
 `technical-prototype`, route the work to `sdcorejs-design` first so layout,
 states, copy, and visual direction are settled before code generation.
 
+For UI work, apply `_refs/shared/ui-self-review.md` before editing and on the
+running result, including direct invocation.
+
 ## Explicit `technical-prototype` profile
 
 Enter this profile only when the approved spec/plan or current user request

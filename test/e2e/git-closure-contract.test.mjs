@@ -13,6 +13,7 @@ import {
   planRepositoryLocalClosures,
 } from '../../_refs/shared/git-closure-contract.mjs';
 import { convergenceFixture } from '../../authoring/evals/run-deterministic.mjs';
+import { editorSelfReview } from './fixtures/ui-self-review-inputs.mjs';
 import { cleanupFingerprint } from '../../_refs/cleanup/cleanup-contract.mjs';
 
 const REVISION = 'a'.repeat(40);
@@ -218,6 +219,22 @@ test('module and portal produce independent complete closures and commit units',
       ),
     ),
   );
+});
+
+test('UI self-review in Git closure uses current inputs independently of the old convergence identity', () => {
+  const input = convergenceInput();
+  const { current, review } = editorSelfReview({ associated_HEAD_or_diff: input.source.fingerprint });
+  Object.assign(input.source, current);
+  input.test_evidence = { ui_self_review: [review] };
+  const value = contract([repository()], {
+    ...structuredClone(current),
+    convergence_result: evaluateConvergence(input),
+    convergence_receipt: createConvergenceReceiptArtifact(input),
+  });
+  assert.equal(planRepositoryLocalClosures(value).status, 'complete');
+  Object.assign(value.convergence_current, current);
+  value.ui_self_review.targets[0].state = 'expanded';
+  assert.equal(planRepositoryLocalClosures(value).status, 'blocked');
 });
 
 test('Git closure binds verified cleanup events to independently current and final branch-ready identities', () => {

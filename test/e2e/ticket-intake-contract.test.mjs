@@ -13,6 +13,7 @@ import {
 import * as ticketContracts from '../../_refs/product/ticket-intake.mjs';
 
 import { hash, identity, now, png, imageAttachment, intake, validation, twoCriteriaValidation, setFullE2E, e2ePolicy, delivery, authority, ticketScope } from './fixtures/ticket-intake-inputs.mjs';
+import { editorSelfReview } from './fixtures/ui-self-review-inputs.mjs';
 import { stableJson } from '../../_refs/product/task-breakdown/safety.mjs';
 
 function storedBody(body, section = 'snapshots', directoryIdentity = body.identity) {
@@ -25,6 +26,13 @@ function storedBody(body, section = 'snapshots', directoryIdentity = body.identi
 function sourceHash(body) {
   const { identity, url, updated_at, original, attachments_complete, attachments } = body;
   return hash(Buffer.from(`${stableJson({ identity, url, updated_at, original, attachments_complete, attachments })}\n`));
+}
+
+function recordEditorReview(evidence, route) {
+  const { current, review } = editorSelfReview(evidence.current, route);
+  Object.assign(evidence.current, current);
+  evidence.test_evidence.ui_self_review = [review];
+  return review;
 }
 
 function deliveredFixture() {
@@ -313,6 +321,7 @@ test('E2E is selected by behavior and pure logic requires a documented approved 
     evidence.validation_map[0].evidence_class = 'FULL_E2E';
     evidence.coverage_matrix = structuredClone(evidence.validation_map);
     evidence.test_evidence.runs[0].evidence_class = 'FULL_E2E';
+    if (behavior === 'ui') recordEditorReview(evidence);
     assert.equal(createTicketUpdatePlan(delivery({ e2e_policy: { behavior }, validation_evidence: evidence })).status, 'ready');
   }
 });
@@ -348,10 +357,83 @@ test('ticket delivery requires agreed layout evidence and projects it into the e
   assert.doesNotMatch(result.plan.payload.body, /opaque-fixture|X-Amz-Signature|opaque-route|private-fragment/u);
 });
 
+test('UI self-review ticket evidence is scoped, sanitized, and rechecked before writing and readback', () => {
+  const evidence = validation();
+  setFullE2E(evidence, 0, ['browser-e2e']);
+  const input = delivery({ validation_evidence: evidence, e2e_policy: { behavior: 'ui' }, summary: 'Expanded both draft action labels.' });
+  assert.equal(createTicketUpdatePlan(input).status, 'blocked', 'a click alone cannot complete a UI ticket');
+  const review = recordEditorReview(evidence, '/editor?customer=private-account#private-fragment');
+  review.evidence_ref = 'https://artifacts.example.com/captures/editor.png?X-Amz-Signature=private-signature';
+  evidence.current.ui_captures[0].evidence_ref = review.evidence_ref;
+  review.critique = 'Both action labels are visible. Local observation private-persona-name.';
+  evidence.current.ui_self_review.source_checks = ['css-scope'];
+  evidence.test_evidence.ui_self_review.push({
+    kind: 'source-review', check_id: 'css-scope', source_ref: 'src/editor.css',
+    associated_HEAD_or_diff: review.associated_HEAD_or_diff, config_fingerprint: review.config_fingerprint,
+    environment_fingerprint: review.environment_fingerprint, evidence_ref: 'artifact://editor/styles',
+    outcome: 'pass', redactions_applied: true, critique: 'Only the editor toolbar matches the scoped selector.',
+  });
+  const { status, plan, blockers } = createTicketUpdatePlan(input);
+  assert.equal(status, 'ready', JSON.stringify(blockers));
+  assert.match(plan.payload.body, /UI self-review/u);
+  for (const part of ['Editor', '/editor', 'draft', 'controls', '470 CSS px', 'Expanded both draft action labels.', 'https://artifacts.example.com/captures/editor.png', 'UI source review', 'css-scope', 'artifact://editor/styles']) {
+    assert.ok(plan.payload.body.includes(part), part);
+  }
+  assert.doesNotMatch(plan.payload.body, /private-|X-Amz-Signature|customer=/u);
+  const preflight = { plan, latest_snapshot: input.snapshot, validation_evidence: evidence, existing_updates: [] };
+  assert.equal(verifyTicketUpdatePreconditions(preflight).status, 'blocked');
+  preflight.authorization = authority(plan);
+  assert.deepEqual(verifyTicketUpdatePreconditions(preflight).payload, plan.payload);
+  evidence.current.ui_captures[0].raw_diagnostic = 'example-private-customer-note';
+  const withDiagnostic = createTicketUpdatePlan(input);
+  assert.deepEqual(withDiagnostic.plan, plan, 'collector-only diagnostics must not affect the authorized payload or hashes');
+  assert.deepEqual(verifyTicketUpdatePreconditions(preflight).payload, plan.payload);
+  const confirmation = {
+    plan, validation_evidence: evidence, verified_at: now,
+    readback: { identity, revision: 'etag-2', updates: [{ id: 'remote-1', body: plan.payload.body }] },
+    write_result: { previous_revision: plan.source.revision, revision: 'etag-2', remote_id: 'remote-1', payload_hash: plan.payload_hash },
+  };
+  assert.equal(verifyTicketUpdateReadback(confirmation).verified, true);
+  const incomplete = structuredClone(plan);
+  incomplete.payload.body = incomplete.payload.body.split('\n\nUI self-review\n')[0];
+  incomplete.payload_hash = hash(Buffer.from(`${stableJson(incomplete.payload)}\n`));
+  const { plan_hash: _oldHash, ...body } = incomplete;
+  incomplete.plan_hash = hash(Buffer.from(`${stableJson(body)}\n`));
+  const omitted = verifyTicketUpdatePreconditions({ ...preflight, plan: incomplete, authorization: authority(incomplete) });
+  assert.ok(omitted.blockers.includes('UI_EVIDENCE_PAYLOAD_MISMATCH'));
+  evidence.current.ui_captures[0].source = 'design-reference';
+  assert.equal(createTicketUpdatePlan(input).plan, null);
+  assert.equal(verifyTicketUpdatePreconditions(preflight).status, 'blocked', 'a mockup relabelled by the observation has no running-browser provenance');
+  assert.equal(verifyTicketUpdateReadback(confirmation).verified, false);
+  evidence.current.ui_captures[0].source = 'real-browser';
+  evidence.current.ui_captures[0].observations[0].observed = false;
+  assert.equal(createTicketUpdatePlan(input).plan, null, 'passing prose cannot override the actual rendered observation');
+  evidence.current.ui_captures[0].observations[0].observed = true;
+  review.redactions_applied = false;
+  assert.equal(createTicketUpdatePlan(input).plan, null);
+  assert.equal(verifyTicketUpdatePreconditions(preflight).status, 'blocked');
+  assert.equal(verifyTicketUpdateReadback(confirmation).receipt, null);
+});
+
+test('UI self-review ticket output rejects private and embedded artifact references', () => {
+  const evidence = validation();
+  setFullE2E(evidence, 0, ['browser-e2e']);
+  const review = recordEditorReview(evidence);
+  const input = delivery({ validation_evidence: evidence, e2e_policy: { behavior: 'ui' } });
+  for (const ref of ['file:///home/user/capture.png', '../private/capture.png', 'data:image/png;base64,AA==', 'proof [image](https://private.example.org/raw.png)', 'https://artifacts.example.com/image.png)(https://private.example.org/raw.png)']) {
+    review.evidence_ref = ref;
+    evidence.current.ui_captures[0].evidence_ref = ref;
+    const result = createTicketUpdatePlan(input);
+    assert.equal(result.plan, null, ref);
+    assert.doesNotMatch(JSON.stringify(result), /private\.example|\/home\/user|base64/u);
+  }
+});
+
 test('an unrelated full E2E criterion cannot satisfy a required UI, API, CLI or job behavior', () => {
   for (const [behavior, level] of [['ui', 'browser-e2e'], ['api', 'api-e2e'], ['cli', 'integration'], ['job', 'integration']]) {
     const evidence = twoCriteriaValidation();
     setFullE2E(evidence, 1, [level]);
+    if (behavior === 'ui') recordEditorReview(evidence);
     assert.equal(evaluateValidationEvidence(evidence).ready, true, JSON.stringify(evaluateValidationEvidence(evidence).blockers));
     const legacy = createTicketUpdatePlan(delivery({ validation_evidence: evidence, e2e_policy: { behavior } }));
     assert.equal(legacy.status, 'blocked');
@@ -368,6 +450,7 @@ test('an unrelated full E2E criterion cannot satisfy a required UI, API, CLI or 
 test('mixed behaviors bind each accepted criterion and survive current write and receipt checks', () => {
   const evidence = twoCriteriaValidation();
   setFullE2E(evidence, 0, ['browser-e2e']);
+  recordEditorReview(evidence);
   assert.equal(evaluateValidationEvidence(evidence).ready, true, JSON.stringify(evaluateValidationEvidence(evidence).blockers));
   const input = delivery({ validation_evidence: evidence, e2e_policy: { behaviors: [
     { behavior: 'ui', acceptance_criterion_refs: ['AC-001'] },
@@ -398,6 +481,7 @@ test('additive policies cannot omit, invent or ambiguously assign accepted crite
 test('multiple behaviors on one criterion impose every declared canonical E2E layer', () => {
   const evidence = validation();
   setFullE2E(evidence, 0, ['browser-e2e']);
+  recordEditorReview(evidence);
   const policy = { behaviors: [{ behavior: 'ui', acceptance_criterion_refs: ['AC-001'] }, { behavior: 'api', acceptance_criterion_refs: ['AC-001'] }] };
   assert.equal(createTicketUpdatePlan(delivery({ validation_evidence: evidence, e2e_policy: policy })).status, 'blocked');
   setFullE2E(evidence, 0, ['browser-e2e', 'api-e2e']);

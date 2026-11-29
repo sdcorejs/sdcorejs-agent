@@ -88,6 +88,9 @@ of truth. The plan references its path/hash and carries only the short scope
 delta needed to explain the `how`, order, commands, and file-level changes; it
 must not copy the full spec body.
 
+For visible changes, use `../../_refs/shared/ui-self-review.md` to plan the affected
+tasks, screens, states and fixtures on the relevant validation rows.
+
 For any non-trivial frontend task, also read
 `../../_refs/shared/frontend-architecture.md` and inspect nearby route/page,
 component, state, service/data-access, provider/registration, public API, and

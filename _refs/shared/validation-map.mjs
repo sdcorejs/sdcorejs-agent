@@ -4,6 +4,12 @@ import {
   validateDecisionCoverage,
   verifyDecisionCoverageApproval,
 } from './decision-coverage.mjs';
+import {
+  evaluateUiSelfReview, validateUiReviewTargets,
+  uiSurfaceFields as UI_SAMPLE_TEXT_FIELDS, uiFreshnessFields as UI_FRESHNESS_FIELDS,
+  isUiText as oneLine, isUiObservation as observable, isUiFingerprint as uiFingerprint,
+} from './ui-self-review.mjs';
+export { evaluateUiSelfReview };
 import { orchestratePortalModuleE2E } from './module-e2e-contract.mjs';
 
 export const VALIDATION_MAP_SCHEMA_VERSION = 1;
@@ -76,9 +82,8 @@ const ROW_KEYS = new Set([
   'module_id',
   'owner_repository_id',
   'ui_handoff',
+  'ui_self_review',
 ]);
-const UI_SAMPLE_TEXT_FIELDS = ['screen', 'route', 'device', 'state'];
-const UI_FRESHNESS_FIELDS = ['associated_HEAD_or_diff', 'config_fingerprint', 'environment_fingerprint'];
 const TEST_STATUS_DOMAINS = Object.freeze({
   planning: new Set(['missing', 'planned', 'approved', 'not-applicable']),
   authoring: new Set(['not-requested', 'not-written', 'written', 'updated', 'existing']),
@@ -120,9 +125,6 @@ function issue(code, path, message) {
   return { code, path, message };
 }
 
-const oneLine = value => isText(value) && !/[\r\n\0]/u.test(value);
-const observable = value => typeof value === 'boolean' || Number.isFinite(value) || oneLine(value);
-const uiFingerprint = value => typeof value === 'string' && FINGERPRINT.test(value);
 
 function validateUiHandoffDeclaration(handoff, path, seen = new Set()) {
   if (!isObject(handoff) || !oneLine(handoff.source_ref) || !uiFingerprint(handoff.source_hash) ||
@@ -452,6 +454,7 @@ export function validateValidationMap(input, { decision_coverage: decisionCovera
   const mappedCriteria = new Set();
   const globalCaseIds = new Set();
   const uiTargetIds = new Set();
+  const reviewTargetIds = new Set();
 
   for (const [index, row] of input.entries()) {
     const path = `validation_map[${index}]`;
@@ -463,6 +466,12 @@ export function validateValidationMap(input, { decision_coverage: decisionCovera
     for (const key of Object.keys(row)) {
       if (!ROW_KEYS.has(key)) {
         blockerValues.push(issue('ROW_FIELD_UNKNOWN', `${path}.${key}`, 'is outside the closed validation row schema'));
+      }
+    }
+    if (Object.hasOwn(row, 'ui_self_review')) {
+      blockerValues.push(...validateUiReviewTargets(row.ui_self_review, path + '.ui_self_review', reviewTargetIds));
+      if (row.status === 'not-applicable' || row.automation === 'not-applicable') {
+        blockerValues.push(issue('UI_REVIEW_TARGET_INVALID', path, 'an approved UI review cannot be marked not applicable'));
       }
     }
     if (Object.hasOwn(row, 'ui_handoff')) {
@@ -711,6 +720,30 @@ function validateModuleProvenance({ row, run, current, path, blockers }) {
   }
 }
 
+// Used by the validation map and delivery gates, including legacy or direct work without a plan.
+export function evaluateChangeUiSelfReview({ validation_map = [], test_evidence, current, changedPaths } = {}) {
+  if (!Array.isArray(validation_map)) return evaluateUiSelfReview({ planned: null });
+  const rows = validation_map;
+  const planned = [];
+  for (const row of rows) {
+    if (!row || !Object.hasOwn(row, 'ui_self_review')) continue;
+    if (!Array.isArray(row.ui_self_review) || !row.ui_self_review.length ||
+        row.status === 'not-applicable' || row.automation === 'not-applicable') {
+      return { ready: false, status: 'UNVERIFIED', samples: [], source_checks: [],
+        blockers: [issue('UI_REVIEW_TARGET_INVALID', 'validation_map.ui_self_review', 'an explicit declaration must contain applicable review targets')] };
+    }
+    planned.push(...row.ui_self_review);
+  }
+  const applicable = rows.filter(row => row && !row.ui_handoff && row.status !== 'not-applicable' &&
+    row.automation !== 'not-applicable' && Array.isArray(row.levels));
+  const visual = applicable.some(row => row.levels.includes('ui-evidence-capture'));
+  const browser = applicable.some(row => row.levels.includes('browser-e2e') &&
+    !(row.authorization_boundary && row.levels.includes('api-e2e')));
+  const uiSignal = visual || (browser && 'browser');
+  return evaluateUiSelfReview({ planned, scope: current?.ui_self_review, reviews: test_evidence?.ui_self_review,
+    current, changedPaths: changedPaths === undefined ? current?.changed_paths : changedPaths, uiSignal });
+}
+
 export function evaluateValidationEvidence({
   validation_map: validationMap,
   coverage_matrix: coverageMatrix,
@@ -944,6 +977,8 @@ export function evaluateValidationEvidence({
       }
     }
   }
+  const review = evaluateChangeUiSelfReview({ validation_map: validationMap, test_evidence: testEvidence, current });
+  blockerValues.push(...review.blockers);
   const blockers = finalize(blockerValues);
   const ready = blockers.length === 0;
   return {
@@ -952,6 +987,9 @@ export function evaluateValidationEvidence({
     result: ready ? (hasManual ? 'MANUAL' : 'PASS') : hasDeferred ? 'DEFERRED' : 'FAIL',
     lifecycle: lifecycleValues,
     ...(uiSamples.length ? { ui_handoff: uiSamples } : {}),
+    ...(review.status !== 'NOT_APPLICABLE' ? { ui_self_review: {
+      status: review.status, samples: review.samples, source_checks: review.source_checks,
+    } } : {}),
     blockers,
     blocker_messages: blockers.map(issueText),
   };

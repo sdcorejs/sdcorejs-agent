@@ -29,13 +29,10 @@ rows through [the validation map](validation-map.md#agreed-ui-handoff).
 
 ### Running UI comparison
 
-Open the actual route on the current target app with representative data and
-the agreed interaction state. Match the reference's usable content width after
-accounting for space taken by a sidebar or panel. Observe each recorded
-checkpoint. Use an existing runner or a direct browser check with the same
-comparison conditions. Capture or link the smallest evidence that proves the
-change, such as a paired screenshot or a rendered DOM measurement with an exact
-locator and state. Scale proof to the affected change.
+Use the [running-app self-review](ui-self-review.md#after-implementation) for
+the actual route, fixture, state, content width and evidence. Compare each
+agreed checkpoint with the accepted source at the same usable width. One
+capture can support both usability and fidelity when it shows each observation.
 
 For a test case list, compare the expand icon relative to the content row and
 observe the expanded row. For a chat session list, observe the shape and extent
@@ -57,5 +54,6 @@ result, and remaining differences in the ticket. Keep source reference assets
 distinct from running-app evidence and redact sensitive content. Confirm the
 evidence update before an independently authorized completion transition.
 Report unresolved mismatches or verification limits as progress. Keep the
-ticket open when required visual acceptance is blocked. Use the scoped update
-and read-back procedure in [ticket intake](../product/ticket-intake.md).
+ticket open when required visual acceptance is blocked. Without update
+authority, carry the sanitized evidence in the local handoff. Use the scoped
+update and read-back procedure in [ticket intake](../product/ticket-intake.md).

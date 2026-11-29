@@ -10,6 +10,44 @@ permissions:
   contents: read
 
 jobs:
+  ui-self-review:
+    name: UI self-review in Chromium
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.22.3
+      - run: npm ci --ignore-scripts
+      - name: Install fixture and browser dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          deps="$RUNNER_TEMP/ui-core"
+          driver="$RUNNER_TEMP/ui-driver"
+          mkdir "$deps"
+          cp authoring/evals/ui-self-review/core-fixture/package.json "$deps/"
+          npm install --prefix "$deps" --ignore-scripts --no-audit --no-fund
+          npm install --prefix "$driver" --no-audit --no-fund playwright-core@1.56.1
+          "$driver/node_modules/.bin/playwright-core" install --with-deps chromium
+          chromium="$(node -e 'process.stdout.write(require(process.argv[1]).chromium.executablePath())' "$driver/node_modules/playwright-core")"
+          printf 'SDCOREJS_PLAYWRIGHT_MODULE=%s/node_modules/playwright-core/index.mjs\nSDCOREJS_CHROMIUM_PATH=%s\n' "$driver" "$chromium" >> "$GITHUB_ENV"
+      - name: Exercise UI acceptance and installed Angular Core consumers
+        shell: bash
+        run: |
+          set -euo pipefail
+          node authoring/evals/ui-self-review/browser.mjs "$RUNNER_TEMP/ui-browser-results"
+          node authoring/evals/ui-self-review/core-browser.mjs "$RUNNER_TEMP/ui-core" "$RUNNER_TEMP/ui-core-results"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-self-review-evidence
+          path: |
+            ${{ runner.temp }}/ui-browser-results
+            ${{ runner.temp }}/ui-core-results
+          if-no-files-found: ignore
+
   skills:
     name: Skills and E2E
     runs-on: ubuntu-latest

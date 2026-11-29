@@ -206,6 +206,7 @@ function assertCiToolchains(ci, fullE2e, deploySite) {
   const deploySiteWorkflow = parseWorkflow(deploySite, 'deploy-site.yml');
 
   assert.deepEqual(setupNodeVersions(ciWorkflow), [
+    '22.22.3', // Chromium UI review and Angular fixture
     '22.22.3',
     '22.23.4',
     '22.22.3',

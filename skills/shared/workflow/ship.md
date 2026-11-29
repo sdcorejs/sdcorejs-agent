@@ -54,7 +54,7 @@ architecture, verify the immutable spec -> architecture -> plan graph and
 current `INV-*` conformance; missing/stale/mutated architecture or mismatched
 path/hash/reference blocks readiness. A concrete not-applicable gate retains
 `architecture_context: null` and must not be upgraded to PASS by inference.
-Read `_refs/shared/validation-map.md`; preserve the validation map's approved evidence evaluation. Read `_refs/shared/convergence-contract.mjs`; verify-before-done evaluates and seals a receipt, while branch-ready verifies both against approved change/mode and current identity.
+Read `_refs/shared/validation-map.md` for approved evidence and `_refs/shared/convergence-contract.mjs` for the receipt sealed in verify-before-done and checked against the current change/mode and identity in branch-ready. For UI impact, apply `_refs/shared/ui-self-review.md` to the final diff in both modes, including direct Ship with an older or absent validation map.
 ## Mode Selection
 
 | Mode | Trigger examples | Output |

@@ -1,0 +1,20 @@
+:root { --panel-ink: #26364b; }
+body { margin: 0; font: 16px/1.5 Arial, sans-serif; }
+* { box-sizing: border-box; }
+fixture-app { display: grid; grid-template-columns: 240px minmax(0, 1fr); }
+aside { padding: 16px; background: #edf1f5; }
+.shell { min-height: 100vh; padding: 16px; }
+.panel { display: block; color: var(--panel-ink); }
+h1, h2 { margin: 0 0 12px; }
+p { margin: 0 0 8px; }
+.dock-picker { width: 220px; }
+.dock-picker mat-form-field { width: 100%; }
+/* LocalDock supplies its own suffix beside the selected value. */
+.dock-picker local-dock .mat-mdc-select-arrow { display: none; }
+output { margin-inline-start: 12px; }
+[data-density="compact"] .shell { padding: 8px; }
+/* Deliberately broken stylesheet. The catalog-only rule also matches purchase requests. */
+[data-build="drift"] .panel { padding-inline: 16px; border-block-start: 2px solid currentColor; }
+[data-build="drift"] .actions > button + button { margin-inline-start: 8px; }
+/* An intentional theme change applies to both screens. */
+[data-build="theme"] { --panel-ink: #3e4876; }

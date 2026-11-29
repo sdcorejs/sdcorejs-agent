@@ -137,6 +137,12 @@ reports only when the script exists.
 
 ## Step 4 - Verify By Mode
 
+For actual UI impact, reconcile approved targets with the final diff, including
+shared selectors and child components. Apply [UI self-review](../../shared/ui-self-review.md)
+through the [validation map](../../shared/validation-map.md#ui-self-review).
+For an absent map call `evaluateChangeUiSelfReview` with actual changed paths. Name each failed or
+unverified target and applicable source audit, even when its behavior passed.
+
 For an affected screen with an agreed handoff, apply the
 [running UI comparison](../../shared/ui-handoff-fidelity.md#running-ui-comparison).
 Use the approved validation map when available. For a bounded change without

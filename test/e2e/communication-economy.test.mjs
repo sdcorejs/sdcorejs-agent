@@ -861,6 +861,41 @@ test('portable test evidence preserves manual acknowledgements for every consume
   }
 });
 
+test('portable UI self-review keeps the inventory and redacted observations across execution and Test consumers', () => {
+  const review = {
+    target_id: 'editor', fixture_id: 'wide-labels', kind: 'running-app',
+    redactions_applied: true, evidence_ref: 'artifact://editor/labels',
+  };
+  for (const consumer of Object.keys(runtimePolicy.CONSUMER_REQUIRED_FIELDS.test_evidence)) {
+    const context = contextFor('test_evidence', consumer);
+    context.ui_self_review = [review];
+    const handoff = runtimePolicy.buildPortableHandoff({ contextType: 'test_evidence', consumer, context });
+    assert.deepEqual(handoff.authoritative.ui_self_review, [review]);
+    context.ui_self_review = { status: 'PASS' };
+    assert.throws(() => runtimePolicy.buildPortableHandoff({ contextType: 'test_evidence', consumer, context }), /ui_self_review/u);
+    context.ui_self_review = [{ ...review, redactions_applied: false }];
+    assert.throws(() => runtimePolicy.buildPortableHandoff({ contextType: 'test_evidence', consumer, context }), /redact/u);
+  }
+  const inventory = { impact: 'substantial', reason: 'The shared action bar changes.', targets: [{ id: 'editor' }] };
+  const captures = [{ evidence_ref: 'artifact://editor/labels', source: 'real-browser', redactions_applied: true }];
+  for (const contextType of ['execution_context', 'test_context']) {
+    for (const consumer of Object.keys(runtimePolicy.CONSUMER_REQUIRED_FIELDS[contextType])) {
+      const context = { ...contextFor(contextType, consumer), ui_self_review: inventory, ui_captures: [
+        { ...captures[0], raw_diagnostic: 'example-private-customer-note' },
+      ] };
+      const handoff = runtimePolicy.buildPortableHandoff({ contextType, consumer, context });
+      assert.deepEqual(handoff.authoritative.ui_self_review, inventory);
+      assert.deepEqual(handoff.authoritative.ui_captures, captures);
+      for (const flag of [false, undefined]) {
+        context.ui_captures = [...captures, { source: 'real-browser', redactions_applied: flag,
+          observations: [{ id: 'label', observed: 'example-private-customer-note' }] }];
+        assert.throws(() => runtimePolicy.buildPortableHandoff({ contextType, consumer, context }),
+          error => /redact/u.test(error.message) && !error.message.includes('example-private-customer-note'));
+      }
+    }
+  }
+});
+
 test('requirement context accepts the legacy scope alias only at input and emits non_goals', () => {
   const fields = requireObject('CONSUMER_REQUIRED_FIELDS')
     .requirement_context['sdcorejs-spec'];

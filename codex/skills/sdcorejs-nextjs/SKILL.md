@@ -75,7 +75,9 @@ Before writing any helper, formatter, validator, mapper, paging/filter helper, r
 ## Dispatch table
 
 For approved UI work, read `../_refs/design/uiux/index.md` and select only the
-surface/topics being implemented. Respect approved design and content, current
+surface/topics being implemented. Apply `../_refs/shared/ui-self-review.md`
+before editing and on the running route, including direct invocation.
+Respect approved design and content, current
 tokens/components/icons and the detected Next.js/router/package versions.
 Use actual framework docs/source for version-dependent APIs and preserve
 Server/Client boundaries. UI/UX guidance cannot add fields/features, alter APIs
