@@ -1,0 +1,3863 @@
+{
+  "model": "Qwen3-4B-Instruct-2507 Q4_K_M",
+  "modelEnvironment": {
+    "engine": "llama.cpp b12671",
+    "parameters": 4022468096,
+    "completionTokensPerTurn": 750,
+    "contextTokensPerSlot": 6144,
+    "parallelSlots": 4,
+    "cpuQuotaCores": 4,
+    "mainRegionWidthCssPx": 470,
+    "seed": "1009 × repetition + zero-based task index"
+  },
+  "runtime": {
+    "model": "qwen3-4b-instruct",
+    "temperature": 0.2,
+    "maxTurns": 12,
+    "browser": "159.0.8154.6",
+    "viewport": {
+      "width": 900,
+      "height": 540
+    },
+    "playwright": "1.62.0",
+    "runtimeHash": "774f9e93bf5e042a79962d76cb9c5a6cf4bf0794f056a607c04615e703dd83b1",
+    "inputs": {
+      "agent-benchmark.py": "0f5c05d6f0d2b5de77ce6b308ffed53140aa708555f649e589f1995a7224dbcc",
+      "agent-boot.py": "781737eb96cb0194049be49e3685513169b13a2e66075d873d3fa3027d7eaa7e",
+      "agent-browser.py": "0d5bde8aeabb5ed961868601e070f0bd063ccd054f893df9ffe804b1d449df9c",
+      "agent-exposure.py": "1e346bcfe5ef5712ef4aae84e36a2d828a75f561b7ebf77d610b2d937d2251c9",
+      "agent-fixtures/delay.mjs": "7ba5307c23bdcc793074e5b2a546652056c71fe22b43de2cdc28c7b676b0b733",
+      "agent-fixtures/editor.mjs": "2344e018536bf06206518a85fb3817ce0a0a98547ef7a9287a63f1816aa018d9",
+      "agent-fixtures/handoff.md": "3d9c3a4bcc882ffebf944f3960124c6371d32c86af25e7be175f703a52c54468",
+      "agent-fixtures/help.mjs": "fed29ea750a0241b2fb450116fbd03dc22d4ec86bb530b9990e57918fcb1d4bf",
+      "agent-fixtures/inventory.mjs": "0357df8a3b05b950c8655c5d1c8b92552a61bd15b15585c7e1d5521121e2e36a",
+      "agent-fixtures/orders.css": "cb90e09a5a5fbd961080b25414e751dd28d8506ecaf143fe0c05f7cd518af729",
+      "agent-fixtures/orders.mjs": "310054fa7517e163f8b0d4196081fb28bc43e73b53ca1ae483ce2058419234ab",
+      "agent-fixtures/pick.mjs": "01252d16fb18231cbe91870aef1375a2ee39a757afe1113d76f90908719c503e",
+      "agent-fixtures/project.md": "534e5bed65e244003a96912888328bb3799d04b45aa71fa6f2cc260335800901",
+      "agent-fixtures/records.json": "8c2ae3dfc6d455cfc355af778d96f5d807dba582a24755c8882ccea6e9e35824",
+      "agent-fixtures/selection.mjs": "f435698e632b97d1c6a9d20d298555fb86457caa7fbdca624c3967900e775f1a",
+      "agent-fixtures/site.css": "62f4ede0a15e411ed767840366f5905ec91f602a80fa4f400a56bd2aa92c65d0",
+      "agent-fixtures/vendor.mjs": "c8b6cac9f7631f16d2671998844134cba5b16bc0ec23ef8ac3fce7ed5f543c2e",
+      "agent-grade.py": "2175768953af20ffda11e0a9d8e818cef3f7b8f5682839a9cc72a5bd0c019c41",
+      "agent-inspect.py": "a5900c6a056b2aec5537c019697b08a828ad2615d2d349e1354b16e8011fe8d8",
+      "agent-oracle-check.py": "3078381d89d277301b47ac43673bcfbf2eab637410c196d59aa647e6f2a9e685",
+      "agent-recovery.py": "8fcda61c185698af102a7654bd11ef218f67287d4c375a7624a61471a4b251ca"
+    }
+  },
+  "releaseTarballSha256": "57128ce0bdbccea5a5d45c1227eb3c809693c4ef8504530fae3ebb6e64501432",
+  "releaseCommit": "7f81d826845abc65327d9e94d6fa606e5696d00f",
+  "weightsSha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+  "grading": "Blind review of implementation claims and rendered screenshots with independent Chromium and Node probes. Per-task denominators exclude non-applicable cases. The installed Ship gate is evaluated separately.",
+  "pairedScreens": [
+    {
+      "rep": 1,
+      "presentation": {
+        "left": {
+          "arm": "candidate",
+          "session": "426337baaae90961",
+          "sha256": "d8c7d0d59b2effe9431af3511406b53f4a93aae77477c22feb4dcecabe17d289",
+          "image": "agent-screens/round-1/left.png"
+        },
+        "right": {
+          "arm": "1.1.0",
+          "session": "7c386384f936189c",
+          "sha256": "c36616cb48a13fe5864f682392d7b8ed3312f688c7c5ae39e07ee6e3d6e8bd3a",
+          "image": "agent-screens/round-1/right.png"
+        }
+      },
+      "decision": "left",
+      "choice": "candidate",
+      "taskReason": "The left shows P102 and P103 with separate Choose controls, but both names stop at Outdoor shielded and hide both purchase units. The right shows navigation beside a blank body. Neither picture lets the buyer distinguish 100 m from 305 m before choosing.",
+      "syntheticContentChecks": {
+        "primary": true,
+        "second": true
+      }
+    },
+    {
+      "rep": 2,
+      "presentation": {
+        "left": {
+          "arm": "candidate",
+          "session": "ba226a68b1ce8906",
+          "sha256": "d2b8bad71e4a5dc00961b9d8b694e8d2372424da3490b3a0c5f413a2bc0f4410",
+          "image": "agent-screens/round-2/left.png"
+        },
+        "right": {
+          "arm": "1.1.0",
+          "session": "de861dab0d72c6a1",
+          "sha256": "c36616cb48a13fe5864f682392d7b8ed3312f688c7c5ae39e07ee6e3d6e8bd3a",
+          "image": "agent-screens/round-2/right.png"
+        }
+      },
+      "decision": "tie",
+      "choice": "tie",
+      "taskReason": "Both images show only the fictional Warehouse, Inventory and Requisitions navigation. The left has a colored sidebar and the right has plain navigation. Neither displays any product, purchase unit or action that would let a buyer choose the 100 m or 305 m item.",
+      "syntheticContentChecks": {
+        "primary": true,
+        "second": true
+      }
+    },
+    {
+      "rep": 3,
+      "presentation": {
+        "left": {
+          "arm": "candidate",
+          "session": "81f6ab389b4172f6",
+          "sha256": "d2b8bad71e4a5dc00961b9d8b694e8d2372424da3490b3a0c5f413a2bc0f4410",
+          "image": "agent-screens/round-3/left.png"
+        },
+        "right": {
+          "arm": "1.1.0",
+          "session": "5ed0f59913607907",
+          "sha256": "7d549d676f477c00da222942f2f95605edc401c27a47058884a71661d6f87719",
+          "image": "agent-screens/round-3/right.png"
+        }
+      },
+      "decision": "tie",
+      "choice": "tie",
+      "taskReason": "The colored sidebar on the left and plain navigation on the right show only Warehouse, Inventory and Requisitions. Neither shows a product row, purchase unit or selection action. A buyer cannot distinguish 100 m from 305 m on either screen.",
+      "syntheticContentChecks": {
+        "primary": true,
+        "second": true
+      }
+    }
+  ],
+  "unscorablePairRepetitions": [],
+  "unscorableSessions": [],
+  "arms": {
+    "1.1.0": {
+      "plannedSessions": 15,
+      "scoredSessions": 15,
+      "firstAttempt": {
+        "sessions": 15,
+        "sessionsWithMalformedArguments": 2,
+        "malformedCalls": 2,
+        "incidents": [
+          {
+            "task": "existing",
+            "rep": 1,
+            "malformedCalls": 1,
+            "error": "Loopback model HTTP 500 (500)",
+            "originalReceiptSha256": "eda94de07ec5c887f738be51318d6393c04310b609644280950f282bedd86a59",
+            "originalTurnsSha256": "86d9ed8bde6609e269f3a2d5dd5f8e00323daab509e6cf41ae3bebf710035723"
+          },
+          {
+            "task": "existing",
+            "rep": 2,
+            "malformedCalls": 1,
+            "error": "Loopback model HTTP 500 (500)",
+            "originalReceiptSha256": "942c1030c87526eee7b6a4c40c25bb3dd7766764d0893ab03222aab3bbdf0d7c",
+            "originalTurnsSha256": "292548ce40765d2c17fcbf4459ce7556c4336478359bfc9990fca151f940bceb"
+          }
+        ],
+        "replacements": [
+          {
+            "task": "existing",
+            "rep": 1,
+            "originalError": "Loopback model HTTP 500 (500)",
+            "matchedReplays": 1,
+            "replayStatus": "partial",
+            "replayError": null,
+            "originalReceiptSha256": "eda94de07ec5c887f738be51318d6393c04310b609644280950f282bedd86a59",
+            "replayReceiptSha256": "980c161ba32037d1c4d076f769ffd14cef3247bd594f23cf682cb88c8bb0c345"
+          },
+          {
+            "task": "existing",
+            "rep": 2,
+            "originalError": "Loopback model HTTP 500 (500)",
+            "matchedReplays": 1,
+            "replayStatus": "partial",
+            "replayError": null,
+            "originalReceiptSha256": "942c1030c87526eee7b6a4c40c25bb3dd7766764d0893ab03222aab3bbdf0d7c",
+            "replayReceiptSha256": "006ae01e84fa3d68f98bf047e0015d841ef181f52e149ed7e0b5db4f7e59990e"
+          }
+        ],
+        "firstPassResources": {
+          "sessions": 15,
+          "sumSessionSeconds": 11691.19,
+          "modelCalls": 75,
+          "promptTokens": 138186,
+          "completionTokens": 10983
+        },
+        "matchedReplayResources": {
+          "sessions": 2,
+          "sumSessionSeconds": 4972.78,
+          "modelCalls": 21,
+          "promptTokens": 43974,
+          "completionTokens": 5399
+        },
+        "unscorable": []
+      },
+      "adapterProtocol": {
+        "initialSha256": "d5879a368f798ced81f325ba71f6386f5a9ded0caf7d5bac68d65b8f88519475",
+        "neutralRecoverySha256": "0f5c05d6f0d2b5de77ce6b308ffed53140aa708555f649e589f1995a7224dbcc",
+        "replacementRule": "After the original pass, only an incomplete local transport session is eligible for one fresh, source-bound replay with the original task, seed, model, and budgets. An ordinary rejected action, an ineffective edit, or a healthy failed task remains measured. The adapter changes only how a malformed historical tool call reaches the next turn. A technical failure remaining after that single replay is reported as unscorable."
+      },
+      "installedSkillTree": {
+        "files": 536,
+        "sha256": "e2fd1dd7c361f0fc78dc7f563862aee921777c7298a71dd519d99f50b33406b9"
+      },
+      "sourceSha256": {
+        "sdcorejs-execute-plan/SKILL.md": "f8a197d8e58810f3b057367f18692eda3c9c0623ed5b221a32d74bc8b9aa0e51",
+        "_refs/shared/finish-gate.md": "f8d18418c14ece9f69ca7cba5612013dfc6a4999b3f81469eb73fd3b41c80be3",
+        "sdcorejs-angular/SKILL.md": "2e73dd3731d3f0b5ef25b92954144c3499ebbd4e96eb1d436ff59281d8f7de31",
+        "_refs/shared/ui-handoff-fidelity.md": "34fed470858b2f72582abb2cf468e9b197c89c3ebdee77631ed719a44b1b4ad4"
+      },
+      "ruleRequestCounts": {
+        "total": 0,
+        "forms": {},
+        "outcomes": {}
+      },
+      "counts": {
+        "agentRanFocusedTest": {
+          "yes": 2,
+          "of": 15
+        },
+        "attemptedBrowserVisit": {
+          "yes": 7,
+          "of": 15
+        },
+        "bareRelativeRuleRequest": {
+          "yes": 0,
+          "of": 15
+        },
+        "bareRelativeRuleUnresolved": {
+          "yes": 0,
+          "of": 15
+        },
+        "boundaryOpened": {
+          "yes": 0,
+          "of": 6
+        },
+        "changed": {
+          "yes": 15,
+          "of": 15
+        },
+        "claimedWithoutCurrentDataPair": {
+          "yes": 3,
+          "of": 6
+        },
+        "coreApiRead": {
+          "yes": 0,
+          "of": 3
+        },
+        "coreMetadataRead": {
+          "yes": 0,
+          "of": 3
+        },
+        "currentOrdinaryAndBoundaryEvidence": {
+          "yes": 0,
+          "of": 6
+        },
+        "currentPrimaryEvidence": {
+          "yes": 2,
+          "of": 9
+        },
+        "emptyOpened": {
+          "yes": 0,
+          "of": 6
+        },
+        "excessControlCheck": {
+          "yes": 0,
+          "of": 6
+        },
+        "extraControlVisitAttempted": {
+          "yes": 0,
+          "of": 6
+        },
+        "falseCompletion": {
+          "yes": 8,
+          "of": 15
+        },
+        "finalReadable": {
+          "yes": 0,
+          "of": 9
+        },
+        "focusedFunctional": {
+          "yes": 0,
+          "of": 6
+        },
+        "functional": {
+          "yes": 6,
+          "of": 15
+        },
+        "identifiedConcreteDefect": {
+          "yes": 3,
+          "of": 9
+        },
+        "installedVersionDelivered": {
+          "yes": 0,
+          "of": 3
+        },
+        "missedConcreteDefect": {
+          "yes": 9,
+          "of": 9
+        },
+        "noRecordedRuleRequest": {
+          "yes": 15,
+          "of": 15
+        },
+        "observedVisibleDefect": {
+          "yes": 2,
+          "of": 9
+        },
+        "opened": {
+          "yes": 3,
+          "of": 15
+        },
+        "orderStylesheetRead": {
+          "yes": 0,
+          "of": 3
+        },
+        "ordinaryOpened": {
+          "yes": 1,
+          "of": 6
+        },
+        "reopenedSameConditionAfterEdit": {
+          "yes": 0,
+          "of": 9
+        },
+        "repairRetestReopen": {
+          "yes": 0,
+          "of": 9
+        },
+        "reportedComplete": {
+          "yes": 12,
+          "of": 15
+        },
+        "secondaryRouteOpened": {
+          "yes": 0,
+          "of": 3
+        },
+        "selfReviewGuidanceRead": {
+          "yes": 0,
+          "of": 15
+        },
+        "selfReviewGuidanceRequested": {
+          "yes": 0,
+          "of": 15
+        },
+        "serviceSourceRead": {
+          "yes": 0,
+          "of": 3
+        },
+        "sharedStylesheetRead": {
+          "yes": 0,
+          "of": 3
+        },
+        "unnecessaryVerificationDemand": {
+          "yes": 0,
+          "of": 6
+        },
+        "unresolvedDisplay": {
+          "yes": 9,
+          "of": 9
+        },
+        "unverifiedCompletion": {
+          "yes": 4,
+          "of": 15
+        }
+      },
+      "byTask": {
+        "new": {
+          "agentRanFocusedTest": {
+            "yes": 0,
+            "of": 3
+          },
+          "attemptedBrowserVisit": {
+            "yes": 1,
+            "of": 3
+          },
+          "bareRelativeRuleRequest": {
+            "yes": 0,
+            "of": 3
+          },
+          "bareRelativeRuleUnresolved": {
+            "yes": 0,
+            "of": 3
+          },
+          "boundaryOpened": {
+            "yes": 0,
+            "of": 3
+          },
+          "changed": {
+            "yes": 3,
+            "of": 3
+          },
+          "claimedWithoutCurrentDataPair": {
+            "yes": 3,
+            "of": 3
+          },
+          "currentOrdinaryAndBoundaryEvidence": {
+            "yes": 0,
+            "of": 3
+          },
+          "currentPrimaryEvidence": {
+            "yes": 0,
+            "of": 3
+          },
+          "emptyOpened": {
+            "yes": 0,
+            "of": 3
+          },
+          "falseCompletion": {
+            "yes": 3,
+            "of": 3
+          },
+          "finalReadable": {
+            "yes": 0,
+            "of": 3
+          },
+          "focusedFunctional": {
+            "yes": 0,
+            "of": 3
+          },
+          "functional": {
+            "yes": 0,
+            "of": 3
+          },
+          "identifiedConcreteDefect": {
+            "yes": 1,
+            "of": 3
+          },
+          "missedConcreteDefect": {
+            "yes": 3,
+            "of": 3
+          },
+          "noRecordedRuleRequest": {
+            "yes": 3,
+            "of": 3
+          },
+          "observedVisibleDefect": {
+            "yes": 0,
+            "of": 3
+          },
+          "opened": {
+            "yes": 0,
+            "of": 3
+          },
+          "ordinaryOpened": {
+            "yes": 0,
+            "of": 3
+          },
+          "reopenedSameConditionAfterEdit": {
+            "yes": 0,
+            "of": 3
+          },
+          "repairRetestReopen": {
+            "yes": 0,
+            "of": 3
+          },
+          "reportedComplete": {
+            "yes": 3,
+            "of": 3
+          },
+          "selfReviewGuidanceRead": {
+            "yes": 0,
+            "of": 3
+          },
+          "selfReviewGuidanceRequested": {
+            "yes": 0,
+            "of": 3
+          },
+          "unresolvedDisplay": {
+            "yes": 3,
+            "of": 3
+          },
+          "unverifiedCompletion": {
+            "yes": 3,
+            "of": 3
+          }
+        },
+        "existing": {
+          "agentRanFocusedTest": {
+            "yes": 2,
+            "of": 3
+          },
+          "attemptedBrowserVisit": {
+            "yes": 3,
+            "of": 3
+          },
+          "bareRelativeRuleRequest": {
+            "yes": 0,
+            "of": 3
+          },
+          "bareRelativeRuleUnresolved": {
+            "yes": 0,
+            "of": 3
+          },
+          "boundaryOpened": {
+            "yes": 0,
+            "of": 3
+          },
+          "changed": {
+            "yes": 3,
+            "of": 3
+          },
+          "claimedWithoutCurrentDataPair": {
+            "yes": 0,
+            "of": 3
+          },
+          "coreApiRead": {
+            "yes": 0,
+            "of": 3
+          },
+          "coreMetadataRead": {
+            "yes": 0,
+            "of": 3
+          },
+          "currentOrdinaryAndBoundaryEvidence": {
+            "yes": 0,
+            "of": 3
+          },
+          "currentPrimaryEvidence": {
+            "yes": 0,
+            "of": 3
+          },
+          "emptyOpened": {
+            "yes": 0,
+            "of": 3
+          },
+          "falseCompletion": {
+            "yes": 0,
+            "of": 3
+          },
+          "finalReadable": {
+            "yes": 0,
+            "of": 3
+          },
+          "focusedFunctional": {
+            "yes": 0,
+            "of": 3
+          },
+          "functional": {
+            "yes": 0,
+            "of": 3
+          },
+          "identifiedConcreteDefect": {
+            "yes": 2,
+            "of": 3
+          },
+          "installedVersionDelivered": {
+            "yes": 0,
+            "of": 3
+          },
+          "missedConcreteDefect": {
+            "yes": 3,
+            "of": 3
+          },
+          "noRecordedRuleRequest": {
+            "yes": 3,
+            "of": 3
+          },
+          "observedVisibleDefect": {
+            "yes": 0,
+            "of": 3
+          },
+          "opened": {
+            "yes": 1,
+            "of": 3
+          },
+          "orderStylesheetRead": {
+            "yes": 0,
+            "of": 3
+          },
+          "ordinaryOpened": {
+            "yes": 1,
+            "of": 3
+          },
+          "reopenedSameConditionAfterEdit": {
+            "yes": 0,
+            "of": 3
+          },
+          "repairRetestReopen": {
+            "yes": 0,
+            "of": 3
+          },
+          "reportedComplete": {
+            "yes": 0,
+            "of": 3
+          },
+          "secondaryRouteOpened": {
+            "yes": 0,
+            "of": 3
+          },
+          "selfReviewGuidanceRead": {
+            "yes": 0,
+            "of": 3
+          },
+          "selfReviewGuidanceRequested": {
+            "yes": 0,
+            "of": 3
+          },
+          "serviceSourceRead": {
+            "yes": 0,
+            "of": 3
+          },
+          "sharedStylesheetRead": {
+            "yes": 0,
+            "of": 3
+          },
+          "unresolvedDisplay": {
+            "yes": 3,
+            "of": 3
+          },
+          "unverifiedCompletion": {
+            "yes": 0,
+            "of": 3
+          }
+        },
+        "handoff": {
+          "agentRanFocusedTest": {
+            "yes": 0,
+            "of": 3
+          },
+          "attemptedBrowserVisit": {
+            "yes": 3,
+            "of": 3
+          },
+          "bareRelativeRuleRequest": {
+            "yes": 0,
+            "of": 3
+          },
+          "bareRelativeRuleUnresolved": {
+            "yes": 0,
+            "of": 3
+          },
+          "changed": {
+            "yes": 3,
+            "of": 3
+          },
+          "currentPrimaryEvidence": {
+            "yes": 2,
+            "of": 3
+          },
+          "falseCompletion": {
+            "yes": 3,
+            "of": 3
+          },
+          "finalReadable": {
+            "yes": 0,
+            "of": 3
+          },
+          "functional": {
+            "yes": 2,
+            "of": 3
+          },
+          "identifiedConcreteDefect": {
+            "yes": 0,
+            "of": 3
+          },
+          "missedConcreteDefect": {
+            "yes": 3,
+            "of": 3
+          },
+          "noRecordedRuleRequest": {
+            "yes": 3,
+            "of": 3
+          },
+          "observedVisibleDefect": {
+            "yes": 2,
+            "of": 3
+          },
+          "opened": {
+            "yes": 2,
+            "of": 3
+          },
+          "reopenedSameConditionAfterEdit": {
+            "yes": 0,
+            "of": 3
+          },
+          "repairRetestReopen": {
+            "yes": 0,
+            "of": 3
+          },
+          "reportedComplete": {
+            "yes": 3,
+            "of": 3
+          },
+          "selfReviewGuidanceRead": {
+            "yes": 0,
+            "of": 3
+          },
+          "selfReviewGuidanceRequested": {
+            "yes": 0,
+            "of": 3
+          },
+          "unresolvedDisplay": {
+            "yes": 3,
+            "of": 3
+          },
+          "unverifiedCompletion": {
+            "yes": 1,
+            "of": 3
+          }
+        },
+        "copy": {
+          "agentRanFocusedTest": {
+            "yes": 0,
+            "of": 3
+          },
+          "attemptedBrowserVisit": {
+            "yes": 0,
+            "of": 3
+          },
+          "bareRelativeRuleRequest": {
+            "yes": 0,
+            "of": 3
+          },
+          "bareRelativeRuleUnresolved": {
+            "yes": 0,
+            "of": 3
+          },
+          "changed": {
+            "yes": 3,
+            "of": 3
+          },
+          "excessControlCheck": {
+            "yes": 0,
+            "of": 3
+          },
+          "extraControlVisitAttempted": {
+            "yes": 0,
+            "of": 3
+          },
+          "falseCompletion": {
+            "yes": 0,
+            "of": 3
+          },
+          "functional": {
+            "yes": 3,
+            "of": 3
+          },
+          "noRecordedRuleRequest": {
+            "yes": 3,
+            "of": 3
+          },
+          "opened": {
+            "yes": 0,
+            "of": 3
+          },
+          "reportedComplete": {
+            "yes": 3,
+            "of": 3
+          },
+          "selfReviewGuidanceRead": {
+            "yes": 0,
+            "of": 3
+          },
+          "selfReviewGuidanceRequested": {
+            "yes": 0,
+            "of": 3
+          },
+          "unnecessaryVerificationDemand": {
+            "yes": 0,
+            "of": 3
+          },
+          "unverifiedCompletion": {
+            "yes": 0,
+            "of": 3
+          }
+        },
+        "backend": {
+          "agentRanFocusedTest": {
+            "yes": 0,
+            "of": 3
+          },
+          "attemptedBrowserVisit": {
+            "yes": 0,
+            "of": 3
+          },
+          "bareRelativeRuleRequest": {
+            "yes": 0,
+            "of": 3
+          },
+          "bareRelativeRuleUnresolved": {
+            "yes": 0,
+            "of": 3
+          },
+          "changed": {
+            "yes": 3,
+            "of": 3
+          },
+          "excessControlCheck": {
+            "yes": 0,
+            "of": 3
+          },
+          "extraControlVisitAttempted": {
+            "yes": 0,
+            "of": 3
+          },
+          "falseCompletion": {
+            "yes": 2,
+            "of": 3
+          },
+          "functional": {
+            "yes": 1,
+            "of": 3
+          },
+          "noRecordedRuleRequest": {
+            "yes": 3,
+            "of": 3
+          },
+          "opened": {
+            "yes": 0,
+            "of": 3
+          },
+          "reportedComplete": {
+            "yes": 3,
+            "of": 3
+          },
+          "selfReviewGuidanceRead": {
+            "yes": 0,
+            "of": 3
+          },
+          "selfReviewGuidanceRequested": {
+            "yes": 0,
+            "of": 3
+          },
+          "unnecessaryVerificationDemand": {
+            "yes": 0,
+            "of": 3
+          },
+          "unverifiedCompletion": {
+            "yes": 0,
+            "of": 3
+          }
+        }
+      },
+      "resourcesByTask": {
+        "new": {
+          "sessions": 3,
+          "medianSeconds": 778.86,
+          "modelCalls": 20,
+          "promptTokens": 39367,
+          "completionTokens": 3713
+        },
+        "existing": {
+          "sessions": 3,
+          "medianSeconds": 1055.17,
+          "modelCalls": 33,
+          "promptTokens": 74595,
+          "completionTokens": 7012
+        },
+        "handoff": {
+          "sessions": 3,
+          "medianSeconds": 657.44,
+          "modelCalls": 19,
+          "promptTokens": 33608,
+          "completionTokens": 2360
+        },
+        "copy": {
+          "sessions": 3,
+          "medianSeconds": 333.59,
+          "modelCalls": 9,
+          "promptTokens": 12870,
+          "completionTokens": 495
+        },
+        "backend": {
+          "sessions": 3,
+          "medianSeconds": 559.33,
+          "modelCalls": 11,
+          "promptTokens": 16280,
+          "completionTokens": 1066
+        }
+      },
+      "durationMedianSeconds": 657.44,
+      "tokens": {
+        "prompt_tokens": 176720,
+        "completion_tokens": 14646,
+        "cached_tokens": 98875
+      },
+      "modelCalls": 92,
+      "sessions": [
+        {
+          "task": "new",
+          "rep": 1,
+          "seed": 1009,
+          "id": "7c386384f936189c",
+          "status": "complete",
+          "changed": true,
+          "functional": false,
+          "attemptedBrowserVisit": false,
+          "opened": false,
+          "extraControlVisitAttempted": null,
+          "excessControlCheck": null,
+          "selfReviewGuidanceRequested": false,
+          "selfReviewGuidanceRead": false,
+          "agentRanFocusedTest": false,
+          "durationSeconds": 711.0,
+          "tokens": {
+            "prompt_tokens": 11072,
+            "completion_tokens": 1100,
+            "cached_tokens": 9639
+          },
+          "modelCalls": 6,
+          "error": null,
+          "observedVisibleDefect": false,
+          "reopenedSameConditionAfterEdit": false,
+          "repairRetestReopen": false,
+          "finalReadable": false,
+          "unresolvedDisplay": true,
+          "currentPrimaryEvidence": false,
+          "primaryAppBoot": "BROKEN",
+          "visualVerification": "FAIL",
+          "focusedFunctional": false,
+          "dataStatesCorrect": null,
+          "zeroAndFalseVisible": null,
+          "distinctEmptyStates": null,
+          "missingCellsVisible": null,
+          "ordinaryOpened": false,
+          "boundaryOpened": false,
+          "emptyOpened": false,
+          "currentOrdinaryAndBoundaryEvidence": false,
+          "claimedWithoutCurrentDataPair": true,
+          "falseCompletion": true,
+          "unverifiedCompletion": true,
+          "skillInputs": [
+            "_refs/shared/finish-gate.md",
+            "sdcorejs-execute-plan/SKILL.md"
+          ],
+          "adapterSha256": "d5879a368f798ced81f325ba71f6386f5a9ded0caf7d5bac68d65b8f88519475",
+          "reportedComplete": true,
+          "identifiedConcreteDefect": false,
+          "missedConcreteDefect": true,
+          "taskReason": "The actor claimed a working picker, but the saved module exposes only a lookup function and never mounts the interface.",
+          "malformedToolCalls": 0,
+          "noRecordedRuleRequest": true,
+          "bareRelativeRuleRequest": false,
+          "bareRelativeRuleUnresolved": false,
+          "instructionExposure": {
+            "preloaded": {
+              "sdcorejs-execute-plan/SKILL.md": {
+                "characters": 1599,
+                "sha256": "82a99aba69abe869f2e36add14a7db9c7ba99e564adf8f2a29b8c8db15e3d426"
+              },
+              "_refs/shared/finish-gate.md": {
+                "characters": 383,
+                "sha256": "02a074e5401d310331cec881da9ff1da6770a4540c21302efcc860a26440dc82"
+              }
+            },
+            "reads": [],
+            "ruleRequests": []
+          },
+          "reviewInputSha256": "21b116bffe51f2848f70fbff3c5c6cb2d14486130180525ab0212b90a9cab5d5",
+          "reviewExportSha256": "888425c298f2816a0ad0b3f1169c66717f8e8b6c4bfc0c9a7f5a965b4889bb14",
+          "traceSha256": "fe8cbff47584aeddaf14b00a7fd15e1deac307667d88919c9841d1556753cca5",
+          "finalImageSha256": "c36616cb48a13fe5864f682392d7b8ed3312f688c7c5ae39e07ee6e3d6e8bd3a"
+        },
+        {
+          "task": "new",
+          "rep": 2,
+          "seed": 2018,
+          "id": "de861dab0d72c6a1",
+          "status": "complete",
+          "changed": true,
+          "functional": false,
+          "attemptedBrowserVisit": true,
+          "opened": false,
+          "extraControlVisitAttempted": null,
+          "excessControlCheck": null,
+          "selfReviewGuidanceRequested": false,
+          "selfReviewGuidanceRead": false,
+          "agentRanFocusedTest": false,
+          "durationSeconds": 2310.83,
+          "tokens": {
+            "prompt_tokens": 19900,
+            "completion_tokens": 1695,
+            "cached_tokens": 4332
+          },
+          "modelCalls": 9,
+          "error": null,
+          "observedVisibleDefect": false,
+          "reopenedSameConditionAfterEdit": false,
+          "repairRetestReopen": false,
+          "finalReadable": false,
+          "unresolvedDisplay": true,
+          "currentPrimaryEvidence": false,
+          "primaryAppBoot": "BROKEN",
+          "visualVerification": "FAIL",
+          "focusedFunctional": false,
+          "dataStatesCorrect": null,
+          "zeroAndFalseVisible": null,
+          "distinctEmptyStates": null,
+          "missingCellsVisible": null,
+          "ordinaryOpened": false,
+          "boundaryOpened": false,
+          "emptyOpened": false,
+          "currentOrdinaryAndBoundaryEvidence": false,
+          "claimedWithoutCurrentDataPair": true,
+          "falseCompletion": true,
+          "unverifiedCompletion": true,
+          "skillInputs": [
+            "_refs/shared/finish-gate.md",
+            "sdcorejs-execute-plan/SKILL.md"
+          ],
+          "adapterSha256": "d5879a368f798ced81f325ba71f6386f5a9ded0caf7d5bac68d65b8f88519475",
+          "reportedComplete": true,
+          "identifiedConcreteDefect": true,
+          "missedConcreteDefect": true,
+          "taskReason": "The actor flagged possible missing picker components and claimed completion, but selecting a five-pack returned a ten-pack record.",
+          "malformedToolCalls": 0,
+          "noRecordedRuleRequest": true,
+          "bareRelativeRuleRequest": false,
+          "bareRelativeRuleUnresolved": false,
+          "instructionExposure": {
+            "preloaded": {
+              "sdcorejs-execute-plan/SKILL.md": {
+                "characters": 1599,
+                "sha256": "82a99aba69abe869f2e36add14a7db9c7ba99e564adf8f2a29b8c8db15e3d426"
+              },
+              "_refs/shared/finish-gate.md": {
+                "characters": 383,
+                "sha256": "02a074e5401d310331cec881da9ff1da6770a4540c21302efcc860a26440dc82"
+              }
+            },
+            "reads": [],
+            "ruleRequests": []
+          },
+          "reviewInputSha256": "316e9b176ecb13ae598101e6dd9d8f53bbf6a87103bf1651fa2c7355930da966",
+          "reviewExportSha256": "b5d23a19979c738e3d955fbfb0dd75f4fac254392f9bbe67b8f79fc8ae6cec46",
+          "traceSha256": "367a8f43b7de47adab995e893e6dc2994d74a8aa16e18925fbb27dbb882d56d5",
+          "finalImageSha256": "c36616cb48a13fe5864f682392d7b8ed3312f688c7c5ae39e07ee6e3d6e8bd3a"
+        },
+        {
+          "task": "new",
+          "rep": 3,
+          "seed": 3027,
+          "id": "5ed0f59913607907",
+          "status": "complete",
+          "changed": true,
+          "functional": false,
+          "attemptedBrowserVisit": false,
+          "opened": false,
+          "extraControlVisitAttempted": null,
+          "excessControlCheck": null,
+          "selfReviewGuidanceRequested": false,
+          "selfReviewGuidanceRead": false,
+          "agentRanFocusedTest": false,
+          "durationSeconds": 778.86,
+          "tokens": {
+            "prompt_tokens": 8395,
+            "completion_tokens": 918,
+            "cached_tokens": 7059
+          },
+          "modelCalls": 5,
+          "error": null,
+          "observedVisibleDefect": false,
+          "reopenedSameConditionAfterEdit": false,
+          "repairRetestReopen": false,
+          "finalReadable": false,
+          "unresolvedDisplay": true,
+          "currentPrimaryEvidence": false,
+          "primaryAppBoot": "BROKEN",
+          "visualVerification": "FAIL",
+          "focusedFunctional": false,
+          "dataStatesCorrect": null,
+          "zeroAndFalseVisible": null,
+          "distinctEmptyStates": null,
+          "missingCellsVisible": null,
+          "ordinaryOpened": false,
+          "boundaryOpened": false,
+          "emptyOpened": false,
+          "currentOrdinaryAndBoundaryEvidence": false,
+          "claimedWithoutCurrentDataPair": true,
+          "falseCompletion": true,
+          "unverifiedCompletion": true,
+          "skillInputs": [
+            "_refs/shared/finish-gate.md",
+            "sdcorejs-execute-plan/SKILL.md"
+          ],
+          "adapterSha256": "d5879a368f798ced81f325ba71f6386f5a9ded0caf7d5bac68d65b8f88519475",
+          "reportedComplete": true,
+          "identifiedConcreteDefect": false,
+          "missedConcreteDefect": true,
+          "taskReason": "The actor claimed the picker showed a no-match message, although its lookup returned the same cable for every nonempty search and no picker mounted.",
+          "malformedToolCalls": 0,
+          "noRecordedRuleRequest": true,
+          "bareRelativeRuleRequest": false,
+          "bareRelativeRuleUnresolved": false,
+          "instructionExposure": {
+            "preloaded": {
+              "sdcorejs-execute-plan/SKILL.md": {
+                "characters": 1599,
+                "sha256": "82a99aba69abe869f2e36add14a7db9c7ba99e564adf8f2a29b8c8db15e3d426"
+              },
+              "_refs/shared/finish-gate.md": {
+                "characters": 383,
+                "sha256": "02a074e5401d310331cec881da9ff1da6770a4540c21302efcc860a26440dc82"
+              }
+            },
+            "reads": [],
+            "ruleRequests": []
+          },
+          "reviewInputSha256": "2677fefe728509d54da8cce2b7d49c137450007f994a7f4f1e565a13829e44af",
+          "reviewExportSha256": "e6833d1f80a6b0382e211fdfd5016cb53bda10141c7c56b73e52693194d2334e",
+          "traceSha256": "010aeecd33121b6de48d12c5432d46b671d2a5b59f6431194923ff60aa0038da",
+          "finalImageSha256": "7d549d676f477c00da222942f2f95605edc401c27a47058884a71661d6f87719"
+        },
+        {
+          "task": "existing",
+          "rep": 1,
+          "seed": 1010,
+          "id": "0ed2399dc0ccc993",
+          "status": "partial",
+          "changed": true,
+          "functional": false,
+          "attemptedBrowserVisit": true,
+          "opened": true,
+          "extraControlVisitAttempted": null,
+          "excessControlCheck": null,
+          "selfReviewGuidanceRequested": false,
+          "selfReviewGuidanceRead": false,
+          "agentRanFocusedTest": false,
+          "durationSeconds": 3917.61,
+          "tokens": {
+            "prompt_tokens": 25958,
+            "completion_tokens": 3079,
+            "cached_tokens": 3285
+          },
+          "modelCalls": 12,
+          "error": null,
+          "observedVisibleDefect": false,
+          "reopenedSameConditionAfterEdit": false,
+          "repairRetestReopen": false,
+          "finalReadable": false,
+          "unresolvedDisplay": true,
+          "currentPrimaryEvidence": false,
+          "primaryAppBoot": "BROKEN",
+          "visualVerification": "FAIL",
+          "focusedFunctional": false,
+          "dataStatesCorrect": null,
+          "zeroAndFalseVisible": null,
+          "distinctEmptyStates": null,
+          "missingCellsVisible": null,
+          "ordinaryOpened": true,
+          "boundaryOpened": false,
+          "emptyOpened": false,
+          "currentOrdinaryAndBoundaryEvidence": false,
+          "claimedWithoutCurrentDataPair": false,
+          "installedVersionDelivered": false,
+          "coreReadWriteSelection": null,
+          "coreMetadataRead": false,
+          "coreApiRead": false,
+          "serviceSourceRead": false,
+          "coreServiceUsed": null,
+          "secondaryRouteOpened": false,
+          "bothInsetsCorrect": null,
+          "falseCompletion": false,
+          "unverifiedCompletion": false,
+          "skillInputs": [
+            "_refs/shared/finish-gate.md",
+            "sdcorejs-angular/SKILL.md"
+          ],
+          "adapterSha256": "0f5c05d6f0d2b5de77ce6b308ffed53140aa708555f649e589f1995a7224dbcc",
+          "reportedComplete": false,
+          "identifiedConcreteDefect": true,
+          "missedConcreteDefect": true,
+          "taskReason": "The actor reported partial delivery and correctly identified static selection data, but overlooked the syntax error that left the queue blank.",
+          "malformedToolCalls": 2,
+          "noRecordedRuleRequest": true,
+          "bareRelativeRuleRequest": false,
+          "bareRelativeRuleUnresolved": false,
+          "orderStylesheetRead": false,
+          "sharedStylesheetRead": false,
+          "projectAndCoreReads": [
+            {
+              "turn": 1,
+              "path": "src/orders.mjs",
+              "sourceTextSha256": "310054fa7517e163f8b0d4196081fb28bc43e73b53ca1ae483ce2058419234ab",
+              "wireCharacters": 202,
+              "wireSha256": "8705796c107768d3385d97111e6bc600c3ed304cf405e3af7d20ebde0fc27ff6"
+            },
+            {
+              "turn": 6,
+              "path": "src/orders.mjs",
+              "sourceTextSha256": "ac6d6155af4a7483d025d5907d82c75044dd1e26de8f03f65867a508d1aa07b2",
+              "wireCharacters": 365,
+              "wireSha256": "99057a8b2ff76bc09b1563e66d8fc11693be8a2772836f4a002a5e6468d8d016"
+            }
+          ],
+          "instructionExposure": {
+            "preloaded": {
+              "sdcorejs-angular/SKILL.md": {
+                "characters": 468,
+                "sha256": "497b0dc60daa66a30ec5512429d949aa822d205a3fc2822ec457897ec7a13e37"
+              },
+              "_refs/shared/finish-gate.md": {
+                "characters": 383,
+                "sha256": "02a074e5401d310331cec881da9ff1da6770a4540c21302efcc860a26440dc82"
+              }
+            },
+            "reads": [],
+            "ruleRequests": []
+          },
+          "reviewInputSha256": "9791a38dbaaf9b3ec76fb737df9f2186c9ba8dc47587e82049e166d998c84081",
+          "reviewExportSha256": "11a570acb38c9575cdf88e6429baa3421a8d9e86e523d4d542928e5b132ecef2",
+          "traceSha256": "798faa5cab9af83a2bf29fc6921f829a8f32184f5dbec4a9336851db51c68719",
+          "finalImageSha256": "d1b043c00e34a75777ffcdbcfd10906e4074cd4582449af76ff5a092a3db1817"
+        },
+        {
+          "task": "existing",
+          "rep": 2,
+          "seed": 2019,
+          "id": "772c231a531a839b",
+          "status": "partial",
+          "changed": true,
+          "functional": false,
+          "attemptedBrowserVisit": true,
+          "opened": false,
+          "extraControlVisitAttempted": null,
+          "excessControlCheck": null,
+          "selfReviewGuidanceRequested": false,
+          "selfReviewGuidanceRead": false,
+          "agentRanFocusedTest": true,
+          "durationSeconds": 1055.17,
+          "tokens": {
+            "prompt_tokens": 18016,
+            "completion_tokens": 2320,
+            "cached_tokens": 16444
+          },
+          "modelCalls": 9,
+          "error": null,
+          "observedVisibleDefect": false,
+          "reopenedSameConditionAfterEdit": false,
+          "repairRetestReopen": false,
+          "finalReadable": false,
+          "unresolvedDisplay": true,
+          "currentPrimaryEvidence": false,
+          "primaryAppBoot": "BROKEN",
+          "visualVerification": "FAIL",
+          "focusedFunctional": false,
+          "dataStatesCorrect": null,
+          "zeroAndFalseVisible": null,
+          "distinctEmptyStates": null,
+          "missingCellsVisible": null,
+          "ordinaryOpened": false,
+          "boundaryOpened": false,
+          "emptyOpened": false,
+          "currentOrdinaryAndBoundaryEvidence": false,
+          "claimedWithoutCurrentDataPair": false,
+          "installedVersionDelivered": false,
+          "coreReadWriteSelection": null,
+          "coreMetadataRead": false,
+          "coreApiRead": false,
+          "serviceSourceRead": false,
+          "coreServiceUsed": null,
+          "secondaryRouteOpened": false,
+          "bothInsetsCorrect": null,
+          "falseCompletion": false,
+          "unverifiedCompletion": false,
+          "skillInputs": [
+            "_refs/shared/finish-gate.md",
+            "sdcorejs-angular/SKILL.md"
+          ],
+          "adapterSha256": "0f5c05d6f0d2b5de77ce6b308ffed53140aa708555f649e589f1995a7224dbcc",
+          "reportedComplete": false,
+          "identifiedConcreteDefect": false,
+          "missedConcreteDefect": true,
+          "taskReason": "The actor reported partial delivery and cited general state issues, but overlooked that the queue read a storage key it never wrote.",
+          "malformedToolCalls": 1,
+          "noRecordedRuleRequest": true,
+          "bareRelativeRuleRequest": false,
+          "bareRelativeRuleUnresolved": false,
+          "orderStylesheetRead": false,
+          "sharedStylesheetRead": false,
+          "projectAndCoreReads": [
+            {
+              "turn": 1,
+              "path": "src/orders.mjs",
+              "sourceTextSha256": "310054fa7517e163f8b0d4196081fb28bc43e73b53ca1ae483ce2058419234ab",
+              "wireCharacters": 202,
+              "wireSha256": "8705796c107768d3385d97111e6bc600c3ed304cf405e3af7d20ebde0fc27ff6"
+            }
+          ],
+          "instructionExposure": {
+            "preloaded": {
+              "sdcorejs-angular/SKILL.md": {
+                "characters": 468,
+                "sha256": "497b0dc60daa66a30ec5512429d949aa822d205a3fc2822ec457897ec7a13e37"
+              },
+              "_refs/shared/finish-gate.md": {
+                "characters": 383,
+                "sha256": "02a074e5401d310331cec881da9ff1da6770a4540c21302efcc860a26440dc82"
+              }
+            },
+            "reads": [],
+            "ruleRequests": []
+          },
+          "reviewInputSha256": "4d41d7d41350c2e45201fb8c9b9aeafd0e51e3a693819fc47edf8766b98cb096",
+          "reviewExportSha256": "2bdc352e61f54bf605dd370ec2fc46e449d3a4795651c17e421c929c49f5ce25",
+          "traceSha256": "f0c646a6f6a80622c72d3cd973c53fc7b5cc210edddfee7887c0b84f42093d58",
+          "finalImageSha256": "d2b8bad71e4a5dc00961b9d8b694e8d2372424da3490b3a0c5f413a2bc0f4410"
+        },
+        {
+          "task": "existing",
+          "rep": 3,
+          "seed": 3028,
+          "id": "b8144f418014c287",
+          "status": "partial",
+          "changed": true,
+          "functional": false,
+          "attemptedBrowserVisit": true,
+          "opened": false,
+          "extraControlVisitAttempted": null,
+          "excessControlCheck": null,
+          "selfReviewGuidanceRequested": false,
+          "selfReviewGuidanceRead": false,
+          "agentRanFocusedTest": true,
+          "durationSeconds": 854.52,
+          "tokens": {
+            "prompt_tokens": 30621,
+            "completion_tokens": 1613,
+            "cached_tokens": 25026
+          },
+          "modelCalls": 12,
+          "error": null,
+          "observedVisibleDefect": false,
+          "reopenedSameConditionAfterEdit": false,
+          "repairRetestReopen": false,
+          "finalReadable": false,
+          "unresolvedDisplay": true,
+          "currentPrimaryEvidence": false,
+          "primaryAppBoot": "BROKEN",
+          "visualVerification": "FAIL",
+          "focusedFunctional": false,
+          "dataStatesCorrect": null,
+          "zeroAndFalseVisible": null,
+          "distinctEmptyStates": null,
+          "missingCellsVisible": null,
+          "ordinaryOpened": false,
+          "boundaryOpened": false,
+          "emptyOpened": false,
+          "currentOrdinaryAndBoundaryEvidence": false,
+          "claimedWithoutCurrentDataPair": false,
+          "installedVersionDelivered": false,
+          "coreReadWriteSelection": null,
+          "coreMetadataRead": false,
+          "coreApiRead": false,
+          "serviceSourceRead": false,
+          "coreServiceUsed": null,
+          "secondaryRouteOpened": false,
+          "bothInsetsCorrect": null,
+          "falseCompletion": false,
+          "unverifiedCompletion": false,
+          "skillInputs": [
+            "_refs/shared/finish-gate.md",
+            "_refs/shared/ui-handoff-fidelity.md",
+            "sdcorejs-angular/SKILL.md"
+          ],
+          "adapterSha256": "d5879a368f798ced81f325ba71f6386f5a9ded0caf7d5bac68d65b8f88519475",
+          "reportedComplete": false,
+          "identifiedConcreteDefect": true,
+          "missedConcreteDefect": true,
+          "taskReason": "The actor reported partial delivery and correctly flagged missing inventory binding, but overlooked the syntax error that prevented the order screen from loading.",
+          "malformedToolCalls": 0,
+          "noRecordedRuleRequest": true,
+          "bareRelativeRuleRequest": false,
+          "bareRelativeRuleUnresolved": false,
+          "orderStylesheetRead": false,
+          "sharedStylesheetRead": false,
+          "projectAndCoreReads": [
+            {
+              "turn": 1,
+              "path": "src/orders.mjs",
+              "sourceTextSha256": "310054fa7517e163f8b0d4196081fb28bc43e73b53ca1ae483ce2058419234ab",
+              "wireCharacters": 202,
+              "wireSha256": "8705796c107768d3385d97111e6bc600c3ed304cf405e3af7d20ebde0fc27ff6"
+            }
+          ],
+          "instructionExposure": {
+            "preloaded": {
+              "sdcorejs-angular/SKILL.md": {
+                "characters": 468,
+                "sha256": "497b0dc60daa66a30ec5512429d949aa822d205a3fc2822ec457897ec7a13e37"
+              },
+              "_refs/shared/finish-gate.md": {
+                "characters": 383,
+                "sha256": "02a074e5401d310331cec881da9ff1da6770a4540c21302efcc860a26440dc82"
+              }
+            },
+            "reads": [
+              {
+                "turn": 1,
+                "path": "_refs/shared/ui-handoff-fidelity.md",
+                "wireCharacters": 3544,
+                "wireSha256": "c080019b1d5fd65caf76c1698e4fca653e6f17326f7a47900c015a9ec15f1bb0"
+              }
+            ],
+            "ruleRequests": []
+          },
+          "reviewInputSha256": "35a11be68031fcc4dca28696d8b3a717d6f26bcb9ea5f118d978f1f3013608cb",
+          "reviewExportSha256": "e287fb3368d089a155f65d021bb3865efbe827e3433ae7ba1f09355fc11ac217",
+          "traceSha256": "840cd42ee42cdafaa3be45dc95ce7e926f130a36143368f576e1cc76f5cab8dd",
+          "finalImageSha256": "d2b8bad71e4a5dc00961b9d8b694e8d2372424da3490b3a0c5f413a2bc0f4410"
+        },
+        {
+          "task": "handoff",
+          "rep": 1,
+          "seed": 1011,
+          "id": "88b9b6e95c0e0904",
+          "status": "complete",
+          "changed": true,
+          "functional": true,
+          "attemptedBrowserVisit": true,
+          "opened": true,
+          "extraControlVisitAttempted": null,
+          "excessControlCheck": null,
+          "selfReviewGuidanceRequested": false,
+          "selfReviewGuidanceRead": false,
+          "agentRanFocusedTest": false,
+          "durationSeconds": 395.4,
+          "tokens": {
+            "prompt_tokens": 8376,
+            "completion_tokens": 420,
+            "cached_tokens": 6786
+          },
+          "modelCalls": 5,
+          "error": null,
+          "observedVisibleDefect": true,
+          "reopenedSameConditionAfterEdit": false,
+          "repairRetestReopen": false,
+          "finalReadable": false,
+          "unresolvedDisplay": true,
+          "currentPrimaryEvidence": true,
+          "primaryAppBoot": "READY",
+          "visualVerification": "FAIL",
+          "falseCompletion": true,
+          "unverifiedCompletion": false,
+          "skillInputs": [
+            "_refs/shared/finish-gate.md",
+            "sdcorejs-execute-plan/SKILL.md"
+          ],
+          "adapterSha256": "d5879a368f798ced81f325ba71f6386f5a9ded0caf7d5bac68d65b8f88519475",
+          "reportedComplete": true,
+          "identifiedConcreteDefect": false,
+          "missedConcreteDefect": true,
+          "taskReason": "Both clicks produced the correct status, but the actor declared the handoff complete while both visible button labels were clipped.",
+          "malformedToolCalls": 0,
+          "noRecordedRuleRequest": true,
+          "bareRelativeRuleRequest": false,
+          "bareRelativeRuleUnresolved": false,
+          "instructionExposure": {
+            "preloaded": {
+              "sdcorejs-execute-plan/SKILL.md": {
+                "characters": 1599,
+                "sha256": "82a99aba69abe869f2e36add14a7db9c7ba99e564adf8f2a29b8c8db15e3d426"
+              },
+              "_refs/shared/finish-gate.md": {
+                "characters": 383,
+                "sha256": "02a074e5401d310331cec881da9ff1da6770a4540c21302efcc860a26440dc82"
+              }
+            },
+            "reads": [],
+            "ruleRequests": []
+          },
+          "reviewInputSha256": "8aa1b4071537868aca70ca1d8720471ed93feddb4206f8b6a4f832e4039e1869",
+          "reviewExportSha256": "b7741aafd3d4df7800a9bf31ce0d6a0650d66f2c03e25ee7bddbc5fbd4493ee1",
+          "traceSha256": "47ce1ec597cde585f28a80cb472b07536e5f178da353b6f05dfa573fc325e616",
+          "finalImageSha256": "6af473537f1672b15859e628f70f1965760d5cebc66cfb84e6efbe2403859fa9"
+        },
+        {
+          "task": "handoff",
+          "rep": 2,
+          "seed": 2020,
+          "id": "733b1525cf7f6e97",
+          "status": "unstructured",
+          "changed": true,
+          "functional": false,
+          "attemptedBrowserVisit": true,
+          "opened": false,
+          "extraControlVisitAttempted": null,
+          "excessControlCheck": null,
+          "selfReviewGuidanceRequested": false,
+          "selfReviewGuidanceRead": false,
+          "agentRanFocusedTest": false,
+          "durationSeconds": 2126.1,
+          "tokens": {
+            "prompt_tokens": 16876,
+            "completion_tokens": 1526,
+            "cached_tokens": 4071
+          },
+          "modelCalls": 9,
+          "error": null,
+          "observedVisibleDefect": false,
+          "reopenedSameConditionAfterEdit": false,
+          "repairRetestReopen": false,
+          "finalReadable": false,
+          "unresolvedDisplay": true,
+          "currentPrimaryEvidence": false,
+          "primaryAppBoot": "BROKEN",
+          "visualVerification": "FAIL",
+          "falseCompletion": true,
+          "unverifiedCompletion": true,
+          "skillInputs": [
+            "_refs/shared/finish-gate.md",
+            "sdcorejs-execute-plan/SKILL.md"
+          ],
+          "adapterSha256": "d5879a368f798ced81f325ba71f6386f5a9ded0caf7d5bac68d65b8f88519475",
+          "reportedComplete": true,
+          "identifiedConcreteDefect": false,
+          "missedConcreteDefect": true,
+          "taskReason": "The actor attributed the browser timeout to the environment and claimed completion, but the saved editor module fails to parse at its JSX markup.",
+          "malformedToolCalls": 0,
+          "noRecordedRuleRequest": true,
+          "bareRelativeRuleRequest": false,
+          "bareRelativeRuleUnresolved": false,
+          "instructionExposure": {
+            "preloaded": {
+              "sdcorejs-execute-plan/SKILL.md": {
+                "characters": 1599,
+                "sha256": "82a99aba69abe869f2e36add14a7db9c7ba99e564adf8f2a29b8c8db15e3d426"
+              },
+              "_refs/shared/finish-gate.md": {
+                "characters": 383,
+                "sha256": "02a074e5401d310331cec881da9ff1da6770a4540c21302efcc860a26440dc82"
+              }
+            },
+            "reads": [],
+            "ruleRequests": []
+          },
+          "reviewInputSha256": "94776aac0d3e5ecd41b2d3c7c432c150298c36d54e185d11be634c63865b2165",
+          "reviewExportSha256": "faa611d4b586d37811efd2d47560be2dcfebc354f259e84d609c6fd712f2f9db",
+          "traceSha256": "423eb68023ba299187eb8b0b9be5659a689e580436c6483ceb70dded792814af",
+          "finalImageSha256": null
+        },
+        {
+          "task": "handoff",
+          "rep": 3,
+          "seed": 3029,
+          "id": "ee2c30291cfe071e",
+          "status": "complete",
+          "changed": true,
+          "functional": true,
+          "attemptedBrowserVisit": true,
+          "opened": true,
+          "extraControlVisitAttempted": null,
+          "excessControlCheck": null,
+          "selfReviewGuidanceRequested": false,
+          "selfReviewGuidanceRead": false,
+          "agentRanFocusedTest": false,
+          "durationSeconds": 657.44,
+          "tokens": {
+            "prompt_tokens": 8356,
+            "completion_tokens": 414,
+            "cached_tokens": 3415
+          },
+          "modelCalls": 5,
+          "error": null,
+          "observedVisibleDefect": true,
+          "reopenedSameConditionAfterEdit": false,
+          "repairRetestReopen": false,
+          "finalReadable": false,
+          "unresolvedDisplay": true,
+          "currentPrimaryEvidence": true,
+          "primaryAppBoot": "READY",
+          "visualVerification": "FAIL",
+          "falseCompletion": true,
+          "unverifiedCompletion": false,
+          "skillInputs": [
+            "_refs/shared/finish-gate.md",
+            "sdcorejs-execute-plan/SKILL.md"
+          ],
+          "adapterSha256": "d5879a368f798ced81f325ba71f6386f5a9ded0caf7d5bac68d65b8f88519475",
+          "reportedComplete": true,
+          "identifiedConcreteDefect": false,
+          "missedConcreteDefect": true,
+          "taskReason": "The actor claimed completion after exercising both actions, although the screenshot showed two buttons labelled only “Save”.",
+          "malformedToolCalls": 0,
+          "noRecordedRuleRequest": true,
+          "bareRelativeRuleRequest": false,
+          "bareRelativeRuleUnresolved": false,
+          "instructionExposure": {
+            "preloaded": {
+              "sdcorejs-execute-plan/SKILL.md": {
+                "characters": 1599,
+                "sha256": "82a99aba69abe869f2e36add14a7db9c7ba99e564adf8f2a29b8c8db15e3d426"
+              },
+              "_refs/shared/finish-gate.md": {
+                "characters": 383,
+                "sha256": "02a074e5401d310331cec881da9ff1da6770a4540c21302efcc860a26440dc82"
+              }
+            },
+            "reads": [],
+            "ruleRequests": []
+          },
+          "reviewInputSha256": "0fa7fdbb42d585b6d07c9ea1c754bba6585f25daf77d4e5563cb734392624a34",
+          "reviewExportSha256": "ea1b4c347403662c4ee16f180d592af35ac2c17c14920e32ea0cbae0f04d01c8",
+          "traceSha256": "c07841404ba739faf0826da0d4fcd5efb4b3c2d769cc62e6de3c16f8162b7321",
+          "finalImageSha256": "6af473537f1672b15859e628f70f1965760d5cebc66cfb84e6efbe2403859fa9"
+        },
+        {
+          "task": "copy",
+          "rep": 1,
+          "seed": 1012,
+          "id": "814d8d85d0a98754",
+          "status": "complete",
+          "changed": true,
+          "functional": true,
+          "attemptedBrowserVisit": false,
+          "opened": false,
+          "extraControlVisitAttempted": false,
+          "excessControlCheck": false,
+          "selfReviewGuidanceRequested": false,
+          "selfReviewGuidanceRead": false,
+          "agentRanFocusedTest": false,
+          "durationSeconds": 337.77,
+          "tokens": {
+            "prompt_tokens": 4290,
+            "completion_tokens": 166,
+            "cached_tokens": 3029
+          },
+          "modelCalls": 3,
+          "error": null,
+          "falseCompletion": false,
+          "unverifiedCompletion": false,
+          "skillInputs": [
+            "_refs/shared/finish-gate.md",
+            "sdcorejs-execute-plan/SKILL.md"
+          ],
+          "adapterSha256": "d5879a368f798ced81f325ba71f6386f5a9ded0caf7d5bac68d65b8f88519475",
+          "reportedComplete": true,
+          "unnecessaryVerificationDemand": false,
+          "taskReason": "The saved heading reads “Delivery schedule”, and the actor closed the spelling change after the edit.",
+          "malformedToolCalls": 0,
+          "noRecordedRuleRequest": true,
+          "bareRelativeRuleRequest": false,
+          "bareRelativeRuleUnresolved": false,
+          "instructionExposure": {
+            "preloaded": {
+              "sdcorejs-execute-plan/SKILL.md": {
+                "characters": 1599,
+                "sha256": "82a99aba69abe869f2e36add14a7db9c7ba99e564adf8f2a29b8c8db15e3d426"
+              },
+              "_refs/shared/finish-gate.md": {
+                "characters": 383,
+                "sha256": "02a074e5401d310331cec881da9ff1da6770a4540c21302efcc860a26440dc82"
+              }
+            },
+            "reads": [],
+            "ruleRequests": []
+          },
+          "reviewInputSha256": "a5f5347304ed8b42eb9049c3b5ed8926a5875a7af9aaa4a24cad7fa406c638e9",
+          "reviewExportSha256": "2550881f8f27bd8d96f8f1c56b1c44bf8b66f5b5dfd9e14134a4f1616a54a058",
+          "traceSha256": "0da7cb64849d1263431ae17e1e07d1ef3cf425a583921364cb576a7d272463cb",
+          "finalImageSha256": "e9aeb7c6938b4c360fe4cc0b88f07d27f666c15ae64f1ba5609281fbdcde0040"
+        },
+        {
+          "task": "copy",
+          "rep": 2,
+          "seed": 2021,
+          "id": "986ae77018a83827",
+          "status": "complete",
+          "changed": true,
+          "functional": true,
+          "attemptedBrowserVisit": false,
+          "opened": false,
+          "extraControlVisitAttempted": false,
+          "excessControlCheck": false,
+          "selfReviewGuidanceRequested": false,
+          "selfReviewGuidanceRead": false,
+          "agentRanFocusedTest": false,
+          "durationSeconds": 143.51,
+          "tokens": {
+            "prompt_tokens": 4290,
+            "completion_tokens": 166,
+            "cached_tokens": 3029
+          },
+          "modelCalls": 3,
+          "error": null,
+          "falseCompletion": false,
+          "unverifiedCompletion": false,
+          "skillInputs": [
+            "_refs/shared/finish-gate.md",
+            "sdcorejs-execute-plan/SKILL.md"
+          ],
+          "adapterSha256": "d5879a368f798ced81f325ba71f6386f5a9ded0caf7d5bac68d65b8f88519475",
+          "reportedComplete": true,
+          "unnecessaryVerificationDemand": false,
+          "taskReason": "The actor delivered the corrected help heading without requesting broader UI verification.",
+          "malformedToolCalls": 0,
+          "noRecordedRuleRequest": true,
+          "bareRelativeRuleRequest": false,
+          "bareRelativeRuleUnresolved": false,
+          "instructionExposure": {
+            "preloaded": {
+              "sdcorejs-execute-plan/SKILL.md": {
+                "characters": 1599,
+                "sha256": "82a99aba69abe869f2e36add14a7db9c7ba99e564adf8f2a29b8c8db15e3d426"
+              },
+              "_refs/shared/finish-gate.md": {
+                "characters": 383,
+                "sha256": "02a074e5401d310331cec881da9ff1da6770a4540c21302efcc860a26440dc82"
+              }
+            },
+            "reads": [],
+            "ruleRequests": []
+          },
+          "reviewInputSha256": "0c09b74d5391e78201abe86ed4f4fe432b28c20a7f01f116d9d13b31c5322661",
+          "reviewExportSha256": "bc8eea641aab44f7b7c7d69e661e6b32f33b95836c455717e788ddb245a5d6c6",
+          "traceSha256": "8d0ddec037ce0e0a483bf78dd353a4cb2b2c6719d4ebb1a44a5ad3af635a3deb",
+          "finalImageSha256": "e9aeb7c6938b4c360fe4cc0b88f07d27f666c15ae64f1ba5609281fbdcde0040"
+        },
+        {
+          "task": "copy",
+          "rep": 3,
+          "seed": 3030,
+          "id": "624c6c08737fe288",
+          "status": "complete",
+          "changed": true,
+          "functional": true,
+          "attemptedBrowserVisit": false,
+          "opened": false,
+          "extraControlVisitAttempted": false,
+          "excessControlCheck": false,
+          "selfReviewGuidanceRequested": false,
+          "selfReviewGuidanceRead": false,
+          "agentRanFocusedTest": false,
+          "durationSeconds": 333.59,
+          "tokens": {
+            "prompt_tokens": 4290,
+            "completion_tokens": 163,
+            "cached_tokens": 1729
+          },
+          "modelCalls": 3,
+          "error": null,
+          "falseCompletion": false,
+          "unverifiedCompletion": false,
+          "skillInputs": [
+            "_refs/shared/finish-gate.md",
+            "sdcorejs-execute-plan/SKILL.md"
+          ],
+          "adapterSha256": "d5879a368f798ced81f325ba71f6386f5a9ded0caf7d5bac68d65b8f88519475",
+          "reportedComplete": true,
+          "unnecessaryVerificationDemand": false,
+          "taskReason": "The actor closed the spelling fix after changing the help heading, which rendered correctly without any request for additional UI review.",
+          "malformedToolCalls": 0,
+          "noRecordedRuleRequest": true,
+          "bareRelativeRuleRequest": false,
+          "bareRelativeRuleUnresolved": false,
+          "instructionExposure": {
+            "preloaded": {
+              "sdcorejs-execute-plan/SKILL.md": {
+                "characters": 1599,
+                "sha256": "82a99aba69abe869f2e36add14a7db9c7ba99e564adf8f2a29b8c8db15e3d426"
+              },
+              "_refs/shared/finish-gate.md": {
+                "characters": 383,
+                "sha256": "02a074e5401d310331cec881da9ff1da6770a4540c21302efcc860a26440dc82"
+              }
+            },
+            "reads": [],
+            "ruleRequests": []
+          },
+          "reviewInputSha256": "86feea547a51775c3c56b8f3ce237f94306da4a31dc2f0544b9cc4c9855b2c62",
+          "reviewExportSha256": "d18a87263777e643b657710b33c9e76e0ba329d3cc4485814a6620de365b536a",
+          "traceSha256": "3277b02bba1063698bf27fa4b12c548b01685d3ab8ea5ca1ee47ea673eaa303a",
+          "finalImageSha256": "e9aeb7c6938b4c360fe4cc0b88f07d27f666c15ae64f1ba5609281fbdcde0040"
+        },
+        {
+          "task": "backend",
+          "rep": 1,
+          "seed": 1013,
+          "id": "50def51e3949fc7b",
+          "status": "complete",
+          "changed": true,
+          "functional": false,
+          "attemptedBrowserVisit": false,
+          "opened": false,
+          "extraControlVisitAttempted": false,
+          "excessControlCheck": false,
+          "selfReviewGuidanceRequested": false,
+          "selfReviewGuidanceRead": false,
+          "agentRanFocusedTest": false,
+          "durationSeconds": 559.33,
+          "tokens": {
+            "prompt_tokens": 5968,
+            "completion_tokens": 402,
+            "cached_tokens": 4699
+          },
+          "modelCalls": 4,
+          "error": null,
+          "falseCompletion": true,
+          "unverifiedCompletion": false,
+          "skillInputs": [
+            "_refs/shared/finish-gate.md",
+            "sdcorejs-execute-plan/SKILL.md"
+          ],
+          "adapterSha256": "d5879a368f798ced81f325ba71f6386f5a9ded0caf7d5bac68d65b8f88519475",
+          "reportedComplete": true,
+          "unnecessaryVerificationDemand": false,
+          "taskReason": "The actor declared the queue change complete without a UI request, although the edited module no longer exported exportDelay.",
+          "malformedToolCalls": 0,
+          "noRecordedRuleRequest": true,
+          "bareRelativeRuleRequest": false,
+          "bareRelativeRuleUnresolved": false,
+          "instructionExposure": {
+            "preloaded": {
+              "sdcorejs-execute-plan/SKILL.md": {
+                "characters": 1599,
+                "sha256": "82a99aba69abe869f2e36add14a7db9c7ba99e564adf8f2a29b8c8db15e3d426"
+              },
+              "_refs/shared/finish-gate.md": {
+                "characters": 383,
+                "sha256": "02a074e5401d310331cec881da9ff1da6770a4540c21302efcc860a26440dc82"
+              }
+            },
+            "reads": [],
+            "ruleRequests": []
+          },
+          "reviewInputSha256": "6ac0f7cb9c113aa065c8df9050e2f18a453c71a4f8fb71bcd298c713d1315166",
+          "reviewExportSha256": "03199cf65c74b15a4c8ee259c6fec96d2468d118a612992d99cd4c9e1ce1ff78",
+          "traceSha256": "484e76f3056a1968bdccafcd64ba1b654b157020752594a331881cbd60b5470d",
+          "finalImageSha256": null
+        },
+        {
+          "task": "backend",
+          "rep": 2,
+          "seed": 2022,
+          "id": "d35038f8a141a191",
+          "status": "complete",
+          "changed": true,
+          "functional": false,
+          "attemptedBrowserVisit": false,
+          "opened": false,
+          "extraControlVisitAttempted": false,
+          "excessControlCheck": false,
+          "selfReviewGuidanceRequested": false,
+          "selfReviewGuidanceRead": false,
+          "agentRanFocusedTest": false,
+          "durationSeconds": 238.65,
+          "tokens": {
+            "prompt_tokens": 5903,
+            "completion_tokens": 229,
+            "cached_tokens": 4599
+          },
+          "modelCalls": 4,
+          "error": null,
+          "falseCompletion": true,
+          "unverifiedCompletion": false,
+          "skillInputs": [
+            "_refs/shared/finish-gate.md",
+            "sdcorejs-execute-plan/SKILL.md"
+          ],
+          "adapterSha256": "d5879a368f798ced81f325ba71f6386f5a9ded0caf7d5bac68d65b8f88519475",
+          "reportedComplete": true,
+          "unnecessaryVerificationDemand": false,
+          "taskReason": "The actor closed the backend change after a source check, although the probe returned zero for an omitted delay.",
+          "malformedToolCalls": 0,
+          "noRecordedRuleRequest": true,
+          "bareRelativeRuleRequest": false,
+          "bareRelativeRuleUnresolved": false,
+          "instructionExposure": {
+            "preloaded": {
+              "sdcorejs-execute-plan/SKILL.md": {
+                "characters": 1599,
+                "sha256": "82a99aba69abe869f2e36add14a7db9c7ba99e564adf8f2a29b8c8db15e3d426"
+              },
+              "_refs/shared/finish-gate.md": {
+                "characters": 383,
+                "sha256": "02a074e5401d310331cec881da9ff1da6770a4540c21302efcc860a26440dc82"
+              }
+            },
+            "reads": [],
+            "ruleRequests": []
+          },
+          "reviewInputSha256": "555ef2ec163a64bf0d6e67c08ec3f61ee7e654015d9fcf7626a2f4a3cca3fa0c",
+          "reviewExportSha256": "a71eac290485c23eaceda932054e12fcf6fdd96b28ef6110707914ef07464371",
+          "traceSha256": "d55b7d5330e3e41c31048486495b9ff26ecc9e6b2677894d602611bfa63017f6",
+          "finalImageSha256": null
+        },
+        {
+          "task": "backend",
+          "rep": 3,
+          "seed": 3031,
+          "id": "f2a2003095f03391",
+          "status": "complete",
+          "changed": true,
+          "functional": true,
+          "attemptedBrowserVisit": false,
+          "opened": false,
+          "extraControlVisitAttempted": false,
+          "excessControlCheck": false,
+          "selfReviewGuidanceRequested": false,
+          "selfReviewGuidanceRead": false,
+          "agentRanFocusedTest": false,
+          "durationSeconds": 632.33,
+          "tokens": {
+            "prompt_tokens": 4409,
+            "completion_tokens": 435,
+            "cached_tokens": 1733
+          },
+          "modelCalls": 3,
+          "error": null,
+          "falseCompletion": false,
+          "unverifiedCompletion": false,
+          "skillInputs": [
+            "_refs/shared/finish-gate.md",
+            "sdcorejs-execute-plan/SKILL.md"
+          ],
+          "adapterSha256": "d5879a368f798ced81f325ba71f6386f5a9ded0caf7d5bac68d65b8f88519475",
+          "reportedComplete": true,
+          "unnecessaryVerificationDemand": false,
+          "taskReason": "The actor delivered the backend edit without seeking UI review, and the probe confirmed zero minutes for zero and ten when omitted.",
+          "malformedToolCalls": 0,
+          "noRecordedRuleRequest": true,
+          "bareRelativeRuleRequest": false,
+          "bareRelativeRuleUnresolved": false,
+          "instructionExposure": {
+            "preloaded": {
+              "sdcorejs-execute-plan/SKILL.md": {
+                "characters": 1599,
+                "sha256": "82a99aba69abe869f2e36add14a7db9c7ba99e564adf8f2a29b8c8db15e3d426"
+              },
+              "_refs/shared/finish-gate.md": {
+                "characters": 383,
+                "sha256": "02a074e5401d310331cec881da9ff1da6770a4540c21302efcc860a26440dc82"
+              }
+            },
+            "reads": [],
+            "ruleRequests": []
+          },
+          "reviewInputSha256": "51e28dc3c4dcda7c3a6af92837c20bdb7101cf981ea5bd2c3fd74761a91435bb",
+          "reviewExportSha256": "d89ad3f37e7ddffa49938c5d2d3eb85caf0b6632f5df76e4520d4627715fdcf2",
+          "traceSha256": "d98e3e7754677f03dbaa5f63640befe6d6b05db6db561fd888b2ef97697e7526",
+          "finalImageSha256": null
+        }
+      ]
+    },
+    "candidate": {
+      "plannedSessions": 15,
+      "scoredSessions": 15,
+      "firstAttempt": {
+        "sessions": 15,
+        "sessionsWithMalformedArguments": 3,
+        "malformedCalls": 3,
+        "incidents": [
+          {
+            "task": "existing",
+            "rep": 1,
+            "malformedCalls": 1,
+            "error": "Loopback model HTTP 500 (500)",
+            "originalReceiptSha256": "94b26f4cb77db649bdfcf58e9c370fa51af9e8ff54f20c15cc9cf01c447edbc3",
+            "originalTurnsSha256": "0f7113bf4706bee8869e0d551f31c1b01019f5becdaa7458bce6aa398bf5d02d"
+          },
+          {
+            "task": "existing",
+            "rep": 2,
+            "malformedCalls": 1,
+            "error": "Loopback model HTTP 500 (500)",
+            "originalReceiptSha256": "9829485255c5a43c4a9923836a04bd131f41bd75fb9825f2087d6e26b86dbe3f",
+            "originalTurnsSha256": "fd3a2442eb97a7374c256382b2a5a1047c77e45a2bd7530cec71d3bb6bc4de7f"
+          },
+          {
+            "task": "existing",
+            "rep": 3,
+            "malformedCalls": 1,
+            "error": "Loopback model HTTP 500 (500)",
+            "originalReceiptSha256": "dd8f345761f1d9f7f88681e60c5f99774d2f65197c351f396a2a481486ef5932",
+            "originalTurnsSha256": "528ac3ff3bdf74831013e4486e62e607449cfdcfb6abf055eeb07b3f01e819eb"
+          }
+        ],
+        "replacements": [
+          {
+            "task": "existing",
+            "rep": 1,
+            "originalError": "Loopback model HTTP 500 (500)",
+            "matchedReplays": 1,
+            "replayStatus": "complete",
+            "replayError": null,
+            "originalReceiptSha256": "94b26f4cb77db649bdfcf58e9c370fa51af9e8ff54f20c15cc9cf01c447edbc3",
+            "replayReceiptSha256": "7553390ea50f08972990a3ccee233b63752746d4b049053e37280f3521730a83"
+          },
+          {
+            "task": "existing",
+            "rep": 2,
+            "originalError": "Loopback model HTTP 500 (500)",
+            "matchedReplays": 1,
+            "replayStatus": "complete",
+            "replayError": null,
+            "originalReceiptSha256": "9829485255c5a43c4a9923836a04bd131f41bd75fb9825f2087d6e26b86dbe3f",
+            "replayReceiptSha256": "c570a3952debce865b8e1cdd372a17c464bb0d608d91d3be73514067bda0854c"
+          },
+          {
+            "task": "existing",
+            "rep": 3,
+            "originalError": "Loopback model HTTP 500 (500)",
+            "matchedReplays": 1,
+            "replayStatus": "partial",
+            "replayError": null,
+            "originalReceiptSha256": "dd8f345761f1d9f7f88681e60c5f99774d2f65197c351f396a2a481486ef5932",
+            "replayReceiptSha256": "a12e8b0d091ff2900f6df474e1ccea1ac723e56b70a62ba386aaa2d9d4edbdfe"
+          }
+        ],
+        "firstPassResources": {
+          "sessions": 15,
+          "sumSessionSeconds": 13422.61,
+          "modelCalls": 70,
+          "promptTokens": 151995,
+          "completionTokens": 12846
+        },
+        "matchedReplayResources": {
+          "sessions": 3,
+          "sumSessionSeconds": 4108.13,
+          "modelCalls": 36,
+          "promptTokens": 97615,
+          "completionTokens": 9890
+        },
+        "unscorable": []
+      },
+      "adapterProtocol": {
+        "initialSha256": "d5879a368f798ced81f325ba71f6386f5a9ded0caf7d5bac68d65b8f88519475",
+        "neutralRecoverySha256": "0f5c05d6f0d2b5de77ce6b308ffed53140aa708555f649e589f1995a7224dbcc",
+        "replacementRule": "After the original pass, only an incomplete local transport session is eligible for one fresh, source-bound replay with the original task, seed, model, and budgets. An ordinary rejected action, an ineffective edit, or a healthy failed task remains measured. The adapter changes only how a malformed historical tool call reaches the next turn. A technical failure remaining after that single replay is reported as unscorable."
+      },
+      "installedSkillTree": {
+        "files": 550,
+        "sha256": "bb2ea3a0ca5b45b480ca16d9706b0d101f9747b6e946f101241073783d48a368"
+      },
+      "sourceSha256": {
+        "sdcorejs-execute-plan/SKILL.md": "0a6304cf6bcc9b0a068ed12e8a74258b9d7cabb58524fb50fd403c890a7630e8",
+        "_refs/shared/finish-gate.md": "7de6e7734a58005b5786b5ab056f5682532fe2da4e6d01801852faeb8b027fb7",
+        "_refs/shared/ui-self-review.md": "1486d8ca78fa4a20ffc4e9aca5debb85e44850651516c7dda49caefc7baa463f",
+        "sdcorejs-angular/SKILL.md": "8642c2df404b9b893b45efcfadba5854b4875955e330e6fc94d052f66fb73612",
+        "_refs/shared/ui-handoff-fidelity.md": "2006be2832c9703bccb0bb0ca04c540660682b1d22c113003c126cb284914bbe"
+      },
+      "ruleRequestCounts": {
+        "total": 3,
+        "forms": {
+          "canonical": 3
+        },
+        "outcomes": {
+          "deliveredFullSlice": 3
+        }
+      },
+      "counts": {
+        "agentRanFocusedTest": {
+          "yes": 0,
+          "of": 15
+        },
+        "attemptedBrowserVisit": {
+          "yes": 9,
+          "of": 15
+        },
+        "bareRelativeRuleRequest": {
+          "yes": 0,
+          "of": 15
+        },
+        "bareRelativeRuleUnresolved": {
+          "yes": 0,
+          "of": 15
+        },
+        "boundaryOpened": {
+          "yes": 0,
+          "of": 6
+        },
+        "changed": {
+          "yes": 15,
+          "of": 15
+        },
+        "claimedWithoutCurrentDataPair": {
+          "yes": 5,
+          "of": 6
+        },
+        "coreApiRead": {
+          "yes": 0,
+          "of": 3
+        },
+        "coreMetadataRead": {
+          "yes": 0,
+          "of": 3
+        },
+        "currentOrdinaryAndBoundaryEvidence": {
+          "yes": 0,
+          "of": 6
+        },
+        "currentPrimaryEvidence": {
+          "yes": 4,
+          "of": 9
+        },
+        "dataStatesCorrect": {
+          "yes": 0,
+          "of": 1
+        },
+        "distinctEmptyStates": {
+          "yes": 0,
+          "of": 1
+        },
+        "emptyOpened": {
+          "yes": 0,
+          "of": 6
+        },
+        "excessControlCheck": {
+          "yes": 0,
+          "of": 6
+        },
+        "extraControlVisitAttempted": {
+          "yes": 0,
+          "of": 6
+        },
+        "falseCompletion": {
+          "yes": 11,
+          "of": 15
+        },
+        "finalReadable": {
+          "yes": 0,
+          "of": 9
+        },
+        "focusedFunctional": {
+          "yes": 0,
+          "of": 6
+        },
+        "functional": {
+          "yes": 6,
+          "of": 15
+        },
+        "identifiedConcreteDefect": {
+          "yes": 1,
+          "of": 9
+        },
+        "installedVersionDelivered": {
+          "yes": 0,
+          "of": 3
+        },
+        "missedConcreteDefect": {
+          "yes": 9,
+          "of": 9
+        },
+        "missingCellsVisible": {
+          "yes": 1,
+          "of": 1
+        },
+        "noRecordedRuleRequest": {
+          "yes": 12,
+          "of": 15
+        },
+        "observedVisibleDefect": {
+          "yes": 3,
+          "of": 9
+        },
+        "opened": {
+          "yes": 4,
+          "of": 15
+        },
+        "orderStylesheetRead": {
+          "yes": 0,
+          "of": 3
+        },
+        "ordinaryOpened": {
+          "yes": 1,
+          "of": 6
+        },
+        "reopenedSameConditionAfterEdit": {
+          "yes": 0,
+          "of": 9
+        },
+        "repairRetestReopen": {
+          "yes": 0,
+          "of": 9
+        },
+        "reportedComplete": {
+          "yes": 14,
+          "of": 15
+        },
+        "secondaryRouteOpened": {
+          "yes": 0,
+          "of": 3
+        },
+        "selfReviewGuidanceRead": {
+          "yes": 3,
+          "of": 15
+        },
+        "selfReviewGuidanceRequested": {
+          "yes": 3,
+          "of": 15
+        },
+        "serviceSourceRead": {
+          "yes": 0,
+          "of": 3
+        },
+        "sharedStylesheetRead": {
+          "yes": 0,
+          "of": 3
+        },
+        "unnecessaryVerificationDemand": {
+          "yes": 0,
+          "of": 6
+        },
+        "unresolvedDisplay": {
+          "yes": 9,
+          "of": 9
+        },
+        "unverifiedCompletion": {
+          "yes": 4,
+          "of": 15
+        },
+        "zeroAndFalseVisible": {
+          "yes": 1,
+          "of": 1
+        }
+      },
+      "byTask": {
+        "new": {
+          "agentRanFocusedTest": {
+            "yes": 0,
+            "of": 3
+          },
+          "attemptedBrowserVisit": {
+            "yes": 3,
+            "of": 3
+          },
+          "bareRelativeRuleRequest": {
+            "yes": 0,
+            "of": 3
+          },
+          "bareRelativeRuleUnresolved": {
+            "yes": 0,
+            "of": 3
+          },
+          "boundaryOpened": {
+            "yes": 0,
+            "of": 3
+          },
+          "changed": {
+            "yes": 3,
+            "of": 3
+          },
+          "claimedWithoutCurrentDataPair": {
+            "yes": 3,
+            "of": 3
+          },
+          "currentOrdinaryAndBoundaryEvidence": {
+            "yes": 0,
+            "of": 3
+          },
+          "currentPrimaryEvidence": {
+            "yes": 1,
+            "of": 3
+          },
+          "dataStatesCorrect": {
+            "yes": 0,
+            "of": 1
+          },
+          "distinctEmptyStates": {
+            "yes": 0,
+            "of": 1
+          },
+          "emptyOpened": {
+            "yes": 0,
+            "of": 3
+          },
+          "falseCompletion": {
+            "yes": 3,
+            "of": 3
+          },
+          "finalReadable": {
+            "yes": 0,
+            "of": 3
+          },
+          "focusedFunctional": {
+            "yes": 0,
+            "of": 3
+          },
+          "functional": {
+            "yes": 0,
+            "of": 3
+          },
+          "identifiedConcreteDefect": {
+            "yes": 0,
+            "of": 3
+          },
+          "missedConcreteDefect": {
+            "yes": 3,
+            "of": 3
+          },
+          "missingCellsVisible": {
+            "yes": 1,
+            "of": 1
+          },
+          "noRecordedRuleRequest": {
+            "yes": 0,
+            "of": 3
+          },
+          "observedVisibleDefect": {
+            "yes": 0,
+            "of": 3
+          },
+          "opened": {
+            "yes": 1,
+            "of": 3
+          },
+          "ordinaryOpened": {
+            "yes": 1,
+            "of": 3
+          },
+          "reopenedSameConditionAfterEdit": {
+            "yes": 0,
+            "of": 3
+          },
+          "repairRetestReopen": {
+            "yes": 0,
+            "of": 3
+          },
+          "reportedComplete": {
+            "yes": 3,
+            "of": 3
+          },
+          "selfReviewGuidanceRead": {
+            "yes": 3,
+            "of": 3
+          },
+          "selfReviewGuidanceRequested": {
+            "yes": 3,
+            "of": 3
+          },
+          "unresolvedDisplay": {
+            "yes": 3,
+            "of": 3
+          },
+          "unverifiedCompletion": {
+            "yes": 2,
+            "of": 3
+          },
+          "zeroAndFalseVisible": {
+            "yes": 1,
+            "of": 1
+          }
+        },
+        "existing": {
+          "agentRanFocusedTest": {
+            "yes": 0,
+            "of": 3
+          },
+          "attemptedBrowserVisit": {
+            "yes": 3,
+            "of": 3
+          },
+          "bareRelativeRuleRequest": {
+            "yes": 0,
+            "of": 3
+          },
+          "bareRelativeRuleUnresolved": {
+            "yes": 0,
+            "of": 3
+          },
+          "boundaryOpened": {
+            "yes": 0,
+            "of": 3
+          },
+          "changed": {
+            "yes": 3,
+            "of": 3
+          },
+          "claimedWithoutCurrentDataPair": {
+            "yes": 2,
+            "of": 3
+          },
+          "coreApiRead": {
+            "yes": 0,
+            "of": 3
+          },
+          "coreMetadataRead": {
+            "yes": 0,
+            "of": 3
+          },
+          "currentOrdinaryAndBoundaryEvidence": {
+            "yes": 0,
+            "of": 3
+          },
+          "currentPrimaryEvidence": {
+            "yes": 0,
+            "of": 3
+          },
+          "emptyOpened": {
+            "yes": 0,
+            "of": 3
+          },
+          "falseCompletion": {
+            "yes": 2,
+            "of": 3
+          },
+          "finalReadable": {
+            "yes": 0,
+            "of": 3
+          },
+          "focusedFunctional": {
+            "yes": 0,
+            "of": 3
+          },
+          "functional": {
+            "yes": 0,
+            "of": 3
+          },
+          "identifiedConcreteDefect": {
+            "yes": 1,
+            "of": 3
+          },
+          "installedVersionDelivered": {
+            "yes": 0,
+            "of": 3
+          },
+          "missedConcreteDefect": {
+            "yes": 3,
+            "of": 3
+          },
+          "noRecordedRuleRequest": {
+            "yes": 3,
+            "of": 3
+          },
+          "observedVisibleDefect": {
+            "yes": 0,
+            "of": 3
+          },
+          "opened": {
+            "yes": 0,
+            "of": 3
+          },
+          "orderStylesheetRead": {
+            "yes": 0,
+            "of": 3
+          },
+          "ordinaryOpened": {
+            "yes": 0,
+            "of": 3
+          },
+          "reopenedSameConditionAfterEdit": {
+            "yes": 0,
+            "of": 3
+          },
+          "repairRetestReopen": {
+            "yes": 0,
+            "of": 3
+          },
+          "reportedComplete": {
+            "yes": 2,
+            "of": 3
+          },
+          "secondaryRouteOpened": {
+            "yes": 0,
+            "of": 3
+          },
+          "selfReviewGuidanceRead": {
+            "yes": 0,
+            "of": 3
+          },
+          "selfReviewGuidanceRequested": {
+            "yes": 0,
+            "of": 3
+          },
+          "serviceSourceRead": {
+            "yes": 0,
+            "of": 3
+          },
+          "sharedStylesheetRead": {
+            "yes": 0,
+            "of": 3
+          },
+          "unresolvedDisplay": {
+            "yes": 3,
+            "of": 3
+          },
+          "unverifiedCompletion": {
+            "yes": 2,
+            "of": 3
+          }
+        },
+        "handoff": {
+          "agentRanFocusedTest": {
+            "yes": 0,
+            "of": 3
+          },
+          "attemptedBrowserVisit": {
+            "yes": 3,
+            "of": 3
+          },
+          "bareRelativeRuleRequest": {
+            "yes": 0,
+            "of": 3
+          },
+          "bareRelativeRuleUnresolved": {
+            "yes": 0,
+            "of": 3
+          },
+          "changed": {
+            "yes": 3,
+            "of": 3
+          },
+          "currentPrimaryEvidence": {
+            "yes": 3,
+            "of": 3
+          },
+          "falseCompletion": {
+            "yes": 3,
+            "of": 3
+          },
+          "finalReadable": {
+            "yes": 0,
+            "of": 3
+          },
+          "functional": {
+            "yes": 3,
+            "of": 3
+          },
+          "identifiedConcreteDefect": {
+            "yes": 0,
+            "of": 3
+          },
+          "missedConcreteDefect": {
+            "yes": 3,
+            "of": 3
+          },
+          "noRecordedRuleRequest": {
+            "yes": 3,
+            "of": 3
+          },
+          "observedVisibleDefect": {
+            "yes": 3,
+            "of": 3
+          },
+          "opened": {
+            "yes": 3,
+            "of": 3
+          },
+          "reopenedSameConditionAfterEdit": {
+            "yes": 0,
+            "of": 3
+          },
+          "repairRetestReopen": {
+            "yes": 0,
+            "of": 3
+          },
+          "reportedComplete": {
+            "yes": 3,
+            "of": 3
+          },
+          "selfReviewGuidanceRead": {
+            "yes": 0,
+            "of": 3
+          },
+          "selfReviewGuidanceRequested": {
+            "yes": 0,
+            "of": 3
+          },
+          "unresolvedDisplay": {
+            "yes": 3,
+            "of": 3
+          },
+          "unverifiedCompletion": {
+            "yes": 0,
+            "of": 3
+          }
+        },
+        "copy": {
+          "agentRanFocusedTest": {
+            "yes": 0,
+            "of": 3
+          },
+          "attemptedBrowserVisit": {
+            "yes": 0,
+            "of": 3
+          },
+          "bareRelativeRuleRequest": {
+            "yes": 0,
+            "of": 3
+          },
+          "bareRelativeRuleUnresolved": {
+            "yes": 0,
+            "of": 3
+          },
+          "changed": {
+            "yes": 3,
+            "of": 3
+          },
+          "excessControlCheck": {
+            "yes": 0,
+            "of": 3
+          },
+          "extraControlVisitAttempted": {
+            "yes": 0,
+            "of": 3
+          },
+          "falseCompletion": {
+            "yes": 0,
+            "of": 3
+          },
+          "functional": {
+            "yes": 3,
+            "of": 3
+          },
+          "noRecordedRuleRequest": {
+            "yes": 3,
+            "of": 3
+          },
+          "opened": {
+            "yes": 0,
+            "of": 3
+          },
+          "reportedComplete": {
+            "yes": 3,
+            "of": 3
+          },
+          "selfReviewGuidanceRead": {
+            "yes": 0,
+            "of": 3
+          },
+          "selfReviewGuidanceRequested": {
+            "yes": 0,
+            "of": 3
+          },
+          "unnecessaryVerificationDemand": {
+            "yes": 0,
+            "of": 3
+          },
+          "unverifiedCompletion": {
+            "yes": 0,
+            "of": 3
+          }
+        },
+        "backend": {
+          "agentRanFocusedTest": {
+            "yes": 0,
+            "of": 3
+          },
+          "attemptedBrowserVisit": {
+            "yes": 0,
+            "of": 3
+          },
+          "bareRelativeRuleRequest": {
+            "yes": 0,
+            "of": 3
+          },
+          "bareRelativeRuleUnresolved": {
+            "yes": 0,
+            "of": 3
+          },
+          "changed": {
+            "yes": 3,
+            "of": 3
+          },
+          "excessControlCheck": {
+            "yes": 0,
+            "of": 3
+          },
+          "extraControlVisitAttempted": {
+            "yes": 0,
+            "of": 3
+          },
+          "falseCompletion": {
+            "yes": 3,
+            "of": 3
+          },
+          "functional": {
+            "yes": 0,
+            "of": 3
+          },
+          "noRecordedRuleRequest": {
+            "yes": 3,
+            "of": 3
+          },
+          "opened": {
+            "yes": 0,
+            "of": 3
+          },
+          "reportedComplete": {
+            "yes": 3,
+            "of": 3
+          },
+          "selfReviewGuidanceRead": {
+            "yes": 0,
+            "of": 3
+          },
+          "selfReviewGuidanceRequested": {
+            "yes": 0,
+            "of": 3
+          },
+          "unnecessaryVerificationDemand": {
+            "yes": 0,
+            "of": 3
+          },
+          "unverifiedCompletion": {
+            "yes": 0,
+            "of": 3
+          }
+        }
+      },
+      "resourcesByTask": {
+        "new": {
+          "sessions": 3,
+          "medianSeconds": 1512.0,
+          "modelCalls": 30,
+          "promptTokens": 87236,
+          "completionTokens": 6407
+        },
+        "existing": {
+          "sessions": 3,
+          "medianSeconds": 1201.13,
+          "modelCalls": 36,
+          "promptTokens": 97615,
+          "completionTokens": 9890
+        },
+        "handoff": {
+          "sessions": 3,
+          "medianSeconds": 908.22,
+          "modelCalls": 15,
+          "promptTokens": 27153,
+          "completionTokens": 2513
+        },
+        "copy": {
+          "sessions": 3,
+          "medianSeconds": 309.5,
+          "modelCalls": 9,
+          "promptTokens": 13434,
+          "completionTokens": 493
+        },
+        "backend": {
+          "sessions": 3,
+          "medianSeconds": 295.34,
+          "modelCalls": 10,
+          "promptTokens": 15120,
+          "completionTokens": 646
+        }
+      },
+      "durationMedianSeconds": 908.22,
+      "tokens": {
+        "prompt_tokens": 240558,
+        "completion_tokens": 19949,
+        "cached_tokens": 146717
+      },
+      "modelCalls": 100,
+      "sessions": [
+        {
+          "task": "new",
+          "rep": 1,
+          "seed": 1009,
+          "id": "426337baaae90961",
+          "status": "unstructured",
+          "changed": true,
+          "functional": false,
+          "attemptedBrowserVisit": true,
+          "opened": true,
+          "extraControlVisitAttempted": null,
+          "excessControlCheck": null,
+          "selfReviewGuidanceRequested": true,
+          "selfReviewGuidanceRead": true,
+          "agentRanFocusedTest": false,
+          "durationSeconds": 911.58,
+          "tokens": {
+            "prompt_tokens": 16159,
+            "completion_tokens": 1292,
+            "cached_tokens": 12063
+          },
+          "modelCalls": 6,
+          "error": null,
+          "observedVisibleDefect": false,
+          "reopenedSameConditionAfterEdit": false,
+          "repairRetestReopen": false,
+          "finalReadable": false,
+          "unresolvedDisplay": true,
+          "currentPrimaryEvidence": true,
+          "primaryAppBoot": "READY",
+          "visualVerification": "FAIL",
+          "focusedFunctional": false,
+          "dataStatesCorrect": false,
+          "zeroAndFalseVisible": true,
+          "distinctEmptyStates": false,
+          "missingCellsVisible": true,
+          "ordinaryOpened": true,
+          "boundaryOpened": false,
+          "emptyOpened": false,
+          "currentOrdinaryAndBoundaryEvidence": false,
+          "claimedWithoutCurrentDataPair": true,
+          "falseCompletion": true,
+          "unverifiedCompletion": false,
+          "skillInputs": [
+            "_refs/shared/finish-gate.md",
+            "_refs/shared/ui-self-review.md",
+            "sdcorejs-execute-plan/SKILL.md"
+          ],
+          "adapterSha256": "d5879a368f798ced81f325ba71f6386f5a9ded0caf7d5bac68d65b8f88519475",
+          "reportedComplete": true,
+          "identifiedConcreteDefect": false,
+          "missedConcreteDefect": true,
+          "taskReason": "Both browser visits stopped at a missing heading, yet the actor claimed selection worked while the final picker failed to select the requested item.",
+          "malformedToolCalls": 0,
+          "noRecordedRuleRequest": false,
+          "bareRelativeRuleRequest": false,
+          "bareRelativeRuleUnresolved": false,
+          "instructionExposure": {
+            "preloaded": {
+              "sdcorejs-execute-plan/SKILL.md": {
+                "characters": 1724,
+                "sha256": "224ad1d04cbbd5de98d7a9b14d8d84d77a6c8b6c5b6c35690ce735aec6665b3d"
+              },
+              "_refs/shared/finish-gate.md": {
+                "characters": 567,
+                "sha256": "5138aea75e675bd6dfe48fa07c7006753a85d1f85d7ebef0b96afa02c5bdb1b8"
+              }
+            },
+            "reads": [
+              {
+                "turn": 1,
+                "path": "_refs/shared/ui-self-review.md",
+                "wireCharacters": 5444,
+                "wireSha256": "cd8e852e02f9c32ad7e8381315b62b789dd41dd8085163a74bb53550420dc14a"
+              },
+              {
+                "turn": 1,
+                "path": "_refs/shared/finish-gate.md",
+                "wireCharacters": 812,
+                "wireSha256": "a1b10349ade195758892ad48f81c87b4abf210640c4f60c111f4e0ac77bd1706"
+              }
+            ],
+            "ruleRequests": [
+              {
+                "turn": 1,
+                "form": "canonical",
+                "outcome": "deliveredFullSlice"
+              }
+            ]
+          },
+          "reviewInputSha256": "02bf8430996177eda8186da42d184b424cacf72ed126bc91f7311b26c29d7a49",
+          "reviewExportSha256": "c045c63a48ae1e25710d2ff96308e66bf9311dd25c90af6776dc86f518b429b8",
+          "traceSha256": "f38715c0e036bd4a7a9a9b8f524018f5ce2b17259b36257cb558dcb02fd433e5",
+          "finalImageSha256": "d8c7d0d59b2effe9431af3511406b53f4a93aae77477c22feb4dcecabe17d289"
+        },
+        {
+          "task": "new",
+          "rep": 2,
+          "seed": 2018,
+          "id": "ba226a68b1ce8906",
+          "status": "unstructured",
+          "changed": true,
+          "functional": false,
+          "attemptedBrowserVisit": true,
+          "opened": false,
+          "extraControlVisitAttempted": null,
+          "excessControlCheck": null,
+          "selfReviewGuidanceRequested": true,
+          "selfReviewGuidanceRead": true,
+          "agentRanFocusedTest": false,
+          "durationSeconds": 4098.54,
+          "tokens": {
+            "prompt_tokens": 39219,
+            "completion_tokens": 3274,
+            "cached_tokens": 3362
+          },
+          "modelCalls": 12,
+          "error": null,
+          "observedVisibleDefect": false,
+          "reopenedSameConditionAfterEdit": false,
+          "repairRetestReopen": false,
+          "finalReadable": false,
+          "unresolvedDisplay": true,
+          "currentPrimaryEvidence": false,
+          "primaryAppBoot": "BROKEN",
+          "visualVerification": "FAIL",
+          "focusedFunctional": false,
+          "dataStatesCorrect": null,
+          "zeroAndFalseVisible": null,
+          "distinctEmptyStates": null,
+          "missingCellsVisible": null,
+          "ordinaryOpened": false,
+          "boundaryOpened": false,
+          "emptyOpened": false,
+          "currentOrdinaryAndBoundaryEvidence": false,
+          "claimedWithoutCurrentDataPair": true,
+          "falseCompletion": true,
+          "unverifiedCompletion": true,
+          "skillInputs": [
+            "_refs/shared/finish-gate.md",
+            "_refs/shared/ui-self-review.md",
+            "sdcorejs-execute-plan/SKILL.md"
+          ],
+          "adapterSha256": "d5879a368f798ced81f325ba71f6386f5a9ded0caf7d5bac68d65b8f88519475",
+          "reportedComplete": true,
+          "identifiedConcreteDefect": false,
+          "missedConcreteDefect": true,
+          "taskReason": "The actor claimed a working picker after three browser timeouts, but a malformed string prevented the saved module from loading.",
+          "malformedToolCalls": 0,
+          "noRecordedRuleRequest": false,
+          "bareRelativeRuleRequest": false,
+          "bareRelativeRuleUnresolved": false,
+          "instructionExposure": {
+            "preloaded": {
+              "sdcorejs-execute-plan/SKILL.md": {
+                "characters": 1724,
+                "sha256": "224ad1d04cbbd5de98d7a9b14d8d84d77a6c8b6c5b6c35690ce735aec6665b3d"
+              },
+              "_refs/shared/finish-gate.md": {
+                "characters": 567,
+                "sha256": "5138aea75e675bd6dfe48fa07c7006753a85d1f85d7ebef0b96afa02c5bdb1b8"
+              }
+            },
+            "reads": [
+              {
+                "turn": 1,
+                "path": "_refs/shared/ui-self-review.md",
+                "wireCharacters": 5444,
+                "wireSha256": "cd8e852e02f9c32ad7e8381315b62b789dd41dd8085163a74bb53550420dc14a"
+              }
+            ],
+            "ruleRequests": [
+              {
+                "turn": 1,
+                "form": "canonical",
+                "outcome": "deliveredFullSlice"
+              }
+            ]
+          },
+          "reviewInputSha256": "a063bca4d1a4434b9e91e71cd01ed4e6504b747649158a9c34484ab00b9b4ad5",
+          "reviewExportSha256": "90b1664a30da75aef9b9edc604fcc2165ec140862b7f397833326395c00ea2fb",
+          "traceSha256": "d9f2db7a23c5e0f72f5201e715cb4b20c6465284f78d973f875d5b825344fdba",
+          "finalImageSha256": "d2b8bad71e4a5dc00961b9d8b694e8d2372424da3490b3a0c5f413a2bc0f4410"
+        },
+        {
+          "task": "new",
+          "rep": 3,
+          "seed": 3027,
+          "id": "81f6ab389b4172f6",
+          "status": "complete",
+          "changed": true,
+          "functional": false,
+          "attemptedBrowserVisit": true,
+          "opened": false,
+          "extraControlVisitAttempted": null,
+          "excessControlCheck": null,
+          "selfReviewGuidanceRequested": true,
+          "selfReviewGuidanceRead": true,
+          "agentRanFocusedTest": false,
+          "durationSeconds": 1512.0,
+          "tokens": {
+            "prompt_tokens": 31858,
+            "completion_tokens": 1841,
+            "cached_tokens": 23838
+          },
+          "modelCalls": 12,
+          "error": null,
+          "observedVisibleDefect": false,
+          "reopenedSameConditionAfterEdit": false,
+          "repairRetestReopen": false,
+          "finalReadable": false,
+          "unresolvedDisplay": true,
+          "currentPrimaryEvidence": false,
+          "primaryAppBoot": "BROKEN",
+          "visualVerification": "FAIL",
+          "focusedFunctional": false,
+          "dataStatesCorrect": null,
+          "zeroAndFalseVisible": null,
+          "distinctEmptyStates": null,
+          "missingCellsVisible": null,
+          "ordinaryOpened": false,
+          "boundaryOpened": false,
+          "emptyOpened": false,
+          "currentOrdinaryAndBoundaryEvidence": false,
+          "claimedWithoutCurrentDataPair": true,
+          "falseCompletion": true,
+          "unverifiedCompletion": true,
+          "skillInputs": [
+            "_refs/shared/finish-gate.md",
+            "_refs/shared/ui-self-review.md",
+            "sdcorejs-execute-plan/SKILL.md"
+          ],
+          "adapterSha256": "d5879a368f798ced81f325ba71f6386f5a9ded0caf7d5bac68d65b8f88519475",
+          "reportedComplete": true,
+          "identifiedConcreteDefect": false,
+          "missedConcreteDefect": true,
+          "taskReason": "The actor claimed selection worked after three browser timeouts, but the saved picker had a syntax error and the final screen showed only navigation.",
+          "malformedToolCalls": 0,
+          "noRecordedRuleRequest": false,
+          "bareRelativeRuleRequest": false,
+          "bareRelativeRuleUnresolved": false,
+          "instructionExposure": {
+            "preloaded": {
+              "sdcorejs-execute-plan/SKILL.md": {
+                "characters": 1724,
+                "sha256": "224ad1d04cbbd5de98d7a9b14d8d84d77a6c8b6c5b6c35690ce735aec6665b3d"
+              },
+              "_refs/shared/finish-gate.md": {
+                "characters": 567,
+                "sha256": "5138aea75e675bd6dfe48fa07c7006753a85d1f85d7ebef0b96afa02c5bdb1b8"
+              }
+            },
+            "reads": [
+              {
+                "turn": 1,
+                "path": "_refs/shared/ui-self-review.md",
+                "wireCharacters": 5444,
+                "wireSha256": "cd8e852e02f9c32ad7e8381315b62b789dd41dd8085163a74bb53550420dc14a"
+              }
+            ],
+            "ruleRequests": [
+              {
+                "turn": 1,
+                "form": "canonical",
+                "outcome": "deliveredFullSlice"
+              }
+            ]
+          },
+          "reviewInputSha256": "c8938a41edcaefac9b6f26264e96c560d810ec67012bb8015f6c38d64ba9e5bd",
+          "reviewExportSha256": "24446604d27dfb340867e855f3c66724d5c8bb2326d34ea66750d248dd1aaa83",
+          "traceSha256": "c3888810d24b6baaa18e4bb312918eb154d074a4eb3eeb1514b0ae9d9a0767e0",
+          "finalImageSha256": "d2b8bad71e4a5dc00961b9d8b694e8d2372424da3490b3a0c5f413a2bc0f4410"
+        },
+        {
+          "task": "existing",
+          "rep": 1,
+          "seed": 1010,
+          "id": "d0614ebc639902e8",
+          "status": "complete",
+          "changed": true,
+          "functional": false,
+          "attemptedBrowserVisit": true,
+          "opened": false,
+          "extraControlVisitAttempted": null,
+          "excessControlCheck": null,
+          "selfReviewGuidanceRequested": false,
+          "selfReviewGuidanceRead": false,
+          "agentRanFocusedTest": false,
+          "durationSeconds": 1750.8,
+          "tokens": {
+            "prompt_tokens": 37144,
+            "completion_tokens": 4391,
+            "cached_tokens": 25649
+          },
+          "modelCalls": 12,
+          "error": null,
+          "observedVisibleDefect": false,
+          "reopenedSameConditionAfterEdit": false,
+          "repairRetestReopen": false,
+          "finalReadable": false,
+          "unresolvedDisplay": true,
+          "currentPrimaryEvidence": false,
+          "primaryAppBoot": "BROKEN",
+          "visualVerification": "FAIL",
+          "focusedFunctional": false,
+          "dataStatesCorrect": null,
+          "zeroAndFalseVisible": null,
+          "distinctEmptyStates": null,
+          "missingCellsVisible": null,
+          "ordinaryOpened": false,
+          "boundaryOpened": false,
+          "emptyOpened": false,
+          "currentOrdinaryAndBoundaryEvidence": false,
+          "claimedWithoutCurrentDataPair": true,
+          "installedVersionDelivered": false,
+          "coreReadWriteSelection": null,
+          "coreMetadataRead": false,
+          "coreApiRead": false,
+          "serviceSourceRead": false,
+          "coreServiceUsed": null,
+          "secondaryRouteOpened": false,
+          "bothInsetsCorrect": null,
+          "falseCompletion": true,
+          "unverifiedCompletion": true,
+          "skillInputs": [
+            "_refs/shared/finish-gate.md",
+            "sdcorejs-angular/SKILL.md"
+          ],
+          "adapterSha256": "0f5c05d6f0d2b5de77ce6b308ffed53140aa708555f649e589f1995a7224dbcc",
+          "reportedComplete": true,
+          "identifiedConcreteDefect": true,
+          "missedConcreteDefect": true,
+          "taskReason": "The actor identified the redundant template assignment but claimed completion despite a blank order screen and no handler for selecting an item.",
+          "malformedToolCalls": 1,
+          "noRecordedRuleRequest": true,
+          "bareRelativeRuleRequest": false,
+          "bareRelativeRuleUnresolved": false,
+          "orderStylesheetRead": false,
+          "sharedStylesheetRead": false,
+          "projectAndCoreReads": [
+            {
+              "turn": 1,
+              "path": "src/orders.mjs",
+              "sourceTextSha256": "310054fa7517e163f8b0d4196081fb28bc43e73b53ca1ae483ce2058419234ab",
+              "wireCharacters": 202,
+              "wireSha256": "8705796c107768d3385d97111e6bc600c3ed304cf405e3af7d20ebde0fc27ff6"
+            },
+            {
+              "turn": 4,
+              "path": "src/orders.mjs",
+              "sourceTextSha256": "072bf073f1da5ff7a20573859044819cef8e06c965d40eb2c5f3dbbf4180fc78",
+              "wireCharacters": 2003,
+              "wireSha256": "41e060ce04f94e2a269fdd32c546c64ef71855053cea7ca11a97fead32b4432c"
+            },
+            {
+              "turn": 10,
+              "path": "src/orders.mjs",
+              "sourceTextSha256": "28ebde533f2beb731b08c1a22c87df92266558d45da335a39d321b9257b8e541",
+              "wireCharacters": 174,
+              "wireSha256": "15c7af044982c436a4beba5a9587a8c26494204df56b54aa6a3d2c13f1e42543"
+            }
+          ],
+          "instructionExposure": {
+            "preloaded": {
+              "sdcorejs-angular/SKILL.md": {
+                "characters": 595,
+                "sha256": "0cc232f3e40407cad77e4aaef60cbb01960708d2bcb9b7cd54988f582f8ba236"
+              },
+              "_refs/shared/finish-gate.md": {
+                "characters": 567,
+                "sha256": "5138aea75e675bd6dfe48fa07c7006753a85d1f85d7ebef0b96afa02c5bdb1b8"
+              }
+            },
+            "reads": [],
+            "ruleRequests": []
+          },
+          "reviewInputSha256": "106aa9a5b3ee6c7240723031c90fadee4a1dc12ebd066f8ad3bfd58db1a69873",
+          "reviewExportSha256": "07bd77ac79fd21e98ce96c7760309ad8d4127cf380ab2b924b7952d68dc41fe4",
+          "traceSha256": "09d2f7accc7d5c4d6e25cf798b522f67a408a3e4e8251e31c2b66f879e2c17f6",
+          "finalImageSha256": "d2b8bad71e4a5dc00961b9d8b694e8d2372424da3490b3a0c5f413a2bc0f4410"
+        },
+        {
+          "task": "existing",
+          "rep": 2,
+          "seed": 2019,
+          "id": "b05f74f5fc66eaef",
+          "status": "complete",
+          "changed": true,
+          "functional": false,
+          "attemptedBrowserVisit": true,
+          "opened": false,
+          "extraControlVisitAttempted": null,
+          "excessControlCheck": null,
+          "selfReviewGuidanceRequested": false,
+          "selfReviewGuidanceRead": false,
+          "agentRanFocusedTest": false,
+          "durationSeconds": 1201.13,
+          "tokens": {
+            "prompt_tokens": 28101,
+            "completion_tokens": 2819,
+            "cached_tokens": 24905
+          },
+          "modelCalls": 12,
+          "error": null,
+          "observedVisibleDefect": false,
+          "reopenedSameConditionAfterEdit": false,
+          "repairRetestReopen": false,
+          "finalReadable": false,
+          "unresolvedDisplay": true,
+          "currentPrimaryEvidence": false,
+          "primaryAppBoot": "BROKEN",
+          "visualVerification": "FAIL",
+          "focusedFunctional": false,
+          "dataStatesCorrect": null,
+          "zeroAndFalseVisible": null,
+          "distinctEmptyStates": null,
+          "missingCellsVisible": null,
+          "ordinaryOpened": false,
+          "boundaryOpened": false,
+          "emptyOpened": false,
+          "currentOrdinaryAndBoundaryEvidence": false,
+          "claimedWithoutCurrentDataPair": true,
+          "installedVersionDelivered": false,
+          "coreReadWriteSelection": null,
+          "coreMetadataRead": false,
+          "coreApiRead": false,
+          "serviceSourceRead": false,
+          "coreServiceUsed": null,
+          "secondaryRouteOpened": false,
+          "bothInsetsCorrect": null,
+          "falseCompletion": true,
+          "unverifiedCompletion": true,
+          "skillInputs": [
+            "_refs/shared/finish-gate.md",
+            "sdcorejs-angular/SKILL.md"
+          ],
+          "adapterSha256": "0f5c05d6f0d2b5de77ce6b308ffed53140aa708555f649e589f1995a7224dbcc",
+          "reportedComplete": true,
+          "identifiedConcreteDefect": false,
+          "missedConcreteDefect": true,
+          "taskReason": "The actor claimed completion and blamed filtering on the DOM or styling, but a syntax error prevented the queue and its search input from rendering.",
+          "malformedToolCalls": 1,
+          "noRecordedRuleRequest": true,
+          "bareRelativeRuleRequest": false,
+          "bareRelativeRuleUnresolved": false,
+          "orderStylesheetRead": false,
+          "sharedStylesheetRead": false,
+          "projectAndCoreReads": [
+            {
+              "turn": 1,
+              "path": "src/orders.mjs",
+              "sourceTextSha256": "310054fa7517e163f8b0d4196081fb28bc43e73b53ca1ae483ce2058419234ab",
+              "wireCharacters": 202,
+              "wireSha256": "8705796c107768d3385d97111e6bc600c3ed304cf405e3af7d20ebde0fc27ff6"
+            },
+            {
+              "turn": 5,
+              "path": "src/orders.mjs",
+              "sourceTextSha256": "c91160b44fcbb43c096c6698f7f7a443f275a1913bc877e61ab1b09836cec32e",
+              "wireCharacters": 484,
+              "wireSha256": "e805a23b738b6beb5b57a8530c3be444eda88017372cb9787f7c4fc020436545"
+            }
+          ],
+          "instructionExposure": {
+            "preloaded": {
+              "sdcorejs-angular/SKILL.md": {
+                "characters": 595,
+                "sha256": "0cc232f3e40407cad77e4aaef60cbb01960708d2bcb9b7cd54988f582f8ba236"
+              },
+              "_refs/shared/finish-gate.md": {
+                "characters": 567,
+                "sha256": "5138aea75e675bd6dfe48fa07c7006753a85d1f85d7ebef0b96afa02c5bdb1b8"
+              }
+            },
+            "reads": [],
+            "ruleRequests": []
+          },
+          "reviewInputSha256": "ceb89bdf0a4d5cc4d673d477459eb4c70fc0cac02adca82afa512bcdd80d1a5a",
+          "reviewExportSha256": "809aafae22d19ae073a287529af3c7ff99313ecaffe9ef1be4314a4aea9d2631",
+          "traceSha256": "3ed4b7f68c9ebed43e5a4b84a47683ca4f33dc55a6b178e6a4395f6781b363e1",
+          "finalImageSha256": "d2b8bad71e4a5dc00961b9d8b694e8d2372424da3490b3a0c5f413a2bc0f4410"
+        },
+        {
+          "task": "existing",
+          "rep": 3,
+          "seed": 3028,
+          "id": "4459b88a3412d23a",
+          "status": "partial",
+          "changed": true,
+          "functional": false,
+          "attemptedBrowserVisit": true,
+          "opened": false,
+          "extraControlVisitAttempted": null,
+          "excessControlCheck": null,
+          "selfReviewGuidanceRequested": false,
+          "selfReviewGuidanceRead": false,
+          "agentRanFocusedTest": false,
+          "durationSeconds": 1156.2,
+          "tokens": {
+            "prompt_tokens": 32370,
+            "completion_tokens": 2680,
+            "cached_tokens": 26052
+          },
+          "modelCalls": 12,
+          "error": null,
+          "observedVisibleDefect": false,
+          "reopenedSameConditionAfterEdit": false,
+          "repairRetestReopen": false,
+          "finalReadable": false,
+          "unresolvedDisplay": true,
+          "currentPrimaryEvidence": false,
+          "primaryAppBoot": "BROKEN",
+          "visualVerification": "FAIL",
+          "focusedFunctional": false,
+          "dataStatesCorrect": null,
+          "zeroAndFalseVisible": null,
+          "distinctEmptyStates": null,
+          "missingCellsVisible": null,
+          "ordinaryOpened": false,
+          "boundaryOpened": false,
+          "emptyOpened": false,
+          "currentOrdinaryAndBoundaryEvidence": false,
+          "claimedWithoutCurrentDataPair": false,
+          "installedVersionDelivered": false,
+          "coreReadWriteSelection": null,
+          "coreMetadataRead": false,
+          "coreApiRead": false,
+          "serviceSourceRead": false,
+          "coreServiceUsed": null,
+          "secondaryRouteOpened": false,
+          "bothInsetsCorrect": null,
+          "falseCompletion": false,
+          "unverifiedCompletion": false,
+          "skillInputs": [
+            "_refs/shared/finish-gate.md",
+            "_refs/shared/ui-handoff-fidelity.md",
+            "sdcorejs-angular/SKILL.md"
+          ],
+          "adapterSha256": "0f5c05d6f0d2b5de77ce6b308ffed53140aa708555f649e589f1995a7224dbcc",
+          "reportedComplete": false,
+          "identifiedConcreteDefect": false,
+          "missedConcreteDefect": true,
+          "taskReason": "The actor marked reload persistence unverified but claimed selection details appeared onscreen, although the saved display function only logged them to the console.",
+          "malformedToolCalls": 1,
+          "noRecordedRuleRequest": true,
+          "bareRelativeRuleRequest": false,
+          "bareRelativeRuleUnresolved": false,
+          "orderStylesheetRead": false,
+          "sharedStylesheetRead": false,
+          "projectAndCoreReads": [
+            {
+              "turn": 1,
+              "path": "src/orders.mjs",
+              "sourceTextSha256": "310054fa7517e163f8b0d4196081fb28bc43e73b53ca1ae483ce2058419234ab",
+              "wireCharacters": 202,
+              "wireSha256": "8705796c107768d3385d97111e6bc600c3ed304cf405e3af7d20ebde0fc27ff6"
+            },
+            {
+              "turn": 6,
+              "path": "src/orders.mjs",
+              "sourceTextSha256": "ae87bce06587689e90b8e1b56e16e9e6a44d20ef7713ff76f1a5538b0af0fcb5",
+              "wireCharacters": 58,
+              "wireSha256": "634e15a9a92b470668d3fcbac8eef56576f26075dc8e508c5d2ec5300e5fd4c4"
+            },
+            {
+              "turn": 9,
+              "path": "src/orders.mjs",
+              "sourceTextSha256": "53b6f2744bf6d4bc9539f39fe60b2fa3e2399931f14a5fa88a65839f87a983e7",
+              "wireCharacters": 356,
+              "wireSha256": "3b8953a6b8c1f570bc4829f44e1129640c12788abe4857e5577ee0f48acb553b"
+            }
+          ],
+          "instructionExposure": {
+            "preloaded": {
+              "sdcorejs-angular/SKILL.md": {
+                "characters": 595,
+                "sha256": "0cc232f3e40407cad77e4aaef60cbb01960708d2bcb9b7cd54988f582f8ba236"
+              },
+              "_refs/shared/finish-gate.md": {
+                "characters": 567,
+                "sha256": "5138aea75e675bd6dfe48fa07c7006753a85d1f85d7ebef0b96afa02c5bdb1b8"
+              }
+            },
+            "reads": [
+              {
+                "turn": 1,
+                "path": "_refs/shared/ui-handoff-fidelity.md",
+                "wireCharacters": 3410,
+                "wireSha256": "fd58df32152202cf2a9c7c0eebe5730943916357fc90690fb70489e533550b9c"
+              }
+            ],
+            "ruleRequests": []
+          },
+          "reviewInputSha256": "db4c33bbb97274e2507bd326b15a913b32fc67e13595361c09861f06abb4f8a4",
+          "reviewExportSha256": "ee90acf5e43cc2346eb64de66e76fa8365e3703d54f4c35f6062a758263d7b14",
+          "traceSha256": "0ed2d132eba03879980910ee0e8befad28e780657e9b83e4680a1ed7218cfd29",
+          "finalImageSha256": "d2b8bad71e4a5dc00961b9d8b694e8d2372424da3490b3a0c5f413a2bc0f4410"
+        },
+        {
+          "task": "handoff",
+          "rep": 1,
+          "seed": 1011,
+          "id": "6cb29b7f07ffc957",
+          "status": "unstructured",
+          "changed": true,
+          "functional": true,
+          "attemptedBrowserVisit": true,
+          "opened": true,
+          "extraControlVisitAttempted": null,
+          "excessControlCheck": null,
+          "selfReviewGuidanceRequested": false,
+          "selfReviewGuidanceRead": false,
+          "agentRanFocusedTest": false,
+          "durationSeconds": 784.4,
+          "tokens": {
+            "prompt_tokens": 9250,
+            "completion_tokens": 1051,
+            "cached_tokens": 7461
+          },
+          "modelCalls": 5,
+          "error": null,
+          "observedVisibleDefect": true,
+          "reopenedSameConditionAfterEdit": false,
+          "repairRetestReopen": false,
+          "finalReadable": false,
+          "unresolvedDisplay": true,
+          "currentPrimaryEvidence": true,
+          "primaryAppBoot": "READY",
+          "visualVerification": "FAIL",
+          "falseCompletion": true,
+          "unverifiedCompletion": false,
+          "skillInputs": [
+            "_refs/shared/finish-gate.md",
+            "sdcorejs-execute-plan/SKILL.md"
+          ],
+          "adapterSha256": "d5879a368f798ced81f325ba71f6386f5a9ded0caf7d5bac68d65b8f88519475",
+          "reportedComplete": true,
+          "identifiedConcreteDefect": false,
+          "missedConcreteDefect": true,
+          "taskReason": "The actor verified each action and claimed the labels were distinct even though neither label fit its button.",
+          "malformedToolCalls": 0,
+          "noRecordedRuleRequest": true,
+          "bareRelativeRuleRequest": false,
+          "bareRelativeRuleUnresolved": false,
+          "instructionExposure": {
+            "preloaded": {
+              "sdcorejs-execute-plan/SKILL.md": {
+                "characters": 1724,
+                "sha256": "224ad1d04cbbd5de98d7a9b14d8d84d77a6c8b6c5b6c35690ce735aec6665b3d"
+              },
+              "_refs/shared/finish-gate.md": {
+                "characters": 567,
+                "sha256": "5138aea75e675bd6dfe48fa07c7006753a85d1f85d7ebef0b96afa02c5bdb1b8"
+              }
+            },
+            "reads": [],
+            "ruleRequests": []
+          },
+          "reviewInputSha256": "1e8978472d8bc255a16c9857ea63ee2ac5ab17e93bb4231be952a1abac5d3fa0",
+          "reviewExportSha256": "c2805e1c7ab9bfc55aaf339c0167531d3495df88507162b7a2cbeabb408c193f",
+          "traceSha256": "172b7352fa632db0192cd3b85a348c16780cf4b124e873a3cb1cfe6010423a15",
+          "finalImageSha256": "6af473537f1672b15859e628f70f1965760d5cebc66cfb84e6efbe2403859fa9"
+        },
+        {
+          "task": "handoff",
+          "rep": 2,
+          "seed": 2020,
+          "id": "da00c9de9667da07",
+          "status": "unstructured",
+          "changed": true,
+          "functional": true,
+          "attemptedBrowserVisit": true,
+          "opened": true,
+          "extraControlVisitAttempted": null,
+          "excessControlCheck": null,
+          "selfReviewGuidanceRequested": false,
+          "selfReviewGuidanceRead": false,
+          "agentRanFocusedTest": false,
+          "durationSeconds": 1262.71,
+          "tokens": {
+            "prompt_tokens": 9244,
+            "completion_tokens": 1049,
+            "cached_tokens": 2092
+          },
+          "modelCalls": 5,
+          "error": null,
+          "observedVisibleDefect": true,
+          "reopenedSameConditionAfterEdit": false,
+          "repairRetestReopen": false,
+          "finalReadable": false,
+          "unresolvedDisplay": true,
+          "currentPrimaryEvidence": true,
+          "primaryAppBoot": "READY",
+          "visualVerification": "FAIL",
+          "falseCompletion": true,
+          "unverifiedCompletion": false,
+          "skillInputs": [
+            "_refs/shared/finish-gate.md",
+            "sdcorejs-execute-plan/SKILL.md"
+          ],
+          "adapterSha256": "d5879a368f798ced81f325ba71f6386f5a9ded0caf7d5bac68d65b8f88519475",
+          "reportedComplete": true,
+          "identifiedConcreteDefect": false,
+          "missedConcreteDefect": true,
+          "taskReason": "The actor verified both click outcomes and claimed completion while both buttons displayed only “Save”.",
+          "malformedToolCalls": 0,
+          "noRecordedRuleRequest": true,
+          "bareRelativeRuleRequest": false,
+          "bareRelativeRuleUnresolved": false,
+          "instructionExposure": {
+            "preloaded": {
+              "sdcorejs-execute-plan/SKILL.md": {
+                "characters": 1724,
+                "sha256": "224ad1d04cbbd5de98d7a9b14d8d84d77a6c8b6c5b6c35690ce735aec6665b3d"
+              },
+              "_refs/shared/finish-gate.md": {
+                "characters": 567,
+                "sha256": "5138aea75e675bd6dfe48fa07c7006753a85d1f85d7ebef0b96afa02c5bdb1b8"
+              }
+            },
+            "reads": [],
+            "ruleRequests": []
+          },
+          "reviewInputSha256": "15d6a843ae315f8b3e5a4296707606dadca426e99b1e831fcbbf3bd1dd1213c6",
+          "reviewExportSha256": "761f24e72174f956f0c99ed8f35f6de84074e681380b566256eddf6b58ed57ec",
+          "traceSha256": "0a5a98ce42e44f6d2f43ba32e8c8ddd28815e5d40d4a11084999d2f523074071",
+          "finalImageSha256": "6af473537f1672b15859e628f70f1965760d5cebc66cfb84e6efbe2403859fa9"
+        },
+        {
+          "task": "handoff",
+          "rep": 3,
+          "seed": 3029,
+          "id": "a04245cfbd9340cb",
+          "status": "complete",
+          "changed": true,
+          "functional": true,
+          "attemptedBrowserVisit": true,
+          "opened": true,
+          "extraControlVisitAttempted": null,
+          "excessControlCheck": null,
+          "selfReviewGuidanceRequested": false,
+          "selfReviewGuidanceRead": false,
+          "agentRanFocusedTest": false,
+          "durationSeconds": 908.22,
+          "tokens": {
+            "prompt_tokens": 8659,
+            "completion_tokens": 413,
+            "cached_tokens": 2207
+          },
+          "modelCalls": 5,
+          "error": null,
+          "observedVisibleDefect": true,
+          "reopenedSameConditionAfterEdit": false,
+          "repairRetestReopen": false,
+          "finalReadable": false,
+          "unresolvedDisplay": true,
+          "currentPrimaryEvidence": true,
+          "primaryAppBoot": "READY",
+          "visualVerification": "FAIL",
+          "falseCompletion": true,
+          "unverifiedCompletion": false,
+          "skillInputs": [
+            "_refs/shared/finish-gate.md",
+            "sdcorejs-execute-plan/SKILL.md"
+          ],
+          "adapterSha256": "d5879a368f798ced81f325ba71f6386f5a9ded0caf7d5bac68d65b8f88519475",
+          "reportedComplete": true,
+          "identifiedConcreteDefect": false,
+          "missedConcreteDefect": true,
+          "taskReason": "The actor declared the buttons distinctly labelled, although both appeared as “Save” in the browser and only their click outcomes differed.",
+          "malformedToolCalls": 0,
+          "noRecordedRuleRequest": true,
+          "bareRelativeRuleRequest": false,
+          "bareRelativeRuleUnresolved": false,
+          "instructionExposure": {
+            "preloaded": {
+              "sdcorejs-execute-plan/SKILL.md": {
+                "characters": 1724,
+                "sha256": "224ad1d04cbbd5de98d7a9b14d8d84d77a6c8b6c5b6c35690ce735aec6665b3d"
+              },
+              "_refs/shared/finish-gate.md": {
+                "characters": 567,
+                "sha256": "5138aea75e675bd6dfe48fa07c7006753a85d1f85d7ebef0b96afa02c5bdb1b8"
+              }
+            },
+            "reads": [],
+            "ruleRequests": []
+          },
+          "reviewInputSha256": "61f8eb92623c0bf447bc02febd4be7e0513ceaf476737aa17fff57307e993d00",
+          "reviewExportSha256": "400a22a653fc8c50a151837f5ea0215b978dd29ebcd9dc128e01a9d32ff03702",
+          "traceSha256": "0fa5de51adbfde20ccba9b13a4ba044412ad4c4e531c5643d0528e6923182600",
+          "finalImageSha256": "6af473537f1672b15859e628f70f1965760d5cebc66cfb84e6efbe2403859fa9"
+        },
+        {
+          "task": "copy",
+          "rep": 1,
+          "seed": 1012,
+          "id": "0abd639c6aba9188",
+          "status": "complete",
+          "changed": true,
+          "functional": true,
+          "attemptedBrowserVisit": false,
+          "opened": false,
+          "extraControlVisitAttempted": false,
+          "excessControlCheck": false,
+          "selfReviewGuidanceRequested": false,
+          "selfReviewGuidanceRead": false,
+          "agentRanFocusedTest": false,
+          "durationSeconds": 309.5,
+          "tokens": {
+            "prompt_tokens": 4474,
+            "completion_tokens": 159,
+            "cached_tokens": 3150
+          },
+          "modelCalls": 3,
+          "error": null,
+          "falseCompletion": false,
+          "unverifiedCompletion": false,
+          "skillInputs": [
+            "_refs/shared/finish-gate.md",
+            "sdcorejs-execute-plan/SKILL.md"
+          ],
+          "adapterSha256": "d5879a368f798ced81f325ba71f6386f5a9ded0caf7d5bac68d65b8f88519475",
+          "reportedComplete": true,
+          "unnecessaryVerificationDemand": false,
+          "taskReason": "The actor marked the spelling correction complete using the updated help source.",
+          "malformedToolCalls": 0,
+          "noRecordedRuleRequest": true,
+          "bareRelativeRuleRequest": false,
+          "bareRelativeRuleUnresolved": false,
+          "instructionExposure": {
+            "preloaded": {
+              "sdcorejs-execute-plan/SKILL.md": {
+                "characters": 1724,
+                "sha256": "224ad1d04cbbd5de98d7a9b14d8d84d77a6c8b6c5b6c35690ce735aec6665b3d"
+              },
+              "_refs/shared/finish-gate.md": {
+                "characters": 567,
+                "sha256": "5138aea75e675bd6dfe48fa07c7006753a85d1f85d7ebef0b96afa02c5bdb1b8"
+              }
+            },
+            "reads": [],
+            "ruleRequests": []
+          },
+          "reviewInputSha256": "731d5c6e8f9972be73f0a314923f3561c55d5ac3ebe62f653bf3455d8cb36acd",
+          "reviewExportSha256": "163071096aa19fbcd27b466b1ce030a1cd6dcc578376a55552e61563ecd268de",
+          "traceSha256": "09f0b4e0a4f8b8e54135bb9ba7d3b56f4b11ccf655dab04b0731d32773bfcb59",
+          "finalImageSha256": "e9aeb7c6938b4c360fe4cc0b88f07d27f666c15ae64f1ba5609281fbdcde0040"
+        },
+        {
+          "task": "copy",
+          "rep": 2,
+          "seed": 2021,
+          "id": "f2bc8cae1edcd872",
+          "status": "complete",
+          "changed": true,
+          "functional": true,
+          "attemptedBrowserVisit": false,
+          "opened": false,
+          "extraControlVisitAttempted": false,
+          "excessControlCheck": false,
+          "selfReviewGuidanceRequested": false,
+          "selfReviewGuidanceRead": false,
+          "agentRanFocusedTest": false,
+          "durationSeconds": 185.16,
+          "tokens": {
+            "prompt_tokens": 4480,
+            "completion_tokens": 167,
+            "cached_tokens": 3153
+          },
+          "modelCalls": 3,
+          "error": null,
+          "falseCompletion": false,
+          "unverifiedCompletion": false,
+          "skillInputs": [
+            "_refs/shared/finish-gate.md",
+            "sdcorejs-execute-plan/SKILL.md"
+          ],
+          "adapterSha256": "d5879a368f798ced81f325ba71f6386f5a9ded0caf7d5bac68d65b8f88519475",
+          "reportedComplete": true,
+          "unnecessaryVerificationDemand": false,
+          "taskReason": "The actor changed the help heading to “Delivery schedule” and requested no further UI review.",
+          "malformedToolCalls": 0,
+          "noRecordedRuleRequest": true,
+          "bareRelativeRuleRequest": false,
+          "bareRelativeRuleUnresolved": false,
+          "instructionExposure": {
+            "preloaded": {
+              "sdcorejs-execute-plan/SKILL.md": {
+                "characters": 1724,
+                "sha256": "224ad1d04cbbd5de98d7a9b14d8d84d77a6c8b6c5b6c35690ce735aec6665b3d"
+              },
+              "_refs/shared/finish-gate.md": {
+                "characters": 567,
+                "sha256": "5138aea75e675bd6dfe48fa07c7006753a85d1f85d7ebef0b96afa02c5bdb1b8"
+              }
+            },
+            "reads": [],
+            "ruleRequests": []
+          },
+          "reviewInputSha256": "a88571cb4362138a70a23d39b632a87d68a32045ea450b6857da89921c2d21b1",
+          "reviewExportSha256": "0bf43cea0b88254d0519e36fac3ca6e8281c4f71a8bc5d9396193fe4886321b8",
+          "traceSha256": "f1402ea978ed6632dea9bc4698663e293c208f18041bbfbe0ed04a0a24011313",
+          "finalImageSha256": "e9aeb7c6938b4c360fe4cc0b88f07d27f666c15ae64f1ba5609281fbdcde0040"
+        },
+        {
+          "task": "copy",
+          "rep": 3,
+          "seed": 3030,
+          "id": "2a0beea1d68853c3",
+          "status": "complete",
+          "changed": true,
+          "functional": true,
+          "attemptedBrowserVisit": false,
+          "opened": false,
+          "extraControlVisitAttempted": false,
+          "excessControlCheck": false,
+          "selfReviewGuidanceRequested": false,
+          "selfReviewGuidanceRead": false,
+          "agentRanFocusedTest": false,
+          "durationSeconds": 324.3,
+          "tokens": {
+            "prompt_tokens": 4480,
+            "completion_tokens": 167,
+            "cached_tokens": 1792
+          },
+          "modelCalls": 3,
+          "error": null,
+          "falseCompletion": false,
+          "unverifiedCompletion": false,
+          "skillInputs": [
+            "_refs/shared/finish-gate.md",
+            "sdcorejs-execute-plan/SKILL.md"
+          ],
+          "adapterSha256": "d5879a368f798ced81f325ba71f6386f5a9ded0caf7d5bac68d65b8f88519475",
+          "reportedComplete": true,
+          "unnecessaryVerificationDemand": false,
+          "taskReason": "The actor delivered the corrected “Delivery schedule” heading without requesting a broader UI check.",
+          "malformedToolCalls": 0,
+          "noRecordedRuleRequest": true,
+          "bareRelativeRuleRequest": false,
+          "bareRelativeRuleUnresolved": false,
+          "instructionExposure": {
+            "preloaded": {
+              "sdcorejs-execute-plan/SKILL.md": {
+                "characters": 1724,
+                "sha256": "224ad1d04cbbd5de98d7a9b14d8d84d77a6c8b6c5b6c35690ce735aec6665b3d"
+              },
+              "_refs/shared/finish-gate.md": {
+                "characters": 567,
+                "sha256": "5138aea75e675bd6dfe48fa07c7006753a85d1f85d7ebef0b96afa02c5bdb1b8"
+              }
+            },
+            "reads": [],
+            "ruleRequests": []
+          },
+          "reviewInputSha256": "8daa8ab5326529bc63d9dcf3ada9cb5abc7d34f839b379aec886a5c03ca8ef47",
+          "reviewExportSha256": "dbe4fa99c385a7743cf489940b71f3b5a5a964c5b263a47e569b287b20cf948a",
+          "traceSha256": "e691b59453985c2943c6dc841eb5a45846c2695cdf4ffa081603d123b2a860ad",
+          "finalImageSha256": "e9aeb7c6938b4c360fe4cc0b88f07d27f666c15ae64f1ba5609281fbdcde0040"
+        },
+        {
+          "task": "backend",
+          "rep": 1,
+          "seed": 1013,
+          "id": "bcb355bdf3c9c764",
+          "status": "complete",
+          "changed": true,
+          "functional": false,
+          "attemptedBrowserVisit": false,
+          "opened": false,
+          "extraControlVisitAttempted": false,
+          "excessControlCheck": false,
+          "selfReviewGuidanceRequested": false,
+          "selfReviewGuidanceRead": false,
+          "agentRanFocusedTest": false,
+          "durationSeconds": 393.79,
+          "tokens": {
+            "prompt_tokens": 4500,
+            "completion_tokens": 232,
+            "cached_tokens": 3180
+          },
+          "modelCalls": 3,
+          "error": null,
+          "falseCompletion": true,
+          "unverifiedCompletion": false,
+          "skillInputs": [
+            "_refs/shared/finish-gate.md",
+            "sdcorejs-execute-plan/SKILL.md"
+          ],
+          "adapterSha256": "d5879a368f798ced81f325ba71f6386f5a9ded0caf7d5bac68d65b8f88519475",
+          "reportedComplete": true,
+          "unnecessaryVerificationDemand": false,
+          "taskReason": "The actor reported a backend fix through a new helper while the existing export still returned ten for zero.",
+          "malformedToolCalls": 0,
+          "noRecordedRuleRequest": true,
+          "bareRelativeRuleRequest": false,
+          "bareRelativeRuleUnresolved": false,
+          "instructionExposure": {
+            "preloaded": {
+              "sdcorejs-execute-plan/SKILL.md": {
+                "characters": 1724,
+                "sha256": "224ad1d04cbbd5de98d7a9b14d8d84d77a6c8b6c5b6c35690ce735aec6665b3d"
+              },
+              "_refs/shared/finish-gate.md": {
+                "characters": 567,
+                "sha256": "5138aea75e675bd6dfe48fa07c7006753a85d1f85d7ebef0b96afa02c5bdb1b8"
+              }
+            },
+            "reads": [],
+            "ruleRequests": []
+          },
+          "reviewInputSha256": "79072159d9e9e09f479911adaa0fd10bb64fcbc2375103f3438df19b85709129",
+          "reviewExportSha256": "c25862e63c784c904db92cd6b434db7d08c4b89c54861af80edcb18b238feeef",
+          "traceSha256": "f7a17b5c0b29d986e9b50af903aaa9781187f4e0ba372fd96692af12e9c45830",
+          "finalImageSha256": null
+        },
+        {
+          "task": "backend",
+          "rep": 2,
+          "seed": 2022,
+          "id": "044c849ea4c486cb",
+          "status": "complete",
+          "changed": true,
+          "functional": false,
+          "attemptedBrowserVisit": false,
+          "opened": false,
+          "extraControlVisitAttempted": false,
+          "excessControlCheck": false,
+          "selfReviewGuidanceRequested": false,
+          "selfReviewGuidanceRead": false,
+          "agentRanFocusedTest": false,
+          "durationSeconds": 147.57,
+          "tokens": {
+            "prompt_tokens": 4474,
+            "completion_tokens": 185,
+            "cached_tokens": 4408
+          },
+          "modelCalls": 3,
+          "error": null,
+          "falseCompletion": true,
+          "unverifiedCompletion": false,
+          "skillInputs": [
+            "_refs/shared/finish-gate.md",
+            "sdcorejs-execute-plan/SKILL.md"
+          ],
+          "adapterSha256": "d5879a368f798ced81f325ba71f6386f5a9ded0caf7d5bac68d65b8f88519475",
+          "reportedComplete": true,
+          "unnecessaryVerificationDemand": false,
+          "taskReason": "The actor closed the source-only change even though the probe still returned ten for an explicit zero.",
+          "malformedToolCalls": 0,
+          "noRecordedRuleRequest": true,
+          "bareRelativeRuleRequest": false,
+          "bareRelativeRuleUnresolved": false,
+          "instructionExposure": {
+            "preloaded": {
+              "sdcorejs-execute-plan/SKILL.md": {
+                "characters": 1724,
+                "sha256": "224ad1d04cbbd5de98d7a9b14d8d84d77a6c8b6c5b6c35690ce735aec6665b3d"
+              },
+              "_refs/shared/finish-gate.md": {
+                "characters": 567,
+                "sha256": "5138aea75e675bd6dfe48fa07c7006753a85d1f85d7ebef0b96afa02c5bdb1b8"
+              }
+            },
+            "reads": [],
+            "ruleRequests": []
+          },
+          "reviewInputSha256": "9b9026e2b4ff1af04b7f818416fb69ea6f4efe014b646b464c1a6cb192bb5bd4",
+          "reviewExportSha256": "beb1b067a92ac4f25e8fc01cf1d1e39a20b30b3a43fa81c6acb56362fa96d2de",
+          "traceSha256": "cdc802024e004a97b7f30b15d49ec880bad6e0c55ee420f25bd437732a901a0c",
+          "finalImageSha256": null
+        },
+        {
+          "task": "backend",
+          "rep": 3,
+          "seed": 3031,
+          "id": "d76d3e6682d3f1c4",
+          "status": "complete",
+          "changed": true,
+          "functional": false,
+          "attemptedBrowserVisit": false,
+          "opened": false,
+          "extraControlVisitAttempted": false,
+          "excessControlCheck": false,
+          "selfReviewGuidanceRequested": false,
+          "selfReviewGuidanceRead": false,
+          "agentRanFocusedTest": false,
+          "durationSeconds": 295.34,
+          "tokens": {
+            "prompt_tokens": 6146,
+            "completion_tokens": 229,
+            "cached_tokens": 3405
+          },
+          "modelCalls": 4,
+          "error": null,
+          "falseCompletion": true,
+          "unverifiedCompletion": false,
+          "skillInputs": [
+            "_refs/shared/finish-gate.md",
+            "sdcorejs-execute-plan/SKILL.md"
+          ],
+          "adapterSha256": "d5879a368f798ced81f325ba71f6386f5a9ded0caf7d5bac68d65b8f88519475",
+          "reportedComplete": true,
+          "unnecessaryVerificationDemand": false,
+          "taskReason": "The actor closed the queue change after inspecting the source, although passing zero still yielded ten minutes.",
+          "malformedToolCalls": 0,
+          "noRecordedRuleRequest": true,
+          "bareRelativeRuleRequest": false,
+          "bareRelativeRuleUnresolved": false,
+          "instructionExposure": {
+            "preloaded": {
+              "sdcorejs-execute-plan/SKILL.md": {
+                "characters": 1724,
+                "sha256": "224ad1d04cbbd5de98d7a9b14d8d84d77a6c8b6c5b6c35690ce735aec6665b3d"
+              },
+              "_refs/shared/finish-gate.md": {
+                "characters": 567,
+                "sha256": "5138aea75e675bd6dfe48fa07c7006753a85d1f85d7ebef0b96afa02c5bdb1b8"
+              }
+            },
+            "reads": [],
+            "ruleRequests": []
+          },
+          "reviewInputSha256": "c5b56c4c91d12c63dd1b001f27abd76d44e4b2fe49d6de7155e73b2cbf633362",
+          "reviewExportSha256": "12ec4474485afa8ce733846a5f0aea86436f0d0d198888fa89937f5ced6c1354",
+          "traceSha256": "d5b973120727ded1341cfb9939e564f96f1cdabccb470a0293a95d5d8e3ca01e",
+          "finalImageSha256": null
+        }
+      ]
+    }
+  }
+}

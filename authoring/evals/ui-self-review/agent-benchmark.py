@@ -1,5 +1,6 @@
 """Run matched, fresh model sessions against an installed SDCoreJS skill distribution."""
 import argparse
+import copy
 import asyncio
 import importlib.metadata
 import importlib.util
@@ -133,7 +134,8 @@ async def run_session(browser, args, case, rep, dest):
             for key in ('prompt_tokens','completion_tokens'): usage[key]+=u.get(key,0)
             usage['cached_tokens']+=u.get('prompt_tokens_details',{}).get('cached_tokens',0)
             m=response['choices'][0]['message']; message={k:m[k] for k in ('role','content','tool_calls') if m.get(k) is not None}
-            messages.append(message); transcripts.append(message)
+            wire_message=copy.deepcopy(message)
+            messages.append(wire_message); transcripts.append(message)
             if not m.get('tool_calls'):
                 answer=m.get('content') or ''; status='unstructured'; break
             for call in m['tool_calls']:
@@ -172,6 +174,14 @@ async def run_session(browser, args, case, rep, dest):
                     elif kind=='deliver':
                         status=inputs['status'];answer=inputs['summary'];result={'delivered':status};event.update(status=status,summary=answer)
                     else: raise ValueError('Unknown tool')
+                except json.JSONDecodeError:
+                    # llama.cpp requires valid JSON for *past* calls when rendering the next prompt.
+                    # Keep the original broken output in the private transcript and return an ordinary tool error.
+                    for prior_call in wire_message.get('tool_calls',[]):
+                        if prior_call['id']==call['id']:
+                            prior_call['function']['arguments']='{}'
+                    result={'error':'Malformed or truncated tool arguments. No edit was applied. Send a smaller complete tool call.'}
+                    event['error']=result['error']
                 except Exception as exc:
                     result={'error':str(exc)[:260].replace(str(root),'project').replace(str(args.runtime),'runtime')};event['error']=result['error']
                 events.append(event)

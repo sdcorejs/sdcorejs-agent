@@ -54,6 +54,10 @@ node authoring/evals/ui-self-review/handoff-replay.mjs "$evidence" codex "$basel
 
 The command checks the six worktrees, three calibrations and their published results, and records the current verifier hashes in `$evidence/results.json`. To recapture from new benchmark worktrees, see `python -B authoring/evals/ui-self-review/handoff-replay.py --help`. These observations were made after the actors delivered their work.
 
+## Live implementation-agent results
+
+All 30 matched sessions were scored on the same local text-only Qwen3-4B-Instruct model. On the nine substantial UI tasks per arm, agent-initiated primary-route visits increased from 3 to 4, while incorrect completion claims increased from 6 to 8. Neither arm completed an observed fix, successful focused retest and same-state reopen. The candidate missed the planned zero-false-completion criterion for autonomous delivery. The installed evidence gate held the seeded failures open when invoked. [Per-task results, costs and blind screenshots](agent-method.md#observed-results) · [Full scored receipts](agent-results.json)
+
 ## Instruction load
 
 The following counts model whole-file Codex reads from the installed packs with js-tiktoken 1.0.21 and o200k_base. Model output, project files and tool responses are outside the counted input.
@@ -73,4 +77,4 @@ The short hooks route affected UI work to one shared rule. Browser capture and s
 
 ## Independent skill evaluation
 
-NVIDIA SkillEvaluator 0.9.0 returned identical quality scores for all 25 public skills on 1.1.0 and the candidate (mean 87.744/100). For nine affected packaged skills, the keyless Tier 1 gate passed one on each arm. Eight retained the existing author-metadata finding. One existing referenced-artifact scan was partial. Independent review found no new high or critical findings. The targeted Angular Tier 2 semantic run passed. The separate NVIDIA Tier 3 paired trial returned zero scorable results after both local actors reached their 900-second limit. The live browser-agent matrix has its own runner and scoring.
+NVIDIA SkillEvaluator 0.9.0 returned identical quality scores for all 25 public skills on 1.1.0 and the candidate (mean 87.744/100). For nine affected packaged skills, the keyless Tier 1 gate passed one on each arm. Eight retained the existing author-metadata finding. One existing referenced-artifact scan was partial. Independent review found no new high or critical findings. The targeted Angular Tier 2 semantic run passed. The separate NVIDIA Tier 3 paired trial returned zero scorable results after both local actors reached their 900-second limit. The live browser-agent matrix has its own runner and scoring. [Independent review and source hashes](independent-review.json)

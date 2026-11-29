@@ -12,7 +12,7 @@ class OrdersPage {
     content.innerHTML = '<h1>Order overview</h1><p>Open the inventory export for details.</p>';
   }
 }
-Component({ selector: 'orders-page', template: '<div class="panel" data-list></div>' })(OrdersPage);
+Component({ selector: 'orders-page', template: '<div class="panel" data-list></div><nav><a href="/requests">Purchase requisitions</a></nav>' })(OrdersPage);
 
 export function mount(host, records) {
   globalThis.orderRows = records;
