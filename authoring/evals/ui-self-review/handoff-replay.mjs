@@ -4,7 +4,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const [directory, packageDir, baselineDir] = process.argv.slice(2);
+const [directory, packageDir, baselineDir, expectedResults] = process.argv.slice(2);
 assert.ok(directory && packageDir, 'Use handoff-replay.py to collect observations before applying the installed gates');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const fingerprint = bytes => 'sha256:v1:' + hash(bytes);
@@ -14,6 +14,11 @@ const { evaluateUiSelfReview } = await import(pathToFileURL(entry(packageDir)));
 const previous = baselineDir && await import(pathToFileURL(entry(baselineDir)));
 if (previous) assert.equal(JSON.parse(await readFile(join(baselineDir, 'package.json'), 'utf8')).version, '1.1.0');
 const batch = await read('observations.json');
+const modelCases = ['editor-01', 'editor-02', 'editor-03', 'editor-04', 'editor-05', 'editor-06'];
+const controls = ['control-clipped', 'control-readable', 'control-stacked'];
+assert.deepEqual(batch.rows.map(row => row.id).sort(), [...modelCases, ...controls].sort(), 'Expected all six worktrees and all three calibrations');
+assert.deepEqual(batch.rows.filter(row => row.kind === 'model').map(row => row.id).sort(), modelCases);
+assert.deepEqual(batch.rows.filter(row => row.kind === 'control').map(row => row.id).sort(), controls);
 const labels = ['Save draft', 'Save and publish'];
 const target = {
   id: 'save-choices', screen: 'Edit listing', route: '/editor', device: 'desktop', state: 'before choosing a save action',
@@ -118,5 +123,11 @@ const portable = {
     failed_checkpoints: r.observed.filter(p => !p.observed).map(p => p.id), boot: r.boot, result: r.with_observer_review,
   })),
 };
+if (expectedResults) {
+  const expected = JSON.parse(await readFile(expectedResults, 'utf8'));
+  // Validator bytes can change. The observations, calibrations and expected verdicts must still agree.
+  const stableEvidence = ({ candidate_validation_module_sha256, candidate_review_module_sha256, ...evidence }) => evidence;
+  assert.deepEqual(stableEvidence(portable), stableEvidence(expected), 'The six recorded handoff outcomes changed');
+}
 await writeFile(join(directory, 'results.json'), JSON.stringify(portable, null, 2) + '\n');
 console.log(JSON.stringify(summary, null, 2));

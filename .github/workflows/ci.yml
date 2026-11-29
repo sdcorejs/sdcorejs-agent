@@ -48,7 +48,8 @@ jobs:
           set -euo pipefail
           cp -R authoring/evals/ui-self-review/handoff-evidence "$RUNNER_TEMP/ui-handoff-replay"
           node authoring/evals/ui-self-review/handoff-replay.mjs "$RUNNER_TEMP/ui-handoff-replay" \
-            "$GITHUB_WORKSPACE/codex" "$RUNNER_TEMP/ui-release/node_modules/sdcorejs-agent"
+            "$GITHUB_WORKSPACE/codex" "$RUNNER_TEMP/ui-release/node_modules/sdcorejs-agent" \
+            authoring/evals/ui-self-review/handoff-replay-results.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

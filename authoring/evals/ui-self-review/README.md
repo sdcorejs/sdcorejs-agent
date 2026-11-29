@@ -48,10 +48,11 @@ The observations and screenshots are synthetic. The CI job replays them against 
 ```sh
 evidence=$(mktemp -d)
 cp -R authoring/evals/ui-self-review/handoff-evidence/. "$evidence/"
-node authoring/evals/ui-self-review/handoff-replay.mjs "$evidence" codex "$baseline_package"
+node authoring/evals/ui-self-review/handoff-replay.mjs "$evidence" codex "$baseline_package" \
+  authoring/evals/ui-self-review/handoff-replay-results.json
 ```
 
-Compare `$evidence/results.json` to the published result at the measured revision. To recapture from new benchmark worktrees, see `python -B authoring/evals/ui-self-review/handoff-replay.py --help`. These observations were made after the actors delivered their work.
+The command checks the six worktrees, three calibrations and their published results, and records the current verifier hashes in `$evidence/results.json`. To recapture from new benchmark worktrees, see `python -B authoring/evals/ui-self-review/handoff-replay.py --help`. These observations were made after the actors delivered their work.
 
 ## Instruction load
 
