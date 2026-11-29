@@ -9,7 +9,7 @@ The editor fixture demonstrates the regression in the published 1.1.0 pack. At 4
 | Readable, no capture supplied | PASS | UNVERIFIED |
 | Readable, measured capture | PASS | PASS |
 
-The two validators receive the same approved legacy row, current revision, fixture, click result and screenshot bytes. The candidate accepts the one verified readable result. The other three rows exposed false readiness in 1.1.0. The checked-in browser runner hashes each screenshot and capture record. CI uploads these artifacts under **ui-self-review-evidence**.
+The two validators receive the same approved legacy row, current revision, fixture, click result and screenshot bytes. A separate unchanged backend control makes a real HTTP request as a viewer, receives 403 and passes in both packages. The candidate accepts the one verified readable result. The other three rows exposed false readiness in 1.1.0. The checked-in browser runner hashes each screenshot and capture record. CI uploads these artifacts under **ui-self-review-evidence**.
 
 ## Reproduce
 
@@ -33,4 +33,24 @@ Set `SDCOREJS_PLAYWRIGHT_MODULE` and `SDCOREJS_CHROMIUM_PATH` for the browser co
 | CSS and spacing | Active utilities, duplicate declarations, scope on a second route, nested padding and margin plus gap, the intended compact density and sensible line wrapping |
 | Delivery | Current code/config/environment, capture content hash and measurements, accepted targets, stale or contradictory observations, evidence redaction and ticket readback |
 
+On Chromium 141 and 159 the browser suite matched all 42 usability verdicts and both handoff verdicts. Each run produced 43 captures and verified 86 screenshot/observation files. The Angular suite matched all 22 source verdicts and measured eight layouts on both Chromium 141 and 155. Details are in the [Angular fixture results](core-README.md).
+
 The browser regression, installed Angular integration and live-agent trials measure different things. The regression counts cover expected verdicts, including the cases deliberately designed to fail visual acceptance. Only an actor-initiated browser visit in the live benchmark counts as voluntary inspection. The separate browser oracle verifies the final UI and the task outcome. [Angular fixture and replay](core-README.md) · [Live-agent method](agent-method.md)
+
+
+## Instruction load
+
+The following counts model whole-file Codex reads from the installed packs with js-tiktoken 1.0.21 and o200k_base. Model output, project files and tool responses are outside the counted input.
+
+| Modeled read | 1.1.0 | Candidate | Change |
+| --- | ---: | ---: | ---: |
+| Session bootstrap | 2,298 | 2,298 | 0 |
+| Direct backend | 3,727 | 3,763 | +36 |
+| Governed backend | 36,844 | 37,562 | +718 |
+| Direct Next.js UI | 5,962 | 7,052 | +1,090 |
+| Direct Angular Core UI | 9,251 | 10,308 | +1,057 |
+| Direct generic UI | 8,548 | 9,642 | +1,094 |
+| Governed UI with the full evidence schema | 41,665 | 45,091 | +3,426 |
+| Requested handoff capture | 36,468 | 38,701 | +2,233 |
+
+The short hooks route affected UI work to one shared rule. Browser capture and source-audit field details load at evidence collection. The receipt lists the exact 23 files, content digests and scenario groupings. [Measurement and input hashes](source-tokens.json) · [Replay script](source-tokens.mjs)
