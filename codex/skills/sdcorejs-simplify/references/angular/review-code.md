@@ -226,7 +226,7 @@ Angular/NestJS code-review table mode with `#`, `Severity`, `Group`,
 - Check additions to global/shared stylesheets such as `styles.scss`, `theme.scss`, `global.scss`, or other shared/global styles.
 - Do not put one-screen or one-component styles in global styles. Component-specific styles belong in that component stylesheet, for example `user-profile.component.scss` or `order-filter.component.scss`.
 - Accept global styles only for clear app-wide reasons such as design tokens, CSS variables/theme, reset/normalize, base typography, app-wide layout foundations, reusable utilities, or third-party/Core UI overrides that cannot be component-scoped.
-- If a global style is added, require a nearby comment or clear context explaining why component scope is not sufficient.
+- For each new global selector, name the shared consumer or overlay host that requires its scope. A nearby comment can record that decision.
 - Flag global selectors that are too specific to one screen/component, for example `.user-profile-card`, `.order-detail-table`, or `.payment-method-form`.
 - State the risk explicitly: style leakage across screens, maintainability cost, tighter coupling, hard deletion/refactor, and unintended overrides.
 
