@@ -264,3 +264,51 @@ test('a previously declared functional blocker holds even when the new observer 
   assert.equal(result.status, 'partial');
   assert.ok(result.blockers.some(b => b.code === 'COMPLETION_TEST_BLOCKED'));
 });
+
+test('a shared self-review and handoff mismatch yields one measured finding and retains both approval obligations', async () => {
+  const handoff = (source, readable) => {
+    const o = observation(source, readable);
+    const declaration = { source_ref: 'design://approved-editor', source_hash: 'sha256:v1:' + '6'.repeat(64),
+      targets: o.current.validation_map[0].ui_self_review };
+    o.current.ui_handoff_sources = { [declaration.source_ref]: declaration.source_hash };
+    o.current.validation_map.push({ ui_handoff: declaration });
+    o.test_evidence.ui_handoff = o.test_evidence.ui_self_review.map(r => ({ ...r, source_hash: declaration.source_hash }));
+    return o;
+  };
+  const start = handoff(first, false);
+  const result = await runUiReviewLoop({ current: start.current, repairAllowed: true,
+    observe: ({ round }) => round ? handoff(second, true) : start,
+    repair: request => {
+      assert.equal(request.findings.length, 1);
+      assert.match(request.findings[0].evidence_hash, /^sha256:v1:[a-f0-9]{64}$/u);
+      assert.ok(request.blockers.some(b => b.code === 'UI_REVIEW_CHECKPOINT_MISMATCH'));
+      assert.ok(request.blockers.some(b => b.code === 'UI_HANDOFF_CHECKPOINT_MISMATCH'));
+      return { source: second };
+    }, verify: ({ source }) => focused(source) });
+  assert.deepEqual([result.status, result.ui_status, result.repairs], ['complete', 'PASS', 1]);
+});
+
+test('a final inspection uses the remaining assignment budget even when more failures are reproducible', async () => {
+  for (const remaining of [0, 1]) {
+    const calls = [];
+    const result = await runUiReviewLoop({ current: entered(), repairAllowed: true, maxRepairs: remaining,
+      observe: ({ source }) => observation(source, false), repair: r => { calls.push(r); return { source: second }; }, verify: ({ source }) => focused(source) });
+    assert.equal(calls.length, remaining);
+    assert.deepEqual([result.status, result.ui_status, result.repairs], ['partial', 'FAIL', remaining]);
+  }
+});
+
+test('unrelated or unredacted annotations are excluded and long commentary is bounded before reaching the repair actor', async () => {
+  const o = observation(first, false);
+  const ref = o.current.ui_captures[0].evidence_ref;
+  o.details = [{ evidence_ref: 'other-ref', redactions_applied: true, locator: 'PRIVATE OTHER' },
+    { evidence_ref: ref, redactions_applied: false, summary: 'PRIVATE COMMENT' },
+    { evidence_ref: ref, redactions_applied: true, summary: 'x'.repeat(2048) + 'PRIVATE TAIL', locator: '.button', diagnostics: 'PRIVATE RAW' }];
+  const calls = [];
+  const result = await runUiReviewLoop({ current: entered(), repairAllowed: true, observe: () => o,
+    repair: r => { calls.push(r); return null; } });
+  assert.equal(result.status, 'partial');
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].findings[0].summary.length, 240);
+  assert.doesNotMatch(JSON.stringify(calls), /PRIVATE/u);
+});

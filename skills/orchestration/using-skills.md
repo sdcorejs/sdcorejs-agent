@@ -36,10 +36,10 @@ Before coding, including fast fixes, apply `_refs/simplify/before-writing-code.m
 
 ## Entry Gate
 
-Choose one path before loading a full workflow:
+Choose one path:
 
 - Pure Q&A with no authorized write: answer directly.
-- UI work selects topics via `_refs/design/uiux/index.md`. For a materially changed screen, use `_refs/shared/ui-self-review.md` at its first runnable revision. Backend/Q&A load neither reference.
+- UI only: `_refs/design/uiux/index.md`. Apply `_refs/shared/ui-self-review.md` at the first runnable material change.
 - Small, explicit, low-risk fix: targeted context, smallest scoped edit,
   focused verification, and concise review. Behavior, acceptance criteria,
   ownership, and verification must already be bounded.
