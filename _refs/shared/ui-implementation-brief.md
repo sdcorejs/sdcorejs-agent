@@ -1,7 +1,7 @@
 # Implement the visible task
 
-Read the route entry point, the implementation it calls, and the affected data, style or service owner together. Trace one real input through the user's action to the visible result. Reuse the working control or renderer and its formatting. Change the missing behavior at its owner.
+Before editing, follow the route's calls to the working renderer or formatter. Trace one input through the user's action to its visible result. Wire the existing implementation into the new path first and add missing behavior at its owner. If it cannot meet the task, record the visible fields, formatting and states it already supplies. Preserve them in the replacement and compare each record with the original.
 
-Pick an ordinary example and a plausible boundary example from the project contract. Preserve the information that distinguishes records, including valid empty-looking values. Check what is readable before acting, which record changes, and what a person can still see after focus moves. Include reload or a neighboring screen when persistence or a shared style is in scope.
+Exercise an ordinary and a plausible boundary example from the project contract. Read each choice before acting. Check which record changed, how it displays zero, false and missing values where applicable, and what stays visible after focus moves. Include reload or a neighboring screen when persistence or a shared style is in scope.
 
-Make the smallest runnable end-to-end change. Exercise it early. Use the observed failing example to locate its cause, run a focused functional test after editing, then reopen the same state on the current source. Reserve a final turn for the verified outcome. Report a required check that remains unresolved as partial.
+Make the smallest runnable change and inspect it early. Repair a measured defect at its cause. Immediately before delivery, request a fresh browser observation and focused test result on the latest revision. Reopen the same state and fixtures. Reproduce a missing measurement on that source. Report any unresolved required check as partial.

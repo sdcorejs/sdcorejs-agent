@@ -121,3 +121,11 @@ Mục tiêu là nâng tỉ lệ làm đúng tác vụ UI ngay trong phiên tri�
 - Với Core, phân biệt truy vấn không có kết quả với việc đã đọc đúng khai báo và nơi sử dụng. Sau lần sửa đầu, trả các ví dụ lỗi quan sát được về cùng phiên với đủ thông tin để tìm nguyên nhân. Dành ngân sách cho phép thử lại và kết luận cuối.
 - So sánh theo cặp trên ba model thực. Giữ nguyên model, công cụ, dự án, trình duyệt, nguồn dữ liệu và giới hạn trong từng cặp. Chấm cả bản trước và bản mới bằng cùng một phép thử hành vi và bộ đối soát Chromium. Giữ các phiên chưa hoàn tất và ghi riêng đề xuất của agent, quyết định host phát hành và chi phí. Phép thử chính gồm 9 ca UI mỗi nhánh, ba ca đặt lịch và sáu ca thay đổi nhỏ mỗi nhánh.
 - Dùng 10 USD làm trần. Phần thử nghiệm mới có sổ chi phí chung với hạn mức 8,75 USD để chừa cả chi phí đợt trước. Dùng giá ghi cache, input và output công bố, giữ chỗ trước mỗi lệnh gọi. Mục tiêu vẫn là ít nhất 6/9 ca chính đạt đủ và không báo xong sai. Ghi riêng kết quả từng model và số cặp tăng hoặc giảm.
+
+## Giữ đúng dữ liệu của màn hình khi thay đổi cách hiển thị
+
+Trong đợt 57 phiên, hai bản đều đạt 8/9 ở nhóm chính. Khi viết lại danh sách, Luna đã bỏ phần số lượng và tình trạng hàng của màn hình đang hoạt động. Tìm kiếm và chọn dòng vẫn chạy. Ở một phiên chỉ dùng Markdown, agent báo hoàn tất trước khi đối chiếu đầy đủ trạng thái trên phiên bản cuối. [Kết quả đã chốt](../../../authoring/evals/ui-self-review/model-family-results.md)
+
+- Hướng dẫn agent tìm hàm hiển thị và định dạng mà route đang dùng trước khi viết phần thay thế. Khi cần cách hiển thị mới, đối chiếu các trường và trạng thái cũ trên dữ liệu thường và biên. Dùng kết quả quan sát sau lần sửa cuối để quyết định hoàn tất.
+- So sánh bản `8264d197` với bản sửa kế tiếp trong một thử nghiệm riêng. Dùng cả ba model cho ba tác vụ qua host tích hợp và một tác vụ Angular chỉ qua Markdown. Lặp lại ba tác vụ qua host tích hợp trên Luna ở cả hai nhánh. Chấm mù bằng cùng bộ Chromium. Giữ nguyên toàn bộ 57 kết quả trước.
+- Chốt 30 phiên và giới hạn tăng thêm 6,61 USD trước khi chạy. Sổ chi phí đã ghi 2,11266638 USD của đợt 57 phiên. Hai đợt dùng chung trần 8,75 USD.
