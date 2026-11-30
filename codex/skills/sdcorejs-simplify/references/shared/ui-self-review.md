@@ -8,11 +8,19 @@ For each affected screen, identify the route, task, device, state, usable conten
 
 For data-dependent layouts, use fictional records from a fixture or seeded factory. Run a typical fixture and at least one plausible boundary fixture. Record their IDs, expected observation and basis in field limits, allowed values, locale, permissions or coexisting states. Two valid item names differing only in their final size must be distinguishable before selection. Reserve out-of-contract inputs for applicable validation tests. [Test data lifecycle](test-data-lifecycle.md)
 
+## First runnable change
+
+Start the review as soon as the first changed screen can exercise the primary task. Read the route entry point, data contract, nearest relevant implementation and any required installed API, then make a small usable change. Leave time to open it and fix what the user would encounter. The executor starts this step during implementation on direct and planned work.
+
+1. Open the approved route in the running application. Use the ordinary and plausible boundary fixtures identified above. Perform the primary task from start to finish. Look at the rendered choices and resulting records, including state after reload when persistence is required.
+2. Feed the actual browser observations back into the **same implementation session**. Identify the affected fixture, visible symptom, expected outcome and locator or redacted capture. A host with browser, code and test callbacks drives `sdcorejs-agent review-ui` at this point. In an interactive agent, use its available browser, editor and test tools directly. [Observer and repair protocol](../harness/communication-economy.md#early-ui-review)
+3. For a demonstrated in-scope defect and authorized edits, correct its cause, run the focused functional check, and **reopen the same route, device, state, fixture and content width** on the changed source. Allow at most two automatic repair rounds per task across early and final review. A passing first inspection needs no repair. Honor read-only scope, explicit deferral and user review preferences. If access or reliable observations are missing, record the blocker and keep the required target open.
+
 ## After implementation
 
 1. Reconcile targets with the final diff and its consumers. Use the project's runner or a direct browser to open each route in the current app with the intended persona, fixture and state. Measure content width in CSS pixels after the sidebar or panel. Perform the primary task, including relevant hover, selection or expansion.
 2. Describe what the user sees. With no accepted pattern, follow reading order, grouping, density and primary-action prominence. If the grouping misleads, name the heading or row and the mistaken association. A color or radius preference stays advisory. [Visual hierarchy](../design/uiux/visual.md)
-3. Fix in-scope defects, rerun affected behavior checks and **reopen the same route, device, state, fixture and content width**. Record the new observation. One current inspection suffices when the first render passes. Name remaining defects and their task impact.
+3. Reuse observations only while they match the final source, targets and fixtures. Recheck a later change on the affected screen within the remaining repair allowance. Name remaining defects and their task impact.
 
 Select probes for the changed surface only.
 

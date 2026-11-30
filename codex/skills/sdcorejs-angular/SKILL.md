@@ -83,8 +83,14 @@ The UI preflight also searches `.sdcorejs/design/specs/**` and
 `technical-prototype`, route the work to `sdcorejs-design` first so layout,
 states, copy, and visual direction are settled before code generation.
 
-For UI work, apply `../_refs/shared/ui-self-review.md` before editing and on the
-running result, including direct invocation.
+For direct and planned UI work, apply `../_refs/shared/ui-self-review.md` before
+editing and start its browser review at the first runnable change.
+
+In a Core app, before the first edit, trace the requested action from the control
+to the project code that performs its state change. Open the installed public
+declaration for the affected component or backing service. Follow the
+[Core-first policy](../_refs/angular/write-code/input-analysis.md#core-first-implementation-policy)
+and exercise the chosen API through that action in the first working slice.
 
 ## Explicit `technical-prototype` profile
 

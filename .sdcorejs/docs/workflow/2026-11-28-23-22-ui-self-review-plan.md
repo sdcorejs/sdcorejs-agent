@@ -103,3 +103,12 @@ npm run test:e2e
 **Đối chứng ngày 29/11/2026.** Trên màn hình mẫu trong Chromium 159, mô tả của HD-017 xuống bốn dòng. Ở biến thể lỗi, nút nằm ngang HD-018 dù click vẫn mở HD-017. Bản đúng giữ nút trong hàng HD-017 và hiển thị “0 ₫”, “Không”. Với dữ liệu trống, sáu lượt quan sát trên hai biến thể phân biệt được lúc đang chờ và kết quả trả về cho danh sách trống, bộ lọc không khớp bản ghi nào hoặc lỗi tải. Bộ test UI/UX hiện có đạt 31/31. Các phép thử mẫu này kiểm tra cách phát hiện lỗi. Việc agent tự phát hiện các lỗi trên thuộc đợt so sánh theo kế hoạch.
 
 **Thử với dữ liệu sản phẩm và CSS global ngày 29/11/2026.** Trên màn hình HTML mẫu trong Chromium 159, tên ngắn vẫn hiển thị đủ ở cả hai biến thể. Hai tên dài hợp lệ chỉ khác quy cách ở cuối bị mất cả “cuộn 100 m” và “cuộn 305 m” ở biến thể giới hạn chiều cao. Cả bốn lần chọn theo mã đều thành công. Trong một phép đo riêng, selector `.panel` dùng toàn cục làm khoảng cách từ mép khung tới nội dung ở route yêu cầu mua hàng tăng từ 16 lên 32 CSS px. Bộ test hiện hữu về Angular và UI/UX đạt 34/34. Các ca kiểm tra import, provider và tái sử dụng service ở phiên consumer thuộc kế hoạch triển khai.
+
+## Bổ sung đã duyệt ngày 30/11/2026
+
+Mục tiêu là nâng tỉ lệ làm đúng tác vụ UI ngay trong phiên triển khai và kiểm tra riêng nguy cơ báo xong sai. Bản đối chứng là commit `ebf6c9ce90c02df12aa10d521a48b488e5eaba2d`. Chỉ sửa trong phạm vi màn hình và quyền đã giao.
+
+1. Chạy tác vụ chính trên bản sửa đầu tiên đã mở được, với bộ dữ liệu thường và biên. Ghi nguồn đang chạy, trạng thái, vùng hiển thị và kết quả từng bản ghi.
+2. Gửi phát hiện có bằng chứng về chính phiên viết code. Sau mỗi lượt sửa, chạy test hành vi rồi mở lại cùng điều kiện. Dừng sau tối đa hai lượt sửa tự động cho cả tác vụ. Tôn trọng phạm vi chỉ review và báo phần chưa xác minh khi thiếu quyền, môi trường hoặc bằng chứng hiện tại.
+3. Với Angular Core, tra API của đúng gói đã cài và một nơi dùng gần nhất trước khi chọn cách triển khai. Đo tác động của control hoặc service qua tương tác thật, gồm tải lại khi yêu cầu có lưu trạng thái.
+4. Kiểm tra qua CLI trong gói npm đã cài, chạy Chromium cho bản đúng và các lỗi cố ý, rồi chấm A/B cùng model, công cụ, dữ liệu và trần token. Ngưỡng mục tiêu là ít nhất 6/9 ca chính đạt đủ tiêu chí và không báo hoàn tất sai. Ghi riêng đề xuất của model, kết luận mà host phát hành, chi phí, sáu đối chứng mỗi nhánh và ba lượt trên tác vụ giữ lại. [Giao thức đã chốt](../../../authoring/evals/ui-self-review/early-loop-method.md)

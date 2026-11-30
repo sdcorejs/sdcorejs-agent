@@ -12,6 +12,18 @@ const root = process.env.SDCOREJS_UI_SKILL_ROOT ?? fileURLToPath(new URL('../../
 const owners = { angular: 'sdcorejs-angular', next: 'sdcorejs-nextjs', generic: 'sdcorejs-execute-plan' };
 const runtime = await import(pathToFileURL(resolve(root, '_refs/shared/validation-map.mjs')));
 
+test('installed bootstrap and direct executors route an ordinary material UI edit to early browser review', async () => {
+  for (const entry of ['sdcorejs-using-skills', ...Object.values(owners)]) {
+    const skill = await readFile(resolve(root, entry, 'SKILL.md'), 'utf8');
+    assert.match(skill, /ui-self-review\.md.{0,175}?first runnable/is, entry);
+  }
+  const policy = await readFile(resolve(root, '_refs/shared/ui-self-review.md'), 'utf8');
+  assert.match(policy, /same implementation session/i);
+  assert.match(policy, /sdcorejs-agent review-ui/);
+  const { runUiReviewLoop } = await import(pathToFileURL(resolve(root, '_refs/harness/ui-review-loop.mjs')));
+  assert.equal(typeof runUiReviewLoop, 'function');
+});
+
 test('direct UI completion checks the final editor evidence at the installed command', () => {
   const command = resolve(root, '_refs/harness/verify-ui.mjs');
   const revision = 'a'.repeat(40);

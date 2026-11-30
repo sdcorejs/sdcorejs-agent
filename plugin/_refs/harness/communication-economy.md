@@ -177,6 +177,20 @@ secondary explanation. Do not repeat the plan, context, diff, or action log.
 Do not claim done, ready, fixed, safe, or passing without current evidence;
 skipped remains skipped. Do not invent a next step when none is required.
 
+## Early UI review
+
+On the [first runnable UI change](../shared/ui-self-review.md#first-runnable-change), a host can call `runUiReviewLoop` from `_refs/harness/ui-review-loop.mjs` or open the duplex JSON Lines command `sdcorejs-agent review-ui`. Both use the checkout and evidence formats under **Implementation completion**. The host owns the approved targets, current checkout, browser, editing permissions and test runner. Keep the same implementation conversation open for feedback.
+
+Start the command with one line containing `{type:"start", current, test_evidence, repairAllowed, maxRepairs}` as JSON. Use the actual project authorization for `repairAllowed` (default false). Set `skipReview:true` if the user explicitly declines the browser review. Pass the remaining task allowance (zero to two) for any later changed revision. For each outgoing request, reply on stdin with `{"id":<request id>,"result":<value>}` followed by a newline.
+
+| Request | What the host does | Returned value |
+| --- | --- | --- |
+| `observe` | Open the source revision in the browser, exercise the agreed scope and fixtures, measure the outcome. | `{current, test_evidence, details?}`. Optional redacted details link a finding to its `evidence_ref` with a locator and brief symptom. |
+| `repair` | Give measured findings to the same actor. Restrict its edits to the authorized task and independently identify the resulting checkout. | `{source}` containing the new clean revision or working diff fingerprint. |
+| `verify` | Run the relevant behavior tests at the requested source. | Functional test evidence with its executed run, outcome and current source identity. |
+
+The terminal `result` gives the first inspection, final status, source, evidence references, blockers and attempted repairs. Exit codes are 0 for complete, 1 for partial and 2 for malformed input. Keep images local unless the host is authorized to share redacted captures. A blocked observer can report a temporary collection failure for one retry. On a delivery after further edits, obtain evidence for the new checkout before issuing completion.
+
 ## Implementation completion
 
 Before claiming a direct implementation complete, pass the issuer's final checkout, UI scope and redacted evidence to `sdcorejs-agent verify-ui` on standard input. A skill-only installation can run `node <installed _refs>/harness/verify-ui.mjs` with the same input. This read-only command emits a versioned receipt with `status`, `ui_status`, blockers and evidence references. Exit 0 permits the requested completion, 1 leaves it partial, and 2 identifies invalid command input. Continue the usual functional verification. A supplied failed, blocked or unverified required Test result keeps delivery partial, including when the visual checks pass.

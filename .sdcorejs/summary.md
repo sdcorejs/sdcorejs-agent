@@ -1,7 +1,7 @@
 ---
 schema_version: 2
 kind: project-summary
-generated_at: 2026-11-29T05:37:54.859Z
+generated_at: 2026-11-30T10:41:31.431Z
 generator: sdcorejs-explore
 target_root_kind: sdcorejs-agent-authoring-repo
 tracks:
@@ -42,7 +42,7 @@ evidence:
     - site/src/pages/index.astro
 fingerprints:
   workspace_structure: sha256:9d14026e42c215f999c7831494302ff197b0f0411309109bef85c2ab840d4ee7
-  dependency_manifests: sha256:b059bca9b2c8a66e3d206db0b892197c771289a1b65d149ec8f311ded29b182b
+  dependency_manifests: sha256:18ed7799ed58b6e5e428dff92d7b2fb9ad73c97b751eaccf4c43b745a0618786
   source_roots: sha256:508baa56dd6505fd53a32eda54b77fa80c253c0d67e29f6b93e939bafa41cad2
   entrypoint_contract: sha256:4dc2be82ff93b0667fa2ff72e1a0ef0d1f3d6b9d9f7578e00e9ad61ff2d8cf3d
 redaction_applied: true
@@ -217,7 +217,7 @@ canonical source and rerun synchronization.
 - `npm run test:e2e:architecture` validates conditional applicability,
   ownership, approval lineage, module boundaries, and conformance.
 - `npm run test:e2e:validation-map` validates plan-owned acceptance evidence.
-- `npm run test:e2e:ui-self-review` checks installed UI review routing, visual evidence, delivery and recorded OpenAI benchmark results offline. Real Chromium and Angular fixtures run in the UI self-review CI job.
+- `npm run test:e2e:ui-self-review` checks installed UI review routing, the early browser and repair protocol, installed Angular API lookup, delivery evidence and recorded OpenAI benchmark results offline. Real Chromium and Angular fixtures run in the UI self-review CI job.
 - `npm run test:e2e:static-analysis` checks that Angular guidance avoids
   self-reported analyzer patterns and that the shared static-analysis
   compatibility reference stays neutral and advisory.

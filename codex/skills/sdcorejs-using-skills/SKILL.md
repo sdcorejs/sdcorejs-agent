@@ -43,7 +43,7 @@ Before coding, including fast fixes, apply `../_refs/simplify/before-writing-cod
 Choose one path before loading a full workflow:
 
 - Pure Q&A with no authorized write: answer directly.
-- UI work selects topics via `../_refs/design/uiux/index.md`; backend/Q&A load none.
+- UI work selects topics via `../_refs/design/uiux/index.md`. For a materially changed screen, use `../_refs/shared/ui-self-review.md` at its first runnable revision. Backend/Q&A load neither reference.
 - Small, explicit, low-risk fix: targeted context, smallest scoped edit,
   focused verification, and concise review. Behavior, acceptance criteria,
   ownership, and verification must already be bounded.

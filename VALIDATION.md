@@ -1098,3 +1098,20 @@ The ten scenarios in `npm run report:communication-economy` measure source size 
 | Repeated-block bytes | 2,319 | 0 |
 | Total measured communication bytes | 577,334 | 804,096 |
 | Consumer-required authoritative fields | 361 | 361 preserved |
+
+## Early UI review communication measurements
+
+The ten scenarios in `npm run report:communication-economy` measure source size and the visible and portable projections. The OpenAI comparison reports actual API token usage separately.
+
+| Measure | Baseline | Current working tree |
+|---|---:|---:|
+| Always-loaded bootstrap UTF-8 bytes | 20,173 | 20,040 |
+| Always-loaded bootstrap words | 2,361 | 2,265 |
+| Aggregate just-in-time scenario bytes | 514,603 | 768,428 |
+| Aggregate visible output bytes | 42,558 | 2,802 |
+| Aggregate visible output words | 3,961 | 337 |
+| Portable fallback handoff bytes | 0 | 25,383 |
+| Supported runtime context channel bytes | 0 | 1,819 |
+| Repeated-block bytes | 2,319 | 0 |
+| Total measured communication bytes | 577,334 | 818,472 |
+| Consumer-required authoritative fields | 361 | 361 preserved |

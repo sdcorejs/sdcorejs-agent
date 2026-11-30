@@ -32,7 +32,7 @@ session instructions or turn optional simplify/docs choices into blockers.
 - Tests use the risk-appropriate agreed strategy (TDD or post-hoc). Existing
   focused tests may suffice for low-risk changes; skip reasons remain visible.
   Silence does not authorize an optional effect or waive required verification.
-- For a new or materially changed UI, open the running route and perform the primary task before reporting completion. Observe what the user can read, choose and see change. Use typical and plausible boundary data for data-dependent screens. If the route stays blank, the wrong row changes or a label is clipped, trace the app's actual entry point, handler and data binding. Fix the defect, rerun the focused test and reopen under the same conditions. Apply the [direct completion check](ui-self-review.md#direct-completion) to the final evidence. Report partial delivery when a required outcome fails or remains unobserved. The implementer owns this step even when independent Review is skipped.
+- For new or materially changed UI, start [UI self-review at the first runnable change](ui-self-review.md#first-runnable-change). The implementer owns observation and authorized repair even when independent Review is skipped. At delivery, apply the [direct completion check](ui-self-review.md#direct-completion) to the final checkout. Report partial delivery when a required outcome fails or remains unobserved.
 - Code documentation is automatic for Angular/NestJS/Next.js source-code
   changes. It is not optional in this gate and does not require approval.
 - Apply existing documentation authority first. For new unresolved scope read

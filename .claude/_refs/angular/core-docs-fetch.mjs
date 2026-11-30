@@ -18,6 +18,8 @@
 //   node core-docs-fetch.mjs --version 21.0.7 --list
 //   node core-docs-fetch.mjs --cwd <target> --require-installed --list
 //   node core-docs-fetch.mjs --cwd <target> --require-installed --exact-version --list
+//   node core-docs-fetch.mjs --cwd <app> --installed-api <keyword-or-public-subpath> [--print]
+// --installed-api reads the installed package only. --print includes one matched declaration.
 // --exact-version requires a resolved version, never falls back to another
 // version, and fails clearly when those docs are unavailable. Verify installed
 // source/exports before using APIs; nearest mode is reference discovery only.
@@ -28,9 +30,9 @@
 // fails before network/cache if the target project has no Core UI dependency.
 
 import { get as httpsGet } from 'node:https';
-import { mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join, dirname, isAbsolute, normalize, resolve } from 'node:path';
+import { join, dirname, isAbsolute, normalize, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const SITE = 'https://sdcorejs.github.io/sdcorejs-angular/docs';
@@ -64,13 +66,14 @@ const MOJIBAKE = new RegExp(MOJIBAKE_PATTERNS.join('|'));
 
 // ── args ───────────────────────────────────────────────────────────────────
 const args = process.argv.slice(2);
-let version, cwd = process.cwd(), doList = false, doPrint = false, requireInstalled = false, exactVersion = false, comp;
+let version, cwd = process.cwd(), doList = false, doPrint = false, requireInstalled = false, exactVersion = false, installedApi, comp;
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a === '--list') doList = true;
   else if (a === '--print') doPrint = true;
   else if (a === '--require-installed') requireInstalled = true;
   else if (a === '--exact-version') exactVersion = true;
+  else if (a === '--installed-api') installedApi = args[i + 1] && !args[i + 1].startsWith('--') ? args[++i] : '';
   else if (a === '--version') version = args[++i];
   else if (a === '--cwd') cwd = args[++i];
   else if (!a.startsWith('--') && !comp) comp = a;
@@ -239,7 +242,7 @@ function ancestorDirectories(dir) {
 // node_modules support npm workspace hoisting without relying on the package's
 // public exports (package.json need not be exported). Do not select a second,
 // incidental alias merely because it appears first in CORE_UI_PACKAGES.
-export function detectInstalledPackage(dir, { exact = false } = {}) {
+export function detectInstalledPackage(dir, { exact = false, localFiles = false } = {}) {
   const directories = ancestorDirectories(dir);
   const contextDir = directories.find((directory) => existsSync(join(directory, 'package.json'))) ?? directories[0];
   const manifest = readJson(join(contextDir, 'package.json')) ?? {};
@@ -248,14 +251,22 @@ export function detectInstalledPackage(dir, { exact = false } = {}) {
   if (declared.length > 1) {
     throw new Error('Multiple Core UI aliases declared; package identity is ambiguous. Inspect target usage and run from the application package with one established alias.');
   }
+  if (localFiles && !declared.length) return null;
   const names = declared.length ? declared : CORE_UI_PACKAGES;
   // An undeclared alias hoisted for a sibling does not make this a Core UI app.
   const lookupDirectories = declared.length ? directories : directories.slice(0, directories.indexOf(contextDir) + 1);
   const candidates = names.flatMap((name) => {
     for (const directory of lookupDirectories) {
-      const metadata = readJson(join(directory, 'node_modules', name, 'package.json'));
-      if (metadata) return [{ name, version: metadata.version }];
+      const root = join(directory, 'node_modules', name);
+      const manifestPath = join(root, 'package.json');
+      const metadata = readJson(manifestPath);
+      if (!metadata && localFiles && existsSync(manifestPath)) throw new Error(`Unreadable installed package metadata at ${manifestPath}.`);
+      if (!metadata) continue;
+      if (localFiles && metadata.name !== name) throw new Error(`Installed package identity differs at ${root}. Verify the target dependency.`);
+      const found = { name, version: metadata.version };
+      return [localFiles ? { ...found, root, metadata } : found];
     }
+    if (localFiles) return [];
     const locked = packageFromPackageLock(contextDir, [name]);
     return locked ? [locked] : [];
   });
@@ -267,7 +278,7 @@ export function detectInstalledPackage(dir, { exact = false } = {}) {
   // useful for discovery but cannot establish an exact installed version.
   // With pnpm/yarn, use installed package metadata or an explicitly verified
   // --version; do not parse a specifier as a resolved package version.
-  if (exact) return null;
+  if (exact || localFiles) return null;
   const textLocked = packageFromTextLock(contextDir);
   return (textLocked && names.includes(textLocked.name) ? textLocked : null) || packageFromPackageJsons(contextDir);
 }
@@ -320,6 +331,52 @@ export function exactVersionCandidates({ installedPackage, version: explicitVers
     throw new Error('Explicit docs version conflicts with the detected Core UI version. Use installed source to resolve the conflict.');
   }
   return [wanted];
+}
+
+// Angular Package Format secondary entrypoints carry their own public types.
+// Inspect only explicit exports. For a root barrel, the caller can follow re-exports.
+function declarationTarget(entry) {
+  if (typeof entry === 'string') return /\.d\.[cm]?ts$/.test(entry) ? entry : undefined;
+  if (!entry || typeof entry !== 'object') return undefined;
+  return declarationTarget(entry.types) ?? declarationTarget(entry.import) ?? declarationTarget(entry.default);
+}
+
+function installedApiLookup(query) {
+  if (!query.trim() || doList || comp) throw new Error('Use --installed-api <keyword-or-public-subpath> and optionally --print.');
+  const installed = detectInstalledPackage(cwd, { localFiles: true });
+  if (!installed) throw new Error(`Installed package files unavailable in the target app ${cwd}. Check its dependency and installation.`);
+  exactVersionCandidates({ installedPackage: installed, version });
+  const { name, root, metadata } = installed;
+  const requested = query.trim();
+  const token = requested.replace(/^\.\//, '');
+  const key = token === name ? '.' : token.startsWith(name + '/') ? token.slice(name.length + 1) : token;
+  const keyword = requested !== '.' && !requested.includes('/');
+  const rootTypes = metadata.types ?? metadata.typings;
+  const exported = metadata.exports;
+  const subpaths = Object.keys(exported ?? {}).some(path => path.startsWith('.'))
+    ? exported : { '.': exported ?? { types: rootTypes } };
+  const entries = [];
+  const packageRoot = realpathSync(root);
+  for (const [subpath, entry] of Object.entries(subpaths)) {
+    if (subpath.includes('*')) continue;
+    const path = subpath.replace(/^\.\//, '');
+    const matches = keyword ? path.toLowerCase().includes(key.toLowerCase()) : path === key;
+    if (!matches) continue;
+    const target = declarationTarget(entry) ?? (subpath === '.' && entry ? declarationTarget(rootTypes) : undefined);
+    if (!target) continue;
+    const declaration = realpathSync(resolve(root, target));
+    const within = relative(packageRoot, declaration);
+    if (within === '..' || within.startsWith('..' + sep) || isAbsolute(within) || !/\.d\.[cm]?ts$/.test(declaration) || !statSync(declaration).isFile()) {
+      throw new Error(`Invalid public declaration for ${name} ${subpath}.`);
+    }
+    entries.push({ import: subpath === '.' ? name : name + '/' + path, declaration });
+  }
+  if (!entries.length) throw new Error(`No matching public declaration for "${query}" in ${name}@${installed.version}. Inspect the package root, re-exports or project usage.`);
+  if (doPrint) {
+    if (entries.length !== 1) throw new Error('Multiple public declarations match. Select one of: ' + entries.map(entry => entry.import).join(', '));
+    entries[0].source = readFileSync(entries[0].declaration, 'utf8');
+  }
+  return { package: name, version: installed.version, entries };
 }
 
 async function resolveVersionCandidates() {
@@ -375,6 +432,10 @@ function resolveDoc(index, token) {
 }
 
 async function main() {
+  if (installedApi !== undefined) {
+    process.stdout.write(JSON.stringify(installedApiLookup(installedApi)) + '\n');
+    return;
+  }
   // Try candidate versions best-first; use the first whose index.json actually downloads.
   // This is the nearest-version fallback: a pinned version with no published/fetchable docs
   // falls through to the nearest one that can be pulled.
@@ -431,7 +492,7 @@ async function main() {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch(err => {
     process.stderr.write(`[core-docs-fetch] failed: ${err.message}\n`);
-    process.stderr.write('Run from the target Angular project or pass --cwd <target-project>. If remote docs are unavailable, seed the cache or use local project evidence.\n');
+    if (installedApi === undefined) process.stderr.write('Run from the target Angular project or pass --cwd <target-project>. If remote docs are unavailable, seed the cache or use local project evidence.\n');
     process.exit(1);
   });
 }

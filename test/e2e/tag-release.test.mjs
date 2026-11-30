@@ -86,6 +86,14 @@ test('real archives carry tag versions, all public skills and refs, without auth
   assert.equal(noProof.status, 1, noProof.stderr);
   assert.equal(JSON.parse(noProof.stdout).status, 'partial');
   assert.equal(JSON.parse(noProof.stdout).ui_status, 'UNVERIFIED');
+  const earlyHelp = spawnSync(process.execPath, [command, 'review-ui', '--help'], { encoding: 'utf8' });
+  assert.equal(earlyHelp.status, 0, earlyHelp.stderr);
+  assert.match(earlyHelp.stdout, /observe/i);
+  const brokenFrame = spawnSync(process.execPath, [command, 'review-ui'], {
+    input: 'invalid-private-fixture-label\n', encoding: 'utf8',
+  });
+  assert.equal(brokenFrame.status, 2);
+  assert.doesNotMatch(brokenFrame.stderr + brokenFrame.stdout, /invalid-private-fixture-label/);
   // Exercise a shipped helper using only the extracted payload.
   execFileSync(process.execPath, [path.join(pkgRoot, 'skills/_refs/design/visual-library/select-patterns.mjs'), 'business-app', 'manage-records']);
   for (const name of ['authoring', 'node_modules', '.git', 'hooks', 'site', 'test', '.sdcorejs']) {

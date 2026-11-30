@@ -340,7 +340,7 @@ Dispatch by detected track:
 Pass the approved plan as the contract. The executor must not add scope without returning to `sdcorejs-plan`.
 
 ### 6. Generic harness fallback
-Use the generic harness when no track-specific orchestrator matches. For UI changes, including plain Angular, apply `../../_refs/shared/ui-self-review.md` before editing and on the running result.
+Use the generic harness when no track-specific orchestrator matches. For UI changes, including plain Angular, apply `../../_refs/shared/ui-self-review.md` before editing and start its browser review at the first runnable change. Resume the implementation session with the observations.
 
 1. Create a progress checklist with one item per approved task plus finishing steps.
 2. For frontend scope, enforce the shared frontend architecture gate above and

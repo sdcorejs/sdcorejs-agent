@@ -47,8 +47,8 @@ portal creation. If the project is `plain-angular`, do not fetch Core UI docs
 and do not use this reference through `sdcorejs-angular`; route back to
 `sdcorejs-execute-plan` generic harness instead.
 
-Treat the SDCoreJS Angular docs registry as the source of truth for available
-Core UI components, services, utilities, and examples:
+The installed target package establishes which Core APIs the app can call. For
+published guides, examples and style rules, use the SDCoreJS Angular docs registry:
 
 ```text
 https://sdcorejs.github.io/sdcorejs-angular/docs/versions.json
@@ -247,6 +247,27 @@ Image + PRD mapping:
 ```
 
 ## Core-First Implementation Policy
+
+Before the first edit in a Core app, trace the requested action from the control
+to the handler and any service that owns its state change. For each affected
+Core capability, open its installed public declaration and the nearest project
+consumer. Follow a wrapper through its provider to the call that performs the
+job. Choose the fitting Core API or project wrapper, or record the specific gap
+and the source you checked.
+
+```sh
+node _refs/angular/core-docs-fetch.mjs --cwd <app> --installed-api <keyword>
+node _refs/angular/core-docs-fetch.mjs --cwd <app> --installed-api <public-subpath> --print
+rg -n -F '<public import>' <affected-feature> <project-shared-source>
+```
+
+Run the offline lookup from the workspace package declaring Core. It returns
+the installed version, public import and declaration path. With file tools
+alone, read the target package's `package.json` exports
+and follow the relevant `types` entry or root barrel. Open the actual project
+handler even if the import search finds no consumer. In the first working
+slice, exercise the action and observe the result it should produce through
+that API. An import or a rendered selector alone leaves the behavior unverified.
 
 Prefer reuse in this order:
 
