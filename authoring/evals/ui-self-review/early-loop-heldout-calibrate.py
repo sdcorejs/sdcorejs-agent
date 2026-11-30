@@ -115,7 +115,11 @@ async def run_case(browser, directory, variant):
     observer = clinic.Observer(project, 'heldout', root, browser, root / 'evidence')
     measured = await observer.observe()
     verify = await observer.verify()
-    request = {'current': measured['current'], 'test_evidence': {**measured['test_evidence'], **verify}}
+    assert measured['test_evidence']['status'] == verify['status'] and measured['test_evidence']['runs'] == verify['runs']
+    assert measured['receiptSha256'] == clinic.digest(Path(measured['receiptFile']).read_bytes())
+    assert set(measured['imagesByRef']) == {c['evidence_ref'] for c in measured['current']['ui_captures']}
+    assert all(Path(p).is_file() for p in measured['imagesByRef'].values())
+    request = {'current': measured['current'], 'test_evidence': measured['test_evidence']}
     gate = subprocess.run(['node', str(HERE.parents[2] / '_refs/harness/verify-ui.mjs')],
                           input=json.dumps(request), capture_output=True, text=True, check=False)
     if gate.returncode not in (0, 1):

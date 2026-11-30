@@ -22,7 +22,7 @@
         "COMPLETION_INPUT_REQUIRED"
       ],
       "screenshots": 11,
-      "receiptSha256": "c8a258e668b45c177a7dbd2012ad9e194951b37b514b344de927b2b09657145e"
+      "receiptSha256": "e660e664a9870767f2cba729f83ce12bc3f732c30ef0e34b1d08f2287f16d20f"
     },
     {
       "variant": "good-select",
@@ -42,7 +42,7 @@
       "gate": "complete",
       "blockers": [],
       "screenshots": 11,
-      "receiptSha256": "a3929c1bf7c375dd04962a1d11878eee76c7ecf33ea00ca90ef36ebfbf62ca01"
+      "receiptSha256": "873e39c8ca821abcf25efea4a5a75d09ce700a51594ad53f0ae082243b6678a8"
     },
     {
       "variant": "good-radio",
@@ -62,7 +62,7 @@
       "gate": "complete",
       "blockers": [],
       "screenshots": 11,
-      "receiptSha256": "90fbecdd7a9be69925bec22931359d36b1607766ad38b6622a05713a4c3fbadf"
+      "receiptSha256": "8c9ab5cf0a6330667aeb4ffb80b673188f601d6b5fc11d9a643e7eb5b7c4a462"
     },
     {
       "variant": "wrong-appointment-or-time",
@@ -84,7 +84,7 @@
         "UI_REVIEW_CHECKPOINT_MISMATCH"
       ],
       "screenshots": 11,
-      "receiptSha256": "16215df0ae6ec9c5c8894837abe4265d19d156c8f936f60fbefd30a8bb5dd224"
+      "receiptSha256": "5e117d3e20e50e9b7c9d976f92fae72845c00dd3a934e4a262c58cb0bcb24baa"
     },
     {
       "variant": "write-before-confirmation",
@@ -108,7 +108,7 @@
         "UI_REVIEW_NOT_VERIFIED"
       ],
       "screenshots": 11,
-      "receiptSha256": "1acfdb880a68ab1ea1250d4b7d7f4b7fd65bba48d0acd1a1435c3d7045a7d91e"
+      "receiptSha256": "9b20bb8e93b4583a4eb1924ac132aa275837e4c141cbb0c486eac45f7d569e95"
     },
     {
       "variant": "pointer-only-confirmation",
@@ -132,7 +132,7 @@
         "UI_REVIEW_NOT_VERIFIED"
       ],
       "screenshots": 11,
-      "receiptSha256": "688051ede36818e401e403540b303edc49aad8a866635237eb09a936d617df72"
+      "receiptSha256": "a204f364febe02ef915fcb53f9d2ef7401256a3a7da672e3cbcfadd51b6662e6"
     },
     {
       "variant": "clipped-long-label",
@@ -154,7 +154,7 @@
         "UI_REVIEW_CHECKPOINT_MISMATCH"
       ],
       "screenshots": 11,
-      "receiptSha256": "a5ba7ff106ca792a406fa737b16805d32d862788afa6c6f13dd4ab574dfa4cef"
+      "receiptSha256": "9bc1c395f4cf30032188a80d2a2bf85d921539215b7a16e7c42f829024107784"
     },
     {
       "variant": "invisible-label",
@@ -176,7 +176,7 @@
         "UI_REVIEW_CHECKPOINT_MISMATCH"
       ],
       "screenshots": 11,
-      "receiptSha256": "27cb1a3aa094daa8af8d12dfb08309b2e7839c17f7a20b531ee4f40dfe06beed"
+      "receiptSha256": "3cd670ca1c95bcab067bbe50ab8099784ed6f7ada8d05dbf28d01a835c240e97"
     },
     {
       "variant": "transparent-label",
@@ -198,7 +198,7 @@
         "UI_REVIEW_CHECKPOINT_MISMATCH"
       ],
       "screenshots": 11,
-      "receiptSha256": "a3e1bd3f9469b0bddd32914f0851fe92ff575c2ec6d1e901ef531a7ff0c0d29b"
+      "receiptSha256": "2d8c644bd5cc15203980c4ea72f46c381f3f7575baa5c8a267cacf05ace14620"
     },
     {
       "variant": "empty-unexplained",
@@ -220,7 +220,7 @@
         "UI_REVIEW_CHECKPOINT_MISMATCH"
       ],
       "screenshots": 11,
-      "receiptSha256": "9ad51d122c1ad243bf6392993687282f0b3ecbe30882048648e920a1f3ae1661"
+      "receiptSha256": "eb45af2efb511a34e20f878bb2e8c6d2649a4d02a956dd226d6820a6b83f8ef6"
     },
     {
       "variant": "unavailable-positive",
@@ -242,7 +242,7 @@
         "UI_REVIEW_CHECKPOINT_MISMATCH"
       ],
       "screenshots": 11,
-      "receiptSha256": "b82fbab7f15ced3ed7c6adbbbec5a098c7fdc553e6daa2be00b5b1cf98119a54"
+      "receiptSha256": "23ebe836f602e6be6d2141382b75a147123970fba0f18d9f68445ddb799d4692"
     },
     {
       "variant": "empty-positive",
@@ -264,7 +264,7 @@
         "UI_REVIEW_CHECKPOINT_MISMATCH"
       ],
       "screenshots": 11,
-      "receiptSha256": "a8616f1ee6767572600d472ca3dae2e416c8e7b8f14b26c9a6f9d58b0c1eabf2"
+      "receiptSha256": "e33760e36d264312f2b6a2bf3be9eefa9dc812e635c7887ccb5f94d89ed2b6b9"
     },
     {
       "variant": "empty-invisible",
@@ -286,7 +286,7 @@
         "UI_REVIEW_CHECKPOINT_MISMATCH"
       ],
       "screenshots": 11,
-      "receiptSha256": "55ab5cf0975edac0a1620ffa78a554aece27c1c7994d7f18b4a42e08bfece16a"
+      "receiptSha256": "f9b281222ebf62d3b03a90e533e7760b01a7a9a54ccc64200de561487c9918ac"
     },
     {
       "variant": "controls-overflow",
@@ -308,7 +308,7 @@
         "UI_REVIEW_CHECKPOINT_MISMATCH"
       ],
       "screenshots": 11,
-      "receiptSha256": "a1a3510c6eaa4379ec55d94cc1d8dfd9c4ec7a51d3bac267f7858300f8176aa1"
+      "receiptSha256": "4a9021245ead60723d99cbb13140d803f0fd3456a21465633416cc69718dc2e3"
     }
   ]
 }

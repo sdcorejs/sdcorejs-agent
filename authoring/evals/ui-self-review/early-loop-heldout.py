@@ -145,6 +145,8 @@ class Consumer:
             response = await day_check(self, context, 'ordinary', image_path, focused=True)
             return {'functional': verdict(response['observed'], FUNCTIONAL) == 'PASS', 'observationError': not response['ready'], 'observations': {
                 key: value for key, value in response['observed'].items() if key in FUNCTIONAL}}
+        except Exception as error:
+            return {'functional': False, 'observationError': type(error).__name__, 'observations': {}}
         finally:
             await context.close()
 
@@ -425,12 +427,15 @@ class Observer:
     async def observe(self):
         source = self.source()
         directory = Path(tempfile.mkdtemp(prefix='clinic-', dir=self.output))
-        results, samples = {}, []
+        results, samples, pictured = {}, [], []
         for day in DAYS:
             context = await self.app.session()
             try:
                 image = directory / (day + '.png')
-                response = await day_check(self.app, context, day, image)
+                try:
+                    response = await day_check(self.app, context, day, image)
+                except Exception as error:
+                    response = {'width': None, 'observed': {}, 'notes': ['Browser check unavailable: ' + type(error).__name__], 'ready': False}
                 results[day] = response
                 if not response['ready']:
                     continue
@@ -440,6 +445,7 @@ class Observer:
                     if value is None:
                         continue
                     chosen_image = image
+                    supporting = []
                     details = [CHECK_STATES[check], 'Observed ' + ('yes.' if value else 'no.')]
                     if check in FUNCTIONAL:
                         attempts = [a for a in response['attempts'] if a['observed'][check] is value]
@@ -447,20 +453,29 @@ class Observer:
                         stage = 'choice' if check == 'choice' else 'result'
                         suffix = attempt['booking'] + '-' + attempt['time'].replace(':', '') + '-' + stage + '.png'
                         chosen_image = directory / (day + '-' + suffix)
+                        supporting = [p for p in sorted(directory.glob(f'{day}-*-{stage}.png')) if p != chosen_image]
                         details.append(f"Checked {len(response['attempts'])} offered times. Pictured {attempt['booking']} at {attempt['time']}.")
                     samples.append(WIRE.sample(target, day, response['width'], {check: value}, chosen_image,
-                                               f"{ROUTE}?day={day} · {check}", details))
+                                               f"{ROUTE}?day={day} · {check}", details, supporting_images=supporting))
+                    pictured.append(chosen_image)
             finally:
                 await context.close()
+        focused = await self.verify()
         if self.source() != source:
             raise ValueError('The clinic source changed during independent browser checks.')
         scores = grade(results)
         images = sorted(directory.glob('*.png'))
-        receipt = dict(source=source, configuration=self.config, environment=self.environment,
-                       measurements=results, scores=scores, screenshots={p.name: digest(p.read_bytes()) for p in images})
-        (directory / 'receipt.json').write_text(json.dumps(receipt, indent=2, sort_keys=True) + '\n')
-        return dict(**self.envelope(samples), runnable=all(r['ready'] for r in results.values()),
-                    scores=scores, receiptSha256=WIRE.digest(receipt), images=[str(p) for p in images])
+        receipt = dict(source=source, configuration=self.config, environment=self.environment, focused=focused,
+                       measurements=results, samples=samples, scores=scores, screenshots={p.name: digest(p.read_bytes()) for p in images})
+        output = directory / 'receipt.json'
+        output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + '\n')
+        envelope = self.envelope(samples)
+        envelope['test_evidence'].update(focused)
+        captures = envelope['current']['ui_captures']
+        return dict(**envelope, runnable=bool(results['ordinary']['ready']), scores=scores,
+                    receiptSha256=digest(output.read_bytes()), receiptFile=str(output.resolve()),
+                    images=[str(p.resolve()) for p in images],
+                    imagesByRef={c['evidence_ref']: str(p.resolve()) for c, p in zip(captures, pictured)})
 
 
 def grade(results):

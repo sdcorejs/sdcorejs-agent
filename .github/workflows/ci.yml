@@ -21,6 +21,9 @@ jobs:
         with:
           node-version: 22.22.3
       - run: npm ci --ignore-scripts
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
       - name: Install fixture and browser dependencies
         shell: bash
         run: |
@@ -32,6 +35,7 @@ jobs:
           npm install --prefix "$deps" --ignore-scripts --no-audit --no-fund
           npm install --prefix "$driver" --no-audit --no-fund playwright-core@1.56.1
           npm install --prefix "$RUNNER_TEMP/ui-release" --ignore-scripts --no-audit --no-fund sdcorejs-agent@1.1.0
+          python -m pip install playwright==1.56.0 Pillow==11.3.0
           "$driver/node_modules/.bin/playwright-core" install --with-deps chromium
           chromium="$(node -e 'process.stdout.write(require(process.argv[1]).chromium.executablePath())' "$driver/node_modules/playwright-core")"
           printf 'SDCOREJS_PLAYWRIGHT_MODULE=%s/node_modules/playwright-core/index.mjs\nSDCOREJS_CHROMIUM_PATH=%s\n' "$driver" "$chromium" >> "$GITHUB_ENV"
@@ -43,6 +47,18 @@ jobs:
           node authoring/evals/ui-self-review/browser-compare.mjs "$RUNNER_TEMP/ui-browser-results" \
             "$RUNNER_TEMP/ui-release/node_modules/sdcorejs-agent" --timing > "$RUNNER_TEMP/ui-browser-results/comparison.json"
           node authoring/evals/ui-self-review/core-browser.mjs "$RUNNER_TEMP/ui-core" "$RUNNER_TEMP/ui-core-results"
+          SDCOREJS_UI_CORE_DEPS="$RUNNER_TEMP/ui-core" node --test test/e2e/angular-early-core.test.mjs
+      - name: Run the installed repair loop with a real browser observer
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B authoring/evals/ui-self-review/early-loop-protocol-test.py
+          node scripts/release.mjs build --tag 1.1.0 --preview --out "$RUNNER_TEMP/ui-candidate"
+          npm install --prefix "$RUNNER_TEMP/ui-consumer" --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP/ui-candidate/sdcorejs-agent-1.1.0.tgz"
+          python -B authoring/evals/ui-self-review/loop-observer-e2e.py --chromium "$SDCOREJS_CHROMIUM_PATH" \
+            --cli "$RUNNER_TEMP/ui-consumer/node_modules/sdcorejs-agent/bin/skills.mjs" --out "$RUNNER_TEMP/ui-early-review"
+          python -B authoring/evals/ui-self-review/early-loop-heldout-calibrate.py --chromium "$SDCOREJS_CHROMIUM_PATH" \
+            --output "$RUNNER_TEMP/ui-booking-calibration"
       - name: Replay the six agent-edited handoff screens
         shell: bash
         run: |
@@ -67,6 +83,8 @@ jobs:
             ${{ runner.temp }}/ui-core-results
             ${{ runner.temp }}/ui-handoff-replay/results.json
             ${{ runner.temp }}/direct-replay-results.json
+            ${{ runner.temp }}/ui-early-review
+            ${{ runner.temp }}/ui-booking-calibration/summary.json
           if-no-files-found: ignore
 
   skills:
