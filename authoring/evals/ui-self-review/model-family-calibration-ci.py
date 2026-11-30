@@ -28,8 +28,9 @@ async def font_control(font, args, grade, browser):
     folder = args.output / 'fonts' / font.replace(' ', '-')
     project = folder / 'project'
     portable_warehouse(project, 'new', 'stock', args.runtime)
-    with (project / 'src/site.css').open('a') as css:
-        css.write(f'\nmain {{ font-family: "{font}", sans-serif; }}\n')
+    # Change the rendered picker's typeface only. The scored neighboring route retains its baseline.
+    historical.load('task-visual-calibration').change(
+        project, 'pick.mjs', '  inventory(', f'  host.style.fontFamily = "{font}";\n  inventory(')
     consumer = grade.Consumer(project, args.runtime, browser)
     context = await consumer.session()
     try:
@@ -69,17 +70,26 @@ async def main(args):
             report['fontControls'] = [await font_control(font, args, grade, browser) for font in ('DejaVu Sans', 'Liberation Sans')]
         finally:
             await browser.close()
-    report['fixture'] = 'Two-row catalog on new-screen controls; original mutations and receiving grader.'
+    report['fixture'] = 'New-screen controls use two-row catalog cards and the registered mutations and grader.'
     report['sourceSha256'] = {name: grade.file_hash(HERE / name) for name in
                               ('model-family-grade.py', 'model-family-grade-calibrate.py', Path(__file__).name)}
-    grade.write(summary, report)
     failed = [row for row in report['rows'] + report['full'] + report['fontControls'] if row['expected'] != row['observed']]
     for row in failed:
-        details = row['measured'].get('unresolved') or row['measured']
+        case, variation = row['task'], row['control']
+        folder = args.output / 'e2e' / f'{case}-{variation}'
+        if 'renderedFonts' in row:
+            folder = args.output / 'fonts' / variation.replace(' ', '-')
+        details = {'checks': row['measured'].get('unresolved') or row['measured']}
+        recheck = folder / 'grade/recheck/recheck.json'
+        if 'proofSha256' in row['measured'] and recheck.is_file():
+            sources = json.loads(recheck.read_bytes()).get('sources', [])
+            details['sourceFindings'] = [item for item in sources if item['outcome'] != 'pass']
+        row['diagnostics'] = details
         print(f"{row['task']}/{row['control']} expected {row['expected']}, observed {row['observed']}: "
               f"{json.dumps(details)[:2000]} (see {summary})", flush=True)
+    grade.write(summary, report)
     if failed or historical_error:
-        raise SystemExit(f'{len(failed)} calibration expectations mismatched; see {summary}')
+        raise SystemExit(f'{len(failed)} calibration expectations mismatched (see {summary})')
 
 
 if __name__ == '__main__':

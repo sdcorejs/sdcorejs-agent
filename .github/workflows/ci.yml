@@ -62,6 +62,7 @@ jobs:
           python -B authoring/evals/ui-self-review/early-loop-protocol-test.py
           python -B authoring/evals/ui-self-review/model-family-provider-test.py
           python -B authoring/evals/ui-self-review/model-family-matrix-test.py
+          python -B authoring/evals/ui-self-review/ui-field-transfer-test.py
           node scripts/release.mjs build --tag 1.1.0 --preview --out "$RUNNER_TEMP/ui-candidate" > "$RUNNER_TEMP/ui-candidate-build.json"
           npm install --prefix "$RUNNER_TEMP/ui-consumer" --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP/ui-candidate/sdcorejs-agent-1.1.0.tgz"
           SDCOREJS_UI_CONSUMER_CLI="$RUNNER_TEMP/ui-consumer/node_modules/sdcorejs-agent/bin/skills.mjs" node --test test/e2e/ui-renderer-preservation.test.mjs
