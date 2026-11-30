@@ -17,6 +17,8 @@ The two validators receive the same approved legacy row, current revision, fixtu
 
 The Luna, Sol and Astra study compares two installed revisions on identical projects, tools and limits within each pair. Its registration records the six task definitions, exact model names, commit and file hashes, monetary limits and optional cohorts. CI reruns the browser controls and validates the recorded API usage offline. [Registered method](model-family-method.md) · [Frozen inputs and schedule](model-family-registration.json) · [Results by model](model-family-results.md)
 
+A separate 30-session comparison checks whether agents preserve the visible fields in a working renderer and obtain evidence after their last edit. Each model runs the native workflow and a Markdown-only workflow that permits either a text response or a tool call. The independent replays cover the actual revision at each completion claim. [Follow-up results](ui-field-transfer-results.md) · [Matched picker screenshots](model-family-screens/README.md#luna-picker-after-the-field-preservation-change)
+
 Run the following from the repository root. Supply an installed Playwright module, its Chromium executable and a fresh output directory. The comparison accepts the root of each npm package, such as a clean project’s `node_modules/sdcorejs-agent`. Omitting the candidate path selects this checkout.
 
 ```sh
