@@ -48,7 +48,14 @@ function approvedTargets(current, capture, includePlanned = false) {
     (t.fixtures === undefined || Array.isArray(t.fixtures)) && surface.every(k => t[k] === capture[k]) && (t.persona === undefined || t.persona === capture.persona));
 }
 
-function repairFindings(current, evidence, details, assessed, captures) {
+function approvedCheckpoint(target, fixtureId, checkpointId) {
+  const point = target.checkpoints.find(p => p?.id === checkpointId);
+  const fixture = target.fixtures?.find(f => f?.id === fixtureId);
+  if (!point || (target.fixtures && !fixture)) return;
+  return fixture?.checkpoints?.find(p => p.id === checkpointId) ?? point;
+}
+
+function repairFindings(current, evidence, details, assessed, captures, approved = current, sourceAuthority = assessed) {
   const paths = new Set(assessed.blockers.map(b => b.path));
   const findings = [];
   const seen = new Set();
@@ -64,6 +71,7 @@ function repairFindings(current, evidence, details, assessed, captures) {
       ...(scoped && comparison(scoped.example) && { example: { expected: scalar(scoped.example.expected), observed: scalar(scoped.example.observed) } }) });
   };
   for (const c of captures) {
+    const permitted = approvedTargets(approved, c, true);
     for (const target of approvedTargets(current, c)) {
       const ordinary = current.ui_self_review?.targets?.includes(target);
       const fixture = target.fixtures?.find(f => f.id === c.fixture_id);
@@ -74,16 +82,17 @@ function repairFindings(current, evidence, details, assessed, captures) {
         const observed = c.observations?.find(p => p.id === point.id);
         const override = fixture?.checkpoints?.find(p => p.id === point.id);
         const expected = override ? override.expected : point.expected;
-        if (!observed || observed.observed === expected) continue;
+        if (!observed || observed.observed === expected || !permitted.some(t => approvedCheckpoint(t, c.fixture_id, point.id)?.expected === expected)) continue;
         append({ target_id: safe(c.target_id), fixture_id: safe(c.fixture_id), route: safe(c.route), state: safe(c.state),
           device: safe(c.device), persona: safe(c.persona), content_width_css_px: c.content_width_css_px,
           evidence_hash: c.evidence_hash, checkpoint_id: safe(point.id), expected: scalar(expected), observed: scalar(observed.observed) }, c.evidence_ref);
       }
     }
   }
+  const sourcePaths = new Set(sourceAuthority.blockers.filter(b => b.code === 'UI_REVIEW_SOURCE_FINDING').map(b => b.path));
   for (const r of evidence?.ui_self_review ?? []) {
     if (r.kind !== 'source-review' || r.redactions_applied !== true || !currentRecord(r, current) || r.outcome !== 'required-fix' ||
-      !paths.has('ui_self_review.' + r.check_id) || !assessed.evidence_refs.includes(r.evidence_ref)) continue;
+      !sourcePaths.has('ui_self_review.' + r.check_id) || !assessed.evidence_refs.includes(r.evidence_ref)) continue;
     append({ check_id: safe(r.check_id), source_ref: safe(r.source_ref), summary: safe(r.critique, 240), observed: 'required-fix', expected: 'pass' }, r.evidence_ref);
   }
   return findings;
@@ -103,7 +112,7 @@ function focusedFindings(current, approved, records, captures) {
         a?.redactions_applied !== true || !comparison(a)) continue;
       const capture = captures.find(c => c.target_id === a.target_id && c.fixture_id === a.fixture_id &&
         c.observations?.some(p => p.id === a.checkpoint_id) && approvedTargets(approved, c, true).some(t =>
-          t.checkpoints.some(p => p?.id === a.checkpoint_id) && (!t.fixtures || t.fixtures.some(f => f?.id === a.fixture_id))));
+          approvedCheckpoint(t, a.fixture_id, a.checkpoint_id)));
       if (!capture) continue;
       const finding = { test_run_id: safe(run.run_id), output_digest: run.output_digest, target_id: safe(a.target_id),
         fixture_id: safe(a.fixture_id), checkpoint_id: safe(a.checkpoint_id), expected: scalar(a.expected), observed: scalar(a.observed),
@@ -263,7 +272,14 @@ export async function runUiReviewLoop({ current, test_evidence, repairAllowed = 
     }
     if (!(visual === 'FAIL' || (visual === 'PASS' && functional.length)) || !repairAllowed || repairs >= maxRepairs ||
       typeof repair !== 'function' || signal?.aborted || (hasBrowserTargets && !captures.length)) return finish(assessed);
-    const findings = [...functional, ...repairFindings(scope, o.test_evidence, o.details, assessed, captures)];
+    // Additional diagnostic surfaces can hold delivery open. The original declaration
+    // governs edits, including source checks inferred by the completion gate from actual changes.
+    const expanded = !isDeepStrictEqual(approved.ui_self_review, scope.ui_self_review);
+    const sourceAuthority = expanded ? receipt({ ...scope, ui_self_review: approved.ui_self_review }, o.test_evidence, changedPaths) : assessed;
+    const permittedCaptures = expanded ? captures.filter(c => approvedTargets(approved, c, true).some(t =>
+      t.fixtures === undefined || t.fixtures.some(f => f?.id === c.fixture_id))) : captures;
+    if (hasBrowserTargets && !permittedCaptures.length) return finish(assessed);
+    const findings = [...functional, ...repairFindings(scope, o.test_evidence, o.details, assessed, permittedCaptures, approved, sourceAuthority)];
     if (!repairs) {
       const seen = new Set(findings.map(findingKey));
       findings.push(...startingFailures.filter(f => !seen.has(findingKey(f))));
@@ -271,7 +287,12 @@ export async function runUiReviewLoop({ current, test_evidence, repairAllowed = 
     if (!findings.length) return finish(assessed);
     const feedback = actorFeedback(source, findings);
     if (!feedback.brief.issues.length) return finish(assessed);
-    const blockers = assessed.blockers.slice(0, 16).map(b => ({ code: safe(b.code), path: safe(b.path, 240), message: safe(b.message, 240) }));
+    const actionablePaths = new Set(findings.flatMap(f => f.check_id ? ['ui_self_review.' + f.check_id] : f.test_run_id ? ['test_evidence.status'] : [
+      'ui_self_review.' + f.target_id + '.' + f.fixture_id + '.' + f.checkpoint_id,
+      'validation_evidence.test_evidence.ui_handoff.' + f.target_id + '.' + f.checkpoint_id,
+    ]));
+    const legacyBlockers = expanded ? assessed.blockers.filter(b => actionablePaths.has(b.path)) : assessed.blockers;
+    const blockers = legacyBlockers.slice(0, 16).map(b => ({ code: safe(b.code), path: safe(b.path, 240), message: safe(b.message, 240) }));
     const update = await callHost(repair, { round: ++repairs, source, brief: feedback.brief,
       ...(feedbackFormat === 'detailed' && { blockers, findings: feedback.findings }) }, signal);
     if (!validSource(update?.source) || sources.has(update.source)) {

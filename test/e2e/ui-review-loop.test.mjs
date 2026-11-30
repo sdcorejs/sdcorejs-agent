@@ -495,3 +495,48 @@ test('the compact comparison retains distinguishing endings on long labels', asy
   assert.ok(issue.expected.endsWith('100 m'));
   assert.ok(issue.observed.endsWith('305 m'));
 });
+
+test('extra visual targets and checkpoints cannot widen the authorized repair, while admitted failures retain their evidence', async () => {
+  for (const originalFails of [false, true]) {
+    const initial = entered();
+    const o = observation(first, !originalFails);
+    const original = o.current.ui_self_review.targets[0];
+    const additional = { ...original, id: 'settings', route: '/settings' };
+    original.checkpoints = [...original.checkpoints, { id: 'extra', expected: true }];
+    o.current.ui_self_review.targets.push(additional);
+    for (const rows of [o.current.ui_captures, o.test_evidence.ui_self_review]) {
+      const sample = rows[0];
+      rows.push({ ...sample, target_id: 'settings', route: '/settings', evidence_ref: 'fixture://settings', observations: [{ id: 'labels', observed: false }] });
+      sample.observations = [...sample.observations, { id: 'extra', observed: false }];
+    }
+    let actor;
+    const result = await runUiReviewLoop({ current: initial, repairAllowed: true, observe: () => o, repair: req => { actor = req; return null; } });
+    assert.ok(result.initial.blockers.some(b => b.path.includes('settings')));
+    assert.equal(result.repairs, Number(originalFails));
+    if (originalFails) {
+      assert.deepEqual(actor.brief.issues.map(i => i.check), ['labels']);
+      assert.ok(!actor.blockers.some(b => b.path.includes('settings') || b.path.endsWith('.extra')));
+    }
+  }
+});
+
+test('caller-added source checks need original scope or an audit inferred from actual changes', async () => {
+  for (const stylesheetChanged of [false, true]) {
+    const initial = entered();
+    const o = coreObservation(first, true, 'required-fix');
+    delete o.current.stack_profile;
+    const audit = o.test_evidence.ui_self_review.find(row => row.kind === 'source-review');
+    Object.assign(audit, { check_id: 'css-scope', source_ref: 'app/editor/style.css', critique: 'Unscoped styles change the neighboring screen.' });
+    o.current.ui_self_review.source_checks = ['css-scope'];
+    if (stylesheetChanged) {
+      initial.changed_paths.push('app/editor/style.css');
+      o.current.changed_paths.push('app/editor/style.css');
+    }
+    let actor;
+    const result = await runUiReviewLoop({ current: initial, repairAllowed: true, observe: () => o,
+      repair: req => { actor = req; return null; } });
+    assert.equal(result.initial.ui_status, 'FAIL');
+    assert.equal(result.repairs, Number(stylesheetChanged));
+    if (stylesheetChanged) assert.deepEqual(actor.brief.issues.map(i => i.check), ['css-scope']);
+  }
+});
