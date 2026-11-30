@@ -17,6 +17,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: 22.22.3
@@ -63,6 +65,7 @@ jobs:
           python -B authoring/evals/ui-self-review/model-family-provider-test.py
           python -B authoring/evals/ui-self-review/model-family-matrix-test.py
           python -B authoring/evals/ui-self-review/ui-field-transfer-test.py
+          python -B authoring/evals/ui-self-review/ui-field-transfer-ledger.py "$RUNNER_TEMP/ui-budget-prefix.sqlite"
           node scripts/release.mjs build --tag 1.1.0 --preview --out "$RUNNER_TEMP/ui-candidate" > "$RUNNER_TEMP/ui-candidate-build.json"
           npm install --prefix "$RUNNER_TEMP/ui-consumer" --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP/ui-candidate/sdcorejs-agent-1.1.0.tgz"
           SDCOREJS_UI_CONSUMER_CLI="$RUNNER_TEMP/ui-consumer/node_modules/sdcorejs-agent/bin/skills.mjs" node --test test/e2e/ui-renderer-preservation.test.mjs
