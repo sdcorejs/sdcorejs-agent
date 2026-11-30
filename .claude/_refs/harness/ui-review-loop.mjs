@@ -118,12 +118,13 @@ export async function runUiReviewLoop({ current, test_evidence, repairAllowed = 
   test_evidence = structuredClone(test_evidence);
   let source = scope.associated_HEAD_or_diff;
   let changedPaths = scope.changed_paths;
-  let repairs = 0, collectedAgain = false, initial, tests, lastFailure;
+  const before = receipt(scope, test_evidence);
+  let lastFailure = before.ui_status === 'FAIL' && !invalidInput(before) ? { ...before, source } : undefined;
+  let repairs = 0, collectedAgain = false, initial, tests;
   const sources = new Set([source]);
   const previousConditions = new Set();
-  const finish = result => ({ ...result, initial: initial ?? { ...result, source }, source, repairs,
+  const finish = result => ({ ...result, initial: initial ?? lastFailure ?? { ...result, source }, source, repairs,
     ...(result.status === 'partial' && result.ui_status !== 'FAIL' && lastFailure && { last_failure: lastFailure }) });
-  const before = receipt(scope, test_evidence);
   if (before.ui_status === 'NOT_APPLICABLE' || invalidInput(before)) return finish(before);
   if (skipReview) return finish(partial('UI_REVIEW_SKIPPED', 'The user declined a running-app review for this change.',
     before.ui_status === 'FAIL' ? before : absent));
@@ -143,10 +144,7 @@ export async function runUiReviewLoop({ current, test_evidence, repairAllowed = 
       return finish(partial('UI_REVIEW_OBSERVATION_REQUIRED', 'Supply the actual changed paths for this revision.'));
     }
     let assessed = receipt(o.current, o.test_evidence, changedPaths);
-    if (invalidInput(assessed)) {
-      if (!repairs && before.ui_status === 'FAIL') lastFailure = { ...before, source };
-      return finish(assessed);
-    }
+    if (invalidInput(assessed)) return finish(assessed);
     if (repairs === 0) {
       assessed = retainBlockers(assessed, startingBlockers);
       if (before.ui_status === 'FAIL') assessed = { ...assessed, status: 'partial', ui_status: 'FAIL',

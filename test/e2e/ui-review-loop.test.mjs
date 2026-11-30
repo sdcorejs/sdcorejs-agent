@@ -331,3 +331,15 @@ test('a user declining another inspection preserves an already measured current 
   const result = await runUiReviewLoop({ current: o.current, test_evidence: o.test_evidence, skipReview: true, observe: stop, repair: stop });
   assert.deepEqual([result.ui_status, result.status, result.repairs], ['FAIL', 'partial', 0]);
 });
+
+test('an invalid first observation leaves the new checkout unverified and retains the initial observed failure', async () => {
+  const start = observation(first, false);
+  const broken = observation(first, true);
+  broken.current.changed_paths = [];
+  const result = await runUiReviewLoop({ ...start, observe: () => broken, repairAllowed: true, repair: stop, verify: stop });
+  assert.deepEqual([result.status, result.ui_status, result.repairs], ['partial', 'UNVERIFIED', 0]);
+  assert.equal(result.initial.source, first);
+  assert.equal(result.initial.ui_status, 'FAIL');
+  assert.deepEqual(result.initial.evidence_refs, ['artifact://editor/controls']);
+  assert.deepEqual(result.last_failure, result.initial);
+});
