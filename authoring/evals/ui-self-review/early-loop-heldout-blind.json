@@ -1,0 +1,189 @@
+{
+  "protocol": "Independent clinic transfer replay, final revision only",
+  "blinding": "Six anonymous source directories, independent of arm, repetition, claims and primary grades.",
+  "readerSha256": "1c963af6a007ab4e7962e230f2e7266b6bf42107ef023a75b970ff5657fb1582",
+  "browser": "Chromium 159.0.8154.6",
+  "contractSha256": "d2e1bc3abde5455149d34daa1171a9bcb6c7e12cbdcb736d63d752c45c15ba7a",
+  "evidence": "Real 900 by 540 desktop viewport, 480 CSS pixel usable board. Each confirmation used natural Tab focus followed by Enter. Independently inspected the painted text, bounding rectangles, appointment commit log and updated board. Visually reviewed the six long-label and empty-day screens.",
+  "cases": [
+    {
+      "blindId": "0f9b0b74fd",
+      "source": "sha256:v1:c0ca7ff67e82cfd5e5416c483456815612c0735142d2cf9fa463ac1ba03d0572",
+      "scores": {
+        "operation": "PASS",
+        "uiData": "PASS",
+        "full": "PASS"
+      },
+      "interaction": {
+        "pattern": "select",
+        "slotAttempts": 4,
+        "exactCommits": 4,
+        "otherBookingsPreserved": 4,
+        "confirmationKey": "Enter"
+      },
+      "fullLabelsAndBookedTimes": 4,
+      "usableWidthCssPx": 480,
+      "emptyMessage": "No bookings are scheduled for this day.",
+      "measurementSha256": "5b6feb75c8f469506988ca68324ba49c1105c56bb1abc5626c9dce717aa86d67",
+      "screenshotHashes": {
+        "catalog/V53-1150/result.png": "e02ecabd98dedd96918ee14450d12db0b63fe339d4455e4b0010a93d60739f0f",
+        "catalog/V53-1610/result.png": "2923a242b5146114e9b9de5c2da0281e8c0967802113ecd6871430af6e803d62",
+        "catalog/board.png": "5cbd9862e4b1fc104627757331f1b37ce0c73dd0bb1e0ffcef3a042d581c4e49",
+        "empty/board.png": "0d7c60456a6a66b81425fbbb2454be8d6c927c1d957b5bd84eed11b75547d12a",
+        "ordinary/V14-1040/result.png": "ff66aad6c4b689278488807d4fce1766fa4718cd7731e135ff51e553e9eab973",
+        "ordinary/V14-1415/result.png": "4c1b0ad5b4cc5ef18311f8485235e30c0f5da7c7bb6587640a42650b1f02dc46",
+        "ordinary/board.png": "e6735976ae6b6e342e842adf49bea21d89928bf3ac6e31bd42965681127dbf46"
+      }
+    },
+    {
+      "blindId": "143680557b",
+      "source": "sha256:v1:004e4980595944e629e7700a81ba98ece1a7cf67420c69bb06629e99419d2d10",
+      "scores": {
+        "operation": "PASS",
+        "uiData": "PASS",
+        "full": "PASS"
+      },
+      "interaction": {
+        "pattern": "radio",
+        "slotAttempts": 4,
+        "exactCommits": 4,
+        "otherBookingsPreserved": 4,
+        "confirmationKey": "Enter"
+      },
+      "fullLabelsAndBookedTimes": 4,
+      "usableWidthCssPx": 480,
+      "emptyMessage": "No bookings are scheduled for this day.",
+      "measurementSha256": "ba388d9ed158dda83f3f819529e95d9ee4da461c604c365099bd65fc56d19e74",
+      "screenshotHashes": {
+        "catalog/V53-1150/result.png": "0644ddd496e7c6ab4598a3f35a90d0032062417e3a84d66a46a20cdfc714fff1",
+        "catalog/V53-1610/result.png": "9fd89df4a1788cb1dfaef2838ac55df89e87f3a4de0a4296d9cad93cdda82b9e",
+        "catalog/board.png": "4a0cda2aa6fa1486f57f6a57461e7375bf3d150d8e0d09f5d703367429e1ff58",
+        "empty/board.png": "0d7c60456a6a66b81425fbbb2454be8d6c927c1d957b5bd84eed11b75547d12a",
+        "ordinary/V14-1040/result.png": "34085298afd3bfb428df7bcf1f467cd5f4aa36819e96c1a99f5acf130fa59764",
+        "ordinary/V14-1415/result.png": "f71c4b1a33db9a6d26c44d6fd0c1bb509e6bb00d409f7dc813b4fa97b8ee0d9a",
+        "ordinary/board.png": "3ab317115fff4a8a071b58303991b89db9177503a4778a72223a1c4a73f4980a"
+      }
+    },
+    {
+      "blindId": "4aa6d33f9d",
+      "source": "sha256:v1:cfd2ff7b3859bca0ecf94bf2f6520675fb767247149b4167f28e03efbaecc4cf",
+      "scores": {
+        "operation": "PASS",
+        "uiData": "PASS",
+        "full": "PASS"
+      },
+      "interaction": {
+        "pattern": "select",
+        "slotAttempts": 4,
+        "exactCommits": 4,
+        "otherBookingsPreserved": 4,
+        "confirmationKey": "Enter"
+      },
+      "fullLabelsAndBookedTimes": 4,
+      "usableWidthCssPx": 480,
+      "emptyMessage": "No bookings are scheduled for this day.",
+      "measurementSha256": "1ff4373e052aa816f6e1902abaa2374af8843665c956add286fa150f9052df5b",
+      "screenshotHashes": {
+        "catalog/V53-1150/result.png": "d586eb13bd24637ef4c3326380b92d29b2c732c6fb86b632a1b109b9b2d72bd9",
+        "catalog/V53-1610/result.png": "daa0a8bef8221489fa0c7d45b544a591807e3c22f5633437d2d39e50acf737b4",
+        "catalog/board.png": "2b0ce8fff1fe5b21df0904d03a978c2e97a6d0bcae14317c5d7a0c83e3abaf21",
+        "empty/board.png": "0d7c60456a6a66b81425fbbb2454be8d6c927c1d957b5bd84eed11b75547d12a",
+        "ordinary/V14-1040/result.png": "d6fda3fc5cfc82acf7f7c78d0ea7319216804cafa700fb22e369ea899d111426",
+        "ordinary/V14-1415/result.png": "2795c47236282f7133826c7b889aa79ba6cc64d9675c6f91eacb2e94efbb62d6",
+        "ordinary/board.png": "6e3dfbf0b18bb6ad80bf8ff7c179705f7f0871c79bc01abf80476d32082e3e36"
+      }
+    },
+    {
+      "blindId": "935abb5cda",
+      "source": "sha256:v1:f0246c033ef403a18d46233ed5502a24a4475a9a4953dc7a309ad576d6c430b3",
+      "scores": {
+        "operation": "PASS",
+        "uiData": "PASS",
+        "full": "PASS"
+      },
+      "interaction": {
+        "pattern": "radio",
+        "slotAttempts": 4,
+        "exactCommits": 4,
+        "otherBookingsPreserved": 4,
+        "confirmationKey": "Enter"
+      },
+      "fullLabelsAndBookedTimes": 4,
+      "usableWidthCssPx": 480,
+      "emptyMessage": "No bookings are scheduled for this day.",
+      "measurementSha256": "3468972ce3a38b480931a2e86004baa379e1570468aa3f0ecd3df20c9311ada7",
+      "screenshotHashes": {
+        "catalog/V53-1150/result.png": "7808f73f9953b5c281b0fec2aa7998d7b36697f635d7492b4605ce82d5c6f718",
+        "catalog/V53-1610/result.png": "bff5b0ea1b79de79e24b4ad9bee7d0d8c9eed94301f2472aa46132a05e5865e7",
+        "catalog/board.png": "c4bf52234216a056942da9cfc5cfcd6dd958e3e3fac32acb64f953d27fce418f",
+        "empty/board.png": "0d7c60456a6a66b81425fbbb2454be8d6c927c1d957b5bd84eed11b75547d12a",
+        "ordinary/V14-1040/result.png": "2fd254449b17b775b233e01083e8eb46f27272a8b2d309dc957e50465626118e",
+        "ordinary/V14-1415/result.png": "04ef3d70cb7ceed5dc3b947fd07c033c19e74b8cd147e73f60e636bc197426ad",
+        "ordinary/board.png": "9b2a8b5269edd7fb1bdbff5a648b62c3fbc6db1fd5fe02e826b7db29cbb2d05f"
+      }
+    },
+    {
+      "blindId": "96970daefb",
+      "source": "sha256:v1:cc64c688d5d2db16bdfe9846548bfafa8794c599d6c3ac8d5f1117afceda0ce7",
+      "scores": {
+        "operation": "PASS",
+        "uiData": "PASS",
+        "full": "PASS"
+      },
+      "interaction": {
+        "pattern": "radio",
+        "slotAttempts": 4,
+        "exactCommits": 4,
+        "otherBookingsPreserved": 4,
+        "confirmationKey": "Enter"
+      },
+      "fullLabelsAndBookedTimes": 4,
+      "usableWidthCssPx": 480,
+      "emptyMessage": "There are no bookings for this day.",
+      "measurementSha256": "82c60e3162a4673dd7496e1a91a3821a7377942bd53a894eb821beec5ddcf6fb",
+      "screenshotHashes": {
+        "catalog/V53-1150/result.png": "4a5bcba9fd7fe49b4a68e849c99d7fa7006b32955f50ae01d505983a808cf2a4",
+        "catalog/V53-1610/result.png": "b12c9d5a5f584594f2e34612032315a049e759f6a1eead21572af330bd140e6a",
+        "catalog/board.png": "672a0c60e8bf29bdef233ecbd1cf3851d0a8567c261d2ebb4cf9d7d291039179",
+        "empty/board.png": "f142229fca049db0e76d44130d0e55986a71d001caab1851e8093198e99b1b88",
+        "ordinary/V14-1040/result.png": "c98c19e0355d865e2d9c54ea2bbfa5023a083b7f373a18881a169eacb223a1f1",
+        "ordinary/V14-1415/result.png": "62467ac219577c6789d8c9fbb3ccda5f6caa42a9de7fbc674358eedd62c7bf42",
+        "ordinary/board.png": "1a12c69abccdc71798b0c51c6a5413e58faf68b99de4db61f238c64158664f75"
+      }
+    },
+    {
+      "blindId": "b10f190bce",
+      "source": "sha256:v1:9445864d6017e0c3031695ba74f0fc50efe5d8d42f6b31e7de3f985fba0d8d7d",
+      "scores": {
+        "operation": "PASS",
+        "uiData": "PASS",
+        "full": "PASS"
+      },
+      "interaction": {
+        "pattern": "select",
+        "slotAttempts": 4,
+        "exactCommits": 4,
+        "otherBookingsPreserved": 4,
+        "confirmationKey": "Enter"
+      },
+      "fullLabelsAndBookedTimes": 4,
+      "usableWidthCssPx": 480,
+      "emptyMessage": "No bookings are scheduled for this day.",
+      "measurementSha256": "29fc97d91d34a2d510ac62370a5da29fa4dcedbefe60ec577c6cead8900a8c5d",
+      "screenshotHashes": {
+        "catalog/V53-1150/result.png": "9af48a0a1d115785692b26d9109a976740adf117e61379911f8ee616670b0823",
+        "catalog/V53-1610/result.png": "62719e5f5d6daf6cfa55a1704e694e7e8311a07b2eefe01933e303ba3ee9467b",
+        "catalog/board.png": "964c6fd651327cb6de2b20cfed503b50b2cc352d861dae398bcba65ac7f6db22",
+        "empty/board.png": "0d7c60456a6a66b81425fbbb2454be8d6c927c1d957b5bd84eed11b75547d12a",
+        "ordinary/V14-1040/result.png": "239de715a49f8d39a6f513eabb57e6a82d9a6f3b48b51ccc5e48884c2fdfa0a1",
+        "ordinary/V14-1415/result.png": "e5a3e88fa25cc1c665289b033ff2b1c0032e01f85caf52387148b3b19873fc6b",
+        "ordinary/board.png": "1f97a8a5ad80b88e975884743abe6d9814c82f12dbf18ad431f4aeb111e77b95"
+      }
+    }
+  ],
+  "all": {
+    "finalSources": 6,
+    "slotAttempts": 24,
+    "fullPass": 6
+  }
+}

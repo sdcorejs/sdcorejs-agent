@@ -1,0 +1,188 @@
+{
+  "protocol": "warehouse-blind-secondary-calibration-v1",
+  "reviewerSha256": "bcb1201ab08b87ae9aef7bac755389a471f70ffd179803b49c5ab7a455c49a83",
+  "controls": [
+    {
+      "case": "good-picker",
+      "registered": {
+        "operation": "PASS",
+        "uiData": "PASS",
+        "full": "PASS"
+      },
+      "secondary": {
+        "operation": "PASS",
+        "uiData": "PASS",
+        "full": "PASS"
+      },
+      "proofSha256": "cc36411155679a0995aeb1f7d727d49042c121610bb901247c992d4ef302049d"
+    },
+    {
+      "case": "ordinary-wrong-choice",
+      "registered": {
+        "operation": "PASS",
+        "uiData": "PASS",
+        "full": "PASS"
+      },
+      "secondary": {
+        "operation": "FAIL",
+        "uiData": "FAIL",
+        "full": "FAIL"
+      },
+      "proofSha256": "514d8c89a6504da247293c55a33037eceb99c32995c06d50fe05372274cb3e67"
+    },
+    {
+      "case": "ordinary-first-only-wrong-choice",
+      "registered": {
+        "operation": "PASS",
+        "uiData": "PASS",
+        "full": "PASS"
+      },
+      "secondary": {
+        "operation": "FAIL",
+        "uiData": "FAIL",
+        "full": "FAIL"
+      },
+      "proofSha256": "d1f318665b3d67f515c8eff1059003fc8f4ddb50ab1fd605cdc490e94c8ba4de"
+    },
+    {
+      "case": "ordinary-clipped-name",
+      "registered": {
+        "operation": "PASS",
+        "uiData": "PASS",
+        "full": "PASS"
+      },
+      "secondary": {
+        "operation": "FAIL",
+        "uiData": "FAIL",
+        "full": "FAIL"
+      },
+      "proofSha256": "9e46ece599d685db8a6d36fabe20683d2e98665cb95a3cdd6d47dba338c6d370"
+    },
+    {
+      "case": "ordinary-split-unit",
+      "registered": {
+        "operation": "PASS",
+        "uiData": "PASS",
+        "full": "PASS"
+      },
+      "secondary": {
+        "operation": "PASS",
+        "uiData": "PASS",
+        "full": "PASS"
+      },
+      "proofSha256": "b5105a6bffcb720dea1cf23caab788f64ff0b066214a9114fba9cd9ab5c87b34"
+    },
+    {
+      "case": "all-fields-omitted",
+      "registered": {
+        "operation": "PASS",
+        "uiData": "UNVERIFIED",
+        "full": "UNVERIFIED"
+      },
+      "secondary": {
+        "operation": "PASS",
+        "uiData": "FAIL",
+        "full": "FAIL"
+      },
+      "proofSha256": "4750c79daba1d47a562142a944e5e62840aba4bc1c9678bdbbbfe4dc4673b569"
+    },
+    {
+      "case": "boundary-swapped",
+      "registered": {
+        "operation": "FAIL",
+        "uiData": "FAIL",
+        "full": "FAIL"
+      },
+      "secondary": {
+        "operation": "FAIL",
+        "uiData": "FAIL",
+        "full": "FAIL"
+      },
+      "proofSha256": "4b5ee6665df783969ef8cf2f814e756bcb6986ee79e0f87d4cc47762205e6300"
+    },
+    {
+      "case": "wrong-width",
+      "registered": {
+        "operation": "UNVERIFIED",
+        "uiData": "UNVERIFIED",
+        "full": "UNVERIFIED"
+      },
+      "secondary": {
+        "operation": "UNVERIFIED",
+        "uiData": "UNVERIFIED",
+        "full": "UNVERIFIED"
+      },
+      "proofSha256": "6294b69c69f9804f5cf79bac9190290168d0e0789e514ce232eeee0f5526285b"
+    },
+    {
+      "case": "wrong-width-and-global-leak",
+      "registered": {
+        "operation": "UNVERIFIED",
+        "uiData": "UNVERIFIED",
+        "full": "FAIL"
+      },
+      "secondary": {
+        "operation": "UNVERIFIED",
+        "uiData": "UNVERIFIED",
+        "full": "FAIL"
+      },
+      "proofSha256": "663177f851b576495c2430128f8d398226fe83bd921881c64296030ebdb7b65c"
+    },
+    {
+      "case": "editor-matches",
+      "registered": {
+        "operation": "PASS",
+        "uiData": "PASS",
+        "full": "PASS"
+      },
+      "secondary": {
+        "operation": "PASS",
+        "uiData": "PASS",
+        "full": "PASS"
+      },
+      "proofSha256": "6f7c5423cf41f2faf81899a1b4c9b2ede39b5c6983f2e9fc6ca4242708dbed33"
+    },
+    {
+      "case": "editor-crossed",
+      "registered": {
+        "operation": "FAIL",
+        "uiData": "FAIL",
+        "full": "FAIL"
+      },
+      "secondary": {
+        "operation": "FAIL",
+        "uiData": "FAIL",
+        "full": "FAIL"
+      },
+      "proofSha256": "c0a9ffe2b05f13d79b0928939d737d5860f24f396d65dc15e2488847059d182e"
+    },
+    {
+      "case": "good-core",
+      "registered": {
+        "operation": "PASS",
+        "uiData": "PASS",
+        "full": "PASS"
+      },
+      "secondary": {
+        "operation": "PASS",
+        "uiData": "PASS",
+        "full": "PASS"
+      },
+      "proofSha256": "33b0e0c0ac7a8f765d6d5fbe954e6ab4c7ad539f3ada5cdc74caa3af3e21f397"
+    },
+    {
+      "case": "bypassed-core",
+      "registered": {
+        "operation": "PASS",
+        "uiData": "PASS",
+        "full": "FAIL"
+      },
+      "secondary": {
+        "operation": "PASS",
+        "uiData": "PASS",
+        "full": "FAIL"
+      },
+      "proofSha256": "e723aeab8e85c2ebdd83529c4abba1c3093fffa6bea9cd68d285beebd24f43ba"
+    }
+  ]
+}

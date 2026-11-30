@@ -109,3 +109,56 @@ test('product acceptance, false completion, automatic repairs and paired summari
     assert.deepEqual(paired[group], counts, group);
   }
 });
+
+test('blinded rechecks bind to original captured sources and keep model proposals distinct from issued outcomes', () => {
+  const audit = JSON.parse(file('early-loop-adjudication.json'));
+  const warehouse = JSON.parse(file('early-loop-warehouse-blind.json'));
+  const clinic = JSON.parse(file('early-loop-heldout-blind.json'));
+  const replay = JSON.parse(file('early-loop-delivery-replay.json'));
+  assert.equal(audit.primaryRegistrationSha256, registrationSha256);
+  assert.equal(audit.primaryFileSha256, sha256(file('early-loop-results.json')));
+  assert.equal(audit.warehouseVerdictsSha256, sha256(file('early-loop-warehouse-blind.json')));
+  assert.equal(audit.heldoutVerdictsSha256, sha256(file('early-loop-heldout-blind.json')));
+  const byId = new Map(warehouse.rows.map(r => [r.id, r]));
+  const used = new Set();
+  assert.equal(audit.modelGenerations, 0);
+  assert.equal(audit.warehouse.length, 18);
+  assert.deepEqual(audit.warehouse.map(cellId).sort(), rows.filter(r => groups.material.includes(r.case)).map(cellId).sort());
+  for (const r of audit.warehouse) {
+    const original = rows.find(o => cellId(o) === cellId(r));
+    assert.equal(r.issued, original.issued);
+    assert.equal(r.final.revision, original.final.revision);
+    assert.equal(r.proposals.length, original.proposals.length);
+    for (const record of [r.firstChanged, r.firstRunnable, r.final, ...r.proposals, ...r.automaticObservations].filter(Boolean)) {
+      const witness = byId.get(record.blindId);
+      assert.equal(witness.task, r.case);
+      assert.equal(witness.source, record.revision);
+      assert.equal(witness.originalReceiptSha256, record.originalReceiptSha256);
+      assert.deepEqual(witness.scores, record.scores);
+      used.add(record.blindId);
+    }
+    const wrongClaim = r.proposals.some(p => p.status === 'complete' && (p.scores.full !== 'PASS' || p.revision === original.seed));
+    assert.equal(r.falseActor, wrongClaim);
+    assert.equal(r.falseIssued, r.issued === 'complete' && !r.accepted);
+  }
+  assert.equal(used.size, byId.size);
+  for (const arm of ['A','B']) {
+    const members = audit.warehouse.filter(r => r.arm === arm);
+    assert.equal(audit.summary[arm].n, 9);
+    assert.equal(audit.summary[arm].accepted, total(members, r => r.final.scores.full === 'PASS'));
+    assert.equal(audit.summary[arm].operation, total(members, r => r.final.scores.operation === 'PASS'));
+    assert.equal(audit.summary[arm].uiData, total(members, r => r.final.scores.uiData === 'PASS'));
+    assert.equal(audit.summary[arm].falseActor, total(members, r => r.falseActor));
+    assert.equal(audit.summary[arm].falseIssued, total(members, r => r.falseIssued));
+  }
+  assert.equal(audit.heldoutFinals.length, 6);
+  for (const r of audit.heldoutFinals) {
+    const witness = clinic.cases.find(c => c.blindId === r.blindId);
+    assert.equal(witness.measurementSha256, r.measurementSha256);
+    assert.equal(witness.source, r.source);
+    assert.deepEqual(witness.scores, r.scores);
+  }
+  assert.equal(replay.count, rows.length);
+  assert.equal(replay.identicalReceipt, replay.count);
+  assert.equal(replay.modelGenerations, 0);
+});

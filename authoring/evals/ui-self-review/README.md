@@ -1,5 +1,7 @@
 # UI self-review verification
 
+The matched early-review study covers the first runnable edit, automatic repair and delivery through the installed package. Its independent browser recheck found 5/9 fully accepted warehouse tasks on the baseline and 4/9 on the revision. The host withheld the revised actor's incorrect completion claim. [Matched study and reproduction](early-loop-results.md) · [Blinded adjudication](early-loop-adjudication.json)
+
 The editor fixture demonstrates the regression in the published 1.1.0 pack. At 470 CSS pixels of usable content width with the sidebar open, both actions can look like “Save”. A browser can still click the accessible name “Save and publish” and receive “Published”. The expected visual result depends on what was actually visible in that build.
 
 | Same browser and click evidence | 1.1.0 readiness | Candidate UI verdict |

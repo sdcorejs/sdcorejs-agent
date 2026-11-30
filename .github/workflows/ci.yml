@@ -34,6 +34,13 @@ jobs:
           cp authoring/evals/ui-self-review/core-fixture/package.json "$deps/"
           npm install --prefix "$deps" --ignore-scripts --no-audit --no-fund
           npm install --prefix "$driver" --no-audit --no-fund playwright-core@1.56.1
+          warehouse="$RUNNER_TEMP/ui-warehouse"
+          npm install --prefix "$warehouse" --ignore-scripts --legacy-peer-deps --no-audit --no-fund \
+            @sdcorejs/angular@22.3.7 @angular/core@22.3.0 @angular/common@22.3.0 @angular/compiler@22.3.0 \
+            @angular/platform-browser@22.3.0 @angular/forms@22.3.0 @angular/cdk@22.2.1 @angular/material@22.2.1 rxjs@7.8.2 esbuild@0.27.2
+          cp authoring/evals/ui-self-review/agent-fixtures/vendor.mjs "$warehouse/vendor-entry.mjs"
+          "$warehouse/node_modules/.bin/esbuild" "$warehouse/vendor-entry.mjs" --bundle --format=esm \
+            --platform=browser --minify --outfile="$warehouse/vendor.mjs"
           npm install --prefix "$RUNNER_TEMP/ui-release" --ignore-scripts --no-audit --no-fund sdcorejs-agent@1.1.0
           python -m pip install playwright==1.56.0 Pillow==11.3.0
           "$driver/node_modules/.bin/playwright-core" install --with-deps chromium
@@ -53,10 +60,11 @@ jobs:
         run: |
           set -euo pipefail
           python -B authoring/evals/ui-self-review/early-loop-protocol-test.py
-          node scripts/release.mjs build --tag 1.1.0 --preview --out "$RUNNER_TEMP/ui-candidate"
+          node scripts/release.mjs build --tag 1.1.0 --preview --out "$RUNNER_TEMP/ui-candidate" > "$RUNNER_TEMP/ui-candidate-build.json"
           npm install --prefix "$RUNNER_TEMP/ui-consumer" --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP/ui-candidate/sdcorejs-agent-1.1.0.tgz"
           python -B authoring/evals/ui-self-review/loop-observer-e2e.py --chromium "$SDCOREJS_CHROMIUM_PATH" \
-            --cli "$RUNNER_TEMP/ui-consumer/node_modules/sdcorejs-agent/bin/skills.mjs" --out "$RUNNER_TEMP/ui-early-review"
+            --cli "$RUNNER_TEMP/ui-consumer/node_modules/sdcorejs-agent/bin/skills.mjs" --out "$RUNNER_TEMP/ui-early-review" \
+            --runtime "$RUNNER_TEMP/ui-warehouse"
           python -B authoring/evals/ui-self-review/early-loop-heldout-calibrate.py --chromium "$SDCOREJS_CHROMIUM_PATH" \
             --output "$RUNNER_TEMP/ui-booking-calibration"
       - name: Replay the six agent-edited handoff screens
