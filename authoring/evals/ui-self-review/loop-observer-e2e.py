@@ -48,7 +48,10 @@ async def bridge(cli, obs, mode, change, initial=None):
                 assert findings, 'The CLI requested a repair without real observer evidence.'
                 refs = {r['evidence_ref'] for r in observations[-1]['test_evidence']['ui_self_review']}
                 assert all(f['evidence_ref'] in refs and f['summary'] for f in event['findings'])
-                change()
+                try:
+                    change()
+                except AssertionError as error:
+                    raise AssertionError(f"{error} CLI findings: {event['findings']}") from error
                 reply = dict(source=obs.source())
             elif kind == 'verify':
                 reply = await obs.verify()
@@ -99,6 +102,11 @@ async def exercise(args, browser, name, case, variant, mode):
     runtime = args.runtime or base
     observer.fixture.make_project(project, case, runtime)
     cal.fixture_mutation(project, case, variant)
+    if case == 'new':
+        # Keep both long names and each independent data cell legible with CI and desktop system fonts.
+        # The public buyer task permits two-row cards. Its actual measurements still determine acceptance.
+        with (project / 'src/site.css').open('a') as styles:
+            styles.write('\nmain article{grid-template-columns:repeat(3,minmax(0,1fr))}\nmain article .name{grid-column:2 / -1}\n')
     obs = observer.WarehouseObserver(project, case, runtime, browser, base / 'captures')
     if case == 'handoff' and mode in ('repair', 'limited', 'stale'):
         cal.change(project, 'site.css', 'width: auto', 'width: 4ch')

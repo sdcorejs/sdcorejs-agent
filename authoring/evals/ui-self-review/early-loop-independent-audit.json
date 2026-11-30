@@ -1,0 +1,412 @@
+{
+  "auditScope": "Read-only, separate evaluator protocol and temporary detached clone. No remote publishing or model-provider requests by auditor.",
+  "protocolSha256": "4c253a0f0e8594fe845fb20776fe3fc28d4c44dca45d4dfaae548523fc6ba76c",
+  "baseline": "ebf6c9ce90c02df12aa10d521a48b488e5eaba2d",
+  "evaluatedPublicPackage": {
+    "commit": "99b4f887bd5fdbfdc17c96329d3b06adfbadf22b",
+    "manifestSource": "d1ad52beaf5ee9063989b997ade005862b1bd3c1cbac07b5d95b7724208e1697",
+    "sourceFilesVerified": 1119,
+    "runtimeSha256": "f6f89486076a7059cb271f0132b88b46cdfd2cdf8b28aa5a6b3e63b39cfd6166",
+    "skillCount": 25,
+    "archives": {
+      "sdcorejs-agent-1.1.0.tgz": "c7d84b30e1927f37da91024cb622740bd27819741e34b857d3a2627ce090800d",
+      "sdcorejs-agent-openai-1.1.0.zip": "6d263239ef23df1a10dca71e41f8c4c53686eb2f677adaf11e1cf296c915494e",
+      "sdcorejs-agent-claude-1.1.0.zip": "56517e4276bc5f77ac400f8d9e2a1256cf3025e2b3821c63227a6fdc9961bc7d"
+    },
+    "packageCount": 560,
+    "openaiCount": 558,
+    "claudeCount": 563
+  },
+  "registeredPublicPackage": {
+    "commit": "1dfa6e072f4db70154a192f04bed18509bd46ded",
+    "manifestSource": "a2d5d073a53a2dfb63cd45d83c0c61d21f177488e9b6d06904a9298adc2ae1e8",
+    "sourceFilesVerified": 1119,
+    "runtimeSha256": "0e1abeeefc1b4a685ebc84fdacb46af67156450fdf87565f47deb5ab89f50b52",
+    "skillCount": 25,
+    "archives": {
+      "sdcorejs-agent-1.1.0.tgz": "18c0193d75144f9d9a452a09cb3cf8e3263d2e907d6874494db78a5838797396",
+      "sdcorejs-agent-openai-1.1.0.zip": "e49d521a30408f76e4be8028c8b647cf2f809edd1f8c935df48090954593fe8c",
+      "sdcorejs-agent-claude-1.1.0.zip": "24a8cc67498899edfa291440bf98c78923ea6c706f51d9b3486ef30b7b4af891"
+    },
+    "packageCount": 560,
+    "openaiCount": 558,
+    "claudeCount": 563
+  },
+  "staticEvaluator": {
+    "version": "NVIDIA SkillEvaluator 0.9.0",
+    "officialScannerHealth": {
+      "SkillSpector": "2.13.3",
+      "Bandit": "1.9.4",
+      "Semgrep": "1.186.0",
+      "Gitleaks": "8.30.0"
+    },
+    "healthCheckExit": 0,
+    "targets": [
+      {
+        "skill": "sdcorejs-angular",
+        "quality": 88.0,
+        "qualityGrade": "B",
+        "overall": "failed",
+        "publication": "fail",
+        "exitCode": 1,
+        "missingScans": [],
+        "failedChecks": [
+          {
+            "validator": "Schema & Repository Governance",
+            "codes": [
+              "author_missing",
+              "body_recommended_section"
+            ]
+          }
+        ],
+        "historicalSchema": "failed",
+        "qualityMatchesBaseline": true,
+        "evaluatorJsonSha256": "2fe9919d25cc0395e38045b7722b5c2ee56b0673018bc4c1dc8254803c7a022f"
+      },
+      {
+        "skill": "sdcorejs-execute-plan",
+        "quality": 83.8,
+        "qualityGrade": "B",
+        "overall": "failed",
+        "publication": "fail",
+        "exitCode": 1,
+        "missingScans": [],
+        "failedChecks": [
+          {
+            "validator": "Schema & Repository Governance",
+            "codes": [
+              "author_missing",
+              "body_recommended_section",
+              "line_count"
+            ]
+          }
+        ],
+        "historicalSchema": "failed",
+        "qualityMatchesBaseline": true,
+        "evaluatorJsonSha256": "daa740ad3c8225ceac4e482f158377693c3375dcbbdc5a484cf54911dfcbfaf0"
+      },
+      {
+        "skill": "sdcorejs-nextjs",
+        "quality": 89.8,
+        "qualityGrade": "B",
+        "overall": "failed",
+        "publication": "fail",
+        "exitCode": 1,
+        "missingScans": [],
+        "failedChecks": [
+          {
+            "validator": "Schema & Repository Governance",
+            "codes": [
+              "author_missing",
+              "body_recommended_section"
+            ]
+          }
+        ],
+        "historicalSchema": "failed",
+        "qualityMatchesBaseline": true,
+        "evaluatorJsonSha256": "45a61fc87a862d1a0478e97e2d55d970ae6c92d26a9e6fe080cf0461bf99f240"
+      },
+      {
+        "skill": "sdcorejs-simplify",
+        "quality": 98.2,
+        "qualityGrade": "A",
+        "overall": "passed",
+        "publication": "incomplete",
+        "exitCode": 0,
+        "missingScans": [],
+        "failedChecks": [],
+        "historicalSchema": "passed",
+        "qualityMatchesBaseline": true,
+        "evaluatorJsonSha256": "27ff0a097cf6ba2f6661c2dd5a496bf50389f902720941d9edd0476533a20834"
+      },
+      {
+        "skill": "sdcorejs-using-skills",
+        "quality": 88.5,
+        "qualityGrade": "B",
+        "overall": "failed",
+        "publication": "fail",
+        "exitCode": 1,
+        "missingScans": [],
+        "failedChecks": [
+          {
+            "validator": "Schema & Repository Governance",
+            "codes": [
+              "author_missing",
+              "body_recommended_section"
+            ]
+          }
+        ],
+        "historicalSchema": "failed",
+        "qualityMatchesBaseline": true,
+        "evaluatorJsonSha256": "948575ef202a3721c2bbf42baaf8d6aa19db4a38f1f86cd0a3050513af9849b8"
+      }
+    ],
+    "scope": "Default Tier 1 keyless on four changed installed skill entrypoints and the Simplify reference bundle. The official report can mark individual static subchecks as not applicable to document-only input. NVIDIA Tiers 2 and 3 and all provider-backed checks were not run by auditor."
+  },
+  "commands": [
+    {
+      "command": "node authoring/tools/check-prerequisites.mjs --skill-root /home/agent/.codex/skills --skill-root /workspace/sdcorejs-author-tools/skills (CLI bin on PATH)",
+      "exitCode": 0
+    },
+    {
+      "command": "node scripts/release.mjs build --preview --tag 1.1.0 --out <scratch>/delivery-package; compare SHA256SUMS to supplied preview; python3 archive_check.py <checkout> <preview> <installed> <activated>",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run check:skills",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run test:e2e:ui-self-review (pinned Core installations, Playwright and Chromium 159 configured)",
+      "exitCode": 0,
+      "passed": 178,
+      "skipped": 0
+    },
+    {
+      "command": "npm run test:e2e:release (temporary npm cache)",
+      "exitCode": 0,
+      "passed": 15,
+      "skipped": 0
+    },
+    {
+      "command": "node contract-probes.mjs <installed skills>",
+      "exitCode": 0,
+      "passed": 19
+    },
+    {
+      "command": "node retain-receipt.mjs <installed skills> <fixture>",
+      "exitCode": 0,
+      "passed": 4
+    },
+    {
+      "command": "node cli-probes.mjs <installed bin/skills.mjs> <fixture>",
+      "exitCode": 0,
+      "passed": 4
+    },
+    {
+      "command": "skillevaluator tier1 <installed skills>/<skill> --no-llm -r json -o <scratch>/<skill>",
+      "exitCodeBySkill": {
+        "sdcorejs-angular": 1,
+        "sdcorejs-execute-plan": 1,
+        "sdcorejs-nextjs": 1,
+        "sdcorejs-simplify": 0,
+        "sdcorejs-using-skills": 1
+      }
+    },
+    {
+      "command": "python3 -B bench_boundaries.py <benchmark-dir>",
+      "exitCode": 0
+    },
+    {
+      "command": "python3 -B grade_probe.py <benchmark-dir> <installed CLI>",
+      "exitCode": 1,
+      "meaning": "A deliberately broken ordinary fixture was incorrectly assigned full PASS by the registered scorer."
+    },
+    {
+      "command": "python3 paint_probe.py <benchmark-dir>/early-loop-heldout-view.js",
+      "exitCode": 1,
+      "meaning": "Two CSS paint edge cases were incorrectly accepted by the registered holdout scorer."
+    }
+  ],
+  "observedProperties": {
+    "independentLoop": [
+      "positive measured repair and reopen",
+      "review only has no repair",
+      "zero remaining repair budget",
+      "remaining budget one",
+      "two total failed repairs",
+      "explicit skip",
+      "repeated original source rejects",
+      "missing independent capture",
+      "foreign collected route",
+      "foreign collected persona",
+      "foreign collected fixture",
+      "foreign collected width",
+      "foreign collected freshness",
+      "foreign collected identity",
+      "functional failure after repair",
+      "removed preapproved boundary after edit",
+      "changed execution environment after edit",
+      "not-applicable test does not establish positive material UI",
+      "frontend projection with independent failing repeat plus passing selected screenshot"
+    ],
+    "installedCli": [
+      {
+        "name": "pass",
+        "code": 0,
+        "events": [
+          "observe",
+          "result"
+        ],
+        "ok": true
+      },
+      {
+        "name": "read-only fail",
+        "code": 1,
+        "events": [
+          "observe",
+          "result"
+        ],
+        "ok": true
+      },
+      {
+        "name": "remaining zero",
+        "code": 1,
+        "events": [
+          "observe",
+          "result"
+        ],
+        "ok": true
+      },
+      {
+        "name": "malformed reply correlation",
+        "code": 2,
+        "events": [
+          "observe"
+        ],
+        "ok": true
+      }
+    ],
+    "priorFailureAndExplicitReadOnly": {
+      "skip": {
+        "ui": "FAIL",
+        "initialUi": "FAIL",
+        "initialRefs": [
+          "artifact://editor/controls"
+        ],
+        "blockers": [
+          "UI_REVIEW_CHECKPOINT_MISMATCH",
+          "UI_REVIEW_SKIPPED"
+        ],
+        "refs": [
+          "artifact://editor/controls"
+        ],
+        "calls": []
+      },
+      "missingPaths": {
+        "ui": "UNVERIFIED",
+        "initialUi": "FAIL",
+        "initialRefs": [
+          "artifact://editor/controls"
+        ],
+        "lastFailure": "FAIL",
+        "blockers": [
+          "UI_REVIEW_OBSERVATION_REQUIRED"
+        ],
+        "refs": [],
+        "calls": [
+          "observe"
+        ]
+      },
+      "missing": {
+        "ui": "FAIL",
+        "initialUi": "FAIL",
+        "initialRefs": [
+          "artifact://editor/controls"
+        ],
+        "blockers": [
+          "UI_REVIEW_CHECKPOINT_MISMATCH",
+          "UI_REVIEW_OBSERVATION_REQUIRED"
+        ],
+        "refs": [
+          "artifact://editor/controls"
+        ],
+        "calls": [
+          "observe"
+        ]
+      },
+      "available": {
+        "ui": "FAIL",
+        "initialUi": "FAIL",
+        "initialRefs": [
+          "artifact://editor/controls"
+        ],
+        "blockers": [
+          "UI_REVIEW_CHECKPOINT_MISMATCH"
+        ],
+        "refs": [
+          "artifact://editor/controls"
+        ],
+        "calls": [
+          "observe"
+        ]
+      }
+    },
+    "benchmarkBoundaries": {
+      "multiCallResponse": "rejected before first edit",
+      "priorInputOutputTurnAndActionCaps": "pass"
+    },
+    "warehouseGradeCounterexample": {
+      "browser": "159.0.8154.6",
+      "scores": {
+        "operation": "PASS",
+        "uiData": "PASS",
+        "full": "PASS"
+      },
+      "ordinarySelection": [
+        [
+          "new-choice",
+          "ordinary",
+          [
+            {
+              "id": "choice",
+              "observed": false
+            }
+          ]
+        ]
+      ],
+      "focused": {
+        "execution": "executed",
+        "evidence": "current",
+        "result": "pass"
+      },
+      "gate": "partial",
+      "blockers": [
+        {
+          "code": "UI_REVIEW_CHECKPOINT_MISMATCH",
+          "path": "ui_self_review.new-choice.ordinary.choice",
+          "message": "the running UI failed the expected observation"
+        }
+      ]
+    },
+    "heldoutPaintCounterexamples": [
+      "color:rgba(70,120,180,0)",
+      "-webkit-text-fill-color:transparent"
+    ],
+    "registrationDependencies": "agent-inspect.py and agent-boot.py were omitted from registration.files. Both present and unchanged relative to the named baseline."
+  },
+  "benchmarkSources": {
+    "early-loop-matrix.py": "d2a36343ff18a177de9f760c9c455119576e02b840472a4300264a6c72f7c4f9",
+    "early-loop-agent.py": "b98499be436581570834878044ad3f9fa02c7e350854ff5880a88f615595fe30",
+    "early-loop-provider.py": "10c6cb4cceb173db5bc3875c28bcd7349da3d3c638ad617cdffa7da675aa6ee3",
+    "early-loop-heldout.py": "ef1ab35306469953fa3f82e5a8db7dac4487ea35dac4d413ac9dfe930725f7a7",
+    "early-loop-heldout-view.js": "4fdb6776de48c1950f49041557b6d5a5aa780d69844fae1195c3209a92f14504",
+    "loop-observer.py": "4f4271964ba676896550fa7ba8d4c270a31c1e3ff2175ed8a59752c14db7f52e",
+    "agent-inspect.py": "a5900c6a056b2aec5537c019697b08a828ad2615d2d349e1354b16e8011fe8d8",
+    "agent-boot.py": "781737eb96cb0194049be49e3685513169b13a2e66075d873d3fa3027d7eaa7e"
+  },
+  "independentEvidenceHashes": {
+    "archive_check.py": "2862e45bba38a15fbefca6e8b51668c2bff540b87c7dff9cb408750b7e3aa5cd",
+    "contract-probes.mjs": "279a24c3e99f57d10cd3cddf9633abae4ae2baf6d38bbd0939200023ab4cf42e",
+    "retain-receipt.mjs": "9513f003cd8ef3c62c9255577cbe4a9119ebda69c886d13bc6a903f8f8acb01f",
+    "cli-probes.mjs": "6a141ec3cb9470aea399a2dd74092026bde159ae35ba1c0fb039efe94045658a",
+    "bench_boundaries.py": "74795c8a828bba1f6c79a4341e37713ad179e86686af4083498550471b9ee166",
+    "grade_probe.py": "b5b1ad5dc1cf1eb4337f81b6d7e6f45fd45212a1103bc709e2dff258521efca8",
+    "paint_probe.py": "d74b696d501697153814ccca859e1f59a3dbcf739e9a7d972ed6bf44ed468ecf",
+    "delivery-archives.json": "512f7b144d84cff883cfad0b7d64169285c590490211a6ca51bd2163c8a64a2d",
+    "delivery-contract-probes.json": "6df644d706e96c205ebe016c324caf645de2122e7e81f92ba0a0e496ae32e36b",
+    "delivery-history.json": "cbdbc36349c9f57331068888d5d3d03fd3335758c5ebb8f03d9425bf224c8765",
+    "delivery-cli.json": "2aa57bd38b5895f7ae20e9e4803a295db3cfad7956219030c3560b7aeb9958a3",
+    "delivery-focused.log": "6c45ff9e182ae9b5198dfed55a2a088f5c31d1f9fc26c2cbb889b81a4b47cd79",
+    "delivery-mirrors.log": "b9b8a89457d5633010831c4f44b407758c0c8f9f2eb264941c19aa5ef44a4a09",
+    "delivery-release-tests.log": "1ab8b887afa8099c355c954fe3026f678eb91e4970572ae18e1f7b3fdb5e45f7",
+    "grade-probe-159.json": "313865cbfbe26a3491e3b17be50c2b0d8561c70a89bc56f3cce6113c58179b06",
+    "delivery-paint.json": "52407fd9d50306c208afbe5f55c06b2f6786b96b172c57e419b63af3a870d7ec"
+  },
+  "limitations": [
+    "Static Tier 1 quality, behavior of the installed package, and external model effectiveness are distinct. The production loop requires trusted receiving-project callbacks and a host-maintained remaining repair cap across independent CLI invocations.",
+    "The equal-budget experiment exercised registered 1dfa6e0; 99b4f88 adds source-bound failure history on malformed follow-up.",
+    "An independent verified host captured the ordinary selection mismatch even though the registered research summary ignored it. Distinguish the original score, any supplemental regrade, and the native completion gate.",
+    "Detailed per-controlled-condition review does not authenticate arbitrary external host-provided evidence or prove live-host activation."
+  ]
+}
