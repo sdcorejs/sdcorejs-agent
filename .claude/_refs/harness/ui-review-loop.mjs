@@ -7,6 +7,8 @@ import { isUiFingerprint, isUiText, preservesUiReviewScope, projectUiCaptureMani
 
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const validSource = source => isUiFingerprint(source) || (typeof source === 'string' && /^[a-f0-9]{40}$/u.test(source));
+const invalidInput = result => result.blockers.some(b =>
+  ['COMPLETION_INPUT_REQUIRED', 'COMPLETION_SOURCE_UNVERIFIED', 'COMPLETION_REDACTION_REQUIRED'].includes(b.code));
 const receipt = (current, test_evidence, changedPaths) =>
   evaluateImplementationCompletion({ requestedStatus: 'complete', current, test_evidence, changedPaths });
 const absent = { schema_version: 1, status: 'partial', ui_status: 'UNVERIFIED', blockers: [], evidence_refs: [] };
@@ -122,8 +124,9 @@ export async function runUiReviewLoop({ current, test_evidence, repairAllowed = 
   const finish = result => ({ ...result, initial: initial ?? { ...result, source }, source, repairs,
     ...(result.status === 'partial' && result.ui_status !== 'FAIL' && lastFailure && { last_failure: lastFailure }) });
   const before = receipt(scope, test_evidence);
-  if (before.ui_status === 'NOT_APPLICABLE' || before.blockers.some(b => b.code.startsWith('COMPLETION_INPUT') || b.code === 'COMPLETION_SOURCE_UNVERIFIED')) return finish(before);
-  if (skipReview) return finish(partial('UI_REVIEW_SKIPPED', 'The user declined a running-app review for this change.'));
+  if (before.ui_status === 'NOT_APPLICABLE' || invalidInput(before)) return finish(before);
+  if (skipReview) return finish(partial('UI_REVIEW_SKIPPED', 'The user declined a running-app review for this change.',
+    before.ui_status === 'FAIL' ? before : absent));
   const startingFailures = before.ui_status === 'FAIL' ? repairFindings(scope, test_evidence, [], before, acceptedCaptures(scope, before)) : [];
   const startingBlockers = before.blockers.filter(b => b.code === 'COMPLETION_TEST_BLOCKED' ||
     ['UI_HANDOFF_CHECKPOINT_MISMATCH', 'UI_REVIEW_CHECKPOINT_MISMATCH', 'UI_REVIEW_SOURCE_FINDING'].includes(b.code));
@@ -140,6 +143,10 @@ export async function runUiReviewLoop({ current, test_evidence, repairAllowed = 
       return finish(partial('UI_REVIEW_OBSERVATION_REQUIRED', 'Supply the actual changed paths for this revision.'));
     }
     let assessed = receipt(o.current, o.test_evidence, changedPaths);
+    if (invalidInput(assessed)) {
+      if (!repairs && before.ui_status === 'FAIL') lastFailure = { ...before, source };
+      return finish(assessed);
+    }
     if (repairs === 0) {
       assessed = retainBlockers(assessed, startingBlockers);
       if (before.ui_status === 'FAIL') assessed = { ...assessed, status: 'partial', ui_status: 'FAIL',

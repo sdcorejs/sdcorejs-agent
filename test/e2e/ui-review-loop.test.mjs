@@ -312,3 +312,22 @@ test('unrelated or unredacted annotations are excluded and long commentary is bo
   assert.equal(calls[0].findings[0].summary.length, 240);
   assert.doesNotMatch(JSON.stringify(calls), /PRIVATE/u);
 });
+
+test('a prior failure cannot grant write authority after a current checkout or redaction check fails', async () => {
+  const start = observation(first, false);
+  for (const tamper of [o => { o.current.dirty = true; }, o => { o.test_evidence.redactions_applied = false; }]) {
+    let writes = 0;
+    const result = await runUiReviewLoop({ current: start.current, test_evidence: start.test_evidence, repairAllowed: true,
+      observe: () => { const o = observation(first, false); tamper(o); return o; },
+      repair: () => { writes++; return null; } });
+    assert.equal(writes, 0);
+    assert.equal(result.status, 'partial');
+    assert.ok(result.blockers.some(b => ['COMPLETION_SOURCE_UNVERIFIED', 'COMPLETION_REDACTION_REQUIRED'].includes(b.code)));
+  }
+});
+
+test('a user declining another inspection preserves an already measured current failure', async () => {
+  const o = observation(first, false);
+  const result = await runUiReviewLoop({ current: o.current, test_evidence: o.test_evidence, skipReview: true, observe: stop, repair: stop });
+  assert.deepEqual([result.ui_status, result.status, result.repairs], ['FAIL', 'partial', 0]);
+});
