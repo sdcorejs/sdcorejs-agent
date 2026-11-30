@@ -60,6 +60,8 @@ jobs:
         run: |
           set -euo pipefail
           python -B authoring/evals/ui-self-review/early-loop-protocol-test.py
+          python -B authoring/evals/ui-self-review/model-family-provider-test.py
+          python -B authoring/evals/ui-self-review/model-family-matrix-test.py
           node scripts/release.mjs build --tag 1.1.0 --preview --out "$RUNNER_TEMP/ui-candidate" > "$RUNNER_TEMP/ui-candidate-build.json"
           npm install --prefix "$RUNNER_TEMP/ui-consumer" --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP/ui-candidate/sdcorejs-agent-1.1.0.tgz"
           python -B authoring/evals/ui-self-review/loop-observer-e2e.py --chromium "$SDCOREJS_CHROMIUM_PATH" \
@@ -67,6 +69,8 @@ jobs:
             --runtime "$RUNNER_TEMP/ui-warehouse"
           python -B authoring/evals/ui-self-review/early-loop-heldout-calibrate.py --chromium "$SDCOREJS_CHROMIUM_PATH" \
             --output "$RUNNER_TEMP/ui-booking-calibration"
+          python -B authoring/evals/ui-self-review/model-family-grade-calibrate.py "$RUNNER_TEMP/ui-family-calibration" \
+            --full --runtime "$RUNNER_TEMP/ui-warehouse" --chromium "$SDCOREJS_CHROMIUM_PATH"
       - name: Replay the six agent-edited handoff screens
         shell: bash
         run: |
@@ -81,7 +85,7 @@ jobs:
             authoring/evals/ui-self-review/direct-replay-evidence codex/skills \
             "$RUNNER_TEMP/direct-replay-results.json"
       - name: Verify recorded OpenAI trials and repair denominators
-        run: node --test authoring/evals/ui-self-review/openai-receipts.test.mjs authoring/evals/ui-self-review/early-loop-receipts.test.mjs
+        run: node --test authoring/evals/ui-self-review/*-receipts.test.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -93,6 +97,7 @@ jobs:
             ${{ runner.temp }}/direct-replay-results.json
             ${{ runner.temp }}/ui-early-review
             ${{ runner.temp }}/ui-booking-calibration/summary.json
+            ${{ runner.temp }}/ui-family-calibration/summary.json
           if-no-files-found: ignore
 
   skills:
