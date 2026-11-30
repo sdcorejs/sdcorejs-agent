@@ -1,7 +1,7 @@
 ---
 schema_version: 2
 kind: project-summary
-generated_at: 2026-11-30T16:49:17.269Z
+generated_at: 2026-11-30T17:16:25.247Z
 generator: sdcorejs-explore
 target_root_kind: sdcorejs-agent-authoring-repo
 tracks:
@@ -42,7 +42,7 @@ evidence:
     - site/src/pages/index.astro
 fingerprints:
   workspace_structure: sha256:9d14026e42c215f999c7831494302ff197b0f0411309109bef85c2ab840d4ee7
-  dependency_manifests: sha256:abb1fd9c773a2864adfe76849ea118d451f5b4b5dd36755d6c53d8eaa3279c86
+  dependency_manifests: sha256:e6def297689a04972464c04a8dc63ad5810b28854c63c0cc7b782323d9241c04
   source_roots: sha256:508baa56dd6505fd53a32eda54b77fa80c253c0d67e29f6b93e939bafa41cad2
   entrypoint_contract: sha256:4dc2be82ff93b0667fa2ff72e1a0ef0d1f3d6b9d9f7578e00e9ad61ff2d8cf3d
 redaction_applied: true
