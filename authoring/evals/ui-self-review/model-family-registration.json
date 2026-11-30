@@ -1,0 +1,724 @@
+{
+  "protocol": "ui-model-families-1",
+  "packs": {
+    "A": {
+      "sha": "de6ab3ae7f3a33ad158f21b4700d0baf2b15bd4d",
+      "packageSourceHash": "6a8cd7c41bef20140eb1213be0bb4b5483a4d18839d66d1999ec18fca3c1086d",
+      "treeSha256": "daa2c24bf5c184fe8affc28fc5734dcda1db06f29d551fa7ed0070945302a260",
+      "cliSha256": "3bb2c921f4a7bf47ee570cb6d5fd46974afe849f1221f1e54d537570330630a3"
+    },
+    "B": {
+      "sha": "8264d197c2683120a2d99218998e7ce5c84e2098",
+      "packageSourceHash": "623fe892995f8a997b8c41a6ad4f60197b8852f82009c05d03d22404f3781cb1",
+      "treeSha256": "b67d3efb9edfe399a9b7bf6a8af5826a32803186874aed6443e03266318ca82f",
+      "cliSha256": "06abde32be3798c8a2b271e800776c2634b17ab1d1bb4b7eb0854f5c8c2e28ca"
+    }
+  },
+  "core": {
+    "version": "22.3.7",
+    "integrity": "sha512-NfJkOT9K5yvCzWg6ozMoQY+EgzWo4jt9mFO/5SQXf8sE+rcfRxq5nI9q3BsQQYdMg6Wb7yG8V6clSjK6rdaDEQ==",
+    "vendorSha256": "774f9e93bf5e042a79962d76cb9c5a6cf4bf0794f056a607c04615e703dd83b1",
+    "publicDeclarationsSha256": "f9c29b7923c5f15d6589a9d77044f0e4a654f2c5f00805ee5ae4b48621ce62bd"
+  },
+  "chromiumSha256": "24eb0a14de64ab0c9c2e283a5512ca817db64af8fd853cdb4d818f19a8e23b9b",
+  "fixtures": {
+    "agent-fixtures": "ef659fa551809c1281989d329d04c6998f26bc58630b66b624e072cd93b49b7d",
+    "early-loop-heldout-files": "6c68f2cdf8ae95df29e9e9628714003a1826d52264344ce39ab5614358fcb8ff"
+  },
+  "methodFiles": {
+    "agent-benchmark.py": "0f5c05d6f0d2b5de77ce6b308ffed53140aa708555f649e589f1995a7224dbcc",
+    "agent-browser.py": "0d5bde8aeabb5ed961868601e070f0bd063ccd054f893df9ffe804b1d449df9c",
+    "agent-inspect.py": "a5900c6a056b2aec5537c019697b08a828ad2615d2d349e1354b16e8011fe8d8",
+    "agent-boot.py": "781737eb96cb0194049be49e3685513169b13a2e66075d873d3fa3027d7eaa7e",
+    "openai-repair-browser.py": "90ed6a130199ce1e65fbc57b33a8403d79b891c27bc0425f5e2512078423a0e4",
+    "early-loop-agent.py": "b98499be436581570834878044ad3f9fa02c7e350854ff5880a88f615595fe30",
+    "early-loop-provider.py": "10c6cb4cceb173db5bc3875c28bcd7349da3d3c638ad617cdffa7da675aa6ee3",
+    "early-loop-heldout.py": "ef1ab35306469953fa3f82e5a8db7dac4487ea35dac4d413ac9dfe930725f7a7",
+    "early-loop-heldout-view.js": "4fdb6776de48c1950f49041557b6d5a5aa780d69844fae1195c3209a92f14504",
+    "early-loop-matrix.py": "d2a36343ff18a177de9f760c9c455119576e02b840472a4300264a6c72f7c4f9",
+    "loop-observer.py": "4f4271964ba676896550fa7ba8d4c270a31c1e3ff2175ed8a59752c14db7f52e",
+    "loop-observer-input.py": "d3454e19bb659f8e3e53c2452b37e50c400d840dd4456a7bdeee853412ff4236",
+    "loop-observer-recheck.py": "bcb1201ab08b87ae9aef7bac755389a471f70ffd179803b49c5ab7a455c49a83",
+    "early-loop-heldout-blind.py": "1d883faa18bf5d759e88b8a12b5403526667f159f1e16ca4e10afc0530ff43a2",
+    "early-loop-heldout-blind-ink.py": "483fd2b85214398ec4c9772b4e06a28eb2dd163f2f7c06ddfb557a8c085fa080",
+    "task-visual.py": "ad63687d4467fd57dde9eb4005955248e9f54abe7b0fbf8dbe0860319eb6b664",
+    "task-visual-dom.js": "a03cc6b5d4f2e570f349b387c84806b3ab3dbdc9197a2bb3c3617576c67a0a53",
+    "task-visual-chosen.py": "a24afaf0ec24c85c5797262cb97ee8e7cc6637cb4f13e30227b43b57b2d67cc7",
+    "task-visual-adjudicate.py": "6bf0ddf5e29ac479dedcd2b7770ce835aac7b62091992afefda6202520f8eea3",
+    "model-family-actor.py": "197354b03bb62e8f2c45f611426e42a029f458b68e6e6c2602b8ac36d4134de7",
+    "model-family-matrix.py": "a4e821ba4d7473425faacbff31c430880387f6a9baa3d62b3b5c3f27aa5b230f",
+    "model-family-method.md": "3428c303d460563b56ec4e8b9fde160fbe31b1b27b22a3636a0afcba705fe4bc",
+    "model-family-provider.py": "4de549f8eb70340ce80abf6ba7b1058ed468390a02e6e30e54a0d8e5cc3dd1dc",
+    "model-family-prices.json": "b04c4ec34a0df0231e4ac95c5ce9f099431c14643ee923d6564150d07adf9622",
+    "model-family-grade.py": "6c92345d464da42271087c67d450a9188531a5dccf3c300b54b386d0c50f910f"
+  },
+  "toolSchemaSha256": "837471d938693fce9df6e05cfc7653bebd94cdf344bdf65b3a007508fadb9194",
+  "absoluteUSD": "8.75",
+  "smokeMaxUSD": ".025",
+  "primaryMaxUSD": "8.56",
+  "portableMinimumUSD": "1.695",
+  "repeatAllMinimumUSD": "6.66",
+  "repeatLunaSolMinimumUSD": "1.78",
+  "cellLimits": {
+    "gpt-6-luna": {
+      "existing": {
+        "turns": 24,
+        "per_output": 4500,
+        "total_output": 24000,
+        "total_input": 165000,
+        "tools": 24,
+        "window": 11500,
+        "cell_usd": ".055",
+        "final_output": 640
+      },
+      "new": {
+        "turns": 24,
+        "per_output": 4500,
+        "total_output": 24000,
+        "total_input": 165000,
+        "tools": 24,
+        "window": 11500,
+        "cell_usd": ".050",
+        "final_output": 640
+      },
+      "handoff": {
+        "turns": 24,
+        "per_output": 4500,
+        "total_output": 24000,
+        "total_input": 165000,
+        "tools": 24,
+        "window": 11500,
+        "cell_usd": ".035",
+        "final_output": 640
+      },
+      "heldout": {
+        "turns": 24,
+        "per_output": 4500,
+        "total_output": 24000,
+        "total_input": 165000,
+        "tools": 24,
+        "window": 11500,
+        "cell_usd": ".040",
+        "final_output": 640
+      },
+      "copy": {
+        "turns": 7,
+        "per_output": 768,
+        "total_output": 2300,
+        "total_input": 20000,
+        "tools": 7,
+        "window": 6000,
+        "cell_usd": ".015",
+        "final_output": 240
+      },
+      "backend": {
+        "turns": 7,
+        "per_output": 768,
+        "total_output": 2300,
+        "total_input": 20000,
+        "tools": 7,
+        "window": 6000,
+        "cell_usd": ".015",
+        "final_output": 240
+      }
+    },
+    "gpt-6.2-sol": {
+      "existing": {
+        "turns": 24,
+        "per_output": 4500,
+        "total_output": 24000,
+        "total_input": 165000,
+        "tools": 24,
+        "window": 11500,
+        "cell_usd": ".36",
+        "final_output": 640
+      },
+      "new": {
+        "turns": 24,
+        "per_output": 4500,
+        "total_output": 24000,
+        "total_input": 165000,
+        "tools": 24,
+        "window": 11500,
+        "cell_usd": ".24",
+        "final_output": 640
+      },
+      "handoff": {
+        "turns": 24,
+        "per_output": 4500,
+        "total_output": 24000,
+        "total_input": 165000,
+        "tools": 24,
+        "window": 11500,
+        "cell_usd": ".15",
+        "final_output": 640
+      },
+      "heldout": {
+        "turns": 24,
+        "per_output": 4500,
+        "total_output": 24000,
+        "total_input": 165000,
+        "tools": 24,
+        "window": 11500,
+        "cell_usd": ".19",
+        "final_output": 640
+      },
+      "copy": {
+        "turns": 7,
+        "per_output": 768,
+        "total_output": 2300,
+        "total_input": 20000,
+        "tools": 7,
+        "window": 6000,
+        "cell_usd": ".04",
+        "final_output": 240
+      },
+      "backend": {
+        "turns": 7,
+        "per_output": 768,
+        "total_output": 2300,
+        "total_input": 20000,
+        "tools": 7,
+        "window": 6000,
+        "cell_usd": ".04",
+        "final_output": 240
+      }
+    },
+    "gpt-6.2-astra": {
+      "existing": {
+        "turns": 24,
+        "per_output": 4500,
+        "total_output": 24000,
+        "total_input": 165000,
+        "tools": 24,
+        "window": 11500,
+        "cell_usd": "1.28",
+        "final_output": 640
+      },
+      "new": {
+        "turns": 24,
+        "per_output": 4500,
+        "total_output": 24000,
+        "total_input": 165000,
+        "tools": 24,
+        "window": 11500,
+        "cell_usd": ".78",
+        "final_output": 640
+      },
+      "handoff": {
+        "turns": 24,
+        "per_output": 4500,
+        "total_output": 24000,
+        "total_input": 165000,
+        "tools": 24,
+        "window": 11500,
+        "cell_usd": ".38",
+        "final_output": 640
+      },
+      "heldout": {
+        "turns": 24,
+        "per_output": 4500,
+        "total_output": 24000,
+        "total_input": 165000,
+        "tools": 24,
+        "window": 11500,
+        "cell_usd": ".47",
+        "final_output": 640
+      },
+      "copy": {
+        "turns": 7,
+        "per_output": 768,
+        "total_output": 2300,
+        "total_input": 20000,
+        "tools": 7,
+        "window": 6000,
+        "cell_usd": ".07",
+        "final_output": 240
+      },
+      "backend": {
+        "turns": 7,
+        "per_output": 768,
+        "total_output": 2300,
+        "total_input": 20000,
+        "tools": 7,
+        "window": 6000,
+        "cell_usd": ".07",
+        "final_output": 240
+      }
+    }
+  },
+  "reasoning": "low",
+  "primaryCases": [
+    "existing",
+    "new",
+    "handoff"
+  ],
+  "transferCase": "heldout",
+  "controlCases": [
+    "copy",
+    "backend"
+  ],
+  "schedule": [
+    {
+      "id": "registered-existing-gpt-6-luna-A-1",
+      "case": "existing",
+      "model": "gpt-6-luna",
+      "arm": "A",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-existing-gpt-6-luna-B-1",
+      "case": "existing",
+      "model": "gpt-6-luna",
+      "arm": "B",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-existing-gpt-6.2-sol-B-1",
+      "case": "existing",
+      "model": "gpt-6.2-sol",
+      "arm": "B",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-existing-gpt-6.2-sol-A-1",
+      "case": "existing",
+      "model": "gpt-6.2-sol",
+      "arm": "A",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-existing-gpt-6.2-astra-A-1",
+      "case": "existing",
+      "model": "gpt-6.2-astra",
+      "arm": "A",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-existing-gpt-6.2-astra-B-1",
+      "case": "existing",
+      "model": "gpt-6.2-astra",
+      "arm": "B",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-new-gpt-6.2-sol-B-1",
+      "case": "new",
+      "model": "gpt-6.2-sol",
+      "arm": "B",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-new-gpt-6.2-sol-A-1",
+      "case": "new",
+      "model": "gpt-6.2-sol",
+      "arm": "A",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-new-gpt-6.2-astra-A-1",
+      "case": "new",
+      "model": "gpt-6.2-astra",
+      "arm": "A",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-new-gpt-6.2-astra-B-1",
+      "case": "new",
+      "model": "gpt-6.2-astra",
+      "arm": "B",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-new-gpt-6-luna-B-1",
+      "case": "new",
+      "model": "gpt-6-luna",
+      "arm": "B",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-new-gpt-6-luna-A-1",
+      "case": "new",
+      "model": "gpt-6-luna",
+      "arm": "A",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-handoff-gpt-6.2-astra-A-1",
+      "case": "handoff",
+      "model": "gpt-6.2-astra",
+      "arm": "A",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-handoff-gpt-6.2-astra-B-1",
+      "case": "handoff",
+      "model": "gpt-6.2-astra",
+      "arm": "B",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-handoff-gpt-6-luna-B-1",
+      "case": "handoff",
+      "model": "gpt-6-luna",
+      "arm": "B",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-handoff-gpt-6-luna-A-1",
+      "case": "handoff",
+      "model": "gpt-6-luna",
+      "arm": "A",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-handoff-gpt-6.2-sol-A-1",
+      "case": "handoff",
+      "model": "gpt-6.2-sol",
+      "arm": "A",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-handoff-gpt-6.2-sol-B-1",
+      "case": "handoff",
+      "model": "gpt-6.2-sol",
+      "arm": "B",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-heldout-gpt-6-luna-B-1",
+      "case": "heldout",
+      "model": "gpt-6-luna",
+      "arm": "B",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-heldout-gpt-6-luna-A-1",
+      "case": "heldout",
+      "model": "gpt-6-luna",
+      "arm": "A",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-heldout-gpt-6.2-sol-A-1",
+      "case": "heldout",
+      "model": "gpt-6.2-sol",
+      "arm": "A",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-heldout-gpt-6.2-sol-B-1",
+      "case": "heldout",
+      "model": "gpt-6.2-sol",
+      "arm": "B",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-heldout-gpt-6.2-astra-B-1",
+      "case": "heldout",
+      "model": "gpt-6.2-astra",
+      "arm": "B",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-heldout-gpt-6.2-astra-A-1",
+      "case": "heldout",
+      "model": "gpt-6.2-astra",
+      "arm": "A",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-copy-gpt-6.2-sol-A-1",
+      "case": "copy",
+      "model": "gpt-6.2-sol",
+      "arm": "A",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-copy-gpt-6.2-sol-B-1",
+      "case": "copy",
+      "model": "gpt-6.2-sol",
+      "arm": "B",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-copy-gpt-6.2-astra-B-1",
+      "case": "copy",
+      "model": "gpt-6.2-astra",
+      "arm": "B",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-copy-gpt-6.2-astra-A-1",
+      "case": "copy",
+      "model": "gpt-6.2-astra",
+      "arm": "A",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-copy-gpt-6-luna-A-1",
+      "case": "copy",
+      "model": "gpt-6-luna",
+      "arm": "A",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-copy-gpt-6-luna-B-1",
+      "case": "copy",
+      "model": "gpt-6-luna",
+      "arm": "B",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-backend-gpt-6.2-astra-B-1",
+      "case": "backend",
+      "model": "gpt-6.2-astra",
+      "arm": "B",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-backend-gpt-6.2-astra-A-1",
+      "case": "backend",
+      "model": "gpt-6.2-astra",
+      "arm": "A",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-backend-gpt-6-luna-A-1",
+      "case": "backend",
+      "model": "gpt-6-luna",
+      "arm": "A",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-backend-gpt-6-luna-B-1",
+      "case": "backend",
+      "model": "gpt-6-luna",
+      "arm": "B",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-backend-gpt-6.2-sol-B-1",
+      "case": "backend",
+      "model": "gpt-6.2-sol",
+      "arm": "B",
+      "rep": 1,
+      "cohort": "registered"
+    },
+    {
+      "id": "registered-backend-gpt-6.2-sol-A-1",
+      "case": "backend",
+      "model": "gpt-6.2-sol",
+      "arm": "A",
+      "rep": 1,
+      "cohort": "registered"
+    }
+  ],
+  "possiblePortable": [
+    {
+      "id": "portable-existing-gpt-6-luna-B-1",
+      "case": "existing",
+      "model": "gpt-6-luna",
+      "arm": "B",
+      "rep": 1,
+      "cohort": "portable"
+    },
+    {
+      "id": "portable-existing-gpt-6.2-sol-B-1",
+      "case": "existing",
+      "model": "gpt-6.2-sol",
+      "arm": "B",
+      "rep": 1,
+      "cohort": "portable"
+    },
+    {
+      "id": "portable-existing-gpt-6.2-astra-B-1",
+      "case": "existing",
+      "model": "gpt-6.2-astra",
+      "arm": "B",
+      "rep": 1,
+      "cohort": "portable"
+    }
+  ],
+  "possibleRepeat": [
+    {
+      "id": "repeat-existing-gpt-6-luna-B-2",
+      "case": "existing",
+      "model": "gpt-6-luna",
+      "arm": "B",
+      "rep": 2,
+      "cohort": "repeat"
+    },
+    {
+      "id": "repeat-existing-gpt-6-luna-A-2",
+      "case": "existing",
+      "model": "gpt-6-luna",
+      "arm": "A",
+      "rep": 2,
+      "cohort": "repeat"
+    },
+    {
+      "id": "repeat-existing-gpt-6.2-sol-A-2",
+      "case": "existing",
+      "model": "gpt-6.2-sol",
+      "arm": "A",
+      "rep": 2,
+      "cohort": "repeat"
+    },
+    {
+      "id": "repeat-existing-gpt-6.2-sol-B-2",
+      "case": "existing",
+      "model": "gpt-6.2-sol",
+      "arm": "B",
+      "rep": 2,
+      "cohort": "repeat"
+    },
+    {
+      "id": "repeat-existing-gpt-6.2-astra-B-2",
+      "case": "existing",
+      "model": "gpt-6.2-astra",
+      "arm": "B",
+      "rep": 2,
+      "cohort": "repeat"
+    },
+    {
+      "id": "repeat-existing-gpt-6.2-astra-A-2",
+      "case": "existing",
+      "model": "gpt-6.2-astra",
+      "arm": "A",
+      "rep": 2,
+      "cohort": "repeat"
+    },
+    {
+      "id": "repeat-new-gpt-6.2-sol-A-2",
+      "case": "new",
+      "model": "gpt-6.2-sol",
+      "arm": "A",
+      "rep": 2,
+      "cohort": "repeat"
+    },
+    {
+      "id": "repeat-new-gpt-6.2-sol-B-2",
+      "case": "new",
+      "model": "gpt-6.2-sol",
+      "arm": "B",
+      "rep": 2,
+      "cohort": "repeat"
+    },
+    {
+      "id": "repeat-new-gpt-6.2-astra-B-2",
+      "case": "new",
+      "model": "gpt-6.2-astra",
+      "arm": "B",
+      "rep": 2,
+      "cohort": "repeat"
+    },
+    {
+      "id": "repeat-new-gpt-6.2-astra-A-2",
+      "case": "new",
+      "model": "gpt-6.2-astra",
+      "arm": "A",
+      "rep": 2,
+      "cohort": "repeat"
+    },
+    {
+      "id": "repeat-new-gpt-6-luna-A-2",
+      "case": "new",
+      "model": "gpt-6-luna",
+      "arm": "A",
+      "rep": 2,
+      "cohort": "repeat"
+    },
+    {
+      "id": "repeat-new-gpt-6-luna-B-2",
+      "case": "new",
+      "model": "gpt-6-luna",
+      "arm": "B",
+      "rep": 2,
+      "cohort": "repeat"
+    },
+    {
+      "id": "repeat-handoff-gpt-6.2-astra-B-2",
+      "case": "handoff",
+      "model": "gpt-6.2-astra",
+      "arm": "B",
+      "rep": 2,
+      "cohort": "repeat"
+    },
+    {
+      "id": "repeat-handoff-gpt-6.2-astra-A-2",
+      "case": "handoff",
+      "model": "gpt-6.2-astra",
+      "arm": "A",
+      "rep": 2,
+      "cohort": "repeat"
+    },
+    {
+      "id": "repeat-handoff-gpt-6-luna-A-2",
+      "case": "handoff",
+      "model": "gpt-6-luna",
+      "arm": "A",
+      "rep": 2,
+      "cohort": "repeat"
+    },
+    {
+      "id": "repeat-handoff-gpt-6-luna-B-2",
+      "case": "handoff",
+      "model": "gpt-6-luna",
+      "arm": "B",
+      "rep": 2,
+      "cohort": "repeat"
+    },
+    {
+      "id": "repeat-handoff-gpt-6.2-sol-B-2",
+      "case": "handoff",
+      "model": "gpt-6.2-sol",
+      "arm": "B",
+      "rep": 2,
+      "cohort": "repeat"
+    },
+    {
+      "id": "repeat-handoff-gpt-6.2-sol-A-2",
+      "case": "handoff",
+      "model": "gpt-6.2-sol",
+      "arm": "A",
+      "rep": 2,
+      "cohort": "repeat"
+    }
+  ],
+  "smokeRegistrationFileSha256": "1da1842ff2f148c1e4b8c1920a7f2e23ec58dd8dc98b567be335c203432974ae"
+}
