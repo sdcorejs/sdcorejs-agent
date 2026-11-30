@@ -14,7 +14,7 @@ const packageRoot = fileURLToPath(new URL('..', import.meta.url));
 const source = path.join(packageRoot, 'skills');
 const ownership = '.sdcorejs-agent.json';
 const usage = `Usage: sdcorejs-agent list
-       sdcorejs-agent review-ui
+       sdcorejs-agent review-ui [--guide]
        sdcorejs-agent verify-ui [--current observer.json] < completion-input.json
        sdcorejs-agent install|uninstall --agent codex|claude-code|opencode --scope project|user [--dry-run]`;
 

@@ -248,12 +248,9 @@ Image + PRD mapping:
 
 ## Core-First Implementation Policy
 
-Before the first edit in a Core app, trace the requested action from the control
-to the handler and any service that owns its state change. For each affected
-Core capability, open its installed public declaration and the nearest project
-consumer. Follow a wrapper through its provider to the call that performs the
-job. Choose the fitting Core API or project wrapper, or record the specific gap
-and the source you checked.
+Before the first edit in a Core app, trace the requested control through its
+handler, wrapper and provider to the state change. Read that owner and its
+nearest callers to see which fields and behavior they depend on.
 
 ```sh
 node _refs/angular/core-docs-fetch.mjs --cwd <app> --installed-api <keyword>
@@ -261,13 +258,19 @@ node _refs/angular/core-docs-fetch.mjs --cwd <app> --installed-api <public-subpa
 rg -n -F '<public import>' <affected-feature> <project-shared-source>
 ```
 
-Run the offline lookup from the workspace package declaring Core. It returns
-the installed version, public import and declaration path. With file tools
-alone, read the target package's `package.json` exports
-and follow the relevant `types` entry or root barrel. Open the actual project
-handler even if the import search finds no consumer. In the first working
-slice, exercise the action and observe the result it should produce through
-that API. An import or a rendered selector alone leaves the behavior unverified.
+Run the offline lookup in the app declaring Core. Search for one capability,
+then read the matching declaration and any barrel re-export for its actual
+method or inputs. On a miss, use the package's public groups to find a subpath.
+With file tools alone, follow its `package.json` exports to the `types` entry.
+Record a specific gap if the installed API cannot perform the job.
+
+Make the first change in the owner, keeping its public contract, provider and
+the project's working bootstrap syntax. Reuse the existing renderer for fields
+the feature still needs. Exercise the control and observe the service result.
+When a fallback can produce the same screen, verify which implementation
+handled the action. For persistence, reload and read back the value. If the
+route fails to mount, inspect the browser exception and repair it before
+continuing with presentation.
 
 Prefer reuse in this order:
 

@@ -80,13 +80,16 @@ The UI preflight also searches `.sdcorejs/design/specs/**` and
 states, copy, and visual direction are settled before code generation.
 
 For direct and planned UI work, apply `_refs/shared/ui-self-review.md` before
-editing and start its browser review at the first runnable change.
+editing. Use `_refs/shared/ui-implementation-brief.md` to plan the first runnable
+change, then exercise that change in the browser.
 
-In a Core app, before the first edit, trace the requested action from the control
-to the project code that performs its state change. Open the installed public
-declaration for the affected component or backing service. Follow the
-[Core-first policy](_refs/angular/write-code/input-analysis.md#core-first-implementation-policy)
-and exercise the chosen API through that action in the first working slice.
+In a Core app, before the first edit, read the action's handler and state
+owner. Search the installed package by capability, then open the matching
+public declaration. On a miss, retry with a public subpath. Follow the
+[Core-first policy](_refs/angular/write-code/input-analysis.md#core-first-implementation-policy).
+Wire the first working slice through that owner, preserving its callers and
+Angular bootstrap. Exercise the action and read back the result, including
+after reload when it must persist.
 
 ## Explicit `technical-prototype` profile
 

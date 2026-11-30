@@ -343,3 +343,155 @@ test('an invalid first observation leaves the new checkout unverified and retain
   assert.deepEqual(result.initial.evidence_refs, ['artifact://editor/controls']);
   assert.deepEqual(result.last_failure, result.initial);
 });
+
+function assertionFailure(source) {
+  const record = focused(source);
+  Object.assign(record, { redactions_applied: true, status: { result: 'fail', execution: 'executed', evidence: 'current' } });
+  Object.assign(record.runs[0], { exit_code: 1, output_digest: 'sha256:v1:' + '8'.repeat(64), failed_assertion: {
+    target_id: 'editor', fixture_id: 'controls', checkpoint_id: 'labels', expected: 'published', observed: 'draft',
+    summary: 'The primary action saved the wrong state.', redactions_applied: true,
+  } });
+  return record;
+}
+
+test('a source-bound failing task assertion on a passing screen reaches the actor and a verified recapture', async () => {
+  let received;
+  const result = await runUiReviewLoop({ current: entered(), repairAllowed: true, feedbackFormat: 'brief',
+    observe: ({ round, source }) => observation(source, true, round > 0),
+    verify: ({ round, source }) => round ? focused(source) : assertionFailure(source),
+    repair: request => { received = request; return { source: second }; },
+  });
+  assert.deepEqual([result.status, result.initial.status, result.initial.ui_status, result.repairs], ['complete', 'partial', 'PASS', 1]);
+  assert.ok(received.brief.issues.some(i => i.kind === 'test' && i.expected === 'published' && i.observed === 'draft'));
+  assert.ok(result.initial.evidence_refs.includes('sha256:v1:' + '8'.repeat(64)));
+  assert.ok(!Object.hasOwn(received, 'findings') && !Object.hasOwn(received, 'blockers'));
+});
+
+test('claimed test failures cannot grant a write without a current, redacted run, an approved assertion and its real surface', async () => {
+  for (const invalidate of [
+    r => { r.associated_HEAD_or_diff = second; }, r => { r.status.execution = 'blocked'; },
+    r => { r.status.evidence = 'stale'; }, r => { r.runs[0].interrupted = true; }, r => { r.runs[0].stale = true; },
+    r => { r.runs[0].exit_code = 0; }, r => { delete r.runs[0].output_digest; }, r => { delete r.runs[0].failed_assertion; },
+    r => { r.runs[0].redactions_applied = false; }, r => { r.runs[0].failed_assertion.redactions_applied = false; },
+    r => { r.runs[0].failed_assertion.expected = r.runs[0].failed_assertion.observed; },
+    r => { r.runs[0].failed_assertion.fixture_id = 'another-tenant'; },
+    r => { r.runs[0].failed_assertion.checkpoint_id = 'billing'; },
+    r => { r.runs[0].failed_assertion.target_id = 'outside-scope'; },
+  ]) {
+    const record = assertionFailure(first);
+    invalidate(record);
+    const run = await runUiReviewLoop({ current: entered(), repairAllowed: true,
+      observe: () => observation(first, true, false), verify: () => record, repair: stop });
+    assert.deepEqual([run.status, run.repairs], ['partial', 0]);
+  }
+});
+
+function manyFailures(source) {
+  const o = coreObservation(source, false, 'required-fix');
+  const old = o.current.ui_captures[0];
+  const review = o.test_evidence.ui_self_review[0];
+  const t = o.current.ui_self_review.targets[0];
+  t.fixtures = Array.from({ length: 18 }, (_, i) => ({ id: 'sample' + i, basis: 'Supported record ' + i,
+    kind: i === 0 ? 'typical' : 'boundary' }));
+  o.current.validation_map[0].ui_self_review = [t];
+  o.current.ui_captures = [];
+  o.test_evidence.ui_self_review = o.test_evidence.ui_self_review.slice(1);
+  for (const fixture of t.fixtures) {
+    const bound = { fixture_id: fixture.id, evidence_ref: 'artifact://editor/' + fixture.id };
+    o.current.ui_captures.push({ ...old, ...bound });
+    o.test_evidence.ui_self_review.push({ ...review, ...bound });
+    o.details.push({ ...bound, redactions_applied: true, checkpoint_id: 'other', summary: 'PRIVATE OTHER CHECK' },
+      { ...bound, redactions_applied: true, checkpoint_id: 'labels', locator: '.primary-action', summary: 'The label wraps.',
+        example: { expected: 'Save and publish', observed: 'Save' } });
+  }
+  const focus = assertionFailure(source);
+  focus.runs[0].failed_assertion.fixture_id = 'sample0';
+  Object.assign(o.test_evidence, focus);
+  return o;
+}
+
+test('compact repair uses one example per failing obligation, keeps source and test failures, and preserves all blockers on delivery', async () => {
+  const o = manyFailures(first);
+  let message;
+  const result = await runUiReviewLoop({ current: o.current, repairAllowed: true, observe: () => o,
+    repair: req => { message = req; return null; } });
+  assert.ok(message.findings.some(f => f.check_id === 'core-reuse'), 'Core source finding was crowded out');
+  assert.deepEqual(new Set(message.brief.issues.map(i => i.kind)), new Set(['source', 'test', 'visual']));
+  const visual = message.brief.issues.find(i => i.kind === 'visual');
+  assert.deepEqual(visual.example, { expected: 'Save and publish', observed: 'Save' });
+  assert.equal(visual.occurrences, 18);
+  assert.doesNotMatch(JSON.stringify(message.brief), /PRIVATE OTHER/);
+  assert.ok(Buffer.byteLength(JSON.stringify(message.brief)) <= 3072);
+  assert.equal(result.initial.blockers.filter(b => b.code === 'UI_REVIEW_CHECKPOINT_MISMATCH').length, 18);
+});
+
+test('the portable actor brief equals programmatic output and respects a strict UTF-8 limit', async () => {
+  const o = manyFailures(first);
+  const target = o.current.ui_self_review.targets[0];
+  target.checkpoints = Array.from({ length: 15 }, (_, i) => ({ id: 'checkpoint' + i, expected: '中'.repeat(140) }));
+  for (const capture of [...o.current.ui_captures, ...o.test_evidence.ui_self_review.filter(r => r.kind === 'running-app')]) {
+    capture.observations = target.checkpoints.map(p => ({ id: p.id, observed: '🪴'.repeat(140) }));
+  }
+  const start = { type: 'start', current: o.current, repairAllowed: true, feedbackFormat: 'brief' };
+  let interactive;
+  const result = await runUiReviewLoop({ ...start, observe: () => o,
+    repair: r => { interactive = r; return null; } });
+  const script = fileURLToPath(new URL('../../_refs/harness/ui-review-loop.mjs', import.meta.url));
+  const reply = spawnSync(process.execPath, [script], { encoding: 'utf8',
+    input: [start, { id: 1, result: o }, { id: 2, result: null }].map(x => JSON.stringify(x)).join('\n') + '\n', maxBuffer: 2 ** 20 });
+  const events = reply.stdout.trim().split('\n').map(s => JSON.parse(s));
+  assert.equal(reply.status, 1, reply.stderr);
+  const repair = events.find(e => e.type === 'repair');
+  assert.ok(repair.brief);
+  assert.deepEqual(repair.brief, interactive.brief);
+  assert.equal(repair.brief.source, first);
+  assert.ok(repair.brief.issues.some(i => i.kind === 'source') && repair.brief.issues.some(i => i.kind === 'visual'));
+  assert.ok(repair.brief.omitted > 0);
+  assert.ok(Buffer.byteLength(JSON.stringify(repair.brief)) <= 3072);
+  assert.ok(Buffer.byteLength(JSON.stringify(repair)) < 3300);
+  assert.deepEqual(events.at(-1).blockers, result.blockers);
+});
+
+test('a partially observed approved surface can be remeasured once with the missing fixture, without granting an edit', async () => {
+  const o = observation(first, true);
+  const t = o.current.ui_self_review.targets[0];
+  t.fixtures = [{ id: 'controls', kind: 'typical', basis: 'Ordinary actions' }, { id: 'long', kind: 'boundary', basis: 'Long labels' }];
+  o.current.validation_map[0].ui_self_review = [t];
+  const requests = [];
+  const result = await runUiReviewLoop({ current: o.current, repairAllowed: true, repair: stop, verify: stop, observe: req => {
+    requests.push(req);
+    return o;
+  } });
+  assert.equal(requests.length, 2);
+  assert.ok(requests[1].missing.some(b => b.path.includes('long')));
+  assert.equal(result.status, 'partial');
+  assert.equal(result.repairs, 0);
+});
+
+test('an additionally observed surface cannot grant repair authority for a focused failure outside the original task', async () => {
+  const initial = entered();
+  const o = observation(first, true, false);
+  const extra = { ...o.current.ui_self_review.targets[0], id: 'preferences', route: '/preferences' };
+  o.current.ui_self_review.targets = [...o.current.ui_self_review.targets, extra];
+  const changed = { target_id: extra.id, route: extra.route, evidence_ref: 'artifact://preferences/controls' };
+  o.current.ui_captures.push({ ...o.current.ui_captures[0], ...changed });
+  o.test_evidence.ui_self_review.push({ ...o.test_evidence.ui_self_review[0], ...changed });
+  const run = assertionFailure(first);
+  run.runs[0].failed_assertion.target_id = extra.id;
+  const result = await runUiReviewLoop({ current: initial, repairAllowed: true, observe: () => o, verify: () => run, repair: stop });
+  assert.deepEqual([result.status, result.ui_status, result.repairs], ['partial', 'PASS', 0]);
+});
+
+test('the compact comparison retains distinguishing endings on long labels', async () => {
+  const o = observation(first, true);
+  const prefix = 'Engineering stock '.repeat(21);
+  const expected = prefix + '100 m', observed = prefix + '305 m';
+  o.current.ui_self_review.targets[0].checkpoints[0].expected = expected;
+  o.current.validation_map[0].ui_self_review = o.current.ui_self_review.targets;
+  for (const row of [o.current.ui_captures[0], o.test_evidence.ui_self_review[0]]) row.observations[0].observed = observed;
+  let issue;
+  await runUiReviewLoop({ current: o.current, repairAllowed: true, feedbackFormat: 'brief', observe: () => o,
+    repair: req => { issue = req.brief.issues[0]; return null; } });
+  assert.ok(issue.expected.endsWith('100 m'));
+  assert.ok(issue.observed.endsWith('305 m'));
+});

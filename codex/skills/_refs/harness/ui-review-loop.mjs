@@ -1,8 +1,9 @@
 // The host owns the checkout, approved scope, browser, test runner and edit authority.
 // Only redacted adjudicated findings cross from the observer to the repair actor.
+import { readFile } from 'node:fs/promises';
 import { isDeepStrictEqual } from 'node:util';
 import { evaluateImplementationCompletion } from './communication-economy.mjs';
-import { isUiFingerprint, isUiText, preservesUiReviewScope, projectUiCaptureManifest,
+import { isUiFingerprint, isUiObservation, isUiText, preservesUiReviewScope, projectUiCaptureManifest,
   uiFreshnessFields, uiSurfaceFields } from '../shared/ui-self-review.mjs';
 
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -18,10 +19,12 @@ function partial(code, message, prior = absent) {
 }
 
 const safe = (value, limit = 160) => isUiText(value) ? value.slice(0, limit) : undefined;
-const scalar = value => typeof value === 'string' ? safe(value) : value;
+const scalar = value => short(value, 160);
+const observable = value => value === null || value === '' || isUiObservation(value);
+const comparison = value => object(value) && observable(value.expected) && observable(value.observed) && value.expected !== value.observed;
 const currentRecord = (record, current) => uiFreshnessFields.every(k => isUiText(current[k]) && record[k] === current[k]);
 const surface = [...uiSurfaceFields, 'content_width_css_px'];
-const findingKey = f => JSON.stringify([f.evidence_ref, f.target_id, f.fixture_id, f.checkpoint_id, f.check_id, f.expected, f.observed]);
+const findingKey = f => JSON.stringify([f.evidence_ref, f.target_id, f.fixture_id, f.checkpoint_id, f.check_id, f.output_digest, f.expected, f.observed]);
 
 function retainBlockers(prior, blockers) {
   const extra = blockers.filter(b => !prior.blockers.some(p => p.path === b.path && p.code === b.code));
@@ -33,6 +36,18 @@ function acceptedCaptures(current, assessed) {
     currentRecord(c, current) && isUiFingerprint(c.evidence_hash) && assessed.evidence_refs.includes(c.evidence_ref));
 }
 
+function approvedTargets(current, capture, includePlanned = false) {
+  const targets = current.ui_self_review?.targets;
+  const ordinary = Array.isArray(targets) ? targets : [];
+  const declared = includePlanned ? (current.validation_map ?? []).flatMap(row => Array.isArray(row.ui_self_review) ? row.ui_self_review : []) : [];
+  const handoffs = (current.validation_map ?? []).flatMap(row => {
+    const h = row.ui_handoff;
+    return h?.source_hash && h.source_hash === current.ui_handoff_sources?.[h.source_ref] && Array.isArray(h.targets) ? h.targets : [];
+  });
+  return [...ordinary, ...declared, ...handoffs].filter(t => t?.id === capture.target_id && Array.isArray(t.checkpoints) &&
+    (t.fixtures === undefined || Array.isArray(t.fixtures)) && surface.every(k => t[k] === capture[k]) && (t.persona === undefined || t.persona === capture.persona));
+}
+
 function repairFindings(current, evidence, details, assessed, captures) {
   const paths = new Set(assessed.blockers.map(b => b.path));
   const findings = [];
@@ -42,18 +57,17 @@ function repairFindings(current, evidence, details, assessed, captures) {
     const key = findingKey(finding);
     if (seen.has(key)) return;
     seen.add(key);
-    const note = Array.isArray(details) && details.find(d => d?.redactions_applied === true && d.evidence_ref === ref);
-    findings.push({ ...finding, ...(note && {
-      locator: safe(note.locator), summary: safe(note.summary, 240),
-    }) });
+    const notes = Array.isArray(details) ? details.filter(d => d?.redactions_applied === true && d.evidence_ref === ref) : [];
+    const scoped = finding.checkpoint_id && notes.find(d => d.checkpoint_id === finding.checkpoint_id);
+    const note = scoped || notes.find(d => d.checkpoint_id === undefined);
+    findings.push({ ...finding, ...(note && { locator: safe(note.locator), summary: safe(note.summary, 240) }),
+      ...(scoped && comparison(scoped.example) && { example: { expected: scalar(scoped.example.expected), observed: scalar(scoped.example.observed) } }) });
   };
-  const handoffs = (current.validation_map ?? []).flatMap(row => row.ui_handoff?.targets ?? []);
   for (const c of captures) {
-    const ordinary = current.ui_self_review?.targets?.find(t => t.id === c.target_id);
-    for (const target of [ordinary, ...handoffs.filter(t => t.id === c.target_id)]) {
-      if (!target || !surface.every(k => target[k] === c[k]) || (target.persona !== undefined && target.persona !== c.persona)) continue;
+    for (const target of approvedTargets(current, c)) {
+      const ordinary = current.ui_self_review?.targets?.includes(target);
       const fixture = target.fixtures?.find(f => f.id === c.fixture_id);
-      const prefix = target === ordinary ? 'ui_self_review.' + target.id + '.' + c.fixture_id
+      const prefix = ordinary ? 'ui_self_review.' + target.id + '.' + c.fixture_id
         : 'validation_evidence.test_evidence.ui_handoff.' + target.id;
       for (const point of target.checkpoints) {
         if (!paths.has(prefix + '.' + point.id)) continue;
@@ -64,17 +78,81 @@ function repairFindings(current, evidence, details, assessed, captures) {
         append({ target_id: safe(c.target_id), fixture_id: safe(c.fixture_id), route: safe(c.route), state: safe(c.state),
           device: safe(c.device), persona: safe(c.persona), content_width_css_px: c.content_width_css_px,
           evidence_hash: c.evidence_hash, checkpoint_id: safe(point.id), expected: scalar(expected), observed: scalar(observed.observed) }, c.evidence_ref);
-        if (findings.length >= 12) return findings;
       }
     }
   }
   for (const r of evidence?.ui_self_review ?? []) {
     if (r.kind !== 'source-review' || r.redactions_applied !== true || !currentRecord(r, current) || r.outcome !== 'required-fix' ||
       !paths.has('ui_self_review.' + r.check_id) || !assessed.evidence_refs.includes(r.evidence_ref)) continue;
-    append({ check_id: safe(r.check_id), source_ref: safe(r.source_ref), observed: 'required-fix', expected: 'pass' }, r.evidence_ref);
-    if (findings.length >= 12) break;
+    append({ check_id: safe(r.check_id), source_ref: safe(r.source_ref), summary: safe(r.critique, 240), observed: 'required-fix', expected: 'pass' }, r.evidence_ref);
   }
   return findings;
+}
+
+// An aggregate red test can mean an unavailable dependency. Only an executed app assertion
+// on an approved checkpoint and independently captured fixture is actionable for this actor.
+function focusedFindings(current, approved, records, captures) {
+  const findings = new Map();
+  for (const record of records) {
+    if (record?.schema_version !== 2 || record.redactions_applied !== true || record.associated_HEAD_or_diff !== current.associated_HEAD_or_diff ||
+      record.status?.result !== 'fail' || record.status.execution !== 'executed' || record.status.evidence !== 'current' || !Array.isArray(record.runs)) continue;
+    for (const run of record.runs) {
+      const a = run?.failed_assertion;
+      if (run?.redactions_applied !== true || run.stale !== false || run.interrupted !== false || !Number.isInteger(run.exit_code) ||
+        run.exit_code <= 0 || ![run.run_id, run.command, run.cwd].every(isUiText) || !isUiFingerprint(run.output_digest) ||
+        a?.redactions_applied !== true || !comparison(a)) continue;
+      const capture = captures.find(c => c.target_id === a.target_id && c.fixture_id === a.fixture_id &&
+        c.observations?.some(p => p.id === a.checkpoint_id) && approvedTargets(approved, c, true).some(t =>
+          t.checkpoints.some(p => p?.id === a.checkpoint_id) && (!t.fixtures || t.fixtures.some(f => f?.id === a.fixture_id))));
+      if (!capture) continue;
+      const finding = { test_run_id: safe(run.run_id), output_digest: run.output_digest, target_id: safe(a.target_id),
+        fixture_id: safe(a.fixture_id), checkpoint_id: safe(a.checkpoint_id), expected: scalar(a.expected), observed: scalar(a.observed),
+        summary: safe(a.summary, 240), route: safe(capture.route), state: safe(capture.state), content_width_css_px: capture.content_width_css_px,
+        evidence_ref: capture.evidence_ref, evidence_hash: capture.evidence_hash };
+      findings.set(findingKey(finding), finding);
+    }
+  }
+  return [...findings.values()];
+}
+
+// Limit the serialized actor message in bytes, including JSON escaping and non-ASCII text.
+// Preserve exact proof references. A long reference can use its content digest for lookup.
+function short(value, limit) {
+  if (typeof value !== 'string' || Buffer.byteLength(value) <= limit) return value;
+  const bytes = Buffer.from(value);
+  const half = Math.floor((limit - 3) / 2);
+  return bytes.toString('utf8', 0, half).replace(/�+$/u, '') + '…' + bytes.toString('utf8', bytes.length - half).replace(/^�+/u, '');
+}
+
+function actorFeedback(source, findings) {
+  const kinds = { test: new Map(), source: new Map(), visual: new Map() };
+  for (const f of findings) {
+    const kind = f.test_run_id ? 'test' : f.check_id ? 'source' : 'visual';
+    const check = f.check_id || f.checkpoint_id;
+    const key = JSON.stringify([f.target_id, check, f.test_run_id, f.expected]);
+    const group = kinds[kind].get(key);
+    if (group) {
+      group.occurrences++;
+      if (!group.f.example && f.example) group.f = f;
+    } else kinds[kind].set(key, { kind, check, f, occurrences: 1 });
+  }
+  // One of each responsibility first. Repeated fixtures for one check share their representative.
+  const buckets = Object.values(kinds).map(groups => [...groups.values()]);
+  const groups = buckets.map(bucket => bucket.shift()).filter(Boolean).concat(...buckets);
+  const brief = { source, issues: [], omitted: groups.length };
+  for (const { kind, check, f, occurrences } of groups) {
+    const where = [f.source_ref || f.route, f.fixture_id, f.state, f.content_width_css_px && f.content_width_css_px + 'px', f.locator].filter(Boolean).join(' ');
+    const issue = { kind, check: short(check, 96), where: short(where, 144), expected: short(f.expected, 96), observed: short(f.observed, 96),
+      ...(f.summary && { symptom: short(f.summary, 160) }), ...(f.example && { example: {
+        expected: short(f.example.expected, 80), observed: short(f.example.observed, 80) } }),
+      evidence_ref: Buffer.byteLength(f.evidence_ref) <= 256 ? f.evidence_ref : f.evidence_hash || f.output_digest || f.evidence_ref,
+      ...(kind === 'test' && { run: f.output_digest }), ...(occurrences > 1 && { occurrences }) };
+    brief.issues.push(issue);
+    brief.omitted--;
+    if (Buffer.byteLength(JSON.stringify(brief)) > 3072) { brief.issues.pop(); brief.omitted++; }
+  }
+  const representatives = new Set(groups.map(group => group.f));
+  return { brief, findings: [...representatives, ...findings.filter(f => !representatives.has(f))].slice(0, 12) };
 }
 
 function matchingScope(prior, current) {
@@ -109,18 +187,19 @@ function withFocusedRun(current, observed, tests, paths, prior) {
 }
 
 export async function runUiReviewLoop({ current, test_evidence, repairAllowed = false, maxRepairs = 2,
-  skipReview = false, observe, repair, verify, signal } = {}) {
-  if (!object(current) || typeof repairAllowed !== 'boolean' || typeof skipReview !== 'boolean' ||
+  skipReview = false, feedbackFormat = 'detailed', observe, repair, verify, signal } = {}) {
+  if (!object(current) || typeof repairAllowed !== 'boolean' || typeof skipReview !== 'boolean' || !['detailed', 'brief'].includes(feedbackFormat) ||
     !Number.isInteger(maxRepairs) || maxRepairs < 0 || maxRepairs > 2) {
-    throw new TypeError('Supply the host checkout, boolean permissions and an integer maxRepairs from 0 to 2.');
+    throw new TypeError('Supply the host checkout, boolean permissions, a valid feedbackFormat and an integer maxRepairs from 0 to 2.');
   }
-  let scope = structuredClone(current);
+  const approved = structuredClone(current);
+  let scope = approved;
   test_evidence = structuredClone(test_evidence);
   let source = scope.associated_HEAD_or_diff;
   let changedPaths = scope.changed_paths;
   const before = receipt(scope, test_evidence);
   let lastFailure = before.ui_status === 'FAIL' && !invalidInput(before) ? { ...before, source } : undefined;
-  let repairs = 0, collectedAgain = false, initial, tests;
+  let repairs = 0, collectedAgain = false, missing, initial, tests;
   const sources = new Set([source]);
   const previousConditions = new Set();
   const finish = result => ({ ...result, initial: initial ?? lastFailure ?? { ...result, source }, source, repairs,
@@ -132,7 +211,8 @@ export async function runUiReviewLoop({ current, test_evidence, repairAllowed = 
   const startingBlockers = before.blockers.filter(b => b.code === 'COMPLETION_TEST_BLOCKED' ||
     ['UI_HANDOFF_CHECKPOINT_MISMATCH', 'UI_REVIEW_CHECKPOINT_MISMATCH', 'UI_REVIEW_SOURCE_FINDING'].includes(b.code));
   for (;;) {
-    const o = await callHost(observe, { round: repairs, source }, signal);
+    const o = await callHost(observe, { round: repairs, source, ...(missing?.length && { missing }) }, signal);
+    missing = undefined;
     if (!object(o?.current) || o.current.associated_HEAD_or_diff !== source || !matchingScope(scope, o.current)) {
       const unavailable = partial('UI_REVIEW_OBSERVATION_REQUIRED', 'Collect the current checkout at the approved route, state, fixture, width and environment.',
         repairs === 0 && before.ui_status === 'FAIL' ? before : absent);
@@ -172,21 +252,28 @@ export async function runUiReviewLoop({ current, test_evidence, repairAllowed = 
     } else if (test_evidence?.status && test_evidence.associated_HEAD_or_diff === source && test_evidence.status.result !== 'not-applicable') {
       assessed = withFocusedRun(scope, o.test_evidence, test_evidence, changedPaths, assessed);
     }
+    const functional = focusedFindings(scope, approved, [o.test_evidence, tests, repairs === 0 && test_evidence], captures);
+    if (functional.length) assessed = { ...assessed, evidence_refs: [...new Set([...assessed.evidence_refs, ...functional.map(f => f.output_digest)])] };
     initial ??= { ...assessed, source };
-    if (visual === 'FAIL') lastFailure = { ...assessed, source };
-    if (visual === 'UNVERIFIED' && o.retryable === true && !collectedAgain && !signal?.aborted) {
-      collectedAgain = true;
-      continue;
+    if (visual === 'FAIL' || functional.length) lastFailure = { ...assessed, source };
+    if (visual === 'UNVERIFIED' && !collectedAgain && !signal?.aborted) {
+      missing = assessed.blockers.filter(b => ['UI_REVIEW_NOT_VERIFIED', 'UI_REVIEW_CAPTURE_UNVERIFIED'].includes(b.code))
+        .slice(0, 12).map(b => ({ code: b.code, path: safe(b.path, 240) }));
+      if (o.retryable === true || (captures.length && missing.length)) { collectedAgain = true; continue; }
     }
-    if (visual !== 'FAIL' || !repairAllowed || repairs >= maxRepairs || typeof repair !== 'function' ||
-      signal?.aborted || (hasBrowserTargets && !captures.length)) return finish(assessed);
-    const findings = repairFindings(scope, o.test_evidence, o.details, assessed, captures);
-    if (!repairs) for (const f of startingFailures) {
-      if (findings.length < 12 && !findings.some(other => findingKey(other) === findingKey(f))) findings.push(f);
+    if (!(visual === 'FAIL' || (visual === 'PASS' && functional.length)) || !repairAllowed || repairs >= maxRepairs ||
+      typeof repair !== 'function' || signal?.aborted || (hasBrowserTargets && !captures.length)) return finish(assessed);
+    const findings = [...functional, ...repairFindings(scope, o.test_evidence, o.details, assessed, captures)];
+    if (!repairs) {
+      const seen = new Set(findings.map(findingKey));
+      findings.push(...startingFailures.filter(f => !seen.has(findingKey(f))));
     }
     if (!findings.length) return finish(assessed);
+    const feedback = actorFeedback(source, findings);
+    if (!feedback.brief.issues.length) return finish(assessed);
     const blockers = assessed.blockers.slice(0, 16).map(b => ({ code: safe(b.code), path: safe(b.path, 240), message: safe(b.message, 240) }));
-    const update = await callHost(repair, { round: ++repairs, source, blockers, findings }, signal);
+    const update = await callHost(repair, { round: ++repairs, source, brief: feedback.brief,
+      ...(feedbackFormat === 'detailed' && { blockers, findings: feedback.findings }) }, signal);
     if (!validSource(update?.source) || sources.has(update.source)) {
       return finish(partial('UI_REVIEW_REPAIR_UNCONFIRMED', 'A repair needs an independently identified new source before further verification.', assessed));
     }
@@ -196,7 +283,7 @@ export async function runUiReviewLoop({ current, test_evidence, repairAllowed = 
   }
 }
 
-const usage = 'Usage: sdcorejs-agent review-ui < JSONL host session (start, then correlated observe/repair/verify replies)';
+const usage = 'Usage: sdcorejs-agent review-ui --guide | sdcorejs-agent review-ui < JSONL host session (start, then correlated observe/repair/verify replies)';
 const maxLineBytes = 4 * 1024 * 1024;
 async function* frames(input) {
   let pending = Buffer.alloc(0);
@@ -217,6 +304,10 @@ async function* frames(input) {
 }
 
 export async function runUiReviewBridge(args = process.argv.slice(2), { input = process.stdin, output = process.stdout, error = process.stderr } = {}) {
+  if (args.length === 1 && args[0] === '--guide') {
+    output.write(await readFile(new URL('../shared/ui-implementation-brief.md', import.meta.url), 'utf8'));
+    return 0;
+  }
   if (args.length === 1 && ['--help', '-h'].includes(args[0])) { output.write(usage + '\n'); return 0; }
   if (args.length || input.isTTY) { error.write(usage + '\n'); return 2; }
   const stream = frames(input);
@@ -237,7 +328,7 @@ export async function runUiReviewBridge(args = process.argv.slice(2), { input = 
       } catch { invalid = true; controller.abort(); }
     };
     const result = await runUiReviewLoop({ current: start.current, test_evidence: start.test_evidence, repairAllowed: start.repairAllowed,
-      maxRepairs: start.maxRepairs, skipReview: start.skipReview, signal: controller.signal,
+      maxRepairs: start.maxRepairs, skipReview: start.skipReview, feedbackFormat: start.feedbackFormat, signal: controller.signal,
       observe: host('observe'), repair: host('repair'), verify: host('verify') });
     if (invalid) throw new TypeError();
     send({ type: 'result', ...result });

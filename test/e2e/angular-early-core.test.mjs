@@ -82,6 +82,31 @@ test('a root typings barrel and an exact single-segment public import remain dis
   assert.equal(readResult(lookup(app, './menu', '--print')).entries[0].import, alias + '/menu');
 });
 
+test('a project wrapper or framework term that misses offers installed public names without claiming a declaration read', async t => {
+  const app = await fixture(t);
+  const alias = '@sdcorejs/angular';
+  const pkg = join(app, 'node_modules', alias);
+  await put(join(app, 'package.json'), { dependencies: { [alias]: '20.1.2' } });
+  await put(join(pkg, 'index.d.ts'), 'export declare class Preferences { choose(value: string): void }');
+  await put(join(pkg, 'package.json'), { name: alias, version: '20.1.2', exports: {
+    './services/preferences': { types: './index.d.ts' },
+    './components/button': { types: './index.d.ts' },
+    './private/*': { types: './internal/*.d.ts' },
+    './scripts/preferences': './runtime.mjs',
+  } });
+  for (const [query, hint] of [
+    ['BrowserPreferences Angular Injectable', /services\/preferences/],
+    ['FeatureSettingsAdapter', /components.*services|services.*components/],
+  ]) {
+    const missed = lookup(app, query, '--print');
+    assert.notEqual(missed.status, 0);
+    assert.equal(missed.stdout, '');
+    assert.match(missed.stderr, hint);
+    assert.doesNotMatch(missed.stderr, /private|scripts|class Preferences/);
+  }
+  assert.match(readResult(lookup(app, './services/preferences', '--print')).entries[0].source, /choose\(value: string\)/);
+});
+
 test('an incidental hoisted package, a lockfile and a private declaration do not verify an API', async t => {
   const root = await fixture(t);
   const alias = '@sdcorejs/angular';
@@ -114,7 +139,7 @@ test('an incidental hoisted package, a lockfile and a private declaration do not
 
 const { SDCOREJS_UI_CORE_DEPS: deps, SDCOREJS_PLAYWRIGHT_MODULE: driver, SDCOREJS_CHROMIUM_PATH: executablePath } = process.env;
 
-test('a released Core button writes through the verified storage handle and restores the choice after reload',
+test('a released Core button can pass click and reload even when the project wrapper bypasses Core storage',
   { skip: deps ? false : 'requires the pinned CI Core and Chromium installation' }, async t => {
     assert.ok(driver && executablePath, 'Configure the existing CI Chromium and Playwright paths');
     const stage = await fixture(t);
@@ -140,38 +165,80 @@ test('a released Core button writes through the verified storage handle and rest
     const esbuild = createRequire(join(resolve(deps), 'package.json'))('esbuild');
     const bundle = await esbuild.build({ stdin: { resolveDir: app, contents: `
       import '@angular/compiler';
-      import { Component, inject, provideZonelessChangeDetection } from '@angular/core';
+      import { Component, inject, Injectable, provideZonelessChangeDetection } from '@angular/core';
       import { bootstrapApplication } from '@angular/platform-browser';
       import { SdButton } from '${button.import}';
       import { SdStorageService } from '${storage.import}';
-      class Preferences {
+      const calls = globalThis.preferenceCalls = [];
+      const create = SdStorageService.prototype.create;
+      SdStorageService.prototype.create = function(key, ...options) {
+        const handle = create.call(this, key, ...options);
+        calls.push(['create', key]);
+        return {
+          ...handle,
+          get() {
+            const value = handle.get();
+            calls.push(['get', value]);
+            return value;
+          },
+          set(value) {
+            const result = handle.set(value);
+            calls.push(['set', value]);
+            return result;
+          }
+        };
+      };
+      class ReadingPreference {
         size = inject(SdStorageService).create('reading-size', { default: 'normal' });
-        enlarge() { this.size.set('large'); }
+        read() { return this.size.get(); }
+        write(size) { this.size.set(size); }
+      }
+      Injectable({ providedIn: 'root' })(ReadingPreference);
+      class BrowserPreference extends ReadingPreference {
+        read() { return localStorage.getItem('reading-size') ?? 'normal'; }
+        write(size) { localStorage.setItem('reading-size', size); }
+      }
+      Injectable()(BrowserPreference);
+      class Preferences {
+        preference = inject(ReadingPreference);
+        enlarge() { this.preference.write('large'); }
       }
       Component({selector: 'preferences', standalone: true, imports: [SdButton],
-        template: '<sd-button (click)="enlarge()">Enlarge text</sd-button><output>{{size.get()}}</output>'
+        template: '<sd-button (click)="enlarge()">Enlarge text</sd-button><output>{{preference.read()}}</output>'
       })(Preferences);
-      bootstrapApplication(Preferences, { providers: [provideZonelessChangeDetection()] });
+      const providers = [provideZonelessChangeDetection()];
+      if (location.search === '?bypass') providers.push({ provide: ReadingPreference, useClass: BrowserPreference });
+      bootstrapApplication(Preferences, { providers });
     ` }, bundle: true, write: false, format: 'iife', target: 'es2022' });
     const { chromium } = await import(pathToFileURL(resolve(driver)));
     const browser = await chromium.launch({ executablePath, headless: true, args: ['--no-sandbox'] });
     t.after(() => browser.close());
-    const page = await browser.newPage();
-    const errors = [];
-    page.on('pageerror', error => errors.push(error.message));
     const origin = 'https://reader.test/';
-    await page.route('**/*', route => {
-      const url = route.request().url();
-      if (url === origin + 'app.js') return route.fulfill({ contentType: 'text/javascript; charset=utf-8', body: bundle.outputFiles[0].text });
-      if (url === origin) return route.fulfill({ contentType: 'text/html; charset=utf-8', body: '<preferences></preferences><script src="/app.js"></script>' });
-      return route.abort();
-    });
-    await page.goto(origin, { waitUntil: 'domcontentloaded' });
-    assert.deepEqual(errors, [], 'The Core consumer should bootstrap');
-    await page.getByText('normal', { exact: true }).waitFor();
-    await page.getByRole('button', { name: 'Enlarge text' }).click();
-    await page.getByText('large', { exact: true }).waitFor();
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await page.getByText('large', { exact: true }).waitFor();
-    assert.deepEqual(errors, []);
+    for (const bypass of [false, true]) {
+      await t.test(bypass ? 'raw fallback has no Core write or restored read' : 'the installed Core handle writes and restores the value', async t => {
+        const page = await browser.newPage();
+        t.after(() => page.close());
+        const errors = [];
+        page.on('pageerror', error => errors.push(error.message));
+        const address = bypass ? origin + '?bypass' : origin;
+        await page.route('**/*', route => {
+          const url = route.request().url();
+          if (url === origin + 'app.js') return route.fulfill({ contentType: 'text/javascript; charset=utf-8', body: bundle.outputFiles[0].text });
+          if (url === address) return route.fulfill({ contentType: 'text/html; charset=utf-8', body: '<preferences></preferences><script src="/app.js"></script>' });
+          return route.abort();
+        });
+        await page.goto(address, { waitUntil: 'domcontentloaded' });
+        await page.getByText('normal', { exact: true }).waitFor();
+        await page.getByRole('button', { name: 'Enlarge text' }).click();
+        await page.getByText('large', { exact: true }).waitFor();
+        const calls = await page.evaluate(() => globalThis.preferenceCalls);
+        assert.ok(calls.some(([method, key]) => method === 'create' && key === 'reading-size'));
+        assert.equal(calls.some(([method, value]) => method === 'set' && value === 'large'), !bypass);
+        await page.reload({ waitUntil: 'domcontentloaded' });
+        await page.getByText('large', { exact: true }).waitFor();
+        const restored = await page.evaluate(() => globalThis.preferenceCalls);
+        assert.equal(restored.some(([method, value]) => method === 'get' && value === 'large'), !bypass);
+        assert.deepEqual(errors, []);
+      });
+    }
   });

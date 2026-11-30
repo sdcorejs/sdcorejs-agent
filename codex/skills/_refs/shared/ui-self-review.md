@@ -2,6 +2,8 @@
 
 ## Before editing
 
+At material UI task entry, give the implementation session the [implementation brief](ui-implementation-brief.md) once. Hosts can load the same text with `sdcorejs-agent review-ui --guide`. It uses the project's authorized task and existing code and applies across models and editing tools.
+
 Trace the change through routes, child components and shared styles. Review the running app for a new screen or flow step, or a material change to layout, hierarchy, rows, actions or states. This applies on direct and generic execution, even with a reused pattern. Check a local typo in place. Escalate if a longer label obscures a choice or a shared rule changes another screen. Backend, test and documentation work with no visible effect keeps its usual checks.
 
 For each affected screen, identify the route, task, device, state, usable content width and what the person must see or distinguish. Honor device priority and explicit visual criteria, including on small changes. Resolve inspiration images and agreed handoffs using [implementation fidelity](ui-handoff-fidelity.md#implementation-fidelity).
@@ -10,7 +12,7 @@ For data-dependent layouts, use fictional records from a fixture or seeded facto
 
 ## First runnable change
 
-Start the review as soon as the first changed screen can exercise the primary task. Read the route entry point, data contract, nearest relevant implementation and any required installed API, then make a small usable change. Leave time to open it and fix what the user would encounter. The executor starts this step during implementation on direct and planned work.
+Start the review as soon as the first changed screen can exercise the primary task. The executor starts this step during implementation on direct and planned work.
 
 1. Open the approved route in the running application. Use the ordinary and plausible boundary fixtures identified above. Perform the primary task from start to finish. Look at the rendered choices and resulting records, including state after reload when persistence is required.
 2. Feed the actual browser observations back into the **same implementation session**. Identify the affected fixture, visible symptom, expected outcome and locator or redacted capture. A host with browser, code and test callbacks drives `sdcorejs-agent review-ui` at this point. In an interactive agent, use its available browser, editor and test tools directly. [Observer and repair protocol](../harness/communication-economy.md#early-ui-review)

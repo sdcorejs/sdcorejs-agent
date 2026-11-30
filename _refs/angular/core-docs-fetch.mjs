@@ -356,14 +356,16 @@ function installedApiLookup(query) {
   const subpaths = Object.keys(exported ?? {}).some(path => path.startsWith('.'))
     ? exported : { '.': exported ?? { types: rootTypes } };
   const entries = [];
+  const publicPaths = [];
   const packageRoot = realpathSync(root);
   for (const [subpath, entry] of Object.entries(subpaths)) {
     if (subpath.includes('*')) continue;
     const path = subpath.replace(/^\.\//, '');
-    const matches = keyword ? path.toLowerCase().includes(key.toLowerCase()) : path === key;
-    if (!matches) continue;
     const target = declarationTarget(entry) ?? (subpath === '.' && entry ? declarationTarget(rootTypes) : undefined);
     if (!target) continue;
+    publicPaths.push(path);
+    const matches = keyword ? path.toLowerCase().includes(key.toLowerCase()) : path === key;
+    if (!matches) continue;
     const declaration = realpathSync(resolve(root, target));
     const within = relative(packageRoot, declaration);
     if (within === '..' || within.startsWith('..' + sep) || isAbsolute(within) || !/\.d\.[cm]?ts$/.test(declaration) || !statSync(declaration).isFile()) {
@@ -371,7 +373,15 @@ function installedApiLookup(query) {
     }
     entries.push({ import: subpath === '.' ? name : name + '/' + path, declaration });
   }
-  if (!entries.length) throw new Error(`No matching public declaration for "${query}" in ${name}@${installed.version}. Inspect the package root, re-exports or project usage.`);
+  if (!entries.length) {
+    const terms = new Set(requested.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().match(/[a-z0-9]+/g));
+    const candidates = publicPaths.filter(path => path.split('/').at(-1).toLowerCase().split('-').some(word => terms.has(word))).slice(0, 4);
+    const groups = [...new Set(publicPaths.filter(path => path.includes('/')).map(path => path.split('/')[0]))];
+    const hint = candidates.length ? `Retry one public subpath with --print: ${candidates.join(', ')}.`
+      : groups.length ? `Search by one capability or public group: ${groups.slice(0, 16).join(', ')}.`
+        : 'Inspect the package root, re-exports or project usage.';
+    throw new Error(`No matching public declaration for "${query}" in ${name}@${installed.version}. ${hint}`);
+  }
   if (doPrint) {
     if (entries.length !== 1) throw new Error('Multiple public declarations match. Select one of: ' + entries.map(entry => entry.import).join(', '));
     entries[0].source = readFileSync(entries[0].declaration, 'utf8');

@@ -112,3 +112,12 @@ Mục tiêu là nâng tỉ lệ làm đúng tác vụ UI ngay trong phiên tri�
 2. Gửi phát hiện có bằng chứng về chính phiên viết code. Sau mỗi lượt sửa, chạy test hành vi rồi mở lại cùng điều kiện. Dừng sau tối đa hai lượt sửa tự động cho cả tác vụ. Tôn trọng phạm vi chỉ review và báo phần chưa xác minh khi thiếu quyền, môi trường hoặc bằng chứng hiện tại.
 3. Với Angular Core, tra API của đúng gói đã cài và một nơi dùng gần nhất trước khi chọn cách triển khai. Đo tác động của control hoặc service qua tương tác thật, gồm tải lại khi yêu cầu có lưu trạng thái.
 4. Kiểm tra qua CLI trong gói npm đã cài, chạy Chromium cho bản đúng và các lỗi cố ý, rồi chấm A/B cùng model, công cụ, dữ liệu và trần token. Ngưỡng mục tiêu là ít nhất 6/9 ca chính đạt đủ tiêu chí và không báo hoàn tất sai. Ghi riêng đề xuất của model, kết luận mà host phát hành, chi phí, sáu đối chứng mỗi nhánh và ba lượt trên tác vụ giữ lại. [Giao thức đã chốt](../../../authoring/evals/ui-self-review/early-loop-method.md)
+
+## Đối chứng Luna, Sol và Astra
+
+Đợt tiếp theo dùng bản `de6ab3ae7f3a33ad158f21b4700d0baf2b15bd4d` làm đối chứng. Mục tiêu là tăng số tác vụ UI hoàn tất đúng, nhất là màn hình đã có renderer hoặc service, đồng thời đo khả năng báo hoàn tất sai. Bộ skill phân phối hoạt động được qua Markdown hoặc công cụ cục bộ của host.
+
+- Khi nhận việc, đưa một hướng dẫn ngắn vào phiên viết code. Agent lần theo entry point tới phần đang thực hiện hành vi, giữ dữ liệu và việc định dạng đã có, rồi sửa tại nơi chịu trách nhiệm. Kiểm tra trạng thái lựa chọn sau khi focus chuyển sang thao tác kế tiếp.
+- Với Core, phân biệt truy vấn không có kết quả với việc đã đọc đúng khai báo và nơi sử dụng. Sau lần sửa đầu, trả các ví dụ lỗi quan sát được về cùng phiên với đủ thông tin để tìm nguyên nhân. Dành ngân sách cho phép thử lại và kết luận cuối.
+- So sánh theo cặp trên ba model thực. Giữ nguyên model, công cụ, dự án, trình duyệt, nguồn dữ liệu và giới hạn trong từng cặp. Chấm cả bản trước và bản mới bằng cùng một phép thử hành vi và bộ đối soát Chromium. Giữ các phiên chưa hoàn tất và ghi riêng đề xuất của agent, quyết định host phát hành và chi phí. Phép thử chính gồm 9 ca UI mỗi nhánh, ba ca đặt lịch và sáu ca thay đổi nhỏ mỗi nhánh.
+- Dùng 10 USD làm trần. Phần thử nghiệm mới có sổ chi phí chung với hạn mức 8,75 USD để chừa cả chi phí đợt trước. Dùng giá ghi cache, input và output công bố, giữ chỗ trước mỗi lệnh gọi. Mục tiêu vẫn là ít nhất 6/9 ca chính đạt đủ và không báo xong sai. Ghi riêng kết quả từng model và số cặp tăng hoặc giảm.

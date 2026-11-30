@@ -89,6 +89,13 @@ test('real archives carry tag versions, all public skills and refs, without auth
   const earlyHelp = spawnSync(process.execPath, [command, 'review-ui', '--help'], { encoding: 'utf8' });
   assert.equal(earlyHelp.status, 0, earlyHelp.stderr);
   assert.match(earlyHelp.stdout, /observe/i);
+  const startGuide = spawnSync(process.execPath, [command, 'review-ui', '--guide'], {
+    cwd: work, input: 'private-project-context', encoding: 'utf8',
+  });
+  assert.equal(startGuide.status, 0, startGuide.stderr);
+  assert.equal(startGuide.stdout, readFileSync(path.join(pkgRoot, 'skills/_refs/shared/ui-implementation-brief.md'), 'utf8'));
+  assert.ok(Buffer.byteLength(startGuide.stdout) <= 1250, 'first-turn guidance must fit the compact host budget');
+  assert.doesNotMatch(startGuide.stdout, /private-project-context/);
   const brokenFrame = spawnSync(process.execPath, [command, 'review-ui'], {
     input: 'invalid-private-fixture-label\n', encoding: 'utf8',
   });
