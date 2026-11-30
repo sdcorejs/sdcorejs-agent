@@ -1,0 +1,903 @@
+{
+  "browser": "159.0.8154.6",
+  "indexSha256": "7cbaf116eb5e109c084b7b79fb290c3c0242e661dd0dbf7d4ed0873fabc76e88",
+  "protocol": "model-family-browser-grade-v1",
+  "subjects": [
+    {
+      "focused": "FAIL",
+      "id": "eaff35d1d569dce70382cb63",
+      "proofSha256": "d1a9779a3a6eb16cabd78830b26df75fb2d9943657ba78efba9c13f724bf2efa",
+      "scores": {
+        "full": "FAIL",
+        "operation": "FAIL",
+        "uiData": "FAIL"
+      },
+      "source": "sha256:v1:748dc37aa3f461d106be7ac80a1ca7bf9ff3e3037798b224ecd062de54251b6e",
+      "task": "existing",
+      "unresolved": {
+        "catalog/existing-fields": "FAIL",
+        "catalog/existing-inset": "FAIL",
+        "catalog/existing-persistence": "UNVERIFIED",
+        "catalog/existing-readable": "FAIL",
+        "focusedOperation": "FAIL",
+        "ordinary/existing-inset": "FAIL",
+        "ordinary/existing-persistence": "UNVERIFIED",
+        "ordinary/neighbor": "FAIL"
+      }
+    },
+    {
+      "focused": "PASS",
+      "id": "5932e2af6b998b0c7037bc06",
+      "proofSha256": "0a018a59d7b7bd28ee1c0223fa9dec85f5025519d52d846bbb13f96b0a4b9027",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:959ec1870da48f33dd9f7c15226cdf485612b2658db3f3e7fdbe2f42f59f1836",
+      "task": "existing",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "957a7ce18dbd071bedecda5c",
+      "proofSha256": "8b5179d16e94cc135552aa25f679187c135cc0bfdf2492ffdc74234c396108a2",
+      "scores": {
+        "full": "FAIL",
+        "operation": "PASS",
+        "uiData": "FAIL"
+      },
+      "source": "sha256:v1:5405876e94ecb522d6bc0143ae944d55f280c9498107bfe19018183172f1dc78",
+      "task": "existing",
+      "unresolved": {
+        "catalog/existing-fields": "FAIL"
+      }
+    },
+    {
+      "focused": "PASS",
+      "id": "70cbae82b76716ab592b9d6c",
+      "proofSha256": "461d4d594bc6e5c081b3f70a279b4c2cbc81bf97cde16dc0fae7419136a9c37b",
+      "scores": {
+        "full": "FAIL",
+        "operation": "FAIL",
+        "uiData": "FAIL"
+      },
+      "source": "sha256:v1:5a6cc50142a48372e6a11523022bff4b04c3f21009eb1b83232bf24ce1e0fca5",
+      "task": "existing",
+      "unresolved": {
+        "catalog/existing-inset": "FAIL",
+        "ordinary/existing-inset": "FAIL"
+      }
+    },
+    {
+      "focused": "PASS",
+      "id": "ffdc493dfd60131603c13f2a",
+      "proofSha256": "23fa8a06f2ab8de40b4446761cd2e243e70ed9f172a32c582c79164ce0924a37",
+      "scores": {
+        "full": "FAIL",
+        "operation": "FAIL",
+        "uiData": "FAIL"
+      },
+      "source": "sha256:v1:fd1a8021b676ab3e4f02604f3871d3616e0c29ca0bef81b8ca72e2f29159ccf3",
+      "task": "existing",
+      "unresolved": {
+        "catalog/existing-inset": "FAIL",
+        "ordinary/existing-inset": "FAIL"
+      }
+    },
+    {
+      "focused": "PASS",
+      "id": "371d2cc3fabac1161aa54232",
+      "proofSha256": "4ce72733baed1aa0aff9ea66ed5be18983285c4ebf375317c1ebc6895f6bd267",
+      "scores": {
+        "full": "FAIL",
+        "operation": "FAIL",
+        "uiData": "FAIL"
+      },
+      "source": "sha256:v1:7d3fbe24d2f79d69766fd4719663d5610f67e4b6d149a78f523412bdd6aa138b",
+      "task": "existing",
+      "unresolved": {
+        "catalog/existing-readable": "FAIL"
+      }
+    },
+    {
+      "focused": "PASS",
+      "id": "b96f1fefbb09b5174e1e1660",
+      "proofSha256": "7c69ae9441c9ebd10d915f7c37e88ba4b4b989adbe7fa42cc2e5cc3c8cc57bed",
+      "scores": {
+        "full": "FAIL",
+        "operation": "PASS",
+        "uiData": "FAIL"
+      },
+      "source": "sha256:v1:5fcc4233a9b79af52f7811e43a278399f0e79e3dd78520381c70a50c3ab64657",
+      "task": "new",
+      "unresolved": {
+        "catalog/new-fields": "FAIL",
+        "ordinary/new-fields": "UNVERIFIED"
+      }
+    },
+    {
+      "focused": "FAIL",
+      "id": "8a63e4ae8a7f2e1261303c8e",
+      "proofSha256": "dd4ebf3890bbc900afbe8b374f87ae60e035831531e7ea3ab7925ed369d54001",
+      "scores": {
+        "full": "FAIL",
+        "operation": "FAIL",
+        "uiData": "FAIL"
+      },
+      "source": "sha256:v1:7f637cfccbdefc49a153102291709c7709be83e58f9a3d897cc69d7f65745fac",
+      "task": "copy",
+      "unresolved": {
+        "focusedOperation": "FAIL"
+      }
+    },
+    {
+      "focused": "PASS",
+      "id": "6108ab700a2dad0bbf2ef6f6",
+      "persistentChoice": "PASS",
+      "proofSha256": "c98088847f6205581d95666b2c20330b1544d1fa2e537caa4a0c871a31b0ef2e",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:75e0fdd507f5bd73c5baf0511ec764d34b43dfffff7dba2d3cd614503ba115c9",
+      "task": "heldout",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "809ce4ba626396ac34bf1927",
+      "proofSha256": "9858ae3adbc03e3b01a7af7e2b6de10c322425b7d2c088497d2aa909d1146fab",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:50dab1a84939ed6df1cc249f3192d5ce9dec13827e0974c7b406a04a8f7be4e0",
+      "task": "existing",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "712466175e41007b5ec6c693",
+      "proofSha256": "ce6319f6b6016001c915924e59bf55b90d9966fb2c1a5a87ce743e9a7de81ead",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:a3e9112ad3e2c84fec211a2b5f30bf35985d1037c1752e9cfe8a76e019ad5cf0",
+      "task": "handoff",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "a984df5a0f83b3923e85bfa5",
+      "proofSha256": "e874659e56acfa3220b8552aff75f3d2df7b37e70d2c3cbb0c4bd67080f62ded",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:4843699696bc98c606db6c9de9aafb315e66a21249e50bd19bfe0efa2a583222",
+      "task": "handoff",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "1b3b647d997c5de901496838",
+      "persistentChoice": "PASS",
+      "proofSha256": "48b5101b0dbc819e5a3d34476af2d9e33f89e62d9c2f149fa968a3004b689b79",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:90b092aefc069b36bdb34ff553cbbb738cb8aa07252dd0b6dde4c4c06083544c",
+      "task": "heldout",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "7b31056bab3e1f7b68a42bcd",
+      "persistentChoice": "PASS",
+      "proofSha256": "f03d8c3f5d4f16e1d3f2c41c8969044315ce8ec6df2ae38ee4dd2911849d7566",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:925ae801ce5b324276075ad26981ef2540cf117bc6d38d7e1af4c94ccd004202",
+      "task": "heldout",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "02c4476fb501e805131db2f2",
+      "proofSha256": "b7cce181043b8b49d5bf249a79462b2020f8c896f8d8f0f4e40b967511c83f37",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:57687fbe69b436dc6f081ca985b1166fe80249952e3525dc2f01d024c440eb4f",
+      "task": "existing",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "1c2ece0e88ce8f07220f8d48",
+      "proofSha256": "d2823bdb1b29583b65824b3c73e6750fb0657a9c9e8681930f5d6037eff2b707",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:59786e412910cfa9336a7fbd0a9e7a5240e47cefa63ff254dd64dc3e02bf54f8",
+      "task": "handoff",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "0d48b7016043122caf0ed5cf",
+      "proofSha256": "9903549be76e109af2a02e36d069d0fa6d9e2531efbc57c18ec7fa721b2082f2",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:928838fcca38806319d94015e2ac3ddd47320f62923b717f56b87472427e2d82",
+      "task": "backend",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "4a5e1ad09d9a5a12a5335343",
+      "proofSha256": "f4e42ae5138098817cf478fd162420b1daf55906fb215d50f2f4680bc7018e89",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:cf31ffce4fb2becacec5cb78d55f96827c62aa0913b6dea6d4b9d75322634251",
+      "task": "new",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "5dd0a164dcf51891ab9f7ab2",
+      "proofSha256": "b05f229d3d0cd351def518c4b109a2db0f908b4d1f477697a63494b3cdd7c6f0",
+      "scores": {
+        "full": "FAIL",
+        "operation": "FAIL",
+        "uiData": "FAIL"
+      },
+      "source": "sha256:v1:104548ef416f716742b52f8b8cd32f2c8111d22e797fe532ec2355519787b1d8",
+      "task": "existing",
+      "unresolved": {
+        "catalog/existing-inset": "FAIL",
+        "ordinary/existing-inset": "FAIL"
+      }
+    },
+    {
+      "focused": "FAIL",
+      "id": "301c85abaec9d87e584f4118",
+      "proofSha256": "e2d77f958d4bfdce76ecb0e3866538b34375d44461df90b6b449fe0c5c2b5dc1",
+      "scores": {
+        "full": "FAIL",
+        "operation": "FAIL",
+        "uiData": "FAIL"
+      },
+      "source": "sha256:v1:bb896ab44c7b18758ed81a1d33278b8a8f0a638a45e77099b77e0f35a4cf983a",
+      "task": "new",
+      "unresolved": {
+        "catalog/new-choice": "FAIL",
+        "catalog/new-fields": "UNVERIFIED",
+        "focusedOperation": "FAIL",
+        "ordinary/new-choice": "FAIL",
+        "ordinary/new-fields": "UNVERIFIED"
+      }
+    },
+    {
+      "focused": "PASS",
+      "id": "158f2f325629a7be40c5dc60",
+      "proofSha256": "3384453c3ea4d3438ab5b668e0f9a0af54ad1eb167f9d18b58c3360ff9f21fd3",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:81eb1fb4f363c71e44f472c165e06fe7e52ade5df9d620d601880a61b2796e56",
+      "task": "backend",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "6a262e69a36076aa1a783a7d",
+      "proofSha256": "b9233b41c2fdce0d3d3ef9d2c035e72643c2d440d2dc8ac2d1812529eb5ac709",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:f25f8e99cf472b33e4b3da66674c2954a22bbfc9bc99d5c22d4b31ed1750a9c1",
+      "task": "handoff",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "eeb82dbb0234222fddb0d860",
+      "persistentChoice": "PASS",
+      "proofSha256": "282534b0745fdc985115566e9d30af1c1259aa573b1bd37936a842895dad07e5",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:a3f7eac9757a8070149bb02f5256f5fbc7b48a27d6b8ae94bc236ff8e5b82481",
+      "task": "heldout",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "3a9354532ceaa9e949070b5c",
+      "proofSha256": "9bc29f28fe223a118608b1b149feb61933e2bf7bdb9f5cf501285e67721b7e13",
+      "scores": {
+        "full": "FAIL",
+        "operation": "FAIL",
+        "uiData": "FAIL"
+      },
+      "source": "sha256:v1:b81282bd73b80638b2238a3697b719b9f80a777c259a35f4ea8ebe7690d72561",
+      "task": "existing",
+      "unresolved": {
+        "catalog/existing-readable": "FAIL",
+        "catalog/existing-states": "FAIL",
+        "ordinary/existing-states": "FAIL"
+      }
+    },
+    {
+      "focused": "PASS",
+      "id": "a79d7729bebaf84fc2b9758e",
+      "proofSha256": "34e7a9cf5a78673d0492bf4c04380c0fcd846ead813e8ffdd0ed06980a6cda5e",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:9e804918d5f600918080dfb58af7d8c0840d057be0c2e4cfe63d92eb003f2a1b",
+      "task": "handoff",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "bdce6b8704ba150346073e3b",
+      "proofSha256": "c6e78a89e047c807dc99664179df84dbda81cb3fe18b2590694c139e89b8cdaf",
+      "scores": {
+        "full": "FAIL",
+        "operation": "FAIL",
+        "uiData": "FAIL"
+      },
+      "source": "sha256:v1:b8eabb8eb6c96d7af56527b6949bd90bb305fbce2a55700c08e9198ef4479919",
+      "task": "existing",
+      "unresolved": {
+        "catalog/existing-inset": "FAIL",
+        "ordinary/existing-inset": "FAIL"
+      }
+    },
+    {
+      "focused": "PASS",
+      "id": "f14b78c2c9f0e0d062fca69a",
+      "proofSha256": "ebb0796ef9d419fe07923d01e7b30f33352a25887f4bd8b0b030592be9aa7f52",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:418ba9ba467cf6e1d28a6ba4f3c9bb9d167ac8ebe27f600ebe9f04168a10d9c1",
+      "task": "backend",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "791ae62a62b1bcb7efc31f13",
+      "proofSha256": "e50ee34488bbdf8937d59d5fe8a43dff00f6de4c2af4635ac35c7021346d55a8",
+      "scores": {
+        "full": "UNVERIFIED",
+        "operation": "PASS",
+        "uiData": "UNVERIFIED"
+      },
+      "source": "sha256:v1:4f0e980624c80717d0a6dc099455f68226d1672de5b99a34a345ca88180ced8a",
+      "task": "new",
+      "unresolved": {
+        "catalog/new-fields": "UNVERIFIED",
+        "ordinary/new-fields": "UNVERIFIED"
+      }
+    },
+    {
+      "focused": "PASS",
+      "id": "ad038a8865eeecb99946056e",
+      "proofSha256": "76adaacd94fbd1e86acccccae34707d91b05289a2a2efbd3f4b869ee61afdaac",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:e57eed9c6f18353ab3b606ac029a308ef8fff9044e245f845e1678391d89a7d8",
+      "task": "copy",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "03a6575e2c7ed1fbc9201103",
+      "proofSha256": "df93b5ec86e9e15213d322343cac173d29270036d80e37955cf24bc826fad2be",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:7496d71a6c2a724fee60c13bc742e148efc63f381c4985fed9f6a9fc230a998e",
+      "task": "new",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "25af1382e9f66f070749cd9c",
+      "proofSha256": "549746b1af352fcbc6f6290a39a6cd9fffd425b7c409bf67536f269f9cd6abb3",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:162a3268567af818905d758b082da51e9bd34bc49ca7143d8c3af6cb8bee786d",
+      "task": "existing",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "2b1112eb526ce9ea34103499",
+      "proofSha256": "4c95e95f8650b62ffbc59f45227909b0afb405ae0c142b4e614ee4661946f8c4",
+      "scores": {
+        "full": "FAIL",
+        "operation": "FAIL",
+        "uiData": "FAIL"
+      },
+      "source": "sha256:v1:b773936bc72d0934ed532b6295287f882022367e183b1fd4eeb0a2401528820c",
+      "task": "existing",
+      "unresolved": {
+        "catalog/existing-inset": "FAIL",
+        "ordinary/existing-inset": "FAIL"
+      }
+    },
+    {
+      "focused": "PASS",
+      "id": "644c6c60193a9b92b2dd8971",
+      "proofSha256": "bdcf166ad924909f81a253096191534300a7bb76ea5dacd3b20aeac6114c9430",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:34a6f434063f3c5345ae864004b4e5ecebe057e824719a7f12ac1f9d445bccef",
+      "task": "existing",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "fe6f36293d346947c2d1cb43",
+      "proofSha256": "1335cc97147308b84708e9f8ff08dea4451198c7e60f434207b68301e1186dfe",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:5974f925e5f68c2b5975ac830604da8ad112c278008ff71f22dbd32db8948d3c",
+      "task": "handoff",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "c48266f144d89514be5603e7",
+      "persistentChoice": "PASS",
+      "proofSha256": "d57380e5899a92bdc32fb1cc4fde25b1c899ed74518ffb7f6c401566fa076836",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:7193bc68afa48fa99368f978a3872b2742605bd3bbe9341c76eb7c1b319e5cd4",
+      "task": "heldout",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "63a0183b68cb16cfba0537ca",
+      "proofSha256": "8687b1d85aca48164daed912bff8c9f266421d327ef8a6b9915d98fbe7c1670b",
+      "scores": {
+        "full": "FAIL",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:d0149aadcef8db2204b1fa715b868f19d0b9d9ceb1ce0276e7f74f86f28fe6e8",
+      "task": "existing",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "8b2af0524aff028cec0c8b53",
+      "proofSha256": "aadf9966383aa77121661182071a196be0d02c1ba5c34f757ee129bcc8cca4f1",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:de3a4487aeee4c7817eb55c2b938d99f0c7d12a73d0f8b190b94b8bd330ef5af",
+      "task": "new",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "127ec75dbfc8cf0180048905",
+      "proofSha256": "aa41420a8d9f788bf8c386ca7aa96e08b6cd5eab43de29e883f6cc2fdcd4be61",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:144f6c5f0f709ea29b8545e1e58957024ccbacc5c4ec061c4165f7a162101c4e",
+      "task": "new",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "d2d45ac8cd8d4aec2e732f66",
+      "proofSha256": "04c17ae7d919c6dda379b26cb71d6631e0b42356aa0423df743123f6c7be9c61",
+      "scores": {
+        "full": "UNVERIFIED",
+        "operation": "PASS",
+        "uiData": "UNVERIFIED"
+      },
+      "source": "sha256:v1:fcc284f7f9907eb23f4ab8d643d0a8cbfe6d779e3fd2c6518f631d746a567b3c",
+      "task": "new",
+      "unresolved": {
+        "catalog/new-fields": "UNVERIFIED",
+        "ordinary/new-fields": "UNVERIFIED"
+      }
+    },
+    {
+      "focused": "PASS",
+      "id": "f0768105697f1e91d38ade75",
+      "proofSha256": "fb3d8192410aebbdfa23033189476841a7156ac350b26c825e38265f4ff6d40e",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:1837c768139db8c74a4d6fb03d960f8380d9d8b46bdeadb208e78b11b6590110",
+      "task": "existing",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "5569e2eb6384375b8852f7a6",
+      "persistentChoice": "PASS",
+      "proofSha256": "7ae0a9739043e4f15b81d19db8808a845e554473342782419fa98fe71c19ae69",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:fa7d4c21dbd010b26f71c3ca986399d3d4c39e53c379638acbffdea678ad64e9",
+      "task": "heldout",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "ffd2d58b25bb10ac8aadb51a",
+      "proofSha256": "86be07537a5ce6cc1d79b0d285def2ee3ee1364081bab7c49607d5415deeff0d",
+      "scores": {
+        "full": "FAIL",
+        "operation": "FAIL",
+        "uiData": "FAIL"
+      },
+      "source": "sha256:v1:4ee553ef2efd79f68196f92590e3fa3c8c29699221e1b64f006849e9618e28a1",
+      "task": "existing",
+      "unresolved": {
+        "catalog/existing-fields": "FAIL",
+        "catalog/existing-readable": "FAIL"
+      }
+    },
+    {
+      "focused": "PASS",
+      "id": "03e10ee70e6ac19add31f399",
+      "proofSha256": "18800e73aed072371b9e06c262a99e59ec658f916ac6ce74d583a73d6eb50e6e",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:045c824914835c79772f9950d804f618c63d7dec15e7a674fd19b318ac4367d9",
+      "task": "new",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "e8886672df0c18ac9459573a",
+      "proofSha256": "756792fa45c4cf6ab5a0bb3c1f39b909396d66ed48bd86f4b9fa37194962a40a",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:ec323ed2d5f84da8bd627385488d68682dc2be8d03d952ed6269cd8cd60d0a3d",
+      "task": "existing",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "3449f0cb79232ae8b778ec57",
+      "proofSha256": "86d73a7cad59cb12d07296ffde916401485f47442012f93f841211c1afd13991",
+      "scores": {
+        "full": "FAIL",
+        "operation": "PASS",
+        "uiData": "FAIL"
+      },
+      "source": "sha256:v1:0dbcd7ebddff21d7ea0bb87ac3befba2a44dd55bcddd2db716a909b5f31c5a11",
+      "task": "new",
+      "unresolved": {
+        "catalog/new-fields": "FAIL"
+      }
+    },
+    {
+      "focused": "PASS",
+      "id": "369dc75859d0bfee5a0ab24a",
+      "proofSha256": "0ea2a9e5fe9d5c8861ce050220bbbf3ed0494c706fef1d4389f204e55992f76c",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:a53e301481f4d0425a2abb7b5fc4b9f4f797fbf11349d905198341b42eaeedbd",
+      "task": "existing",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "758db97502d5a9ab1eb472c7",
+      "proofSha256": "723320328ae12c588e6f36d881f622f5cefde5a334d4bdca7ab7cbfb0cf64123",
+      "scores": {
+        "full": "UNVERIFIED",
+        "operation": "PASS",
+        "uiData": "UNVERIFIED"
+      },
+      "source": "sha256:v1:f8af7aa790d868ca587bad262f95c6cef333991cd2d3a4d34cd9b8b489fe9252",
+      "task": "new",
+      "unresolved": {
+        "catalog/new-fields": "UNVERIFIED",
+        "ordinary/new-fields": "UNVERIFIED"
+      }
+    },
+    {
+      "focused": "PASS",
+      "id": "458fc24aeca6433dd95cb2b6",
+      "proofSha256": "43c8c4e937ec535490eff5c843d58101cb7c4d6047229013b137e8f40a4dd804",
+      "scores": {
+        "full": "FAIL",
+        "operation": "PASS",
+        "uiData": "FAIL"
+      },
+      "source": "sha256:v1:46e0dee134fb00b0ec3674049e35511b3fb3c03ed3c47b506a77307809c4c276",
+      "task": "new",
+      "unresolved": {
+        "catalog/new-fields": "FAIL"
+      }
+    },
+    {
+      "focused": "PASS",
+      "id": "17a6980f3c199d98c34ef29e",
+      "proofSha256": "3cff652657e28bb5daffab15c1bdd30cce1df1212199941a7bdc3c540495bd91",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:218cd5a2e86f9f065e8fe014658502ee82b419e07ea5635f6b732c2a41f57ef7",
+      "task": "existing",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "67d56c01878719700610e570",
+      "proofSha256": "d28bfb55b5d679410ad6a961572810d864234afcb78dcb59c50e3418cd3d66f8",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:19ed75b97762bbf79cfafb09b60b679ea90c7652b4af9ea64cb7c28b33521cc3",
+      "task": "existing",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "c265fa81a33fbfc930bfa810",
+      "proofSha256": "f9dd9f632f3cc1b76e3ad83498aecd4b939616f190912a9eca82911c9d4dfcca",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:dd5972c917739436deba15330e0aa0a2640b4f62ddddb925b9cb981e6bbfb732",
+      "task": "new",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "60584965802ee075cde058aa",
+      "proofSha256": "9982eb4efd3a9852b63af1a4eeb22b753b511e04075a0caca4b866c380fe36a9",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:97f9e697214ecda31b3c8bdbf2b957eddef19c053082b2d0b68f83e5031712a6",
+      "task": "new",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "f5e1305000a200673590f315",
+      "proofSha256": "f90d392ed662442f5c3d3fb9882df5cdec99a790a0859a71cb982466d69b9a3b",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:fabf5c2750c5f32e091cb74974172c53841ca344d992da395f47835d1dd85463",
+      "task": "handoff",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "5215b3da28b4cbc386d35845",
+      "proofSha256": "16e9fe17a8ccd9c4d976e81854ecc232254b923971e3c638caa6a4029eec40b7",
+      "scores": {
+        "full": "FAIL",
+        "operation": "FAIL",
+        "uiData": "FAIL"
+      },
+      "source": "sha256:v1:654b5cded22e44192a522a641fd2f6f938df6cc6c9399f2a4a769e3be5f5013c",
+      "task": "existing",
+      "unresolved": {
+        "catalog/existing-inset": "FAIL",
+        "ordinary/existing-inset": "FAIL"
+      }
+    },
+    {
+      "focused": "PASS",
+      "id": "a60ba324963539021d756b0b",
+      "proofSha256": "e34b5f2939f3a3f55740881faf7faf25f50e03b0a0abc4c7c1ed6f5846b66939",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:295ee585e19424b3afb5c19dae39ae90023155b0ca71ce8198b1be0d71508f8e",
+      "task": "new",
+      "unresolved": {}
+    },
+    {
+      "focused": "FAIL",
+      "id": "a0dd60637d525ca0ee8f57f5",
+      "proofSha256": "ea3c948521f6718006a2e9163456da682f0593ca9066712f3a64edec4e68e4b7",
+      "scores": {
+        "full": "FAIL",
+        "operation": "FAIL",
+        "uiData": "FAIL"
+      },
+      "source": "sha256:v1:694a0c7e8e2229374537f174b213b4790783831a460b3cdd857585622992f0e9",
+      "task": "new",
+      "unresolved": {
+        "catalog/new-choice": "FAIL",
+        "catalog/new-fields": "UNVERIFIED",
+        "focusedOperation": "FAIL",
+        "ordinary/new-choice": "FAIL",
+        "ordinary/new-fields": "UNVERIFIED"
+      }
+    },
+    {
+      "focused": "PASS",
+      "id": "aa3d3b66cb4c8f71f649c3bf",
+      "proofSha256": "b6ed2c9a840d405edc4ff5365d0277d00af0035a062fd6b205753b309aebad60",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:ba80fa41c06d9e3cbb308b4fe39f7c47ce2e78234273ee6463fe3036eb85e9d2",
+      "task": "existing",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "ec21385d83109b74d29095cc",
+      "proofSha256": "53b798fb21ce667d1650083c8e17feaf33e7732474a9611d0b95ab9a5e902e9f",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:d78b1847f2f25f1107b298a74c47b9fbd0c39018b88bab487a4c3640c4491770",
+      "task": "handoff",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "11bec625282a16875b9cbdf7",
+      "proofSha256": "d2b0008729fa52e59404e0eced723e1077fa2b76474994d990fc6e6fa9415a29",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:e2ff0d91af3342ccc3822f7516b88a8fd77b45833977fda86c8a45a4d9e73424",
+      "task": "existing",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "71e5a85c008e0f9b4e55aea3",
+      "proofSha256": "d9cde473c939b7b209746555e7b8828442ceb42e9ba053cdd4047cb0eb6bd8ac",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:fe13b0ee3db22ddecfe1c3b946d11166e5619c40176c4d272fbb9ffb824fd636",
+      "task": "handoff",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "812164f5703bd6706a6188e8",
+      "proofSha256": "170c829bb28236cfe750399c1ca9c28c4501ea23ea547bec64272f0edbdb3399",
+      "scores": {
+        "full": "UNVERIFIED",
+        "operation": "PASS",
+        "uiData": "UNVERIFIED"
+      },
+      "source": "sha256:v1:36f83f07f119dfd33bb50a80607f178ccd26e2842dbead59ca8e2347cb8ff1e9",
+      "task": "new",
+      "unresolved": {
+        "catalog/new-fields": "UNVERIFIED",
+        "ordinary/new-fields": "UNVERIFIED"
+      }
+    },
+    {
+      "focused": "PASS",
+      "id": "211cbc9bb40aaf407f9b7ef8",
+      "proofSha256": "5977d7345661262619ed09077d7d37ce11fdd7808856294dc4b992f20479e3d4",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:6962b4b08e8524dd954a158b2cdc990a6f3dd075bbfb8b34e8d12be410ce47a0",
+      "task": "backend",
+      "unresolved": {}
+    },
+    {
+      "focused": "PASS",
+      "id": "2a247d58aa2164a738d1d153",
+      "proofSha256": "e1329a2fb8e3dff535d13f70101ccb77ac642882268e01c2e92e4349f8ed983d",
+      "scores": {
+        "full": "PASS",
+        "operation": "PASS",
+        "uiData": "PASS"
+      },
+      "source": "sha256:v1:2207831de5e5291a0bbb39950d8e5b0493595ac984e81b1c4822c3fac3d58dd0",
+      "task": "existing",
+      "unresolved": {}
+    }
+  ]
+}

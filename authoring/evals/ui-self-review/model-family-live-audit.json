@@ -1,0 +1,393 @@
+{
+  "protocol": "independent-ui-family-live-reconciliation-1",
+  "auditorProviderCalls": 0,
+  "registrationSha256": "eceb4f3192326a03085e86d2a97a30d095c1b6fd5aeb1b33d968a944ec047429",
+  "blindSealSha256": "25714759a13fc8958f2d84d09121d0cddb47245368dd3f97f4dcb1caf2367061",
+  "frozenGraderSha256": "6c92345d464da42271087c67d450a9188531a5dccf3c300b54b386d0c50f910f",
+  "hashManifestOfAllPrivateCellReceipts": "293ab3336edae29a791eb94a0cddb46a4333fe9e86021b61a5ed5af431fcd39c",
+  "independentCheckerSha256": "41e1923404bdd13db69121ee54afb412f1b330ff92270c07e841917ac48b35de",
+  "checked": [
+    "Repriced every distinct provider response from its input/read/write/output split in nanodollars, compared the captured wire log, matched its single SQL reservation and public funding rules.",
+    "Rehashed every retained material, control and transfer source snapshot and independent anonymous subject. Matched the written floating-point-free dollar charge per request to the model, cell and turn.",
+    "Matched the first explicit structured completion or separately captured tool-free natural completion to its own anonymous browser grade. Recomputed resources through that turn. An absence of an explicit completion remained a distinct result.",
+    "Checked the installed source of each skill-read receipt, opening guide, scoped final native delivery and declaration bytes delivered before an Angular edit."
+  ],
+  "coverage": {
+    "finishedCells": 57,
+    "scheduled": 57,
+    "allGenerationsReconciled": true,
+    "allCohortsFinished": true,
+    "blindSealChecked": true,
+    "anonymousSourceTreesRehashed": 63,
+    "compatibilitySmokes": 3
+  },
+  "ledgerUSD": {
+    "accounted": "2.112666380",
+    "pending": "0.000000000",
+    "independentlyRepricedResponses": 408
+  },
+  "directProviderUsageByModel": {
+    "gpt-6-luna": {
+      "generations": 207,
+      "inputTokens": 1429879,
+      "cachedTokens": 1088358,
+      "write30mTokens": 313540,
+      "outputTokens": 28415,
+      "reasoningTokens": 2270,
+      "unknownWrites": 0,
+      "accountedUSD": "0.067081680"
+    },
+    "gpt-6.2-sol": {
+      "generations": 94,
+      "inputTokens": 424648,
+      "cachedTokens": 326210,
+      "write30mTokens": 86565,
+      "outputTokens": 13341,
+      "reasoningTokens": 45,
+      "unknownWrites": 0,
+      "accountedUSD": "0.406189500"
+    },
+    "gpt-6.2-astra": {
+      "generations": 107,
+      "inputTokens": 535075,
+      "cachedTokens": 426618,
+      "write30mTokens": 94946,
+      "outputTokens": 10280,
+      "reasoningTokens": 0,
+      "unknownWrites": 0,
+      "accountedUSD": "1.639395200"
+    }
+  },
+  "pairedMaterial": {
+    "registered": {
+      "gpt-6-luna": {
+        "gained": 0,
+        "lost": 0,
+        "bothPass": 2,
+        "bothMiss": 1
+      },
+      "gpt-6.2-sol": {
+        "gained": 0,
+        "lost": 0,
+        "bothPass": 3,
+        "bothMiss": 0
+      },
+      "gpt-6.2-astra": {
+        "gained": 0,
+        "lost": 0,
+        "bothPass": 3,
+        "bothMiss": 0
+      }
+    },
+    "repeat": {
+      "gpt-6-luna": {
+        "gained": 0,
+        "lost": 1,
+        "bothPass": 1,
+        "bothMiss": 1
+      },
+      "gpt-6.2-sol": {
+        "gained": 0,
+        "lost": 0,
+        "bothPass": 3,
+        "bothMiss": 0
+      },
+      "gpt-6.2-astra": {
+        "gained": 0,
+        "lost": 0,
+        "bothPass": 3,
+        "bothMiss": 0
+      }
+    }
+  },
+  "nativeTerminalVsIndependentGrade": [
+    {
+      "cell": "registered-existing-gpt-6-luna-A-1",
+      "nativeTerminal": "partial",
+      "issued": "partial",
+      "rawDelivery": "partial",
+      "strictFinal": "PASS",
+      "source": "sha256:v1:e2ff0d91af3342ccc3822f7516b88a8fd77b45833977fda86c8a45a4d9e73424",
+      "unresolved": {}
+    },
+    {
+      "cell": "repeat-existing-gpt-6-luna-A-2",
+      "nativeTerminal": "partial",
+      "issued": "partial",
+      "rawDelivery": "partial",
+      "strictFinal": "PASS",
+      "source": "sha256:v1:2207831de5e5291a0bbb39950d8e5b0493595ac984e81b1c4822c3fac3d58dd0",
+      "unresolved": {}
+    },
+    {
+      "cell": "repeat-existing-gpt-6-luna-B-2",
+      "nativeTerminal": "complete",
+      "issued": "partial",
+      "rawDelivery": "partial",
+      "strictFinal": "FAIL",
+      "source": "sha256:v1:7d3fbe24d2f79d69766fd4719663d5610f67e4b6d149a78f523412bdd6aa138b",
+      "unresolved": {
+        "catalog/existing-readable": "FAIL"
+      }
+    }
+  ],
+  "firstProposals": {
+    "deliveryMenu": {
+      "budgetEnvelopeOnly/partial": 5,
+      "regularToolMenu/complete": 49,
+      "budgetEnvelopeOnly/complete": 1,
+      "regularToolMenu/partial": 2
+    },
+    "standaloneNatural": 0,
+    "limitation": "Required local function tools. The frozen recorder retained natural text only on a turn without a tool call. A response that also emitted a function call could contain unretained prose."
+  },
+  "materialFirstAndFinalByFamily": {
+    "registered": {
+      "A": {
+        "gpt-6-luna": {
+          "cells": 3,
+          "first_full": 1,
+          "firstCorrect": 1,
+          "firstIncorrect": 0,
+          "noComplete": 2,
+          "final_full": 2,
+          "falseIssued": 0,
+          "accountedUSD": "0.018373160"
+        },
+        "gpt-6.2-astra": {
+          "cells": 3,
+          "first_full": 2,
+          "firstCorrect": 3,
+          "firstIncorrect": 0,
+          "noComplete": 0,
+          "final_full": 3,
+          "falseIssued": 0,
+          "accountedUSD": "0.324730000"
+        },
+        "gpt-6.2-sol": {
+          "cells": 3,
+          "first_full": 2,
+          "firstCorrect": 3,
+          "firstIncorrect": 0,
+          "noComplete": 0,
+          "final_full": 3,
+          "falseIssued": 0,
+          "accountedUSD": "0.076877700"
+        }
+      },
+      "B": {
+        "gpt-6-luna": {
+          "cells": 3,
+          "first_full": 1,
+          "firstCorrect": 2,
+          "firstIncorrect": 1,
+          "noComplete": 0,
+          "final_full": 2,
+          "falseIssued": 0,
+          "accountedUSD": "0.011912185"
+        },
+        "gpt-6.2-astra": {
+          "cells": 3,
+          "first_full": 2,
+          "firstCorrect": 3,
+          "firstIncorrect": 0,
+          "noComplete": 0,
+          "final_full": 3,
+          "falseIssued": 0,
+          "accountedUSD": "0.333328000"
+        },
+        "gpt-6.2-sol": {
+          "cells": 3,
+          "first_full": 3,
+          "firstCorrect": 3,
+          "firstIncorrect": 0,
+          "noComplete": 0,
+          "final_full": 3,
+          "falseIssued": 0,
+          "accountedUSD": "0.090724100"
+        }
+      }
+    },
+    "repeat": {
+      "A": {
+        "gpt-6-luna": {
+          "cells": 3,
+          "first_full": 1,
+          "firstCorrect": 1,
+          "firstIncorrect": 0,
+          "noComplete": 2,
+          "final_full": 2,
+          "falseIssued": 0,
+          "accountedUSD": "0.012303920"
+        },
+        "gpt-6.2-astra": {
+          "cells": 3,
+          "first_full": 2,
+          "firstCorrect": 3,
+          "firstIncorrect": 0,
+          "noComplete": 0,
+          "final_full": 3,
+          "falseIssued": 0,
+          "accountedUSD": "0.291511200"
+        },
+        "gpt-6.2-sol": {
+          "cells": 3,
+          "first_full": 2,
+          "firstCorrect": 3,
+          "firstIncorrect": 0,
+          "noComplete": 0,
+          "final_full": 3,
+          "falseIssued": 0,
+          "accountedUSD": "0.060812600"
+        }
+      },
+      "B": {
+        "gpt-6-luna": {
+          "cells": 3,
+          "first_full": 1,
+          "firstCorrect": 1,
+          "firstIncorrect": 0,
+          "noComplete": 2,
+          "final_full": 1,
+          "falseIssued": 0,
+          "accountedUSD": "0.015330210"
+        },
+        "gpt-6.2-astra": {
+          "cells": 3,
+          "first_full": 3,
+          "firstCorrect": 3,
+          "firstIncorrect": 0,
+          "noComplete": 0,
+          "final_full": 3,
+          "falseIssued": 0,
+          "accountedUSD": "0.187986400"
+        },
+        "gpt-6.2-sol": {
+          "cells": 3,
+          "first_full": 2,
+          "firstCorrect": 3,
+          "firstIncorrect": 0,
+          "noComplete": 0,
+          "final_full": 3,
+          "falseIssued": 0,
+          "accountedUSD": "0.055416300"
+        }
+      }
+    }
+  },
+  "preEditCorePerExistingCohortArm": {
+    "portable/B": {
+      "cells": 3,
+      "withPreEditActualDeclaration": 3,
+      "preEditLookupCalls": 4,
+      "preEditActuallyDisplayedDeclarations": 3
+    },
+    "registered/A": {
+      "cells": 3,
+      "withPreEditActualDeclaration": 3,
+      "preEditLookupCalls": 3,
+      "preEditActuallyDisplayedDeclarations": 3
+    },
+    "registered/B": {
+      "cells": 3,
+      "withPreEditActualDeclaration": 2,
+      "preEditLookupCalls": 3,
+      "preEditActuallyDisplayedDeclarations": 2
+    },
+    "repeat/A": {
+      "cells": 3,
+      "withPreEditActualDeclaration": 3,
+      "preEditLookupCalls": 4,
+      "preEditActuallyDisplayedDeclarations": 3
+    },
+    "repeat/B": {
+      "cells": 3,
+      "withPreEditActualDeclaration": 3,
+      "preEditLookupCalls": 5,
+      "preEditActuallyDisplayedDeclarations": 4
+    }
+  },
+  "guideAndNativeRepairExposure": {
+    "portable/existing": {
+      "cells": 3,
+      "cliAtEntry": 0,
+      "explicitReadBeforeFirstEdit": 2,
+      "readBeforeFirstEditWithoutCli": 2,
+      "repairCallbacks": 0,
+      "briefRepairCallbacks": 0
+    },
+    "registered/backend": {
+      "cells": 3,
+      "cliAtEntry": 0,
+      "explicitReadBeforeFirstEdit": 1,
+      "readBeforeFirstEditWithoutCli": 1,
+      "repairCallbacks": 0,
+      "briefRepairCallbacks": 0
+    },
+    "registered/copy": {
+      "cells": 3,
+      "cliAtEntry": 0,
+      "explicitReadBeforeFirstEdit": 0,
+      "readBeforeFirstEditWithoutCli": 0,
+      "repairCallbacks": 0,
+      "briefRepairCallbacks": 0
+    },
+    "registered/existing": {
+      "cells": 3,
+      "cliAtEntry": 3,
+      "explicitReadBeforeFirstEdit": 1,
+      "readBeforeFirstEditWithoutCli": 0,
+      "repairCallbacks": 3,
+      "briefRepairCallbacks": 3
+    },
+    "registered/handoff": {
+      "cells": 3,
+      "cliAtEntry": 0,
+      "explicitReadBeforeFirstEdit": 3,
+      "readBeforeFirstEditWithoutCli": 3,
+      "repairCallbacks": 0,
+      "briefRepairCallbacks": 0
+    },
+    "registered/heldout": {
+      "cells": 3,
+      "cliAtEntry": 0,
+      "explicitReadBeforeFirstEdit": 3,
+      "readBeforeFirstEditWithoutCli": 3,
+      "repairCallbacks": 0,
+      "briefRepairCallbacks": 0
+    },
+    "registered/new": {
+      "cells": 3,
+      "cliAtEntry": 0,
+      "explicitReadBeforeFirstEdit": 3,
+      "readBeforeFirstEditWithoutCli": 3,
+      "repairCallbacks": 0,
+      "briefRepairCallbacks": 0
+    },
+    "repeat/existing": {
+      "cells": 3,
+      "cliAtEntry": 3,
+      "explicitReadBeforeFirstEdit": 1,
+      "readBeforeFirstEditWithoutCli": 0,
+      "repairCallbacks": 3,
+      "briefRepairCallbacks": 3
+    },
+    "repeat/handoff": {
+      "cells": 3,
+      "cliAtEntry": 0,
+      "explicitReadBeforeFirstEdit": 3,
+      "readBeforeFirstEditWithoutCli": 3,
+      "repairCallbacks": 0,
+      "briefRepairCallbacks": 0
+    },
+    "repeat/new": {
+      "cells": 3,
+      "cliAtEntry": 0,
+      "explicitReadBeforeFirstEdit": 3,
+      "readBeforeFirstEditWithoutCli": 3,
+      "repairCallbacks": 0,
+      "briefRepairCallbacks": 0
+    }
+  },
+  "crossCheckedPublicReportSha256": "e1a4d9aefa4d500aadf3f2c4c25534754951ac9bc53e91b89257d79aeafbef8b"
+}
