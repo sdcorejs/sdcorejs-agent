@@ -78,6 +78,8 @@ Before reading product docs or writing ledgers, assemble `project_context`.
 
 ## Inputs
 
+For behavioral Seed/Update and content Audit, use `_refs/product/requirements-quality.md` to draft and review the affected stories and criteria.
+
 Load what exists, in this order:
 
 1. Approved product or app spec from `.sdcorejs/specs/<track>/`.

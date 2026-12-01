@@ -1149,3 +1149,12 @@ The ten scenarios in `npm run report:communication-economy` measure source size 
 | Repeated-block bytes | 2,319 | 0 |
 | Total measured communication bytes | 577,334 | 830,070 |
 | Consumer-required authoritative fields | 361 | 361 preserved |
+
+## Product requirements review communication measurements
+
+The shared Product content review adds 348 bytes across the ten scenarios in `npm run report:communication-economy`. The bootstrap and visible projections keep their prior measurements.
+
+| Measure | Baseline | Current working tree |
+|---|---:|---:|
+| Aggregate just-in-time scenario bytes | 514,603 | 780,483 |
+| Total measured communication bytes | 577,334 | 830,418 |

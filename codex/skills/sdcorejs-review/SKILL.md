@@ -118,6 +118,8 @@ the final severity and report. Delegation grants no repair or persistence rights
 
 ## Step 1 - Classify Track, Track Profile, Dimension, and Mode
 
+For PRD, story, acceptance criteria or UAT content, apply `../_refs/product/requirements-quality.md` to the requested revision and cite the affected criterion in each finding.
+
 ### Track and track_profile
 
 Classify `track_profile` before loading any track-specific ref:

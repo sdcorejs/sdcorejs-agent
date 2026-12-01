@@ -687,3 +687,35 @@ test('current Product readiness requires each implementation, test and passing e
   damaged.metadata.artifact_hash = APPROVAL_A;
   assert.equal(assess(damaged, revisions).verdict, 'blocked');
 });
+
+test('Product content review selects a scoped, evidenced decision for a disputed order code', async () => {
+  const { BLUEPRINT_AREAS, selectConfirmedBlueprintDecision } = await import('../../_refs/shared/project-blueprint.mjs');
+  const owner = 'github.com/example/orders';
+  const source = 'docs/order-codes.md';
+  const glossary = Buffer.from('The displayed order code is distinct from the internal identifier.');
+  const evidence = { kind: 'approved-specification', path: source, sha256: createHash('sha256').update(glossary).digest('hex') };
+  const areas = Object.fromEntries(BLUEPRINT_AREAS.map(id => [id, { status: 'gap', reason: 'Outside this review', next_action: 'Ask the owner when in scope' }]));
+  areas['api-data'] = { status: 'confirmed', decision: 'Search by display code.', evidence: [evidence] };
+  const blueprint = { schema_version: 1, artifact_kind: 'project-blueprint', artifact_id: 'blueprint-orders',
+    owner: 'sdcorejs-explore', owner_repository_id: owner, source_revision: SHA_A, project_state: 'existing',
+    migration_policy: 'no-automatic-migration', redaction_applied: true, areas };
+  const request = { owner_repository_id: owner, path: '.sdcorejs/blueprints/orders.json', area: 'api-data', evidence_bytes: new Map([[source, glossary]]) };
+  assert.equal(selectConfirmedBlueprintDecision(blueprint, request)?.decision, 'Search by display code.');
+  assert.equal(selectConfirmedBlueprintDecision(blueprint, { ...request, owner_repository_id: 'github.com/example/warehouse' }), null);
+  assert.equal(selectConfirmedBlueprintDecision(blueprint, { ...request, evidence_bytes: new Map([[source, Buffer.from('Changed rule')]]) }), null);
+  assert.equal(selectConfirmedBlueprintDecision(blueprint, { ...request, area: 'permissions' }), null);
+  const observed = structuredClone(blueprint);
+  Object.assign(observed.areas['api-data'], { status: 'observed', next_action: 'Confirm with the owner' });
+  assert.equal(selectConfirmedBlueprintDecision(observed, request), null);
+});
+
+test('Product content review has one reachable rubric for an ambiguous brief and a bounded edit', async () => {
+  const ref = '_refs/product/requirements-quality.md';
+  for (const file of ['skills/tracks/product/sdcorejs-product.md', 'skills/shared/workflow/review.md']) {
+    assert.ok((await readFile(path.join(root, file), 'utf8')).includes(ref), file);
+  }
+  const guide = await readFile(path.join(root, ref), 'utf8');
+  for (const contract of ['user outcome', 'vertical slice', 'observable', 'boundary', 'glossary',
+    'selectConfirmedBlueprintDecision', 'independent review', 'self-review', 'Spec']) assert.ok(guide.includes(contract), contract);
+  assert.match(guide, /wording.only|editorial/iu);
+});

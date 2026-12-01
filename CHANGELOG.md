@@ -7,6 +7,8 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- Product authors and reviewers can test a proposed criterion against an observable outcome, a boundary case and the selected project's accepted terminology.
+
 - Task Breakdown checks drafts and proposals against the requirements and roles
   accepted at inventory. Each task needs concrete work and done criteria.
   Drafts can wait for availability, and proposals can retain an explicitly
