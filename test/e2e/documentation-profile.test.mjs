@@ -3,6 +3,8 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { findFencedBlocks } from '../../_refs/shared/context-block.mjs';
+import { selectPresentation } from '../../_refs/shared/output-presentation.mjs';
 import {
   hashDocumentationContent,
   planDocumentationUpdate,
@@ -215,6 +217,52 @@ test('one conflicting block prevents every block update and a missing id cannot 
     existing: 'Manual.\n', expected_content_hash: hashDocumentationContent('Manual.\n'),
     blocks: [{ content: 'Invalid block.' }],
   }).status, 'conflict');
+});
+
+test('reader-facing documentation templates preserve approved coverage and human content through a managed update', async () => {
+  const source = async file => readFile(new URL('../../' + file, import.meta.url), 'utf8');
+  const [requirements, guide, technical] = await Promise.all([
+    source('_refs/documentation/write-requirement.md'), source('_refs/shared/user-guide-template.md'), source('_refs/documentation/write-technical-doc.md'),
+  ]);
+  const requirement = findFencedBlocks(requirements).find(f => f.info === 'markdown' && f.raw.includes('id: <TASKID>')).raw;
+  const guideDraft = findFencedBlocks(guide).find(f => f.info === 'markdown' && f.raw.includes('sdcorejs:managed:guide-body:start')).raw;
+  assert.doesNotMatch(requirement, /Prompts to fill|path_or_url: ""/);
+  const ordered = (text, patterns) => {
+    let after = 0;
+    for (const pattern of patterns) {
+      const match = pattern.exec(text.slice(after));
+      assert.ok(match, 'missing or out of order: ' + pattern);
+      after += match.index + match[0].length;
+    }
+  };
+  ordered(requirement, [/^# <TASKID>/m, /\*\*Goal\*\*/, /Open questions/i, /^## Requirements/m,
+    /^## Acceptance checks/im, /Proposed, not approved/i, /Scope/, /Traceability/i]);
+  ordered(guideDraft, [/For \*\*/, /\*\*Requires:/i, /result/i, /Coverage vs Requirements/, /Illustration Image Checklist/]);
+  assert.match(technical, /Not verified from code/i);
+
+  const sample = await source('docs/output-presentation/examples/guide-task.md');
+  const start = '<!-- sdcorejs:managed:guide-body:start -->', end = '<!-- sdcorejs:managed:guide-body:end -->';
+  const body = guideDraft.slice(guideDraft.indexOf(start) + start.length + 1, guideDraft.indexOf(end));
+  const owned = 'Human introduction.\n' + managed('guide-body', body) + 'Human conclusion.\n';
+  const documented = sample.slice(sample.indexOf('\n# ') + 1).trimEnd() + '\n';
+  const update = { existing: owned, expected_content_hash: hashDocumentationContent(owned), blocks: [
+    { id: 'guide-body', content: documented, expected_hash: hashDocumentationContent(body) },
+  ] };
+  const planned = planDocumentationUpdate(update);
+  assert.equal(planned.status, 'updated');
+  assert.equal(planned.content, 'Human introduction.\n' + managed('guide-body', documented) + 'Human conclusion.\n');
+  const edited = owned.replace('Coverage vs Requirements', 'Human coverage note');
+  assert.equal(planDocumentationUpdate({ ...update, existing: edited, expected_content_hash: hashDocumentationContent(edited) }).status, 'conflict');
+  const selected = selectPresentation({ kind: 'user-guide', data: { scope: 'task', steps: 5, irreversible_steps: 1, verified_images: 1,
+    missing_images: 1, coverage_status: 'selected' }, rendering: { callouts: true, collapsible: true } });
+  assert.ok(selected.blocks.some(b => b.id === 'irreversible-step'));
+  ordered(documented, [/!\[[^\]]+\]\(images\/contract-list-selected.png\)/, /\[!CAUTION\]/,
+    /^4\. /m, /^5\. /m, /<details>/, /<\/details>/, /images\/batch-result.png/]);
+  assert.doesNotMatch(documented, /!\[[^\]]*\]\(images\/batch-result.png\)/);
+  for (const coverage_status of ['gap', 'conflict']) {
+    const blocks = selectPresentation({ kind: 'user-guide', data: { scope: 'role', coverage_status } }).blocks.map(b => b.id);
+    assert.ok(blocks.includes('role-table') && blocks.includes('coverage-gap') && !blocks.includes('coverage-compact'));
+  }
 });
 
 test('documentation producers use adaptive profiles and safe updates without end-user framework inventories', async () => {

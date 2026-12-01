@@ -100,8 +100,7 @@ Each block has a placement:
 | `slot` | its own skeleton slot | coverage gap (coverage section), not verified (before open questions) |
 | `step` | immediately before the step it concerns | irreversible step |
 
-Use at most one callout per severity; merge items of the same severity into one
-callout with a list.
+In the document alert stack, group items of the same severity in one callout. Keep each irreversible action’s warning immediately before its own step.
 
 ### Empty and unknown content
 
@@ -240,7 +239,7 @@ Requirement coverage · [missing images].
 | `error-table` | user-visible error messages in code | message, cause, action | — |
 | `role-table` | scope `role` | role, allowed tasks, permission codes | — |
 | `coverage-compact` | `coverage.status: selected` | one summary line, AC table inside `<details>` | open table |
-| `coverage-gap` | `coverage.status: gap` | NOTE plus the observed-behavior table | bold line |
+| `coverage-gap` | `coverage.status` is `gap` or `conflict` | NOTE stating the reason, followed by the observed-behavior table | bold line |
 | `harvest-incomplete` | Mode 3 lacks facts for the selected scope | WARNING (existing notice) | bold line |
 
 Profile selection stays with `selectDocumentationProfile`; these blocks only
