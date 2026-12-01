@@ -123,6 +123,44 @@ function traceability(overrides = {}) {
   ];
 }
 
+test('pre-Spec Seed assigns a stable provisional contract only to a scoped new draft', async () => {
+  const metadata = ledgerMetadata({ parent_references: [], source_spec: 'none' });
+  delete metadata.contract_id;
+  const rows = traceability({delivery_status: 'draft', plan_refs: [], implementation_refs: [], test_refs: [], evidence_refs: [],
+    requirement_ref: { repository_id: metadata.owner_repository_id, artifact_id: 'ticket:orders', revision: SHA_A }});
+  const draft = { metadata, traceability: rows, source_artifacts: [] };
+  const written = createProductLedger(draft);
+  assert.equal(written.metadata.contract_id, 'draft-contract:orders');
+  assert.equal(written.metadata.approval_hash, null);
+  assert.deepEqual(written.metadata.parent_references, []);
+  assert.equal(createProductLedger(draft).metadata.artifact_hash, written.metadata.artifact_hash);
+  assert.equal(validateProductLedger(written).ok, true);
+  assert.equal(Object.hasOwn(metadata, 'contract_id'), false);
+  for (const fields of [
+    { approval_hash: APPROVAL_A }, { parent_references: ledgerMetadata().parent_references },
+    { source_spec: '.sdcorejs/specs/orders.md' }, { repository_relative_path: '.sdcorejs/docs/product/other.md' },
+  ]) {
+    assert.throws(() => createProductLedger({ ...draft, metadata: { ...metadata, ...fields } }), /contract_id/u);
+  }
+  assert.throws(() => createProductLedger({ ...draft, traceability: traceability() }), /contract_id/u);
+  assert.throws(() => createProductLedger({ ...draft, metadata: { ...metadata, contract_id: false } }), /contract_id/u);
+
+  const { assessProductLedger } = await import('../../_refs/shared/product-ledger.mjs');
+  const revisions = { repository_revisions: { [metadata.owner_repository_id]: SHA_A } };
+  const historic = { ...written, traceability: traceability() };
+  historic.metadata = { ...written.metadata, artifact_hash: undefined };
+  historic.metadata.artifact_hash = fixtureArtifactHash(historic);
+  assert.equal(validateProductLedger(historic).ok, true);
+  assert.ok(assessProductLedger(historic, revisions).gaps.some(gap => gap.code === 'SPEC_CONTRACT_REQUIRED'));
+  assert.equal(assessProductLedger(historic, revisions).ready, false);
+
+  const linked = createProductLedger({ metadata: ledgerMetadata(), traceability: traceability(), source_artifacts: [] });
+  assert.equal(linked.metadata.artifact_id, written.metadata.artifact_id);
+  assert.equal(linked.metadata.contract_id, 'contract:orders');
+  assert.equal(assessProductLedger(linked, revisions).verdict, 'done');
+  assert.equal(validateProductLedger(written).ok, true);
+});
+
 test('every central registry track is representable in a product ledger', () => {
   for (const { id: track } of systemRegistry.tracks) {
     const ledger = createProductLedger({

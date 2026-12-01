@@ -7,6 +7,8 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- A new unapproved draft can be saved with a stable provisional contract identity. Product Audit requires a real contract before claiming verified delivery.
+
 - Reading a malformed Product ledger reports the affected traceability row or evidence reference so its owner can repair it.
 
 - Task-breakdown respects per-person load limits when estimating relative capacity without velocity and explains which tasks remain unassigned.

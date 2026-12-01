@@ -63,7 +63,7 @@ fields:
 schema_version: 1
 artifact_id: product-ledger:<feature>
 artifact_kind: product-ledger
-contract_id: <approved contract identity>
+contract_id: <Spec contract identity or provisional draft identity>
 requirement_id: <primary requirement identity>
 change_ref: <logical change identity>
 track: <canonical registry track>
@@ -89,6 +89,8 @@ acceptance_criteria_path: .sdcorejs/product/acceptance-criteria/<feature>.md
 uat_checklist_path: .sdcorejs/product/uat-checklists/<feature>.md
 decisions_path: .sdcorejs/product/decisions/<feature>.md
 ```
+
+Before Spec approval, leave `contract_id` unset when creating a new ledger with draft rows, a source requirement, and no Spec reference or approval hash. `createProductLedger` assigns `draft-contract:<feature>` within the selected repository. Keep ticket ACs proposed. When Spec approves the behavior, record its actual contract identity and pinned parent on the same ledger. A provisional ID cannot establish delivery readiness.
 
 Repository paths are always repository-relative. Checkout locations and the
 current working directory are not durable identity. `artifact_hash` binds the

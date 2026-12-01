@@ -460,7 +460,11 @@ export function assessProductLedger(input, { repository_revisions: revisions = {
   const gaps = [...validated.errors];
   if (!input?.metadata?.artifact_hash) gaps.push({ code: 'ARTIFACT_HASH_REQUIRED' });
   if (gaps.length) return { ready: false, verdict: 'blocked', gaps };
-  let blocked = false;
+  if (validated.metadata.contract_id.startsWith('draft-contract:') &&
+      (validated.metadata.approval_hash || validated.traceability.some(row => row.delivery_status === 'verified'))) {
+    gaps.push({ code: 'SPEC_CONTRACT_REQUIRED', field: 'contract_id' });
+  }
+  let blocked = gaps.length > 0;
   for (const row of validated.traceability) {
     const id = row.acceptance_criterion_id;
     const verified = row.delivery_status === 'verified';
@@ -484,10 +488,25 @@ export function assessProductLedger(input, { repository_revisions: revisions = {
   return { ready: gaps.length === 0, verdict: blocked ? 'blocked' : gaps.length ? 'partial' : 'done', gaps };
 }
 
+function bindEarlyDraftContract({ metadata, traceability, view_kind: viewKind }) {
+  if (!metadata || viewKind !== 'module-ledger' || (metadata.contract_id != null && metadata.contract_id !== '')) return;
+  const hasSpec = metadata.source_spec != null && metadata.source_spec !== 'none';
+  const draftRows = Array.isArray(traceability) && traceability.length > 0 && traceability.every(row => row?.delivery_status === 'draft');
+  if (hasSpec || metadata.approval_hash != null || !draftRows || !Array.isArray(metadata.parent_references) ||
+      metadata.parent_references.some(ref => ref?.artifact_kind === 'spec')) return;
+  const prefix = 'product-ledger:';
+  if (typeof metadata.artifact_id !== 'string' || !metadata.artifact_id.startsWith(prefix)) return;
+  const feature = metadata.artifact_id.slice(prefix.length);
+  if (SAFE_FEATURE.test(feature) && metadata.repository_relative_path === `${CANONICAL_PRODUCT_LEDGER_PREFIX}${feature}.md`) {
+    metadata.contract_id = 'draft-contract:' + feature;
+  }
+}
+
 export function createProductLedger(input) {
   const candidate = structuredClone(input ?? {});
   candidate.view_kind ??= 'module-ledger';
   candidate.editable_requirements ??= candidate.view_kind === 'module-ledger';
+  bindEarlyDraftContract(candidate);
   delete candidate.metadata?.artifact_hash;
   const validation = validateProductLedger(candidate);
   if (!validation.ok) {
