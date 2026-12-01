@@ -15,7 +15,9 @@ import {
   evaluateConvergenceHandoff,
   validateConvergenceInput,
 } from '../../_refs/shared/convergence-contract.mjs';
-import { editorSelfReview } from './fixtures/ui-self-review-inputs.mjs';
+import { bindUiCapture, editorSelfReview } from './fixtures/ui-self-review-inputs.mjs';
+import { evaluateImplementationCompletion } from '../../_refs/harness/communication-economy.mjs';
+import { evaluateUiHandoffEvidence } from '../../_refs/shared/validation-map.mjs';
 
 const REVISION_A = 'a'.repeat(40);
 const REVISION_B = 'b'.repeat(40);
@@ -991,6 +993,94 @@ test('UI self-review at convergence covers actual changed screens and approved t
   assert.equal(evaluateConvergence(foreign).status, 'BLOCKED', 'matching records from another source cannot seal this change');
   assert.equal(evaluateConvergence(featureFixture()).status, 'CONVERGED', 'legacy backend contract');
   assert.equal(evaluateConvergence(modeFixture('docs-only')).status, 'CONVERGED', 'docs-only contract');
+});
+
+for (const kind of ['ui_self_review', 'ui_handoff']) {
+  test(`a current repeat that fails ${kind} blocks direct completion and a convergence receipt`, () => {
+    const input = featureFixture();
+    const { target, current, review } = editorSelfReview({ associated_HEAD_or_diff: input.source.fingerprint });
+    const placement = { id: 'placement', observed: 'inline' };
+    target.checkpoints.push({ id: placement.id, expected: placement.observed });
+    current.ui_self_review.targets = [target];
+    review.observations.push(placement);
+    current.ui_captures = [bindUiCapture(current.ui_captures[0], review.observations)];
+    review.evidence_hash = current.ui_captures[0].evidence_hash;
+    Object.assign(input.source, current, { changed_paths: input.changes });
+    if (kind === 'ui_handoff') {
+      const source_ref = 'design/editor.json';
+      const source_hash = `sha256:v1:${'7'.repeat(64)}`;
+      input.source.ui_handoff_sources = { [source_ref]: source_hash };
+      input.source.ui_self_review = { impact: 'minor', reason: 'Compare the agreed action labels.', targets: [] };
+      input.validation_map[0].ui_handoff = { source_ref, source_hash, targets: [target] };
+      input.test_evidence = { ui_handoff: [{ ...review, source_hash }] };
+    } else {
+      input.validation_map[0].ui_self_review = [target];
+      input.test_evidence = { ui_self_review: [review] };
+    }
+    const direct = () => evaluateImplementationCompletion({ requestedStatus: 'complete', current: input.source,
+      validation_map: input.validation_map, test_evidence: input.test_evidence });
+    const [repeat] = editorSelfReview(current, '/editor', false, 'artifact://editor/reopened').current.ui_captures;
+    input.source.ui_captures = [];
+    assert.equal(direct().ui_status, 'UNVERIFIED');
+    assert.equal(evaluateConvergence(input).status, 'BLOCKED', 'an explicit empty inventory supplies no proof');
+    const unrelated = { id: 'focus', observed: false };
+    for (const capture of [{ ...repeat, associated_HEAD_or_diff: REVISION_B }, { ...repeat, fixture_id: 'another-fixture' },
+      bindUiCapture(repeat, [unrelated])]) {
+      input.source.ui_captures = [...current.ui_captures, capture];
+      assert.equal(direct().status, 'complete');
+      assert.equal(evaluateConvergence(input).status, 'CONVERGED');
+    }
+    const mismatch = kind === 'ui_handoff' ? 'UI_HANDOFF_CHECKPOINT_MISMATCH' : 'UI_REVIEW_CHECKPOINT_MISMATCH';
+    const full = bindUiCapture(repeat, [...repeat.observations, placement]);
+    const extra = bindUiCapture(repeat, [...full.observations, unrelated]);
+    for (const captures of [[...current.ui_captures, full], [full, ...current.ui_captures], [repeat],
+      [...current.ui_captures, repeat], [...current.ui_captures, extra]]) {
+      input.source.ui_captures = captures;
+      assert.equal(direct().ui_status, 'FAIL');
+      if (kind === 'ui_handoff') assert.equal(evaluateUiHandoffEvidence({ handoff: input.validation_map[0].ui_handoff,
+        comparisons: input.test_evidence.ui_handoff, current: input.source }).ready, false);
+      const result = evaluateConvergence(input);
+      assert.ok(result.blocker_codes.includes(mismatch), JSON.stringify(result.blocker_codes));
+      assert.equal(result.status, 'BLOCKED');
+      assert.throws(() => createConvergenceReceiptArtifact(input), /CONVERGED/u);
+    }
+  });
+}
+
+test('current UI evidence and pinned handoffs must be accounted for before sealing a change', () => {
+  const base = featureFixture();
+  const { current, review } = editorSelfReview({ associated_HEAD_or_diff: base.source.fingerprint }, '/editor', false);
+  Object.assign(base.source, current, { ui_captures: [], ui_self_review: { impact: 'minor', reason: 'Local copy change.', targets: [] } });
+  assert.equal(evaluateConvergence(base).status, 'CONVERGED');
+  const [capture] = current.ui_captures;
+  const stale = structuredClone(base);
+  stale.source.ui_captures.push({ ...capture, associated_HEAD_or_diff: REVISION_B });
+  assert.equal(evaluateConvergence(stale).status, 'CONVERGED');
+  for (const [source, evidence, missing] of [
+    [{ ui_captures: [capture] }, {}, 'UI_REVIEW_SCOPE_REQUIRED'],
+    [{}, { ui_self_review: [review] }, 'UI_REVIEW_SCOPE_REQUIRED'],
+    [{ ui_handoff_sources: { 'design/editor.json': SOURCE_FINGERPRINT } }, {}, 'UI_HANDOFF_DECLARATION_REQUIRED'],
+    [{}, { ui_handoff: [{ ...review, source_hash: SOURCE_FINGERPRINT }] }, 'UI_HANDOFF_DECLARATION_REQUIRED'],
+  ]) {
+    const input = structuredClone(base);
+    Object.assign(input.source, source);
+    input.test_evidence = evidence;
+    assert.ok(evaluateConvergence(input).blocker_codes.includes(missing), missing);
+    assert.throws(() => createConvergenceReceiptArtifact(input), /CONVERGED/u);
+  }
+});
+
+test('branch readiness reopens a previously nonvisual receipt for a new current browser capture', () => {
+  const input = featureFixture();
+  const result = evaluateConvergence(input);
+  const receipt = createConvergenceReceiptArtifact(input);
+  const { ui_self_review, ui_captures, ...freshness } = editorSelfReview({ associated_HEAD_or_diff: input.source.fingerprint }).current;
+  const live = { ...input.source, ...freshness, change_ref: input.change_ref, mode: input.mode, owner_thread_id: input.thread.owner_thread_id };
+  const check = captures => evaluateConvergenceHandoff({ result, receipt, current: { ...live, ui_captures: captures } });
+  assert.equal(check([]).valid, true);
+  assert.equal(check([{ ...ui_captures[0], associated_HEAD_or_diff: REVISION_B }]).valid, true);
+  assert.equal(check(ui_captures).valid, false);
+  assert.equal(check([{ ...ui_captures[0], redactions_applied: false }]).valid, false);
 });
 
 test('UI self-review receipts cannot persist an unredacted historical observation alongside current proof', () => {

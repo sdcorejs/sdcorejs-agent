@@ -5,7 +5,7 @@ import {
   verifyDecisionCoverageApproval,
 } from './decision-coverage.mjs';
 import {
-  evaluateUiSelfReview, validateUiReviewTargets,
+  currentBrowserCaptures, evaluateUiSelfReview, validateUiReviewTargets,
   uiSurfaceFields as UI_SAMPLE_TEXT_FIELDS, uiFreshnessFields as UI_FRESHNESS_FIELDS,
   isUiText as oneLine, isUiObservation as observable, isUiFingerprint as uiFingerprint,
 } from './ui-self-review.mjs';
@@ -155,8 +155,50 @@ function validateUiHandoffDeclaration(handoff, path, seen = new Set()) {
   return blockers;
 }
 
-/** Evaluate recorded comparisons. The caller observes and cites the live UI. */
-export function evaluateUiHandoffEvidence({ handoff, comparisons, current } = {}) {
+/** Compare the approved handoff against the current browser inventory when the host supplies one. */
+export function evaluateUiHandoffEvidence({ handoff, comparisons, current, requireCaptureManifest = false } = {}) {
+  const compare = records => compareUiHandoffRecords(handoff, records, current);
+  const reviews = Array.isArray(comparisons) ? comparisons : [];
+  if ((current?.ui_captures === undefined && !requireCaptureManifest) ||
+      validateUiHandoffDeclaration(handoff, 'ui_handoff').length ||
+      current?.ui_handoff_sources?.[handoff.source_ref] !== handoff.source_hash) return compare(reviews);
+  const captures = (currentBrowserCaptures(current) ?? []).filter(c => uiFingerprint(c.evidence_hash) && oneLine(c.evidence_ref));
+  const linked = [];
+  const linkedOrigins = new Set();
+  const independent = [];
+  for (const target of handoff.targets) {
+    const observedAtTarget = captures.filter(c => c.target_id === target.id && UI_SAMPLE_TEXT_FIELDS.every(k => c[k] === target[k]) &&
+      c.content_width_css_px === target.content_width_css_px && Array.isArray(c.observations));
+    for (const capture of observedAtTarget) {
+      const observations = capture.observations.filter(o => target.checkpoints.some(p => p?.id === o.id));
+      const record = { ...capture, kind: 'running-app', observations, source_hash: handoff.source_hash };
+      independent.push(record);
+      for (const review of reviews) {
+        if (review?.target_id !== target.id || review.evidence_ref !== capture.evidence_ref ||
+            (review.evidence_hash !== undefined && review.evidence_hash !== capture.evidence_hash) ||
+            !Array.isArray(review.observations) || review.observations.length !== observations.length ||
+            !observations.every(o => review.observations.some(p => p?.id === o.id && p.observed === o.observed))) continue;
+        linked.push(review);
+        linkedOrigins.add(record);
+      }
+    }
+  }
+  const checked = compare(linked);
+  // Grade each unselected repeat in its original target/fixture; substituting the favorite reference cannot hide a failure.
+  for (const witness of independent) {
+    const selected = independent.filter(c => linkedOrigins.has(c) && c.target_id === witness.target_id &&
+      checked.samples.some(r => r.target_id === c.target_id && r.evidence_ref === c.evidence_ref));
+    if (selected.includes(witness) ||
+        (selected.length && !selected.some(c => c.fixture_id === witness.fixture_id && c.persona === witness.persona))) continue;
+    const measured = compareUiHandoffRecords(handoff, [witness], current, { requireAllCheckpoints: false });
+    checked.samples.push(...measured.samples.filter(s => s.result === 'FAIL'));
+    checked.blockers.push(...measured.blockers.filter(b => b.code === 'UI_HANDOFF_CHECKPOINT_MISMATCH' &&
+      !checked.blockers.some(existing => existing.path === b.path && existing.code === b.code)));
+  }
+  return { ...checked, ready: checked.blockers.length === 0 };
+}
+
+function compareUiHandoffRecords(handoff, comparisons, current, { requireAllCheckpoints = true } = {}) {
   const path = 'validation_evidence.test_evidence.ui_handoff';
   const blockers = validateUiHandoffDeclaration(handoff, 'ui_handoff');
   const samples = [];
@@ -193,13 +235,13 @@ export function evaluateUiHandoffEvidence({ handoff, comparisons, current } = {}
     const points = Array.isArray(record.observations) ? record.observations : [];
     const observed = new Map(points.filter(point => isObject(point) && oneLine(point.id) && observable(point.observed))
       .map(point => [point.id, point.observed]));
-    if (observed.size !== target.checkpoints.length || observed.size !== points.length ||
-        target.checkpoints.some(point => !observed.has(point.id))) {
+    if (!observed.size || observed.size !== points.length || (requireAllCheckpoints &&
+        (observed.size !== target.checkpoints.length || target.checkpoints.some(point => !observed.has(point.id))))) {
       blockers.push(issue('UI_HANDOFF_NOT_VERIFIED', targetPath, 'requires one observation for every agreed checkpoint'));
       continue;
     }
     for (const point of target.checkpoints) {
-      if (observed.get(point.id) !== point.expected) {
+      if (observed.has(point.id) && observed.get(point.id) !== point.expected) {
         blockers.push(issue('UI_HANDOFF_CHECKPOINT_MISMATCH', `${targetPath}.${point.id}`, 'observed UI differs from the agreed handoff'));
       }
     }
@@ -741,8 +783,23 @@ export function evaluateChangeUiSelfReview({ validation_map = [], test_evidence,
   const browser = applicable.some(row => row.levels.includes('browser-e2e') &&
     !(row.authorization_boundary && row.levels.includes('api-e2e')));
   const uiSignal = visual || ((browser || requireImpactClassification) && 'browser');
-  return evaluateUiSelfReview({ planned, scope: current?.ui_self_review, reviews: test_evidence?.ui_self_review,
+  const review = evaluateUiSelfReview({ planned, scope: current?.ui_self_review, reviews: test_evidence?.ui_self_review,
     current, changedPaths: changedPaths === undefined ? current?.changed_paths : changedPaths, uiSignal });
+  const handoffs = rows.flatMap(row => row?.ui_handoff ? [row.ui_handoff] : []);
+  const isCurrent = record => UI_FRESHNESS_FIELDS.every(k => oneLine(current?.[k]) && record?.[k] === current[k]);
+  if (!current?.ui_self_review?.targets?.length &&
+      ((Array.isArray(test_evidence?.ui_self_review) && test_evidence.ui_self_review.some(r => r?.kind === 'running-app' && isCurrent(r))) ||
+       (currentBrowserCaptures(current) ?? []).some(c =>
+         !handoffs.some(h => Array.isArray(h.targets) && h.targets.some(t => t?.id === c.target_id))))) {
+    if (!review.blockers.some(b => b.code === 'UI_REVIEW_SCOPE_REQUIRED')) {
+      review.blockers.push(issue('UI_REVIEW_SCOPE_REQUIRED', 'current.ui_self_review', 'Reconcile the captured UI with the declared change and its review targets.'));
+    }
+  }
+  if (Object.keys(current?.ui_handoff_sources ?? {}).some(ref => !handoffs.some(h => h.source_ref === ref)) ||
+      (test_evidence?.ui_handoff?.length && !handoffs.length)) {
+    review.blockers.push(issue('UI_HANDOFF_DECLARATION_REQUIRED', 'validation_map.ui_handoff', 'Supply the accepted handoff and its comparison targets.'));
+  }
+  return review.ready && review.blockers.length ? { ...review, status: 'UNVERIFIED', ready: false } : review;
 }
 
 export function evaluateValidationEvidence({

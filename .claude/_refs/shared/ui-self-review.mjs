@@ -137,11 +137,17 @@ function currentProof(records, current) {
   return records.filter(record => uiFreshnessFields.every(k => record?.[k] === current[k]));
 }
 
+export function currentBrowserCaptures(current) {
+  if (current?.ui_captures === undefined) return [];
+  const manifest = projectUiCaptureManifest(current.ui_captures);
+  return manifest && currentProof(manifest, current).filter(capture => capture.source === 'real-browser');
+}
+
 const attributable = record => isUiText(record.evidence_ref) && record.redactions_applied === true && isUiText(record.critique);
 
 function compareSample(target, fixture, record, observations) {
   const path = 'ui_self_review.' + target.id + '.' + fixture.id;
-  const blockers = target.checkpoints.filter(p => observations.get(p.id) !== fixtureExpectation(fixture, p))
+  const blockers = target.checkpoints.filter(p => observations.has(p.id) && observations.get(p.id) !== fixtureExpectation(fixture, p))
     .map(p => point('UI_REVIEW_CHECKPOINT_MISMATCH', path + '.' + p.id, 'the running UI failed the expected observation'));
   const { screen, route, state, device, content_width_css_px, evidence_ref } = record;
   return { blockers, sample: { target_id: target.id, fixture_id: fixture.id, screen, route, state, device,
@@ -149,30 +155,17 @@ function compareSample(target, fixture, record, observations) {
 }
 
 // An independent browser measurement can disprove a claim even when its reviewer never supplied a critique.
-// Check unreviewed current measurements from a validated inventory, including repeats of a selected sample.
-export function independentlyFailedUiSamples(current, review) {
-  const disputed = new Set(review.blockers
-    .filter(b => b.path.startsWith('ui_self_review.') &&
-      ['UI_REVIEW_NOT_VERIFIED', 'UI_REVIEW_CAPTURE_UNVERIFIED'].includes(b.code)).map(b => b.path));
-  if ((!disputed.size && !review.samples.length) || !Array.isArray(current?.ui_self_review?.targets)) return [];
-  const captures = currentProof(projectUiCaptureManifest(current.ui_captures) ?? [], current);
+function independentFailures(target, fixture, captures, selected) {
   const failures = [];
-  for (const target of current.ui_self_review.targets) {
-    for (const fixture of target.fixtures) {
-      const selected = review.samples.find(s => s.target_id === target.id && s.fixture_id === fixture.id);
-      if (!selected && !disputed.has('ui_self_review.' + target.id + '.' + fixture.id)) continue;
-      const matches = captures.filter(c => c.target_id === target.id && c.fixture_id === fixture.id &&
-        c.source === 'real-browser' && isUiFingerprint(c.evidence_hash) && isUiText(c.evidence_ref) &&
-        [...uiSurfaceFields, 'content_width_css_px'].every(k => c[k] === target[k]) &&
-        (target.persona === undefined || target.persona === c.persona) && c.evidence_ref !== selected?.evidence_ref);
-      for (const capture of matches) {
-        if (!distinct(capture.observations, p => reviewValue(p.observed))) continue;
-        const observed = new Map(capture.observations.map(p => [p.id, p.observed]));
-        if (!target.checkpoints.every(p => observed.has(p.id)) || observed.size !== target.checkpoints.length) continue;
-        const comparison = compareSample(target, fixture, capture, observed);
-        if (comparison.blockers.length) failures.push(comparison);
-      }
-    }
+  for (const capture of captures) {
+    if (capture.target_id !== target.id || capture.fixture_id !== fixture.id || capture.evidence_ref === selected?.evidence_ref ||
+        capture.source !== 'real-browser' || !isUiFingerprint(capture.evidence_hash) || !isUiText(capture.evidence_ref) ||
+        ![...uiSurfaceFields, 'content_width_css_px'].every(k => capture[k] === target[k]) ||
+        (target.persona !== undefined && target.persona !== capture.persona) ||
+        !distinct(capture.observations, p => reviewValue(p.observed))) continue;
+    const observed = new Map(capture.observations.map(p => [p.id, p.observed]));
+    const comparison = compareSample(target, fixture, capture, observed);
+    if (comparison.blockers.length) failures.push(comparison);
   }
   return failures;
 }
@@ -269,6 +262,10 @@ export function evaluateUiSelfReview({
       const { blockers: issues, sample } = reviewSample(t, f, records, captures);
       blockers.push(...issues);
       if (sample) samples.push(sample);
+      for (const failure of independentFailures(t, f, captures, sample)) {
+        samples.push(failure.sample);
+        blockers.push(...failure.blockers);
+      }
     }
   }
   for (const k of sourceKindsInScope) {

@@ -1,6 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
-import { independentlyFailedUiSamples, isCoreUiProfile, isUiFingerprint, isUiText, preservesUiReviewScope, projectUiCaptureManifest,
-  uiFreshnessFields, uiSurfaceFields } from '../shared/ui-self-review.mjs';
+import { isCoreUiProfile, isUiFingerprint, isUiText, preservesUiReviewScope, projectUiCaptureManifest } from '../shared/ui-self-review.mjs';
 import { evaluateChangeUiSelfReview, evaluateUiHandoffEvidence } from '../shared/validation-map.mjs';
 import {
   validateDispatchContext,
@@ -1301,31 +1300,13 @@ export function evaluateImplementationCompletion({ requestedStatus, validation_m
   const blockers = review.blockers.map(b => ['UI_REVIEW_SOURCE_FINDING', 'UI_REVIEW_SOURCE_UNVERIFIED'].includes(b.code)
     ? { ...b, message: 'The source review has an unresolved finding or lacks current evidence.' } : b);
   const samples = [...review.samples, ...review.source_checks];
-  for (const comparison of independentlyFailedUiSamples(current, review)) {
-    samples.push(comparison.sample);
-    blockers.push(...comparison.blockers);
-  }
   const handoffs = approved.filter(row => Object.hasOwn(row, 'ui_handoff')).map(row => row.ui_handoff);
   if (current.validation_map !== undefined && validation_map.length && !isDeepStrictEqual(validation_map, approved)) {
     blockers.push({ code: 'COMPLETION_DECLARATION_MISMATCH', path: 'validation_map',
       message: 'The comparison criteria disagree with the independently resolved approved validation map.' });
   }
-  const currentRecord = r => uiFreshnessFields.every(k => isUiText(current[k]) && r?.[k] === current[k]);
-  if (!current.ui_self_review?.targets?.length &&
-      (test_evidence?.ui_self_review?.some(r => r.kind === 'running-app' && currentRecord(r)) ||
-      (projectUiCaptureManifest(current.ui_captures) ?? []).some(c => c.source === 'real-browser' && currentRecord(c) &&
-        !handoffs.some(h => Array.isArray(h?.targets) && h.targets.some(t => t?.id === c.target_id))))) {
-    blockers.push({ code: 'UI_REVIEW_SCOPE_REQUIRED', path: 'current.ui_self_review',
-      message: 'Reconcile the captured UI with the declared change and its review targets.' });
-  }
-  const activeHandoffs = Object.keys(current.ui_handoff_sources ?? {});
-  if (activeHandoffs.some(ref => !handoffs.some(h => h?.source_ref === ref)) ||
-      (test_evidence?.ui_handoff?.length && !handoffs.length)) {
-    blockers.push({ code: 'UI_HANDOFF_DECLARATION_REQUIRED', path: 'validation_map.ui_handoff',
-      message: 'Supply the accepted handoff and its comparison targets.' });
-  }
   for (const handoff of handoffs) {
-    const comparison = compareImplementationHandoff(handoff, test_evidence?.ui_handoff ?? [], current);
+    const comparison = evaluateUiHandoffEvidence({ handoff, comparisons: test_evidence?.ui_handoff, current, requireCaptureManifest: true });
     blockers.push(...comparison.blockers);
     samples.push(...comparison.samples);
   }
@@ -1345,47 +1326,6 @@ export function evaluateImplementationCompletion({ requestedStatus, validation_m
   }
   return { schema_version: 1, status: blockers.length ? 'partial' : requestedStatus, ui_status, blockers,
     evidence_refs: [...new Set(samples.map(sample => sample.evidence_ref).filter(isUiText))] };
-}
-
-function compareImplementationHandoff(handoff, reviews, current) {
-  const compare = comparisons => evaluateUiHandoffEvidence({ handoff, comparisons, current });
-  if (!Array.isArray(handoff?.targets) || handoff.targets.some(t => !Array.isArray(t?.checkpoints)) ||
-      !handoff.source_hash || current.ui_handoff_sources?.[handoff.source_ref] !== handoff.source_hash) return compare(reviews);
-  const captures = (projectUiCaptureManifest(current.ui_captures) ?? []).filter(c => c.source === 'real-browser' &&
-    isUiFingerprint(c.evidence_hash) && isUiText(c.evidence_ref) && uiFreshnessFields.every(k => c[k] === current[k]));
-  const linked = [];
-  const linkedOrigins = new Set();
-  const independent = [];
-  for (const target of handoff.targets) {
-    const observedAtTarget = captures.filter(c => c.target_id === target.id && uiSurfaceFields.every(k => c[k] === target[k]) &&
-      c.content_width_css_px === target.content_width_css_px && Array.isArray(c.observations));
-    for (const capture of observedAtTarget) {
-      const observations = capture.observations.filter(o => target.checkpoints.some(p => p?.id === o.id));
-      const record = { ...capture, kind: 'running-app', observations, source_hash: handoff.source_hash };
-      independent.push(record);
-      for (const review of reviews) {
-        if (review?.target_id !== target.id || review.evidence_ref !== capture.evidence_ref ||
-            (review.evidence_hash !== undefined && review.evidence_hash !== capture.evidence_hash) ||
-            !Array.isArray(review.observations) || review.observations.length !== observations.length ||
-            !observations.every(o => review.observations.some(p => p?.id === o.id && p.observed === o.observed))) continue;
-        linked.push(review);
-        linkedOrigins.add(record);
-      }
-    }
-  }
-  const checked = compare(linked);
-  // Grade each unselected repeat in its original target/fixture; substituting the favorite reference cannot hide a failure.
-  for (const witness of independent) {
-    const selected = independent.filter(c => linkedOrigins.has(c) && c.target_id === witness.target_id &&
-      checked.samples.some(r => r.target_id === c.target_id && r.evidence_ref === c.evidence_ref));
-    if (selected.includes(witness) ||
-        (selected.length && !selected.some(c => c.fixture_id === witness.fixture_id && c.persona === witness.persona))) continue;
-    const measured = compare([witness]);
-    checked.samples.push(...measured.samples.filter(s => s.result === 'FAIL'));
-    checked.blockers.push(...measured.blockers.filter(b => b.code === 'UI_HANDOFF_CHECKPOINT_MISMATCH' &&
-      !checked.blockers.some(existing => existing.path === b.path && existing.code === b.code)));
-  }
-  return checked;
 }
 
 function executionCompletion(contextType, context, completion, envelopeSource, ...statuses) {

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 
 import { createApprovedArtifact, verifyApprovedArtifact } from './approved-artifact.mjs';
 import { evaluateChangeUiSelfReview, evaluateUiHandoffEvidence } from './validation-map.mjs';
-import { projectUiCaptureManifest } from './ui-self-review.mjs';
+import { currentBrowserCaptures, projectUiCaptureManifest } from './ui-self-review.mjs';
 import { evaluateCleanupLifecycle } from '../cleanup/offer-policy.mjs';
 
 /**
@@ -1851,7 +1851,8 @@ export function evaluateConvergenceHandoff(input = {}) {
     }
   }
   verifyConvergenceReceipt(receipt, result, blockers);
-  if (result?.ui_self_review_fingerprint !== undefined || current?.ui_self_review !== undefined ||
+  const captures = currentBrowserCaptures(current);
+  if (result?.ui_self_review_fingerprint !== undefined || current?.ui_self_review !== undefined || captures === null || captures.length > 0 ||
       (isObject(current?.ui_handoff_sources) && Object.keys(current.ui_handoff_sources).length > 0)) {
     if (!RECEIPT_HASH.test(result?.ui_self_review_fingerprint ?? '') ||
         result.ui_self_review_fingerprint !== receiptHash(projectUiSelfReviewContext(current))) {

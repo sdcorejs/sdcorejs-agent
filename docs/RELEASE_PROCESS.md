@@ -182,7 +182,8 @@ Artifacts:
 | `sdcorejs-agent-openai-<version>.zip` | Skills-only OpenAI plugin with root `plugin.json`, icons and refs; no Claude lifecycle hooks. |
 | `sdcorejs-agent-claude-<version>.zip` | Standalone Claude plugin, including its existing session hook, with tag-derived manifest version. |
 | `release-manifest.json` | Commit, exact input file hashes, artifact SHA-256 hashes, npm integrity and version/channel. |
-| `SHA256SUMS` | Verification of the archives and manifest. |
+| `release-notes.md` | Original notes generated from the tagged build. Download this file to verify its checksum even after the GitHub Release description has been updated. |
+| `SHA256SUMS` | SHA-256 checksums for all three archives, the manifest and the original notes. |
 
 Extract and inspect the archives. Use a temporary project for a dry run and a
 real install from the reviewed preview tarball:
@@ -217,7 +218,7 @@ it for a dry run. Watch `.github/workflows/release.yml`; success requires the
 reused Skills/E2E, Site, Windows mirror, Node 18 standalone and three-platform preview CI jobs, artifact
 checks, npm publication and GitHub Release creation. Automatic release notes
 identify the CI run and distinguish deterministic checks from unrun Full E2E
-and live-host evidence. Add the evidence from sections 2â€“3 to the final notes.
+and live-host evidence. Add the evidence from sections 2 and 3 to the GitHub Release description.
 
 Push one release tag at a time and wait for completion, using increasing versions.
 Never move a released tag or overwrite a registry version. Concurrency is scoped

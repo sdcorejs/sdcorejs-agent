@@ -1,10 +1,15 @@
 import { createHash } from 'node:crypto';
 
+export function bindUiCapture({ evidence_hash, ...capture }, observations) {
+  const measured = { ...capture, observations };
+  return { ...measured, evidence_hash: `sha256:v1:${createHash('sha256').update(JSON.stringify(measured)).digest('hex')}` };
+}
+
 export function editorSelfReview({
   associated_HEAD_or_diff,
   config_fingerprint = `sha256:v1:${'d'.repeat(64)}`,
   environment_fingerprint = `sha256:v1:${'e'.repeat(64)}`,
-}, route = '/editor', labelsReadable = true) {
+}, route = '/editor', labelsReadable = true, evidenceRef = 'artifact://editor/controls') {
   const screen = { screen: 'Editor', route, device: 'desktop', state: 'draft', content_width_css_px: 470 };
   const identity = { associated_HEAD_or_diff, config_fingerprint, environment_fingerprint };
   const target = {
@@ -12,11 +17,10 @@ export function editorSelfReview({
     fixtures: [{ id: 'controls', kind: 'static', basis: 'Draft content does not change either fixed action label.' }],
     checkpoints: [{ id: 'labels', expected: true }],
   };
-  const capture = {
-    source: 'real-browser', redactions_applied: true, evidence_ref: 'artifact://editor/controls', target_id: 'editor', fixture_id: 'controls',
-    ...screen, ...identity, observations: [{ id: 'labels', observed: labelsReadable }],
-  };
-  capture.evidence_hash = `sha256:v1:${createHash('sha256').update(JSON.stringify(capture)).digest('hex')}`;
+  const capture = bindUiCapture({
+    source: 'real-browser', redactions_applied: true, evidence_ref: evidenceRef, target_id: 'editor', fixture_id: 'controls',
+    ...screen, ...identity,
+  }, [{ id: 'labels', observed: labelsReadable }]);
   return {
     target,
     current: {

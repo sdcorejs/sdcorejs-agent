@@ -1002,10 +1002,14 @@ test('a visual verdict requires the current browser capture and retains partial 
   })) assert.equal(check([{ ...review, [key]: value }]).status, 'UNVERIFIED', key);
   assert.equal(check([review, review]).status, 'UNVERIFIED');
   assert.equal(check([{ ...review, associated_HEAD_or_diff: 'before' }, review]).status, 'PASS');
-  for (const origins of [[], [{ ...origin, source: 'design' }], [{ ...origin, state: 'closed' }], [origin, origin], [{ ...origin, evidence_hash: 'bad' }], [{ ...origin, screen: 'Access denied' }],
-    [{ ...origin, observations: [{ id: 'labels', observed: false }] }]]) {
+  for (const origins of [[], [{ ...origin, source: 'design' }], [{ ...origin, state: 'closed' }], [origin, origin], [{ ...origin, evidence_hash: 'bad' }], [{ ...origin, screen: 'Access denied' }]]) {
     assert.equal(check([review], { ...current, ui_captures: origins }).status, 'UNVERIFIED');
   }
+  const contradicted = editorSelfReview(current, '/editor', false);
+  const disproved = check([review], { ...current, ui_captures: contradicted.current.ui_captures });
+  assert.equal(disproved.status, 'FAIL');
+  assert.ok(disproved.blockers.some(b => b.code === 'UI_REVIEW_CAPTURE_UNVERIFIED'), 'the selected critique still lacks a matching capture');
+  assert.ok(disproved.blockers.some(b => b.code === 'UI_REVIEW_CHECKPOINT_MISMATCH'), 'the independent current measurement demonstrates the defect');
   current.ui_self_review.targets[0].persona = 'editor';
   assert.equal(check([review]).status, 'UNVERIFIED');
   current.ui_self_review.targets[0] = target;

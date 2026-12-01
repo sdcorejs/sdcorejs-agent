@@ -116,4 +116,4 @@ jobs:
             "$RELEASE_DIR/sdcorejs-agent-$RELEASE_TAG.tgz" \
             "$RELEASE_DIR/sdcorejs-agent-openai-$RELEASE_TAG.zip" \
             "$RELEASE_DIR/sdcorejs-agent-claude-$RELEASE_TAG.zip" \
-            "$RELEASE_DIR/release-manifest.json" "$RELEASE_DIR/SHA256SUMS"
+            "$RELEASE_DIR/release-manifest.json" "$RELEASE_DIR/SHA256SUMS" "$RELEASE_DIR/release-notes.md"

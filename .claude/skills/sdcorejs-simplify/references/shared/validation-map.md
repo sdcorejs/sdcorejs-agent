@@ -135,6 +135,12 @@ when a visual comparison blocks readiness. A bounded change can call the same
 comparison helper directly with its recorded `handoff`, `comparisons` and
 `current` inputs.
 
+When the observer supplies `current.ui_captures`, link each selected comparison
+to a current capture. An empty inventory leaves the comparison unverified. A
+failing repeat at the same source, configuration, environment, target, state,
+fixture and usable width keeps delivery open, even when the cited capture passes.
+Apply this rule to both agreed handoffs and implementation self-review.
+
 ## UI self-review
 
 For required [running UI checks](ui-self-review.md), declare targets on each
