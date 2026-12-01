@@ -14,7 +14,7 @@ import {
 import * as ticketContracts from '../../_refs/product/ticket-intake.mjs';
 
 import { hash, identity, now, png, imageAttachment, intake, validation, twoCriteriaValidation, setFullE2E, e2ePolicy, delivery, authority, ticketScope } from './fixtures/ticket-intake-inputs.mjs';
-import { editorSelfReview } from './fixtures/ui-self-review-inputs.mjs';
+import { bindUiCapture, editorSelfReview } from './fixtures/ui-self-review-inputs.mjs';
 import { stableJson } from '../../_refs/product/task-breakdown/safety.mjs';
 
 function storedBody(body, section = 'snapshots', directoryIdentity = body.identity) {
@@ -740,5 +740,218 @@ test('remote sync requires a versioned write to the exact managed update', () =>
   for (const [updates, expected] of [[[], 'unverified'], [[update, update], 'conflict'], [[{ ...update, body: update.body + ' edited' }], 'conflict']]) {
     const result = verifyTicketUpdateReadback({ plan, validation_evidence: input.validation_evidence, readback: { ...readback, updates } });
     assert.equal(result.remote_sync_status, expected);
+  }
+});
+
+const richPresentation = { presentation: 1, rendering: { callouts: true, collapsible: true } };
+
+function preflightFor(input, plan) {
+  return { plan, latest_snapshot: input.snapshot, validation_evidence: input.validation_evidence, authorization: authority(plan), existing_updates: [] };
+}
+
+function changedComment(plan, body) {
+  const revised = { ...structuredClone(plan), payload: { ...plan.payload, body } };
+  revised.payload_hash = hash(`${stableJson(revised.payload)}\n`);
+  const { plan_hash: _original, ...raw } = revised;
+  revised.plan_hash = hash(`${stableJson(raw)}\n`);
+  return revised;
+}
+
+test('delivery presentation preserves exact legacy bytes and snapshot-bound hashes and validates options before blocked evidence', () => {
+  const input = delivery();
+  const plan = createTicketUpdatePlan(input).plan;
+  assert.equal(hash(plan.payload.body), '2221c3ab7fca8bb7292cc350ece0149cb16645a80c542f14ad5dc9fc7c5f0e87');
+  assert.equal(plan.payload_hash, 'b9d6f099fbe19536b930098a57b3fa6a8a81119946cec349ea56a6b4dddf3b94');
+  for (const options of [{ presentation: 2 }, { presentation: null }, { language: 'fr' }, { language: null },
+    { presentation: 1, rendering: { callouts: 'yes' } }, { presentation: 1, rendering: { thresholds: { bogus: 2 } } }]) {
+    assert.throws(() => createTicketUpdatePlan({ ...input, ...options, validation_evidence: null }), TypeError);
+  }
+  for (const language of ['en', 'vi']) {
+    const prepared = createTicketUpdatePlan({ ...input, ...richPresentation, language });
+    assert.equal(prepared.status, 'ready', JSON.stringify(prepared.blockers));
+    const v1 = prepared.plan;
+    assert.equal(v1.payload.body.split('\n').at(-1), v1.marker);
+    assert.equal(v1.payload.body.split('sdcorejs-delivery:').length, 2);
+    assert.match(v1.payload.body, /^> \[!TIP\]/u);
+    assert.match(v1.payload.body, /<details>/u);
+    for (const value of ['Totals are deterministic.', 'case-totals', 'run-totals', input.snapshot.path, 'PASS']) assert.ok(v1.payload.body.includes(value), value);
+    assert.ok(!v1.payload.body.includes('Identical inputs return identical totals.'), 'unapproved snapshot AC is not projected');
+    assert.equal(v1.evidence_hash, plan.evidence_hash);
+    assert.notEqual(v1.payload_hash, plan.payload_hash);
+    assert.equal(v1.payload_hash, hash(`${stableJson(v1.payload)}\n`));
+    assert.deepEqual(Object.keys(v1).sort(), Object.keys(plan).sort());
+    assert.equal(verifyTicketUpdatePreconditions(preflightFor(input, v1)).status, 'ready');
+  }
+  assert.doesNotMatch(createTicketUpdatePlan({ ...input, presentation: 1 }).plan.payload.body, /<details>|\[!TIP\]/u);
+  assert.throws(() => createTicketUpdatePlan({ ...input, ...richPresentation, summary: 'A second sdcorejs-delivery:fake marker.' }), TypeError);
+  input.validation_evidence.test_evidence.runs[0].failed = 1;
+  assert.equal(createTicketUpdatePlan({ ...input, ...richPresentation }).plan, null);
+});
+
+test('delivery presentation derives mixed manual and automated AC rows, reasons and run IDs only from mapped proof', () => {
+  const evidence = twoCriteriaValidation();
+  const row = evidence.validation_map[1];
+  Object.assign(row, { automation: 'manual', levels: ['uat'], command_source: 'manual', evidence_class: 'SUPPLEMENTAL_SMOKE',
+    planned_command: null, owner: 'product-owner', rationale: 'An owner must inspect the actual signed statement.', acknowledgement_required: true });
+  evidence.coverage_matrix = structuredClone(evidence.validation_map);
+  evidence.test_evidence.acknowledgements = [{ case_id: 'case-second', acknowledged_by: row.owner, associated_HEAD_or_diff: evidence.current.associated_HEAD_or_diff }];
+  const input = delivery({ ...richPresentation, validation_evidence: evidence });
+  const result = createTicketUpdatePlan(input);
+  assert.equal(result.status, 'ready', JSON.stringify(result.blockers));
+  assert.equal(result.implementation_status, 'MANUAL');
+  const body = result.plan.payload.body;
+  assert.match(body, /^> \[!IMPORTANT\]/u);
+  const criteria = body.split('\n').filter(line => /^\|.*AC-00[12]/u.test(line));
+  assert.equal(criteria.length, 2);
+  assert.match(criteria[0], /AC-002.*MANUAL/u);
+  assert.match(criteria[1], /AC-001.*PASS/u);
+  assert.ok(body.includes(row.rationale));
+  assert.ok(body.includes('run-totals'));
+  assert.ok(!body.includes('run-second'), 'the old auto run is no longer proving the manual case');
+  for (const replacement of [body.replace(/ · MANUAL\*\*/u, ' · PASS**'), body.replace('run-totals', 'run-from-another-change'),
+    body.replace('The second behavior is verified.', 'A different acceptance condition.')]) {
+    assert.notEqual(replacement, body);
+    const forged = changedComment(result.plan, replacement);
+    assert.equal(verifyTicketUpdatePreconditions(preflightFor(input, forged)).status, 'blocked');
+  }
+  evidence.test_evidence.acknowledgements = [];
+  assert.equal(createTicketUpdatePlan(input).plan, null);
+});
+
+test('delivery presentation keeps explicitly not-applicable criteria with their rationale without counting them as tested', () => {
+  for (const all of [false, true]) {
+    const evidence = twoCriteriaValidation();
+    const rationale = 'This report exists only on the other platform.';
+    for (const row of evidence.validation_map.slice(all ? 0 : 1)) {
+      Object.assign(row, { automation: 'not-applicable', status: 'not-applicable', case_ids: [], levels: [], planned_command: null, rationale });
+    }
+    evidence.coverage_matrix = structuredClone(evidence.validation_map);
+    evidence.test_evidence.cases.splice(all ? 0 : 1);
+    evidence.test_evidence.runs.splice(all ? 0 : 1);
+    const result = createTicketUpdatePlan(delivery({ ...richPresentation, validation_evidence: evidence }));
+    assert.equal(result.status, 'ready', JSON.stringify(result.blockers));
+    const body = result.plan.payload.body;
+    assert.ok(body.split('\n').some(line => line.includes('AC-002') && line.includes('not-applicable') && line.includes(rationale)));
+    assert.doesNotMatch(body, /^\|.*AC-002.*PASS|0\/0/mu);
+    if (all) {
+      assert.match(body, /no applicable acceptance criteria/iu);
+      assert.doesNotMatch(body, /^\|.*AC-001.*PASS/mu);
+    }
+  }
+});
+
+function visualDelivery() {
+  const evidence = validation();
+  setFullE2E(evidence, 0, ['browser-e2e']);
+  const review = recordEditorReview(evidence, '/editor?member=private-route#private-fragment');
+  review.critique = 'Private reviewer commentary.';
+  review.remaining_differences = ['The toolbar gap is two pixels wider.'];
+  const other = { ...structuredClone(review), associated_HEAD_or_diff: 'older-head', remaining_differences: ['Unreviewed old claim.'] };
+  evidence.test_evidence.ui_self_review.unshift(other);
+  evidence.current.ui_self_review.source_checks = ['css-scope'];
+  evidence.test_evidence.ui_self_review.push({ kind: 'source-review', check_id: 'css-scope', source_ref: 'src/editor.css',
+    associated_HEAD_or_diff: review.associated_HEAD_or_diff, config_fingerprint: review.config_fingerprint, environment_fingerprint: review.environment_fingerprint,
+    evidence_ref: 'artifact://editor/source-audit', outcome: 'pass', redactions_applied: true, critique: 'Private stylesheet rationale.',
+    remaining_differences: ['Unapproved source-review field.'] });
+  return { review, evidence, input: delivery({ ...richPresentation, e2e_policy: { behavior: 'ui' }, validation_evidence: evidence }) };
+}
+
+test('delivery presentation renders only explicit public differences from matching current running captures and rejects forged or missing evidence rows', () => {
+  for (const language of ['en', 'vi']) {
+    const { review, evidence, input } = visualDelivery();
+    const { status, plan, blockers } = createTicketUpdatePlan({ ...input, language });
+    assert.equal(status, 'ready', JSON.stringify(blockers));
+    const comment = plan.payload.body;
+    const difference = review.remaining_differences[0];
+    for (const publicPart of [difference, 'Editor', '/editor', 'controls', '470', 'css-scope', 'artifact://editor/source-audit']) assert.ok(comment.includes(publicPart), publicPart);
+    assert.doesNotMatch(comment, /Private reviewer|Private stylesheet|Unapproved source|Unreviewed old|private-route|private-fragment/u);
+    assert.ok(comment.indexOf('[!WARNING]') < comment.indexOf(input.summary));
+    const verify = body => {
+      const changed = changedComment(plan, body);
+      return verifyTicketUpdatePreconditions(preflightFor(input, changed));
+    };
+    const screenLine = comment.split('\n').find(line => line.startsWith('|') && line.includes('artifact://editor/controls'));
+    const sourceLine = comment.split('\n').find(line => line.startsWith('|') && line.includes('artifact://editor/source-audit'));
+    assert.ok(screenLine && sourceLine);
+    for (const forged of [screenLine.replace('470', '471'), screenLine.replace('PASS', 'FAIL'),
+      screenLine.replace('artifact://editor/controls', 'artifact://editor/other'), sourceLine]) {
+      const replacement = comment.replace(screenLine, () => forged);
+      assert.ok(verify(replacement).blockers.includes('UI_EVIDENCE_PAYLOAD_MISMATCH'), forged);
+    }
+    const hidden = comment.replace(screenLine, '').replace(input.summary, () => `${input.summary}\n\n\`\`\`markdown\n${screenLine}\n\`\`\``);
+    assert.ok(verify(hidden).blockers.includes('UI_EVIDENCE_PAYLOAD_MISMATCH'));
+    const swapped = comment.replace(screenLine, '@@screen@@').replace(sourceLine, () => screenLine).replace('@@screen@@', () => sourceLine);
+    assert.ok(verify(swapped).blockers.includes('UI_EVIDENCE_PAYLOAD_MISMATCH'));
+    assert.equal(verify(comment.replace(input.summary, () => input.summary + '\n\n<!-- sdcorejs-delivery:extra -->')).status, 'blocked');
+    for (const replacement of ['', 'The toolbar exactly matches.']) assert.ok(verify(comment.replace(difference, replacement)).blockers.includes('UI_EVIDENCE_PAYLOAD_MISMATCH'));
+    review.remaining_differences = ['A new measured difference.'];
+    const stale = verifyTicketUpdatePreconditions(preflightFor(input, plan));
+    assert.ok(stale.blockers.includes('UI_EVIDENCE_PAYLOAD_MISMATCH') && stale.blockers.includes('EVIDENCE_CHANGED'));
+    delete review.remaining_differences;
+    const clean = createTicketUpdatePlan(input);
+    assert.equal(clean.status, 'ready');
+    assert.doesNotMatch(clean.plan.payload.body, /!WARNING|Unreviewed old|Unapproved source/u);
+    review.remaining_differences = ['<!-- sdcorejs-delivery:rogue -->'];
+    assert.equal(createTicketUpdatePlan(input).plan, null);
+    delete review.remaining_differences;
+    evidence.current.ui_captures[0].observations[0].observed = false;
+    review.observations[0].observed = false;
+    assert.ok(verifyTicketUpdatePreconditions(preflightFor(input, plan)).blockers.includes('UI_EVIDENCE_PAYLOAD_MISMATCH'));
+    evidence.current.ui_captures[0].observations[0].observed = true;
+    review.observations[0].observed = true;
+    const fake = '<a href="https://outside.example.com/">external</a>';
+    const relabel = value => { value.screen = fake; };
+    [review, evidence.current.ui_self_review.targets[0], evidence.current.ui_captures[0]].forEach(relabel);
+    assert.equal(createTicketUpdatePlan(input).plan, null);
+  }
+});
+
+test('delivery presentation ties each remaining difference to its verified screen, including a shared observation', () => {
+  const { review, input, evidence } = visualDelivery();
+  const firstOnly = 'The toolbar gap is two pixels wider.';
+  const shared = 'The separator is lighter.';
+  const secondOnly = 'The preview title wraps one word earlier.';
+  review.remaining_differences = [firstOnly, shared];
+  const target = { ...structuredClone(evidence.current.ui_self_review.targets[0]), id: 'preview', screen: 'Preview', route: '/preview', state: 'published' };
+  evidence.current.ui_self_review.targets.push(target);
+  const surface = { target_id: target.id, screen: target.screen, route: target.route, state: target.state, evidence_ref: 'artifact://editor/preview' };
+  const capture = bindUiCapture({ ...evidence.current.ui_captures[0], ...surface }, review.observations);
+  evidence.current.ui_captures.push(capture);
+  const second = { ...structuredClone(review), ...surface, evidence_hash: capture.evidence_hash, remaining_differences: [shared, secondOnly] };
+  evidence.test_evidence.ui_self_review.push(second);
+  const { plan, blockers } = createTicketUpdatePlan(input);
+  assert.ok(plan, JSON.stringify(blockers));
+  const body = plan.payload.body;
+  const screenLine = ref => body.split('\n').find(line => line.startsWith('|') && line.includes(ref));
+  const editor = screenLine('artifact://editor/controls'), preview = screenLine('artifact://editor/preview');
+  assert.match(editor, /PASS.*#1, #2/u);
+  assert.match(preview, /PASS.*#2, #3/u);
+  for (const [index, value] of [firstOnly, shared, secondOnly].entries()) assert.ok(body.includes((index + 1) + '. ' + value));
+  const swapped = body.replace(editor, () => editor.replace('#1, #2', '#2, #3')).replace(preview, () => preview.replace('#2, #3', '#1, #2'));
+  assert.ok(verifyTicketUpdatePreconditions(preflightFor(input, changedComment(plan, swapped))).blockers.includes('UI_EVIDENCE_PAYLOAD_MISMATCH'));
+  review.remaining_differences = [firstOnly, shared, secondOnly];
+  second.remaining_differences = [secondOnly];
+  assert.ok(verifyTicketUpdatePreconditions(preflightFor(input, plan)).blockers.includes('UI_EVIDENCE_PAYLOAD_MISMATCH'), 'same ordered warning with stale screen associations');
+});
+
+test('delivery presentation preserves redaction through native plan and read-back without turning its sentinel into Markdown links', () => {
+  const value = 'fixture-only-credential';
+  for (const [summary, visible] of [
+    ['token=' + value, 'token=[REDACTED]'],
+    ['[REDACTED](appendix.md)', String.raw`[REDACTED]\(appendix.md)`],
+    ['![REDACTED](notes.md)', String.raw`\![REDACTED]\(notes.md)`],
+    ['[REDACTED]: appendix.md', String.raw`[REDACTED]\: appendix.md`],
+  ]) {
+    const input = delivery({ ...richPresentation, summary });
+    const { plan } = createTicketUpdatePlan(input);
+    assert.ok(plan.payload.body.split('\n\n').includes(visible), summary);
+    assert.ok(!plan.payload.body.includes(value));
+    const preflight = verifyTicketUpdatePreconditions(preflightFor(input, plan));
+    assert.equal(preflight.status, 'ready', JSON.stringify(preflight.blockers));
+    const read = verifyTicketUpdateReadback({ plan, validation_evidence: input.validation_evidence, verified_at: now,
+      write_result: { previous_revision: plan.source.revision, revision: 'etag-2', payload_hash: preflight.payload_hash, remote_id: 'remote-1' },
+      readback: { identity, revision: 'etag-2', updates: [{ id: 'remote-1', body: preflight.payload.body }] } });
+    assert.equal(read.verified, true, JSON.stringify(read.blockers));
+    assert.equal(read.receipt.plan.payload.body, plan.payload.body);
   }
 });

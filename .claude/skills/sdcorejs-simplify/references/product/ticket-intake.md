@@ -191,7 +191,7 @@ The delivery plan includes the verified screen, state and evidence reference.
 Hosted links use the same URL sanitation as ticket attachments. Supply a
 durable link usable without its query string. The comment includes only the
 route path. Record filter and interaction details in the sanitized state.
-Add remaining differences to the sanitized delivery summary.
+For an explicitly verified remaining difference that ticket readers may see, use the redacted delivery summary. The opt-in format also accepts public `remaining_differences` sentences on the current, matching `running-app` UI self-review evidence record. Include only observed differences outside the agreed acceptance checkpoints. An unmet checkpoint still blocks delivery.
 
 Pass the actual approved `validation_map`, its exact `coverage_matrix`, current
 v2 `test_evidence`, current HEAD/diff/config/environment fingerprints, and
@@ -261,6 +261,8 @@ constitute live Jira/GitHub E2E or a live agent benchmark.
 
 `createTicketUpdatePlan` takes `snapshot`, a fresh `latest_snapshot`, stable
 `delivery_id`, a sanitized `summary`, `validation_evidence`, and `e2e_policy`.
+Optional `presentation: 1` produces a reader-facing delivery comment. `language` accepts `en` (the default) and `vi`. Select supported `rendering` capabilities for this destination. The verdict and any remaining visual differences come first, followed by the summary, screen comparisons, individual AC results and source references. Manual ACs remain visible. An explicitly nonapplicable criterion keeps its ID and rationale in the trace and is excluded from the automated pass count. Each public visual difference identifies its observed screen and state. Unsupported callouts and disclosures use plain Markdown. The legacy format starts with the managed marker. Version 1 places the same single marker on its last line. Both formats use the same plan and receipt schema. Changing the format changes the exact payload to be authorized.
+
 It blocks changed source or incomplete intake. Ready output includes the exact
 append-only comment payload, `payload_hash`, `plan_hash`, source revision/hash,
 evidence hash, a stable `sdcorejs-delivery` marker, and immutable plan `files`.

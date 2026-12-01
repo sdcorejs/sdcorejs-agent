@@ -262,7 +262,8 @@ function deliveryRules(data, th) {
   object(data, 'data');
   if (!['PASS', 'MANUAL'].includes(data.implementation_status)) fail('delivery comments exist only for PASS or MANUAL; report FAIL or blocked results in chat');
   const criteria = list(data.criteria, 'data.criteria');
-  if (criteria.length === 0) fail('data.criteria must list the accepted criteria');
+  const notApplicable = count(data.not_applicable_count, 'data.not_applicable_count');
+  if (!Array.isArray(data.criteria) || (!criteria.length && !notApplicable)) fail('data.criteria must list the accepted criteria');
   for (const criterion of criteria) {
     if (typeof criterion?.id !== 'string' || !criterion.id.trim() || !['PASS', 'MANUAL'].includes(criterion.result)) {
       fail('each delivery criterion needs an id and PASS or MANUAL result');
@@ -277,7 +278,7 @@ function deliveryRules(data, th) {
     differences > 0 && ['remaining-differences', `${differences} remaining difference(s)`],
     visual > 0 && ['screens-table', `${visual} screen(s)${visual > th.screens_open ? ', collapsed' : ''}`],
     manual.length > 0 && ['manual-first', `MANUAL: ${manual.map((c) => c.id).join(', ')}`],
-    criteria.every((c) => c?.result === 'PASS' && c?.automated === true) && ['collapse-ac', `${criteria.length} automated PASS`],
+    criteria.length > 0 && criteria.every((c) => c?.result === 'PASS' && c?.automated === true) && ['collapse-ac', `${criteria.length} automated PASS`],
     ['collapse-sources', 'always'],
   ];
 }

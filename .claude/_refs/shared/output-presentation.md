@@ -191,11 +191,13 @@ table · Sources and evidence · marker.
 | Block id | Enabled when | Renders | Fallback |
 |---|---|---|---|
 | `result-callout` | always | `PASS` → TIP, `MANUAL` → IMPORTANT with the reason | bold result line |
-| `remaining-differences` | current reviewed UI evidence explicitly lists public differences from the agreed design | WARNING with a list | bold line plus list |
+| `remaining-differences` | current reviewed UI evidence explicitly lists public differences from the agreed design | WARNING with each difference attributed to the verified screen and state | bold line plus list |
 | `manual-first` | any AC is `MANUAL` | `MANUAL` rows first in the AC table | — |
-| `collapse-ac` | every AC is `PASS` with automated evidence | AC table inside `<details>` titled with count and layer | open table |
+| `collapse-ac` | at least one applicable AC and all applicable ACs are `PASS` with automated evidence | AC table inside `<details>` titled with count and layer | open table |
 | `screens-table` | visual evidence exists | table of route, state, result (or comparison), evidence; collapsed above `thresholds.screens_open` (3) | list |
 | `collapse-sources` | always | code ref, run, revision, snapshot inside `<details>` | open list |
+
+An explicitly nonapplicable AC keeps its ID and rationale in the validation trace. Exclude it from the scored count. When all accepted criteria are nonapplicable, state that outcome in the verdict.
 
 No comment is rendered for `FAIL` or blocked results; `createTicketUpdatePlan`
 returns no payload and the agent reports in chat. Select blocks before building

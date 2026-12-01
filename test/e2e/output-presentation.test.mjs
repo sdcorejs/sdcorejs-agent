@@ -5,6 +5,7 @@ import {
   deriveTaskSignals, presentationDrift, selectPresentation, taskPresentationData,
 } from '../../_refs/shared/output-presentation.mjs';
 import { ALL_ON, CASES, TASKS } from './fixtures/output-presentation-fixtures.mjs';
+import { matchesDeliveryVisualEvidence, renderDeliveryComment } from '../../_refs/product/delivery-render.mjs';
 
 function inputFor(testCase, rendering = ALL_ON, thresholds) {
   const data = testCase.kind === 'task'
@@ -68,6 +69,38 @@ test('no delivery comment for FAIL or blocked results', () => {
   for (const status of ['FAIL', 'BLOCKED', undefined]) {
     assert.throws(() => selectPresentation({ kind: 'delivery', data: { implementation_status: status, criteria: [{ id: 'AC-001', result: 'FAIL' }] } }), TypeError);
   }
+});
+
+test('delivery keeps an explicit all-not-applicable result distinct from missing criteria or automated passes', () => {
+  const select = (data) => selectPresentation({ kind: 'delivery', data: { implementation_status: 'PASS', ...data } });
+  assert.throws(() => select({ not_applicable_count: 1 }), TypeError);
+  assert.throws(() => select({ criteria: [], not_applicable_count: 0 }), TypeError);
+  assert.throws(() => select({ criteria: [], not_applicable_count: -1 }), TypeError);
+  assert.deepEqual(select({ criteria: [], not_applicable_count: 2 }).blocks.map(({ id }) => id), ['result-callout', 'collapse-sources']);
+});
+
+test('the pure delivery renderer rejects malformed public projections before producing a comment', () => {
+  const base = { marker: '<!-- sdcorejs-delivery:' + 'a'.repeat(64) + ' -->', summary: 'Reader update.',
+    result: { result: 'PASS' }, criteria: [{ id: 'AC-001', automated: true, result: 'PASS' }],
+    snapshot: { path: '.sdcorejs/tickets/snapshot.json', revision: 'r1' }, code: { ref: 'head', runs: [], trace: [] } };
+  const row = { section: 'self-review', screen: 'Orders', route: '/orders', state: 'selected', device: 'desktop',
+    width: 940.5, result: 'PASS', reference: 'https://files.example.com/order_(selected)' };
+  const body = renderDeliveryComment({ ...base, visual_rows: [row] });
+  assert.ok(matchesDeliveryVisualEvidence(body, [row], [], base));
+  for (const change of [
+    { marker: 'anything' }, { summary: undefined }, { summary: {} }, { result: { result: 'PASS', ready: false } },
+    { result: { result: 'MANUAL' } }, { criteria: [{ ...base.criteria[0], result: 'MANUAL', reason: 'Inspect manually.' }] },
+    { code: {} }, { code: { ...base.code, runs: [''] } }, { code: { ...base.code, trace: [1] } },
+    { snapshot: { ...base.snapshot, path: '../snapshots/private' } }, { snapshot: { ...base.snapshot, revision: '' } },
+    { differences: [{}] }, { differences: null }, { criteria: [{ ...base.criteria[0], statement: {} }] },
+    { criteria: [{ ...base.criteria[0], levels: [{}] }] }, { visual_rows: [{ section: 'self-review' }] },
+    { visual_rows: [{ ...row, width: 0 }] }, { visual_rows: [{ ...row, width: true }] },
+    { visual_rows: [{ ...row, route: 'https://private.example.com/user' }] }, { visual_rows: [{ ...row, result: 'UNKNOWN' }] },
+    { visual_rows: [{ ...row, reference: 'javascript:open' }] }, { visual_rows: [{ ...row, reference: 'https://user:pass@files.example.com/actual' }] },
+    { visual_rows: [{ ...row, section: 'source' }] }, { visual_rows: [{ ...row, remaining_differences: ['unlisted'] }] },
+  ]) assert.throws(() => renderDeliveryComment({ ...base, ...change }), TypeError, JSON.stringify(change));
+  assert.equal(matchesDeliveryVisualEvidence(body, [{ ...row, width: 0 }], [], base), false);
+  assert.equal(matchesDeliveryVisualEvidence(body, [row], [], { ...base, code: {} }), false);
 });
 
 test('step- and slot-scoped callouts stay out of the document alert stack', () => {

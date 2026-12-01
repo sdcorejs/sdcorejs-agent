@@ -8,8 +8,8 @@ import test from 'node:test';
 import { classifyArtifact, buildArtifactClosure } from '../../_refs/shared/artifact-lifecycle.mjs';
 import { assembleProjectContext } from '../../_refs/shared/project-context.mjs';
 import { resolveExploreWriteAuthority } from '../../_refs/shared/explore-contract.mjs';
-import { createTicketSnapshot, createTicketUpdatePlan, verifyTicketUpdateReadback, ticketIdentity } from '../../_refs/product/ticket-intake.mjs';
-import { intake, delivery, validation, imageAttachment, identity as fixtureIdentity, now } from './fixtures/ticket-intake-inputs.mjs';
+import { createTicketSnapshot, createTicketUpdatePlan, readTicketDelivery, verifyTicketUpdatePreconditions, verifyTicketUpdateReadback, ticketIdentity } from '../../_refs/product/ticket-intake.mjs';
+import { intake, delivery, authority, validation, imageAttachment, identity as fixtureIdentity, now } from './fixtures/ticket-intake-inputs.mjs';
 import { buildAggregateUserGuide } from '../../_refs/shared/documentation-layout.mjs';
 import { planDocumentationUpdate } from '../../_refs/documentation/documentation-profile.mjs';
 import { approveDecisionCoverage } from '../../_refs/shared/decision-coverage.mjs';
@@ -91,6 +91,36 @@ test('closure includes actual reviewed image bytes and rejects snapshot or image
   await write(root, bundle.snapshot.path, `${bundle.files[0].bytes.toString()} `);
   result = await buildArtifactClosure({ root, changeRef: 'CHECKOUT-7' });
   assert.ok(result.sdcorejs_artifacts.unknown_paths.includes(bundle.snapshot.path));
+});
+
+
+test('delivery presentation travels through stored plans, exact authorization, read-back and artifact closure', async (t) => {
+  const root = await repo(t);
+  const source = createTicketSnapshot(intake());
+  const input = delivery({ snapshot: source.snapshot, latest_snapshot: source.snapshot });
+  const legacy = createTicketUpdatePlan(input);
+  const prepared = createTicketUpdatePlan({ ...input, presentation: 1, language: 'vi', rendering: { callouts: true, collapsible: true } });
+  assert.equal(prepared.status, 'ready');
+  const file = prepared.files[0];
+  const plan = readTicketDelivery(file.bytes, file.path);
+  assert.equal(plan.payload.body.split('\n').at(-1), plan.marker);
+  assert.notEqual(plan.payload_hash, legacy.plan.payload_hash);
+  assert.equal(plan.evidence_hash, legacy.plan.evidence_hash);
+  assert.deepEqual(Object.keys(prepared.plan).sort(), Object.keys(legacy.plan).sort());
+  assert.deepEqual(Object.keys(plan.payload).sort(), ['body', 'operation']);
+  const remote = { plan, validation_evidence: input.validation_evidence, latest_snapshot: source.snapshot, existing_updates: [] };
+  assert.ok(verifyTicketUpdatePreconditions({ ...remote, authorization: authority(legacy.plan) }).blockers.includes('WRITE_AUTHORIZATION_REQUIRED'));
+  const ready = verifyTicketUpdatePreconditions({ ...remote, authorization: authority(plan) });
+  assert.equal(ready.status, 'ready');
+  const checked = verifyTicketUpdateReadback({ plan, validation_evidence: input.validation_evidence, verified_at: now,
+    write_result: { previous_revision: ready.expected_revision, revision: 'etag-2', payload_hash: ready.payload_hash, remote_id: 'comment-42' },
+    readback: { identity: fixtureIdentity, revision: 'etag-2', updates: [{ id: 'comment-42', body: ready.payload.body }] } });
+  assert.equal(checked.verified, true, JSON.stringify(checked.blockers));
+  const receipt = checked.files[0];
+  assert.equal(readTicketDelivery(receipt.bytes, receipt.path).plan.payload.body, plan.payload.body);
+  for (const artifact of [...source.files, file, receipt]) await write(root, artifact.path, artifact.bytes);
+  const closure = (await buildArtifactClosure({ root, changeRef: 'totals' })).sdcorejs_artifacts;
+  for (const artifact of [file, receipt]) assert.ok(closure.required_paths.includes(artifact.path), artifact.path);
 });
 
 test('closure binds a delivery receipt to its exact stored source and rejects another ticket directory', async (t) => {

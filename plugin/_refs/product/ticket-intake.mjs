@@ -8,8 +8,10 @@ import { requireFileInventory } from '../shared/artifact-paths.mjs';
 import { resolveProductDocumentSources, resolveProductLedgerTarget } from '../shared/product-ledger.mjs';
 import { assertOwnerWriteTarget } from '../shared/repository-contract.mjs';
 import { evaluateValidationEvidence } from '../shared/validation-map.mjs';
-import { projectUiCaptureManifest } from '../shared/ui-self-review.mjs';
+import { projectUiCaptureManifest, uiFreshnessFields, uiSurfaceFields } from '../shared/ui-self-review.mjs';
+import { matchesDeliveryVisualEvidence, renderDeliveryComment } from './delivery-render.mjs';
 import { REDACTED, redactValue, scanSecrets, stableJson } from './task-breakdown/safety.mjs';
+import { validateRendering } from './task-breakdown/workspace.mjs';
 
 const DIGEST = /^[a-f0-9]{64}$/u;
 const SEGMENT = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
@@ -100,9 +102,10 @@ function ticketRoutePath(route) {
   throw new TypeError('UI evidence requires a safe route path');
 }
 
-function ticketEvidenceReference(value) {
+function ticketEvidenceReference(value, presentation) {
   const field = 'UI evidence reference';
   const ref = exact(string(value, field).split(/[?#]/u, 1)[0], field);
+  if (presentation === 1 && /sdcorejs-delivery:|\]\(|[<>`|]/iu.test(ref)) throw new TypeError('UI evidence reference contains markup or a marker');
   if (/^https?:\/\//iu.test(ref)) {
     if (ref.slice(ref.indexOf('://') + 3).includes('://')) throw new TypeError('UI evidence link must be a standalone URL');
     return safeUrl(ref, field);
@@ -115,32 +118,63 @@ function ticketEvidenceReference(value) {
   return ref;
 }
 
-function ticketVisualEvidence(result) {
+function publicLabel(value, field) {
+  if (/sdcorejs-delivery:|:\/\/|\]\(|[\r\n]|<\/?[a-z!][^>]*>/iu.test(value)) throw new TypeError(`${field} contains an embedded link, markup or marker`);
+  return clean(value, field);
+}
+
+function publicSampleDifferences(sample, evidence) {
+  if (sample.result !== 'PASS') return [];
+  const matches = (evidence?.test_evidence?.ui_self_review ?? []).filter(record => record?.kind === 'running-app' && record.redactions_applied === true
+    && record.target_id === sample.target_id && record.fixture_id === sample.fixture_id && record.evidence_ref === sample.evidence_ref
+    && record.content_width_css_px === sample.content_width_css_px && uiSurfaceFields.every(field => record[field] === sample[field])
+    && uiFreshnessFields.every(field => record[field] === evidence.current[field]));
+  if (matches.length !== 1 || matches[0].remaining_differences === undefined) return [];
+  return [...new Set(array(matches[0].remaining_differences, 'remaining_differences').map(sentence => {
+    sanitized(sentence, 'public UI difference');
+    return publicLabel(exact(sentence, 'public UI difference'), 'public UI difference');
+  }))];
+}
+
+function ticketVisualEvidence(result, evidence, presentation) {
   const sections = [
-    ['UI handoff evidence', result.ui_handoff ?? []],
-    ['UI self-review', result.ui_self_review?.samples ?? []],
+    ['handoff', 'UI handoff evidence', result.ui_handoff ?? []],
+    ['self-review', 'UI self-review', result.ui_self_review?.samples ?? []],
   ];
   try {
     let text = '';
-    for (const [title, samples] of sections) {
+    const rows = [];
+    for (const [section, title, samples] of sections) {
       if (!samples.length) continue;
       const lines = samples.map(sample => {
         const route = ticketRoutePath(sample.route);
         const fixture = sample.fixture_id === undefined ? '' : `, fixture ${sample.fixture_id}`;
         const label = `${sample.screen} (${route}, ${sample.device}, ${sample.state}, ${sample.content_width_css_px} CSS px${fixture})`;
         if (/sdcorejs-delivery:|:\/\/|\]\(/iu.test(label)) throw new TypeError('UI sample metadata contains an embedded link or marker');
-        return clean(`- ${label} — ${sample.result} (${ticketEvidenceReference(sample.evidence_ref)})`, title);
+        const reference = ticketEvidenceReference(sample.evidence_ref, presentation);
+        const display = value => presentation === 1 ? publicLabel(value, title) : value;
+        const remaining = presentation === 1 && section === 'self-review' ? publicSampleDifferences(sample, evidence) : [];
+        rows.push({ section, screen: display(sample.screen), route: display(route), device: display(sample.device), state: display(sample.state),
+          width: sample.content_width_css_px, fixture: sample.fixture_id == null ? null : display(sample.fixture_id), result: sample.result, reference,
+          remaining_differences: remaining });
+        return clean(`- ${label} — ${sample.result} (${reference})`, title);
       });
       text += `\n\n${title}\n${lines.join('\n')}`;
     }
     const sources = result.ui_self_review?.source_checks ?? [];
     if (sources.length) {
-      const lines = sources.map(check => `- ${check.check_id} — ${check.result} (${ticketEvidenceReference(check.evidence_ref)})`);
+      const lines = sources.map(check => {
+        const reference = ticketEvidenceReference(check.evidence_ref, presentation);
+        const screen = presentation === 1 ? publicLabel(check.check_id, 'UI source check') : check.check_id;
+        rows.push({ section: 'source', screen, route: null, device: null, state: null, width: null, fixture: null, result: check.result, reference });
+        return `- ${screen} — ${check.result} (${reference})`;
+      });
       text += `\n\nUI source review\n${lines.join('\n')}`;
     }
-    return { text, blockers: [] };
+    const differences = [...new Set(rows.flatMap(row => row.remaining_differences ?? []))];
+    return { text, rows, differences, blockers: [] };
   } catch {
-    return { text: '', blockers: ['UI_EVIDENCE_REFERENCE_UNSAFE'] };
+    return { text: '', rows: [], differences: [], blockers: ['UI_EVIDENCE_REFERENCE_UNSAFE'] };
   }
 }
 
@@ -707,6 +741,8 @@ function planCheck(plan) {
     if (!SEGMENT.test(plan.delivery_id ?? '') || plan.marker !== `<!-- sdcorejs-delivery:${fingerprint({ identity: identity.value, delivery_id: plan.delivery_id })} -->`) return false;
     fields(plan.payload, ['operation', 'body'], 'delivery payload');
     if (plan.payload?.operation !== 'comment' || typeof plan.payload.body !== 'string' || plan.payload.body.split(plan.marker).length !== 2) return false;
+    if (!plan.payload.body.startsWith(`${plan.marker}\n`) && (!plan.payload.body.endsWith(`\n${plan.marker}`) ||
+      (plan.payload.body.match(/sdcorejs-delivery:/giu) ?? []).length !== 1)) return false;
     sanitized(plan.payload.body, 'delivery payload');
     storedBehaviorPolicy(plan.e2e_policy);
     sourceReference(plan.source, identity, plan.owner_repository_id, plan.change_ref);
@@ -738,11 +774,55 @@ export function readTicketDelivery(bytes, path) {
   return { ...body, content_hash: classification.sha256, path };
 }
 
+// The evaluator has already verified run freshness, case traceability and manual acknowledgements.
+// Keep only the cases used by each accepted AC. Other runs in the envelope are not delivery proof.
+function deliveryPresentationFields(evidence, result) {
+  const passed = new Set(result.lifecycle.filter(entry => entry.state === 'passed').map(entry => entry.case_id));
+  const cases = new Map(evidence.test_evidence.cases.map(entry => [entry.case_id, entry]));
+  const runs = new Map(evidence.test_evidence.runs.map(run => [run.run_id, run]));
+  const provingRuns = new Set();
+  const criteria = [];
+  const trace = [];
+  let notApplicable = 0;
+  for (const record of evidence.decision_coverage.records.filter(entry => entry.type === 'acceptance-criterion')) {
+    const rows = evidence.validation_map.filter(row => row.acceptance_criterion_id === record.id);
+    const active = rows.filter(row => row.automation !== 'not-applicable');
+    for (const row of rows) {
+      const identity = `${row.requirement_id} / ${record.id}`;
+      if (row.automation === 'not-applicable') {
+        trace.push(`${identity}: not-applicable — ${clean(row.rationale, 'nonapplicability rationale')}`);
+      } else {
+        trace.push(`${identity}: ${row.case_ids.join(', ')} [${row.evidence_class}]`);
+        if (row.automation === 'automated') {
+          for (const id of row.case_ids) {
+            const proof = cases.get(id);
+            const run = runs.get(proof.evidence_run_id);
+            if (passed.has(id) && run.evidence_class === row.evidence_class) provingRuns.add(run.run_id);
+          }
+        }
+      }
+    }
+    if (!active.length) { notApplicable++; continue; }
+    const manual = active.filter(row => row.automation === 'manual');
+    criteria.push({ id: record.id, statement: record.statement && clean(record.statement, 'acceptance criterion'), result: manual.length ? 'MANUAL' : 'PASS',
+      automated: !manual.length && active.every(row => row.automation === 'automated' && row.case_ids.every(id => passed.has(id))),
+      levels: [...new Set(active.flatMap(row => row.levels))], reason: manual.map(row => clean(row.rationale, 'manual rationale')).join(' ') || null });
+  }
+  return { criteria, code: { ref: clean(evidence.current.associated_HEAD_or_diff, 'current code'), runs: [...provingRuns], trace, not_applicable_count: notApplicable } };
+}
+
 /** Prepare an append-only delivery comment; this result grants no write authority. */
 export function createTicketUpdatePlan(input) {
   record(input, 'delivery');
+  if (input.presentation !== undefined && input.presentation !== 1) throw new TypeError('presentation must be 1 or absent');
+  if (input.language !== undefined && !['en', 'vi'].includes(input.language)) throw new TypeError('language must be en or vi');
+  if (input.presentation === 1 && input.rendering !== undefined) {
+    const errors = [];
+    validateRendering({ rendering: input.rendering }, errors);
+    if (errors.length) throw new TypeError(`${errors[0].path}: ${errors[0].message}`);
+  }
   const result = evaluation(input.validation_evidence);
-  const visual = ticketVisualEvidence(result);
+  const visual = ticketVisualEvidence(result, input.validation_evidence, input.presentation);
   const policy = behaviorPolicy(input.e2e_policy, input.validation_evidence);
   const scopeBlockers = evidenceScopeBlockers(input.snapshot, input.validation_evidence);
   const blockers = [...result.blockers.map(({ code }) => code), ...policy.blockers, ...scopeBlockers, ...visual.blockers];
@@ -756,8 +836,17 @@ export function createTicketUpdatePlan(input) {
   const summary = clean(input.summary, 'summary');
   if (summary.includes('sdcorejs-delivery:')) throw new TypeError('summary cannot contain delivery markers');
   const marker = `<!-- sdcorejs-delivery:${fingerprint({ identity: identity.value, delivery_id: deliveryId })} -->`;
-  const trace = input.validation_evidence.validation_map.map((row) => `${row.requirement_id} / ${row.acceptance_criterion_id}: ${row.case_ids.join(', ')} [${row.evidence_class}]`).join('\n');
-  const payload = { operation: 'comment', body: `${marker}\n${summary}\n\nImplementation evidence: ${result.result}\nSource snapshot: ${input.snapshot.path}\nSource revision: ${input.snapshot.revision}\nCode: ${clean(input.validation_evidence.current.associated_HEAD_or_diff, 'current code')}\n${trace}${visual.text}` };
+  let comment;
+  if (input.presentation === 1) {
+    comment = renderDeliveryComment({ marker, summary, result, snapshot: input.snapshot, language: input.language, rendering: input.rendering,
+      ...deliveryPresentationFields(input.validation_evidence, result), visual_rows: visual.rows, differences: visual.differences });
+    if ((comment.match(/sdcorejs-delivery:/giu) ?? []).length !== 1) throw new TypeError('delivery content contains a second marker');
+    sanitized(comment, 'delivery payload');
+  } else {
+    const trace = input.validation_evidence.validation_map.map((row) => `${row.requirement_id} / ${row.acceptance_criterion_id}: ${row.case_ids.join(', ')} [${row.evidence_class}]`).join('\n');
+    comment = `${marker}\n${summary}\n\nImplementation evidence: ${result.result}\nSource snapshot: ${input.snapshot.path}\nSource revision: ${input.snapshot.revision}\nCode: ${clean(input.validation_evidence.current.associated_HEAD_or_diff, 'current code')}\n${trace}${visual.text}`;
+  }
+  const payload = { operation: 'comment', body: comment };
   const body = {
     schema_version: 1, artifact_kind: 'ticket-delivery', record_type: 'plan', identity: identity.value, delivery_id: deliveryId, marker,
     owner: 'sdcorejs-product', owner_repository_id: input.snapshot.owner_repository_id, change_ref: input.snapshot.change_ref, commit_policy: 'with-change', redaction_applied: true,
@@ -779,9 +868,17 @@ function matchingUpdates(updates, plan) {
 function currentEvidence(plan, evidence) {
   const result = evaluation(evidence);
   const scopeBlockers = evidenceScopeBlockers(plan, evidence);
-  const visual = ticketVisualEvidence(result);
+  const legacy = plan.payload.body.startsWith(`${plan.marker}\n`);
+  const visual = ticketVisualEvidence(result, evidence, legacy ? undefined : 1);
   const blockers = [...result.blockers.map(({ code }) => code), ...behaviorPolicy(plan.e2e_policy, evidence).blockers, ...scopeBlockers, ...visual.blockers];
-  if (result.ready && visual.text && !plan.payload.body.endsWith(visual.text)) blockers.push('UI_EVIDENCE_PAYLOAD_MISMATCH');
+  let visualOk;
+  if (legacy) visualOk = !result.ready || !visual.text || plan.payload.body.endsWith(visual.text);
+  else if (result.ready) {
+    const expected = { marker: plan.marker, result, snapshot: { identity: plan.identity, path: plan.source.snapshot_path, revision: plan.source.revision },
+      ...deliveryPresentationFields(evidence, result) };
+    visualOk = matchesDeliveryVisualEvidence(plan.payload.body, visual.rows, visual.differences, expected);
+  } else visualOk = !visual.rows.some(row => row.result === 'FAIL');
+  if (!visualOk) blockers.push('UI_EVIDENCE_PAYLOAD_MISMATCH');
   if (result.ready && evidenceHash(evidence) !== plan.evidence_hash) blockers.push('EVIDENCE_CHANGED');
   return { result: scopeBlockers.length ? { ...result, ready: false, result: 'FAIL' } : result, blockers };
 }
