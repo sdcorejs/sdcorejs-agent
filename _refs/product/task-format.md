@@ -19,12 +19,13 @@ the contract list`. The role prefix comes from `task-breakdown.config.md`.
 | `source_refs` | Story keys, PRD section ids, acceptance criteria covered |
 | `size_points` | Fibonacci point from `_refs/product/sizing-rubric.md` |
 | `confidence` | `verified` (code ref and date), `stale` (code ref and commits behind), or `none` (note why code was not read) |
-| `suggested_assignee` | Name and the reason for the suggestion |
+| `suggested_assignee` | At G4 this may be absent or empty. At G6 use the suggested member's name or `"Unassigned"` with a documented `meta.unassigned_reason` for an explicitly unassigned task. |
 
 ## Sections
 
-All twelve sections are always present. A section with nothing to say contains
-the localized None label (`noneLabel`), so the reader knows it was checked.
+All twelve sections are always present. At G4 and G6, `work_items` describes
+work the assignee can perform and `done_criteria` states a testable outcome.
+Other sections with nothing to say use the localized None label (`noneLabel`).
 
 | # | Key | What to write |
 |---|---|---|

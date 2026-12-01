@@ -64,6 +64,8 @@ the stored rubric breakdown by `check tasks`, so never edit `size_points` alone.
    still fits;
 4. otherwise the member with the lowest projected load.
 
-When nobody fits, the lowest projected load is chosen and flagged. Every
-suggestion carries a reason. Run rules are read, never written back to the
-config unless the user said "always".
+When the only eligible members are over capacity, the lowest projected load
+is chosen and flagged. When no available member has the role or all would
+break a run rule, `check balance -` lists the task and its reason in
+`result.unassigned`. Every suggestion carries a reason. Run rules are read,
+never written back to the config unless the user said "always".

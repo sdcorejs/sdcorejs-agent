@@ -88,11 +88,14 @@ Only the redacted text is used. Show the `result.table` of `check sources -` ver
 
 List the stories with status, existing child tickets and skill markers. Skip
 done or cancelled stories unless the user includes them. Ask which roles to
-break down; default to the roles detected in the sources.
+break down, using the roles detected in the sources as the default. Keep the
+accepted in-scope requirement IDs and selected role IDs in the run inventory.
+Both lists need at least one entry. For example, a single story might yield
+`{"requirements":[{"id":"AC-1"},{"id":"AC-2"}],"roles":["fe","be"]}`.
 
 **Stop:** do not draft tasks before the existing child tickets are known.
 
-**Evidence:** the inventory table (story, status, existing child tickets, roles).
+**Evidence:** the inventory table (story, status, existing child tickets, in-scope requirements, selected roles).
 
 ### G3 · Reading mode
 
@@ -108,12 +111,16 @@ Read sequentially only when subagents are unsupported or unknown, or when
 
 For each story, read the relevant PRD sections, API specification, and code when
 available. Produce tasks per role in the fixed format, each with its rubric
-breakdown, plus the PRD coverage list. Each in-scope requirement maps to a task
-or to an exclusion with a reason.
+breakdown, concrete work items and testable done criteria. Map each G2
+requirement for each selected role to a task or an exclusion with a reason.
+Leave `suggested_assignee` empty or omit it until G5.
 
 **Stop:** fix every error before showing the drafts.
 
-**Evidence:** `check tasks - --slug <slug> --scope <scope>` on the data block (format, confidence, coverage, points recomputed from the breakdown).
+**Evidence:** run `check tasks - --stage draft --slug <slug> --scope <scope>`
+with `{data, inventory}` on stdin. Supply `inventory` from the accepted G2
+record independently of the candidate's `data.coverage`. This checks format,
+confidence, coverage and points recomputed from the breakdown.
 
 ### G5 · Capacity
 
@@ -125,22 +132,30 @@ or to leave the assignees empty.
 
 **Stop:** Do not suggest assignees before every roster member has an availability answer.
 
-**Evidence:** `check balance -` (suggestions with reasons and the load table).
+**Evidence:** `check balance -` returns assignments, the load table and
+`result.unassigned` with each unresolved task ID and its reason. Carry these
+reasons into the proposal when the user chooses to leave tasks unassigned.
 
 ### G6 · Proposal
 
 Show the proposal table (task, story, role, size, assignee, waiting on) and the
-load table, then ask for approval with `user.approve` as its own question.
-Re-run the checks after every edit.
+load table. For a task the user chose to leave unassigned, show the reason and
+set `meta.suggested_assignee` to `"Unassigned"` and `meta.unassigned_reason`
+to that reason. Ask for approval of the proposal, including those dispositions,
+with `user.approve` as its own question. Re-run the checks after every edit.
 
 **Stop:** Do not write `tasks/<scope>.md` before the proposal is approved.
 
-**Evidence:** `check tasks -` returns `result.document`; write it exactly, then run `check tasks <file>`.
+**Evidence:** run `check tasks - --stage proposal --slug <slug> --scope <scope>`
+with `{data, inventory}` on stdin. After approval write the returned
+`result.document` exactly, then run `check tasks <file> --stage proposal` with
+`{inventory}` from G2 on stdin again. A plain `check tasks <file>` validates
+historical schema-v1 documents.
 
 ### G7 · Tracker write
 
 Run only when the user asked for tracker writes, and follow the tracker write
-gate below.
+gate below. Omit tracker assignee fields for a task approved as unassigned.
 
 **Stop:** no tracker write before the write plan is approved in its own answer.
 

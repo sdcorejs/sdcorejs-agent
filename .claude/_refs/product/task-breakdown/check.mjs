@@ -12,7 +12,7 @@ import { compareMergedTickets, detectTicketDrift, mergeTicketContent, parseOwned
 import { approveWritePlan, buildWritePlan, redactValue, scanSecrets, stableJson, verifyWritePlan } from './safety.mjs';
 import { balanceLoad, suggestAssignees } from './sizing.mjs';
 import { sourceGuidance } from './sources.mjs';
-import { renderReport, renderTask, renderTasksDocument, reportRows, validateTasksDocument } from './task-format.mjs';
+import { isUnassigned, renderReport, renderTask, renderTasksDocument, reportRows, validateTasksDocument } from './task-format.mjs';
 import { validateProjectFileText } from './workspace.mjs';
 
 const USAGE = 'node <pack-root>/_refs/product/task-breakdown/check.mjs <command> --root <target-root> [args]';
@@ -20,7 +20,7 @@ const ROOT = '--root <target-root>';
 // One entry per command, in the order the refs list them; `--help` prints this table.
 const COMMAND_HELP = Object.freeze([
   { name: 'project', synopsis: `project <file>|- [--kind project|task-breakdown-config] ${ROOT}`, stdin: 'file text when the target is -', summary: 'Validate project.md or task-breakdown.config.md.' },
-  { name: 'tasks', synopsis: `tasks <file>|- [--slug <slug> --scope <scope>] ${ROOT}`, stdin: 'document text or {data, write_plans} JSON when the target is -', summary: 'Validate a tasks document; with - render it from the data block first.' },
+  { name: 'tasks', synopsis: `tasks <file> [--stage draft|proposal] ${ROOT} or tasks - --slug <slug> --scope <scope> [--stage draft|proposal] ${ROOT}`, stdin: 'With - use document text or {data, write_plans}. For a stage use {data, inventory, write_plans?} with - and {inventory} with a file. inventory holds the accepted G2 requirements and roles.', summary: 'Validate a schema-v1 document. A stage also checks the draft or proposal against G2.' },
   { name: 'scan', synopsis: `scan - [--source <name>] ${ROOT}`, stdin: 'source text', summary: 'Report secret-shaped values by location and return the redacted text.' },
   { name: 'sources', synopsis: `sources - ${ROOT}`, stdin: '{language, sources: [{ref, kind, reason}]} JSON', summary: 'Group unreadable sources by domain and kind and return per-source guidance.' },
   { name: 'balance', synopsis: `balance - ${ROOT}`, stdin: '{members, tasks or assignments, velocity_per_member, rules} JSON', summary: 'Suggest assignees and compute the load table.' },
@@ -32,7 +32,7 @@ const COMMAND_HELP = Object.freeze([
 ]);
 const COMMANDS = Object.freeze(COMMAND_HELP.map(({ name }) => name));
 const HELP_FLAGS = Object.freeze(['--help', '-h', 'help']);
-const VALUE_FLAGS = Object.freeze(['root', 'kind', 'slug', 'scope', 'source', 'run-id', 'task-id', 'format', 'preimage-proof', 'source-revision',
+const VALUE_FLAGS = Object.freeze(['root', 'kind', 'slug', 'scope', 'stage', 'source', 'run-id', 'task-id', 'format', 'preimage-proof', 'source-revision',
   'owner-repository-id', 'owner-repository-role', 'owner-module-id', 'approved-by', 'approved-at']);
 const BOOLEAN_FLAGS = Object.freeze(['after-write']);
 const PROJECT_FILES = Object.freeze({ 'project.md': 'project', 'task-breakdown.config.md': 'task-breakdown-config' });
@@ -58,6 +58,7 @@ function parseArgs(argv) {
       const name = token.slice(2);
       if (BOOLEAN_FLAGS.includes(name)) { flags[name] = true; continue; }
       if (!VALUE_FLAGS.includes(name)) throw usage('ARGUMENT_UNKNOWN', `unknown option --${name}`);
+      if (name === 'stage' && command !== 'tasks') throw usage('ARGUMENT_INVALID', '--stage applies to tasks');
       if (index + 1 >= rest.length) throw usage('ARGUMENT_REQUIRED', `--${name} needs a value`);
       flags[name] = rest[index + 1];
       index += 1;
@@ -114,8 +115,9 @@ function readStdin() {
   try { return readFileSync(0, 'utf8'); } catch { return ''; }
 }
 
-function readJsonStdin() {
+function readJsonStdin({ optional = false } = {}) {
   const text = readStdin();
+  if (optional && !text.trim()) return {};
   try { return JSON.parse(text); } catch { throw usage('STDIN_INVALID', 'stdin must be one JSON object'); }
 }
 
@@ -133,11 +135,11 @@ function hasSecretError(errors) {
   return errors.some(({ code }) => code === 'SECRET_VALUE_FORBIDDEN');
 }
 
-function loadTasks(root, target) {
+function loadTasks(root, target, stageOptions = {}) {
   const file = workspaceFile(root, target);
   if (!file.scope) throw usage('PATH_OUTSIDE_WORKSPACE', 'expected tasks/<scope>.md');
   const text = readText(file.full);
-  const result = validateTasksDocument(text, { project_slug: file.slug, scope: file.scope, siblings: siblingsOf(root, file.slug, file.scope) });
+  const result = validateTasksDocument(text, { project_slug: file.slug, scope: file.scope, siblings: siblingsOf(root, file.slug, file.scope), ...stageOptions });
   return { file, text, ...result };
 }
 
@@ -225,8 +227,11 @@ const handlers = {
   tasks(root, { flags, positional }) {
     const target = positional[0];
     if (!target) throw usage('ARGUMENT_REQUIRED', 'tasks needs a file or -');
+    const stage = flags.stage;
+    if (stage !== undefined && !['draft', 'proposal'].includes(stage)) throw usage('ARGUMENT_INVALID', '--stage must be draft or proposal');
     if (target !== '-') {
-      const tasks = loadTasks(root, target);
+      const inventory = stage ? readJsonStdin({ optional: true })?.inventory : undefined;
+      const tasks = loadTasks(root, target, { stage, inventory });
       const secret = hasSecretError(tasks.errors);
       return { valid: tasks.valid, errors: tasks.errors, result: { data: secret ? null : tasks.data, write_plans: secret ? [] : tasks.write_plans } };
     }
@@ -235,12 +240,14 @@ const handlers = {
     if (!isSafeProjectSegment(slug) || !isSafeProjectSegment(scope)) throw usage('ARGUMENT_INVALID', '--slug and --scope must be safe project segments');
     const input = readStdin();
     let document = input;
+    let inventory;
     if (input.trimStart().startsWith('{')) {
       let parsed;
       try { parsed = JSON.parse(input); } catch { throw usage('STDIN_INVALID', 'stdin JSON is invalid'); }
+      inventory = parsed.inventory;
       try { document = renderTasksDocument({ data: parsed.data, write_plans: parsed.write_plans ?? [] }); } catch (error) { throw invalid('DATA_BLOCK_INVALID', error.message); }
     }
-    const result = validateTasksDocument(document, { project_slug: slug, scope, siblings: siblingsOf(root, slug, scope) });
+    const result = validateTasksDocument(document, { project_slug: slug, scope, siblings: siblingsOf(root, slug, scope), stage, inventory });
     const secret = hasSecretError(result.errors);
     return { valid: result.valid, errors: result.errors, result: { document: secret ? null : document, data: secret ? null : result.data, write_plans: secret ? [] : result.write_plans } };
   },
@@ -257,12 +264,14 @@ const handlers = {
       const members = input.members ?? [];
       const velocity = input.velocity_per_member;
       let assignments = input.assignments ?? [];
+      let unassigned = [];
       if (Array.isArray(input.tasks)) {
         const suggested = suggestAssignees({ tasks: input.tasks, members, rules: input.rules ?? {}, velocity_per_member: velocity });
+        unassigned = suggested.unassigned;
         assignments = suggested.assignments.map((entry) => ({ ...entry, points: input.tasks.find((task) => task.task_id === entry.task_id)?.points ?? 0 }));
       }
       const balance = balanceLoad({ members, assignments, velocity_per_member: velocity });
-      return { valid: true, errors: [], result: { assignments, balance } };
+      return { valid: true, errors: [], result: { assignments, unassigned, balance } };
     } catch (error) {
       throw invalid('BALANCE_INVALID', error.message);
     }
@@ -283,10 +292,15 @@ const handlers = {
     if (tasks.write_plans.some((entry) => entry?.run_id === runId)) throw invalid('WRITE_PLAN_DUPLICATE_RUN', `run ${runId} already has a write plan`);
     const input = readJsonStdin();
     const ignoreAttrs = Array.isArray(input.ignore_attrs) ? input.ignore_attrs.map(String) : [];
-    const known = new Set(tasks.data.tasks.map((task) => task.meta.task_id));
+    const known = new Map(tasks.data.tasks.map((task) => [task.meta.task_id, task]));
     let configuredStyle;
     const ops = (Array.isArray(input.ops) ? input.ops : []).map((op, index) => {
-      if (!known.has(op?.task_id)) throw invalid('OP_UNKNOWN_TASK', `${op?.task_id} is not a task of this document`, `ops[${index}]`);
+      const task = known.get(op?.task_id);
+      if (!task) throw invalid('OP_UNKNOWN_TASK', `${op?.task_id} is not a task of this document`, `ops[${index}]`);
+      if (isUnassigned(task.meta.suggested_assignee) && [op, op.fields].some((fields) =>
+        Object.keys(fields ?? {}).some((key) => /^assignees?(?:_?(?:account_?)?ids?)?$/iu.test(key)))) {
+        throw invalid('UNASSIGNED_TRACKER_FIELD', 'omit the tracker assignee field for a task approved as unassigned', `ops[${index}]`);
+      }
       const operation = { ...op };
       if (op.op === 'update') {
         const current = input.current?.[op.task_id];

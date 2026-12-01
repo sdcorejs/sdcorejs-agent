@@ -63,6 +63,8 @@ export const SECTION_LABELS = Object.freeze({
 });
 
 const NONE_LABELS = Object.freeze({ vi: 'Không có', en: 'None' });
+const UNASSIGNED = 'Unassigned';
+const PLACEHOLDERS = new Set([...Object.values(NONE_LABELS), 'N/A', 'NA', 'TBD', 'TBA', 'TODO', 'pending', 'not applicable', 'placeholder'].map((label) => label.toLowerCase()));
 
 export const REPORT_COLUMNS = Object.freeze([
   { key: 'ticket', label: { vi: 'Ticket', en: 'Ticket' } },
@@ -83,6 +85,19 @@ function issue(code, path, message) {
 
 function isText(value) {
   return typeof value === 'string' && value.trim() !== '';
+}
+
+export function isUnassigned(value) {
+  return isText(value) && value.trim().toLowerCase() === UNASSIGNED.toLowerCase();
+}
+
+function hasDetail(value) {
+  if (!isText(value)) return false;
+  return value.split(/\r?\n/u).some((line) => {
+    const content = line.trim().replace(/^(?:\d+[.)]|[-*+])\s+/u, '').replace(/^\[[ xX]\]\s*/u, '')
+      .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '').toLowerCase();
+    return content.length > 0 && !PLACEHOLDERS.has(content);
+  });
 }
 
 /** Label written into an empty section so readers know it was checked. */
@@ -113,10 +128,11 @@ function validateConfidence(confidence, errors) {
 }
 
 /** Validate one task: header meta plus twelve keyed sections in fixed order, none left blank. */
-export function validateTask(task) {
+export function validateTask(task, { stage } = {}) {
   const errors = [];
   const meta = task?.meta ?? {};
   for (const key of TASK_META_KEYS) {
+    if (key === 'suggested_assignee' && stage === 'draft') continue;
     const value = meta[key];
     const empty = value === undefined || value === null || (typeof value === 'string' && value.trim() === '') ||
       (Array.isArray(value) && value.length === 0);
@@ -129,6 +145,13 @@ export function validateTask(task) {
     errors.push(issue('META_INVALID', 'meta.size_points', 'size_points must be a Fibonacci point (1, 2, 3, 5, 8, 13)'));
   }
   validateConfidence(meta.confidence, errors);
+  if (stage === 'proposal') {
+    if (isUnassigned(meta.suggested_assignee) && !hasDetail(meta.unassigned_reason)) {
+      errors.push(issue('UNASSIGNED_REASON_REQUIRED', 'meta.unassigned_reason', 'record the reason for the approved unassigned disposition'));
+    } else if (!hasDetail(meta.suggested_assignee)) {
+      errors.push(issue('ASSIGNEE_INVALID', 'meta.suggested_assignee', 'provide an assignee name or the explicit Unassigned disposition'));
+    }
+  }
 
   const sections = Array.isArray(task?.sections) ? task.sections : [];
   const keys = sections.map((section) => section?.key);
@@ -144,7 +167,9 @@ export function validateTask(task) {
     errors.push(issue('SECTION_ORDER_INVALID', 'sections', `sections must follow ${TASK_SECTION_KEYS.join(', ')}`));
   }
   for (const section of sections) {
-    if (!isText(section?.content)) errors.push(issue('SECTION_EMPTY', `sections.${String(section?.key)}`, 'write the None label instead of leaving a section blank'));
+    if (stage && ['work_items', 'done_criteria'].includes(section?.key) && !hasDetail(section.content)) {
+      errors.push(issue('SECTION_DETAIL_REQUIRED', `sections.${section.key}`, 'describe the work to perform or a testable outcome for this task'));
+    } else if (!isText(section?.content)) errors.push(issue('SECTION_EMPTY', `sections.${String(section?.key)}`, 'write the None label instead of leaving a section blank'));
   }
   return { valid: errors.length === 0, errors };
 }
@@ -163,6 +188,53 @@ export function validatePrdCoverage({ requirements = [], tasks = [], exclusions 
     }
   }
   return { valid: missing.length === 0, missing };
+}
+
+function inventoryIds(scope, path, errors) {
+  const requirements = Array.isArray(scope?.requirements) ? scope.requirements.map((entry) => entry?.id) : [];
+  const roles = Array.isArray(scope?.roles) ? scope.roles : [];
+  const ids = { requirements: new Set(requirements), roles: new Set(roles) };
+  if (!requirements.length || ids.requirements.size !== requirements.length || !requirements.every(isText)) {
+    errors.push(issue('INVENTORY_INVALID', `${path}.requirements`, 'provide a nonempty list of requirements with distinct IDs'));
+  }
+  if (!roles.length || ids.roles.size !== roles.length || !roles.every(isSafeProjectSegment)) {
+    errors.push(issue('INVENTORY_INVALID', `${path}.roles`, 'provide a nonempty list of distinct selected role IDs'));
+  }
+  return ids;
+}
+
+function coverageErrors(coverage, tasks, stage, inventory) {
+  const errors = [];
+  let scope = coverage;
+  const exclusions = coverage.exclusions ?? [];
+  if (stage) {
+    const accepted = inventoryIds(inventory, 'inventory', errors);
+    const candidate = inventoryIds(coverage, 'data.coverage', errors);
+    if (errors.length) return errors;
+    for (const key of ['requirements', 'roles']) {
+      if (candidate[key].size !== accepted[key].size || [...accepted[key]].some((id) => !candidate[key].has(id))) {
+        errors.push(issue('INVENTORY_MISMATCH', `data.coverage.${key}`, `candidate ${key} must match the accepted G2 inventory`));
+      }
+    }
+    if (!Array.isArray(exclusions) || exclusions.some((entry) =>
+      !accepted.requirements.has(entry?.requirement_id) || !accepted.roles.has(entry?.role) || !hasDetail(entry?.reason))) {
+      errors.push(issue('EXCLUSION_INVALID', 'data.coverage.exclusions', 'each exclusion needs an accepted requirement, selected role and concrete reason'));
+      return errors;
+    }
+    tasks.forEach((task, index) => {
+      if (!accepted.roles.has(task?.meta?.role)) errors.push(issue('TASK_ROLE_INVALID', `tasks[${index}].meta.role`, 'the task role must be selected at G2'));
+      if (!Array.isArray(task?.covers) || task.covers.some((id) => !accepted.requirements.has(id))) {
+        errors.push(issue('TASK_COVERS_INVALID', `tasks[${index}].covers`, 'list the accepted requirement IDs this task covers'));
+      }
+    });
+    scope = inventory;
+  }
+  const result = validatePrdCoverage({
+    requirements: scope.requirements ?? [], roles: scope.roles ?? [], exclusions,
+    tasks: tasks.map((task) => ({ role: task?.meta?.role, covers: task?.covers })),
+  });
+  for (const missing of result.missing) errors.push(issue('COVERAGE_MISSING', 'data.coverage', `${missing.requirement_id} has no ${missing.role} task or exclusion`));
+  return errors;
 }
 
 function cell(value) {
@@ -325,6 +397,12 @@ export function renderTasksDocument({ data, write_plans: writePlans = [] } = {})
   ].join('\n');
   const parts = [frontmatter, `# ${data.title ?? id}`];
   if (isText(data.preamble)) parts.push(data.preamble.replace(/\r\n?/gu, '\n').trim());
+  // Keep assignment decisions in the preamble so v1 readers reproduce the same task sections.
+  for (const task of Array.isArray(data.tasks) ? data.tasks : []) {
+    if (isUnassigned(task?.meta?.suggested_assignee) && isText(task.meta.unassigned_reason)) {
+      parts.push(`- ${task.meta.task_id} · ${UNASSIGNED} (${task.meta.unassigned_reason})`);
+    }
+  }
   const tasks = renderedTasks(data);
   if (tasks) parts.push(tasks);
   parts.push(fence(TASKS_DATA_FENCE, data));
@@ -379,10 +457,11 @@ function taskIdsOf(data) {
  * points recomputed from the rubric breakdown, PRD coverage, ticket mapping,
  * rendered text, write plan blocks, secrets, and task ids reused by sibling files.
  */
-export function validateTasksDocument(text, { project_slug: projectSlug, scope, siblings = [] } = {}) {
+export function validateTasksDocument(text, { project_slug: projectSlug, scope, siblings = [], stage, inventory } = {}) {
   const parsed = parseTasksDocument(text);
   const errors = [...parsed.errors];
   const { frontmatter, data } = parsed;
+  if (stage && !Array.isArray(data?.tasks)) errors.push(issue('DATA_BLOCK_INVALID', 'data.tasks', 'staged task data must include a tasks array'));
   if (!isSafeProjectSegment(projectSlug) || !isSafeProjectSegment(scope)) errors.push(issue('SCOPE_MISMATCH', '(options)', 'project_slug and scope must be safe project segments'));
   if (frontmatter) {
     const expected = {
@@ -407,7 +486,7 @@ export function validateTasksDocument(text, { project_slug: projectSlug, scope, 
     const seen = new Set();
     const retired = new Set((Array.isArray(data.tombstones) ? data.tombstones : []).map((entry) => entry?.task_id));
     tasks.forEach((task, index) => {
-      for (const error of validateTask(task).errors) errors.push({ ...error, path: `tasks[${index}].${error.path}` });
+      for (const error of validateTask(task, { stage }).errors) errors.push({ ...error, path: `tasks[${index}].${error.path}` });
       const id = task?.meta?.task_id;
       if (seen.has(id)) errors.push(issue('TASK_ID_DUPLICATE', `tasks[${index}]`, `${id} appears twice`));
       seen.add(id);
@@ -420,14 +499,7 @@ export function validateTasksDocument(text, { project_slug: projectSlug, scope, 
         errors.push(issue('BREAKDOWN_INVALID', `tasks[${index}].breakdown`, error.message));
       }
     });
-    const coverage = data.coverage ?? {};
-    const result = validatePrdCoverage({
-      requirements: coverage.requirements ?? [],
-      exclusions: coverage.exclusions ?? [],
-      roles: coverage.roles ?? [],
-      tasks: tasks.map((task) => ({ task_id: task?.meta?.task_id, role: task?.meta?.role, covers: task?.covers })),
-    });
-    for (const missing of result.missing) errors.push(issue('COVERAGE_MISSING', 'data.coverage', `${missing.requirement_id} has no ${missing.role} task or exclusion`));
+    errors.push(...coverageErrors(data.coverage ?? {}, tasks, stage, inventory));
     for (const id of Object.keys(data.tickets ?? {})) {
       if (!seen.has(id)) errors.push(issue('TICKET_UNKNOWN_TASK', `data.tickets.${id}`, 'ticket mapping must point to a task of this document'));
     }

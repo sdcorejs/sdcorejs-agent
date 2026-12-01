@@ -262,6 +262,151 @@ test('case-task-breakdown-cli-tasks: documents are rendered from data, validated
   } finally { cleanup(env); }
 });
 
+function stagedScope() {
+  const inventory = { requirements: [{ id: 'US-1' }, { id: 'US-2' }], roles: ['fe', 'be'] };
+  const candidate = data();
+  candidate.coverage = {
+    ...structuredClone(inventory),
+    exclusions: inventory.requirements.map(({ id }) => ({ requirement_id: id, role: 'be', reason: 'The existing API already provides the settlement status.' })),
+  };
+  candidate.tasks.forEach((entry, index) => {
+    entry.covers = [inventory.requirements[index].id];
+    entry.sections.find(({ key }) => key === 'work_items').content = 'Display the settlement status returned by the invoice API.';
+    entry.sections.find(({ key }) => key === 'done_criteria').content = 'A settled invoice shows the status returned by the API.';
+  });
+  return { inventory, data: candidate };
+}
+
+function stagePreview(env, stage, input) {
+  return cli(env, withRoot(env, 'tasks', '-', '--slug', 'demo', '--scope', 'invoice-settlement', '--stage', stage), input);
+}
+
+test('case-task-breakdown-cli-stage-draft: G4 permits missing assignees before G5 and G6 requires a disposition', () => {
+  const env = fixture();
+  try {
+    const input = stagedScope();
+    delete input.data.tasks[0].meta.suggested_assignee;
+    input.data.tasks[1].meta.suggested_assignee = '';
+    const draft = stagePreview(env, 'draft', input);
+    assert.equal(draft.status, 0, JSON.stringify(draft.output.errors));
+    assert.deepEqual(draft.output.result.data, input.data, 'G4 preserves both forms of an absent suggestion');
+    assert.equal(stagePreview(env, 'proposal', input).status, 1);
+    assert.ok(codes(cli(env, withRoot(env, 'tasks', '-', '--slug', 'demo', '--scope', 'invoice-settlement'), input)).includes('META_REQUIRED'));
+    assert.equal(stagePreview(env, 'unknown', input).status, 2);
+  } finally { cleanup(env); }
+});
+
+test('case-task-breakdown-cli-stage-inventory: G4 and G6 require accepted requirements and roles independently of candidate coverage', () => {
+  const env = fixture();
+  try {
+    for (const stage of ['draft', 'proposal']) {
+      for (const inventory of [undefined, { requirements: [], roles: ['fe'] }, { requirements: [{ id: 'US-1' }], roles: [] },
+        { requirements: [null], roles: ['fe'] }, { requirements: [{ id: 'US-1' }], roles: [''] }]) {
+        const checked = stagePreview(env, stage, { ...stagedScope(), inventory });
+        assert.equal(checked.status, 1, JSON.stringify(checked.output.errors));
+        assert.ok(codes(checked).includes('INVENTORY_INVALID'));
+      }
+      const shrunk = stagedScope();
+      shrunk.data.coverage.roles = ['fe'];
+      shrunk.data.coverage.requirements.pop();
+      shrunk.data.coverage.exclusions = [];
+      shrunk.data.tasks.pop();
+      assert.ok(codes(stagePreview(env, stage, shrunk)).includes('INVENTORY_MISMATCH'));
+      const unmapped = stagedScope();
+      unmapped.data.coverage.exclusions.pop();
+      assert.ok(codes(stagePreview(env, stage, unmapped)).includes('COVERAGE_MISSING'));
+      unmapped.data.coverage.exclusions.push({ requirement_id: 'US-2', role: 'be', reason: 'TBD' });
+      assert.equal(stagePreview(env, stage, unmapped).status, 1, 'a placeholder does not explain an exclusion');
+      const wrongRole = stagedScope();
+      wrongRole.data.tasks[0].meta.role = 'design';
+      assert.ok(codes(stagePreview(env, stage, wrongRole)).includes('TASK_ROLE_INVALID'));
+      const noRoles = stagedScope();
+      delete noRoles.data.coverage.roles;
+      noRoles.data.tasks = [];
+      assert.equal(stagePreview(env, stage, noRoles).status, 1, 'an empty candidate cannot certify its own scope');
+      const malformed = stagedScope();
+      malformed.data.coverage.requirements = [null];
+      assert.equal(stagePreview(env, stage, malformed).status, 1, 'invalid candidate data gets a validation verdict');
+    }
+  } finally { cleanup(env); }
+});
+
+test('case-task-breakdown-cli-stage-content: required work and done criteria reject empty, localized None and Markdown placeholders', () => {
+  const env = fixture();
+  try {
+    for (const stage of ['draft', 'proposal']) {
+      const input = stagedScope();
+      for (const content of ['', noneLabel('vi'), noneLabel('en'), '- [ ] TBD\n- [ ] N/A']) {
+        for (const section of input.data.tasks[0].sections) section.content = content;
+        const checked = stagePreview(env, stage, input);
+        assert.equal(checked.status, 1, JSON.stringify(checked.output.errors));
+        for (const key of ['work_items', 'done_criteria']) {
+          assert.ok(checked.output.errors.some((error) => error.path === `tasks[0].sections.${key}`), key);
+        }
+      }
+    }
+  } finally { cleanup(env); }
+});
+
+test('case-task-breakdown-cli-stage-proposal: G5 suggestions feed a valid G6 proposal and its written file is checked against G2 again', () => {
+  const env = fixture();
+  try {
+    const input = stagedScope();
+    const tasks = input.data.tasks.map(({ meta }) => ({ task_id: meta.task_id, role: meta.role, points: meta.size_points }));
+    const balanced = cli(env, withRoot(env, 'balance', '-'), { members: [{ name: 'Alex', roles: ['fe'], availability: 100 }], tasks });
+    assert.equal(balanced.status, 0);
+    for (const { task_id, assignee } of balanced.output.result.assignments) {
+      input.data.tasks.find(({ meta }) => meta.task_id === task_id).meta.suggested_assignee = assignee;
+    }
+    const approved = stagePreview(env, 'proposal', input);
+    assert.equal(approved.status, 0, JSON.stringify(approved.output.errors));
+    assert.deepEqual(approved.output.result.data, input.data);
+    writeFileSync(path.join(env.root, env.tasks), approved.output.result.document);
+    const fileArgs = withRoot(env, 'tasks', env.tasks, '--stage', 'proposal');
+    const checked = cli(env, fileArgs, { inventory: input.inventory });
+    assert.equal(checked.status, 0, JSON.stringify(checked.output.errors));
+    assert.deepEqual(checked.output.result.data.tasks.map(({ meta }) => meta.suggested_assignee), ['Alex', 'Alex']);
+    assert.equal(cli(env, fileArgs, {}).status, 1, 'the saved candidate is never its own independent G2 inventory');
+    input.data.coverage.roles = ['fe'];
+    input.data.coverage.exclusions = [];
+    writeFileSync(path.join(env.root, env.tasks), renderTasksDocument({ data: input.data }));
+    assert.ok(codes(cli(env, fileArgs, { inventory: input.inventory })).includes('INVENTORY_MISMATCH'));
+    assert.equal(cli(env, withRoot(env, 'tasks', env.tasks)).status, 0, 'historical schema-v1 files remain readable');
+  } finally { cleanup(env); }
+});
+
+test('case-task-breakdown-cli-stage-unassigned: an empty roster yields reasons, can be approved at G6 and never supplies a tracker account', () => {
+  const env = fixture();
+  try {
+    const input = stagedScope();
+    const tasks = input.data.tasks.map(({ meta }) => ({ task_id: meta.task_id, role: meta.role, points: meta.size_points }));
+    const balanced = cli(env, withRoot(env, 'balance', '-'), { members: [], tasks });
+    assert.equal(balanced.status, 0);
+    assert.deepEqual(balanced.output.result.assignments, []);
+    assert.deepEqual(balanced.output.result.balance.rows, []);
+    const expected = tasks.map(({ task_id }) => ({ task_id, reason: 'no available member has role fe' }));
+    assert.deepEqual(balanced.output.result.unassigned, expected);
+    input.data.tasks.forEach(({ meta }) => { meta.suggested_assignee = 'Unassigned'; });
+    assert.equal(stagePreview(env, 'proposal', input).status, 1, 'an unassigned disposition needs a documented reason');
+    for (const { task_id, reason } of balanced.output.result.unassigned) {
+      input.data.tasks.find(({ meta }) => meta.task_id === task_id).meta.unassigned_reason = reason;
+    }
+    const approved = stagePreview(env, 'proposal', input);
+    assert.equal(approved.status, 0, JSON.stringify(approved.output.errors));
+    assert.match(approved.output.result.document.split('```json sdcorejs-task-breakdown')[0], /no available member has role fe/u);
+    writeFileSync(path.join(env.root, env.tasks), approved.output.result.document);
+    assert.equal(cli(env, withRoot(env, 'tasks', env.tasks, '--stage', 'proposal'), { inventory: input.inventory }).status, 0);
+    assert.equal(cli(env, withRoot(env, 'tasks', env.tasks)).status, 0);
+    const create = { op: 'create', task_id: UPDATE_ID, title: 'Display settlement status', parent_key: 'DEMO-6020' };
+    for (const patch of [{ fields: { assignee: 'Unassigned' } }, { fields: { assignees: ['fake-account'] } }, { assignee: 'fake-account' }]) {
+      assert.ok(codes(cli(env, approveArgs(env, 'unassigned'), { ops: [{ ...create, ...patch }] })).includes('UNASSIGNED_TRACKER_FIELD'));
+    }
+    const plan = cli(env, approveArgs(env, 'unassigned'), { ops: [create] });
+    assert.equal(plan.status, 0, JSON.stringify(plan.output.errors));
+    assert.equal(plan.output.result.block.plan.ops[0].fields, undefined);
+  } finally { cleanup(env); }
+});
+
 test('case-task-breakdown-cli-scan: secrets are reported by location and never echoed', () => {
   const env = fixture();
   try {

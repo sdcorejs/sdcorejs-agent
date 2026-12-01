@@ -7,6 +7,11 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- Task Breakdown checks drafts and proposals against the requirements and roles
+  accepted at inventory. Each task needs concrete work and done criteria.
+  Drafts can wait for availability, and proposals can retain an explicitly
+  unassigned task with its reason.
+
 - Task Breakdown verifies tracker read-back against the merge replayed from the
   approved ticket. A first text append accepts its own newline separator and
   detects edits to surrounding text, markers, task content and rich media.
