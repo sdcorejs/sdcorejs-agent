@@ -83,11 +83,15 @@ function validRelativePath(value) {
   );
 }
 
+function isRecord(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
 function validateArtifactReference(reference, field, errors, {
   approvalHash = false,
   repositoryPath = false,
 } = {}) {
-  if (!reference || typeof reference !== 'object') {
+  if (!isRecord(reference)) {
     errors.push({ code: 'INVALID_ARTIFACT_REFERENCE', field });
     return;
   }
@@ -287,6 +291,10 @@ function normalizeTraceability(rows, repositoryRevisions, errors) {
   }
   const criteria = new Set();
   return rows.map((input, rowIndex) => {
+    if (!isRecord(input)) {
+      errors.push({ code: 'INVALID_TRACEABILITY_ROW', field: `traceability[${rowIndex}]` });
+      return input;
+    }
     const row = structuredClone(input);
     for (const field of ['requirement_id', 'delivery_status']) {
       requiredString(row[field], `traceability[${rowIndex}].${field}`, errors);
@@ -354,6 +362,7 @@ function normalizeTraceability(rows, repositoryRevisions, errors) {
         errors,
         { repositoryPath: true },
       );
+      if (!isRecord(evidence)) continue;
       requiredString(
         evidence.evidence_id,
         `traceability[${rowIndex}].evidence_refs[${index}].evidence_id`,
@@ -392,7 +401,7 @@ function normalizeTraceability(rows, repositoryRevisions, errors) {
       (
         row.test_refs.length === 0 ||
         row.evidence_refs.length === 0 ||
-        row.evidence_refs.some(({ result }) => result !== 'PASSED')
+        row.evidence_refs.some(evidence => evidence?.result !== 'PASSED')
       )
     ) {
       errors.push({

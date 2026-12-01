@@ -7,6 +7,8 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- Reading a malformed Product ledger reports the affected traceability row or evidence reference so its owner can repair it.
+
 - Task-breakdown respects per-person load limits when estimating relative capacity without velocity and explains which tasks remain unassigned.
 
 - Product Audit now identifies supplied implementation, test and evidence references with missing or changed revisions on partially delivered rows.

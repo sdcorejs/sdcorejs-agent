@@ -179,6 +179,30 @@ test('product ledger emits canonical acceptance IDs and rejects invalid or dupli
   assert.ok(invalid.errors.some(({ code }) => code === 'INVALID_ACCEPTANCE_CRITERION_ID'));
 });
 
+test('malformed v1 traceability rows and evidence report the offending index', async () => {
+  const { assessProductLedger } = await import('../../_refs/shared/product-ledger.mjs');
+  const validRow = traceability()[0];
+  for (const malformed of [null, true, 'row', 1, []]) {
+    const input = { metadata: ledgerMetadata(), traceability: [validRow, malformed], source_artifacts: [] };
+    input.metadata.artifact_hash = fixtureArtifactHash(input);
+    const original = structuredClone(input);
+    const result = validateProductLedger(input);
+    assert.equal(result.ok, false);
+    assert.deepEqual(result.errors, [{ code: 'INVALID_TRACEABILITY_ROW', field: 'traceability[1]' }]);
+    assert.equal(result.traceability[0].acceptance_criterion_id, 'AC-001');
+    assert.equal(assessProductLedger(input).verdict, 'blocked');
+    assert.throws(() => createProductLedger(input), /INVALID_TRACEABILITY_ROW \(traceability\[1\]\)/u);
+    assert.deepEqual(input, original);
+  }
+
+  const input = { metadata: ledgerMetadata(), traceability: traceability({ evidence_refs: [null] }), source_artifacts: [] };
+  const validation = validateProductLedger(input);
+  assert.equal(validation.ok, false);
+  assert.ok(validation.errors.some(error =>
+    error.code === 'INVALID_ARTIFACT_REFERENCE' && error.field === 'traceability[0].evidence_refs[0]'));
+  assert.ok(validation.errors.some(error => error.code === 'VERIFIED_WITHOUT_TEST_EVIDENCE'));
+});
+
 test('legacy acceptance IDs verify their input hash before canonical hash emission', () => {
   const legacyPayload = {
     metadata: ledgerMetadata(),
