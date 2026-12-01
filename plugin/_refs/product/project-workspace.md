@@ -104,7 +104,7 @@ When the project has no workspace yet:
   (save it), or `skip` (this run only).
 - **Manual edit**: the user may edit the files by hand; validate them with
   `check project <file>` before use and report every error code.
-- Every write of a config file runs `check project -` on the exact bytes before writing, then on the written file.
+- Every config write runs `check project -` on the exact bytes before writing with `--kind project` or `--kind task-breakdown-config`, then checks the written file.
 
 Run rules (for example "keep this person's share small this sprint") are never
 saved unless the user says to apply them always.

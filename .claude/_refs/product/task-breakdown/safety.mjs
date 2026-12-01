@@ -53,6 +53,7 @@ export function scanSecrets(text, { source = 'unknown', field } = {}) {
   for (const { kind, pattern, keep } of SECRET_PATTERNS) {
     pattern.lastIndex = 0;
     redacted = redacted.replace(pattern, (...args) => {
+      if (kind === 'credential-assignment' && args[2] === REDACTED) return args[0];
       const offset = args.at(-2);
       findings.push({ source, ...(field === undefined ? {} : { field }), kind, line: lineOf(redacted, offset) });
       return keep ? `${args[keep]}${REDACTED}` : REDACTED;

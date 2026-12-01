@@ -20,7 +20,7 @@ const USAGE = 'node <pack-root>/_refs/product/task-breakdown/check.mjs <command>
 const ROOT = '--root <target-root>';
 // One entry per command, in the order the refs list them; `--help` prints this table.
 const COMMAND_HELP = Object.freeze([
-  { name: 'project', synopsis: `project <file>|- [--kind project|task-breakdown-config] ${ROOT}`, stdin: 'file text when the target is -', summary: 'Validate project.md or task-breakdown.config.md.' },
+  { name: 'project', synopsis: `project <file> ${ROOT} or project - --kind project|task-breakdown-config ${ROOT}`, stdin: 'file text when the target is -', summary: 'Validate project.md or task-breakdown.config.md.' },
   { name: 'tasks', synopsis: `tasks <file> [--stage draft|proposal] ${ROOT} or tasks - --slug <slug> --scope <scope> [--stage draft|proposal] ${ROOT}`, stdin: 'With - use document text or {data, write_plans}. For a stage use {data, inventory, write_plans?} with - and {inventory} with a file. inventory holds the accepted G2 requirements and roles.', summary: 'Validate a schema-v1 document. A stage also checks the draft or proposal against G2.' },
   { name: 'scan', synopsis: `scan - [--source <name>] ${ROOT}`, stdin: 'source text', summary: 'Report secret-shaped values by location and return the redacted text.' },
   { name: 'sources', synopsis: `sources - ${ROOT}`, stdin: '{language, sources: [{ref, kind, reason}]} JSON', summary: 'Group unreadable sources by domain and kind and return per-source guidance.' },

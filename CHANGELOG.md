@@ -7,6 +7,8 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- Task Breakdown shows the required stdin flags, rescans already masked credentials, and distinguishes missing child inventory and unverified drafts at the relevant gates.
+
 - Product Intake and Refresh preserve requirement conflicts in the owning feature's decisions document. A later session can recover both sources, the effect and the recommendation from the original ticket snapshot and decision record.
 
 - Product opens with one ledger template and points to the shared metadata and closure contract, reducing the instructions loaded for every mode.

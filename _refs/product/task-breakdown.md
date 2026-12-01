@@ -36,7 +36,7 @@ command and needs no `--root`.
 - An invalid verdict blocks the write until the input is fixed and the check passes.
 - `NOT RUN` is valid only with the attempted command and its error or permission denial.
 - A missing `check.mjs` is a skill-pack defect: stop and report it, never record it as `NOT RUN`.
-- Without the check CLI, tracker writes fall back to copy-paste drafts.
+- Without the check CLI, tracker writes fall back to copy-paste drafts. Mark each as an unverified manual draft and report the command error or pack defect. Resume checked writes when the official CLI is available.
 
 ## Inputs
 
@@ -64,14 +64,14 @@ point and cites its evidence.
 Resolve the target repository with `resolveArtifactOwner` from
 `_refs/shared/repository-contract.mjs`; never infer it from the current working
 directory. Resolve the project from the input (key prefix, board, link domain)
-against `.sdcorejs/projects/*/project.md`. One match: use it. Several or none:
+against `.sdcorejs/projects/*/project.md`. With one match, confirm the resolved project in the G0 reply. Carry forward an explicit project selection. With several matches or none,
 offer the existing projects plus "new project". A new project runs the first-run
 wizard in `_refs/product/project-workspace.md`. Create the run id of this run
 (for example `run-<UTC timestamp>`) and keep it for every later gate.
 
 **Stop:** The first reply in this mode covers G0 only and then stops for the user. Do not inventory stories or draft tasks before the project is resolved or created. Reading tracker metadata to prefill the wizard is allowed.
 
-**Evidence:** `check project -` on the preview bytes before writing, then `check project <file>`.
+**Evidence:** Run `check project - --kind project` or `check project - --kind task-breakdown-config` on the preview bytes, then `check project <file>` on the written file.
 
 ### G1 · Intake
 
@@ -93,7 +93,7 @@ accepted in-scope requirement IDs and selected role IDs in the run inventory.
 Both lists need at least one entry. For example, a single story might yield
 `{"requirements":[{"id":"AC-1"},{"id":"AC-2"}],"roles":["fe","be"]}`.
 
-**Stop:** do not draft tasks before the existing child tickets are known.
+**Stop:** do not draft tasks before the existing child tickets are known. An unreadable or partial child list is unknown. An empty inventory requires a complete read of every page or a current complete export. Record the affected story and the missing access or page.
 
 **Evidence:** the inventory table (story, status, existing child tickets, in-scope requirements, selected roles).
 

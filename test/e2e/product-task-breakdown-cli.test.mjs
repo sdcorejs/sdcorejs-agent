@@ -1101,3 +1101,48 @@ for (const format of ['text', 'rich-json']) {
     }
   });
 }
+
+test('Product CLI states the actual stdin requirements and file alternatives', () => {
+  const env = fixture();
+  try {
+    const help = cli(env, ['--help']).output.result.commands;
+    const command = (name) => help.find((entry) => entry.name === name).synopsis;
+    assert.match(command('project'), /project - --kind project\|task-breakdown-config/u);
+    assert.match(command('tasks'), /tasks - --slug <slug> --scope <scope>/u);
+    assert.equal(cli(env, withRoot(env, 'project', '-'), PROJECT_MD).status, 2);
+    assert.equal(cli(env, withRoot(env, 'project', '-', '--kind', 'project'), PROJECT_MD).status, 0);
+    assert.equal(cli(env, withRoot(env, 'project', '.sdcorejs/projects/demo/project.md')).status, 0);
+    assert.equal(cli(env, withRoot(env, 'tasks', '-'), {data: data()}).status, 2);
+  } finally { cleanup(env); }
+});
+
+test('Product CLI redaction can rescan its own placeholder and still detects adjacent values', () => {
+  const env = fixture();
+  try {
+    const scan = (source) => cli(env, withRoot(env, 'scan', '-'), source);
+    const input = 'password=sampleValueOnly token="anotherFakeValue"';
+    const first = scan(input);
+    assert.equal(first.status, 1);
+    assert.equal(first.output.result.findings.length, 2);
+    const masked = first.output.result.redacted;
+    const second = scan(masked);
+    assert.equal(second.status, 0);
+    assert.deepEqual(second.output.result.findings, []);
+    assert.equal(second.output.result.redacted, masked);
+    for (const source of ['password=[REDACTED]stillAValue', 'password=[REDACTED] token=otherMockValue']) {
+      const res = scan(source);
+      assert.equal(res.status, 1);
+      assert.equal(res.output.result.findings.length, 1);
+      assert.doesNotMatch(res.stdout, /stillAValue|otherMockValue/u);
+    }
+  } finally { cleanup(env); }
+});
+
+test('Product CLI gate instructions cover a single match, unknown children and manual drafts', () => {
+  const ref = readFileSync(new URL('../../_refs/product/task-breakdown.md', import.meta.url), 'utf8');
+  const g0 = ref.split('### G0')[1].split('### G1')[0];
+  const g2 = ref.split('### G2')[1].split('### G3')[0];
+  assert.match(g0, /one match[^.]*[.]?[^\n]*confirm/iu);
+  assert.match(g2, /unknown[\s\S]{0,100}empty|empty[\s\S]{0,100}unknown/iu);
+  assert.match(ref, /unverified manual draft/iu);
+});
