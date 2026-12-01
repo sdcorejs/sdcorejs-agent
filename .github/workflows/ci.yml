@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: 22.22.3
       - run: npm ci --ignore-scripts
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Install fixture and browser dependencies
@@ -91,7 +91,7 @@ jobs:
             "$RUNNER_TEMP/direct-replay-results.json"
       - name: Verify recorded OpenAI trials and repair denominators
         run: node --test authoring/evals/ui-self-review/*-receipts.test.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ui-self-review-evidence
@@ -238,7 +238,7 @@ jobs:
         with:
           node-version: 24.15.0
           package-manager-cache: false
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - run: npm ci --ignore-scripts
@@ -251,7 +251,7 @@ jobs:
           node scripts/release.mjs build --tag 1.0.0 --preview --out "$RUNNER_TEMP/sdcorejs-preview" > "$RUNNER_TEMP/preview-build.json"
           cd "$RUNNER_TEMP/sdcorejs-preview"
           sha256sum --check SHA256SUMS
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: runner.os == 'Linux'
         with:
           name: sdcorejs-agent-1.0.0-preview
