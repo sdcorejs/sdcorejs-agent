@@ -561,3 +561,21 @@ test('portable snapshot and asset bundles persist immutably in a temporary targe
     for (const path of [`/${first.snapshot.path}`, first.snapshot.path.replaceAll('/', '\\')]) assert.equal(classifyTicketArtifactPath(path), null);
   } finally { await rm(root, { recursive: true, force: true }); }
 });
+
+test('remote sync requires a versioned write to the exact managed update', () => {
+  const input = delivery();
+  const { plan } = createTicketUpdatePlan(input);
+  const update = { id: 'remote-1', body: plan.payload.body };
+  const readback = { identity, revision: 'etag-2', updates: [update] };
+  const proof = { previous_revision: plan.source.revision, revision: 'etag-2', payload_hash: plan.payload_hash, remote_id: update.id };
+  for (const write of [null, { ...proof, remote_id: 'other' }, { ...proof, previous_revision: 'old' }, { ...proof, revision: 'next' }, { ...proof, payload_hash: 'wrong' }]) {
+    const result = verifyTicketUpdateReadback({ plan, validation_evidence: input.validation_evidence, verified_at: now, readback, write_result: write });
+    assert.equal(result.remote_sync_status, 'unverified');
+    assert.ok(result.blockers.includes('WRITE_VERSION_UNVERIFIED'));
+    assert.equal(result.receipt, null);
+  }
+  for (const [updates, expected] of [[[], 'unverified'], [[update, update], 'conflict'], [[{ ...update, body: update.body + ' edited' }], 'conflict']]) {
+    const result = verifyTicketUpdateReadback({ plan, validation_evidence: input.validation_evidence, readback: { ...readback, updates } });
+    assert.equal(result.remote_sync_status, expected);
+  }
+});

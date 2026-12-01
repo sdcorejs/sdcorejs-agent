@@ -653,12 +653,16 @@ export function verifyTicketUpdateReadback(input) {
     if (ticketIdentity(readback.identity).hash !== ticketIdentity(plan.identity).hash) throw new TypeError('target identity mismatch');
     exact(readback.revision, 'readback.revision');
     const matches = matchingUpdates(readback.updates, plan);
-    if (matches.length === 1 && matches[0].body === plan.payload.body) { match = matches[0]; remoteStatus = 'verified'; }
+    if (matches.length === 1 && matches[0].body === plan.payload.body) match = matches[0];
     else if (matches.length > 0) remoteStatus = 'conflict';
   } catch { blockers.push('READBACK_INVALID'); }
   if (!match) blockers.push('READBACK_PAYLOAD_MISMATCH');
   const write = input.write_result;
-  if (!object(write) || write.previous_revision !== plan.source.revision || write.revision !== input.readback?.revision || write.payload_hash !== plan.payload_hash || write.remote_id !== match?.id) blockers.push('WRITE_VERSION_UNVERIFIED');
+  if (!match || !object(write) || write.previous_revision !== plan.source.revision || write.revision !== input.readback?.revision || write.payload_hash !== plan.payload_hash || write.remote_id !== match.id) {
+    blockers.push('WRITE_VERSION_UNVERIFIED');
+  } else {
+    remoteStatus = 'verified';
+  }
   if (blockers.length) return { verified: false, implementation_status: result.result, remote_sync_status: remoteStatus, blockers, receipt: null, files: [] };
   const body = {
     schema_version: 1, artifact_kind: 'ticket-delivery', record_type: 'receipt', owner: 'sdcorejs-product', owner_repository_id: plan.owner_repository_id, change_ref: plan.change_ref, commit_policy: 'with-change', redaction_applied: true,

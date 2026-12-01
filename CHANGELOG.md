@@ -7,6 +7,9 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- Product delivery reports a verified tracker sync only after the connector's
+  versioned write matches the exact update observed on the target.
+
 ## 1.1.1 — 2026-12-01
 
 - On new screens and substantial UI changes, the implementer checks the first
