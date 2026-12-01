@@ -7,6 +7,8 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- Product ledgers link to the owning PRD, stories, acceptance criteria, UAT and decisions. Full Seed checks all six writes. Update reports the files actually written and preserves historical ledger text.
+
 - Task Breakdown binds tracker writes to the exact preview approved in the
   current session. Updates use the provider's version check. Creates reuse a
   stable key across retries and runs. A ticket mapping requires the provider

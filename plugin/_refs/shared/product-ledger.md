@@ -44,7 +44,7 @@ It must not duplicate editable requirements.
 | Resolve module or integration owner plus the complete canonical path bundle | `resolveProductLedgerTarget` |
 | Resolve canonical-first reads with an explicit legacy fallback | `resolveProductDocumentSources` |
 | Plan a scoped legacy-to-canonical migration | `planProductArtifactMigration` |
-| Build `artifact_context` closure entries for the whole Product bundle | `buildProductArtifactContext` |
+| Build `artifact_context` from the documents written in this run | `buildProductArtifactContext` |
 | Build an immutable-reference cross-module view | `buildCrossRepositoryProductView` |
 
 `resolveProductLedgerTarget` returns `repository_relative_path`,
@@ -120,9 +120,7 @@ commit_policy: with-change
 owner: sdcorejs-product
 ```
 
-`buildProductArtifactContext` emits every created or updated document plus the
-ledger in `artifact_context.required_with_change`. Emitting only the ledger is a
-contract violation.
+`buildProductArtifactContext({mode, feature, change_ref, written_documents, ledger_written})` takes the categories actually written and a boolean recording the ledger write. Full `seed` requires each of the five categories exactly once and the ledger. For `update`, an empty category list is valid, including a ledger-only change. If a write failed, report it and the observed paths before claiming closure. Historical callers without a mode retain their v1 defaults.
 
 ## Legacy Layout Compatibility
 

@@ -592,13 +592,26 @@ export function buildProductArtifactContext({
   change_ref: changeRef,
   source_spec: sourceSpec = 'none',
   source_plan: sourcePlan = 'none',
+  mode,
   written_documents: writtenDocuments,
-  ledger_written: ledgerWritten = true,
+  ledger_written: ledgerWritten,
 } = {}) {
   if (typeof changeRef !== 'string' || changeRef.trim() === '') {
     throw new TypeError('change_ref is required to build a product artifact context');
   }
   const bundle = resolveProductArtifactPaths(feature);
+  if (mode !== undefined) {
+    if (mode !== 'seed' && mode !== 'update') throw new TypeError('Product write mode must be seed or update');
+    if (!Array.isArray(writtenDocuments) || typeof ledgerWritten !== 'boolean') {
+      throw new TypeError('supply the observed written_documents and ledger_written for this run');
+    }
+    if (new Set(writtenDocuments).size !== writtenDocuments.length) {
+      throw new TypeError('duplicate observed Product document category');
+    }
+    if (mode === 'seed' && (!ledgerWritten || writtenDocuments.length !== bundle.documents.length)) {
+      throw new TypeError('full Product Seed requires all five documents and the ledger');
+    }
+  }
   const selected =
     writtenDocuments === undefined
       ? bundle.documents.map((document) => document.category)
@@ -616,7 +629,7 @@ export function buildProductArtifactContext({
       kind: 'product-doc',
       reason: `product ${document.category.replaceAll('_', ' ')} written for this change`,
     }));
-  if (ledgerWritten) {
+  if (ledgerWritten === undefined || ledgerWritten) {
     required.push({
       path: bundle.ledger_relative_path,
       kind: 'product-ledger',

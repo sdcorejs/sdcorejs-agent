@@ -719,3 +719,39 @@ test('Product content review has one reachable rubric for an ambiguous brief and
     'selectConfirmedBlueprintDecision', 'independent review', 'self-review', 'Spec']) assert.ok(guide.includes(contract), contract);
   assert.match(guide, /wording.only|editorial/iu);
 });
+
+test('Product closure uses observed Seed and Update writes and reads historical v1 partial callers', () => {
+  const base = { feature: 'orders', change_ref: 'orders-change' };
+  const all = ['prd', 'user_stories', 'acceptance_criteria', 'uat_checklist', 'decisions'];
+  const observed = { ...base, mode: 'seed', written_documents: all, ledger_written: true };
+  const entries = (args) => buildProductArtifactContext(args).required_with_change.map(({ path }) => path);
+  for (const input of [
+    { ...observed, written_documents: all.slice(0, 4) },
+    { ...observed, written_documents: [...all, 'prd'] },
+    { ...observed, written_documents: ['roadmap', ...all.slice(1)] },
+    { ...observed, ledger_written: false },
+    { ...observed, ledger_written: undefined },
+    { ...observed, written_documents: undefined },
+    { ...observed, mode: 'audit' },
+    { ...observed, mode: 'update', ledger_written: 'yes' },
+  ]) assert.throws(() => entries(input), TypeError);
+  assert.equal(entries(observed).length, 6);
+  assert.deepEqual(entries({ ...observed, mode: 'update', written_documents: ['prd'], ledger_written: false }),
+    ['.sdcorejs/product/prds/orders.md']);
+  assert.deepEqual(entries({ ...observed, mode: 'update', written_documents: [] }), ['.sdcorejs/docs/product/orders.md']);
+  assert.deepEqual(entries({ ...observed, mode: 'update', written_documents: [], ledger_written: false }), []);
+  assert.deepEqual(entries({ ...base, written_documents: ['prd'] }),
+    ['.sdcorejs/product/prds/orders.md', '.sdcorejs/docs/product/orders.md']);
+});
+
+test('Product relationship ledger directs edits to the source and preserves historical unique text', async () => {
+  const skill = await readFile(path.join(root, 'skills/tracks/product/sdcorejs-product.md'), 'utf8');
+  const body = skill.split('## Ledger Template')[1].split('## Legacy Layout Compatibility')[0];
+  assert.doesNotMatch(body, /^## (?:Requirement Contract|UAT Checklist|Business Goal|Users And Scenarios|Decisions)$/mu);
+  assert.match(body, /Traceability Map/u);
+  assert.match(body, /AC-001/u);
+  assert.match(body, /UAT[^\n]*ref/iu);
+  assert.match(skill, /preserve[^\n]*unique historical text/iu);
+  assert.match(skill, /conflict[^.\n]*Spec/iu);
+  assert.doesNotMatch(skill, /Resolve every Product read through/u);
+});

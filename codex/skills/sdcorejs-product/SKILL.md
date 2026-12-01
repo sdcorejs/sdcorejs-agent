@@ -99,9 +99,7 @@ Load what exists, in this order:
    compatibility fallback when no canonical `.sdcorejs` equivalent exists. See
    [Legacy Layout Compatibility](#legacy-layout-compatibility).
 
-Resolve every Product read through `resolveProductDocumentSources` in
-`../_refs/shared/product-ledger.mjs` so canonical locations always win and a legacy
-fallback is explicit.
+Use `resolveProductDocumentSources` for the five PO document categories. Read the ledger at the path from `resolveProductLedgerTarget` and validate it with `validateProductLedger`. For a ticket, call `readTicketSnapshot` on the immutable file bytes and path. For a project workspace, use `resolveProjectWorkspacePaths`. Specs, plans and evidence retain their own readers.
 
 If a required input is missing, write the known facts and mark the missing item as a gap instead of inventing it.
 Every cross-repository input is an immutable reference containing repository
@@ -141,9 +139,7 @@ that feature. Ambiguous or duplicate editable sources block; do not create
 another dated ledger to hide ambiguity. Use `supersedes` only for an explicit
 identity migration.
 
-Add durable metadata to the ledger and emit the ledger plus every created or
-updated Product document as `artifact_context.required_with_change`. Build that
-block with `buildProductArtifactContext`:
+Add lifecycle metadata to the ledger. For closure, pass the run mode and observed writes to `buildProductArtifactContext`:
 
 ```yaml
 schema_version: 1
@@ -178,7 +174,7 @@ owner: sdcorejs-product
 `validateProductLedger` rejects a root-level `product/**` value in any of those
 document path fields with `LEGACY_PRODUCT_DOCUMENT_PATH`.
 
-Emit closure for the whole bundle, not just the ledger:
+A full Seed that wrote all five documents and the ledger emits this closure:
 
 ```yaml
 artifact_context:
@@ -199,8 +195,7 @@ artifact_context:
       kind: product-ledger
 ```
 
-Never emit only the ledger while omitting PRD, user stories, acceptance
-criteria, UAT, or decisions from artifact closure.
+Record each successful write. Full Seed requires all five document categories and the ledger. Update lists exactly the written categories and includes the ledger only if written. Report interrupted writes as partial and keep their paths for recovery.
 
 A cross-module Product view may belong to the portal integration owner only as
 `view_kind: cross-module-view` with `editable_requirements: false`. It must
@@ -298,6 +293,8 @@ owner: sdcorejs-product
 
 ## Ledger Template
 
+Link the Product source and its stable ID for goals, stories, AC, UAT and decisions. Edit the text in its owning document. On Update, preserve unique historical text in an existing ledger. Report conflicts to Spec or the owning document author before reconciling either copy. Keep the existing ledger identity and links.
+
 ```markdown
 ---
 schema_version: 1
@@ -334,26 +331,10 @@ owner: sdcorejs-product
 
 # Product Feature Ledger - <Title>
 
-## Business Goal
-<Why this matters and who benefits.>
-
-## Users And Scenarios
-- <user role> can <goal> so that <outcome>.
-
-## Requirement Contract
-| ID | Requirement / Acceptance Criterion | Priority | Source | Status |
-|---|---|---|---|---|
-| AC-001 | <criterion> | Must | spec/user | agreed |
-
 ## Traceability Map
 | Requirement | AC | Design | Plan | Implementation | Test | Evidence | Delivery |
 |---|---|---|---|---|---|---|---|
 | <requirement id/ref> | AC-001 | <handoff ref or missing> | <plan ref or missing> | <repository/path/revision or missing> | <test ref or missing> | <class/result/revision or missing> | draft / planned / implemented / verified / partial / stale / blocked / deferred |
-
-## UAT Checklist
-| Scenario | Steps | Expected Result | Owner | Status |
-|---|---|---|---|---|
-| <business scenario> | <manual steps or link to test> | <observable result> | PO / QC | pending / pass / fail / deferred |
 
 ## Gap Review
 - Requirement gaps:
@@ -364,9 +345,6 @@ owner: sdcorejs-product
 - Evidence freshness gaps:
 - Ambiguities:
 
-## Decisions
-- <decision and reason>
-
 ## Open Questions
 - <question or "None">
 
@@ -374,7 +352,7 @@ owner: sdcorejs-product
 - PRD: .sdcorejs/product/prds/<kebab-feature>.md
 - User stories: .sdcorejs/product/user-stories/<kebab-feature>.md
 - Acceptance criteria: .sdcorejs/product/acceptance-criteria/<kebab-feature>.md
-- UAT checklist: .sdcorejs/product/uat-checklists/<kebab-feature>.md
+- UAT scenario ref: .sdcorejs/product/uat-checklists/<kebab-feature>.md#<scenario-id>
 - Decisions: .sdcorejs/product/decisions/<kebab-feature>.md
 - Design handoff: .sdcorejs/design/specs/<kebab-feature>.md
 - Spec: <path>
@@ -444,8 +422,7 @@ report. Display canonical paths and only real gaps.
 - Resolve paths through `resolveProductLedgerTarget`; never hardcode a Product
   root in prose or output.
 - Keep `.sdcorejs/product/` docs and the `.sdcorejs/docs/product/` ledger in sync for the same feature.
-- Emit every created or updated Product document plus the ledger in
-  `artifact_context.required_with_change`.
+- Build `artifact_context.required_with_change` from the observed writes for this mode.
 - Preserve the user's language for prose.
 - Keep identifiers, route paths, permission codes, and env keys in English.
 - Link PRDs, user stories, specs, plans, changed files, and test outputs by path instead of pasting full file contents.
