@@ -172,7 +172,7 @@ implementation, tests, evidence, or delivery success.
 
 ## Current assessment
 
-For Audit, closure or readiness, call `assessProductLedger(ledger, {repository_revisions})` on the persisted artifact with observed HEADs for each implementation, test and evidence repository. Report its gaps per AC. Structural reading through `validateProductLedger` also supports historical v1 records without live HEADs.
+For Audit, closure or readiness, call `assessProductLedger(ledger, {repository_revisions})` on the persisted artifact with observed HEADs for each implementation, test and evidence repository. Report its gaps per AC. For implemented or partial rows, flag supplied proof whose HEAD is missing or has moved. These warnings retain the partial verdict. Structural reading through `validateProductLedger` also supports historical v1 records without live HEADs.
 
 Ledger header status describes the document (draft, planned, implemented, verified or partial). A row records delivery (draft, planned, implemented, verified, partial, stale, blocked, deferred or referenced). The report verdict is done, partial or blocked. Only a current assessment can produce done. Preserve historical labels when reading; never promote a stored done label into verified evidence.
 

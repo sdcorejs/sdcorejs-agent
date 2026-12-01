@@ -705,6 +705,35 @@ test('current Product readiness requires each implementation, test and passing e
   assert.equal(assess(damaged, revisions).verdict, 'blocked');
 });
 
+test('current Product Audit reports stale references on incomplete delivery without advancing the row', async () => {
+  const { assessProductLedger } = await import('../../_refs/shared/product-ledger.mjs');
+  const owner = 'github.com/sdcorejs/orders';
+  const tests = 'github.com/example/test';
+  const fields = ['implementation_refs', 'test_refs', 'evidence_refs'];
+  for (const status of ['implemented', 'partial']) {
+    const row = traceability({ delivery_status: status })[0];
+    row.test_refs[0].repository_id = tests;
+    const ledger = createProductLedger({ metadata: ledgerMetadata(), traceability: [row], source_artifacts: [] });
+    const storedBytes = JSON.stringify(ledger);
+    const assess = (revisions) => assessProductLedger(ledger, { repository_revisions: revisions });
+    const incomplete = { acceptance_criterion_id: 'AC-001', code: 'DELIVERY_INCOMPLETE', status };
+    const fresh = assess({ [owner]: SHA_A, [tests]: SHA_A });
+    assert.deepEqual(fresh, { ready: false, verdict: 'partial', gaps: [incomplete] });
+    const stale = assess({ [owner]: SHA_B, [tests]: SHA_B });
+    assert.deepEqual(stale, { ready: false, verdict: 'partial', gaps: [incomplete, ...fields.map(field => ({
+      acceptance_criterion_id: 'AC-001', code: 'STALE_REFERENCE', field, repository_id: field === 'test_refs' ? tests : owner,
+    }))] });
+    const unknown = assess({ [owner]: SHA_A });
+    assert.deepEqual(unknown.gaps, [incomplete, {
+      acceptance_criterion_id: 'AC-001', code: 'CURRENT_REVISION_MISSING', field: 'test_refs', repository_id: tests,
+    }]);
+    assert.equal(JSON.stringify(ledger), storedBytes);
+    const incompleteOnly = createProductLedger({ metadata: ledgerMetadata(),
+      traceability: traceability({ delivery_status: status, implementation_refs: [], test_refs: [], evidence_refs: [] }), source_artifacts: [] });
+    assert.deepEqual(assessProductLedger(incompleteOnly).gaps, [incomplete]);
+  }
+});
+
 test('Product content review selects a scoped, evidenced decision for a disputed order code', async () => {
   const { BLUEPRINT_AREAS, selectConfirmedBlueprintDecision } = await import('../../_refs/shared/project-blueprint.mjs');
   const owner = 'github.com/example/orders';

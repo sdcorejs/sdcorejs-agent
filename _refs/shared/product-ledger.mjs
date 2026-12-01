@@ -454,13 +454,15 @@ export function assessProductLedger(input, { repository_revisions: revisions = {
   let blocked = false;
   for (const row of validated.traceability) {
     const id = row.acceptance_criterion_id;
-    if (row.delivery_status !== 'verified') {
+    const verified = row.delivery_status === 'verified';
+    if (!verified) {
       gaps.push({ acceptance_criterion_id: id, code: 'DELIVERY_INCOMPLETE', status: row.delivery_status });
       if (['stale', 'blocked'].includes(row.delivery_status)) blocked = true;
-      continue;
+      if (!['implemented', 'partial'].includes(row.delivery_status)) continue;
     }
+    const beforeProof = gaps.length;
     for (const field of ['implementation_refs', 'test_refs', 'evidence_refs']) {
-      if (!row[field].length) gaps.push({ acceptance_criterion_id: id, code: 'REFERENCE_MISSING', field });
+      if (verified && !row[field].length) gaps.push({ acceptance_criterion_id: id, code: 'REFERENCE_MISSING', field });
       for (const ref of row[field]) {
         const current = revisions && Object.hasOwn(revisions, ref.repository_id) && revisions[ref.repository_id];
         const code = !GIT_REVISION.test(current) ? 'CURRENT_REVISION_MISSING' :
@@ -468,8 +470,8 @@ export function assessProductLedger(input, { repository_revisions: revisions = {
         if (code) gaps.push({ acceptance_criterion_id: id, code, field, repository_id: ref.repository_id });
       }
     }
+    if (verified && gaps.length > beforeProof) blocked = true;
   }
-  blocked ||= gaps.some(gap => gap.code !== 'DELIVERY_INCOMPLETE');
   return { ready: gaps.length === 0, verdict: blocked ? 'blocked' : gaps.length ? 'partial' : 'done', gaps };
 }
 

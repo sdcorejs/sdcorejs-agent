@@ -7,6 +7,8 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- Product Audit now identifies supplied implementation, test and evidence references with missing or changed revisions on partially delivered rows.
+
 - Grouped reports can select a v1 criterion stored as AC-1 with its canonical ID AC-001 and retain the hash of the original ledger.
 
 - Seed and Task-breakdown accept stable repository IDs containing encoded spaces, including Azure DevOps project names.
