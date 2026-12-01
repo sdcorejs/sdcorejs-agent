@@ -5,6 +5,7 @@ import { access, cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'no
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CLAUDE_PLUGIN_DOCUMENTATION } from './release.mjs';
 import {
   CANONICAL_BEHAVIOR_ENTRYPOINTS,
   validateCapabilityContract,
@@ -68,6 +69,11 @@ async function main() {
     await validateSourcePack(sourceSkills, capabilityContract);
 
     await mirrorRefs(targets);
+    if (mode !== 'check') {
+      for (const [mirror, source] of Object.entries(CLAUDE_PLUGIN_DOCUMENTATION)) {
+        await cp(path.join(repoRoot, source), path.join(repoRoot, mirror));
+      }
+    }
 
     for (const skill of sourceSkills) {
       await mirrorClaudeSkill(
@@ -334,6 +340,9 @@ async function checkMirrors(targets, count) {
   }
   drift = (await checkTree(targets.codexSkillsRoot, codexSkillsRoot, `${relative(codexSkillsRoot)}/`, `${count} source files + shared _refs`)) || drift;
   drift = (await checkFile(targets.cursorRuleFile, cursorRuleFile, relative(cursorRuleFile))) || drift;
+  for (const [mirror, source] of Object.entries(CLAUDE_PLUGIN_DOCUMENTATION)) {
+    drift = (await checkFile(path.join(repoRoot, source), path.join(repoRoot, mirror), mirror)) || drift;
+  }
   for (const manifest of targets.manifestFiles) {
     drift = (await checkFile(manifest.expected, manifest.actual, manifest.relativePath)) || drift;
   }

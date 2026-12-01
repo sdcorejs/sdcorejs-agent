@@ -7,6 +7,8 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- Claude Code plugin installs include a local changelog and a bug-report link. The mirror check and release build verify the same documentation shipped in the ZIP.
+
 - Cross-repository Product reports group acceptance criteria by their verified source ledger, so modules can keep their local IDs and link several criteria from the same revision.
 
 - Product can seed one confirmed low-risk story as a PRD and ledger. Design

@@ -13,6 +13,11 @@ const git = (root, ...args) => run('git', args, root);
 const save = (file, value) => writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`, { flag: 'wx' });
 const digest = file => createHash('sha256').update(readFileSync(file)).digest('hex');
 
+export const CLAUDE_PLUGIN_DOCUMENTATION = Object.freeze({
+  'plugin/README.md': 'scripts/release-claude-readme.md',
+  'plugin/CHANGELOG.md': 'CHANGELOG.md',
+});
+
 export function runNpm(args, cwd, options) {
   if (process.env.npm_execpath) return run(process.execPath, [process.env.npm_execpath, ...args], cwd, options);
   if (process.platform !== 'win32') return run('npm', args, cwd, options);
@@ -107,13 +112,18 @@ export function buildRelease({ root = ROOT, tag, out, preview = false }) {
 
   const skills = trackedFiles(root, 'codex/skills');
   const claudeFiles = trackedFiles(root, 'plugin');
-  const extra = ['LICENSE', 'images/plugin-icon.png'].flatMap(file => trackedFiles(root, file));
+  const extra = ['LICENSE', 'images/plugin-icon.png', ...Object.values(CLAUDE_PLUGIN_DOCUMENTATION)].flatMap(file => trackedFiles(root, file));
   const skillNames = skills.filter(file => /^codex\/skills\/[^/]+\/SKILL\.md$/.test(file));
   if (skillNames.length !== 25) throw new Error(`Expected 25 public skills, found ${skillNames.length}.`);
   const inputs = [...skills, ...claudeFiles, ...extra, 'scripts/release.mjs',
-    'scripts/release-package-readme.md', 'scripts/release-claude-readme.md',
+    'scripts/release-package-readme.md',
     'scripts/install-skills.mjs', 'package.json'].sort();
   const sourceFiles = Object.fromEntries(inputs.map(file => [file, digest(path.join(root, file))]));
+  for (const [mirror, source] of Object.entries(CLAUDE_PLUGIN_DOCUMENTATION)) {
+    if (sourceFiles[mirror] !== sourceFiles[source]) {
+      throw new Error(`Claude plugin documentation is out of sync: ${mirror}. Run npm run sync:skills.`);
+    }
+  }
   const indexModes = Object.fromEntries(git(root, 'ls-files', '--stage', '-z').split('\0').filter(Boolean).map(record => {
     const tab = record.indexOf('\t');
     return [record.slice(tab + 1), record.slice(0, 6)];
@@ -151,7 +161,6 @@ export function buildRelease({ root = ROOT, tag, out, preview = false }) {
     } } },
   });
   copyFileSync(path.join(root, 'images/plugin-icon.png'), path.join(claude, '.claude-plugin/icon.png'));
-  copyFileSync(path.join(root, 'scripts/release-claude-readme.md'), path.join(claude, 'README.md'));
   // Only staged metadata changes. The source checkout stays untouched.
   writeFileSync(path.join(claude, '.claude-plugin/plugin.json'), `${JSON.stringify({ ...source, version }, null, 2)}\n`);
   const binding = { version, sourceCommit, sourceHash, preview, skillCount: skillNames.length };
