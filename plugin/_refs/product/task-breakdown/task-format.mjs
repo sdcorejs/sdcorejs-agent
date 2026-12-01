@@ -2,8 +2,9 @@
 // Validators check keys, not display labels, so every language renders the same contract.
 import { parseApprovedFrontmatter } from '../../shared/approved-artifact.mjs';
 import { isSafeProjectSegment } from '../../shared/artifact-paths.mjs';
-import { scanSecrets } from './safety.mjs';
-import { scoreTask } from './sizing.mjs';
+import { exactDigest } from './identity.mjs';
+import { scanSecrets, verifyWritePlan } from './safety.mjs';
+import { effectiveRubricWeights, scoreTask } from './sizing.mjs';
 
 export const TASK_SECTION_KEYS = Object.freeze([
   'tldr',
@@ -457,10 +458,12 @@ function taskIdsOf(data) {
  * points recomputed from the rubric breakdown, PRD coverage, ticket mapping,
  * rendered text, write plan blocks, secrets, and task ids reused by sibling files.
  */
-export function validateTasksDocument(text, { project_slug: projectSlug, scope, siblings = [], stage, inventory } = {}) {
+export function validateTasksDocument(text, { project_slug: projectSlug, scope, siblings = [], stage, inventory,
+  rubric_proof: expectedRubric, require_rubric_proof: requireRubricProof = false } = {}) {
   const parsed = parseTasksDocument(text);
   const errors = [...parsed.errors];
   const { frontmatter, data } = parsed;
+  let rubricProof;
   if (stage && !Array.isArray(data?.tasks)) errors.push(issue('DATA_BLOCK_INVALID', 'data.tasks', 'staged task data must include a tasks array'));
   if (!isSafeProjectSegment(projectSlug) || !isSafeProjectSegment(scope)) errors.push(issue('SCOPE_MISMATCH', '(options)', 'project_slug and scope must be safe project segments'));
   if (frontmatter) {
@@ -482,6 +485,17 @@ export function validateTasksDocument(text, { project_slug: projectSlug, scope, 
   if (data) {
     if (data.schema_version !== 1) errors.push(issue('DATA_SCHEMA_UNSUPPORTED', 'data.schema_version', 'only schema_version 1 is supported'));
     if (data.project_slug !== projectSlug || data.scope !== scope) errors.push(issue('SCOPE_MISMATCH', 'data', `data block belongs to ${data.project_slug}/${data.scope}`));
+    let weights;
+    try {
+      const stored = Object.hasOwn(data, 'rubric_weights');
+      weights = effectiveRubricWeights(data.rubric_weights, { complete: stored });
+      if (stored) rubricProof = exactDigest(['task-breakdown-rubric', projectSlug, scope, weights]);
+    } catch (error) {
+      errors.push(issue('RUBRIC_WEIGHTS_INVALID', 'data.rubric_weights', error.message));
+    }
+    if (expectedRubric !== undefined && expectedRubric !== rubricProof) {
+      errors.push(issue('RUBRIC_PROOF_MISMATCH', 'data.rubric_weights', 'the rubric differs from the draft retained for this project and scope'));
+    }
     const tasks = Array.isArray(data.tasks) ? data.tasks : [];
     const seen = new Set();
     const retired = new Set((Array.isArray(data.tombstones) ? data.tombstones : []).map((entry) => entry?.task_id));
@@ -492,7 +506,7 @@ export function validateTasksDocument(text, { project_slug: projectSlug, scope, 
       seen.add(id);
       if (retired.has(id)) errors.push(issue('TASK_ID_REUSED', `tasks[${index}]`, `${id} is tombstoned in this document`));
       try {
-        if (scoreTask(task?.breakdown).points !== task?.meta?.size_points) {
+        if (weights && scoreTask(task?.breakdown, { weights }).points !== task?.meta?.size_points) {
           errors.push(issue('POINTS_MISMATCH', `tasks[${index}].meta.size_points`, 'size_points must equal the score of the stored rubric breakdown'));
         }
       } catch (error) {
@@ -514,15 +528,27 @@ export function validateTasksDocument(text, { project_slug: projectSlug, scope, 
     }
   }
   const runs = new Set();
+  let approvedRubric = false;
   parsed.write_plans.forEach((block, index) => {
     if (typeof block?.run_id !== 'string' || block.run_id.trim() === '') errors.push(issue('WRITE_PLAN_INVALID', `write_plans[${index}]`, 'run_id is required'));
     else if (runs.has(block.run_id)) errors.push(issue('WRITE_PLAN_DUPLICATE_RUN', `write_plans[${index}]`, `two write plan blocks for ${block.run_id}`));
     runs.add(block?.run_id);
+    if (block?.approval?.status === 'approved') {
+      const verified = verifyWritePlan(block);
+      if (!verified.valid) errors.push(issue('APPROVAL_INVALID', `write_plans[${index}]`, verified.reason));
+      else if (block.approval.artifact.metadata.rubric_proof !== rubricProof) {
+        errors.push(issue('RUBRIC_APPROVAL_MISMATCH', `write_plans[${index}]`, 'the document rubric differs from the approved write plan'));
+      } else approvedRubric = true;
+    }
   });
+  if (requireRubricProof && rubricProof && expectedRubric === undefined && !approvedRubric) {
+    errors.push(issue('RUBRIC_PROOF_REQUIRED', 'data.rubric_weights', 'supply the original G4 result with --rubric-proof for this saved proposal'));
+  }
   for (const finding of scanSecrets(String(text ?? ''), { source: 'tasks-document' }).findings) {
     errors.push(issue('SECRET_VALUE_FORBIDDEN', `line ${finding.line}`, `a ${finding.kind} value must not be stored`));
   }
-  return { valid: errors.length === 0, errors, frontmatter, data, write_plans: parsed.write_plans };
+  return { valid: errors.length === 0, errors, frontmatter, data, write_plans: parsed.write_plans,
+    ...(rubricProof === undefined ? {} : { rubric_proof: rubricProof }) };
 }
 
 /** Report rows for renderReport from a data block: ticket key, source, role, title, size, assignee, waiting on. */

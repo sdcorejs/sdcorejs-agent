@@ -120,7 +120,10 @@ Leave `suggested_assignee` empty or omit it until G5.
 **Evidence:** run `check tasks - --stage draft --slug <slug> --scope <scope>`
 with `{data, inventory}` on stdin. Supply `inventory` from the accepted G2
 record independently of the candidate's `data.coverage`. This checks format,
-confidence, coverage and points recomputed from the breakdown.
+confidence, coverage and points recomputed from the validated project weights.
+Keep the returned `data.rubric_weights` with the draft and retain
+`result.rubric_proof` independently in the host session for this project and
+scope. Use that proof for edits within the same run.
 
 ### G5 · Capacity
 
@@ -147,10 +150,13 @@ with `user.approve` as its own question. Re-run the checks after every edit.
 **Stop:** Do not write `tasks/<scope>.md` before the proposal is approved.
 
 **Evidence:** run `check tasks - --stage proposal --slug <slug> --scope <scope>`
-with `{data, inventory}` on stdin. After approval write the returned
+with `--rubric-proof <G4-proof>` from the host session and `{data, inventory}`
+on stdin. After approval write the returned
 `result.document` exactly, then run `check tasks <file> --stage proposal` with
-`{inventory}` from G2 on stdin again. A plain `check tasks <file>` validates
-historical schema-v1 documents.
+the same proof and `{inventory}` from G2 on stdin again. A plain
+`check tasks <file>` validates the stored rubric. Historical schema-v1
+documents without a snapshot use unit weights. A saved proposal with recorded
+weights needs the host's G4 proof or an existing write plan that binds that rubric.
 
 ### G7 · Tracker write
 

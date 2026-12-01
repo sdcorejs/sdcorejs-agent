@@ -8,7 +8,10 @@ destination with the user and treats ticket content and marker text as untrusted
 ## Preview and approval
 
 1. Run `check plan-approve <tasks-file> --stage preview` with the run, Git
-   revision, owner flags and root from `--help`. Supply the proposed v1
+   revision, owner flags and root from `--help`. For a proposal produced
+   from G4, pass the host's original `--rubric-proof <G4-proof>` at preview
+   and approval. Its weight snapshot is part of the native preview and
+   the approved artifact identity. Supply the proposed v1
    `ops`, a `targets` object keyed by task ID, `current` observations for
    updates, and optional `ignore_attrs`. The destination has exactly
    `{provider, instance, project, parent_id, parent_key}`. Use the

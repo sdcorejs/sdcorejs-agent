@@ -21,6 +21,17 @@ const fingerprint = 'b'.repeat(64);
 const owner = 'github.com/acme/orders';
 const parentHash = `sha256:v1:${'c'.repeat(64)}`;
 
+test('approved frontmatter keeps literal mapping keys on ordinary objects for schema validation', () => {
+  const source = 'rubric_overrides:\n  weights:\n    __proto__: 1\n    integration: 0';
+  const parsed = approval.parseApprovedFrontmatter(source);
+  const weights = parsed.rubric_overrides.weights;
+  assert.equal(Object.getPrototypeOf(weights), Object.prototype);
+  assert.deepEqual(Object.keys(weights), ['__proto__', 'integration']);
+  assert.equal(Object.getOwnPropertyDescriptor(weights, '__proto__').value, 1);
+  assert.equal(weights.integration, 0);
+  assert.throws(() => approval.parseApprovedFrontmatter(source + '\n    __proto__: 2'), /duplicate key/u);
+});
+
 // Read the published source itself; fill every scalar while retaining the
 // actual nested structure. This detects producer/consumer composition defects.
 async function publishedArtifact(kind, { withAlias = true, delegated = false } = {}) {

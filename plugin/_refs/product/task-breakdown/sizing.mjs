@@ -29,6 +29,23 @@ function round(value, digits = 0) {
   return Math.round(value * factor) / factor;
 }
 
+/** Complete a project override, or check that a persisted run already records every factor. */
+export function effectiveRubricWeights(weights = {}, { complete = false } = {}) {
+  if (!weights || typeof weights !== 'object' || ![Object.prototype, null].includes(Object.getPrototypeOf(weights))) {
+    throw new TypeError('rubric weights must be an object');
+  }
+  if (Object.keys(weights).some((factor) => !RUBRIC_FACTORS.includes(factor))) {
+    throw new TypeError(`rubric weights support only these factors: ${RUBRIC_FACTORS.join(', ')}`);
+  }
+  return Object.fromEntries(RUBRIC_FACTORS.map((factor) => {
+    const supplied = Object.hasOwn(weights, factor);
+    if (complete && !supplied) throw new TypeError(`the stored rubric is missing the ${factor} weight`);
+    const weight = supplied ? weights[factor] : 1;
+    if (!Number.isFinite(weight) || weight < 0) throw new TypeError(`${factor} weight must be a finite non-negative number`);
+    return [factor, weight];
+  }));
+}
+
 /**
  * Score one task. Each factor is an integer 0..3; optional weights come from the
  * project config (rubric_overrides.weights). Days are derived only when the team
@@ -36,14 +53,13 @@ function round(value, digits = 0) {
  */
 export function scoreTask(factors, { weights = {}, velocity_per_member: velocity, sprint_length_days: sprintDays } = {}) {
   if (!factors || typeof factors !== 'object') throw new TypeError('factors must be an object');
+  const effective = effectiveRubricWeights(weights);
   const breakdown = RUBRIC_FACTORS.map((factor) => {
     const score = factors[factor];
     if (!Number.isInteger(score) || score < 0 || score > RUBRIC_SCORE_MAX) {
       throw new TypeError(`${factor} must be an integer between 0 and ${RUBRIC_SCORE_MAX}`);
     }
-    const weight = weights[factor] ?? 1;
-    if (typeof weight !== 'number' || weight < 0) throw new TypeError(`${factor} weight must be a non-negative number`);
-    return { factor, score, weight };
+    return { factor, score, weight: effective[factor] };
   });
   const raw = breakdown.reduce((sum, { score, weight }) => sum + score * weight, 0);
   const points = POINT_THRESHOLDS.find(({ max_raw: max }) => raw <= max)?.points ?? SPLIT_THRESHOLD_POINTS;

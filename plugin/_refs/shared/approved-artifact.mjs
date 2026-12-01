@@ -504,7 +504,8 @@ export function parseApprovedFrontmatter(text) {
   }
 
   function parseMapping(indent) {
-    const result = {};
+    // Preserve every YAML key as data, including __proto__, for the schema validator.
+    const result = Object.create(null);
     while (index < lines.length) {
       const line = lines[index];
       if (line.trim() === '') fail('blank line inside a mapping');
@@ -527,7 +528,7 @@ export function parseApprovedFrontmatter(text) {
         result[key] = parseScalar(match[2], indent);
       }
     }
-    return result;
+    return { ...result };
   }
 
   function parseBlock(indent) {

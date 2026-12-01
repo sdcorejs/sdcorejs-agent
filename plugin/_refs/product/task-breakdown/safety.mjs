@@ -163,6 +163,7 @@ function runSegment(runId) {
  */
 export function approveWritePlan({
   plan,
+  rubric_proof: rubricProof,
   owner_repository_id: ownerRepositoryId,
   owner_repository_role: ownerRepositoryRole = 'standalone',
   owner_module_id: ownerModuleId = null,
@@ -201,6 +202,7 @@ export function approveWritePlan({
       parent_references: [],
       supersedes: null,
       run_id: plan.run_id,
+      ...(rubricProof === undefined ? {} : { rubric_proof: rubricProof }),
     },
     body: stableJson(plan.ops),
   });

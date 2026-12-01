@@ -10,7 +10,7 @@ import path from 'node:path';
 import { isSafeProjectSegment } from '../../shared/artifact-paths.mjs';
 import { compareMergedTickets, detectTicketDrift, mergeTicketContent, parseOwnedRegions, parseOwnedRichRegions, richPlainText, ticketFingerprints, ticketPreimageProof } from './identity.mjs';
 import { approveWritePlan, buildWritePlan, redactValue, scanSecrets, stableJson, verifyWritePlan } from './safety.mjs';
-import { balanceLoad, suggestAssignees } from './sizing.mjs';
+import { balanceLoad, effectiveRubricWeights, suggestAssignees } from './sizing.mjs';
 import { sourceGuidance } from './sources.mjs';
 import { isUnassigned, renderReport, renderTask, renderTasksDocument, reportRows, validateTasksDocument } from './task-format.mjs';
 import { checkIntentPin, nativeCapture, nativeContext, nativeOperation, nativeVerdict } from './tracker-write.mjs';
@@ -21,11 +21,11 @@ const ROOT = '--root <target-root>';
 // One entry per command, in the order the refs list them; `--help` prints this table.
 const COMMAND_HELP = Object.freeze([
   { name: 'project', synopsis: `project <file> ${ROOT} or project - --kind project|task-breakdown-config ${ROOT}`, stdin: 'file text when the target is -', summary: 'Validate project.md or task-breakdown.config.md.' },
-  { name: 'tasks', synopsis: `tasks <file> [--stage draft|proposal] ${ROOT} or tasks - --slug <slug> --scope <scope> [--stage draft|proposal] ${ROOT}`, stdin: 'With - use document text or {data, write_plans}. For a stage use {data, inventory, write_plans?} with - and {inventory} with a file. inventory holds the accepted G2 requirements and roles.', summary: 'Validate a schema-v1 document. A stage also checks the draft or proposal against G2.' },
+  { name: 'tasks', synopsis: `tasks <file> [--stage draft|proposal] [--rubric-proof <G4-proof>] ${ROOT} or tasks - --slug <slug> --scope <scope> [--stage draft|proposal] [--rubric-proof <G4-proof>] ${ROOT}`, stdin: 'With - use document text or {data, write_plans}. For a stage use {data, inventory, write_plans?} with - and {inventory} with a file. Keep the accepted G2 inventory and the G4 result.rubric_proof independently of the candidate.', summary: 'Validate a schema-v1 document. A new draft captures the project weights. A proposal uses the draft rubric.' },
   { name: 'scan', synopsis: `scan - [--source <name>] ${ROOT}`, stdin: 'source text', summary: 'Report secret-shaped values by location and return the redacted text.' },
   { name: 'sources', synopsis: `sources - ${ROOT}`, stdin: '{language, sources: [{ref, kind, reason}]} JSON', summary: 'Group unreadable sources by domain and kind and return per-source guidance.' },
   { name: 'balance', synopsis: `balance - ${ROOT}`, stdin: '{members, tasks or assignments, velocity_per_member, rules} JSON', summary: 'Suggest assignees and compute the load table.' },
-  { name: 'plan-approve', synopsis: `plan-approve <tasks-file> --run-id <id> --source-revision <sha> --owner-repository-id <id> --owner-repository-role <role> --owner-module-id <id|null> (--stage preview | [--stage approve --approved-intent <digest>] --approved-by <name> --approved-at <iso>) ${ROOT}`, stdin: '{ops, current, ignore_attrs} JSON. For native preview and approval also supply targets and complete update observations.', summary: 'Preview the exact native write intent or return the approved v1 document.' },
+  { name: 'plan-approve', synopsis: `plan-approve <tasks-file> --run-id <id> --source-revision <sha> --owner-repository-id <id> --owner-repository-role <role> --owner-module-id <id|null> [--rubric-proof <G4-proof>] (--stage preview | [--stage approve --approved-intent <digest>] --approved-by <name> --approved-at <iso>) ${ROOT}`, stdin: '{ops, current, ignore_attrs} JSON. For native preview and approval also supply targets and complete update observations.', summary: 'Preview the exact native write intent or return the approved v1 document.' },
   { name: 'plan-verify', synopsis: `plan-verify <tasks-file> --run-id <id> [--stage pre-write|post-write --task-id <id> --approved-intent <digest>] ${ROOT}`, stdin: 'Historical membership uses {ops}. A native stage uses {capture, capabilities, ticket, inventory, ack} as applicable to the operation.', summary: 'Check operation membership, prepare a conditional request, or verify its acknowledged read-back.' },
   { name: 'drift', synopsis: `drift <tasks-file> --run-id <id> --task-id <id> [--after-write --preimage-proof <approval-session-proof>] ${ROOT}`, stdin: '{format, content} JSON, also preimage (the approved ticket content) for --after-write', summary: 'Detect ticket changes since approval, or verify the read-back against the exact approved merge.' },
   { name: 'merge', synopsis: `merge <tasks-file> --run-id <id> --task-id <id> --format text|rich-json ${ROOT}`, stdin: '{content} JSON', summary: 'Merge the approved task into the owned region of the ticket.' },
@@ -33,7 +33,7 @@ const COMMAND_HELP = Object.freeze([
 ]);
 const COMMANDS = Object.freeze(COMMAND_HELP.map(({ name }) => name));
 const HELP_FLAGS = Object.freeze(['--help', '-h', 'help']);
-const VALUE_FLAGS = Object.freeze(['root', 'kind', 'slug', 'scope', 'stage', 'approved-intent', 'source', 'run-id', 'task-id', 'format', 'preimage-proof', 'source-revision',
+const VALUE_FLAGS = Object.freeze(['root', 'kind', 'slug', 'scope', 'stage', 'rubric-proof', 'approved-intent', 'source', 'run-id', 'task-id', 'format', 'preimage-proof', 'source-revision',
   'owner-repository-id', 'owner-repository-role', 'owner-module-id', 'approved-by', 'approved-at']);
 const BOOLEAN_FLAGS = Object.freeze(['after-write']);
 const PROJECT_FILES = Object.freeze({ 'project.md': 'project', 'task-breakdown.config.md': 'task-breakdown-config' });
@@ -60,6 +60,7 @@ function parseArgs(argv) {
       if (BOOLEAN_FLAGS.includes(name)) { flags[name] = true; continue; }
       if (!VALUE_FLAGS.includes(name)) throw usage('ARGUMENT_UNKNOWN', `unknown option --${name}`);
       if (name === 'stage' && !['tasks', 'plan-approve', 'plan-verify'].includes(command)) throw usage('ARGUMENT_INVALID', '--stage applies to tasks, plan-approve and plan-verify');
+      if (name === 'rubric-proof' && !['tasks', 'plan-approve'].includes(command)) throw usage('ARGUMENT_INVALID', '--rubric-proof applies to tasks and plan-approve');
       if (index + 1 >= rest.length) throw usage('ARGUMENT_REQUIRED', `--${name} needs a value`);
       flags[name] = rest[index + 1];
       index += 1;
@@ -100,7 +101,7 @@ function workspaceFile(root, target, { optional = false } = {}) {
     current = path.join(current, segment);
     let stat;
     try { stat = lstatSync(current); } catch (error) {
-      if (optional && current === full && error.code === 'ENOENT') return null;
+      if (optional && error.code === 'ENOENT') return null;
       throw usage('FILE_NOT_FOUND', `${segments.join('/')} cannot be read`);
     }
     if (stat.isSymbolicLink()) throw usage('SYMLINK_FORBIDDEN', 'links inside the project workspace are refused');
@@ -166,16 +167,18 @@ function approvedOp(block, taskId) {
   return op;
 }
 
-function projectMarkerStyle(root, slug) {
+function taskBreakdownConfig(root, slug, { forRendering = false } = {}) {
   const file = workspaceFile(root, path.join('.sdcorejs', 'projects', slug, 'task-breakdown.config.md'), { optional: true });
-  if (!file) return 'html-comment';
+  if (!file) return {};
   const config = validateProjectFileText(readText(file.full), { kind: file.kind });
-  if (!config.valid) {
-    const error = invalid('CONFIG_INVALID', 'check the project rendering configuration before approving the write plan', file.relative);
-    error.extra = config.errors;
+  // Saved estimates use the run rubric. Only rendering still needs the live config at G7.
+  const errors = forRendering ? config.errors.filter(({ code }) => code !== 'RUBRIC_WEIGHTS_INVALID') : config.errors;
+  if (errors.length) {
+    const error = invalid('CONFIG_INVALID', 'check the task breakdown configuration for this project', file.relative);
+    error.extra = errors;
     throw error;
   }
-  return config.frontmatter.rendering?.marker_style ?? 'html-comment';
+  return config.frontmatter;
 }
 
 function outsideContent(format, current, taskId) {
@@ -236,7 +239,7 @@ const handlers = {
     if (stage !== undefined && !['draft', 'proposal'].includes(stage)) throw usage('ARGUMENT_INVALID', '--stage must be draft or proposal');
     if (target !== '-') {
       const inventory = stage ? readJsonStdin({ optional: true })?.inventory : undefined;
-      const tasks = loadTasks(root, target, { stage, inventory });
+      const tasks = loadTasks(root, target, { stage, inventory, rubric_proof: flags['rubric-proof'], require_rubric_proof: stage === 'proposal' });
       const secret = hasSecretError(tasks.errors);
       return { valid: tasks.valid, errors: tasks.errors, result: { data: secret ? null : tasks.data, write_plans: secret ? [] : tasks.write_plans } };
     }
@@ -250,11 +253,22 @@ const handlers = {
       let parsed;
       try { parsed = JSON.parse(input); } catch { throw usage('STDIN_INVALID', 'stdin JSON is invalid'); }
       inventory = parsed.inventory;
+      if (stage && !flags['rubric-proof'] && parsed.data && typeof parsed.data === 'object') {
+        const weights = effectiveRubricWeights(taskBreakdownConfig(root, slug).rubric_overrides?.weights);
+        if (stage === 'proposal' && (parsed.data.rubric_weights !== undefined || Object.values(weights).some((weight) => weight !== 1))) {
+          throw invalid('RUBRIC_PROOF_REQUIRED', 'supply the original G4 result with --rubric-proof for this proposal', 'data.rubric_weights');
+        }
+        if (parsed.data.rubric_weights !== undefined && stableJson(parsed.data.rubric_weights) !== stableJson(weights)) {
+          throw invalid('RUBRIC_WEIGHTS_MISMATCH', 'the draft weights differ from the validated project configuration', 'data.rubric_weights');
+        }
+        parsed.data.rubric_weights = weights;
+      }
       try { document = renderTasksDocument({ data: parsed.data, write_plans: parsed.write_plans ?? [] }); } catch (error) { throw invalid('DATA_BLOCK_INVALID', error.message); }
     }
-    const result = validateTasksDocument(document, { project_slug: slug, scope, siblings: siblingsOf(root, slug, scope), stage, inventory });
+    const result = validateTasksDocument(document, { project_slug: slug, scope, siblings: siblingsOf(root, slug, scope), stage, inventory, rubric_proof: flags['rubric-proof'] });
     const secret = hasSecretError(result.errors);
-    return { valid: result.valid, errors: result.errors, result: { document: secret ? null : document, data: secret ? null : result.data, write_plans: secret ? [] : result.write_plans } };
+    return { valid: result.valid, errors: result.errors, result: { document: secret ? null : document, data: secret ? null : result.data, write_plans: secret ? [] : result.write_plans,
+      ...(stage && result.valid ? { rubric_proof: result.rubric_proof } : {}) } };
   },
 
   scan(root, { flags }) {
@@ -294,7 +308,7 @@ const handlers = {
     const approvedAt = stage === 'preview' ? undefined : requireFlag(flags, 'approved-at');
     if (stage !== 'preview' && Number.isNaN(Date.parse(approvedAt))) throw usage('ARGUMENT_INVALID', '--approved-at must be an ISO-8601 timestamp');
     if (!positional[0]) throw usage('ARGUMENT_REQUIRED', 'plan-approve needs the tasks file');
-    const tasks = loadTasks(root, positional[0]);
+    const tasks = loadTasks(root, positional[0], { rubric_proof: flags['rubric-proof'], require_rubric_proof: true });
     requireValidTasks(tasks);
     if (tasks.write_plans.some((entry) => entry?.run_id === runId)) throw invalid('WRITE_PLAN_DUPLICATE_RUN', `run ${runId} already has a write plan`);
     const input = readJsonStdin();
@@ -319,7 +333,7 @@ const handlers = {
         } catch (error) { throw invalid('CURRENT_INVALID', error.message, `ops[${index}]`); }
       }
       if (operation.format !== 'rich-json' && operation.marker_style === undefined) {
-        configuredStyle ??= projectMarkerStyle(root, tasks.file.slug);
+        configuredStyle ??= taskBreakdownConfig(root, tasks.file.slug, { forRendering: true }).rendering?.marker_style ?? 'html-comment';
         operation.marker_style = configuredStyle;
       }
       return operation;
@@ -328,6 +342,7 @@ const handlers = {
     try { plan = buildWritePlan({ project_slug: tasks.file.slug, scope: tasks.file.scope, run_id: runId, ops }); } catch (error) { throw invalid('OP_INVALID', error.message); }
     if (plan.secret_findings.length > 0) throw invalid('SECRET_VALUE_FORBIDDEN', 'an operation contains a secret-shaped value');
     const metadata = {
+      ...(tasks.rubric_proof === undefined ? {} : { rubric_proof: tasks.rubric_proof }),
       owner_repository_id: owner,
       owner_repository_role: role,
       owner_module_id: moduleFlag === 'null' ? null : moduleFlag,

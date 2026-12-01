@@ -7,6 +7,10 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- Task Breakdown uses the project's sizing weights through draft, proposal,
+  tracker approval and later file reads. Existing v1 files without recorded
+  weights keep their original unit-weight estimates.
+
 - Task Breakdown shows the required stdin flags, rescans already masked credentials, and distinguishes missing child inventory and unverified drafts at the relevant gates.
 
 - Product Intake and Refresh preserve requirement conflicts in the owning feature's decisions document. A later session can recover both sources, the effect and the recommendation from the original ticket snapshot and decision record.

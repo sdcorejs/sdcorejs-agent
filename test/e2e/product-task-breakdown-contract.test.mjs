@@ -284,6 +284,22 @@ test('case-task-breakdown-capacity: balance by total points with absolute and re
   assert.throws(() => balanceLoad({ members: [{ name: 'X', availability: 30 }], assignments: [] }), /availability/u);
 });
 
+test('case-task-breakdown-rubric-weights: scoring and project configuration accept only known finite nonnegative factor weights', () => {
+  const factors = { ...ZERO_FACTORS, ui_surface: 2, logic_complexity: 2, integration: 2 };
+  const weights = { ui_surface: 0, integration: 4, test_effort: 0.5 };
+  const config = (overrides) => validateProjectConfig(configFrontmatter({ rubric_overrides: overrides }), { kind: 'task-breakdown-config' });
+  assert.equal(config({ weights }).valid, true);
+  const result = scoreTask(factors, { weights });
+  assert.deepEqual([result.raw, result.points], [10, 8]);
+  assert.deepEqual(result.breakdown.map((row) => row.weight), [0, 1, 4, 1, 0.5, 1]);
+  for (const invalid of [null, [], 'unit', { typo: 2 }, { integration: -1 }, { integration: null }, { integration: '2' },
+    { integration: false }, { integration: NaN }, { integration: Infinity }]) {
+    assert.equal(config({ weights: invalid }).valid, false, String(invalid));
+    assert.throws(() => scoreTask(factors, { weights: invalid }), /weight|factor/iu);
+  }
+  for (const invalid of [null, [], 1]) assert.equal(config(invalid).valid, false);
+});
+
 test('case-task-breakdown-assignee: suggestions respect role, capacity and run rules without persisting them', () => {
   const members = [
     { name: 'Alex', roles: ['fe'], availability: 100 },

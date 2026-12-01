@@ -32,7 +32,8 @@ export function nativeVerdict(stage, check) {
 export function nativeContext(root, file, runId, metadata) {
   return { root, project_slug: file.slug, scope: file.scope, path: file.relative, run_id: runId,
     owner_repository_id: metadata.owner_repository_id, owner_repository_role: metadata.owner_repository_role,
-    owner_module_id: metadata.owner_module_id, source_revision: metadata.source_revision };
+    owner_module_id: metadata.owner_module_id, source_revision: metadata.source_revision,
+    ...(metadata.rubric_proof === undefined ? {} : { rubric_proof: metadata.rubric_proof }) };
 }
 
 function validTicket(ticket, destination) {

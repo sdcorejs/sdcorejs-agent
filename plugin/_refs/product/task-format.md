@@ -81,6 +81,9 @@ fenced block holds the data: `schema_version`, `project_slug`, `scope`,
 `breakdown`, `covers`, `waiting_on`), `coverage`, `tombstones`, and
 `tickets` (task id to ticket key and read-back result).
 
+- New proposals also carry `rubric_weights`, the six effective G4 weights for
+  this project and scope. Saved files use that rubric even after a project
+  configuration change. Historical v1 files without the field use unit weights.
 - The readable task text is `renderTask` of each task in the project language.
   `check tasks` compares the rendered task sections byte for byte with the data
   block, so edit the data and render again instead of editing the text.
@@ -88,6 +91,7 @@ fenced block holds the data: `schema_version`, `project_slug`, `scope`,
   minimal node tree (paragraph, heading, bullet list, table, code) for trackers
   that store rich documents; `check merge` uses it for those tickets.
 - Each approved write plan is a `json sdcorejs-write-plan` block, one per run id.
-  Adding it or updating `tickets` keeps the document valid.
+  Its protected metadata binds the run rubric. Historical approvals retain
+  their original unit rubric. Adding a plan or updating `tickets` keeps the document valid.
 - Get the whole document from `check tasks -` (`result.document`) and write it
   exactly.

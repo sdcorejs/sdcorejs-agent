@@ -65,7 +65,9 @@ Unknown fields are preserved when the file is written again.
 - `roles`: `id`, `label`, `title_prefix` (for example `[FE]`).
 - `roster`: `name`, `roles`, `tracker_account_id`, `aliases`.
 - `velocity_per_member`, `sprint_length_days`: optional, enable absolute load and days.
-- `rubric_overrides.weights`: optional factor weights.
+- `rubric_overrides.weights` accepts the six factor names in
+  `_refs/product/sizing-rubric.md`. Each weight is a finite number of zero or
+  greater. Omitted factors use one. G4 captures all six weights for the run.
 - `rendering`: `format`, `checkbox_supported`, `media_strategy`, `marker_style`.
 - `tracker_notes`: free notes about tracker behavior, for example inherited
   fields that must not be set on sub-tasks.

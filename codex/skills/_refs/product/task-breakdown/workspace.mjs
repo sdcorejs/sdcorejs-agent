@@ -4,6 +4,7 @@
 import { parseApprovedFrontmatter } from '../../shared/approved-artifact.mjs';
 import { isSafeProjectSegment } from '../../shared/artifact-paths.mjs';
 import { MARKER_STYLES, redactValue, scanSecrets } from './safety.mjs';
+import { effectiveRubricWeights } from './sizing.mjs';
 
 export const PROJECT_CONFIG_KINDS = Object.freeze(['project', 'task-breakdown-config']);
 export const SOURCE_READ_VIA = Object.freeze(['connector', 'web', 'export', 'paste']);
@@ -83,6 +84,16 @@ function validateProject(config, errors) {
 }
 
 function validateTaskBreakdownConfig(config, errors) {
+  const rubric = config.rubric_overrides;
+  if (rubric !== undefined) {
+    if (!rubric || typeof rubric !== 'object' || ![Object.prototype, null].includes(Object.getPrototypeOf(rubric))) {
+      errors.push(issue('RUBRIC_WEIGHTS_INVALID', 'rubric_overrides', 'rubric_overrides must be an object'));
+    } else {
+      try { effectiveRubricWeights(rubric.weights); } catch (error) {
+        errors.push(issue('RUBRIC_WEIGHTS_INVALID', 'rubric_overrides.weights', error.message));
+      }
+    }
+  }
   if (config.rendering !== undefined && (!config.rendering || typeof config.rendering !== 'object' || Array.isArray(config.rendering))) {
     errors.push(issue('FIELD_INVALID', 'rendering', 'rendering must be an object'));
   } else if (config.rendering?.marker_style !== undefined && !MARKER_STYLES.includes(config.rendering.marker_style)) {

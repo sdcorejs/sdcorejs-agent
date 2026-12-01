@@ -277,9 +277,12 @@ function stagedScope() {
   return { inventory, data: candidate };
 }
 
-function stagePreview(env, stage, input) {
-  return cli(env, withRoot(env, 'tasks', '-', '--slug', 'demo', '--scope', 'invoice-settlement', '--stage', stage), input);
+function stagePreview(env, stage, input, proof) {
+  const flags = proof === undefined ? [] : ['--rubric-proof', proof];
+  return cli(env, withRoot(env, 'tasks', '-', '--slug', 'demo', '--scope', 'invoice-settlement', '--stage', stage, ...flags), input);
 }
+
+const UNIT_WEIGHTS = Object.freeze(Object.fromEntries(RUBRIC_FACTORS.map((factor) => [factor, 1])));
 
 test('case-task-breakdown-cli-stage-draft: G4 permits missing assignees before G5 and G6 requires a disposition', () => {
   const env = fixture();
@@ -289,7 +292,7 @@ test('case-task-breakdown-cli-stage-draft: G4 permits missing assignees before G
     input.data.tasks[1].meta.suggested_assignee = '';
     const draft = stagePreview(env, 'draft', input);
     assert.equal(draft.status, 0, JSON.stringify(draft.output.errors));
-    assert.deepEqual(draft.output.result.data, input.data, 'G4 preserves both forms of an absent suggestion');
+    assert.deepEqual(draft.output.result.data, { ...input.data, rubric_weights: UNIT_WEIGHTS }, 'G4 preserves both forms of an absent suggestion');
     assert.equal(stagePreview(env, 'proposal', input).status, 1);
     assert.ok(codes(cli(env, withRoot(env, 'tasks', '-', '--slug', 'demo', '--scope', 'invoice-settlement'), input)).includes('META_REQUIRED'));
     assert.equal(stagePreview(env, 'unknown', input).status, 2);
@@ -360,9 +363,9 @@ test('case-task-breakdown-cli-stage-proposal: G5 suggestions feed a valid G6 pro
     }
     const approved = stagePreview(env, 'proposal', input);
     assert.equal(approved.status, 0, JSON.stringify(approved.output.errors));
-    assert.deepEqual(approved.output.result.data, input.data);
+    assert.deepEqual(approved.output.result.data, { ...input.data, rubric_weights: UNIT_WEIGHTS });
     writeFileSync(path.join(env.root, env.tasks), approved.output.result.document);
-    const fileArgs = withRoot(env, 'tasks', env.tasks, '--stage', 'proposal');
+    const fileArgs = withRoot(env, 'tasks', env.tasks, '--stage', 'proposal', '--rubric-proof', approved.output.result.rubric_proof);
     const checked = cli(env, fileArgs, { inventory: input.inventory });
     assert.equal(checked.status, 0, JSON.stringify(checked.output.errors));
     assert.deepEqual(checked.output.result.data.tasks.map(({ meta }) => meta.suggested_assignee), ['Alex', 'Alex']);
@@ -395,13 +398,14 @@ test('case-task-breakdown-cli-stage-unassigned: an empty roster yields reasons, 
     assert.equal(approved.status, 0, JSON.stringify(approved.output.errors));
     assert.match(approved.output.result.document.split('```json sdcorejs-task-breakdown')[0], /no available member has role fe/u);
     writeFileSync(path.join(env.root, env.tasks), approved.output.result.document);
-    assert.equal(cli(env, withRoot(env, 'tasks', env.tasks, '--stage', 'proposal'), { inventory: input.inventory }).status, 0);
+    const proofFlags = ['--rubric-proof', approved.output.result.rubric_proof];
+    assert.equal(cli(env, withRoot(env, 'tasks', env.tasks, '--stage', 'proposal', ...proofFlags), { inventory: input.inventory }).status, 0);
     assert.equal(cli(env, withRoot(env, 'tasks', env.tasks)).status, 0);
     const create = { op: 'create', task_id: UPDATE_ID, title: 'Display settlement status', parent_key: 'DEMO-6020' };
     for (const patch of [{ fields: { assignee: 'Unassigned' } }, { fields: { assignees: ['fake-account'] } }, { assignee: 'fake-account' }]) {
-      assert.ok(codes(cli(env, approveArgs(env, 'unassigned'), { ops: [{ ...create, ...patch }] })).includes('UNASSIGNED_TRACKER_FIELD'));
+      assert.ok(codes(cli(env, [...approveArgs(env, 'unassigned'), ...proofFlags], { ops: [{ ...create, ...patch }] })).includes('UNASSIGNED_TRACKER_FIELD'));
     }
-    const plan = cli(env, approveArgs(env, 'unassigned'), { ops: [create] });
+    const plan = cli(env, [...approveArgs(env, 'unassigned'), ...proofFlags], { ops: [create] });
     assert.equal(plan.status, 0, JSON.stringify(plan.output.errors));
     assert.equal(plan.output.result.block.plan.ops[0].fields, undefined);
   } finally { cleanup(env); }
@@ -838,19 +842,19 @@ function nativeInput(op = 'create') {
     targets: { [taskId]: DESTINATION }, ignore_attrs: ['localId'], current: op === 'update' ? { [taskId]: existingTicket() } : {} };
 }
 
-function nativePreview(env, input, runId = 'native') {
+function nativePreview(env, input, runId = 'native', proofFlags = []) {
   const args = approveArgs(env, runId);
-  return cli(env, [...args.slice(0, args.indexOf('--approved-by')), '--stage', 'preview'], input);
+  return cli(env, [...args.slice(0, args.indexOf('--approved-by')), '--stage', 'preview', ...proofFlags], input);
 }
 
-function nativeSession(env, input, runId = 'native') {
-  const preview = nativePreview(env, input, runId);
+function nativeSession(env, input, runId = 'native', proofFlags = []) {
+  const preview = nativePreview(env, input, runId, proofFlags);
   assert.equal(preview.status, 0, JSON.stringify(preview.output.errors));
   const { stage, digest, capture } = preview.output.result;
   assert.equal(stage, 'preview');
   assert.match(digest, /^sha256:[a-f0-9]{64}$/u);
   assert.equal(preview.output.result.document, undefined);
-  const approved = cli(env, [...approveArgs(env, runId), '--stage', 'approve', '--approved-intent', digest], input);
+  const approved = cli(env, [...approveArgs(env, runId), '--stage', 'approve', '--approved-intent', digest, ...proofFlags], input);
   assert.equal(approved.status, 0, JSON.stringify(approved.output.errors));
   const { document, block } = approved.output.result;
   assert.deepEqual(Object.keys(block).sort(), ['approval', 'ignore_attrs', 'plan', 'run_id']);
@@ -1145,4 +1149,159 @@ test('Product CLI gate instructions cover a single match, unknown children and m
   assert.match(g0, /one match[^.]*[.]?[^\n]*confirm/iu);
   assert.match(g2, /unknown[\s\S]{0,100}empty|empty[\s\S]{0,100}unknown/iu);
   assert.match(ref, /unverified manual draft/iu);
+});
+
+function writeWeightConfig(env, entries) {
+  const properties = Object.entries(entries).map(([key, value]) => `    ${key}: ${value}`).join('\n');
+  const config = PROJECT_MD.replace('project:\n  name: Sales Platform\n  slug: demo',
+    `roles:\n  - id: fe\n    label: Frontend\nrubric_overrides:\n  weights:\n${properties}`);
+  writeFileSync(path.join(env.workspace, 'task-breakdown.config.md'), config);
+}
+
+test('case-task-breakdown-cli-rubric-weights: a new draft freezes its validated project weights and rejects candidate replacements', () => {
+  const env = fixture();
+  try {
+    const input = stagedScope();
+    const unit = stagePreview(env, 'draft', input);
+    assert.equal(unit.status, 0);
+    assert.deepEqual(unit.output.result.data.rubric_weights, UNIT_WEIGHTS);
+    assert.match(unit.output.result.rubric_proof, /^sha256:[a-f0-9]{64}$/u);
+    writeWeightConfig(env, { ui_surface: 0, integration: 4, test_effort: 0.5 });
+    assert.ok(codes(stagePreview(env, 'draft', input)).includes('POINTS_MISMATCH'));
+    for (const entry of input.data.tasks) entry.meta.size_points = 8;
+    const weighted = stagePreview(env, 'draft', input);
+    assert.equal(weighted.status, 0, JSON.stringify(weighted.output.errors));
+    const weights = { ...UNIT_WEIGHTS, ui_surface: 0, integration: 4, test_effort: 0.5 };
+    assert.deepEqual(weighted.output.result.data.rubric_weights, weights);
+    assert.notEqual(weighted.output.result.rubric_proof, unit.output.result.rubric_proof);
+    input.data.rubric_weights = { ...weights, unknowns: 0 };
+    assert.equal(stagePreview(env, 'draft', input).status, 1, 'the unused factor must also come from the project');
+    delete input.data.rubric_weights;
+    for (const settings of [{ typo: 1 }, { ['__proto__']: 1 }, { integration: -1 }, { integration: '.nan' }]) {
+      writeWeightConfig(env, settings);
+      assert.equal(cli(env, withRoot(env, 'project', '.sdcorejs/projects/demo/task-breakdown.config.md')).status, 1);
+      assert.equal(stagePreview(env, 'draft', input).status, 1);
+    }
+  } finally { cleanup(env); }
+});
+
+test('case-task-breakdown-cli-rubric-weights: proposal verification and file readers retain G4 scoring across project changes', () => {
+  const env = fixture();
+  try {
+    writeWeightConfig(env, { integration: 4 });
+    const input = stagedScope();
+    for (const entry of input.data.tasks) entry.meta.size_points = 13;
+    const draft = stagePreview(env, 'draft', input);
+    assert.equal(draft.status, 0, JSON.stringify(draft.output.errors));
+    const { data: frozen, rubric_proof: proof } = draft.output.result;
+    const candidate = { ...input, data: frozen };
+    writeWeightConfig(env, { integration: 0 });
+    const proposal = stagePreview(env, 'proposal', candidate, proof);
+    assert.equal(proposal.status, 0, JSON.stringify(proposal.output.errors));
+    assert.deepEqual(proposal.output.result.data.rubric_weights, { ...UNIT_WEIGHTS, integration: 4 });
+    const edited = structuredClone(candidate);
+    edited.data.rubric_weights.integration = 0;
+    for (const entry of edited.data.tasks) entry.meta.size_points = 3;
+    assert.equal(stagePreview(env, 'proposal', edited, proof).status, 1);
+    assert.equal(stagePreview(env, 'proposal', { ...edited, rubric_proof: proof }).status, 1, 'stdin cannot attest its own rubric');
+    const other = { ...candidate, data: { ...frozen, scope: 'other-scope' } };
+    const otherArgs = withRoot(env, 'tasks', '-', '--slug', 'demo', '--scope', 'other-scope', '--stage', 'proposal', '--rubric-proof', proof);
+    assert.equal(cli(env, otherArgs, other).status, 1, 'the pin belongs to this project and scope');
+    const file = path.join(env.root, env.tasks);
+    writeFileSync(file, proposal.output.result.document);
+    writeWeightConfig(env, { unknowns: '.inf' });
+    assert.equal(cli(env, withRoot(env, 'tasks', env.tasks)).status, 0);
+    const fileArgs = withRoot(env, 'tasks', env.tasks, '--stage', 'proposal', '--rubric-proof', proof);
+    assert.equal(cli(env, fileArgs, { inventory: input.inventory }).status, 0);
+    assert.equal(cli(env, withRoot(env, 'report', env.tasks)).status, 0);
+    const create = { op: 'create', task_id: UPDATE_ID, title: 'Show settlement' };
+    assert.equal(cli(env, [...approveArgs(env, 'sized'), '--rubric-proof', proof], { ops: [create] }).status, 0);
+    writeFileSync(file, renderTasksDocument({ data: edited.data }));
+    assert.equal(cli(env, fileArgs, { inventory: input.inventory }).status, 1);
+    assert.equal(cli(env, [...approveArgs(env, 'sized'), '--rubric-proof', proof], { ops: [create] }).status, 1);
+    delete edited.data.rubric_weights.test_effort;
+    writeFileSync(file, renderTasksDocument({ data: edited.data }));
+    assert.equal(cli(env, withRoot(env, 'tasks', env.tasks)).status, 1, 'persisted snapshots carry all six weights');
+  } finally { cleanup(env); }
+});
+
+test('case-task-breakdown-cli-rubric-weights: native preview and approved plans detect edits even when the Fibonacci points agree', () => {
+  const env = fixture();
+  try {
+    writeWeightConfig(env, { unknowns: 2 });
+    const draft = stagePreview(env, 'draft', stagedScope()).output.result;
+    const document = draft.data;
+    const proofFlags = ['--rubric-proof', draft.rubric_proof];
+    const file = path.join(env.root, env.tasks);
+    writeFileSync(file, renderTasksDocument({ data: document }));
+    const input = nativeInput();
+    const preview = nativePreview(env, input, 'native', proofFlags);
+    assert.equal(preview.status, 0, JSON.stringify(preview.output.errors));
+    writeWeightConfig(env, { unknowns: 3 });
+    const other = stagePreview(env, 'draft', stagedScope()).output.result;
+    const edited = other.data;
+    writeFileSync(file, renderTasksDocument({ data: edited }));
+    assert.equal(cli(env, [...approveArgs(env, 'native'), '--stage', 'approve', '--approved-intent', preview.output.result.digest, '--rubric-proof', other.rubric_proof], input).status, 1);
+    writeFileSync(file, renderTasksDocument({ data: document }));
+    const { block } = nativeSession(env, input, 'native', proofFlags);
+    const verify = () => cli(env, withRoot(env, 'plan-verify', env.tasks, '--run-id', 'native'), { ops: block.plan.ops });
+    assert.equal(verify().status, 0);
+    writeFileSync(file, renderTasksDocument({ data: edited, write_plans: [block] }));
+    assert.equal(cli(env, withRoot(env, 'tasks', env.tasks)).status, 1);
+    assert.equal(verify().status, 1);
+    const stripped = structuredClone(block);
+    delete stripped.approval.artifact.metadata.rubric_proof;
+    writeFileSync(file, renderTasksDocument({ data: data(), write_plans: [stripped] }));
+    assert.equal(verify().status, 1, 'removing both snapshots cannot downgrade an approval to historical v1');
+  } finally { cleanup(env); }
+});
+
+test('case-task-breakdown-cli-rubric-weights: a saved candidate cannot attest edited scores and weights at the proposal or approval gate', () => {
+  const env = fixture();
+  try {
+    const input = stagedScope();
+    const draft = stagePreview(env, 'draft', input).output.result;
+    const edited = { ...input.data, rubric_weights: { ...UNIT_WEIGHTS, integration: 4 } };
+    for (const entry of edited.tasks) entry.meta.size_points = 13;
+    writeFileSync(path.join(env.root, env.tasks), renderTasksDocument({ data: edited }));
+    assert.equal(cli(env, withRoot(env, 'tasks', env.tasks)).status, 0, 'plain historical reading checks the snapshot and its points');
+    const fileArgs = withRoot(env, 'tasks', env.tasks, '--stage', 'proposal');
+    const op = { op: 'create', task_id: UPDATE_ID, title: 'Show settlement' };
+    for (const flags of [[], ['--rubric-proof', draft.rubric_proof]]) {
+      assert.equal(cli(env, [...fileArgs, ...flags], { inventory: input.inventory }).status, 1);
+      assert.equal(cli(env, [...approveArgs(env, 'sized'), ...flags], { ops: [op] }).status, 1);
+    }
+  } finally { cleanup(env); }
+});
+
+test('case-task-breakdown-cli-rubric-weights: a release 1.1.1 approved file uses historical unit weights after a config change', () => {
+  const env = fixture();
+  try {
+    // The metadata, operation body and approval hash were produced by release 1.1.1.
+    const runId = 'historic-v1';
+    const ops = [{ op: 'create', task_id: UPDATE_ID, title: 'Historical task' }];
+    const plan = { schema_version: 1, project_slug: 'demo', scope: 'invoice-settlement', run_id: runId, ops, secret_findings: [] };
+    const metadata = {
+      approval_source: 'explicit-user-choice', approved_at: '2026-10-15T01:00:00.000Z', approved_by: 'user',
+      artifact_id: 'write-plan-demo-invoice-settlement-historic-v1', artifact_kind: 'task-breakdown',
+      change_ref: 'task-breakdown-demo-invoice-settlement', contract_id: 'task-breakdown:demo:invoice-settlement',
+      owner_module_id: null, owner_repository_id: 'github.com/acme/portal', owner_repository_role: 'portal',
+      parent_references: [], parent_repository_id: null, repository_relative_path: env.tasks, requirement_id: 'invoice-settlement',
+      run_id: runId, schema_version: 1, source_revision: HEAD, stack_profile: 'product', supersedes: null, track: 'product',
+      approval_hash: 'sha256:v1:69997332a6218044b229c82f0d3572ec8e5d5a4a93ced7355d7972efc2c32340',
+    };
+    const block = { run_id: runId, ignore_attrs: [], plan, approval: { status: 'approved', artifact: { metadata, body: JSON.stringify(ops) } } };
+    const file = path.join(env.root, env.tasks);
+    const old = stagedScope();
+    writeFileSync(file, renderTasksDocument({ data: old.data, write_plans: [block] }));
+    writeWeightConfig(env, { integration: 4 });
+    const verify = () => cli(env, withRoot(env, 'plan-verify', env.tasks, '--run-id', runId), { ops });
+    const historical = verify();
+    assert.equal(historical.status, 0, JSON.stringify(historical.output.errors));
+    assert.equal(cli(env, withRoot(env, 'tasks', env.tasks, '--stage', 'proposal'), { inventory: old.inventory }).status, 0);
+    assert.equal(cli(env, withRoot(env, 'report', env.tasks)).status, 0);
+    old.data.rubric_weights = { ...UNIT_WEIGHTS, test_effort: 0 };
+    writeFileSync(file, renderTasksDocument({ data: old.data, write_plans: [block] }));
+    assert.equal(verify().status, 1, 'a legacy approval did not approve a replacement factor');
+  } finally { cleanup(env); }
 });
