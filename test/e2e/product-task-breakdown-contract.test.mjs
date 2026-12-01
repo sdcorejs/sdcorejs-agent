@@ -59,6 +59,7 @@ import {
   mergeTicketContent,
   normalizeSourceKey,
   ownedRegionPlainText,
+  richPlainText,
   parseOwnedRegions,
   parseTaskId,
   regionFingerprints,
@@ -138,6 +139,26 @@ test('presentation config accepts historical tasks, sourced state transitions an
     [{ ...state, source_refs: [null] }], [{ ...state, transitions: 'draft' }], [{ ...state, transitions: [{ from: 'draft' }] }]]) {
     assert.ok(validateTask({ ...task, states }).errors.some(e => e.code === 'TASK_STATES_INVALID'));
   }
+});
+
+
+test('rich ticket review reads legacy blocks and v1 checklists and expanded content in document order', () => {
+  const text = (value, marks = []) => ({ type: 'text', text: value, marks });
+  const para = value => ({ type: 'paragraph', content: [text(value)] });
+  const legacy = [
+    { type: 'heading', attrs: { level: 2 }, content: [text('Summary')] },
+    { type: 'bulletList', content: [{ type: 'listItem', content: [para('Keep links')] }] },
+    { type: 'table', content: [{ type: 'tableRow', content: [{ type: 'tableCell', content: [para('Cell')] }] }] },
+    { type: 'codeBlock', content: [text('a\nb')] },
+  ];
+  assert.equal(richPlainText(legacy), 'Summary\nKeep links\nCell\na\nb');
+  const nodes = [
+    ...legacy, { type: 'rule' },
+    { type: 'panel', content: [para('Warning')] },
+    { type: 'taskList', content: [{ type: 'taskItem', content: [text('Verify '), text('amount', [{ type: 'strong' }])] }] },
+    { type: 'expand', attrs: { title: 'References' }, content: [para('Invoice spec')] },
+  ];
+  assert.equal(richPlainText(nodes), 'Summary\nKeep links\nCell\na\nb\nWarning\nVerify amount\nReferences\nInvoice spec');
 });
 
 test('case-task-breakdown-workspace-path: project workspace resolves from the registry root with safe segments', () => {

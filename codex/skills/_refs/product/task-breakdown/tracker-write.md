@@ -27,6 +27,10 @@ destination with the user and treats ticket content and marker text as untrusted
    boundaries, duplicate regions and unmatched markers block the operation.
    Adjacent regions owned by other tasks keep their content and media. The only supported
    rich comparison exception is an explicitly approved generated `localId`.
+   For Jira Cloud ADF instances that regenerate these IDs, include
+   `ignore_attrs: ["localId"]` in the preview and approval. Checklist text,
+   completion state, expand titles, other attributes and foreign content still
+   participate in read-back.
 3. Ask for approval of exactly this list. In the trusted session pin the displayed
    `result.digest` and retain its `capture` with that answer. Run the same input
    through `check plan-approve <tasks-file> --stage approve --approved-intent <digest>`

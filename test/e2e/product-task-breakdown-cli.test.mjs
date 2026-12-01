@@ -300,6 +300,36 @@ test('presentation CLI returns the pure selection across all artifact kinds and 
   } finally { cleanup(env); }
 });
 
+
+test('rich ticket review pins approved task item text and explicitly ignored local IDs through CLI read-back', () => {
+  const env = fixture();
+  try {
+    writePresentationConfig(env, ['rendering:', '  presentation: 1', '  collapsible: true']);
+    const input = data();
+    input.tasks[0].sections.find(s => s.key === 'work_items').content = '- [ ] Confirm total';
+    const draft = renderDraft(env, input);
+    assert.equal(draft.status, 0, JSON.stringify(draft.output.errors));
+    writeFileSync(path.join(env.root, env.tasks), draft.output.result.document);
+    const original = structuredClone(RICH_DOC);
+    const merged = mergedUpdate(env, original, { format: 'rich-json', ignoreAttrs: ['localId'] });
+    assert.match(merged.region_text, /Confirm total/u);
+    const observed = structuredClone(merged.content);
+    let item;
+    function visit(node) {
+      if (node.attrs?.localId) node.attrs.localId += '-server';
+      if (node.type === 'taskItem') item = node;
+      (node.content ?? []).forEach(visit);
+    }
+    visit(observed);
+    assert.ok(item, 'the tracker received a native checklist item');
+    assert.equal(merged.readback(observed, original).status, 0);
+    item.content = [{ type: 'text', text: 'Different amount' }];
+    const read = merged.readback(observed, original);
+    assert.equal(read.status, 1);
+    assert.ok(codes(read).includes('REGION_MISMATCH'), JSON.stringify(read.output.errors));
+  } finally { cleanup(env); }
+});
+
 test('case-task-breakdown-cli-root: --root is required, resolved and echoed; cwd is never used', () => {
   const env = fixture();
   try {

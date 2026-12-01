@@ -217,8 +217,12 @@ export function richPlainText(nodes) {
   const inline = (node) => (node?.type === 'text' ? String(node.text ?? '') : (node?.content ?? []).map(inline).join(''));
   const walk = (node) => {
     if (!node || typeof node !== 'object') return;
-    if (['paragraph', 'heading', 'codeBlock'].includes(node.type)) blocks.push(inline(node));
-    else for (const child of node.content ?? []) walk(child);
+    if (['paragraph', 'heading', 'codeBlock', 'taskItem'].includes(node.type)) {
+      blocks.push(inline(node));
+      return;
+    }
+    if (node.type === 'expand' && typeof node.attrs?.title === 'string') blocks.push(node.attrs.title);
+    for (const child of node.content ?? []) walk(child);
   };
   for (const node of Array.isArray(nodes) ? nodes : [nodes]) walk(node);
   return blocks.join('\n');
