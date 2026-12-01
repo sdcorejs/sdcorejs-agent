@@ -48,6 +48,12 @@ source/module/pin/owner-thread identity, and approved change/mode. Missing,
 blocked, deferred, stale, vacuous, unreceipted, or mismatched convergence is a
 non-waivable blocker.
 
+For UI changes, recheck [UI self-review](../../shared/ui-self-review.md) against
+the final diff. Supply independently resolved UI scope, code/configuration/
+environment identities and known stack profile to `evaluateConvergenceHandoff`.
+For a direct run with no receipt, use the [same UI evaluator](../../shared/validation-map.md#ui-self-review).
+Missing or stale required observations hold readiness open after the last edit.
+
 ## When Invoked
 
 - Automatic: as the final read-only gate after `sdcorejs-ship (verify-before-done mode)` and every selected write-producing tail step, immediately before any `sdcorejs-git` commit, PR, push, tag, or release handoff.

@@ -131,10 +131,42 @@ Ship independently rechecks the handoff bytes and passes the results in
 `current.ui_handoff_sources`, a map from source reference to verified hash.
 `evaluateValidationEvidence` also evaluates every declared comparison through
 `evaluateUiHandoffEvidence`. A successful behavioral case stays passed even
-when a visual comparison blocks readiness. Existing rows without an agreed
-handoff keep their usual evidence requirements. A bounded change can call the
-same comparison helper directly with its recorded `handoff`, `comparisons`
-and `current` inputs.
+when a visual comparison blocks readiness. A bounded change can call the same
+comparison helper directly with its recorded `handoff`, `comparisons` and
+`current` inputs.
+
+When the observer supplies `current.ui_captures`, link each selected comparison
+to a current capture. An empty inventory leaves the comparison unverified. A
+failing repeat at the same source, configuration, environment, target, state,
+fixture and usable width keeps delivery open, even when the cited capture passes.
+Apply this rule to both agreed handoffs and implementation self-review.
+
+## UI self-review
+
+For required [running UI checks](ui-self-review.md), declare targets on each
+affected row's `ui_self_review` array. A target has a unique `id`, `screen`,
+`route`, `device`, `state`, `content_width_css_px`, `task`, `fixtures`
+(`id`, `kind`, `basis`) and `checkpoints` (`id`, `expected`). Use distinct
+`typical` and `boundary` fixtures for data-dependent layout, or one justified
+`static` fixture. Optional `fixture.checkpoints` entries use an existing target
+checkpoint's `id` and override its `expected` value for that fixture, including
+explicit `null` or an empty string. Add applicable `source_checks`. Test delivers
+`test_evidence.ui_self_review` and Ship independently resolves `current.ui_captures`
+using the [implementation evidence contract](test-ui-evidence.md#implementation-observations).
+
+Ship derives `current.ui_self_review` independently from the request,
+`current.changed_paths` or convergence's `changes[].path`, and actual screen
+consumers. Record `impact` (`none`, `minor` or `substantial`), `reason`,
+`targets` and applicable `source_checks`. Keep the verified
+`current.stack_profile` when known. Execution and Test can carry the owner's
+scope in `execution_context.ui_self_review` and `test_context.ui_self_review`.
+
+`evaluateValidationEvidence` reconciles current and approved targets. For
+direct or legacy work pass any available `validation_map`, `test_evidence`,
+`current` and actual `changedPaths` to `evaluateChangeUiSelfReview` in
+`validation-map.mjs`. It calls `evaluateUiSelfReview`. Carry newly discovered
+targets at runtime and preserve the approved snapshot. Existing non-UI rows
+keep their usual evidence requirements.
 
 ## Lifecycle and evidence
 

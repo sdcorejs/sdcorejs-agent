@@ -13,6 +13,7 @@ import {
   evaluateShipReadiness,
 } from '../../_refs/shared/ship-readiness-contract.mjs';
 import { convergenceFixture } from '../../authoring/evals/run-deterministic.mjs';
+import { editorSelfReview } from './fixtures/ui-self-review-inputs.mjs';
 
 const SHA = 'a'.repeat(40);
 const FINGERPRINT = `sha256:${'b'.repeat(64)}`;
@@ -182,6 +183,25 @@ test('current full evidence can be release-ready without claiming publication', 
   assert.equal(result.stages.release_ready.status, 'READY');
   assert.equal(result.stages.actually_published.status, 'NOT_PUBLISHED');
   assert.deepEqual(result.automatic_actions, []);
+});
+
+test('UI self-review binds verification and branch readiness to independently current render inputs', () => {
+  const input = convergenceInput();
+  const { current, review } = editorSelfReview({ associated_HEAD_or_diff: input.source.revision });
+  Object.assign(input.source, current, { dirty: false });
+  input.test_evidence = { ui_self_review: [review] };
+  const contract = validContract({
+    convergence_result: evaluateConvergence(input),
+    convergence_receipt: createConvergenceReceiptArtifact(input),
+  });
+  Object.assign(contract.source_identity, structuredClone(current), { dirty: false });
+  const stages = evaluateShipReadiness(contract).stages;
+  assert.equal(stages.ready_to_ship.status, 'READY');
+  assert.equal(stages.commit_ready.status, 'READY');
+  contract.source_identity.environment_fingerprint = `sha256:v1:${'9'.repeat(64)}`;
+  const stale = evaluateShipReadiness(contract).stages;
+  assert.equal(stale.ready_to_ship.status, 'BLOCKED');
+  assert.equal(stale.commit_ready.status, 'BLOCKED');
 });
 
 test('malformed readiness input fails closed instead of throwing', () => {

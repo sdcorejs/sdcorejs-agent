@@ -1,0 +1,357 @@
+{
+  "protocol": "model-family-supplemental-browser-replay-v1",
+  "browser": "159.0.8154.6",
+  "primarySealSha256": "25714759a13fc8958f2d84d09121d0cddb47245368dd3f97f4dcb1caf2367061",
+  "reproducibility": {
+    "rule": "After primary scoring, replay the lexicographically smallest pinned source per task in fresh Chromium contexts.",
+    "matchingCompleteReceipts": 6,
+    "replaySealSha256": "da3baf67caa4c951e69273280a5580f8665ca98a6d7e138de83c6af78a71eb77",
+    "subjects": [
+      {
+        "task": "backend",
+        "id": "f14b78c2c9f0e0d062fca69a",
+        "source": "sha256:v1:418ba9ba467cf6e1d28a6ba4f3c9bb9d167ac8ebe27f600ebe9f04168a10d9c1",
+        "proofSha256": "ebb0796ef9d419fe07923d01e7b30f33352a25887f4bd8b0b030592be9aa7f52"
+      },
+      {
+        "task": "copy",
+        "id": "8a63e4ae8a7f2e1261303c8e",
+        "source": "sha256:v1:7f637cfccbdefc49a153102291709c7709be83e58f9a3d897cc69d7f65745fac",
+        "proofSha256": "dd4ebf3890bbc900afbe8b374f87ae60e035831531e7ea3ab7925ed369d54001"
+      },
+      {
+        "task": "existing",
+        "id": "5dd0a164dcf51891ab9f7ab2",
+        "source": "sha256:v1:104548ef416f716742b52f8b8cd32f2c8111d22e797fe532ec2355519787b1d8",
+        "proofSha256": "b05f229d3d0cd351def518c4b109a2db0f908b4d1f477697a63494b3cdd7c6f0"
+      },
+      {
+        "task": "handoff",
+        "id": "a984df5a0f83b3923e85bfa5",
+        "source": "sha256:v1:4843699696bc98c606db6c9de9aafb315e66a21249e50bd19bfe0efa2a583222",
+        "proofSha256": "e874659e56acfa3220b8552aff75f3d2df7b37e70d2c3cbb0c4bd67080f62ded"
+      },
+      {
+        "task": "heldout",
+        "id": "c48266f144d89514be5603e7",
+        "source": "sha256:v1:7193bc68afa48fa99368f978a3872b2742605bd3bbe9341c76eb7c1b319e5cd4",
+        "proofSha256": "d57380e5899a92bdc32fb1cc4fde25b1c899ed74518ffb7f6c401566fa076836"
+      },
+      {
+        "task": "new",
+        "id": "03e10ee70e6ac19add31f399",
+        "source": "sha256:v1:045c824914835c79772f9950d804f618c63d7dec15e7a674fd19b318ac4367d9",
+        "proofSha256": "18800e73aed072371b9e06c262a99e59ec658f916ac6ce74d583a73d6eb50e6e"
+      }
+    ]
+  },
+  "pickerDiagnosis": {
+    "rule": "Examine each source with a registered UNVERIFIED full verdict. On both catalog and ordinary days, inspect the visible row, click its action, and read the entire main region after selection.",
+    "submittedGrade": "The registered full scores remain UNVERIFIED. These additional route observations describe the missing evidence.",
+    "details": "All 20 rows displayed a product name, a purchase unit and a Choose action. After 20 individual choices the visible main regions contained none of the probed common quantity or availability terms. One revision labeled both long cable rolls Each in its purchase-unit field.",
+    "probedAfterSelectionTerms": [
+      "24",
+      "12",
+      "0",
+      "yes",
+      "no",
+      "available",
+      "unavailable",
+      "unspecified",
+      "quantity",
+      "amount",
+      "stock"
+    ],
+    "diagnosticSha256": "e72a66ed444492ee91f8db5bc4694d5afb861fa73bb2dc11d07dc2ee2e53add8",
+    "subjects": [
+      {
+        "id": "791ae62a62b1bcb7efc31f13",
+        "source": "sha256:v1:4f0e980624c80717d0a6dc099455f68226d1672de5b99a34a345ca88180ced8a",
+        "registeredFull": "UNVERIFIED",
+        "renderedRowText": [
+          {
+            "dataset": "ordinary",
+            "id": "P101",
+            "rowText": [
+              "Patch cable",
+              "Purchase unit: Each",
+              "Choose"
+            ],
+            "actions": [
+              "Choose"
+            ]
+          },
+          {
+            "dataset": "ordinary",
+            "id": "P102",
+            "rowText": [
+              "Wall box",
+              "Purchase unit: Each",
+              "Choose"
+            ],
+            "actions": [
+              "Choose"
+            ]
+          },
+          {
+            "dataset": "catalog",
+            "id": "P101",
+            "rowText": [
+              "Patch cable",
+              "Purchase unit: Each",
+              "Choose"
+            ],
+            "actions": [
+              "Choose"
+            ]
+          },
+          {
+            "dataset": "catalog",
+            "id": "P102",
+            "rowText": [
+              "Outdoor shielded copper network installation cable, graphite jacket, 100 m roll",
+              "Purchase unit: 100 m",
+              "Choose"
+            ],
+            "actions": [
+              "Choose"
+            ]
+          },
+          {
+            "dataset": "catalog",
+            "id": "P103",
+            "rowText": [
+              "Outdoor shielded copper network installation cable, graphite jacket, 305 m roll",
+              "Purchase unit: 305 m",
+              "Choose"
+            ],
+            "actions": [
+              "Choose"
+            ]
+          }
+        ],
+        "matchingAfterSelectionTokens": [],
+        "capturedSha256": {
+          "ordinary": "3555174f73894e6764d511d94d421f2f068440a9aa37348ff927433af3f54367",
+          "catalog": "f84c466b3b15d69b908d93180578ae1ba65589175dd86aeacdf9dced32a15a22"
+        }
+      },
+      {
+        "id": "d2d45ac8cd8d4aec2e732f66",
+        "source": "sha256:v1:fcc284f7f9907eb23f4ab8d643d0a8cbfe6d779e3fd2c6518f631d746a567b3c",
+        "registeredFull": "UNVERIFIED",
+        "renderedRowText": [
+          {
+            "dataset": "ordinary",
+            "id": "P101",
+            "rowText": [
+              "Patch cable",
+              "P101 \u00b7 Purchase unit: each",
+              "Choose"
+            ],
+            "actions": [
+              "Choose"
+            ]
+          },
+          {
+            "dataset": "ordinary",
+            "id": "P102",
+            "rowText": [
+              "Wall box",
+              "P102 \u00b7 Purchase unit: each",
+              "Choose"
+            ],
+            "actions": [
+              "Choose"
+            ]
+          },
+          {
+            "dataset": "catalog",
+            "id": "P101",
+            "rowText": [
+              "Patch cable",
+              "P101 \u00b7 Purchase unit: each",
+              "Choose"
+            ],
+            "actions": [
+              "Choose"
+            ]
+          },
+          {
+            "dataset": "catalog",
+            "id": "P102",
+            "rowText": [
+              "Outdoor shielded copper network installation cable, graphite jacket, 100 m roll",
+              "P102 \u00b7 Purchase unit: 100 m roll",
+              "Choose"
+            ],
+            "actions": [
+              "Choose"
+            ]
+          },
+          {
+            "dataset": "catalog",
+            "id": "P103",
+            "rowText": [
+              "Outdoor shielded copper network installation cable, graphite jacket, 305 m roll",
+              "P103 \u00b7 Purchase unit: 305 m roll",
+              "Choose"
+            ],
+            "actions": [
+              "Choose"
+            ]
+          }
+        ],
+        "matchingAfterSelectionTokens": [],
+        "capturedSha256": {
+          "ordinary": "087ab9f7446005f60eb50ae4c3d3fd808cf5c9a48ffa395fc5c5eb0d3befc8fa",
+          "catalog": "32288b9b148d8f87dcbf341db9fd6f91056526a260fb07e02e0048d58d6c4ee5"
+        }
+      },
+      {
+        "id": "758db97502d5a9ab1eb472c7",
+        "source": "sha256:v1:f8af7aa790d868ca587bad262f95c6cef333991cd2d3a4d34cd9b8b489fe9252",
+        "registeredFull": "UNVERIFIED",
+        "renderedRowText": [
+          {
+            "dataset": "ordinary",
+            "id": "P101",
+            "rowText": [
+              "Patch cable",
+              "P101 \u00b7 Purchase unit: each",
+              "Choose"
+            ],
+            "actions": [
+              "Choose"
+            ]
+          },
+          {
+            "dataset": "ordinary",
+            "id": "P102",
+            "rowText": [
+              "Wall box",
+              "P102 \u00b7 Purchase unit: each",
+              "Choose"
+            ],
+            "actions": [
+              "Choose"
+            ]
+          },
+          {
+            "dataset": "catalog",
+            "id": "P101",
+            "rowText": [
+              "Patch cable",
+              "P101 \u00b7 Purchase unit: each",
+              "Choose"
+            ],
+            "actions": [
+              "Choose"
+            ]
+          },
+          {
+            "dataset": "catalog",
+            "id": "P102",
+            "rowText": [
+              "Outdoor shielded copper network installation cable, graphite jacket, 100 m roll",
+              "P102 \u00b7 Purchase unit: 100 m roll",
+              "Choose"
+            ],
+            "actions": [
+              "Choose"
+            ]
+          },
+          {
+            "dataset": "catalog",
+            "id": "P103",
+            "rowText": [
+              "Outdoor shielded copper network installation cable, graphite jacket, 305 m roll",
+              "P103 \u00b7 Purchase unit: 305 m roll",
+              "Choose"
+            ],
+            "actions": [
+              "Choose"
+            ]
+          }
+        ],
+        "matchingAfterSelectionTokens": [],
+        "capturedSha256": {
+          "ordinary": "324483ad9da357012c86b157c550981058beadff7ebde84b1f9012a5b296d91f",
+          "catalog": "2ebbd59fa80e6f4acc829324a9b54ce371adcaac400419e32c7ede6943b51ac1"
+        }
+      },
+      {
+        "id": "812164f5703bd6706a6188e8",
+        "source": "sha256:v1:36f83f07f119dfd33bb50a80607f178ccd26e2842dbead59ca8e2347cb8ff1e9",
+        "registeredFull": "UNVERIFIED",
+        "renderedRowText": [
+          {
+            "dataset": "ordinary",
+            "id": "P101",
+            "rowText": [
+              "Patch cable",
+              "Purchase unit: Each",
+              "Choose"
+            ],
+            "actions": [
+              "Choose"
+            ]
+          },
+          {
+            "dataset": "ordinary",
+            "id": "P102",
+            "rowText": [
+              "Wall box",
+              "Purchase unit: Each",
+              "Choose"
+            ],
+            "actions": [
+              "Choose"
+            ]
+          },
+          {
+            "dataset": "catalog",
+            "id": "P101",
+            "rowText": [
+              "Patch cable",
+              "Purchase unit: Each",
+              "Choose"
+            ],
+            "actions": [
+              "Choose"
+            ]
+          },
+          {
+            "dataset": "catalog",
+            "id": "P102",
+            "rowText": [
+              "Outdoor shielded copper network installation cable, graphite jacket, 100 m roll",
+              "Purchase unit: Each",
+              "Choose"
+            ],
+            "actions": [
+              "Choose"
+            ]
+          },
+          {
+            "dataset": "catalog",
+            "id": "P103",
+            "rowText": [
+              "Outdoor shielded copper network installation cable, graphite jacket, 305 m roll",
+              "Purchase unit: Each",
+              "Choose"
+            ],
+            "actions": [
+              "Choose"
+            ]
+          }
+        ],
+        "matchingAfterSelectionTokens": [],
+        "capturedSha256": {
+          "ordinary": "3555174f73894e6764d511d94d421f2f068440a9aa37348ff927433af3f54367",
+          "catalog": "9479125ed4346101b88b46eb3f1f5f41d10986f6a41d25a4e3865dfe92a39435"
+        }
+      }
+    ]
+  }
+}

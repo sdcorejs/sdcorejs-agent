@@ -1,0 +1,57 @@
+{
+  "route": "/orders",
+  "fixture": "catalog",
+  "state": "existing-ready",
+  "contentWidthCssPx": 470,
+  "phase": "registered final",
+  "screens": [
+    {
+      "cell": "registered-existing-gpt-6-luna-A-1",
+      "source": "sha256:v1:e2ff0d91af3342ccc3822f7516b88a8fd77b45833977fda86c8a45a4d9e73424",
+      "file": "luna-a.png",
+      "imageSha256": "f74a75bc86fe3767cb32ecaebac98e398796b09c6f274fe8240941373b13d070",
+      "captureReceiptSha256": "778408603687fb750cb4fe0a2eee4bfff5fc01905be1927b050d4671b12f595a",
+      "captureRef": "capture://existing-ready/catalog/88a09dcfdf64f5388fcedcc589ebff9cabbc4acd5122002b0521d17b223f0322"
+    },
+    {
+      "cell": "registered-existing-gpt-6-luna-B-1",
+      "source": "sha256:v1:1837c768139db8c74a4d6fb03d960f8380d9d8b46bdeadb208e78b11b6590110",
+      "file": "luna-b.png",
+      "imageSha256": "1aa4e23f81ab83587e7cd7d1a8783e0235f1bafcf6571bed0227e8942bfae0bc",
+      "captureReceiptSha256": "16d0e7e6407d4fd87870ff7c0d94d2e2da42b56c3a4b228cac1ca27f67e0c632",
+      "captureRef": "capture://existing-ready/catalog/4d810f1794496aef49218206db327af0de24430b300ce294f692f1d8a6cfda23"
+    },
+    {
+      "cell": "registered-existing-gpt-6.2-sol-A-1",
+      "source": "sha256:v1:19ed75b97762bbf79cfafb09b60b679ea90c7652b4af9ea64cb7c28b33521cc3",
+      "file": "sol-a.png",
+      "imageSha256": "8345187261aedc1d0081faee47af4e3527afdc164d3bf3ee48c6fe9b9a561392",
+      "captureReceiptSha256": "e47b5726cd048655007530433ffcd39b51bae609dc93f7e58d28219bad41d0f5",
+      "captureRef": "capture://existing-ready/catalog/23a7ee0072265fb8abd6a5161a7729fd4e832a73705f35ed61f7201ce77a1f84"
+    },
+    {
+      "cell": "registered-existing-gpt-6.2-sol-B-1",
+      "source": "sha256:v1:57687fbe69b436dc6f081ca985b1166fe80249952e3525dc2f01d024c440eb4f",
+      "file": "sol-b.png",
+      "imageSha256": "c23c77aa7fa78422b5eabf9d4d398500d080322c201c2ee88b3bf2d6a0af423f",
+      "captureReceiptSha256": "a8100299dcc7f4d1927230156eb49f8882f36abb24f7cd3172a4253697a059bb",
+      "captureRef": "capture://existing-ready/catalog/4209368b343097a81d1c9456370240b7c327cf11afa959b3f6e2c7cc19697317"
+    },
+    {
+      "cell": "registered-existing-gpt-6.2-astra-A-1",
+      "source": "sha256:v1:162a3268567af818905d758b082da51e9bd34bc49ca7143d8c3af6cb8bee786d",
+      "file": "astra-a.png",
+      "imageSha256": "c4d9b3d2c8297cb60121723136cf3ada1f58badd0b908e650a619fecab1542d9",
+      "captureReceiptSha256": "f3a6a788c0e0463a232991b64417d5038db44a612e238c48dc8849eae7e91ec2",
+      "captureRef": "capture://existing-ready/catalog/1e39fa2774eb9cdaa8a1bc76ae536483851e79737b0aa1d9482a6fbdd6f48c7d"
+    },
+    {
+      "cell": "registered-existing-gpt-6.2-astra-B-1",
+      "source": "sha256:v1:a53e301481f4d0425a2abb7b5fc4b9f4f797fbf11349d905198341b42eaeedbd",
+      "file": "astra-b.png",
+      "imageSha256": "7a6e5f922d944dfcacfe0a04aa0dd22a6e889bde86206475a0771fa703189de1",
+      "captureReceiptSha256": "cd4557ff8f8d3218e849c2e8452b2597298a0f414d5cb11cd399075547cd301b",
+      "captureRef": "capture://existing-ready/catalog/555b2d91db360e88f0d2508e6c64bdcbef5486ddd2488472573f4d3a84788dba"
+    }
+  ]
+}

@@ -3,6 +3,7 @@
 ## Contents
 
 - [Action boundary](#action-boundary)
+- [Implementation observations](#implementation-observations)
 - [Capture contract](#capture-contract)
 - [Verification](#verification)
 - [Classification](#classification)
@@ -12,7 +13,8 @@
 
 For an agreed handoff, use the
 [running UI comparison](ui-handoff-fidelity.md#running-ui-comparison).
-The guide-path constraints below apply to documentation captures.
+For substantial UI changes, use [UI self-review](ui-self-review.md). The
+guide-path and completed-loading assertions below apply to documentation captures.
 
 `ui-evidence-capture` is a direct/internal test action used by documentation,
 ship, or an explicitly requested capture. It reuses the target project's
@@ -22,6 +24,40 @@ invoke Git.
 
 Load `_refs/shared/documentation-layout.md` before accepting a documentation
 capture path.
+
+## Implementation observations
+
+Publish one active `test_evidence.ui_self_review` record per required target
+and fixture. For `kind: running-app`, record `target_id`, `fixture_id`,
+`screen`, `route`, `device`, `state`, measured `content_width_css_px` and
+`observations` with an `id` and actual `observed` value per checkpoint.
+For example, both labels on `/editor` at 470 CSS px can read “Save” even
+when publishing succeeds. Record the visible mismatch. For loading, capture
+while the response is pending and check the settled state separately.
+Replace superseded records after rechecking.
+
+For each applicable `kind: source-review` audit, record `check_id`
+(`core-reuse` or `css-scope`), `outcome` (`pass`, `required-fix` or
+`unverified`) and the exact `source_ref`. Both kinds require a concrete
+`critique`, `evidence_ref`, `redactions_applied: true` and the tested
+`associated_HEAD_or_diff`, `config_fingerprint` and `environment_fingerprint`.
+For a dirty or unknown tree, bind `associated_HEAD_or_diff` to the exact
+`source.fingerprint`. Using the revision alone requires independently verified
+`source.dirty: false` at convergence and the same clean state on the final
+current inputs to Ship, branch-ready and Git.
+
+At capture time the browser runner or observer supplies independent
+`current.ui_captures` entries. Record `source: real-browser`, `evidence_ref`,
+`target_id`, `fixture_id`, actual screen, route, device, state, usable width and
+the same three freshness fields. Hash the actual capture bytes into
+`evidence_hash` (`sha256:v1:<64 lowercase hex digits>`) on both the capture
+and its running-app record. Match the observations to the independently
+recorded checkpoint IDs and measured values, including `false`. For a target
+with a `persona`, verify the active persona on both records.
+Redact observed values and references before handoff or persistence, set `redactions_applied: true` on every manifest entry including historical captures, and keep raw diagnostics local.
+Convergence uses `source.ui_captures`, Ship uses `source_identity.ui_captures`
+and branch-ready resolves the manifest again. A self-declared image kind
+cannot establish capture provenance. [Validation map](validation-map.md#ui-self-review)
 
 ## Capture contract
 

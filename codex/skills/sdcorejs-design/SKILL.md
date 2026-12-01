@@ -77,7 +77,7 @@ Read `../_refs/design/uiux/index.md` for affected surface/task topics only. Pres
 business behavior, routes/permissions, tokens and icons; reuse surrounding design
 before proposing missing roles. Small spacing/focus fixes may use the bounded
 `sdcorejs-using-skills` path without a new design system or durable handoff.
-Requested durable handoffs retain approval, resolver and lifecycle gates. Independent review belongs to `sdcorejs-review`; author critique is separate.
+Requested durable handoffs retain approval, resolver and lifecycle gates. Design critiques the design, the implementer applies `../_refs/shared/ui-self-review.md` to the running screen, and independent review belongs to `sdcorejs-review`.
 
 Before presenting or settling an open layout/flow decision, including direct
 Design entry, apply `../_refs/sdlc/visual-offer-policy.md`: actively assess and

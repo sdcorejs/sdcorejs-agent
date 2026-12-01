@@ -1,5 +1,5 @@
 import { verifyApprovedArtifact } from './approved-artifact.mjs';
-import { evaluateConvergenceHandoff } from './convergence-contract.mjs';
+import { evaluateConvergenceHandoff, projectUiSelfReviewContext } from './convergence-contract.mjs';
 import { evaluateCleanupLifecycle } from '../cleanup/offer-policy.mjs';
 
 const REVISION = /^[a-f0-9]{40}$/u;
@@ -69,6 +69,7 @@ function deriveConvergenceCurrent(contract, cleanupReceiptIds) {
   const pinnedModuleRevisionMap = Object.fromEntries(moduleEntries.map(([id, { portal_pinned_revision: revision }]) => [id, revision]));
   return {
     current: {
+      ...projectUiSelfReviewContext(contract),
       repository_id: repositoryId,
       revision: uniquePortalRevisions[0] ?? null,
       fingerprint: contract.source_fingerprint,

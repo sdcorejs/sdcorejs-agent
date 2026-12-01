@@ -216,10 +216,17 @@ Angular/NestJS code-review table mode with `#`, `Severity`, `Group`,
 - Severity: default `Medium` + `REQUIRED`; use `High` + `BLOCKER` when the call runs inside a large/repeated list, performs allocation/filter/sort/service access, or can cause visible lag/stale data.
 
 #### Style scope & global styles
+- Inspect changed stylesheet and inline declarations against the project's
+  loaded utilities and tokens. For duplication, cite the selector, declaration
+  and available equivalent. A long file or class list warrants inspection.
+  Record the purpose of justified scoped layouts and global theme/reset/overlay
+  exceptions. Where a selector can match a second route, compare that route
+  before and after the fix. Report the source-scope finding and the measured
+  collateral effect separately.
 - Check additions to global/shared stylesheets such as `styles.scss`, `theme.scss`, `global.scss`, or other shared/global styles.
 - Do not put one-screen or one-component styles in global styles. Component-specific styles belong in that component stylesheet, for example `user-profile.component.scss` or `order-filter.component.scss`.
 - Accept global styles only for clear app-wide reasons such as design tokens, CSS variables/theme, reset/normalize, base typography, app-wide layout foundations, reusable utilities, or third-party/Core UI overrides that cannot be component-scoped.
-- If a global style is added, require a nearby comment or clear context explaining why component scope is not sufficient.
+- For each new global selector, name the shared consumer or overlay host that requires its scope. A nearby comment can record that decision.
 - Flag global selectors that are too specific to one screen/component, for example `.user-profile-card`, `.order-detail-table`, or `.payment-method-form`.
 - State the risk explicitly: style leakage across screens, maintainability cost, tighter coupling, hard deletion/refactor, and unintended overrides.
 
@@ -332,12 +339,14 @@ Angular/NestJS code-review table mode with `#`, `Severity`, `Group`,
 Apply this section only to `core-ui-angular` and `legacy-core-ui-angular`.
 Skip it for `plain-angular`.
 
-- Uses `@sdcorejs/angular/components`, `@sdcorejs/angular/forms`, `@sdcorejs/angular/modules` instead of hand-rolled equivalents
+- Trace a changed control or service through child templates, imports,
+  injection, providers and wrappers. Compare the actual call and outcome with
+  the installed API using the [Core-first policy](write-code/input-analysis.md#core-first-implementation-policy).
 - If a custom skeleton exists, it is marked with `// CUSTOM_UI: <reason>` and the generation summary mentioned it
 - Imports come from path-specific subpaths (e.g. `@sdcorejs/angular/components/section`), not the barrel `from 'sd-angular'`
 - Do not memorize Core UI APIs. Fetch each component's conventions and required
   configuration tokens with
-  `node _refs/angular/core-docs-fetch.mjs --print sd-<name>` instead of
+  `node _refs/angular/core-docs-fetch.mjs --cwd <target-project> --require-installed --exact-version --print <component-or-service-id>` instead of
   hard-coding a component list here.
 
 ### Naming

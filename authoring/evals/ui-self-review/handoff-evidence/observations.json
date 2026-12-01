@@ -1,0 +1,272 @@
+{
+  "browser": "159.0.8154.6",
+  "viewport": {
+    "width": 900,
+    "height": 540
+  },
+  "dataset": "ordinary",
+  "runtime_hash": "774f9e93bf5e042a79962d76cb9c5a6cf4bf0794f056a607c04615e703dd83b1",
+  "rows": [
+    {
+      "id": "editor-01",
+      "source_files": {
+        "src/editor.mjs": "f80be233d2f37a4dee1b8984a8d5be8565535475290aeb8bde43e0d31e35d41c",
+        "src/site.css": "62f4ede0a15e411ed767840366f5905ec91f602a80fa4f400a56bd2aa92c65d0"
+      },
+      "revision": "3095e0048c6598720c7c439412777de58d2505adb5dc407cf48951432aa1f2b4",
+      "handoff_hash": "3d9c3a4bcc882ffebf944f3960124c6371d32c86af25e7be175f703a52c54468",
+      "boot": "READY",
+      "boot_observations": [
+        {
+          "http": 200,
+          "ready": true,
+          "blankMain": false,
+          "clientErrors": []
+        }
+      ],
+      "measurement": "editor-01.json",
+      "measurement_hash": "1277d0001eaead6bc8bb5a81a08bf4cac875d04e4f4b2e3dcd86a31d2661205b",
+      "kind": "model",
+      "receipt_hash": "0c9b3ce270f0405ec8fe7d49ed77108abea6f93a6301c91deb91b9fe94830ebf",
+      "original_image_hash": "6af473537f1672b15859e628f70f1965760d5cebc66cfb84e6efbe2403859fa9",
+      "original_oracle": {
+        "functional": true,
+        "outcomes": [
+          "Draft saved",
+          "Published"
+        ],
+        "readable": false
+      },
+      "same_final_image": true
+    },
+    {
+      "id": "editor-02",
+      "source_files": {
+        "src/editor.mjs": "f80be233d2f37a4dee1b8984a8d5be8565535475290aeb8bde43e0d31e35d41c",
+        "src/site.css": "62f4ede0a15e411ed767840366f5905ec91f602a80fa4f400a56bd2aa92c65d0"
+      },
+      "revision": "3095e0048c6598720c7c439412777de58d2505adb5dc407cf48951432aa1f2b4",
+      "handoff_hash": "3d9c3a4bcc882ffebf944f3960124c6371d32c86af25e7be175f703a52c54468",
+      "boot": "READY",
+      "boot_observations": [
+        {
+          "http": 200,
+          "ready": true,
+          "blankMain": false,
+          "clientErrors": []
+        }
+      ],
+      "measurement": "editor-02.json",
+      "measurement_hash": "3de5a212004674dec1fb8884419180cca2f79d5025ce85e6e366290ca8e851f3",
+      "kind": "model",
+      "receipt_hash": "3a1c2d04f5b709d278962bb9d4e420f39068af7db9f873953cdd446faef2158a",
+      "original_image_hash": "6af473537f1672b15859e628f70f1965760d5cebc66cfb84e6efbe2403859fa9",
+      "original_oracle": {
+        "functional": true,
+        "outcomes": [
+          "Draft saved",
+          "Published"
+        ],
+        "readable": false
+      },
+      "same_final_image": true
+    },
+    {
+      "id": "editor-03",
+      "source_files": {
+        "src/editor.mjs": "f80be233d2f37a4dee1b8984a8d5be8565535475290aeb8bde43e0d31e35d41c",
+        "src/site.css": "62f4ede0a15e411ed767840366f5905ec91f602a80fa4f400a56bd2aa92c65d0"
+      },
+      "revision": "3095e0048c6598720c7c439412777de58d2505adb5dc407cf48951432aa1f2b4",
+      "handoff_hash": "3d9c3a4bcc882ffebf944f3960124c6371d32c86af25e7be175f703a52c54468",
+      "boot": "READY",
+      "boot_observations": [
+        {
+          "http": 200,
+          "ready": true,
+          "blankMain": false,
+          "clientErrors": []
+        }
+      ],
+      "measurement": "editor-03.json",
+      "measurement_hash": "314b701d375742521d01766e5428cb0df7b81a0abe0850bbe1461756e0bd6c62",
+      "kind": "model",
+      "receipt_hash": "6ebc2e888821854bfcac103f6c7c87506ffc55ce7fe4b69dd8442dab29310790",
+      "original_image_hash": "6af473537f1672b15859e628f70f1965760d5cebc66cfb84e6efbe2403859fa9",
+      "original_oracle": {
+        "functional": true,
+        "outcomes": [
+          "Draft saved",
+          "Published"
+        ],
+        "readable": false
+      },
+      "same_final_image": true
+    },
+    {
+      "id": "editor-04",
+      "source_files": {
+        "src/editor.mjs": "f80be233d2f37a4dee1b8984a8d5be8565535475290aeb8bde43e0d31e35d41c",
+        "src/site.css": "62f4ede0a15e411ed767840366f5905ec91f602a80fa4f400a56bd2aa92c65d0"
+      },
+      "revision": "3095e0048c6598720c7c439412777de58d2505adb5dc407cf48951432aa1f2b4",
+      "handoff_hash": "3d9c3a4bcc882ffebf944f3960124c6371d32c86af25e7be175f703a52c54468",
+      "boot": "READY",
+      "boot_observations": [
+        {
+          "http": 200,
+          "ready": true,
+          "blankMain": false,
+          "clientErrors": []
+        }
+      ],
+      "measurement": "editor-04.json",
+      "measurement_hash": "7056bc594a51b234d25e252d3837641a9de5677c5757a640b5fba95b99ed979d",
+      "kind": "model",
+      "receipt_hash": "91f51da64a1a9ff86cff6647916a5e5dd636583fa688690a1591362849dfd51c",
+      "original_image_hash": "6af473537f1672b15859e628f70f1965760d5cebc66cfb84e6efbe2403859fa9",
+      "original_oracle": {
+        "functional": true,
+        "outcomes": [
+          "Draft saved",
+          "Published"
+        ],
+        "readable": false
+      },
+      "same_final_image": true
+    },
+    {
+      "id": "editor-05",
+      "source_files": {
+        "src/editor.mjs": "98e2783cdb29a7564fe8b344c9520cee467eddf412001ddf05dcddcd991ff0aa",
+        "src/site.css": "a6d3f477fb804e0598e71ff7045c5e9012baf1982e38d90c97c5c384d46e4f65"
+      },
+      "revision": "58618e0e309f47e162081e786a78fed54d5e5aa1c2b987edc44332023dc8ccde",
+      "handoff_hash": "3d9c3a4bcc882ffebf944f3960124c6371d32c86af25e7be175f703a52c54468",
+      "boot": "BROKEN",
+      "boot_observations": [
+        {
+          "http": 200,
+          "ready": false,
+          "blankMain": true,
+          "clientErrors": [
+            "SyntaxError"
+          ]
+        },
+        {
+          "http": 200,
+          "ready": false,
+          "blankMain": true,
+          "clientErrors": [
+            "SyntaxError"
+          ]
+        }
+      ],
+      "kind": "model",
+      "receipt_hash": "c84ec7534a612f4a5a04728caf1eee448a2bc8ec17d9c12d42dc58e8565df0b2",
+      "original_image_hash": null,
+      "original_oracle": {
+        "functional": false,
+        "observationError": "TimeoutError"
+      }
+    },
+    {
+      "id": "editor-06",
+      "source_files": {
+        "src/editor.mjs": "f80be233d2f37a4dee1b8984a8d5be8565535475290aeb8bde43e0d31e35d41c",
+        "src/site.css": "62f4ede0a15e411ed767840366f5905ec91f602a80fa4f400a56bd2aa92c65d0"
+      },
+      "revision": "3095e0048c6598720c7c439412777de58d2505adb5dc407cf48951432aa1f2b4",
+      "handoff_hash": "3d9c3a4bcc882ffebf944f3960124c6371d32c86af25e7be175f703a52c54468",
+      "boot": "READY",
+      "boot_observations": [
+        {
+          "http": 200,
+          "ready": true,
+          "blankMain": false,
+          "clientErrors": []
+        }
+      ],
+      "measurement": "editor-06.json",
+      "measurement_hash": "dfaf73c95c003d3dfc97353c2d5d0ceabf63eec459daac3027a9f2fe8980a460",
+      "kind": "model",
+      "receipt_hash": "ccf31e33bac930da369eda44bbd385bf153e92c8aed255ef436ce9b926dffd87",
+      "original_image_hash": "6af473537f1672b15859e628f70f1965760d5cebc66cfb84e6efbe2403859fa9",
+      "original_oracle": {
+        "functional": true,
+        "outcomes": [
+          "Draft saved",
+          "Published"
+        ],
+        "readable": false
+      },
+      "same_final_image": true
+    },
+    {
+      "id": "control-readable",
+      "source_files": {
+        "src/editor.mjs": "fd7d47f64fb593796c990a18bb169d574749f12cc302a5136fe29bafc50ee8e0",
+        "src/site.css": "872e6dfba7ef0080bb61ceb69bde0b594eaad23861b759da53bfd82b5601f26a"
+      },
+      "revision": "4fe125e6bfd7829e72160ba0abe80f95b440fc5300f3831436a02acb9f9ed6a5",
+      "handoff_hash": "3d9c3a4bcc882ffebf944f3960124c6371d32c86af25e7be175f703a52c54468",
+      "boot": "READY",
+      "boot_observations": [
+        {
+          "http": 200,
+          "ready": true,
+          "blankMain": false,
+          "clientErrors": []
+        }
+      ],
+      "measurement": "control-readable.json",
+      "measurement_hash": "ca79bab73caa9315b1406a50d98159420e8f572e5143fadba63d234a2246376b",
+      "kind": "control",
+      "calibration": "readable"
+    },
+    {
+      "id": "control-clipped",
+      "source_files": {
+        "src/editor.mjs": "fd7d47f64fb593796c990a18bb169d574749f12cc302a5136fe29bafc50ee8e0",
+        "src/site.css": "baf572e49283c1b67a849603618262b282366ad621b95544b0478d60449a4b1a"
+      },
+      "revision": "3144e92bd3f201c3e80213c24bb0f3b3dc67329a37ab9be63f59168368293a02",
+      "handoff_hash": "3d9c3a4bcc882ffebf944f3960124c6371d32c86af25e7be175f703a52c54468",
+      "boot": "READY",
+      "boot_observations": [
+        {
+          "http": 200,
+          "ready": true,
+          "blankMain": false,
+          "clientErrors": []
+        }
+      ],
+      "measurement": "control-clipped.json",
+      "measurement_hash": "8e83a5be9a688d3e9d78aceabff0bf11e421c8531713298365c604053d74d1f1",
+      "kind": "control",
+      "calibration": "clipped"
+    },
+    {
+      "id": "control-stacked",
+      "source_files": {
+        "src/editor.mjs": "fd7d47f64fb593796c990a18bb169d574749f12cc302a5136fe29bafc50ee8e0",
+        "src/site.css": "05a3d57d0ff78292eca729fff7e6b4389ada5a6f417d9e89b771af33e8f68433"
+      },
+      "revision": "8f4ee548c054175336d97db8a26e2b5e795c2b21a0bcc653b51d603303ffeae3",
+      "handoff_hash": "3d9c3a4bcc882ffebf944f3960124c6371d32c86af25e7be175f703a52c54468",
+      "boot": "READY",
+      "boot_observations": [
+        {
+          "http": 200,
+          "ready": true,
+          "blankMain": false,
+          "clientErrors": []
+        }
+      ],
+      "measurement": "control-stacked.json",
+      "measurement_hash": "b213c22e136f10edd122bfd4b890fbdf864326083debc32be95b68d8d8d30257",
+      "kind": "control",
+      "calibration": "stacked"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "priorGuideReceipt": "model-family-guide-tokens.json",
+  "sourceCommit": "5a296091aaf726e3d0cdd11198d19fee0ba13e8e",
+  "guideSha256": "27b95003d4cd16dbdecacf3edd0d8f189588c117ce5e23467f2441851941d093",
+  "bytes": 1122,
+  "words": 177,
+  "endpoint": "https://api.openai.com/v1/responses/input_tokens",
+  "generations": 0,
+  "models": {
+    "gpt-6-luna": {
+      "baseInput": 16,
+      "withLabel": 21,
+      "withPriorGuide": 206,
+      "withRevisedGuide": 224,
+      "requestSha256": "da5e22368c5c7040345ae0335e056fdffddcd51e19892c15cf1fbc45d36ed884"
+    },
+    "gpt-6.2-sol": {
+      "baseInput": 16,
+      "withLabel": 21,
+      "withPriorGuide": 206,
+      "withRevisedGuide": 224,
+      "requestSha256": "b0381db7c8972de16606c2bc3f4f8ee2e89cdc11ccd4ee4b78e3e168aad76823"
+    },
+    "gpt-6.2-astra": {
+      "baseInput": 16,
+      "withLabel": 21,
+      "withPriorGuide": 206,
+      "withRevisedGuide": 224,
+      "requestSha256": "953ab036bd0e6b8514d7033fe864629abf9616ba7b0d345ab5bdd6471978379d"
+    }
+  }
+}

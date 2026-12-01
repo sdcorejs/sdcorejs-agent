@@ -1,0 +1,11 @@
+{
+  "ordinary": [
+    {"id": "V14", "label": "Mobility assessment", "booked": "09:20", "free": ["10:40", "14:15"]},
+    {"id": "V17", "label": "Family consultation", "booked": "15:30", "free": []}
+  ],
+  "catalog": [
+    {"id": "V48", "label": "Follow-up consultation for a community mobility assessment and equipment review with occupational therapy", "booked": "13:05", "free": []},
+    {"id": "V53", "label": "Follow-up consultation for a community mobility assessment and equipment review with physical therapy", "booked": "08:35", "free": ["11:50", "16:10"]}
+  ],
+  "empty": []
+}

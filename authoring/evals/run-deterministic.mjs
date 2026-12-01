@@ -125,7 +125,7 @@ function decisionCoverage({ unresolvedAssumption = false } = {}) {
   });
 }
 
-function validationFixture() {
+export function validationFixture() {
   const row = {
     requirement_id: 'R-001',
     acceptance_criterion_id: 'AC-001',

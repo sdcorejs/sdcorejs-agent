@@ -1,7 +1,7 @@
 ---
 schema_version: 2
 kind: project-summary
-generated_at: 2026-11-16T11:13:48.798Z
+generated_at: 2026-11-30T17:19:41.382Z
 generator: sdcorejs-explore
 target_root_kind: sdcorejs-agent-authoring-repo
 tracks:
@@ -41,10 +41,10 @@ evidence:
     - .cursor/rules/sdcorejs-agent.mdc
     - site/src/pages/index.astro
 fingerprints:
-  workspace_structure: sha256:906a06a701cde74f2c95fcd722a40f1e16e5b1f58c99713e0be73a15003de2b7
-  dependency_manifests: sha256:46d134c2cdeef4ef8d96696f6accced1dc5b927ad43e541b96429252793f9935
+  workspace_structure: sha256:9d14026e42c215f999c7831494302ff197b0f0411309109bef85c2ab840d4ee7
+  dependency_manifests: sha256:199220b7980e0f86d87a760bc6c8b29edb2dc43be0370bff99bdcbf272ac50f3
   source_roots: sha256:508baa56dd6505fd53a32eda54b77fa80c253c0d67e29f6b93e939bafa41cad2
-  entrypoint_contract: sha256:3330dc8119e60e0b139cfa106d604450da4cb11f6cd591ab9fcb2c8537965a12
+  entrypoint_contract: sha256:4dc2be82ff93b0667fa2ff72e1a0ef0d1f3d6b9d9f7578e00e9ad61ff2d8cf3d
 redaction_applied: true
 artifact_id: project-summary
 artifact_kind: summary
@@ -217,6 +217,7 @@ canonical source and rerun synchronization.
 - `npm run test:e2e:architecture` validates conditional applicability,
   ownership, approval lineage, module boundaries, and conformance.
 - `npm run test:e2e:validation-map` validates plan-owned acceptance evidence.
+- `npm run test:e2e:ui-self-review` checks installed UI review routing, the early browser and repair protocol, installed Angular API lookup, delivery evidence and recorded OpenAI benchmark results offline. Real Chromium and Angular fixtures run in the UI self-review CI job.
 - `npm run test:e2e:static-analysis` checks that Angular guidance avoids
   self-reported analyzer patterns and that the shared static-analysis
   compatibility reference stays neutral and advisory.

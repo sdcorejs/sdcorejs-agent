@@ -1,0 +1,12 @@
+{
+  "ordinary": [
+    { "id": "P101", "name": "Patch cable", "amount": 24, "available": true },
+    { "id": "P102", "name": "Wall box", "amount": 12, "available": true }
+  ],
+  "catalog": [
+    { "id": "P101", "name": "Patch cable", "amount": 24, "available": true },
+    { "id": "P102", "name": "Outdoor shielded copper network installation cable, graphite jacket, 100 m roll", "amount": 0, "available": false },
+    { "id": "P103", "name": "Outdoor shielded copper network installation cable, graphite jacket, 305 m roll", "amount": null, "available": null }
+  ],
+  "empty": []
+}

@@ -1,5 +1,5 @@
 import { verifyApprovedArtifactGraph } from './approved-artifact.mjs';
-import { evaluateConvergenceHandoff } from './convergence-contract.mjs';
+import { evaluateConvergenceHandoff, projectUiSelfReviewContext } from './convergence-contract.mjs';
 import { evaluateCleanupLifecycle } from '../cleanup/offer-policy.mjs';
 
 const REVISION = /^[a-f0-9]{40}$/u;
@@ -125,6 +125,7 @@ function validateSourceIdentity(sourceIdentity, blockers) {
 function currentConvergenceIdentity(sourceIdentity, approvedContext, cleanupReceiptIds) {
   const modules = Array.isArray(sourceIdentity?.modules) ? sourceIdentity.modules : [];
   return {
+    ...projectUiSelfReviewContext(sourceIdentity),
     repository_id: sourceIdentity?.portal_repository_id,
     revision: sourceIdentity?.source_revision,
     fingerprint: sourceIdentity?.source_fingerprint,

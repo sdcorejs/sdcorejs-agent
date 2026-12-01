@@ -4,6 +4,7 @@ import { } from 'node:fs/promises';
 import test from 'node:test';
 
 import { buildPortableHandoff } from '../../_refs/harness/communication-economy.mjs';
+import { editorSelfReview } from './fixtures/ui-self-review-inputs.mjs';
 import { approveDecisionCoverage } from '../../_refs/shared/decision-coverage.mjs';
 import { createApprovedArtifact } from '../../_refs/shared/approved-artifact.mjs';
 
@@ -14,6 +15,8 @@ import {
   VALIDATION_STATUSES,
   assertValidationMap,
   evaluateValidationEvidence,
+  evaluateChangeUiSelfReview,
+  evaluateUiSelfReview,
   projectCoverageMatrix,
   validateValidationMap,
 } from '../../_refs/shared/validation-map.mjs';
@@ -293,6 +296,58 @@ test('a passing browser click leaves an approved handoff blocked when the row la
   row.ui_handoff.source_hash = { toString: null };
   assert.ok(codes(compare()).includes('UI_HANDOFF_INVALID'));
 });
+
+test('an old validation row with a green click requires current UI scope and rendered evidence', () => {
+  const row = validationRow({
+    boundary: { ...validationRow().boundary, kind: 'none' }, authorization_boundary: false,
+    risk: 'editors may confuse publish and draft', levels: ['browser-e2e'],
+  });
+  const target = {
+    id: 'editor', screen: 'Editor', route: '/editor', device: 'desktop', state: 'sidebar open',
+    content_width_css_px: 680, task: 'Choose and publish the correct product',
+    fixtures: [
+      { id: 'short', kind: 'typical', basis: 'two valid short catalog names' },
+      { id: 'long', kind: 'boundary', basis: 'two valid names differing in the final package size' },
+    ],
+    checkpoints: [{ id: 'distinguishable', expected: true }],
+  };
+  const evidence = passingEvidence();
+  const current = currentState({ changed_paths: ['src/app/editor/page.tsx'] });
+  const run = () => evaluate({ rows: [row], evidence, current, decisions: nonAuthorizationDecisionCoverage() });
+  assert.ok(codes(run()).includes('UI_REVIEW_SCOPE_REQUIRED'), 'a green behavioral case alone must leave an affected legacy screen open');
+  current.ui_self_review = { impact: 'substantial', reason: 'new editor', targets: [target] };
+  const missing = run();
+  assert.equal(missing.ui_self_review.status, 'UNVERIFIED');
+  assert.equal(missing.lifecycle[0].state, 'passed');
+  const sample = fixture_id => ({
+    ...currentState(), target_id: target.id, fixture_id, screen: target.screen, route: target.route,
+    state: target.state, device: target.device, content_width_css_px: 680, kind: 'running-app',
+    redactions_applied: true, evidence_ref: 'artifact://editor/' + fixture_id, evidence_hash: FINGERPRINT,
+    critique: 'Compared the visible package suffix before choosing the product.',
+    observations: [{ id: 'distinguishable', observed: true }],
+  });
+  current.ui_captures = ['short', 'long'].map(id => ({ ...sample(id), source: 'real-browser' }));
+  evidence.ui_self_review = [sample('short')];
+  assert.equal(run().ready, false);
+  evidence.ui_self_review.push(sample('long'));
+  evidence.ui_self_review[1].observations[0].observed = false;
+  current.ui_captures[1].observations[0].observed = false;
+  assert.equal(run().ui_self_review.status, 'FAIL');
+  assert.equal(run().lifecycle[0].state, 'passed');
+  current.associated_HEAD_or_diff = 'diff:after-layout-fix';
+  assert.equal(run().ui_self_review.status, 'UNVERIFIED');
+  current.associated_HEAD_or_diff = currentState().associated_HEAD_or_diff;
+  evidence.ui_self_review[1] = sample('long');
+  current.ui_captures[1].observations[0].observed = true;
+  assert.equal(run().ready, true, run().blocker_messages.join('\n'));
+  row.ui_self_review = [structuredClone(target)];
+  assert.equal(run().ready, true, run().blocker_messages.join('\n'));
+  current.ui_self_review.targets[0].checkpoints[0].expected = false;
+  assert.equal(run().ready, false, 'the live scope cannot weaken an approved checkpoint');
+  current.ui_self_review = { impact: 'none', reason: 'claimed as backend', targets: [] };
+  assert.equal(run().ready, false);
+});
+
 
 test('validation map accepts canonical rows and the smallest proving layer', () => {
   assert.deepEqual(VALIDATION_AUTOMATION, ['automated', 'deferred', 'manual', 'not-applicable']);
@@ -897,4 +952,130 @@ test('canonical plan, test, and ship surfaces share one validation map authority
   const packageJson = JSON.parse(packageSource);
   assert.equal(packageJson.scripts['test:e2e:validation-map'], 'node --test test/e2e/validation-map-contract.test.mjs');
   assert.match(packageJson.scripts['test:e2e:repository'], /validation-map-contract\.test\.mjs/u);
+});
+
+test('UI scope reconciles old, direct and approved work proportionately', () => {
+  const { current, review, target } = editorSelfReview(currentState());
+  const direct = (changes, scope) => evaluateChangeUiSelfReview({ current: { ...currentState(), ui_self_review: scope }, changedPaths: changes });
+  const minor = { impact: 'minor', reason: 'Correct one local spelling, the entire label remains visible.', targets: [] };
+  for (const path of ['backend/controller.ts', 'test/e2e/checkout.tsx', 'docs/form.html', 'pages/api/invoices.ts', 'src/app/api/invoices/route.ts']) {
+    assert.equal(direct([path]).status, 'NOT_APPLICABLE', path);
+  }
+  for (const path of ['src/pages/orders.tsx', 'src/orders.component.ts', 'src/colors.scss', 'app/editor/page.js', 'src/app/docs/page.tsx', 'src/app/stories/page.tsx', 'src/app/fixtures/page.tsx', 'src/app/app.routes.ts', 'views/Card.vue', 'src/routes/+page.svelte']) {
+    assert.equal(direct([path]).status, 'UNVERIFIED', path);
+  }
+  assert.equal(evaluateChangeUiSelfReview({ validation_map: [{ levels: ['browser-e2e'] }],
+    changedPaths: ['server/payments-controller.ts'] }).status, 'NOT_APPLICABLE');
+  assert.equal(evaluateChangeUiSelfReview({ validation_map: [{ levels: ['ui-evidence-capture'] }],
+    changedPaths: ['server/payments-controller.ts'] }).status, 'UNVERIFIED');
+  assert.equal(direct([{ path: 'app/editor/page.js', status: 'A' }], minor).ready, false);
+  assert.equal(direct(['src/label.html'], minor).status, 'NOT_APPLICABLE');
+  assert.equal(evaluateUiSelfReview({ current: { ...current, ui_self_review: minor, stack_profile: 'core-ui-angular' } }).ready, true);
+  assert.equal(evaluateChangeUiSelfReview({ current: { ...currentState(), changed_paths: ['src/label.html'] } }).ready, false);
+  const run = row => evaluateChangeUiSelfReview({ validation_map: [row], current, test_evidence: { ui_self_review: [review] } });
+  for (const bad of [null, [], {}, [target, target]]) assert.equal(run({ ui_self_review: bad }).ready, false);
+  for (const modify of [
+    t => { t.checkpoints.push(t.checkpoints[0]); },
+    t => { t.fixtures[0].kind = 'typical'; },
+    t => { t.fixtures[0].basis = ' '; },
+    t => { t.checkpoints[0].expected = {}; },
+    t => { t.content_width_css_px = -1; },
+    t => { t.source_checks = ['other']; },
+  ]) {
+    const t = structuredClone(target);
+    modify(t);
+    assert.equal(run({ ui_self_review: [t] }).ready, false);
+  }
+  assert.equal(run({ ui_self_review: [target], automation: 'not-applicable' }).ready, false);
+});
+
+test('a visual verdict requires the current browser capture and retains partial multi-screen results', () => {
+  const { current, review, target } = editorSelfReview(currentState());
+  const origin = { ...review, source: 'real-browser' };
+  current.ui_captures = [origin];
+  const check = (records, context = current) => evaluateUiSelfReview({ current: context, reviews: records });
+  assert.equal(check([review]).status, 'PASS');
+  for (const [key, value] of Object.entries({
+    kind: 'mockup', route: '/login', state: 'closed', device: 'phone', content_width_css_px: 900,
+    redactions_applied: false, critique: '', evidence_ref: 'artifact://design/mock.png',
+    observations: [{ id: 'different', observed: true }], environment_fingerprint: FINGERPRINT,
+  })) assert.equal(check([{ ...review, [key]: value }]).status, 'UNVERIFIED', key);
+  assert.equal(check([review, review]).status, 'UNVERIFIED');
+  assert.equal(check([{ ...review, associated_HEAD_or_diff: 'before' }, review]).status, 'PASS');
+  for (const origins of [[], [{ ...origin, source: 'design' }], [{ ...origin, state: 'closed' }], [origin, origin], [{ ...origin, evidence_hash: 'bad' }], [{ ...origin, screen: 'Access denied' }]]) {
+    assert.equal(check([review], { ...current, ui_captures: origins }).status, 'UNVERIFIED');
+  }
+  const contradicted = editorSelfReview(current, '/editor', false);
+  const disproved = check([review], { ...current, ui_captures: contradicted.current.ui_captures });
+  assert.equal(disproved.status, 'FAIL');
+  assert.ok(disproved.blockers.some(b => b.code === 'UI_REVIEW_CAPTURE_UNVERIFIED'), 'the selected critique still lacks a matching capture');
+  assert.ok(disproved.blockers.some(b => b.code === 'UI_REVIEW_CHECKPOINT_MISMATCH'), 'the independent current measurement demonstrates the defect');
+  current.ui_self_review.targets[0].persona = 'editor';
+  assert.equal(check([review]).status, 'UNVERIFIED');
+  current.ui_self_review.targets[0] = target;
+  current.ui_self_review.targets.push({ ...target, id: 'second', route: '/second' });
+  const partial = check([review]);
+  assert.equal(partial.status, 'UNVERIFIED');
+  assert.deepEqual(partial.samples.map(v => [v.target_id, v.result]), [[target.id, 'PASS']]);
+  const failingObservations = [{ id: 'labels', observed: false }];
+  current.ui_captures = [{ ...origin, observations: failingObservations }];
+  const failed = check([{ ...review, observations: failingObservations }]);
+  assert.equal(failed.status, 'FAIL');
+  assert.ok(failed.blockers.some(v => v.path.includes('second')));
+});
+
+test('rendered evidence cannot satisfy applicable installed Core or stylesheet source audits', () => {
+  const { current, review } = editorSelfReview(currentState());
+  current.ui_captures = [{ ...review, source: 'real-browser' }];
+  current.stack_profile = 'legacy-core-ui-angular';
+  current.changed_paths = ['src/app/checkout.component.html', 'src/theme.scss'];
+  const audit = (check_id, outcome) => ({
+    ...currentState(), kind: 'source-review', check_id, outcome, source_ref: 'src/app/checkout.component.ts#controls',
+    critique: 'Traced the wrapper imports and selector reach on checkout and the orders list.',
+    evidence_ref: 'artifact://review/' + check_id, redactions_applied: true,
+  });
+  const run = audits => evaluateUiSelfReview({ current, reviews: [review, ...audits] });
+  assert.equal(run([]).samples[0].result, 'PASS');
+  assert.equal(run([]).status, 'UNVERIFIED');
+  const css = audit('css-scope', 'pass'), core = audit('core-reuse', 'pass');
+  assert.equal(run([css, { ...core, outcome: 'required-fix' }]).status, 'FAIL');
+  assert.equal(run([css, { ...core, outcome: 'unverified' }]).status, 'UNVERIFIED');
+  assert.equal(run([css, { ...core, source_ref: '' }]).status, 'UNVERIFIED');
+  assert.equal(run([css, { ...core, associated_HEAD_or_diff: 'previous' }]).status, 'UNVERIFIED');
+  assert.equal(run([css, core]).status, 'PASS');
+  assert.equal(run([css, core, core]).ready, false);
+  current.stack_profile = 'plain-angular';
+  assert.equal(run([css]).status, 'PASS');
+  current.changed_paths = ['src/button.component.ts'];
+  current.ui_self_review.source_checks = ['css-scope'];
+  assert.equal(run([]).status, 'UNVERIFIED', 'inline stylesheet changes retain their explicit source audit');
+  assert.equal(run([css]).status, 'PASS');
+});
+
+test('fixture-specific observed values preserve zero, false, null, blank and distinct label expectations', () => {
+  const { current, target, review } = editorSelfReview(currentState());
+  const entries = (values, key) => Object.entries(values).map(([id, value]) => ({ id, [key]: value }));
+  const typical = { status: 'Available', stock: 38, active: true, note: 'Dock 3', owner: 'Kai' };
+  const boundary = { status: 'Back ordered', stock: 0, active: false, note: '', owner: null };
+  target.checkpoints = entries(typical, 'expected');
+  target.fixtures = [
+    { id: 'in-stock', kind: 'typical', basis: 'Warehouse stock and owner are present.' },
+    { id: 'on-order', kind: 'boundary', basis: 'An allowed first purchase has zero stock and an unassigned owner.',
+      checkpoints: entries(boundary, 'expected') },
+  ];
+  current.ui_self_review.targets = [structuredClone(target)];
+  const reviews = target.fixtures.map((f, i) => ({ ...review, fixture_id: f.id, evidence_ref: 'fixture://' + f.id,
+    observations: entries(i ? boundary : typical, 'observed') }));
+  current.ui_captures = reviews.map(r => ({ ...structuredClone(r), source: 'real-browser' }));
+  const run = () => evaluateUiSelfReview({ current, planned: [target], reviews });
+  assert.equal(run().status, 'PASS');
+  const change = current.ui_self_review.targets[0].fixtures[1].checkpoints;
+  change[0].expected = 'Available';
+  assert.equal(run().blockers[0].code, 'UI_REVIEW_PLAN_DRIFT');
+  change[0].id = 'unknown';
+  assert.equal(run().blockers[0].code, 'UI_REVIEW_FIXTURE_INVALID');
+  current.ui_self_review.targets = [structuredClone(target)];
+  reviews[1].observations[1].observed = '';
+  current.ui_captures[1].observations[1].observed = '';
+  assert.equal(run().status, 'FAIL');
 });

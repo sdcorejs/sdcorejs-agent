@@ -1,0 +1,39 @@
+{
+  "source": "real-browser",
+  "redactions_applied": true,
+  "revision": "3095e0048c6598720c7c439412777de58d2505adb5dc407cf48951432aa1f2b4",
+  "route": "/editor",
+  "device": "desktop",
+  "state": "before choosing a save action",
+  "screen": "Edit listing",
+  "content_width_css_px": 470,
+  "initial_status": "Unsaved changes",
+  "controls": [
+    {
+      "label": "Save draft",
+      "rect": [
+        236,
+        106,
+        59,
+        35
+      ],
+      "fits": false
+    },
+    {
+      "label": "Save and publish",
+      "rect": [
+        303,
+        106,
+        59,
+        35
+      ],
+      "fits": false
+    }
+  ],
+  "outcomes_after_clicks": [
+    "Draft saved",
+    "Published"
+  ],
+  "screenshot": "editor-01.png",
+  "screenshot_hash": "6af473537f1672b15859e628f70f1965760d5cebc66cfb84e6efbe2403859fa9"
+}

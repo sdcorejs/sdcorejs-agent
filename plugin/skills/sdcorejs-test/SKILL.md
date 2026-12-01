@@ -106,6 +106,8 @@ Always load:
 Conditional contracts:
 
 - `../../_refs/shared/validation-map.md` for governed acceptance/coverage mapping.
+- `../../_refs/shared/ui-self-review.md` to verify affected screen/fixture pairs and
+  hand current observations to Ship in `test_evidence.ui_self_review`.
 - `../../_refs/shared/ui-handoff-fidelity.md` for evidence against an agreed UI handoff.
 - `../../_refs/shared/convergence-contract.md` when producing governed convergence
   evidence; execute `../../_refs/shared/convergence-contract.mjs` validators at that

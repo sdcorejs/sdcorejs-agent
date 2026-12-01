@@ -10,6 +10,101 @@ permissions:
   contents: read
 
 jobs:
+  ui-self-review:
+    name: UI self-review in Chromium
+    # Playwright 1.56.1 supplies the Chromium 141 binary used by the benchmark on Ubuntu 24.04.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.22.3
+      - run: npm ci --ignore-scripts
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install fixture and browser dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          deps="$RUNNER_TEMP/ui-core"
+          driver="$RUNNER_TEMP/ui-driver"
+          mkdir "$deps"
+          cp authoring/evals/ui-self-review/core-fixture/package.json "$deps/"
+          npm install --prefix "$deps" --ignore-scripts --no-audit --no-fund
+          npm install --prefix "$driver" --no-audit --no-fund playwright-core@1.56.1
+          warehouse="$RUNNER_TEMP/ui-warehouse"
+          npm install --prefix "$warehouse" --ignore-scripts --legacy-peer-deps --no-audit --no-fund \
+            @sdcorejs/angular@22.3.7 @angular/core@22.3.0 @angular/common@22.3.0 @angular/compiler@22.3.0 \
+            @angular/platform-browser@22.3.0 @angular/forms@22.3.0 @angular/cdk@22.2.1 @angular/material@22.2.1 rxjs@7.8.2 esbuild@0.27.2
+          cp authoring/evals/ui-self-review/agent-fixtures/vendor.mjs "$warehouse/vendor-entry.mjs"
+          "$warehouse/node_modules/.bin/esbuild" "$warehouse/vendor-entry.mjs" --bundle --format=esm \
+            --platform=browser --minify --outfile="$warehouse/vendor.mjs"
+          npm install --prefix "$RUNNER_TEMP/ui-release" --ignore-scripts --no-audit --no-fund sdcorejs-agent@1.1.0
+          python -m pip install playwright==1.56.0 Pillow==11.3.0
+          "$driver/node_modules/.bin/playwright-core" install --with-deps chromium
+          chromium="$(node -e 'process.stdout.write(require(process.argv[1]).chromium.executablePath())' "$driver/node_modules/playwright-core")"
+          printf 'SDCOREJS_PLAYWRIGHT_MODULE=%s/node_modules/playwright-core/index.mjs\nSDCOREJS_CHROMIUM_PATH=%s\n' "$driver" "$chromium" >> "$GITHUB_ENV"
+      - name: Exercise UI acceptance and installed Angular Core consumers
+        shell: bash
+        run: |
+          set -euo pipefail
+          node authoring/evals/ui-self-review/browser.mjs "$RUNNER_TEMP/ui-browser-results"
+          node authoring/evals/ui-self-review/browser-compare.mjs "$RUNNER_TEMP/ui-browser-results" \
+            "$RUNNER_TEMP/ui-release/node_modules/sdcorejs-agent" --timing > "$RUNNER_TEMP/ui-browser-results/comparison.json"
+          node authoring/evals/ui-self-review/core-browser.mjs "$RUNNER_TEMP/ui-core" "$RUNNER_TEMP/ui-core-results"
+          SDCOREJS_UI_CORE_DEPS="$RUNNER_TEMP/ui-core" node --test test/e2e/angular-early-core.test.mjs
+      - name: Run the installed repair loop with a real browser observer
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B authoring/evals/ui-self-review/early-loop-protocol-test.py
+          python -B authoring/evals/ui-self-review/model-family-provider-test.py
+          python -B authoring/evals/ui-self-review/model-family-matrix-test.py
+          python -B authoring/evals/ui-self-review/ui-field-transfer-test.py
+          python -B authoring/evals/ui-self-review/ui-field-transfer-ledger.py "$RUNNER_TEMP/ui-budget-prefix.sqlite"
+          node scripts/release.mjs build --tag 1.1.0 --preview --out "$RUNNER_TEMP/ui-candidate" > "$RUNNER_TEMP/ui-candidate-build.json"
+          npm install --prefix "$RUNNER_TEMP/ui-consumer" --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP/ui-candidate/sdcorejs-agent-1.1.0.tgz"
+          SDCOREJS_UI_CONSUMER_CLI="$RUNNER_TEMP/ui-consumer/node_modules/sdcorejs-agent/bin/skills.mjs" node --test test/e2e/ui-renderer-preservation.test.mjs
+          python -B authoring/evals/ui-self-review/loop-observer-e2e.py --chromium "$SDCOREJS_CHROMIUM_PATH" \
+            --cli "$RUNNER_TEMP/ui-consumer/node_modules/sdcorejs-agent/bin/skills.mjs" --out "$RUNNER_TEMP/ui-early-review" \
+            --runtime "$RUNNER_TEMP/ui-warehouse"
+          python -B authoring/evals/ui-self-review/early-loop-heldout-calibrate.py --chromium "$SDCOREJS_CHROMIUM_PATH" \
+            --output "$RUNNER_TEMP/ui-booking-calibration"
+          python -B authoring/evals/ui-self-review/model-family-calibration-ci.py "$RUNNER_TEMP/ui-family-calibration" \
+            --runtime "$RUNNER_TEMP/ui-warehouse" --chromium "$SDCOREJS_CHROMIUM_PATH"
+      - name: Replay the six agent-edited handoff screens
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp -R authoring/evals/ui-self-review/handoff-evidence "$RUNNER_TEMP/ui-handoff-replay"
+          node authoring/evals/ui-self-review/handoff-replay.mjs "$RUNNER_TEMP/ui-handoff-replay" \
+            "$GITHUB_WORKSPACE/codex" "$RUNNER_TEMP/ui-release/node_modules/sdcorejs-agent" \
+            authoring/evals/ui-self-review/handoff-replay-results.json
+      - name: Check direct completion on the nine agent-edited UI tasks and controls
+        run: |
+          node authoring/evals/ui-self-review/direct-replay.mjs \
+            authoring/evals/ui-self-review/direct-replay-evidence codex/skills \
+            "$RUNNER_TEMP/direct-replay-results.json"
+      - name: Verify recorded OpenAI trials and repair denominators
+        run: node --test authoring/evals/ui-self-review/*-receipts.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-self-review-evidence
+          path: |
+            ${{ runner.temp }}/ui-browser-results
+            ${{ runner.temp }}/ui-core-results
+            ${{ runner.temp }}/ui-handoff-replay/results.json
+            ${{ runner.temp }}/direct-replay-results.json
+            ${{ runner.temp }}/ui-early-review
+            ${{ runner.temp }}/ui-booking-calibration/summary.json
+            ${{ runner.temp }}/ui-family-calibration/summary.json
+          if-no-files-found: ignore
+
   skills:
     name: Skills and E2E
     runs-on: ubuntu-latest

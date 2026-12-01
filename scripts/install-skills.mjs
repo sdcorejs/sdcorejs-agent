@@ -14,6 +14,8 @@ const packageRoot = fileURLToPath(new URL('..', import.meta.url));
 const source = path.join(packageRoot, 'skills');
 const ownership = '.sdcorejs-agent.json';
 const usage = `Usage: sdcorejs-agent list
+       sdcorejs-agent review-ui [--guide]
+       sdcorejs-agent verify-ui [--current observer.json] < completion-input.json
        sdcorejs-agent install|uninstall --agent codex|claude-code|opencode --scope project|user [--dry-run]`;
 
 function stat(file) {
@@ -210,7 +212,15 @@ function run(args) {
 }
 
 try {
-  run(process.argv.slice(2));
+  if (process.argv[2] === 'review-ui') {
+    const { runUiReviewBridge } = await import('../skills/_refs/harness/ui-review-loop.mjs');
+    process.exitCode = await runUiReviewBridge(process.argv.slice(3));
+  } else if (process.argv[2] === 'verify-ui') {
+    const { runUiVerification } = await import('../skills/_refs/harness/verify-ui.mjs');
+    process.exitCode = runUiVerification(process.argv.slice(3));
+  } else {
+    run(process.argv.slice(2));
+  }
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

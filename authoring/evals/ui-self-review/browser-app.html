@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en" data-build="__BUILD__">
+<meta charset="utf-8">
+<title>Purchasing workspace</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; display: flex; color: #182333; background: #edf2f6; font: 16px/1.5 system-ui, sans-serif; }
+  aside { width: 190px; flex: none; padding: 16px; }
+  main { flex: 1; min-width: 0; background: white; }
+  main.editor { flex: none; width: 470px; }
+  .shell { padding: 16px; }
+  h1, h2 { margin: 0 0 10px; }
+  h1 { font-size: 22px; }
+  h2 { font-size: 18px; }
+  button, input { font: inherit; }
+  button { padding: 3px 8px; }
+  button, input, .scroll { border: 1px solid #8190a2; border-radius: 3px; }
+  .toolbar { display: flex; gap: 8px; }
+  #editor button span { display: inline-block; overflow: hidden; white-space: nowrap; font: 16px monospace; vertical-align: middle; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th, td { border: 1px solid #b3bdc5; padding: 6px; text-align: left; }
+  td button { position: relative; z-index: 1; }
+  .wide table { min-width: 1190px; }
+  .wide table col:first-child { width: 320px; }
+  small { display: block; }
+  .product { display: grid; grid-template-columns: 82px minmax(0,1fr) 112px 78px; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid #bec8d1; }
+  .product-name { overflow-wrap: anywhere; line-height: 24px; }
+  label, input { display: block; }
+  input { padding: 4px; }
+  form { width: 280px; }
+  #error { color: #92252b; line-height: 20px; }
+  section[data-group] { padding: 8px; margin-block: 6px; border: 1px solid #a4b3bf; }
+  section[data-group] button { margin-left: 8px; }
+  __STYLES__
+</style>
+<aside>Purchasing workspace</aside>
+<main><div class="shell"><div class="panel"><h1></h1><div id="content"></div><output aria-live="polite"></output></div></div></main>
+<script>
+  const main = document.querySelector('main');
+  const body = document.querySelector('#content');
+  const heading = document.querySelector('h1');
+  const result = document.querySelector('output');
+  const page = location.pathname.split('/').at(-1);
+  const query = new URLSearchParams(location.search);
+  const fixture = query.get('fixture') || 'typical';
+  const drift = document.documentElement.dataset.build === 'drift';
+  const data = __FIXTURES__;
+  main.className = page;
+  if (page !== 'login') main.dataset.persona = page === 'invoices' ? 'purchasing-reader' : 'purchasing-editor';
+  if (query.has('hide-sidebar')) document.querySelector('aside').hidden = true;
+  function button(label, action) {
+    const element = document.createElement('button');
+    element.textContent = label;
+    element.onclick = action;
+    return element;
+  }
+  function showInvoices(items) {
+    body.innerHTML = '<div class="scroll" tabindex="0" aria-label="Invoices"><table><colgroup><col style="width:18%"><col style="width:29%"><col style="width:21%"><col style="width:16%"><col></colgroup><thead><tr><th>Invoice</th><th>Description</th><th>Amount</th><th>Confirmed</th><th>Action</th></tr></thead><tbody></tbody></table></div>';
+    if (query.get('layout') === 'wide') {
+      body.className = 'wide';
+      body.querySelector('col').style.width = '320px';
+    }
+    const missing = (value, formatted) => ((drift && !value) || value == null || value === '') ? 'Missing' : formatted;
+    for (const item of items) {
+      const row = body.querySelector('tbody').insertRow();
+      row.dataset.id = item.id;
+      for (const value of [item.id, item.description, missing(item.amount, item.amount + ' USD'), missing(item.confirmed, item.confirmed ? 'Yes' : 'No')]) {
+        const text = document.createElement('span');
+        text.textContent = value;
+        row.insertCell().append(text);
+      }
+      const note = document.createElement('small');
+      note.textContent = missing(item.note, item.note);
+      row.cells[1].append(note);
+      const open = button('Open', () => { result.textContent = 'Viewing ' + item.id; });
+      open.setAttribute('aria-label', 'Open ' + item.id);
+      row.insertCell().append(open);
+    }
+    if (drift && fixture === 'boundary' && items.length === 2) {
+      const [first, second] = body.querySelector('tbody').rows;
+      const open = first.querySelector('button');
+      const own = open.getBoundingClientRect(), other = second.getBoundingClientRect();
+      open.style.transform = 'translateY(' + (other.top + other.height / 2 - own.top - own.height / 2) + 'px)';
+      second.querySelector('button').style.visibility = 'hidden';
+    }
+  }
+  async function loadInvoices() {
+    const status = document.createElement('p');
+    status.setAttribute('role', 'status');
+    status.textContent = drift ? 'No invoices yet' : 'Loading invoices';
+    body.replaceChildren(status);
+    try {
+      const response = await fetch('/api/invoices' + location.search);
+      if (!response.ok) throw new Error('Load failed');
+      const { items, partial } = await response.json();
+      if (items.length) {
+        showInvoices(items);
+        if (partial && !drift) { status.textContent = 'Some invoices could not be loaded'; body.prepend(status); }
+      } else if (query.has('filter') && !drift) {
+        status.textContent = 'No invoices match this filter';
+        body.append(button('Clear filter', () => { location.search = '?fixture=typical'; }));
+      } else {
+        status.textContent = 'No invoices yet';
+      }
+    } catch {
+      status.textContent = drift ? 'No invoices yet' : 'Could not load invoices';
+      if (!drift) body.append(button('Retry', loadInvoices));
+    }
+    body.dataset.settled = 'true';
+  }
+  if (page === 'editor') {
+    heading.textContent = 'Edit listing';
+    body.innerHTML = '<p>Choose how to save the listing.</p><div id="editor" class="toolbar"><button><span>Save draft</span></button><button><span>Save and publish</span></button></div>';
+    const [draft, publish] = body.querySelectorAll('button');
+    draft.onclick = () => { result.textContent = 'Draft saved'; };
+    publish.onclick = () => { result.textContent = 'Published'; };
+  } else if (page === 'invoices') {
+    heading.textContent = 'Invoices';
+    loadInvoices();
+  } else if (page === 'catalog') {
+    heading.textContent = 'Choose a product';
+    body.innerHTML = '<div class="toolbar"><button>Expand filters</button><button>Reset</button></div><p id="filters" hidden>All products</p>';
+    const [expand, reset] = body.querySelectorAll('button');
+    function showFilters(open) {
+      expand.setAttribute('aria-expanded', String(open));
+      expand.textContent = open ? 'Collapse filters' : 'Expand filters';
+      document.querySelector('#filters').hidden = !open;
+    }
+    showFilters(false);
+    expand.onclick = () => showFilters(expand.getAttribute('aria-expanded') !== 'true');
+    reset.onclick = () => showFilters(false);
+    for (const item of data.products[fixture]) {
+      const row = document.createElement('div');
+      row.className = 'product';
+      row.dataset.code = item.code;
+      row.innerHTML = '<span class="code"></span><span class="product-name"></span><span class="price"></span>';
+      row.querySelector('.code').textContent = item.code;
+      row.querySelector('.price').textContent = item.price + ' USD';
+      const split = item.name.lastIndexOf(', ') + 2;
+      const pack = document.createElement('span');
+      pack.textContent = item.name.slice(split);
+      row.querySelector('.product-name').append(item.name.slice(0, split), pack);
+      row.append(button('Choose', () => { result.textContent = 'Selected ' + item.code; }));
+      body.append(row);
+    }
+  } else if (page === 'purchase-requests') {
+    heading.textContent = 'Purchase requests';
+    body.textContent = 'No pending requests';
+  } else if (page === 'groups') {
+    heading.textContent = 'Payment queue';
+    for (const { group } of data.groups[fixture]) {
+      const section = document.createElement('section');
+      section.dataset.group = group;
+      const title = document.createElement('h2');
+      title.textContent = group;
+      section.append(title);
+      body.append(section);
+    }
+    for (const [index, item] of data.groups[fixture].entries()) {
+      const row = document.createElement('p');
+      row.textContent = item.id;
+      row.append(button('Open ' + item.id, () => { result.textContent = 'Viewing ' + item.id; }));
+      body.querySelectorAll('section')[drift ? 1 - index : index].append(row);
+    }
+  } else if (page === 'form') {
+    heading.textContent = 'Update account';
+    body.innerHTML = '<form><label for="code">Account code</label><input id="code"><p id="error" hidden>Use an account code with at least six characters so the correct account can be identified before saving.</p><label for="memo">Memo</label><input id="memo"><button>Save account</button></form>';
+    const form = body.querySelector('form'), code = form.querySelector('#code'), memo = form.querySelector('#memo'), error = form.querySelector('#error');
+    form.onsubmit = event => {
+      event.preventDefault();
+      const invalid = code.value.length < 6;
+      error.hidden = !invalid;
+      for (const field of [code, memo]) field.removeAttribute('aria-describedby');
+      code.setAttribute('aria-invalid', String(invalid));
+      if (invalid) {
+        const owner = drift ? memo : code;
+        owner.after(error);
+        owner.setAttribute('aria-describedby', error.id);
+        owner.focus();
+      } else { result.textContent = 'Account saved'; }
+    };
+  } else if (page === 'login') {
+    heading.textContent = 'Sign in';
+  }
+</script>
+</html>

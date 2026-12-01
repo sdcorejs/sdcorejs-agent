@@ -34,6 +34,10 @@ installation/submission. Public ChatGPT/Codex listing requires OpenAI scans,
 publisher verification and review; possessing a ZIP is not directory approval.
 See the [release guide](https://github.com/sdcorejs/sdcorejs-agent/blob/main/docs/RELEASE_PROCESS.md).
 
+For direct implementation sessions, `sdcorejs-agent verify-ui --current observer.json < review.json` checks the review against the checkout and browser measurements saved by the observer. A trusted host can also pipe the combined `completion-input.json` to `sdcorejs-agent verify-ui`. Exit `0` means the requested completion cleared the check, `1` means delivery remains partial, and `2` indicates invalid command input. The input contract is in `skills/_refs/harness/communication-economy.md` under **Implementation completion**.
+
+For material UI work, load `sdcorejs-agent review-ui --guide` into the implementation session once before editing. Skill-only hosts can read `skills/_refs/shared/ui-implementation-brief.md`. At the first runnable change, connect the host's browser, existing implementation session and focused tests to `sdcorejs-agent review-ui`. The JSON Lines protocol is documented under **Early UI review** in `skills/_refs/harness/communication-economy.md`. Interactive agents follow the same procedure using their own browser and editor.
+
 ## Capabilities and license
 
 Your host supplies the model, tools and permissions. Local helpers require Node;

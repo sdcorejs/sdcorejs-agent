@@ -32,6 +32,7 @@ session instructions or turn optional simplify/docs choices into blockers.
 - Tests use the risk-appropriate agreed strategy (TDD or post-hoc). Existing
   focused tests may suffice for low-risk changes; skip reasons remain visible.
   Silence does not authorize an optional effect or waive required verification.
+- For material UI, start with the [working renderer and its visible data](ui-implementation-brief.md). Apply [UI self-review to the first runnable change](ui-self-review.md#first-runnable-change), including when independent Review is skipped. After the last edit, request the [current completion check](ui-self-review.md#direct-completion). Repeat any missing observation on its named record and state. Return partial while a required outcome remains failed or unverified.
 - Code documentation is automatic for Angular/NestJS/Next.js source-code
   changes. It is not optional in this gate and does not require approval.
 - Apply existing documentation authority first. For new unresolved scope read

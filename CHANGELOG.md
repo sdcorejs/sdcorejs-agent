@@ -7,6 +7,24 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+## 1.1.1 — 2026-12-01
+
+- On new screens and substantial UI changes, the implementer checks the first
+  runnable version with typical and plausible boundary data. It reopens the
+  affected route and state after a repair and reports any outstanding visual
+  check at delivery. Hosts can drive this flow with `sdcorejs-agent review-ui`
+  and check completion against current evidence with `sdcorejs-agent verify-ui`.
+- In Angular projects using Core UI, the implementer traces controls and services
+  to the installed declarations. The guide covers visible fields and formatting
+  when reusing or replacing a renderer, including zero, false and missing values.
+- Delivery checks now retain a failing browser observation when another capture
+  passes on the same revision, fixture and screen state.
+- The matched native OpenAI benchmark compared two development previews. Both
+  passed strict final acceptance on 8 of 9 tasks. Explicit final browser observations rose
+  from 5 to 8 of 9. The Luna picker still omitted quantity and availability.
+  [Benchmark results and scope](authoring/evals/ui-self-review/ui-field-transfer-results.md)
+- GitHub Release downloads now include every file listed in `SHA256SUMS`.
+
 ## 1.1.0 — 2026-11-25
 
 - Simplify guides ordinary coding before the first production edit. Trace callers,

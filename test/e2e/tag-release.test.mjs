@@ -79,6 +79,28 @@ test('real archives carry tag versions, all public skills and refs, without auth
   assert.equal(json(path.join(pkgRoot, 'plugin.json')).name, 'sdcorejs-agent');
   assert.ok(existsSync(path.join(pkgRoot, 'skills/sdcorejs-design/SKILL.md')));
   assert.ok(existsSync(path.join(pkgRoot, 'skills/_refs/design/visual-library/select-patterns.mjs')));
+  const command = path.join(pkgRoot, 'bin/skills.mjs');
+  const noProof = spawnSync(process.execPath, [command, 'verify-ui'], {
+    input: JSON.stringify({ current: { changed_paths: [{ path: 'src/app/orders/page.tsx', status: 'A' }] } }), encoding: 'utf8',
+  });
+  assert.equal(noProof.status, 1, noProof.stderr);
+  assert.equal(JSON.parse(noProof.stdout).status, 'partial');
+  assert.equal(JSON.parse(noProof.stdout).ui_status, 'UNVERIFIED');
+  const earlyHelp = spawnSync(process.execPath, [command, 'review-ui', '--help'], { encoding: 'utf8' });
+  assert.equal(earlyHelp.status, 0, earlyHelp.stderr);
+  assert.match(earlyHelp.stdout, /observe/i);
+  const startGuide = spawnSync(process.execPath, [command, 'review-ui', '--guide'], {
+    cwd: work, input: 'private-project-context', encoding: 'utf8',
+  });
+  assert.equal(startGuide.status, 0, startGuide.stderr);
+  assert.equal(startGuide.stdout, readFileSync(path.join(pkgRoot, 'skills/_refs/shared/ui-implementation-brief.md'), 'utf8'));
+  assert.ok(Buffer.byteLength(startGuide.stdout) <= 1250, 'first-turn guidance must fit the compact host budget');
+  assert.doesNotMatch(startGuide.stdout, /private-project-context/);
+  const brokenFrame = spawnSync(process.execPath, [command, 'review-ui'], {
+    input: 'invalid-private-fixture-label\n', encoding: 'utf8',
+  });
+  assert.equal(brokenFrame.status, 2);
+  assert.doesNotMatch(brokenFrame.stderr + brokenFrame.stdout, /invalid-private-fixture-label/);
   // Exercise a shipped helper using only the extracted payload.
   execFileSync(process.execPath, [path.join(pkgRoot, 'skills/_refs/design/visual-library/select-patterns.mjs'), 'business-app', 'manage-records']);
   for (const name of ['authoring', 'node_modules', '.git', 'hooks', 'site', 'test', '.sdcorejs']) {
@@ -90,7 +112,16 @@ test('real archives carry tag versions, all public skills and refs, without auth
   assert.equal(openai.version, '1.0.0');
   assert.equal(openai.name, pkg.name);
   assert.equal(openai.extensions['com.openai'].interface.logo, './assets/logo.png');
-  assert.ok(readFileSync(path.join(work, 'first', 'SHA256SUMS'), 'utf8').includes('  release-notes.md\n'));
+  const checksums = readFileSync(path.join(work, 'first', 'SHA256SUMS'), 'utf8').trimEnd().split('\n');
+  const expectedAssets = ['SHA256SUMS', ...checksums.map(line => line.split('  ')[1])];
+  assert.ok(expectedAssets.includes('release-notes.md'));
+  const workflow = parse(readFileSync(path.join(root, '.github/workflows/release.yml'), 'utf8'));
+  const attach = workflow.jobs.publish.steps.find(step => step.run?.includes('gh release create'));
+  // The release body can change on GitHub. Only positional file arguments become downloadable assets.
+  const upload = attach.run.split('gh release create')[1].replace(/--notes-file\s+"[^"]+"/u, '');
+  const assets = Array.from(upload.matchAll(/"\$RELEASE_DIR\/([^"]+)"/gu),
+    ([, name]) => name.replace('$RELEASE_TAG', result.version));
+  assert.deepEqual(assets.sort(), expectedAssets.sort(), 'GitHub Release downloads must verify with SHA256SUMS');
   const claude = execFileSync('python3', ['-c', 'import zipfile,sys; z=zipfile.ZipFile(sys.argv[1]); assert {"README.md",".claude-plugin/icon.png"} <= set(z.namelist()); print(z.read(".claude-plugin/plugin.json").decode())', path.join(work, 'first', 'sdcorejs-agent-claude-1.0.0.zip')], { encoding: 'utf8' });
   assert.equal(JSON.parse(claude).version, '1.0.0');
   // Claude invokes the polyglot wrapper through the platform shell.

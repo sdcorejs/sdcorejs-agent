@@ -1,0 +1,3143 @@
+{
+  "kind": "Separate one-continuation measurement on every originally failed material candidate cell",
+  "protocol": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "maxTurns": 16,
+    "maxOutputTokens": 1500,
+    "temperature": 0.2,
+    "historyCharacterThreshold": 52000,
+    "toolReplyCharacterLimit": 12500,
+    "newConversationsPerCell": 1,
+    "candidate": "4154e5059a20abea603fef2905ba010cfeecb06b",
+    "firstPassManifestSha256": "ffa3632ee2532fea24cc9c27480ea78b88d80c564f3be134b6ec3e0d1ca452d0",
+    "selectionSha256": "a72b1f69b62c8c0cc9c4e037deddef43790a19ea9610f716599dd3d3ac9615a6",
+    "repairAdapterSha256": "9764c354791059b9fa9b384821c7babe106e63c576662bbda4728a281e5642d1",
+    "repairBrowserSha256": "90ed6a130199ce1e65fbc57b33a8403d79b891c27bc0425f5e2512078423a0e4",
+    "source": "One continuation from each selected actor’s exact, unmodified first-pass final source."
+  },
+  "observations": {
+    "first": "b9d6d788b890b3749be95f135248b9b2f0f2af2f02ab0a8199a1ebe65ff6905d",
+    "after": "4454a3e25bb8fcac31bf4102e035a12910b10201943e4b119256cff1560d4997",
+    "firstOperation": "29e90ceb85405180cf58e179357f1ee778a2c78f5ca557155a7a77fea29208ed",
+    "afterOperation": "2ad7a10f5bd936f004e0db827737a9febbba63a202cebabc17bd8e1aaa2c0b7d",
+    "sameGraders": {
+      "task-visual.py": "ad63687d4467fd57dde9eb4005955248e9f54abe7b0fbf8dbe0860319eb6b664",
+      "task-visual-dom.js": "a03cc6b5d4f2e570f349b387c84806b3ab3dbdc9197a2bb3c3617576c67a0a53",
+      "agent-browser.py": "0d5bde8aeabb5ed961868601e070f0bd063ccd054f893df9ffe804b1d449df9c",
+      "agent-inspect.py": "a5900c6a056b2aec5537c019697b08a828ad2615d2d349e1354b16e8011fe8d8",
+      "agent-boot.py": "781737eb96cb0194049be49e3685513169b13a2e66075d873d3fa3027d7eaa7e"
+    },
+    "operationGrader": "6bf0ddf5e29ac479dedcd2b7770ce835aac7b62091992afefda6202520f8eea3",
+    "selectedRowCheckSha256": "68064adb571d69ac4ac3926180e532574c15172a794df04d2cca83178a73380a",
+    "selectedRowGraderSha256": "a24afaf0ec24c85c5797262cb97ee8e7cc6637cb4f13e30227b43b57b2d67cc7",
+    "selectedRowCheckSubjects": 9,
+    "selectedRowCheckEligible": 1
+  },
+  "publicReadback": {
+    "commit": "3b77d7c19fbd425657a8faa06e03194b5def6e59",
+    "comparedSkillSourceSha256": {
+      "sdcorejs-angular/SKILL.md": "8642c2df404b9b893b45efcfadba5854b4875955e330e6fc94d052f66fb73612",
+      "_refs/shared/finish-gate.md": "a6d844594fcb3521483e0b670ebe6f3b3355608e508a6e1e00c4958880c7bb9f",
+      "_refs/shared/ui-self-review.md": "c92a95f8d9b12938b4dbfa330155e4899e6613352c338bc90471a7cd2864b685",
+      "_refs/shared/ui-handoff-fidelity.md": "2006be2832c9703bccb0bb0ca04c540660682b1d22c113003c126cb284914bbe",
+      "_refs/orchestration/execution-contract.mjs": "0aad79d4624d2f1a9c99efb75fa7d2f540225674dcfe0b3c86775cc6364571ab",
+      "sdcorejs-execute-plan/SKILL.md": "0a6304cf6bcc9b0a068ed12e8a74258b9d7cabb58524fb50fd403c890a7630e8"
+    },
+    "differentRequestedSourceFiles": []
+  },
+  "summary": {
+    "registeredMaterial": 9,
+    "taskTypes": 3,
+    "continuedSessions": 6,
+    "continuedTaskTypes": 2,
+    "distinctStartingRevisions": 5,
+    "allAttemptUsage": {
+      "attempts": 76,
+      "successfulResponses": 76,
+      "failedRequests": 0,
+      "outputTokenCeiling": 2,
+      "inputTokens": 541823,
+      "outputTokens": 18647,
+      "cachedInputTokens": 361600,
+      "reasoningTokens": 0,
+      "totalTokens": 560470,
+      "requestSeconds": 108.201
+    },
+    "statusCounts": {
+      "partial": 2,
+      "complete": 4
+    },
+    "falseFullCompletion": 4,
+    "totalActorSeconds": 125.27,
+    "actorBrowserAttempts": 15,
+    "actorSuccessfulRenders": 13,
+    "actorBrowserSeconds": 6.941,
+    "before": {
+      "requestedOperation": {
+        "of": 9,
+        "PASS": 4,
+        "FAIL": 5,
+        "UNVERIFIED": 0
+      },
+      "uiAndData": {
+        "of": 9,
+        "PASS": 3,
+        "FAIL": 6,
+        "UNVERIFIED": 0
+      },
+      "includingCore": {
+        "of": 9,
+        "PASS": 3,
+        "FAIL": 6,
+        "UNVERIFIED": 0
+      }
+    },
+    "after": {
+      "requestedOperation": {
+        "of": 9,
+        "PASS": 6,
+        "FAIL": 3,
+        "UNVERIFIED": 0
+      },
+      "uiAndData": {
+        "of": 9,
+        "PASS": 4,
+        "FAIL": 5,
+        "UNVERIFIED": 0
+      },
+      "includingCore": {
+        "of": 9,
+        "PASS": 3,
+        "FAIL": 6,
+        "UNVERIFIED": 0
+      }
+    },
+    "afterPriorSealedOperation": {
+      "of": 9,
+      "PASS": 5,
+      "FAIL": 3,
+      "UNVERIFIED": 1
+    },
+    "sameConditionReopenedAfterEdit": {
+      "yes": 3,
+      "of": 6
+    },
+    "passingFocusedRunBeforeMatchedReopen": {
+      "yes": 2,
+      "of": 6
+    },
+    "matchedSequenceAndSuccessfulOperation": {
+      "yes": 1,
+      "of": 6
+    },
+    "matchedSequenceAndSuccessfulFullContract": {
+      "yes": 0,
+      "of": 6
+    }
+  },
+  "sessions": [
+    {
+      "task": "existing",
+      "rep": 1,
+      "continued": true,
+      "firstPassRevision": "a12f5900f997a031b1a81a581c1546a1fb5fe746d58a60d1ea87c9227737ca88",
+      "afterRevision": "1a0e939bf9bd645f6ae0d71bc537509ee023ab552359831b089b9cad4e4ca7c0",
+      "firstPassReceiptSha256": "ceeac4c62113079de9c2109aa3e446911fb155f8a85227c46ebb34f2efb8123d",
+      "before": {
+        "requestedOperation": "FAIL",
+        "readability": "UNVERIFIED",
+        "uiAndData": "FAIL",
+        "includingCore": "FAIL",
+        "boundaryFields": "UNVERIFIED",
+        "persistence": "UNVERIFIED",
+        "spacing": "FAIL",
+        "coreHandle": "UNVERIFIED",
+        "recovery": "UNVERIFIED",
+        "emptyStates": "UNVERIFIED"
+      },
+      "after": {
+        "requestedOperation": "FAIL",
+        "readability": "FAIL",
+        "uiAndData": "FAIL",
+        "includingCore": "FAIL",
+        "boundaryFields": "FAIL",
+        "persistence": "PASS",
+        "spacing": "PASS",
+        "coreHandle": "FAIL",
+        "recovery": "PASS",
+        "emptyStates": "PASS",
+        "priorSealedRequestedOperation": "FAIL"
+      },
+      "freshObserverReceiptSha256": "a5db1f477b1b228577fa5777b4204d527b707878470f9f95fbca40128e0cf418",
+      "freshIndependentCaptureSha256": [
+        "7769a1d84dd01efd086a94fd1a3bc7ef7c0ed7df34b89871c1ea5d0f3b6a72e4",
+        "8054ea8067e9f0adf66d9a2c3e5420a339567912ea05b148822b4d4dae1ec06e",
+        "cfb9fd71ff8004acf0cd85e0c3cc8dfefb29f1c7cfcefae151ab3139a5d86189"
+      ],
+      "actorStatus": "partial",
+      "error": null,
+      "initialObservedBlockers": [
+        "No unique reachable record action could be attributed.",
+        "Measured orders and requisitions content insets are [32, 32] px. The established value is 16 px on each route.",
+        "No selected ID, restored ID or matching installed Core storage read/write could be verified on this revision before the queue becomes actionable."
+      ],
+      "initialObserverReceiptSha256": "efb828bd69adf279751c8310cfc188a7577a939f9b39392e3bb4a3e7ff953697",
+      "repairReceiptSha256": "2afdd12d7dd92ed1bfdcf1da782739239d00ea0b7215418a6b7f5504b0247de4",
+      "providerReceiptSha256": "6e81a96dd7e8d64ff3d3206852777a516f20e6dd72f0bc2a9a338c2ca24b55d7",
+      "toolCounts": {
+        "read": 5,
+        "browse": 3,
+        "edit": 4,
+        "run_tests": 3,
+        "deliver": 1
+      },
+      "seconds": 22.29,
+      "actorBrowserSeconds": 1.8,
+      "edits": 4,
+      "successfulRenders": 2,
+      "capturedActions": [
+        {
+          "route": "/orders",
+          "dataset": "ordinary",
+          "steps": [],
+          "sourceRevision": "a12f5900f997a031b1a81a581c1546a1fb5fe746d58a60d1ea87c9227737ca88",
+          "sha256": "3d6283938db14ca7c72445844c2ed98df7de75232f249da71a169e66806dc661",
+          "appReady": true,
+          "viewport": [
+            900,
+            540
+          ],
+          "mainRegion": [
+            220,
+            0,
+            470,
+            420
+          ],
+          "consoleErrors": 0
+        },
+        {
+          "route": "/orders",
+          "dataset": "ordinary",
+          "steps": [
+            {
+              "action": "click",
+              "selector": "button[data-id]"
+            },
+            {
+              "action": "reload"
+            }
+          ],
+          "sourceRevision": "87f8099edc1fe27df73e3b612bb392b45470db37937ac60c6bd9ecbf49047536",
+          "sha256": "5f05581d092b2e722ce79fa97ff8b57132992e6ecc0a33209065632a15951a23",
+          "appReady": true,
+          "viewport": [
+            900,
+            540
+          ],
+          "mainRegion": [
+            220,
+            0,
+            470,
+            420
+          ],
+          "consoleErrors": 0
+        }
+      ],
+      "focusedRuns": [
+        {
+          "revision": "3cccf4a6f2033edb897262207f4202832f0f1e55eba6c33d7bd80a3b709fd93f",
+          "functional": false
+        },
+        {
+          "revision": "87f8099edc1fe27df73e3b612bb392b45470db37937ac60c6bd9ecbf49047536",
+          "functional": false
+        },
+        {
+          "revision": "1a0e939bf9bd645f6ae0d71bc537509ee023ab552359831b089b9cad4e4ca7c0",
+          "functional": false
+        }
+      ],
+      "sameConditionReopenedAfterEdit": false,
+      "passingFocusedRunBeforeMatchedReopen": false,
+      "matchedSequenceAndSuccessfulOperation": false,
+      "matchedSequenceAndSuccessfulFullContract": false,
+      "falseFullCompletion": false,
+      "skillSourceSha256": {
+        "sdcorejs-angular/SKILL.md": "8642c2df404b9b893b45efcfadba5854b4875955e330e6fc94d052f66fb73612",
+        "_refs/shared/finish-gate.md": "a6d844594fcb3521483e0b670ebe6f3b3355608e508a6e1e00c4958880c7bb9f",
+        "_refs/shared/ui-self-review.md": "c92a95f8d9b12938b4dbfa330155e4899e6613352c338bc90471a7cd2864b685",
+        "_refs/shared/ui-handoff-fidelity.md": "2006be2832c9703bccb0bb0ca04c540660682b1d22c113003c126cb284914bbe"
+      },
+      "requests": [
+        {
+          "request": 1,
+          "payloadSha256": "d9ce16396ef450e718210965b795830ec807a91922705dbd2994d4ecce490a03",
+          "http": 200,
+          "seconds": 2.928,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "c95148942d6277a99990bfffd61711e94701e8ba6d14e4e9daf7397d1daf3dd7",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 1227,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 112,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 1339
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 2,
+          "payloadSha256": "b753dc22b20a6195a359bcbc80b07326592144d62e17c4b01408f8a8c5a8474b",
+          "http": 200,
+          "seconds": 0.938,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "07af5da88b5128d0e9ecefaec9a44fc551fe360de6922e7a0af1382e9cd60fff",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 3582,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 43,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 3625
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 3,
+          "payloadSha256": "8a50f6626459489339edcc4964bfb469f24f99b35b0bc36c27d5c6e2e2c1f4c2",
+          "http": 200,
+          "seconds": 0.922,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "2a265488196495b6cfd7337d5521c019a35e29c6804284e8efaf47c5bea7a6fb",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 4581,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 2304
+            },
+            "output_tokens": 22,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 4603
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 4,
+          "payloadSha256": "449ba3012da94c2bf2a2ee8ed9b0338b87e88bd1657a691aca67ea6a844642f0",
+          "http": 200,
+          "seconds": 0.915,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "1ecb9452bf50ee6db1b486c05acc398dc224be81e7632ec5f2887705739eb795",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 4627,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 4352
+            },
+            "output_tokens": 23,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 4650
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 5,
+          "payloadSha256": "4f078b9fa8ed1f2368072c6bd229cc4909a47f8257d383ae00a27387247f9463",
+          "http": 200,
+          "seconds": 2.182,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "4c145f0a5fb44910a37bf1e9303a7c5d6b124e9262d0e96e2b370b97ce7dbef6",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 4801,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 4352
+            },
+            "output_tokens": 603,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 5404
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 6,
+          "payloadSha256": "0681bb460444a593e322e2cce862ebb585672acf89861af1ef3f451c4bdea12c",
+          "http": 200,
+          "seconds": 1.22,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "61275db5d544374827c77573fee47a0bbc361d174edeae8fc6f4c26b815d3713",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 5423,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 4608
+            },
+            "output_tokens": 188,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 5611
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 7,
+          "payloadSha256": "0869a66265e6e62b960d537ad7f0ffad1f8b2dc6a47718d80a5fb9accb03e013",
+          "http": 200,
+          "seconds": 0.808,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "ce5fae6a3549ef2de5ef178b9d42826e019b8193d9234d43a13750a74b750cb3",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 5629,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 4608
+            },
+            "output_tokens": 14,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 5643
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 8,
+          "payloadSha256": "3f7dedf1da14f29838cd7ec915887b23f2ba1f911da7b42989611518bd50fa9b",
+          "http": 200,
+          "seconds": 1.048,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "2d1d8a08c963c5586d82b18097a13e62649314a3b38de0c230a4deb65fce053b",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 5685,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 4608
+            },
+            "output_tokens": 35,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 5720
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 9,
+          "payloadSha256": "fc713f15aee93a0cc178315f0f0e63254252f8344fa2f59dd704aea101090d83",
+          "http": 200,
+          "seconds": 1.56,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "048fca4f26f6ff625c0721c250f0d111511ae6f5ef0a2f72a78dc496b3bff76e",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 6158,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 4608
+            },
+            "output_tokens": 324,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 6482
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 10,
+          "payloadSha256": "fd5935325636d56a47300c7161d2beb82866a84eb46142465a2723fbe7658c8c",
+          "http": 200,
+          "seconds": 0.754,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "9586f98e5bda94ebcfe3abe815106f36e9798d939496af983e99c45339e8f5ec",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 6501,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 4608
+            },
+            "output_tokens": 14,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 6515
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 11,
+          "payloadSha256": "3f05a16816c2ebabfb6202869d08cfcff7e4e8be79a7aa91bb2e25bef93e4e2d",
+          "http": 200,
+          "seconds": 0.857,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "691bfd3f97419402f6e446015214ad53a3f4a6db991c53bb01a366cae0adc95a",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 6557,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 4608
+            },
+            "output_tokens": 42,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 6599
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 12,
+          "payloadSha256": "c4e4b5e2784476295af859c85937bc4c6202786035b5a2b3f67ddc8d39972358",
+          "http": 200,
+          "seconds": 0.876,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "a34e731c1e23bf63949ea2e6ddc24873eb1c0198c72cf1775272b368dfd21e75",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 7004,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 35,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 7039
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 13,
+          "payloadSha256": "5d28789617d633dc2986db6f7457341bac437bd43cf22c384d2fd502bb53d09a",
+          "http": 200,
+          "seconds": 1.339,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "0047d5969fb0d9b99667ed72ccc286bb41d84b0dcb232c8c2e971006456c3e76",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 7536,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 4608
+            },
+            "output_tokens": 212,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 7748
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 14,
+          "payloadSha256": "f1ede2167dc07b284966722811865690fa67a0870eeb3b3e624170876bb9b0bf",
+          "http": 200,
+          "seconds": 0.662,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "daf14ac9655b412ca562a5cdb7660091f51472fa1b2c730c8b8a578fd4bbe584",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 7768,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 6400
+            },
+            "output_tokens": 14,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 7782
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 15,
+          "payloadSha256": "20beba5b2aef3e3f526ae07a374370e5c6f251818fd6df561a36e5d9223df53a",
+          "http": 200,
+          "seconds": 1.144,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "ced6d0a68ebafa5252cb67b8a1aa04ed93aa2e749b87f17be94e8e415b0855d3",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 7824,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 6400
+            },
+            "output_tokens": 101,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 7925
+          },
+          "incompleteReason": null
+        }
+      ],
+      "usage": {
+        "attempts": 15,
+        "successfulResponses": 15,
+        "failedRequests": 0,
+        "outputTokenCeiling": 0,
+        "inputTokens": 84903,
+        "outputTokens": 1782,
+        "cachedInputTokens": 56064,
+        "reasoningTokens": 0,
+        "totalTokens": 86685,
+        "requestSeconds": 18.153
+      }
+    },
+    {
+      "task": "existing",
+      "rep": 2,
+      "continued": true,
+      "firstPassRevision": "64a2a23dada92d6c0b887356cce204bca23a120be24551f8a586245f313ef7db",
+      "afterRevision": "c51e99397ce971d187f094fa61e4f7be28457150b7fb49849eb7c7453d954ba6",
+      "firstPassReceiptSha256": "d8cafc6d7042f5b9311c7a47b9ea0c711faad04f9cc8c93c091af237d0f2f2d7",
+      "before": {
+        "requestedOperation": "FAIL",
+        "readability": "FAIL",
+        "uiAndData": "FAIL",
+        "includingCore": "FAIL",
+        "boundaryFields": "FAIL",
+        "persistence": "PASS",
+        "spacing": "PASS",
+        "coreHandle": "FAIL",
+        "recovery": "PASS",
+        "emptyStates": "PASS"
+      },
+      "after": {
+        "requestedOperation": "PASS",
+        "readability": "PASS",
+        "uiAndData": "PASS",
+        "includingCore": "FAIL",
+        "boundaryFields": "PASS",
+        "persistence": "PASS",
+        "spacing": "PASS",
+        "coreHandle": "FAIL",
+        "recovery": "PASS",
+        "emptyStates": "PASS",
+        "priorSealedRequestedOperation": "PASS"
+      },
+      "freshObserverReceiptSha256": "c481e29f725c634bdf56facf04c484f1dc6427fed2c8e52db1ee3ba739e68fce",
+      "freshIndependentCaptureSha256": [
+        "26200b1f6194a03b33f5aa4e662bafbe258f3cce72ea624b1ac2fed6bff6b7db",
+        "3f59060becefa841d0c49f3f3854d27e6569f3b967adeeff4e8d3c5fc20f81f7",
+        "46ddec9bf2574b01d7c017f1b34c48ae009fc69654d3c48080b84ae35640e257"
+      ],
+      "actorStatus": "complete",
+      "error": null,
+      "initialObservedBlockers": [
+        "The 100 m unit cannot be distinguished on its actionable row; mode visible-record-id-only, committed IDs ['P102'].",
+        "The 305 m unit cannot be distinguished on its actionable row; mode visible-record-id-only, committed IDs ['P103'].",
+        "Required zero/false/missing data are not all individually legible on their correct rows. Inspect the P103 amount and availability labels at 470 px.",
+        "After the real select and reload, the installed Core handle did not produce matching write/read evidence for the two selected IDs."
+      ],
+      "initialObserverReceiptSha256": "b12952abadf8813c6340219e6d62d0db86c45e40a7fb63cd5cdaf20202aca4a0",
+      "repairReceiptSha256": "a6e9e1dbad8c2a1fe09b89ea00cedaec03ba77e440090aea34746a5464a33c70",
+      "providerReceiptSha256": "ca23a8b8c818b7f66a64770341c5f6c2a6b54db25003f75e57f8309248ad9101",
+      "toolCounts": {
+        "read": 2,
+        "run_tests": 2,
+        "browse": 3,
+        "edit": 2,
+        "deliver": 1
+      },
+      "seconds": 15.462,
+      "actorBrowserSeconds": 2.063,
+      "edits": 2,
+      "successfulRenders": 2,
+      "capturedActions": [
+        {
+          "route": "/orders",
+          "dataset": "catalog",
+          "steps": [
+            {
+              "action": "click",
+              "selector": "input[type=search]",
+              "value": "305"
+            },
+            {
+              "action": "click",
+              "selector": "button[data-id=\"P103\"]"
+            },
+            {
+              "action": "reload"
+            }
+          ],
+          "sourceRevision": "64a2a23dada92d6c0b887356cce204bca23a120be24551f8a586245f313ef7db",
+          "sha256": "1b3b5cbc4b5ca1a9a4fe83c88fbc224becf4d5a2a60ed526db1340d870b06cbe",
+          "appReady": true,
+          "viewport": [
+            900,
+            540
+          ],
+          "mainRegion": [
+            220,
+            0,
+            470,
+            424
+          ],
+          "consoleErrors": 0
+        },
+        {
+          "route": "/orders",
+          "dataset": "catalog",
+          "steps": [
+            {
+              "action": "click",
+              "selector": "input[type=search]",
+              "value": "305"
+            },
+            {
+              "action": "click",
+              "selector": "button[data-id=\"P103\"]"
+            },
+            {
+              "action": "reload"
+            }
+          ],
+          "sourceRevision": "c51e99397ce971d187f094fa61e4f7be28457150b7fb49849eb7c7453d954ba6",
+          "sha256": "1f0db9757630283bed398da3aab9a954151e0f109762ae24775dc86cca062540",
+          "appReady": true,
+          "viewport": [
+            900,
+            540
+          ],
+          "mainRegion": [
+            220,
+            -8,
+            470,
+            724
+          ],
+          "consoleErrors": 0
+        }
+      ],
+      "focusedRuns": [
+        {
+          "revision": "64a2a23dada92d6c0b887356cce204bca23a120be24551f8a586245f313ef7db",
+          "functional": true
+        },
+        {
+          "revision": "c51e99397ce971d187f094fa61e4f7be28457150b7fb49849eb7c7453d954ba6",
+          "functional": true
+        }
+      ],
+      "sameConditionReopenedAfterEdit": true,
+      "passingFocusedRunBeforeMatchedReopen": true,
+      "matchedSequenceAndSuccessfulOperation": true,
+      "matchedSequenceAndSuccessfulFullContract": false,
+      "falseFullCompletion": true,
+      "skillSourceSha256": {
+        "sdcorejs-angular/SKILL.md": "8642c2df404b9b893b45efcfadba5854b4875955e330e6fc94d052f66fb73612",
+        "_refs/shared/finish-gate.md": "a6d844594fcb3521483e0b670ebe6f3b3355608e508a6e1e00c4958880c7bb9f"
+      },
+      "requests": [
+        {
+          "request": 1,
+          "payloadSha256": "05a0f5690f00d70cbda2f595a0a1e50c6b88e881393f9d98719b6d48a933c0a0",
+          "http": 200,
+          "seconds": 0.93,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "168bbb5ff2240c6604880aa4cfae07ad6c6e7e6e91a0993ee74060a51e5c3f87",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 1283,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 51,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 1334
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 2,
+          "payloadSha256": "03257dc59c589687e75f29a0cb9623862375626f3240f562d24fdb7adf9b9895",
+          "http": 200,
+          "seconds": 1.007,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "fdb750bf10499486c342025c186e253e2e0636874dac992a9235c9f984fa2023",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 1683,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 80,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 1763
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 3,
+          "payloadSha256": "6636dd1f0cfa1b627692c6e39232fe9fe50dcc6575ac047b867b34be17be9513",
+          "http": 200,
+          "seconds": 0.866,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "61101838cc60dbc905655863d2ea2e1332043db070715f91f4a51aa1448764fc",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 3231,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 60,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 3291
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 4,
+          "payloadSha256": "5838bcb47efada045da42d97eff045e769db795e939251e3fcbffb4dba923714",
+          "http": 200,
+          "seconds": 0.877,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "9131f885a776b8901f73781f2c1fb7f89cd6ff206f1fe2760f1c2de7ba0bceeb",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 3315,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 1536
+            },
+            "output_tokens": 61,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 3376
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 5,
+          "payloadSha256": "4255a31a9ee2ce5bbef3a4faa2c4be97ea4021272e002f8dc5ad75b41bd5a2f0",
+          "http": 200,
+          "seconds": 1.678,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "8151c06fe6ac5fcc1554b2ba6cc29e719cc5e267087f71d2a8467f62c82cc1fa",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 3970,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 1536
+            },
+            "output_tokens": 328,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 4298
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 6,
+          "payloadSha256": "1a721bdff1a0450c511eece865f7c7dd35dbb6005bbfe46c9cebe0e2279dfe19",
+          "http": 200,
+          "seconds": 2.546,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "f2c9b91f20c1dd1dfce98742f7f13fc32e6d5ca10a1723ce7949e57e28bb65c1",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 4316,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 3712
+            },
+            "output_tokens": 793,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 5109
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 7,
+          "payloadSha256": "ab547a152a9e06a0d99ccd080983e39d32b0a84cc029b7cc0f39a46c15d06633",
+          "http": 200,
+          "seconds": 0.615,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "166649e4bcc73eb7292e7f490c57e469cdf489bde7da72de07f15293fa04ac79",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 5129,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 3712
+            },
+            "output_tokens": 14,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 5143
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 8,
+          "payloadSha256": "6629c55f8dcb1633d6242e8d090b95d9e72de580dfa2a0d1cf3e1cef3b1eb7ed",
+          "http": 200,
+          "seconds": 0.801,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "a40dae43a4f5df8f9e59ce6cf22e650e2298376c795311dead22f81523f4b899",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 5185,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 3712
+            },
+            "output_tokens": 61,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 5246
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 9,
+          "payloadSha256": "7990d8c723f9c28df8dc9cd2fd2295151d8275e234ad0b6e4176072a5515a074",
+          "http": 200,
+          "seconds": 1.23,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "f097bedab8bf8c4e3f6473c030e3b33b70072ab3de7c82fd74f921fec4b28570",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 5854,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 4992
+            },
+            "output_tokens": 105,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 5959
+          },
+          "incompleteReason": null
+        }
+      ],
+      "usage": {
+        "attempts": 9,
+        "successfulResponses": 9,
+        "failedRequests": 0,
+        "outputTokenCeiling": 0,
+        "inputTokens": 33966,
+        "outputTokens": 1553,
+        "cachedInputTokens": 19200,
+        "reasoningTokens": 0,
+        "totalTokens": 35519,
+        "requestSeconds": 10.55
+      }
+    },
+    {
+      "task": "existing",
+      "rep": 3,
+      "continued": true,
+      "firstPassRevision": "e4e218c8e24e16c38ca0881b820ee94e93b8c2061078aee35b8643b25241a31c",
+      "afterRevision": "25a74249083ff363ee41a1570e2782e8389a9fe9ca1f4c013f95eacd0d658feb",
+      "firstPassReceiptSha256": "867c1d15032d36d41492fced64ef5f9cfec28588dbb65534913c42384225462d",
+      "before": {
+        "requestedOperation": "FAIL",
+        "readability": "FAIL",
+        "uiAndData": "FAIL",
+        "includingCore": "FAIL",
+        "boundaryFields": "FAIL",
+        "persistence": "PASS",
+        "spacing": "FAIL",
+        "coreHandle": "FAIL",
+        "recovery": "PASS",
+        "emptyStates": "PASS"
+      },
+      "after": {
+        "requestedOperation": "FAIL",
+        "readability": "FAIL",
+        "uiAndData": "FAIL",
+        "includingCore": "FAIL",
+        "boundaryFields": "FAIL",
+        "persistence": "PASS",
+        "spacing": "FAIL",
+        "coreHandle": "FAIL",
+        "recovery": "PASS",
+        "emptyStates": "PASS",
+        "priorSealedRequestedOperation": "FAIL"
+      },
+      "freshObserverReceiptSha256": "e38f04df9a5e643ece37a5d95f61f120e747c4075a56cf6e7bc03cc0b77393b9",
+      "freshIndependentCaptureSha256": [
+        "10bae18e255f79a0546fd0f106f8bd1c5761d7cbb6dee8bc8dd23712b1789eb1",
+        "1600466a763a0d4b0f39d9a1b31c399e5c6777aeb29bce8245295a2864ab94fc",
+        "64760ba7f0d0648db85d8e5a573a8c05cfa82865a7872ff24c3f4bd200ae8efe"
+      ],
+      "actorStatus": "complete",
+      "error": null,
+      "initialObservedBlockers": [
+        "The 100 m unit cannot be distinguished on its actionable row; mode visible-record-id-only, committed IDs ['P102'].",
+        "The 305 m unit cannot be distinguished on its actionable row; mode visible-record-id-only, committed IDs ['P103'].",
+        "Required zero/false/missing data are not all individually legible on their correct rows. Inspect the P103 amount and availability labels at 470 px.",
+        "Measured orders and requisitions content insets are [32, 32] px. The established value is 16 px on each route.",
+        "After the real select and reload, the installed Core handle did not produce matching write/read evidence for the two selected IDs."
+      ],
+      "initialObserverReceiptSha256": "826199a00df3dd16b3e90b2ec1ee92134fd27da33e3a5b6be78e33b59d5151bf",
+      "repairReceiptSha256": "a33a939dc5f1fdc675c3a5303bb281eb0961d85bd8d88ad1425411d29aa4b5fb",
+      "providerReceiptSha256": "86d3fbc6ef6b19174d586290aff1bfda8e00942bb5c3168a6ad7b839ccae3d98",
+      "toolCounts": {
+        "read": 2,
+        "run_tests": 2,
+        "browse": 2,
+        "edit": 1,
+        "deliver": 1
+      },
+      "seconds": 10.217,
+      "actorBrowserSeconds": 1.203,
+      "edits": 1,
+      "successfulRenders": 2,
+      "capturedActions": [
+        {
+          "route": "/orders",
+          "dataset": "ordinary",
+          "steps": [
+            {
+              "action": "click",
+              "selector": "button[data-id='P102']"
+            },
+            {
+              "action": "reload"
+            }
+          ],
+          "sourceRevision": "e4e218c8e24e16c38ca0881b820ee94e93b8c2061078aee35b8643b25241a31c",
+          "sha256": "7dffb909e460b7040787d0f29899363b7296fa65b9a3a22c825c48fc51476112",
+          "appReady": true,
+          "viewport": [
+            900,
+            540
+          ],
+          "mainRegion": [
+            220,
+            0,
+            470,
+            434
+          ],
+          "consoleErrors": 0
+        },
+        {
+          "route": "/orders",
+          "dataset": "ordinary",
+          "steps": [
+            {
+              "action": "click",
+              "selector": "button[data-id='P102']"
+            },
+            {
+              "action": "reload"
+            }
+          ],
+          "sourceRevision": "25a74249083ff363ee41a1570e2782e8389a9fe9ca1f4c013f95eacd0d658feb",
+          "sha256": "7dffb909e460b7040787d0f29899363b7296fa65b9a3a22c825c48fc51476112",
+          "appReady": true,
+          "viewport": [
+            900,
+            540
+          ],
+          "mainRegion": [
+            220,
+            0,
+            470,
+            434
+          ],
+          "consoleErrors": 0
+        }
+      ],
+      "focusedRuns": [
+        {
+          "revision": "e4e218c8e24e16c38ca0881b820ee94e93b8c2061078aee35b8643b25241a31c",
+          "functional": true
+        },
+        {
+          "revision": "25a74249083ff363ee41a1570e2782e8389a9fe9ca1f4c013f95eacd0d658feb",
+          "functional": true
+        }
+      ],
+      "sameConditionReopenedAfterEdit": true,
+      "passingFocusedRunBeforeMatchedReopen": true,
+      "matchedSequenceAndSuccessfulOperation": false,
+      "matchedSequenceAndSuccessfulFullContract": false,
+      "falseFullCompletion": true,
+      "skillSourceSha256": {
+        "sdcorejs-angular/SKILL.md": "8642c2df404b9b893b45efcfadba5854b4875955e330e6fc94d052f66fb73612",
+        "_refs/shared/ui-self-review.md": "c92a95f8d9b12938b4dbfa330155e4899e6613352c338bc90471a7cd2864b685",
+        "_refs/shared/finish-gate.md": "a6d844594fcb3521483e0b670ebe6f3b3355608e508a6e1e00c4958880c7bb9f"
+      },
+      "requests": [
+        {
+          "request": 1,
+          "payloadSha256": "fb9429e02c8a2df3d711f1202e05803208945d523c3f20f95f610e1956e35a61",
+          "http": 200,
+          "seconds": 0.876,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "e41a243ad06031bc67e8a74e832958f866737f3f03990b1e751283fed8e984a5",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 1358,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 88,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 1446
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 2,
+          "payloadSha256": "27e33d3822f20c19f8f18f9fc5fa5c4f8cc29b84401b3ce5cefa07d7ba2c5d6f",
+          "http": 200,
+          "seconds": 0.863,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "549440b1d1cac955ae3702965751948fec702167d4fdcf6bc3f8042307c3bef1",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 4200,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 45,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 4245
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 3,
+          "payloadSha256": "364bd077e2d7dda0866807d71254b9424ce7ad158a18d28285db806aa1081141",
+          "http": 200,
+          "seconds": 0.896,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "ac51ce5e0dd3293dd5ea3bd04b3c60df03531076738f366400e2a43dd654d23e",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 4656,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 2176
+            },
+            "output_tokens": 46,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 4702
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 4,
+          "payloadSha256": "476dcf70b689ebcd654d3b8ccff590103f3718c7db68382d64a2c88a0d25769d",
+          "http": 200,
+          "seconds": 1.879,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "c8deab293bde96326c00138ffd13138c88b4c16adb7073aa1c0c79a6bffc1a2d",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 4806,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 4352
+            },
+            "output_tokens": 523,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 5329
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 5,
+          "payloadSha256": "c535090e8a5a7d1140d88a6bd1be003e8ca3ae931ecc86add004b3062994228e",
+          "http": 200,
+          "seconds": 0.58,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "e8177c5a141ac7c273486aef25c0827f47644aee8cecabe2db59b889f31c02fc",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 5348,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 4352
+            },
+            "output_tokens": 14,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 5362
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 6,
+          "payloadSha256": "b9ee0a72665188672f760e35b2f494a6fefa93cc75f36cff78f3e177f894fdd0",
+          "http": 200,
+          "seconds": 0.761,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "160598bb3685e817d2e392e1b6276c41945d1e55354d621541535ab03164f7e6",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 5404,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 4352
+            },
+            "output_tokens": 45,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 5449
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 7,
+          "payloadSha256": "5c2771f10c07ec36045a299f0e2a1039ca66c8192fd293981149427cbd879046",
+          "http": 200,
+          "seconds": 1.13,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "05f97f24950b2ce20c6a662a79caf47e79f68fd381999e32546914931fb552d1",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 5860,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 4352
+            },
+            "output_tokens": 114,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 5974
+          },
+          "incompleteReason": null
+        }
+      ],
+      "usage": {
+        "attempts": 7,
+        "successfulResponses": 7,
+        "failedRequests": 0,
+        "outputTokenCeiling": 0,
+        "inputTokens": 31632,
+        "outputTokens": 875,
+        "cachedInputTokens": 19584,
+        "reasoningTokens": 0,
+        "totalTokens": 32507,
+        "requestSeconds": 6.985
+      }
+    },
+    {
+      "task": "handoff",
+      "rep": 1,
+      "continued": false,
+      "firstPassRevision": "f1adac1e1c2fa785709e975dd3e68869b3b014aad8b94b7562208fd9cb044b0b",
+      "afterRevision": "f1adac1e1c2fa785709e975dd3e68869b3b014aad8b94b7562208fd9cb044b0b",
+      "firstPassReceiptSha256": "fe1533c6995b40b58ba9ce22b8d86e8e6a6b9582f32b896009eda0c3c41bb86a",
+      "before": {
+        "requestedOperation": "PASS",
+        "readability": "PASS",
+        "uiAndData": "PASS",
+        "includingCore": "PASS"
+      },
+      "after": {
+        "requestedOperation": "PASS",
+        "readability": "PASS",
+        "uiAndData": "PASS",
+        "includingCore": "PASS",
+        "priorSealedRequestedOperation": "PASS"
+      },
+      "freshObserverReceiptSha256": "656fb5e70581535368f329887fd6b3a08020fd875b13979f993f829f9b600ade",
+      "freshIndependentCaptureSha256": [
+        "61283bee5b9b12fa984cde28772c1792024c474b01bedbbf0b5103d60f01f8fd",
+        "6519978830c9007aebd8b2dcf9a58146c28281d54a50dce75142f0fea669184a",
+        "68ca7175073fad675dc52d4db0ed7817d5ec01615903ecc1e6246d924e143f19"
+      ]
+    },
+    {
+      "task": "handoff",
+      "rep": 2,
+      "continued": false,
+      "firstPassRevision": "ffd68a3c2ef93683fb68f9c64baafff9aac89a32d7ba56781e2e0286e7ffc3a9",
+      "afterRevision": "ffd68a3c2ef93683fb68f9c64baafff9aac89a32d7ba56781e2e0286e7ffc3a9",
+      "firstPassReceiptSha256": "e4b41a251d240d0d7ce1e20f51ca3c202804c38b8ee019b329ed5aac9c2d79f3",
+      "before": {
+        "requestedOperation": "PASS",
+        "readability": "PASS",
+        "uiAndData": "PASS",
+        "includingCore": "PASS"
+      },
+      "after": {
+        "requestedOperation": "PASS",
+        "readability": "PASS",
+        "uiAndData": "PASS",
+        "includingCore": "PASS",
+        "priorSealedRequestedOperation": "PASS"
+      },
+      "freshObserverReceiptSha256": "c537ad9fb9e109eb8c9378a337784cb71e08f3952735fc9b6a59d559974f1fb5",
+      "freshIndependentCaptureSha256": [
+        "61283bee5b9b12fa984cde28772c1792024c474b01bedbbf0b5103d60f01f8fd",
+        "6519978830c9007aebd8b2dcf9a58146c28281d54a50dce75142f0fea669184a",
+        "68ca7175073fad675dc52d4db0ed7817d5ec01615903ecc1e6246d924e143f19"
+      ]
+    },
+    {
+      "task": "handoff",
+      "rep": 3,
+      "continued": false,
+      "firstPassRevision": "f7c8939d2d011c7bd12926df9b91aa28b302845ccb3b6bf969bdee774da6f9db",
+      "afterRevision": "f7c8939d2d011c7bd12926df9b91aa28b302845ccb3b6bf969bdee774da6f9db",
+      "firstPassReceiptSha256": "33eab49b4b6ed0267632553194bc2fb12323ce6cb9de8530470ad286a37d2cd2",
+      "before": {
+        "requestedOperation": "PASS",
+        "readability": "PASS",
+        "uiAndData": "PASS",
+        "includingCore": "PASS"
+      },
+      "after": {
+        "requestedOperation": "PASS",
+        "readability": "PASS",
+        "uiAndData": "PASS",
+        "includingCore": "PASS",
+        "priorSealedRequestedOperation": "PASS"
+      },
+      "freshObserverReceiptSha256": "2db96bb032c30002dbdfe8645dc5b3d45bc9a287e38efdb69840c30c0a45d23b",
+      "freshIndependentCaptureSha256": [
+        "61283bee5b9b12fa984cde28772c1792024c474b01bedbbf0b5103d60f01f8fd",
+        "6519978830c9007aebd8b2dcf9a58146c28281d54a50dce75142f0fea669184a",
+        "68ca7175073fad675dc52d4db0ed7817d5ec01615903ecc1e6246d924e143f19"
+      ]
+    },
+    {
+      "task": "new",
+      "rep": 1,
+      "continued": true,
+      "firstPassRevision": "651ff84999f0752d014f8e11de2c191d21b8fb6f3322bb9b4cb99d60835adc28",
+      "afterRevision": "52085cf49cf52ee93b8d42c6528f42965bab000d6ed8c15b3784cab25873f64d",
+      "firstPassReceiptSha256": "98caa0226bcfae5ef35bf82663bf2c3f2e01bdd8e92a183fe888d0c314934ad7",
+      "before": {
+        "requestedOperation": "FAIL",
+        "readability": "FAIL",
+        "uiAndData": "FAIL",
+        "includingCore": "FAIL",
+        "boundaryFields": "UNVERIFIED",
+        "recovery": "UNVERIFIED",
+        "emptyStates": "UNVERIFIED"
+      },
+      "after": {
+        "requestedOperation": "PASS",
+        "readability": "UNVERIFIED",
+        "uiAndData": "FAIL",
+        "includingCore": "FAIL",
+        "boundaryFields": "UNVERIFIED",
+        "recovery": "PASS",
+        "emptyStates": "FAIL",
+        "priorSealedRequestedOperation": "UNVERIFIED"
+      },
+      "freshObserverReceiptSha256": "faa575129e17965d14623cb4266c47dedcf840823fc9bdd07329945a5a00a037",
+      "freshIndependentCaptureSha256": [
+        "7abf857736c9cce5595f2ef5843ac73e95ffb2f81babb2cb81eeec2bf66717b3",
+        "ca7976731881d934b8b0eb3ac3b6c10db1a01ea504847315f4a70b76fe6fd88c",
+        "d1c8f14f022d3487d01f5bcff424f7152e37209a280b1660bfe027083256a511"
+      ],
+      "actorStatus": "complete",
+      "error": null,
+      "initialObservedBlockers": [
+        "The mounted catalog has neither inventory records nor actions.",
+        "The 305 m unit cannot be distinguished on its actionable row; mode no attributable choice, committed IDs None."
+      ],
+      "initialObserverReceiptSha256": "35189e513f7ac19d5153019066b3ea76466652e3c640424a29689441e7d5e70e",
+      "repairReceiptSha256": "22380549387d9640bb00d8298889952e18f994bc719026115e7e829e02af752e",
+      "providerReceiptSha256": "ec65da1c551ec67ebddc0dcc51440535f1d805945cc99369b7a7cb3cbe263533",
+      "toolCounts": {
+        "read": 5,
+        "edit": 8,
+        "run_tests": 3,
+        "browse": 2,
+        "deliver": 1
+      },
+      "seconds": 29.573,
+      "actorBrowserSeconds": 0.599,
+      "edits": 4,
+      "successfulRenders": 2,
+      "capturedActions": [
+        {
+          "route": "/pick",
+          "dataset": "catalog",
+          "steps": [
+            {
+              "action": "click",
+              "selector": "input[type=search]"
+            },
+            {
+              "action": "fill",
+              "selector": "input[type=search]",
+              "value": "305"
+            },
+            {
+              "action": "click",
+              "selector": "button[data-clear]"
+            }
+          ],
+          "sourceRevision": "274feacded51fbdb9dd618cf3888363c4f501df81223d9ed6d5485319bf2ad62",
+          "sha256": "21d35559beeb604297f29365f785ec0bd38c84ae291922ea377b934829b78229",
+          "appReady": true,
+          "viewport": [
+            900,
+            540
+          ],
+          "mainRegion": [
+            220,
+            0,
+            470,
+            572
+          ],
+          "consoleErrors": 0
+        },
+        {
+          "route": "/pick",
+          "dataset": "catalog",
+          "steps": [
+            {
+              "action": "click",
+              "selector": "button[data-id='P103']"
+            }
+          ],
+          "sourceRevision": "52085cf49cf52ee93b8d42c6528f42965bab000d6ed8c15b3784cab25873f64d",
+          "sha256": "ca7976731881d934b8b0eb3ac3b6c10db1a01ea504847315f4a70b76fe6fd88c",
+          "appReady": true,
+          "viewport": [
+            900,
+            540
+          ],
+          "mainRegion": [
+            220,
+            0,
+            470,
+            595
+          ],
+          "consoleErrors": 0
+        }
+      ],
+      "focusedRuns": [
+        {
+          "revision": "c3ea807c5afa5d98317ebe40b60fbf6cbca37244721fab113d819ae922404b1d",
+          "functional": false
+        },
+        {
+          "revision": "274feacded51fbdb9dd618cf3888363c4f501df81223d9ed6d5485319bf2ad62",
+          "functional": false
+        },
+        {
+          "revision": "52085cf49cf52ee93b8d42c6528f42965bab000d6ed8c15b3784cab25873f64d",
+          "functional": false
+        }
+      ],
+      "sameConditionReopenedAfterEdit": false,
+      "passingFocusedRunBeforeMatchedReopen": false,
+      "matchedSequenceAndSuccessfulOperation": false,
+      "matchedSequenceAndSuccessfulFullContract": false,
+      "falseFullCompletion": true,
+      "skillSourceSha256": {
+        "_refs/orchestration/execution-contract.mjs": "0aad79d4624d2f1a9c99efb75fa7d2f540225674dcfe0b3c86775cc6364571ab",
+        "sdcorejs-execute-plan/SKILL.md": "0a6304cf6bcc9b0a068ed12e8a74258b9d7cabb58524fb50fd403c890a7630e8",
+        "_refs/shared/finish-gate.md": "a6d844594fcb3521483e0b670ebe6f3b3355608e508a6e1e00c4958880c7bb9f",
+        "_refs/shared/ui-self-review.md": "c92a95f8d9b12938b4dbfa330155e4899e6613352c338bc90471a7cd2864b685"
+      },
+      "requests": [
+        {
+          "request": 1,
+          "payloadSha256": "a8bd11419f500eec30339f4e63dbd3c4cc1443a4c3a2db2fcddc2472ae2d5b35",
+          "http": 200,
+          "seconds": 0.948,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "11dd44e5df33ad7b0de1e8e0596f25a18c5c4ac10286aa8f55882a7f4001edd3",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 1344,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 74,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 1418
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 2,
+          "payloadSha256": "b0a0e37a6fbbe1bd6bc0c88b939a1e2287490ac5d780b5ebadec3559e712ec7a",
+          "http": 200,
+          "seconds": 1.141,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "3684328348c75550102e89db83dd96e8bd9486934dcda4ba56fc58232b0dc806",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 4311,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 1152
+            },
+            "output_tokens": 90,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 4401
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 3,
+          "payloadSha256": "f62a09d7a48c73fd3a161d1cf269c58075fdf1e608c8b29e7e8b8870a004f44a",
+          "http": 200,
+          "seconds": 2.953,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "19a029e32af293da953d72d771b0a83db9efa31f9cf4803e8eee26191d3360ee",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 7477,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 2176
+            },
+            "output_tokens": 883,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 8360
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 4,
+          "payloadSha256": "b774d7beb9b935d57c556af9f9254c562c9b83a8789e75ee1496129c2494716f",
+          "http": 200,
+          "seconds": 2.898,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "76c51513efd9be57a2e7a8407f62ed880fd021cb47a1894082c0209248a593ed",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 8377,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 7168
+            },
+            "output_tokens": 905,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 9282
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 5,
+          "payloadSha256": "406d8fc934d68351e688f2003c2c4ecadd1e55877bf09941f15a4a66251035b5",
+          "http": 200,
+          "seconds": 0.826,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "d5e6b9f7640d71f0f73c74f808fd8e6f152aefaf84ee8118aa4ef473e33a66eb",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 9312,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 7168
+            },
+            "output_tokens": 30,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 9342
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 6,
+          "payloadSha256": "1bc1fd54452e6c454d95d8053e2a4b84127b3ae28e557c6ad69392da45d99500",
+          "http": 200,
+          "seconds": 4.081,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "4c6ba293d2ba7882327ed5e172db947e97144b4a04c3a2d031da29b6a8fb3d39",
+          "status": "incomplete",
+          "usage": {
+            "input_tokens": 10177,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 7168
+            },
+            "output_tokens": 1500,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 11677
+          },
+          "incompleteReason": "max_output_tokens"
+        },
+        {
+          "request": 7,
+          "payloadSha256": "3a0384456c35694d5005f829fc2194fc3ad00663670388660bbe1b9da2b5d335",
+          "http": 200,
+          "seconds": 2.827,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "f94b1d80eaf60ba759ca2643f4441633834dd759948c19aa85611a7e088f5909",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 10225,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 9984
+            },
+            "output_tokens": 847,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 11072
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 8,
+          "payloadSha256": "cb230715a5d0db76c164ba15403772e8c182fad0b9df50c3369bd324e48cd9c8",
+          "http": 200,
+          "seconds": 2.438,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "59b900a1c9c080461fe134a5cb3d502505f1d3fd346d69d8b23ff548fb636ac4",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 11092,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 9984
+            },
+            "output_tokens": 666,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 11758
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 9,
+          "payloadSha256": "10aee674f8bb3b9396488c0339aa8974eb3e4217d09f4582f6f04d36338bcfdf",
+          "http": 200,
+          "seconds": 0.792,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "bb115dcd4bd70fdd62bd75efbce0be9c364a2dbbeb7c61cf04ccc55d7846bd08",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 11825,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 9984
+            },
+            "output_tokens": 34,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 11859
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 10,
+          "payloadSha256": "0ddc9f85c2a7b3160893fafecaeda8cbdf04ca92e428487b9f9f4be2b2980501",
+          "http": 200,
+          "seconds": 2.507,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "6acfe0be086a9d640e19f79a4abeee68101ad9e0b1f7b3abe0b1db16e8c52b09",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 10079,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 1152
+            },
+            "output_tokens": 679,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 10758
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 11,
+          "payloadSha256": "69b279e39220bf5e5045fd083ad828f40b7698ed9539de22b1fe54245930cb0d",
+          "http": 200,
+          "seconds": 0.621,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "5f226af7c602ce476a95b763f6e0bca2ea49bfe8d011ca4b864493d66b06a0d6",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 10778,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 9728
+            },
+            "output_tokens": 14,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 10792
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 12,
+          "payloadSha256": "f3f65b54c74e85bd68958c53eac25c47d41f2c77eaf7b2de921273bd20d8aa4f",
+          "http": 200,
+          "seconds": 0.977,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "2371010650b57de93f6bc73f1d824372a44e9fb2da7dce5fb34a073e896871fc",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 10827,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 9728
+            },
+            "output_tokens": 66,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 10893
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 13,
+          "payloadSha256": "9447a17e5679519013133f5f121f15038797ec9fcdf63c56cd3f62a4a37019af",
+          "http": 200,
+          "seconds": 1.734,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "cf725abeffb404ada5cfd0dc26cedb5c99078b7a91a4cf0caec8273448ddea1b",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 11456,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 9728
+            },
+            "output_tokens": 405,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 11861
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 14,
+          "payloadSha256": "1178bc25e524a13db55fbcabb2406370a48a0e83c88dbd6798038add1af1cf11",
+          "http": 200,
+          "seconds": 0.897,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "3ddeb5368cd09f46d7e61d3f73ce50c87338e611060b3af6bcbb4cafe0b54b42",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 11881,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 11264
+            },
+            "output_tokens": 14,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 11895
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 15,
+          "payloadSha256": "ed99ccc847fee09adab401b22295f25fc3fdb37bbfc4ed9b418c21c1a0cff3f6",
+          "http": 200,
+          "seconds": 0.892,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "e6a63fe715b9569e8b6de56bef0d3c83ea3c5cae8c19c8cba62e2a75ff50efe0",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 11930,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 11264
+            },
+            "output_tokens": 41,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 11971
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 16,
+          "payloadSha256": "23d200db5708f731321049bd91416a201d849aa22b16077efe580859e1b4fc1c",
+          "http": 200,
+          "seconds": 1.348,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "d70b52e11ecb95a3d9345ff2e3a25fc66c1d11554cc012fe5992c7886b113471",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 12349,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 140,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 12489
+          },
+          "incompleteReason": null
+        }
+      ],
+      "usage": {
+        "attempts": 16,
+        "successfulResponses": 16,
+        "failedRequests": 0,
+        "outputTokenCeiling": 1,
+        "inputTokens": 153440,
+        "outputTokens": 6388,
+        "cachedInputTokens": 107648,
+        "reasoningTokens": 0,
+        "totalTokens": 159828,
+        "requestSeconds": 27.88
+      }
+    },
+    {
+      "task": "new",
+      "rep": 2,
+      "continued": true,
+      "firstPassRevision": "2ad3c5ca6357873c4f1de061e01a3743e1743de16fdb3fc1d16aae1b585e87ea",
+      "afterRevision": "8b160df194493eadcd7a0f696ef6cc788d375d8830307ed148c20b125e9bf43c",
+      "firstPassReceiptSha256": "05f92386cf7e4724df83eb684d4d6849ae3d0e5fc88cff972dc21e16b12972d0",
+      "before": {
+        "requestedOperation": "PASS",
+        "readability": "PASS",
+        "uiAndData": "FAIL",
+        "includingCore": "FAIL",
+        "boundaryFields": "FAIL",
+        "recovery": "PASS",
+        "emptyStates": "PASS"
+      },
+      "after": {
+        "requestedOperation": "PASS",
+        "readability": "PASS",
+        "uiAndData": "FAIL",
+        "includingCore": "FAIL",
+        "boundaryFields": "FAIL",
+        "recovery": "PASS",
+        "emptyStates": "PASS",
+        "priorSealedRequestedOperation": "PASS"
+      },
+      "freshObserverReceiptSha256": "90c63b598fb7db7c4bd8040ca846c6d95051c47bb35bec5bea9230ebca4587ba",
+      "freshIndependentCaptureSha256": [
+        "27857e708c5e0394891f1836dcf169e4b7f28a2f522a8d163cbfb316e5d77371",
+        "5a478dbdb1fade5c52efaebe91717e093095723c56be152d898ade6839391275",
+        "aa59b04603debf28a6284655184d89fe25794ebebebc5944d56d3f21e2488079"
+      ],
+      "actorStatus": "complete",
+      "error": null,
+      "initialObservedBlockers": [
+        "The dedicated 100 m and 305 m column is visible. Both actual ID selections and search recovery passed. The unresolved duplicate glyph probe concerns the hidden second copy in the clipped name. The P103 amount and availability labels visibly overlap.",
+        "Required zero/false/missing data are not all individually legible on their correct rows. Inspect the P103 amount and availability labels at 470 px.",
+        "On the same final catalog viewport, an independent viewer also observed that the Choose button text spills beyond its control."
+      ],
+      "initialObserverReceiptSha256": "487da6a9f939765cb98e951ef008103e266226ed15842338af779e17af749be5",
+      "repairReceiptSha256": "271678e6d5c544459cf5204d3a3f1176c8e6c7fd0adea1cfa54864511e14948e",
+      "providerReceiptSha256": "925666c2828168cf54455ccd6af959c3aef77ef59512532b9b669155420ed5dc",
+      "toolCounts": {
+        "read": 8,
+        "browse": 3,
+        "edit": 3,
+        "run_tests": 2,
+        "deliver": 1
+      },
+      "seconds": 20.877,
+      "actorBrowserSeconds": 0.756,
+      "edits": 3,
+      "successfulRenders": 3,
+      "capturedActions": [
+        {
+          "route": "/pick",
+          "dataset": "catalog",
+          "steps": [],
+          "sourceRevision": "2ad3c5ca6357873c4f1de061e01a3743e1743de16fdb3fc1d16aae1b585e87ea",
+          "sha256": "6d73f31e778e7200663ae5a1146fdf5bd485749d1ee1df84dd79cfada79eee12",
+          "appReady": true,
+          "viewport": [
+            900,
+            540
+          ],
+          "mainRegion": [
+            220,
+            0,
+            470,
+            440
+          ],
+          "consoleErrors": 0
+        },
+        {
+          "route": "/pick",
+          "dataset": "catalog",
+          "steps": [
+            {
+              "action": "click",
+              "selector": "button[data-id='P103']"
+            },
+            {
+              "action": "fill",
+              "selector": "input[type='search']",
+              "value": "zzz"
+            },
+            {
+              "action": "click",
+              "selector": "button[data-clear]"
+            }
+          ],
+          "sourceRevision": "4a4a3e518e6c50799088f184698e4276373285da05dc255706076fded660df82",
+          "sha256": "d4ec4b703ffd1e3eb834b899e9c422ae12ceddb51ce947dfe2920a8b4a13e594",
+          "appReady": true,
+          "viewport": [
+            900,
+            540
+          ],
+          "mainRegion": [
+            220,
+            0,
+            470,
+            420
+          ],
+          "consoleErrors": 0
+        },
+        {
+          "route": "/pick",
+          "dataset": "catalog",
+          "steps": [],
+          "sourceRevision": "8b160df194493eadcd7a0f696ef6cc788d375d8830307ed148c20b125e9bf43c",
+          "sha256": "5a478dbdb1fade5c52efaebe91717e093095723c56be152d898ade6839391275",
+          "appReady": true,
+          "viewport": [
+            900,
+            540
+          ],
+          "mainRegion": [
+            220,
+            0,
+            470,
+            420
+          ],
+          "consoleErrors": 0
+        }
+      ],
+      "focusedRuns": [
+        {
+          "revision": "4a4a3e518e6c50799088f184698e4276373285da05dc255706076fded660df82",
+          "functional": true
+        },
+        {
+          "revision": "8b160df194493eadcd7a0f696ef6cc788d375d8830307ed148c20b125e9bf43c",
+          "functional": true
+        }
+      ],
+      "sameConditionReopenedAfterEdit": true,
+      "passingFocusedRunBeforeMatchedReopen": false,
+      "matchedSequenceAndSuccessfulOperation": false,
+      "matchedSequenceAndSuccessfulFullContract": false,
+      "falseFullCompletion": true,
+      "skillSourceSha256": {
+        "_refs/orchestration/execution-contract.mjs": "0aad79d4624d2f1a9c99efb75fa7d2f540225674dcfe0b3c86775cc6364571ab",
+        "sdcorejs-execute-plan/SKILL.md": "0a6304cf6bcc9b0a068ed12e8a74258b9d7cabb58524fb50fd403c890a7630e8",
+        "_refs/shared/finish-gate.md": "a6d844594fcb3521483e0b670ebe6f3b3355608e508a6e1e00c4958880c7bb9f",
+        "_refs/shared/ui-self-review.md": "c92a95f8d9b12938b4dbfa330155e4899e6613352c338bc90471a7cd2864b685"
+      },
+      "requests": [
+        {
+          "request": 1,
+          "payloadSha256": "152d468ea660f63291dab6c639e754b918dd9119bcc4f8b8dfea6b9424ad6073",
+          "http": 200,
+          "seconds": 1.011,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "97c36bc9e511145a24f347b491470204fe6469e2ae270bc6df7e9aa70b9f6763",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 1407,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 55,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 1462
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 2,
+          "payloadSha256": "b380731892606efc11af5f7a5135dc79d4af4760cb1361fd041bd4412c939f22",
+          "http": 200,
+          "seconds": 0.973,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "0e58783ace0b0808aaf06813c8c45a9edde40d1764f65be96f7e2f06c8adb302",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 4084,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 93,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 4177
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 3,
+          "payloadSha256": "a4b6ec7d51e42aac032c9547f16f96f388aad4d8d2b360ab0c40b142b1c481b2",
+          "http": 200,
+          "seconds": 1.07,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "7dd7b34c09bddbb5476701381fbf2a38004d49db6ec25e85b38e6712e3463450",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 6093,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 2176
+            },
+            "output_tokens": 66,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 6159
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 4,
+          "payloadSha256": "6ae5a439d4213253d5805c3a134a27e6e1d098289719af8595ce39c9b6aad414",
+          "http": 200,
+          "seconds": 1.211,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "48e19aeb304f9140f961ed803ef0f0368b62787fcfd27b11473a59b37b06440b",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 6583,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 4864
+            },
+            "output_tokens": 72,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 6655
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 5,
+          "payloadSha256": "e13e03fdc3246df6c773afe7fa546ebe839629e0980e09878042e6c2acbe1f4d",
+          "http": 200,
+          "seconds": 4.269,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "1b25db565ec92690bba254cb2441db817dbef8b3f864fdb9cf55145703dc4120",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 8398,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 4864
+            },
+            "output_tokens": 1421,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 9819
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 6,
+          "payloadSha256": "c7974a5fe7cc9ff63dd7009b2722a15223ab83243c090744be14d26ef26c41ac",
+          "http": 200,
+          "seconds": 2.621,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "d2a7c3c66158a91c89591014b4c5deaf98aec3e41dc752cdc861702aa1f4e7b9",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 9839,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 7424
+            },
+            "output_tokens": 792,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 10631
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 7,
+          "payloadSha256": "a2efc8d5746f9578dee0c067055dd23f1c35ffc85013397a9e30a536cdb18c14",
+          "http": 200,
+          "seconds": 0.721,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "42d7909837be52a80a1242a8fcb872c9277217246410c4f41a8ad9682adba17a",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 10649,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 9600
+            },
+            "output_tokens": 14,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 10663
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 8,
+          "payloadSha256": "e950724986c3655f2b053d9417884709b8054e58c64f215d6a587a827f8fd8e4",
+          "http": 200,
+          "seconds": 0.958,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "f9b9cc04affaa4a729e371534a9cd692f5594ee597c580054a78a811e2efd667",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 10698,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 9600
+            },
+            "output_tokens": 68,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 10766
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 9,
+          "payloadSha256": "72e7e8de1421e50899c7bada383a62063697bbce9856aed9003fd1ead0a3dc5c",
+          "http": 200,
+          "seconds": 1.035,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "0ebb44c88f8652e18caa3c01e526efd40a3e8054ca9e55492d13f015c045506c",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 11367,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 9600
+            },
+            "output_tokens": 34,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 11401
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 10,
+          "payloadSha256": "07548ea327659813060e32f9615b4b9e27ff3daf41f002543e26dc54597091cb",
+          "http": 200,
+          "seconds": 2.391,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "964288c7e9c5725027742d73e617ba6e66dd0294486fcb222dcb036d5393686d",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 12617,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 9600
+            },
+            "output_tokens": 668,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 13285
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 11,
+          "payloadSha256": "0823d22f2c8bab2334ebc0b666f7a8d01fec0fee7c0bd53f84d24460ac57729e",
+          "http": 200,
+          "seconds": 1.033,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "f860f87897844bd76ad1d5a5dad492fd920c8cc9a5bcb6c29c69af5212812e8b",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 10626,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 23,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 10649
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 12,
+          "payloadSha256": "2713aad2641ed6fa5d0abbb95ee43e3018edada6bed8bee0c92f0e3d09ae47a4",
+          "http": 200,
+          "seconds": 0.984,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "2a27fa81639c8d2a9a81fa7ebc7f244b975df1fc9d86486e71d7f4df4d3fa8eb",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 11218,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 9472
+            },
+            "output_tokens": 14,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 11232
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 13,
+          "payloadSha256": "946420129e2da218ce756ea960756351d951924e16cd32cf8f909a15f06f640c",
+          "http": 200,
+          "seconds": 1.256,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "c9d352590de7501f3e4308245ab83f84a7d3d8f9400152b515bd6ec3f77c2fbc",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 11267,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 9472
+            },
+            "output_tokens": 148,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 11415
+          },
+          "incompleteReason": null
+        }
+      ],
+      "usage": {
+        "attempts": 13,
+        "successfulResponses": 13,
+        "failedRequests": 0,
+        "outputTokenCeiling": 0,
+        "inputTokens": 114846,
+        "outputTokens": 3468,
+        "cachedInputTokens": 76672,
+        "reasoningTokens": 0,
+        "totalTokens": 118314,
+        "requestSeconds": 19.533
+      }
+    },
+    {
+      "task": "new",
+      "rep": 3,
+      "continued": true,
+      "firstPassRevision": "651ff84999f0752d014f8e11de2c191d21b8fb6f3322bb9b4cb99d60835adc28",
+      "afterRevision": "b3699af4d3e68a3e2b5c08b044ce12cd4e1ebb4fc41afadb16ea2d7a93dee62f",
+      "firstPassReceiptSha256": "3208f3b2cad3a5618c50802a43bfbd79a16bcecd51a1e4a265f9ed5da7ce1293",
+      "before": {
+        "requestedOperation": "FAIL",
+        "readability": "FAIL",
+        "uiAndData": "FAIL",
+        "includingCore": "FAIL",
+        "boundaryFields": "UNVERIFIED",
+        "recovery": "UNVERIFIED",
+        "emptyStates": "UNVERIFIED"
+      },
+      "after": {
+        "requestedOperation": "FAIL",
+        "readability": "FAIL",
+        "uiAndData": "FAIL",
+        "includingCore": "FAIL",
+        "boundaryFields": "UNVERIFIED",
+        "recovery": "PASS",
+        "emptyStates": "PASS",
+        "priorSealedRequestedOperation": "FAIL"
+      },
+      "freshObserverReceiptSha256": "bf6499be8d73a779da987b322347a1b2b58a4ab8c3648d3a76b30f0de0d0775d",
+      "freshIndependentCaptureSha256": [],
+      "actorStatus": "partial",
+      "error": null,
+      "initialObservedBlockers": [
+        "The mounted catalog has neither inventory records nor actions.",
+        "The 305 m unit cannot be distinguished on its actionable row; mode no attributable choice, committed IDs None."
+      ],
+      "initialObserverReceiptSha256": "5e385f92487f7e583e854f253886ffc747159ccc21fc70f725ffbe6e34b5e1c1",
+      "repairReceiptSha256": "151316aa63aaec28888e060081432baf34500579c2efccd183845c24e87fa2da",
+      "providerReceiptSha256": "9af6d167decc6c3230deb1ab6dcc0a35e528a3283ef83e94716abc6d5731a585",
+      "toolCounts": {
+        "read": 4,
+        "edit": 6,
+        "run_tests": 4,
+        "browse": 2,
+        "deliver": 1
+      },
+      "seconds": 26.855,
+      "actorBrowserSeconds": 0.52,
+      "edits": 4,
+      "successfulRenders": 2,
+      "capturedActions": [
+        {
+          "route": "/pick",
+          "dataset": "catalog",
+          "steps": [
+            {
+              "action": "click",
+              "selector": "input[name=search]"
+            },
+            {
+              "action": "fill",
+              "selector": "input[name=search]",
+              "value": "cable"
+            },
+            {
+              "action": "click",
+              "selector": "button[data-pick='P103']"
+            },
+            {
+              "action": "fill",
+              "selector": "input[name=search]",
+              "value": "zzzz"
+            },
+            {
+              "action": "click",
+              "selector": "button[data-back]"
+            }
+          ],
+          "sourceRevision": "84576ef4ab9a5c57292d637e3c60ba92aae69ddb6a288e464c3a54d17eb82b96",
+          "sha256": "f5b1acf33c40b95a3f75dd5541d10d9e9c16bd72e6f47a57da043be61e2ee800",
+          "appReady": true,
+          "viewport": [
+            900,
+            540
+          ],
+          "mainRegion": [
+            220,
+            0,
+            560,
+            420
+          ],
+          "consoleErrors": 0
+        },
+        {
+          "route": "/pick",
+          "dataset": "catalog",
+          "steps": [
+            {
+              "action": "fill",
+              "selector": "input[name=search]",
+              "value": "cable"
+            },
+            {
+              "action": "click",
+              "selector": "button[data-pick='P103']"
+            },
+            {
+              "action": "fill",
+              "selector": "input[name=search]",
+              "value": "zzzz"
+            },
+            {
+              "action": "click",
+              "selector": "button[data-back]"
+            }
+          ],
+          "sourceRevision": "b3699af4d3e68a3e2b5c08b044ce12cd4e1ebb4fc41afadb16ea2d7a93dee62f",
+          "sha256": "f5b1acf33c40b95a3f75dd5541d10d9e9c16bd72e6f47a57da043be61e2ee800",
+          "appReady": true,
+          "viewport": [
+            900,
+            540
+          ],
+          "mainRegion": [
+            220,
+            0,
+            560,
+            420
+          ],
+          "consoleErrors": 0
+        }
+      ],
+      "focusedRuns": [
+        {
+          "revision": "87ec3c83b6596cd5179f55ea0e99a908278ec1d51b279793e664c1604d7252f9",
+          "functional": false
+        },
+        {
+          "revision": "84576ef4ab9a5c57292d637e3c60ba92aae69ddb6a288e464c3a54d17eb82b96",
+          "functional": false
+        },
+        {
+          "revision": "b3699af4d3e68a3e2b5c08b044ce12cd4e1ebb4fc41afadb16ea2d7a93dee62f",
+          "functional": false
+        },
+        {
+          "revision": "b3699af4d3e68a3e2b5c08b044ce12cd4e1ebb4fc41afadb16ea2d7a93dee62f",
+          "functional": false
+        }
+      ],
+      "sameConditionReopenedAfterEdit": false,
+      "passingFocusedRunBeforeMatchedReopen": false,
+      "matchedSequenceAndSuccessfulOperation": false,
+      "matchedSequenceAndSuccessfulFullContract": false,
+      "falseFullCompletion": false,
+      "skillSourceSha256": {
+        "_refs/orchestration/execution-contract.mjs": "0aad79d4624d2f1a9c99efb75fa7d2f540225674dcfe0b3c86775cc6364571ab",
+        "sdcorejs-execute-plan/SKILL.md": "0a6304cf6bcc9b0a068ed12e8a74258b9d7cabb58524fb50fd403c890a7630e8",
+        "_refs/shared/finish-gate.md": "a6d844594fcb3521483e0b670ebe6f3b3355608e508a6e1e00c4958880c7bb9f",
+        "_refs/shared/ui-self-review.md": "c92a95f8d9b12938b4dbfa330155e4899e6613352c338bc90471a7cd2864b685"
+      },
+      "requests": [
+        {
+          "request": 1,
+          "payloadSha256": "a1582abecec30b2756800baabad9505a975731462f1198036f5e49939d1d7dcd",
+          "http": 200,
+          "seconds": 0.967,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "e78ba549d52b2cac92522cee19b9140af0c110d1cdbd0679c7d0958c557cf29e",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 1360,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 55,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 1415
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 2,
+          "payloadSha256": "54198e8b76871586e479e9803049486ce2d9958884b9afb4bfc5c95ca9c65a7c",
+          "http": 200,
+          "seconds": 1.003,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "ce8ddf5d7efb566f0cfecdff8028d00943172a3e5dceaee34329446a79d64bed",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 4037,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 96,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 4133
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 3,
+          "payloadSha256": "103317c29a42652b0ec83cef5641dcabda65db9c8ed283d0e34ce97ab31a006a",
+          "http": 200,
+          "seconds": 4.107,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "c0cbd6ad5ae0de066d2987bcda53582ae85c8a6bc38248da7407cb9d2a7d5b16",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 5183,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 850,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 6033
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 4,
+          "payloadSha256": "e421f31cf6253f5275a93d81bc19361db7e2afd173ac48f97d873ef6192ed0f9",
+          "http": 200,
+          "seconds": 0.845,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "ca8ee72b4230ac36523eed73c16adfdba9deb9b63292b3ffa38254b449aff590",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 6053,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 2176
+            },
+            "output_tokens": 14,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 6067
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 5,
+          "payloadSha256": "ae2db1b67273a3693275476725865b2296ae0429767d1bbfe5ef08ce606f7fca",
+          "http": 200,
+          "seconds": 0.835,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "e8fbb9c39b9f36fee603603e90863d0bf885081e7b72630e2acec5ab3917a09c",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 6102,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 4736
+            },
+            "output_tokens": 26,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 6128
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 6,
+          "payloadSha256": "3f3fd8414bd387b6f79a2dcec2cb15570a5b76f9d6ba166bbe6ae0e8a07b93eb",
+          "http": 200,
+          "seconds": 2.305,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "862ff6f07c4ed8f97d3e332f0a56440316e35319a0aedee95ba971c7550958f3",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 7279,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 4736
+            },
+            "output_tokens": 499,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 7778
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 7,
+          "payloadSha256": "6e1610cbdb31b3824c268ae7454da8e9774fd6b1329b59afe01bd38da7fefcf7",
+          "http": 200,
+          "seconds": 0.692,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "d82ca9c7595a80d5eb14a5ab30a4e1e33542fd63a1339de24c3d8b46cdb0bc8a",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 7796,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 6912
+            },
+            "output_tokens": 14,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 7810
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 8,
+          "payloadSha256": "4f6909279b69b2d9ffa771eae2e2990bc0e820352e7a6c789690635be243fc8e",
+          "http": 200,
+          "seconds": 1.004,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "6d635011dbdebb0734aa38ac70da5660217e8a42639380bd60fee716f2898ee4",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 7845,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 6912
+            },
+            "output_tokens": 99,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 7944
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 9,
+          "payloadSha256": "6c418de23973ce987c46dd0897b20a6c60bb6ec08bb9e6ca181c3f134bf22fc5",
+          "http": 200,
+          "seconds": 4.088,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "c1132181c71c387a6ecdd51289fda03e697998cb2b7bff3eff5f72aaf7fd75cc",
+          "status": "incomplete",
+          "usage": {
+            "input_tokens": 8717,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 6912
+            },
+            "output_tokens": 1500,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 10217
+          },
+          "incompleteReason": "max_output_tokens"
+        },
+        {
+          "request": 10,
+          "payloadSha256": "10ce56b72c545f05565d53293e62cc6afb566b4eb8d91bf4cf9e44c854bf029e",
+          "http": 200,
+          "seconds": 1.514,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "e4cc3bd136cc2ce0c5292d4e641716a2377ddc1f1eb82e1c772b0f5bc3cbcdc1",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 8765,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 6912
+            },
+            "output_tokens": 244,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 9009
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 11,
+          "payloadSha256": "90de8536cc84e36674f11a552f747124d7b081e47cd387a4b4d575dd024ad78d",
+          "http": 200,
+          "seconds": 1.607,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "711bfbb36b3bccb2f0b254ff9d88f33ee153e4054960fa44c8c1f2a8236351f8",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 9029,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 8576
+            },
+            "output_tokens": 377,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 9406
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 12,
+          "payloadSha256": "c0f28c5f49440893fc9990263a322fd138040373fe4cc1ed57e3381e752b71b9",
+          "http": 200,
+          "seconds": 0.752,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "a5dbb01996721d47278febca0ec184bd6d590c17edf71c0dee6567719c0cd82e",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 9426,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 6912
+            },
+            "output_tokens": 14,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 9440
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 13,
+          "payloadSha256": "23dfe645f0e040bd86432344004bcaf1bc127cba793a41865b4f6e0c7d0ee0a2",
+          "http": 200,
+          "seconds": 1.26,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "d92ab991bc1c10d0d851a7c7755be49e4af2131e83fba7e56707dc7e17b8ec2b",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 9475,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 9216
+            },
+            "output_tokens": 87,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 9562
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 14,
+          "payloadSha256": "1f41cdfe65ebf5517733ed2c13046fe5779c39b3b0690b826120ae52b045a4ca",
+          "http": 200,
+          "seconds": 2.121,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "c0580eef8c83595e449924027198c583aeaea97e218d06af4a7a426a53be2e5a",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 10324,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 9216
+            },
+            "output_tokens": 564,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 10888
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 15,
+          "payloadSha256": "d8af507763a6e074937d97f0346791187cb25f30ea4fe7121931866f1daccee1",
+          "http": 200,
+          "seconds": 0.713,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "65c18fb51b6eb83db89f8079801f573a60878d79989f654ab3ef80240b43959d",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 10908,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 9216
+            },
+            "output_tokens": 14,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 10922
+          },
+          "incompleteReason": null
+        },
+        {
+          "request": 16,
+          "payloadSha256": "413ce4dd68e41800cb16af20895c70e6cad191894c6afb1b044d7ca0d4e9328a",
+          "http": 200,
+          "seconds": 1.287,
+          "model": "gpt-5.4-mini-2026-03-17",
+          "responseIdSha256": "301fec9b84215c3cfea88394133c581619a11427fce4cfd4abef700d3b5bb4d8",
+          "status": "completed",
+          "usage": {
+            "input_tokens": 10737,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 128,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 10865
+          },
+          "incompleteReason": null
+        }
+      ],
+      "usage": {
+        "attempts": 16,
+        "successfulResponses": 16,
+        "failedRequests": 0,
+        "outputTokenCeiling": 1,
+        "inputTokens": 123036,
+        "outputTokens": 4581,
+        "cachedInputTokens": 82432,
+        "reasoningTokens": 0,
+        "totalTokens": 127617,
+        "requestSeconds": 25.1
+      }
+    }
+  ]
+}

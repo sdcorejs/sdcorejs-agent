@@ -1,0 +1,100 @@
+{
+  "evaluator": "NVIDIA SkillEvaluator 0.9.0",
+  "tier": 2,
+  "sourceCommit": "99b4f887bd5fdbfdc17c96329d3b06adfbadf22b",
+  "scope": "Four changed implementation and bootstrap skill entries, compared against the installed public catalog of 25 skill descriptions.",
+  "provider": "openai",
+  "model": "text-embedding-3-small",
+  "catalogMode": "description",
+  "catalogEntries": 25,
+  "catalogSha256": "dd4935916f853c10d1c0f247201fe4bc9e6e46b88e40bd5c605fa0d2501f192b",
+  "files": [
+    {
+      "skill": "sdcorejs-angular",
+      "overallStatus": "passed",
+      "stages": {
+        "intra_skill": {
+          "status": "passed"
+        },
+        "catalog_comparison": {
+          "status": "passed"
+        }
+      },
+      "warnings": [],
+      "uniqueFindings": 0,
+      "severity": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      },
+      "reportSha256": "052fe9f6b9368bd365c44732539d94ffb4241aea97548bfd11b0a1a4a168e50e"
+    },
+    {
+      "skill": "sdcorejs-execute-plan",
+      "overallStatus": "passed",
+      "stages": {
+        "intra_skill": {
+          "status": "passed"
+        },
+        "catalog_comparison": {
+          "status": "passed"
+        }
+      },
+      "warnings": [
+        "[SIMILARITY-MEDIUM] Target skill 'sdcorejs-execute-plan' matches catalog skill 'sdcorejs-plan' as SIMILAR (score: 0.820) in sdcorejs-execute-plan",
+        "[SIMILARITY-MEDIUM] Target skill 'sdcorejs-execute-plan' matches catalog skill 'sdcorejs-nestjs' as SIMILAR (score: 0.770) in sdcorejs-execute-plan"
+      ],
+      "uniqueFindings": 2,
+      "severity": {
+        "critical": 0,
+        "high": 0,
+        "medium": 2,
+        "low": 0
+      },
+      "reportSha256": "cf1be4dca80a5f8f3be94739b04a333bb479f14377e18b10945773e98d603041"
+    },
+    {
+      "skill": "sdcorejs-nextjs",
+      "overallStatus": "passed",
+      "stages": {
+        "intra_skill": {
+          "status": "passed"
+        },
+        "catalog_comparison": {
+          "status": "passed"
+        }
+      },
+      "warnings": [],
+      "uniqueFindings": 0,
+      "severity": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      },
+      "reportSha256": "159a5c566d704873ec9f0d5b4943731b2f2826b9d3d922c431f529b7b2022ddc"
+    },
+    {
+      "skill": "sdcorejs-using-skills",
+      "overallStatus": "passed",
+      "stages": {
+        "intra_skill": {
+          "status": "passed"
+        },
+        "catalog_comparison": {
+          "status": "passed"
+        }
+      },
+      "warnings": [],
+      "uniqueFindings": 0,
+      "severity": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      },
+      "reportSha256": "611e56a6b30e73f67cc082f72cb161532ab66e068ab7ac6bb039ae333d313a61"
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { isIP } from 'node:net';
 import { systemRegistry } from '../shared/system-registry.mjs';
 import { evaluateValidationEvidence } from '../shared/validation-map.mjs';
+import { projectUiCaptureManifest } from '../shared/ui-self-review.mjs';
 import { REDACTED, redactValue, scanSecrets, stableJson } from './task-breakdown/safety.mjs';
 
 const DIGEST = /^[a-f0-9]{64}$/u;
@@ -93,6 +94,50 @@ function ticketRoutePath(route) {
     if (url.protocol === 'https:' || url.protocol === 'http:') return exact(url.pathname, 'UI route path');
   } catch { /* The tracker payload never includes raw route input on error. */ }
   throw new TypeError('UI evidence requires a safe route path');
+}
+
+function ticketEvidenceReference(value) {
+  const field = 'UI evidence reference';
+  const ref = exact(string(value, field).split(/[?#]/u, 1)[0], field);
+  if (/^https?:\/\//iu.test(ref)) {
+    if (ref.slice(ref.indexOf('://') + 3).includes('://')) throw new TypeError('UI evidence link must be a standalone URL');
+    return safeUrl(ref, field);
+  }
+  if (/^sha256:(?:v1:)?[a-f0-9]{64}$/u.test(ref)) return ref;
+  const path = ref.replace(/^artifact:\/\//u, '');
+  if (!path.split('/').every(segment => /^[\p{L}\p{N}._~ -]+$/u.test(segment) && segment !== '.' && segment !== '..')) {
+    throw new TypeError('UI evidence requires a repository reference, artifact ID or public HTTPS link');
+  }
+  return ref;
+}
+
+function ticketVisualEvidence(result) {
+  const sections = [
+    ['UI handoff evidence', result.ui_handoff ?? []],
+    ['UI self-review', result.ui_self_review?.samples ?? []],
+  ];
+  try {
+    let text = '';
+    for (const [title, samples] of sections) {
+      if (!samples.length) continue;
+      const lines = samples.map(sample => {
+        const route = ticketRoutePath(sample.route);
+        const fixture = sample.fixture_id === undefined ? '' : `, fixture ${sample.fixture_id}`;
+        const label = `${sample.screen} (${route}, ${sample.device}, ${sample.state}, ${sample.content_width_css_px} CSS px${fixture})`;
+        if (/sdcorejs-delivery:|:\/\/|\]\(/iu.test(label)) throw new TypeError('UI sample metadata contains an embedded link or marker');
+        return clean(`- ${label} — ${sample.result} (${ticketEvidenceReference(sample.evidence_ref)})`, title);
+      });
+      text += `\n\n${title}\n${lines.join('\n')}`;
+    }
+    const sources = result.ui_self_review?.source_checks ?? [];
+    if (sources.length) {
+      const lines = sources.map(check => `- ${check.check_id} — ${check.result} (${ticketEvidenceReference(check.evidence_ref)})`);
+      text += `\n\nUI source review\n${lines.join('\n')}`;
+    }
+    return { text, blockers: [] };
+  } catch {
+    return { text: '', blockers: ['UI_EVIDENCE_REFERENCE_UNSAFE'] };
+  }
 }
 
 function root() {
@@ -424,7 +469,9 @@ function behaviorPolicy(policy, evidence) {
 function evidenceHash(evidence) {
   // Hash only canonical inputs: unrelated convenience fields cannot weaken proof.
   const { validation_map, coverage_matrix, test_evidence, current, decision_coverage } = evidence;
-  return fingerprint({ validation_map, coverage_matrix, test_evidence, current, decision_coverage });
+  const verifiedCurrent = current.ui_captures === undefined ? current :
+    { ...current, ui_captures: projectUiCaptureManifest(current.ui_captures) };
+  return fingerprint({ validation_map, coverage_matrix, test_evidence, current: verifiedCurrent, decision_coverage });
 }
 
 function evidenceScopeBlockers(scope, evidence) {
@@ -530,9 +577,10 @@ export function readTicketDelivery(bytes, path) {
 export function createTicketUpdatePlan(input) {
   record(input, 'delivery');
   const result = evaluation(input.validation_evidence);
+  const visual = ticketVisualEvidence(result);
   const policy = behaviorPolicy(input.e2e_policy, input.validation_evidence);
   const scopeBlockers = evidenceScopeBlockers(input.snapshot, input.validation_evidence);
-  const blockers = [...result.blockers.map(({ code }) => code), ...policy.blockers, ...scopeBlockers];
+  const blockers = [...result.blockers.map(({ code }) => code), ...policy.blockers, ...scopeBlockers, ...visual.blockers];
   const identity = checkedSnapshot(input.snapshot);
   const refresh = compareTicketSnapshots(input.snapshot, input.latest_snapshot);
   if (!input.snapshot.complete || !input.latest_snapshot.complete) blockers.push('SNAPSHOT_INCOMPLETE');
@@ -544,20 +592,7 @@ export function createTicketUpdatePlan(input) {
   if (summary.includes('sdcorejs-delivery:')) throw new TypeError('summary cannot contain delivery markers');
   const marker = `<!-- sdcorejs-delivery:${fingerprint({ identity: identity.value, delivery_id: deliveryId })} -->`;
   const trace = input.validation_evidence.validation_map.map((row) => `${row.requirement_id} / ${row.acceptance_criterion_id}: ${row.case_ids.join(', ')} [${row.evidence_class}]`).join('\n');
-  const visualTrace = (result.ui_handoff ?? []).map(sample => {
-    const ref = exact(sample.evidence_ref, 'UI evidence reference');
-    const hosted = /^https?:\/\//iu.test(ref);
-    if (!hosted && /https?:\/\//iu.test(ref)) throw new TypeError('UI evidence link must be a standalone URL');
-    const evidenceRef = hosted ? safeUrl(ref, 'UI evidence reference') : ref;
-    const routePath = ticketRoutePath(sample.route);
-    return clean(
-      `- ${sample.screen} (${routePath}, ${sample.device}, ${sample.state}, ${sample.content_width_css_px} CSS px) — ${sample.result} (${evidenceRef})`,
-      'UI handoff evidence',
-    );
-  }).join('\n');
-  if (visualTrace.includes('sdcorejs-delivery:')) throw new TypeError('UI handoff evidence cannot contain delivery markers');
-  const visualEvidence = visualTrace ? `\n\nUI handoff evidence\n${visualTrace}` : '';
-  const payload = { operation: 'comment', body: `${marker}\n${summary}\n\nImplementation evidence: ${result.result}\nSource snapshot: ${input.snapshot.path}\nSource revision: ${input.snapshot.revision}\nCode: ${clean(input.validation_evidence.current.associated_HEAD_or_diff, 'current code')}\n${trace}${visualEvidence}` };
+  const payload = { operation: 'comment', body: `${marker}\n${summary}\n\nImplementation evidence: ${result.result}\nSource snapshot: ${input.snapshot.path}\nSource revision: ${input.snapshot.revision}\nCode: ${clean(input.validation_evidence.current.associated_HEAD_or_diff, 'current code')}\n${trace}${visual.text}` };
   const body = {
     schema_version: 1, artifact_kind: 'ticket-delivery', record_type: 'plan', identity: identity.value, delivery_id: deliveryId, marker,
     owner: 'sdcorejs-product', owner_repository_id: input.snapshot.owner_repository_id, change_ref: input.snapshot.change_ref, commit_policy: 'with-change', redaction_applied: true,
@@ -579,7 +614,9 @@ function matchingUpdates(updates, plan) {
 function currentEvidence(plan, evidence) {
   const result = evaluation(evidence);
   const scopeBlockers = evidenceScopeBlockers(plan, evidence);
-  const blockers = [...result.blockers.map(({ code }) => code), ...behaviorPolicy(plan.e2e_policy, evidence).blockers, ...scopeBlockers];
+  const visual = ticketVisualEvidence(result);
+  const blockers = [...result.blockers.map(({ code }) => code), ...behaviorPolicy(plan.e2e_policy, evidence).blockers, ...scopeBlockers, ...visual.blockers];
+  if (result.ready && visual.text && !plan.payload.body.endsWith(visual.text)) blockers.push('UI_EVIDENCE_PAYLOAD_MISMATCH');
   if (result.ready && evidenceHash(evidence) !== plan.evidence_hash) blockers.push('EVIDENCE_CHANGED');
   return { result: scopeBlockers.length ? { ...result, ready: false, result: 'FAIL' } : result, blockers };
 }

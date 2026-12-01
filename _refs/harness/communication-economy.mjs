@@ -1,4 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
+import { isCoreUiProfile, isUiFingerprint, isUiText, preservesUiReviewScope, projectUiCaptureManifest } from '../shared/ui-self-review.mjs';
+import { evaluateChangeUiSelfReview, evaluateUiHandoffEvidence } from '../shared/validation-map.mjs';
 import {
   validateDispatchContext,
   validateResultIdentity,
@@ -12,7 +14,8 @@ const OPTIONAL_SHARED_RUNTIME_FIELDS = Object.freeze({
   cleanup: 'nullable-object',
 });
 function optionalRuntimeFields(contextType) {
-  if (contextType === 'test_evidence') return { ...OPTIONAL_SHARED_RUNTIME_FIELDS, ui_handoff: 'array' };
+  if (contextType === 'test_evidence') return { ...OPTIONAL_SHARED_RUNTIME_FIELDS, ui_handoff: 'array', ui_self_review: 'array' };
+  if (contextType === 'execution_context' || contextType === 'test_context') return { ...OPTIONAL_SHARED_RUNTIME_FIELDS, ui_self_review: 'object', ui_captures: 'array' };
   if (contextType === 'simplify_context') return {
     ...OPTIONAL_SHARED_RUNTIME_FIELDS, source_revision: 'string', final_diff_scope_hash: 'string',
     behavior_evidence: 'nullable-object',
@@ -1259,17 +1262,121 @@ export function validateRequiredHandoffFields({ contextType, consumer, context }
   return errors;
 }
 
-export function buildPortableHandoff({
+// The issuer owns the current checkout and comparison records. A caller's requested status grants no proof.
+export function evaluateImplementationCompletion({ requestedStatus, validation_map = [], test_evidence, current,
+  changedPaths = current?.changed_paths } = {}) {
+  const incomplete = (code, path, message) => ({ schema_version: 1, status: 'partial', ui_status: 'UNVERIFIED',
+    blockers: [{ code, path, message }], evidence_refs: [] });
+  const validChanges = paths => Array.isArray(paths) && paths.every(c => isUiText(typeof c === 'string' ? c : c?.path));
+  const validMap = rows => Array.isArray(rows) && rows.every(isPlainObject);
+  if (!['complete', 'partial'].includes(requestedStatus) || !isPlainObject(current) ||
+      !validChanges(changedPaths) || !changedPaths.length ||
+      (current.changed_paths !== undefined && !validChanges(current.changed_paths)) ||
+      !validMap(validation_map) || (current.validation_map !== undefined && !validMap(current.validation_map)) ||
+      (test_evidence !== undefined && !isPlainObject(test_evidence))) {
+    return incomplete('COMPLETION_INPUT_REQUIRED', 'completion', 'Supply the requested status, current checkout and actual changed paths.');
+  }
+  const diffMatches = isUiFingerprint(current.fingerprint) && current.associated_HEAD_or_diff === current.fingerprint;
+  const cleanMatches = current.dirty === false && /^[a-f0-9]{40}$/u.test(current.revision ?? '') &&
+    current.associated_HEAD_or_diff === current.revision;
+  if ((!diffMatches && !cleanMatches) || (current.dirty !== undefined && typeof current.dirty !== 'boolean') ||
+      (current.revision !== undefined && !/^[a-f0-9]{40}$/u.test(current.revision)) ||
+      (current.fingerprint !== undefined && !isUiFingerprint(current.fingerprint)) ||
+      (current.ui_handoff_sources !== undefined && !isPlainObject(current.ui_handoff_sources))) {
+    return incomplete('COMPLETION_SOURCE_UNVERIFIED', 'current.associated_HEAD_or_diff',
+      'Identify the current clean revision or the exact working diff.');
+  }
+  for (const name of ['ui_self_review', 'ui_handoff']) {
+    const records = test_evidence?.[name];
+    if (test_evidence?.redactions_applied === false ||
+        (records !== undefined && (!Array.isArray(records) || records.some(r => r?.redactions_applied !== true)))) {
+      return incomplete('COMPLETION_REDACTION_REQUIRED', 'test_evidence.' + name, 'Use redacted review records and references.');
+    }
+  }
+  const actualChanges = changedPaths === current.changed_paths ? changedPaths : [...changedPaths, ...(current.changed_paths ?? [])];
+  const approved = current.validation_map ?? validation_map;
+  const review = evaluateChangeUiSelfReview({ validation_map: approved, test_evidence, current, changedPaths: actualChanges,
+    requireImpactClassification: true });
+  const blockers = review.blockers.map(b => ['UI_REVIEW_SOURCE_FINDING', 'UI_REVIEW_SOURCE_UNVERIFIED'].includes(b.code)
+    ? { ...b, message: 'The source review has an unresolved finding or lacks current evidence.' } : b);
+  const samples = [...review.samples, ...review.source_checks];
+  const handoffs = approved.filter(row => Object.hasOwn(row, 'ui_handoff')).map(row => row.ui_handoff);
+  if (current.validation_map !== undefined && validation_map.length && !isDeepStrictEqual(validation_map, approved)) {
+    blockers.push({ code: 'COMPLETION_DECLARATION_MISMATCH', path: 'validation_map',
+      message: 'The comparison criteria disagree with the independently resolved approved validation map.' });
+  }
+  for (const handoff of handoffs) {
+    const comparison = evaluateUiHandoffEvidence({ handoff, comparisons: test_evidence?.ui_handoff, current, requireCaptureManifest: true });
+    blockers.push(...comparison.blockers);
+    samples.push(...comparison.samples);
+  }
+  const failed = samples.some(sample => sample.result === 'FAIL');
+  const ui_status = failed ? 'FAIL' : blockers.length ? 'UNVERIFIED'
+    : handoffs.length ? 'PASS' : review.status;
+  const functional = test_evidence?.status;
+  if (test_evidence?.blockers?.length || functional?.blockers?.length ||
+      ['fail', 'blocked'].includes(functional?.result)) {
+    blockers.push({ code: 'COMPLETION_TEST_BLOCKED', path: 'test_evidence.status',
+      message: 'Required functional verification has an unresolved failure or blocker.' });
+  } else if (functional !== undefined && functional?.result !== 'not-applicable' &&
+      (functional?.result !== 'pass' || test_evidence.associated_HEAD_or_diff !== current.associated_HEAD_or_diff ||
+      !Array.isArray(test_evidence.runs) || validateTestEvidenceSemantics('implementation completion', test_evidence).length)) {
+    blockers.push({ code: 'COMPLETION_TEST_UNVERIFIED', path: 'test_evidence.status',
+      message: 'Required functional verification lacks a current passing run.' });
+  }
+  return { schema_version: 1, status: blockers.length ? 'partial' : requestedStatus, ui_status, blockers,
+    evidence_refs: [...new Set(samples.map(sample => sample.evidence_ref).filter(isUiText))] };
+}
+
+function executionCompletion(contextType, context, completion, envelopeSource, ...statuses) {
+  if (contextType !== 'execution_context' || (completion === undefined && !statuses.includes('complete'))) return null;
+  const input = isPlainObject(completion) ? completion : {};
+  const changedPaths = input.changedPaths ?? input.current?.changed_paths;
+  const preflight = context?.working_tree_preflight?.current_HEAD;
+  if (input.current && ((envelopeSource != null && envelopeSource !== input.current.associated_HEAD_or_diff) ||
+      (/^[a-f0-9]{40}$/u.test(preflight ?? '') && input.current.revision && preflight !== input.current.revision))) {
+    return { schema_version: 1, status: 'partial', ui_status: 'UNVERIFIED', evidence_refs: [],
+      blockers: [{ code: 'COMPLETION_SOURCE_UNVERIFIED', path: 'completion.current',
+        message: 'Reconcile the handoff source and preflight revision with the verified final checkout.' }] };
+  }
+  const approved = context?.validation_map;
+  const inventory = context?.ui_self_review;
+  const current = isPlainObject(input.current) ? { ...input.current,
+    stack_profile: isCoreUiProfile(context?.stack_profile) ? context.stack_profile : input.current.stack_profile ?? context?.stack_profile }
+    : input.current;
+  const receipt = evaluateImplementationCompletion({
+    requestedStatus: statuses.includes('partial') ? 'partial' : input.requestedStatus ?? 'complete',
+    current, test_evidence: input.test_evidence, validation_map: approved,
+    // Known execution paths can add scope but cannot replace the issuer's inspection of the final checkout.
+    changedPaths: Array.isArray(changedPaths) && changedPaths.length
+      ? [...changedPaths, ...(Array.isArray(context?.files_changed) ? context.files_changed : [])] : changedPaths,
+  });
+  if (!preservesUiReviewScope(inventory, current?.ui_self_review)) {
+    receipt.status = 'partial';
+    if (receipt.ui_status !== 'FAIL') receipt.ui_status = 'UNVERIFIED';
+    receipt.blockers.push({ code: 'UI_REVIEW_SCOPE_REQUIRED', path: 'current.ui_self_review',
+      message: 'Reconcile the executor’s declared UI targets, checkpoints, fixtures and source checks with the final checkout.' });
+  }
+  return receipt;
+}
+
+export function buildPortableHandoff(input = {}) {
+  const checked = executionCompletion(input.contextType, input.context, input.completion, input.currentHeadOrDiff, input.stateDelta?.status);
+  return buildCheckedPortableHandoff(input, checked);
+}
+
+function buildCheckedPortableHandoff({
   contextType,
   context,
   consumer,
   nextAction,
   currentHeadOrDiff = null,
+  completion,
   artifactRefs = [],
   evidenceRefs = [],
   stateDelta = {},
   redactionApplied,
-} = {}) {
+}, checked) {
   const errors = validateRequiredHandoffFields({ contextType, consumer, context });
   if (errors.length > 0) {
     const error = new Error(`portable handoff blocked: ${errors.join('; ')}`);
@@ -1280,7 +1387,9 @@ export function buildPortableHandoff({
   const normalizedContext = normalizeCompatibilityInput(contextType, context).context;
 
   const resolvedNextAction = nextAction ?? consumer;
-  const resolvedFreshness = currentHeadOrDiff ?? inferFreshness(normalizedContext);
+  const terminalSource = checked ? completion?.current?.associated_HEAD_or_diff : null;
+  const resolvedFreshness = isUiFingerprint(terminalSource) || /^[a-f0-9]{40}$/u.test(terminalSource ?? '')
+    ? terminalSource : currentHeadOrDiff ?? inferFreshness(normalizedContext);
   const resolvedRedaction = redactionApplied ?? inferRedactionStatus(normalizedContext);
   const envelopeErrors = [];
   if (!Array.isArray(artifactRefs)) envelopeErrors.push('artifact_refs must be an array');
@@ -1353,6 +1462,7 @@ export function buildPortableHandoff({
   const sharedFields = Object.keys(optionalRuntimeFields(contextType))
     .filter((field) => Object.hasOwn(normalizedContext, field));
   const authoritative = pickPaths(normalizedContext, [...new Set([...requiredFields, ...sharedFields])]);
+  if (checked) authoritative.implementation_completion = cloneValue(checked);
   const embeddedAuthoritativePath = findForbiddenEmbeddedArtifact(authoritative);
   if (embeddedAuthoritativePath) {
     const error = new Error(
@@ -1366,12 +1476,13 @@ export function buildPortableHandoff({
     kind: 'portable-handoff',
     context_type: contextType,
     next_consumer: consumer,
-    next_action: resolvedNextAction,
+    next_action: checked?.status === 'partial' ? consumer : resolvedNextAction,
     current_HEAD_or_diff: resolvedFreshness,
     authoritative,
     artifact_refs: cloneArray(artifactRefs),
-    evidence_refs: cloneArray(evidenceRefs),
-    state_delta: cloneValue(stateDelta),
+    evidence_refs: checked ? [...new Set([...(checked.status === 'partial' ? [] : evidenceRefs), ...checked.evidence_refs])]
+      : cloneArray(evidenceRefs),
+    state_delta: checked?.status === 'partial' ? { status: 'partial' } : cloneValue(stateDelta),
     redaction_applied: resolvedRedaction,
   };
 }
@@ -1390,6 +1501,7 @@ export function projectRuntimeContext({
   evidenceRefs,
   stateDelta,
   redactionApplied,
+  completion,
 } = {}) {
   const errors = validateRequiredHandoffFields({ contextType, consumer, context });
   if (errors.length > 0) {
@@ -1402,20 +1514,26 @@ export function projectRuntimeContext({
 
   const resolvedStatus = CAPABILITY_STATUSES.has(capabilityStatus) ? capabilityStatus : 'unknown';
   assertNoEmbeddedArtifactBody(projection, 'user projection');
-  const userProjection = elideEmptySections(cloneValue(projection));
+  const checked = executionCompletion(contextType, normalizedContext, completion, currentHeadOrDiff, projection?.status, stateDelta?.status);
+  if (checked) normalizedContext.implementation_completion = cloneValue(checked);
+  const partial = checked?.status === 'partial';
+  const userProjection = elideEmptySections(partial
+    ? { status: 'partial', blockers: checked.blockers.map(b => b.message), evidence: checked.evidence_refs }
+    : cloneValue(projection));
   const portableHandoff = resolvedStatus === 'supported'
     ? null
-    : buildPortableHandoff({
+    : buildCheckedPortableHandoff({
         contextType,
         context: normalizedContext,
         consumer,
         nextAction,
         currentHeadOrDiff,
+        completion,
         artifactRefs,
         evidenceRefs,
         stateDelta,
         redactionApplied,
-      });
+      }, checked);
 
   return {
     handoff_mode: resolvedStatus === 'supported'
@@ -1427,7 +1545,7 @@ export function projectRuntimeContext({
     authoritative_context: cloneValue(normalizedContext),
     user_projection: userProjection,
     portable_handoff: portableHandoff,
-    full_context: fullContextRequested ? cloneValue(normalizedContext) : null,
+    full_context: fullContextRequested && !partial ? cloneValue(normalizedContext) : null,
   };
 }
 
@@ -1723,6 +1841,11 @@ function normalizeCompatibilityInput(contextType, context) {
   if (!isPlainObject(context)) return { context, errors: [] };
   const normalized = cloneValue(context);
   const errors = [];
+  if (contextType === 'execution_context') delete normalized.implementation_completion;
+  if ((contextType === 'test_context' || contextType === 'execution_context') && Object.hasOwn(normalized, 'ui_captures')) {
+    normalized.ui_captures = projectUiCaptureManifest(normalized.ui_captures);
+    if (!normalized.ui_captures) errors.push(`${contextType} ui_captures requires redacted capture metadata`);
+  }
   for (const [legacyField, canonicalField] of Object.entries(
     CONTEXT_INPUT_ALIASES[contextType] ?? {},
   )) {
@@ -1849,6 +1972,9 @@ function validateContextSemantics(contextType, consumer, context) {
 
 function validateTestEvidenceSemantics(consumer, context) {
   const errors = [];
+  if (Array.isArray(context.ui_self_review) && context.ui_self_review.some(sample => sample?.redactions_applied !== true)) {
+    errors.push(contextSemanticError('test_evidence', consumer, 'ui_self_review', 'requires redacted observations'));
+  }
   const pass = context.status?.result === 'pass';
 
   if (pass && context.schema_version !== 2) {
