@@ -61,31 +61,38 @@ function markers(taskId, style) {
     : { begin: `<!-- sdcorejs:task-breakdown:begin id=${taskId} -->`, end: `<!-- sdcorejs:task-breakdown:end id=${taskId} -->` };
 }
 
+// Every owned region is disjoint. Updating an outer region would otherwise
+// remove a second task's content and its markers.
+function pairedMarkers(markers) {
+  const pairs = [];
+  const seen = new Set();
+  let open = null;
+  for (const marker of markers) {
+    if (marker.kind === 'begin') {
+      if (open) throw new Error('nested or overlapping owned regions');
+      if (seen.has(marker.task_id)) throw new Error('duplicate owned region');
+      open = marker;
+      seen.add(marker.task_id);
+    } else {
+      if (open?.task_id !== marker.task_id) throw new Error('unmatched or crossed end marker');
+      pairs.push([open, marker]);
+      open = null;
+    }
+  }
+  if (open) throw new Error('unterminated owned region');
+  return pairs;
+}
+
 /** Owned regions found in ticket text; each has the task id and its inner content. */
 export function parseOwnedRegions(text) {
   const source = String(text ?? '');
-  const regions = [];
-  const open = new Map();
-  for (const match of source.matchAll(MARKER)) {
-    const [marker, kind, taskId] = match;
-    if (kind === 'begin') {
-      if (open.has(taskId)) throw new Error(`nested or duplicate begin marker for ${taskId}`);
-      open.set(taskId, { start: match.index, inner_start: match.index + marker.length });
-    } else if (open.has(taskId)) {
-      const begin = open.get(taskId);
-      open.delete(taskId);
-      regions.push({
-        task_id: taskId,
-        start: begin.start,
-        end: match.index + marker.length,
-        inner_start: begin.inner_start,
-        inner_end: match.index,
-        content: source.slice(begin.inner_start, match.index).replace(/^\n|\n$/gu, ''),
-      });
-    }
-  }
-  if (open.size > 0) throw new Error(`unterminated owned region for ${[...open.keys()].join(', ')}`);
-  return regions.sort((left, right) => left.start - right.start);
+  const markers = Array.from(source.matchAll(MARKER), (match) => ({
+    kind: match[1], task_id: match[2], start: match.index, end: match.index + match[0].length,
+  }));
+  return pairedMarkers(markers).map(([begin, end]) => ({
+    task_id: begin.task_id, start: begin.start, end: end.end, inner_start: begin.end, inner_end: end.start,
+    content: source.slice(begin.end, end.start).replace(/^\n|\n$/gu, ''),
+  }));
 }
 
 function regionsFor(text, taskId) {
@@ -100,7 +107,6 @@ export function mergeOwnedRegion(text, { task_id: taskId, content, style = 'html
   if (!parseTaskId(taskId)) throw new TypeError('task_id must be a stable task id');
   const source = String(text ?? '');
   const found = regionsFor(source, taskId);
-  if (found.length > 1) throw new Error(`duplicate owned regions for ${taskId}; stop and ask before writing`);
   if (found.length === 1) {
     const [region] = found;
     return { mode: 'replace', text: `${source.slice(0, region.inner_start)}\n${content}\n${source.slice(region.inner_end)}` };
@@ -118,15 +124,18 @@ export function fingerprint(text) {
 
 /** Session-only proof of the exact approval input, scoped to one operation and read-back policy. */
 export function ticketPreimageProof(block, taskId, content) {
-  const payload = stableJson([block.approval.artifact.metadata.approval_hash, taskId, block.ignore_attrs ?? [], content]);
-  return `sha256:${createHash('sha256').update(payload, 'utf8').digest('hex')}`;
+  return exactDigest([block.approval.artifact.metadata.approval_hash, taskId, block.ignore_attrs ?? [], content]);
+}
+
+/** Hash structured JSON without changing text bytes, line endings or Unicode. */
+export function exactDigest(value) {
+  return `sha256:${createHash('sha256').update(stableJson(value), 'utf8').digest('hex')}`;
 }
 
 /** Fingerprints of the owned region and of everything outside it. */
 export function regionFingerprints(text, taskId) {
   const source = String(text ?? '');
   const found = regionsFor(source, taskId);
-  if (found.length > 1) throw new Error(`duplicate owned regions for ${taskId}`);
   if (found.length === 0) return { inside: null, outside: fingerprint(source) };
   const [region] = found;
   return {
@@ -172,22 +181,14 @@ function assertRichDocument(doc) {
 /** Owned regions among the top-level nodes of a rich document. */
 export function parseOwnedRichRegions(doc) {
   assertRichDocument(doc);
-  const regions = [];
-  const open = new Map();
+  const markers = [];
   doc.content.forEach((node, index) => {
     const marker = markerOf(node);
-    if (!marker) return;
-    if (marker.kind === 'begin') {
-      if (open.has(marker.task_id)) throw new Error(`nested or duplicate begin marker for ${marker.task_id}`);
-      open.set(marker.task_id, index);
-    } else if (open.has(marker.task_id)) {
-      const start = open.get(marker.task_id);
-      open.delete(marker.task_id);
-      regions.push({ task_id: marker.task_id, start, end: index, nodes: doc.content.slice(start + 1, index) });
-    }
+    if (marker) markers.push({ ...marker, index });
   });
-  if (open.size > 0) throw new Error(`unterminated owned region for ${[...open.keys()].join(', ')}`);
-  return regions.sort((left, right) => left.start - right.start);
+  return pairedMarkers(markers).map(([begin, end]) => ({
+    task_id: begin.task_id, start: begin.index, end: end.index, nodes: doc.content.slice(begin.index + 1, end.index),
+  }));
 }
 
 function richRegionsFor(doc, taskId) {
@@ -198,7 +199,7 @@ function richRegionsFor(doc, taskId) {
 function canonicalNode(value, ignoreAttrs) {
   if (Array.isArray(value)) return value.map((item) => canonicalNode(item, ignoreAttrs));
   if (!value || typeof value !== 'object') return value;
-  const output = {};
+  const output = Object.create(null);
   for (const key of Object.keys(value).sort()) {
     if (key === 'attrs' && value.attrs && typeof value.attrs === 'object') {
       const attrs = Object.fromEntries(Object.entries(value.attrs).filter(([name]) => !ignoreAttrs.includes(name)));
@@ -238,7 +239,6 @@ export function mergeTicketContent({ format, current, task_id: taskId, content, 
   const doc = structuredClone(current ?? { type: 'doc', version: 1, content: [] });
   assertRichDocument(doc);
   const found = richRegionsFor(doc, taskId);
-  if (found.length > 1) throw new Error(`duplicate owned regions for ${taskId}; stop and ask before writing`);
   if (found.length === 1) {
     const [region] = found;
     doc.content.splice(region.start + 1, region.end - region.start - 1, ...structuredClone(content));
@@ -254,7 +254,6 @@ export function ticketFingerprints({ format, current, task_id: taskId, ignore_at
   if (format === 'text') return regionFingerprints(String(current ?? ''), taskId);
   assertRichDocument(current);
   const found = richRegionsFor(current, taskId);
-  if (found.length > 1) throw new Error(`duplicate owned regions for ${taskId}`);
   if (found.length === 0) return { inside: null, outside: fingerprint(stableJson(canonicalNode(current, ignoreAttrs))) };
   const [region] = found;
   const outside = { ...current, content: [...current.content.slice(0, region.start), ...current.content.slice(region.end + 1)] };
@@ -270,7 +269,6 @@ function readbackParts(format, current, taskId, ignoreAttrs) {
   const text = format === 'text';
   if (text && typeof current !== 'string') throw new TypeError('text content must be a string');
   const found = text ? regionsFor(current, taskId) : richRegionsFor(current, taskId);
-  if (found.length > 1) throw new Error(`duplicate owned regions for ${taskId}`);
   const [region] = found;
   const source = text ? current : current.content;
   const start = region?.start ?? source.length;
@@ -289,6 +287,12 @@ export function compareMergedTickets({ format, expected, current, task_id: taskI
   const actual = readbackParts(format, current, taskId, ignoreAttrs);
   const regions = ['inside', 'outside'].filter((side) => stableJson(target[side]) !== stableJson(actual[side]));
   return { changed: regions.length > 0, regions };
+}
+
+/** Bind the complete pre-write content, allowing only the chosen generated attributes. */
+export function ticketContentDigest({ format, current, task_id: taskId, ignore_attrs: ignoreAttrs }) {
+  assertFormat(format);
+  return exactDigest(readbackParts(format, current, taskId, ignoreAttrs));
 }
 
 /** Trimmed plain text of the task's owned region, or null when the ticket has none. */

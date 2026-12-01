@@ -7,6 +7,12 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- Task Breakdown binds tracker writes to the exact preview approved in the
+  current session. Updates use the provider's version check. Creates reuse a
+  stable key across retries and runs. A ticket mapping requires the provider
+  acknowledgement and a matching read-back of the destination, fields and
+  complete description.
+
 - Product authors and reviewers can test a proposed criterion against an observable outcome, a boundary case and the selected project's accepted terminology.
 
 - Task Breakdown checks drafts and proposals against the requirements and roles

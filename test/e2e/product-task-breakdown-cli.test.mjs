@@ -777,3 +777,327 @@ test('case-task-breakdown-cli-read-only: the CLI imports no write, process or ne
     assert.ok(!/process\.binding|process\.dlopen|\beval\s*\(|new\s+Function\b/u.test(source), 'no escape hatches');
   }
 });
+
+const DESTINATION = Object.freeze({ provider: 'jira', instance: 'tenant-7', project: 'project-3', parent_id: 'story-5', parent_key: 'DEMO-6020' });
+const NATIVE_CAPABILITIES = Object.freeze({ issue_tracker_write: 'supported', conditional_update: 'supported', idempotent_create: 'supported' });
+
+function existingTicket() {
+  return { destination: DESTINATION, id: 'item-8', key: 'DEMO-6224', revision: 'r1', title: 'Original title',
+    fields: { assignee: 'member-old', labels: ['existing'] }, format: 'rich-json', content: structuredClone(RICH_DOC), idempotency_key: null };
+}
+
+// The provider enforces the condition inside the mutation. Both requests can pass
+// the CLI preflight before either caller gets a turn to write.
+class MemoryTracker {
+  tickets = new Map();
+  receipts = new Map();
+  calls = 0;
+  updates = 0;
+  creates = 0;
+
+  inventory() {
+    return { destination: DESTINATION, complete: true, children: structuredClone([...this.tickets.values()]) };
+  }
+
+  apply(verdict) {
+    assert.equal(verdict.output.valid, true);
+    const { stage, status, request } = verdict.output.result;
+    assert.deepEqual([stage, status], ['pre-write', 'ready']);
+    assert.deepEqual(request.destination, DESTINATION);
+    this.calls += 1;
+    const { op, payload, destination, idempotency_key } = request;
+    let ticket;
+    let condition;
+    if (op === 'update') {
+      ticket = this.tickets.get(request.id);
+      if (!ticket || ticket.key !== request.key || ticket.revision !== request.if_revision) return null;
+      condition = { previous_revision: ticket.revision };
+      this.updates += 1;
+    } else {
+      assert.equal(op, 'create');
+      assert.ok(idempotency_key);
+      if (this.receipts.has(idempotency_key)) return structuredClone(this.receipts.get(idempotency_key));
+      this.creates += 1;
+      ticket = { destination, id: 'child-' + this.creates, key: 'DEMO-' + (7000 + this.creates), fields: { assignee: null }, idempotency_key };
+      condition = { idempotency_key };
+    }
+    ticket.fields = { ...ticket.fields, ...structuredClone(payload.fields) };
+    if (Object.hasOwn(payload, 'title')) ticket.title = payload.title;
+    Object.assign(ticket, { content: structuredClone(payload.content), format: payload.format, revision: 'written-' + this.calls });
+    this.tickets.set(ticket.id, ticket);
+    const ack = { op, status: 'applied', destination, id: ticket.id, key: ticket.key, revision: ticket.revision, ...condition };
+    if (op === 'create') this.receipts.set(idempotency_key, ack);
+    return structuredClone(ack);
+  }
+}
+
+function nativeInput(op = 'create') {
+  const taskId = op === 'create' ? CREATE_ID : UPDATE_ID;
+  const target = op === 'create' ? { parent_key: DESTINATION.parent_key, format: 'text', marker_style: 'text' } : { ticket_key: existingTicket().key };
+  return { ops: [{ op, task_id: taskId, title: 'Show settlement', fields: { assignee: 'acct-a', labels: ['settlement'] }, ...target }],
+    targets: { [taskId]: DESTINATION }, ignore_attrs: ['localId'], current: op === 'update' ? { [taskId]: existingTicket() } : {} };
+}
+
+function nativePreview(env, input, runId = 'native') {
+  const args = approveArgs(env, runId);
+  return cli(env, [...args.slice(0, args.indexOf('--approved-by')), '--stage', 'preview'], input);
+}
+
+function nativeSession(env, input, runId = 'native') {
+  const preview = nativePreview(env, input, runId);
+  assert.equal(preview.status, 0, JSON.stringify(preview.output.errors));
+  const { stage, digest, capture } = preview.output.result;
+  assert.equal(stage, 'preview');
+  assert.match(digest, /^sha256:[a-f0-9]{64}$/u);
+  assert.equal(preview.output.result.document, undefined);
+  const approved = cli(env, [...approveArgs(env, runId), '--stage', 'approve', '--approved-intent', digest], input);
+  assert.equal(approved.status, 0, JSON.stringify(approved.output.errors));
+  const { document, block } = approved.output.result;
+  assert.deepEqual(Object.keys(block).sort(), ['approval', 'ignore_attrs', 'plan', 'run_id']);
+  assert.equal(block.plan.schema_version, 1);
+  assert.ok(!document.includes(digest) && !document.includes('idempotency_key'));
+  writeFileSync(path.join(env.root, env.tasks), document);
+  function check(stage, taskId, evidence = {}, pin = digest) {
+    const flags = pin ? ['--approved-intent', pin] : [];
+    return cli(env, withRoot(env, 'plan-verify', env.tasks, '--run-id', runId, '--task-id', taskId, '--stage', stage, ...flags),
+      { capture, capabilities: NATIVE_CAPABILITIES, ...evidence });
+  }
+  return { check, digest, capture, document, block };
+}
+
+function blocked(native, status) {
+  assert.notEqual(native.status, 0, 'a failed gate must stop the caller');
+  assert.equal(native.output.result?.request, undefined);
+  assert.equal(native.output.result?.mapping, undefined);
+  if (status) assert.equal(native.output.result?.status, status, JSON.stringify(native.output.errors));
+}
+
+test('case-task-breakdown-cli-native: the exact preview binds both ops, destination, revision, attributes and current task text', () => {
+  const env = fixture();
+  try {
+    const input = nativeInput('update');
+    const create = nativeInput();
+    input.ops.push(...create.ops);
+    Object.assign(input.targets, create.targets);
+    const preview = nativePreview(env, input);
+    assert.equal(preview.status, 0, JSON.stringify(preview.output.errors));
+    for (const change of [
+      (candidate) => { candidate.ops[1].fields.assignee = 'acct-b'; },
+      (candidate) => { candidate.ops[1].title = 'Other title'; },
+      (candidate) => { candidate.ops[1].format = 'rich-json'; },
+      (candidate) => { candidate.ops[1].marker_style = 'html-comment'; },
+      (candidate) => { candidate.targets[CREATE_ID] = { ...DESTINATION, parent_id: 'other-parent' }; },
+      (candidate) => { candidate.current[UPDATE_ID].revision = 'other-revision'; },
+      (candidate) => { candidate.current[UPDATE_ID].id = 'other-item'; },
+      (candidate) => { candidate.ignore_attrs = []; },
+    ]) {
+      const changed = structuredClone(input);
+      change(changed);
+      blocked(cli(env, [...approveArgs(env, 'native'), '--stage', 'approve', '--approved-intent', preview.output.result.digest], changed));
+    }
+    blocked(nativePreview(env, { ...input, ignore_attrs: ['id'] }));
+    blocked(nativePreview(env, { ...input, ops: [...input.ops, input.ops[0]] }));
+    const { check, capture, block } = nativeSession(env, input);
+    const modified = structuredClone(capture);
+    modified.operations[0].request.payload.title = 'Different ticket';
+    blocked(check('pre-write', UPDATE_ID, { ticket: existingTicket(), capture: modified }));
+    blocked(check('pre-write', UPDATE_ID, { ticket: existingTicket() }, null));
+    const copy = data();
+    copy.tasks[0].sections[0].content = 'Different approved-looking task body';
+    writeFileSync(path.join(env.root, env.tasks), renderTasksDocument({ data: copy, write_plans: [block] }));
+    assert.equal(cli(env, withRoot(env, 'tasks', env.tasks)).status, 0, 'edited document still has valid schema and rendering');
+    blocked(check('pre-write', UPDATE_ID, { ticket: existingTicket() }));
+    blocked(check('post-write', UPDATE_ID, {}));
+  } finally { cleanup(env); }
+});
+
+test('case-task-breakdown-cli-native: a conditional rich update verifies acknowledgement, typed fields, identity and media', () => {
+  const env = fixture();
+  try {
+    const { check } = nativeSession(env, nativeInput('update'));
+    const tracker = new MemoryTracker();
+    tracker.tickets.set('item-8', existingTicket());
+    const before = tracker.tickets.get('item-8');
+    for (const capabilities of [null, {}, { ...NATIVE_CAPABILITIES, issue_tracker_write: 'unknown' }, { ...NATIVE_CAPABILITIES, conditional_update: 'unsupported' }]) {
+      blocked(check('pre-write', UPDATE_ID, { ticket: before, capabilities }), 'draft');
+    }
+    for (const overrides of [{ revision: 'other' }, { revision: null }, { id: 'other' }, { key: 'OTHER-1' }, { fields: { assignee: 'changed' } }]) {
+      blocked(check('pre-write', UPDATE_ID, { ticket: { ...before, ...overrides } }), 'draft');
+    }
+    const ready = check('pre-write', UPDATE_ID, { ticket: before });
+    assert.deepEqual(ready.output.result.request.payload.content.content.slice(0, 2), RICH_DOC.content);
+    const ack = tracker.apply(ready);
+    const ticket = structuredClone(tracker.tickets.get(ack.id));
+    ticket.content.content[0].attrs.localId = 'regenerated';
+    const verified = check('post-write', UPDATE_ID, { ticket, ack });
+    assert.equal(verified.status, 0, JSON.stringify(verified.output.errors));
+    assert.deepEqual(verified.output.result, { stage: 'post-write', status: 'verified', mapping: { key: ticket.key } });
+    for (const change of [
+      (e) => { delete e.ack; }, (e) => { delete e.ack.previous_revision; }, (e) => { e.ack.revision = 'unrelated'; },
+      (e) => { e.ack.status = 'rejected'; }, (e) => { e.ack.id = 'wrong'; }, (e) => { e.ack.key = 'wrong'; },
+      (e) => { e.ticket.id = 'wrong'; }, (e) => { e.ticket.key = 'wrong'; }, (e) => { e.ticket.title = 'Changed'; },
+      (e) => { e.ticket.fields.assignee = 'other'; }, (e) => { e.ticket.fields.labels = []; }, (e) => { delete e.ticket.fields; },
+      (e) => { e.ticket.content.content[1].content[0].attrs.id = 'other-media'; },
+      (e) => { e.ticket.content.content.at(-2).content[0].text = 'Different region'; },
+      ...Object.keys(DESTINATION).map((key) => (e) => { e.ticket.destination[key] = 'other'; }),
+    ]) {
+      const evidence = structuredClone({ ticket, ack });
+      change(evidence);
+      blocked(check('post-write', UPDATE_ID, evidence), 'pending');
+    }
+    assert.deepEqual([tracker.calls, tracker.updates, tracker.creates], [1, 1, 0]);
+  } finally { cleanup(env); }
+});
+
+test('case-task-breakdown-cli-native: the provider rejects a change between the clean preflight and the conditional update', () => {
+  const env = fixture();
+  try {
+    const { check } = nativeSession(env, nativeInput('update'));
+    const tracker = new MemoryTracker();
+    const ticket = existingTicket();
+    tracker.tickets.set(ticket.id, ticket);
+    const ready = check('pre-write', UPDATE_ID, { ticket });
+    Object.assign(ticket, { title: 'Concurrent human edit', revision: 'r2' });
+    assert.equal(tracker.apply(ready), null);
+    blocked(check('post-write', UPDATE_ID, { ticket, ack: null }), 'pending');
+    blocked(check('pre-write', UPDATE_ID, { ticket }), 'draft');
+    assert.equal(ticket.title, 'Concurrent human edit');
+    assert.deepEqual([tracker.calls, tracker.updates], [1, 0]);
+  } finally { cleanup(env); }
+});
+
+test('case-task-breakdown-cli-native: create timeout, replay and a new run reconcile the same child before any mapping', () => {
+  const env = fixture();
+  try {
+    const input = nativeInput();
+    const session = nativeSession(env, input);
+    const tracker = new MemoryTracker();
+    const evidence = () => ({ inventory: tracker.inventory() });
+    const first = session.check('pre-write', CREATE_ID, evidence());
+    const concurrent = session.check('pre-write', CREATE_ID, evidence());
+    assert.equal(concurrent.output.result.request.idempotency_key, first.output.result.request.idempotency_key);
+    const key = first.output.result.request.idempotency_key;
+    tracker.apply(first); // The caller times out after the provider commits.
+    const ticket = tracker.inventory().children[0];
+    blocked(session.check('post-write', CREATE_ID, { ...evidence(), ticket }), 'pending');
+    const reconcile = session.check('pre-write', CREATE_ID, evidence());
+    assert.equal(reconcile.output.result.status, 'readback-required');
+    assert.equal(reconcile.output.result.request, undefined);
+    assert.equal(reconcile.output.result.mapping, undefined);
+    assert.deepEqual(tracker.apply(concurrent), tracker.receipts.get(key));
+    const ack = tracker.receipts.get(key);
+    const verified = session.check('post-write', CREATE_ID, { ...evidence(), ticket, ack });
+    assert.equal(verified.status, 0, JSON.stringify(verified.output.errors));
+    assert.deepEqual(verified.output.result.mapping, { key: ticket.key });
+    for (const evidenceChange of [{ ack: { ...ack, idempotency_key: 'other' } }, { ack: { ...ack, destination: { ...DESTINATION, project: 'other' } } },
+      { ticket: { ...ticket, key: 'other' } }, { ticket: { ...ticket, content: ticket.content + '\n' } }, { ticket: { ...ticket, fields: { assignee: null } } }]) {
+      blocked(session.check('post-write', CREATE_ID, { ...evidence(), ticket, ack, ...evidenceChange }), 'pending');
+    }
+    const local = data({ tickets: { [CREATE_ID]: verified.output.result.mapping } });
+    writeFileSync(path.join(env.root, env.tasks), renderTasksDocument({ data: local, write_plans: [session.block] }));
+    const next = nativeSession(env, input, 'next-run');
+    assert.equal(next.capture.operations[0].request.idempotency_key, key, 'stable across runs');
+    assert.equal(next.check('pre-write', CREATE_ID, evidence()).output.result.status, 'readback-required');
+    assert.equal(next.check('post-write', CREATE_ID, { ...evidence(), ticket, ack }).output.result.status, 'verified');
+    assert.deepEqual([tracker.calls, tracker.creates, tracker.updates], [2, 1, 0]);
+  } finally { cleanup(env); }
+});
+
+test('case-task-breakdown-cli-native: unknown create guard, incomplete inventory, marker-only or ambiguous children cannot create', () => {
+  const env = fixture();
+  try {
+    const { check } = nativeSession(env, nativeInput());
+    const tracker = new MemoryTracker();
+    const inventory = tracker.inventory();
+    for (const capabilities of [{}, { ...NATIVE_CAPABILITIES, issue_tracker_write: 'unsupported' }, { ...NATIVE_CAPABILITIES, idempotent_create: 'unknown' }]) {
+      blocked(check('pre-write', CREATE_ID, { inventory, capabilities }), 'draft');
+    }
+    for (const unknown of [undefined, { ...inventory, complete: false }, { ...inventory, children: null }, { ...inventory, children: [{}] },
+      { ...inventory, destination: { ...DESTINATION, instance: 'other' } }]) {
+      blocked(check('pre-write', CREATE_ID, { inventory: unknown }), 'draft');
+    }
+    const ready = check('pre-write', CREATE_ID, { inventory });
+    const request = ready.output.result.request;
+    const child = { destination: DESTINATION, id: 'existing', key: 'DEMO-1', revision: 'r1', ...request.payload, idempotency_key: request.idempotency_key };
+    for (const children of [[{ ...child, idempotency_key: null }], [{ ...child, fields: {} }],
+      [{ ...child, title: 'wrong' }], [child, { ...child, id: 'second', key: 'DEMO-2' }], [{ ...child, destination: { ...DESTINATION, parent_id: 'other' } }]]) {
+      blocked(check('pre-write', CREATE_ID, { inventory: { ...inventory, children } }), 'draft');
+    }
+    assert.deepEqual([tracker.calls, tracker.creates], [0, 0]);
+  } finally { cleanup(env); }
+});
+
+test('case-task-breakdown-cli-native: a v1 membership verdict and a historical merge carry no native request', () => {
+  const env = fixture();
+  try {
+    const legacy = mergedUpdate(env, 'Before\n');
+    const verified = cli(env, withRoot(env, 'plan-verify', env.tasks, '--run-id', 'readback'), { ops: [legacy.op] });
+    assert.equal(verified.status, 0);
+    assert.equal(verified.output.result.request, undefined);
+    assert.equal(legacy.readback(legacy.content, 'Before\n').status, 0);
+    const help = cli(env, ['--help']);
+    assert.match(help.output.result.commands.find((entry) => entry.name === 'plan-verify').synopsis, /pre-write\|post-write/u);
+    const attempted = cli(env, withRoot(env, 'plan-verify', env.tasks, '--run-id', 'readback', '--task-id', UPDATE_ID, '--stage', 'pre-write'),
+      { ops: [legacy.op], ticket: existingTicket(), capabilities: NATIVE_CAPABILITIES });
+    blocked(attempted);
+  } finally { cleanup(env); }
+});
+
+test('case-task-breakdown-cli-native: competing local mappings and malformed provider content leave the operation in draft', () => {
+  const env = fixture();
+  try {
+    const session = nativeSession(env, nativeInput('update'));
+    const ticket = existingTicket();
+    const malformed = structuredClone(ticket);
+    malformed.content.content.push({ type: 'paragraph', content: [{ type: 'text', text: '[sdcorejs:task-breakdown:begin id=' + UPDATE_ID + ']' }] });
+    blocked(session.check('pre-write', UPDATE_ID, { ticket: malformed }), 'draft');
+    const competing = data({ tickets: { [CREATE_ID]: { key: ticket.key } } });
+    writeFileSync(path.join(env.root, env.tasks), renderTasksDocument({ data: competing, write_plans: [session.block] }));
+    blocked(session.check('pre-write', UPDATE_ID, { ticket }), 'draft');
+  } finally { cleanup(env); }
+});
+
+for (const format of ['text', 'rich-json']) {
+  test('case-task-breakdown-cli-native-overlap: ' + format + ' refuses overlapping or unmatched owners and preserves adjacent owners', () => {
+    const marker = (kind, id) => '[sdcorejs:task-breakdown:' + kind + ' id=' + id + ']';
+    const outerBegin = marker('begin', UPDATE_ID), outerEnd = marker('end', UPDATE_ID);
+    const innerBegin = marker('begin', CREATE_ID), innerEnd = marker('end', CREATE_ID);
+    const foreign = [innerBegin, 'Another task owns this material', innerEnd];
+    const document = (lines) => format === 'text' ? lines.join('\n') : { type: 'doc', version: 1, content: lines.flatMap((line) => {
+      const paragraph = { type: 'paragraph', content: [{ type: 'text', text: line }] };
+      return line === foreign[1] ? [paragraph, RICH_DOC.content[1]] : [paragraph];
+    }) };
+    for (const [shape, lines] of [
+      ['nested', [outerBegin, 'Original task', ...foreign, outerEnd]],
+      ['crossed', [outerBegin, innerBegin, 'Shared boundary', outerEnd, innerEnd]],
+      ['unmatched', [outerBegin, 'Original task', outerEnd, innerEnd]],
+      ['adjacent', [outerBegin, 'Original task', outerEnd, ...foreign]],
+    ]) {
+      const env = fixture();
+      try {
+        const input = nativeInput('update');
+        const before = { ...existingTicket(), format, content: document(lines) };
+        input.current[UPDATE_ID] = before;
+        const tracker = new MemoryTracker();
+        tracker.tickets.set(before.id, structuredClone(before));
+        const preview = nativePreview(env, input);
+        // Follow the same host gate from approval through the real conditional mutation.
+        if (preview.status === 0) {
+          const { check } = nativeSession(env, input);
+          const ready = check('pre-write', UPDATE_ID, { ticket: before });
+          if (ready.output.result?.status === 'ready') {
+            const ack = tracker.apply(ready);
+            const ticket = tracker.tickets.get(before.id);
+            assert.equal(check('post-write', UPDATE_ID, { ticket, ack }).output.result?.status, 'verified');
+            if (shape === 'adjacent') {
+              if (format === 'text') assert.ok(ticket.content.endsWith(document(foreign)));
+              else assert.deepEqual(ticket.content.content.slice(-4), document(foreign).content);
+            }
+          }
+        }
+        assert.equal(tracker.updates, shape === 'adjacent' ? 1 : 0, shape + ' marker layout');
+        if (shape !== 'adjacent') assert.deepEqual(tracker.tickets.get(before.id), before);
+      } finally { cleanup(env); }
+    }
+  });
+}

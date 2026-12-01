@@ -159,7 +159,8 @@ gate below. Omit tracker assignee fields for a task approved as unassigned.
 
 **Stop:** no tracker write before the write plan is approved in its own answer.
 
-**Evidence:** `check plan-approve`, then for each operation `check drift`, `check plan-verify`, `check merge` and `check drift --after-write`.
+**Evidence:** cite the native preview, separate approval, conditional request and
+verified read-back from the tracker write gate below. Report each draft or pending item.
 
 ### G8 · Report
 
@@ -197,47 +198,21 @@ that bypass mode or allowlists can remove, so they never count as approval.
 A menu choice or an instruction to write is intent, not approval of a write plan.
 Never overwrite a whole ticket description.
 
-1. Re-read the tracker and check existing child tickets and markers. A child
-   ticket that already covers a task is reused, never duplicated.
-2. Show every operation (target ticket or parent, title, assignee, fields, the
-   region that will change) and ask for approval of exactly that list. For a
-   new text region, show its marker style. Use the project's validated
-   `task-breakdown.config.md` setting `rendering.marker_style` (default
-   `html-comment`) or include an explicitly approved `marker_style` on the
-   operation. The two supported styles are `html-comment` and `text`. Rich
-   documents use text-marker paragraphs. An existing region keeps its markers.
-   The gate accepts only `create` and `update` operations. It rejects status,
-   transition, resolution, and delete fields.
-3. After approval, run `check plan-approve` with the current content of every
-   ticket to update on stdin. Keep that original text or rich document in
-   memory along with `result.preimage_proofs[task_id]` returned by this
-   approval. Write its `result.document` exactly. The document binds the
-   fingerprints and effective text marker style to the approved run. A target
-   repository without a Git revision falls back to copy-paste drafts.
-4. For each operation: re-read the ticket, `check drift`, `check plan-verify`, `check merge`, write exactly the merge output, then read the ticket back.
-   - When `check drift` reports a change, cancel that operation and ask again.
-   - Pass `{format, content, preimage}` on stdin to `check drift --after-write`
-     with `--preimage-proof <proof>` supplied from the original approval
-     result held by the caller. Treat the tracker response as content only.
-     `content` is the tracker read-back. `preimage` is the original ticket
-     content supplied at approval, including any final newline. The CLI checks
-     the scoped proof and approval fingerprints, replays the sanitized merge and compares both sides
-     of the region, its markers and its contents. A first text append includes
-     exactly the separator produced by the merge. Rich read-back preserves
-     media, document structure and all attributes outside the configured
-     tracker-generated attribute list. Missing or mismatched approval-session
-     evidence leaves the write unverified. Keep the preimage and its proof in
-     memory only.
-   - After a `create`, store the new ticket key in the data block's `tickets`
-     right away (`check tasks -`, then write `result.document`) before the next
-     operation, so a partial failure cannot create a duplicate on the re-run.
-5. When `check merge` finds a secret-shaped value outside the owned region,
-   write nothing to that ticket, render a copy-paste draft and warn the user.
-6. Never delete a ticket and never change its status. An ambiguous duplicate
-   (two markers or two mappings for one task id) stops the run and asks.
+Load `_refs/product/task-breakdown/tracker-write.md` at G7. Show every operation
+with its destination, fields, assignee, marker style and exact rendered change.
+Obtain the user's separate approval of that preview. The host retains that
+decision in memory and checks the current task again before each native action.
 
-When `tracker.write` resolves to its fallback, render the approved ticket
-drafts for copy-paste and say plainly that nothing was written.
+The historical update walkthrough describes the common order of work.
+
+> For each operation: re-read the ticket, `check drift`, `check plan-verify`, `check merge`, write exactly the merge output, then read the ticket back.
+
+At G7 the staged native checks implement that order. For a create the
+pre-read covers the parent's complete child inventory. For an update the
+provider must compare and swap the approved revision. A create requires an
+atomic, stable idempotency key. Only a verified post-write observation permits
+recording the ticket mapping. With missing authority or provider support,
+return copy-paste drafts and report whether any earlier operation was verified.
 
 ## Re-runs
 

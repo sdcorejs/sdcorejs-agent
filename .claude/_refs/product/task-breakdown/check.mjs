@@ -13,6 +13,7 @@ import { approveWritePlan, buildWritePlan, redactValue, scanSecrets, stableJson,
 import { balanceLoad, suggestAssignees } from './sizing.mjs';
 import { sourceGuidance } from './sources.mjs';
 import { isUnassigned, renderReport, renderTask, renderTasksDocument, reportRows, validateTasksDocument } from './task-format.mjs';
+import { checkIntentPin, nativeCapture, nativeContext, nativeOperation, nativeVerdict } from './tracker-write.mjs';
 import { validateProjectFileText } from './workspace.mjs';
 
 const USAGE = 'node <pack-root>/_refs/product/task-breakdown/check.mjs <command> --root <target-root> [args]';
@@ -24,15 +25,15 @@ const COMMAND_HELP = Object.freeze([
   { name: 'scan', synopsis: `scan - [--source <name>] ${ROOT}`, stdin: 'source text', summary: 'Report secret-shaped values by location and return the redacted text.' },
   { name: 'sources', synopsis: `sources - ${ROOT}`, stdin: '{language, sources: [{ref, kind, reason}]} JSON', summary: 'Group unreadable sources by domain and kind and return per-source guidance.' },
   { name: 'balance', synopsis: `balance - ${ROOT}`, stdin: '{members, tasks or assignments, velocity_per_member, rules} JSON', summary: 'Suggest assignees and compute the load table.' },
-  { name: 'plan-approve', synopsis: `plan-approve <tasks-file> --run-id <id> --source-revision <sha> --owner-repository-id <id> --owner-repository-role <role> --owner-module-id <id|null> --approved-by <name> --approved-at <iso> ${ROOT}`, stdin: '{ops, current, ignore_attrs} JSON', summary: 'Bind the approved write plan to the run and return the document to write.' },
-  { name: 'plan-verify', synopsis: `plan-verify <tasks-file> --run-id <id> ${ROOT}`, stdin: '{ops} JSON', summary: 'Check that the operations about to run match the approved write plan.' },
+  { name: 'plan-approve', synopsis: `plan-approve <tasks-file> --run-id <id> --source-revision <sha> --owner-repository-id <id> --owner-repository-role <role> --owner-module-id <id|null> (--stage preview | [--stage approve --approved-intent <digest>] --approved-by <name> --approved-at <iso>) ${ROOT}`, stdin: '{ops, current, ignore_attrs} JSON. For native preview and approval also supply targets and complete update observations.', summary: 'Preview the exact native write intent or return the approved v1 document.' },
+  { name: 'plan-verify', synopsis: `plan-verify <tasks-file> --run-id <id> [--stage pre-write|post-write --task-id <id> --approved-intent <digest>] ${ROOT}`, stdin: 'Historical membership uses {ops}. A native stage uses {capture, capabilities, ticket, inventory, ack} as applicable to the operation.', summary: 'Check operation membership, prepare a conditional request, or verify its acknowledged read-back.' },
   { name: 'drift', synopsis: `drift <tasks-file> --run-id <id> --task-id <id> [--after-write --preimage-proof <approval-session-proof>] ${ROOT}`, stdin: '{format, content} JSON, also preimage (the approved ticket content) for --after-write', summary: 'Detect ticket changes since approval, or verify the read-back against the exact approved merge.' },
   { name: 'merge', synopsis: `merge <tasks-file> --run-id <id> --task-id <id> --format text|rich-json ${ROOT}`, stdin: '{content} JSON', summary: 'Merge the approved task into the owned region of the ticket.' },
   { name: 'report', synopsis: `report <tasks-file> ${ROOT}`, stdin: 'none', summary: 'Render the run report table.' },
 ]);
 const COMMANDS = Object.freeze(COMMAND_HELP.map(({ name }) => name));
 const HELP_FLAGS = Object.freeze(['--help', '-h', 'help']);
-const VALUE_FLAGS = Object.freeze(['root', 'kind', 'slug', 'scope', 'stage', 'source', 'run-id', 'task-id', 'format', 'preimage-proof', 'source-revision',
+const VALUE_FLAGS = Object.freeze(['root', 'kind', 'slug', 'scope', 'stage', 'approved-intent', 'source', 'run-id', 'task-id', 'format', 'preimage-proof', 'source-revision',
   'owner-repository-id', 'owner-repository-role', 'owner-module-id', 'approved-by', 'approved-at']);
 const BOOLEAN_FLAGS = Object.freeze(['after-write']);
 const PROJECT_FILES = Object.freeze({ 'project.md': 'project', 'task-breakdown.config.md': 'task-breakdown-config' });
@@ -58,7 +59,7 @@ function parseArgs(argv) {
       const name = token.slice(2);
       if (BOOLEAN_FLAGS.includes(name)) { flags[name] = true; continue; }
       if (!VALUE_FLAGS.includes(name)) throw usage('ARGUMENT_UNKNOWN', `unknown option --${name}`);
-      if (name === 'stage' && command !== 'tasks') throw usage('ARGUMENT_INVALID', '--stage applies to tasks');
+      if (name === 'stage' && !['tasks', 'plan-approve', 'plan-verify'].includes(command)) throw usage('ARGUMENT_INVALID', '--stage applies to tasks, plan-approve and plan-verify');
       if (index + 1 >= rest.length) throw usage('ARGUMENT_REQUIRED', `--${name} needs a value`);
       flags[name] = rest[index + 1];
       index += 1;
@@ -188,16 +189,20 @@ function outsideContent(format, current, taskId) {
   return JSON.stringify(nodes);
 }
 
-function mergeApprovedTask(tasks, op, format, current) {
+function taskRegion(tasks, taskId, format) {
+  const task = tasks.data.tasks.find((entry) => entry.meta.task_id === taskId);
+  if (!task) throw invalid('OP_UNKNOWN_TASK', 'the operation has no current task in this document');
+  const rendered = renderTask(task, { language: tasks.data.language, format });
+  return format === 'text' ? scanSecrets(rendered, { source: 'task' }).redacted : redactValue(rendered, { source: 'task' }).value;
+}
+
+function mergeApprovedTask(tasks, op, format, current, region = taskRegion(tasks, op.task_id, format)) {
   const taskId = op.task_id;
   let outside;
   try { outside = outsideContent(format, current, taskId); } catch (error) { throw invalid('CURRENT_INVALID', error.message); }
   if (scanSecrets(outside, { source: 'ticket' }).findings.length > 0) {
     throw invalid('SECRET_OUTSIDE_REGION', 'the ticket holds a secret-shaped value outside the owned region; do not write, render a copy-paste draft and warn the user', 'outside');
   }
-  const task = tasks.data.tasks.find((entry) => entry.meta.task_id === taskId);
-  const rendered = renderTask(task, { language: tasks.data.language, format });
-  const region = format === 'text' ? scanSecrets(rendered, { source: 'task' }).redacted : redactValue(rendered, { source: 'task' }).value;
   let merged;
   try {
     merged = mergeTicketContent({ format, current, task_id: taskId, content: region, style: op.marker_style });
@@ -278,14 +283,16 @@ const handlers = {
   },
 
   'plan-approve'(root, { flags, positional }) {
+    const stage = flags.stage;
+    if (stage !== undefined && !['preview', 'approve'].includes(stage)) throw usage('ARGUMENT_INVALID', '--stage must be preview or approve');
     const runId = requireFlag(flags, 'run-id');
     const sourceRevision = requireFlag(flags, 'source-revision');
     const owner = requireFlag(flags, 'owner-repository-id');
     const role = requireFlag(flags, 'owner-repository-role');
     const moduleFlag = requireFlag(flags, 'owner-module-id');
-    const approvedBy = requireFlag(flags, 'approved-by');
-    const approvedAt = requireFlag(flags, 'approved-at');
-    if (Number.isNaN(Date.parse(approvedAt))) throw usage('ARGUMENT_INVALID', '--approved-at must be an ISO-8601 timestamp');
+    const approvedBy = stage === 'preview' ? undefined : requireFlag(flags, 'approved-by');
+    const approvedAt = stage === 'preview' ? undefined : requireFlag(flags, 'approved-at');
+    if (stage !== 'preview' && Number.isNaN(Date.parse(approvedAt))) throw usage('ARGUMENT_INVALID', '--approved-at must be an ISO-8601 timestamp');
     if (!positional[0]) throw usage('ARGUMENT_REQUIRED', 'plan-approve needs the tasks file');
     const tasks = loadTasks(root, positional[0]);
     requireValidTasks(tasks);
@@ -320,8 +327,7 @@ const handlers = {
     let plan;
     try { plan = buildWritePlan({ project_slug: tasks.file.slug, scope: tasks.file.scope, run_id: runId, ops }); } catch (error) { throw invalid('OP_INVALID', error.message); }
     if (plan.secret_findings.length > 0) throw invalid('SECRET_VALUE_FORBIDDEN', 'an operation contains a secret-shaped value');
-    const approval = approveWritePlan({
-      plan,
+    const metadata = {
       owner_repository_id: owner,
       owner_repository_role: role,
       owner_module_id: moduleFlag === 'null' ? null : moduleFlag,
@@ -329,7 +335,20 @@ const handlers = {
       repository_relative_path: tasks.file.relative,
       approved_by: approvedBy,
       approved_at: approvedAt,
-    });
+    };
+    if (stage) {
+      const captured = nativeVerdict(stage, () => {
+        const result = nativeCapture({ context: nativeContext(root, tasks.file, runId, metadata), plan, targets: input.targets,
+          current: input.current, ignored: input.ignore_attrs ?? [], render(op, format, current) {
+            const region = taskRegion(tasks, op.task_id, format);
+            return { region, content: mergeApprovedTask(tasks, op, format, current, region).content };
+          } });
+        if (stage === 'approve') checkIntentPin(result.capture, flags['approved-intent']);
+        return result;
+      });
+      if (!captured.valid || stage === 'preview') return captured;
+    }
+    const approval = approveWritePlan({ plan, ...metadata });
     if (approval.status !== 'approved') {
       return { valid: false, errors: [{ code: 'APPROVAL_FALLBACK', path: 'approval', message: approval.reason }], result: { fallback: approval.fallback } };
     }
@@ -341,11 +360,20 @@ const handlers = {
   },
 
   'plan-verify'(root, { flags, positional }) {
+    const stage = flags.stage;
+    if (stage !== undefined && !['pre-write', 'post-write'].includes(stage)) throw usage('ARGUMENT_INVALID', '--stage must be pre-write or post-write');
     const runId = requireFlag(flags, 'run-id');
     if (!positional[0]) throw usage('ARGUMENT_REQUIRED', 'plan-verify needs the tasks file');
     const tasks = loadTasks(root, positional[0]);
     requireValidTasks(tasks);
     const block = blockFor(tasks, runId);
+    if (stage) {
+      const taskId = requireFlag(flags, 'task-id');
+      const input = readJsonStdin();
+      return nativeVerdict(stage, () => nativeOperation({ stage, pin: flags['approved-intent'], input, block, taskId,
+        context: nativeContext(root, tasks.file, runId, block.approval.artifact.metadata), mappings: tasks.data.tickets ?? {},
+        renderRegion: (id, format) => taskRegion(tasks, id, format) }));
+    }
     const approved = new Set(block.plan.ops.map((op) => stableJson(op)));
     const ops = readJsonStdin().ops ?? [];
     if (!Array.isArray(ops) || ops.length === 0) throw usage('STDIN_INVALID', 'stdin must list the operations about to run');
