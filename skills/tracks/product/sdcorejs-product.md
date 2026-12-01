@@ -113,7 +113,7 @@ or unwritable module owner blocks the write; portal fallback is forbidden.
 
 Obtain the complete path bundle from `resolveProductLedgerTarget` in
 `_refs/shared/product-ledger.mjs`. Do not reconstruct these strings by hand.
-For a new feature, create or update the human-readable docs in that owner:
+Full Seed is the default. For an explicitly chosen single low-risk story with confirmed scope, use `_refs/product/compact-seed.md`. For full Seed, create the human-readable docs in that owner:
 
 ```text
 <semantic-owner-repository>/.sdcorejs/product/prds/<kebab-feature>.md

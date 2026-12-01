@@ -12,7 +12,7 @@ Product traceability - <feature>
 
 Verdict: done | partial | blocked
 Ledger: `.sdcorejs/docs/product/<file>.md`
-Product docs: `.sdcorejs/product/prds/<file>.md`, `.sdcorejs/product/user-stories/<file>.md`, `.sdcorejs/product/acceptance-criteria/<file>.md`
+Product docs: <resolved canonical paths with verified section anchors where applicable>
 Legacy compatibility reads: `<legacy path | none>`
 
 Next actions:

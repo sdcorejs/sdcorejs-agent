@@ -7,6 +7,10 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- Product can seed one confirmed low-risk story as a PRD and ledger. Design
+  reads verified section anchors, and Product can expand to separate documents
+  when the scope or consumer requires them.
+
 - Task Breakdown uses the project's sizing weights through draft, proposal,
   tracker approval and later file reads. Existing v1 files without recorded
   weights keep their original unit-weight estimates.

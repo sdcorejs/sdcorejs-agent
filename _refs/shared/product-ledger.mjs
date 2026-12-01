@@ -12,6 +12,8 @@ import {
 } from './artifact-paths.mjs';
 import { resolveArtifactOwner } from './repository-contract.mjs';
 import { systemRegistry } from './system-registry.mjs';
+import { checkCompactSeed, eligibleCompactScope, readCompactPrd } from '../product/compact-seed.mjs';
+export { planProductCompactExpansion } from '../product/compact-seed.mjs';
 
 const GIT_REVISION = /^[a-f0-9]{40}$/u;
 const SHA256_IDENTITY = /^sha256:v1:[a-f0-9]{64}$/u;
@@ -496,6 +498,8 @@ export function resolveProductLedgerTarget({
   module,
   portal,
   execution_host_repository_id: executionHostRepositoryId,
+  files,
+  compact,
 } = {}) {
   if (!SAFE_FEATURE.test(feature ?? '')) {
     throw new TypeError('feature must be a lowercase kebab-case identifier');
@@ -529,17 +533,32 @@ export function resolveProductLedgerTarget({
     };
   }
   const bundle = resolveProductArtifactPaths(feature);
+  let documents = bundle.documents;
+  if (files !== undefined || compact !== undefined) {
+    const inventory = requireFileInventory(files, 'Product Seed layout selection');
+    const current = resolveProductDocumentSources({ files: inventory, feature });
+    const occupied = inventory.has(bundle.ledger_relative_path) ||
+      bundle.documents.some(doc => inventory.has(doc.path) || inventory.has(doc.legacy_path));
+    const eligible = scope !== 'cross-repository-aggregate' && eligibleCompactScope(compact);
+    if (current.blockers.length || current.layout === 'mixed' || (current.layout === 'compact' && compact !== undefined && !eligible)) {
+      return { ...owner, status: 'blocked', repository_relative_path: null, ledger_relative_path: null,
+        document_root: bundle.document_root, ledger_root: bundle.ledger_root, documents: [], document_paths: [], metadata_paths: {},
+        legacy_read_only_paths: [], blockers: current.blockers.length ? current.blockers : ['Expand the existing compact Product source for the changed scope.'] };
+    }
+    if (current.layout === 'compact' || (!occupied && eligible)) documents = [bundle.documents[0]];
+  }
   return {
     status: 'resolved',
+    layout: documents.length === 1 ? 'compact' : 'full',
     ...owner,
     repository_relative_path: bundle.ledger_relative_path,
     ledger_relative_path: bundle.ledger_relative_path,
     document_root: bundle.document_root,
     ledger_root: bundle.ledger_root,
-    documents: bundle.documents,
-    document_paths: bundle.document_paths,
-    metadata_paths: bundle.metadata_paths,
-    legacy_read_only_paths: bundle.legacy.document_paths,
+    documents,
+    document_paths: documents.map(doc => doc.path),
+    metadata_paths: Object.fromEntries(documents.map(doc => [doc.metadata_field, doc.path])),
+    legacy_read_only_paths: documents.map(doc => doc.legacy_path),
     blockers: [],
   };
 }
@@ -550,20 +569,45 @@ export function resolveProductLedgerTarget({
  * when no canonical equivalent exists. Conflicting copies block.
  */
 export function resolveProductDocumentSources({ files, feature } = {}) {
-  requireFileInventory(files, 'product document source resolution');
+  const inventory = requireFileInventory(files, 'product document source resolution');
   const bundle = resolveProductArtifactPaths(feature);
   const sources = bundle.documents.map((document) => ({
     category: document.category,
     metadata_field: document.metadata_field,
     ...resolveArtifactReadSource({
-      files,
+      files: inventory,
       canonicalPath: document.path,
       legacyPath: document.legacy_path,
     }),
   }));
   const blockers = sources.flatMap((source) => source.blockers);
+  const prd = readCompactPrd(bundle, inventory);
+  const hasSplitDocument = sources.slice(1).some(source => source.status !== 'missing');
+  if (prd) {
+    blockers.push(...prd.blockers);
+    if (sources[0].state !== 'canonical-existing') blockers.push('Resolve the existing canonical and legacy PRD before using compact sources.');
+    for (const source of sources.slice(1)) {
+      const section = prd.sections.get(source.category);
+      if (source.status !== 'missing') {
+        if (section || prd.ids.has('product-' + source.category.replaceAll('_', '-'))) {
+          source.blockers.push('Resolve the separate document and compact PRD section for ' + source.category + ' before writing.');
+          source.status = 'blocked';
+          blockers.push(...source.blockers);
+        }
+      } else if (section && !prd.sectionIssues.has(source.category) && !prd.blockers.length && sources[0].state === 'canonical-existing') {
+        Object.assign(source, { status: 'canonical', state: 'compact-section', readPath: sources[0].readPath,
+          writePath: sources[0].writePath, canonicalPath: sources[0].canonicalPath, legacyPath: null, anchor: section.anchor });
+      } else {
+        source.status = 'blocked';
+        const issue = prd.sectionIssues.get(source.category) ?? ('The compact source for ' + source.category + ' is unavailable.');
+        source.blockers.push(issue);
+        blockers.push(issue);
+      }
+    }
+  }
   return {
     status: blockers.length > 0 ? 'blocked' : 'resolved',
+    layout: prd ? (hasSplitDocument ? 'mixed' : 'compact') : 'full',
     feature: bundle.feature,
     ledger_relative_path: bundle.ledger_relative_path,
     sources,
@@ -593,6 +637,8 @@ export function buildProductArtifactContext({
   source_spec: sourceSpec = 'none',
   source_plan: sourcePlan = 'none',
   mode,
+  files,
+  compact,
   written_documents: writtenDocuments,
   ledger_written: ledgerWritten,
 } = {}) {
@@ -600,6 +646,13 @@ export function buildProductArtifactContext({
     throw new TypeError('change_ref is required to build a product artifact context');
   }
   const bundle = resolveProductArtifactPaths(feature);
+  if (compact !== undefined) {
+    if (mode !== 'seed' || ledgerWritten !== true || !Array.isArray(writtenDocuments) ||
+      writtenDocuments.length !== 1 || writtenDocuments[0] !== 'prd') {
+      throw new TypeError('compact Seed requires the observed PRD and ledger');
+    }
+    checkCompactSeed(bundle, files, compact, changeRef);
+  }
   if (mode !== undefined) {
     if (mode !== 'seed' && mode !== 'update') throw new TypeError('Product write mode must be seed or update');
     if (!Array.isArray(writtenDocuments) || typeof ledgerWritten !== 'boolean') {
@@ -608,7 +661,7 @@ export function buildProductArtifactContext({
     if (new Set(writtenDocuments).size !== writtenDocuments.length) {
       throw new TypeError('duplicate observed Product document category');
     }
-    if (mode === 'seed' && (!ledgerWritten || writtenDocuments.length !== bundle.documents.length)) {
+    if (mode === 'seed' && compact === undefined && (!ledgerWritten || writtenDocuments.length !== bundle.documents.length)) {
       throw new TypeError('full Product Seed requires all five documents and the ledger');
     }
   }

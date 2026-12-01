@@ -1,0 +1,35 @@
+# Compact Product Seed
+
+Use compact Seed when the user chooses it for one identified story, a known scope, low risk and no unresolved conflict. Take these facts from the agreed project context. An ambiguous ticket alone leaves scope unconfirmed. Ticket criteria stay proposed until Spec accepts the behavior.
+
+Pass the owner inventory and `compact: {story_ids: ['US1'], scope_confirmed: true, risk: 'low', conflicts: []}` to `resolveProductLedgerTarget`. Inspect `status` and `layout`. A fresh eligible feature needs one PRD and its ordinary v1 ledger. Existing full, legacy or partial bundles retain their sources. Tracked Intake also owns the actual immutable ticket snapshot and any assets it observed.
+
+Use the ordinary seven-field PRD lifecycle frontmatter. On the first nonblank body line put the marker below. Keep the localized PRD goal and scope. Give the four populated sections unique stable anchors and keep the original story, AC, UAT and decision IDs. Record absent decisions explicitly. The heading labels and prose may follow the user's language.
+
+```markdown
+<!-- sdcorejs-product:compact-v1 -->
+# Orders
+Search visible orders by display code.
+
+## Story <a id="product-user-stories"></a>
+US1. Find a visible order by its display code.
+
+## Acceptance criteria <a id="product-acceptance-criteria"></a>
+AC-001. Enter the displayed order code and see the matching visible order.
+
+## UAT <a id="product-uat-checklist"></a>
+UAT-1. Search for the code of an existing visible order and verify the row.
+
+## Decisions <a id="product-decisions"></a>
+D-014. Preserve the existing visibility scope.
+```
+
+In ledger metadata use the resolved `prd_path` and omit the four split-document fields. Put real PRD section links in the relationship view. Validate the ledger with `validateProductLedger`. For Seed closure, call `buildProductArtifactContext` with `mode: 'seed'`, the same `compact` facts, the reread file inventory, `written_documents: ['prd']` and `ledger_written: true` only after both writes succeed. Update still reports only observed writes. Intake validates the snapshot bytes through `readTicketSnapshot`.
+
+Design and reports use `resolveProductDocumentSources`. Open the physical `readPath` and append `#` plus `anchor` to the displayed reference where present. Retain missing or ambiguous source gaps. Older consumers that expect separate files need a full bundle for handoff.
+
+## Expanding the feature
+
+When the scope grows, a conflict needs an owner decision file, or a consumer needs split sources, expand within Product write authority. Use `planProductCompactExpansion({feature, files})` on current owner bytes. A ready plan carries four split document payloads and a final PRD update with links under the original anchors. Unavailable sections or conflicting existing files require reconciliation with the owner first. Preserve unique historical material.
+
+Check the PRD's expected digest before creating any split file. Use exclusive creation for `expected_sha256: null`. Recheck the PRD digest and the split files' actual bytes before replacing the section bodies. After interruption, reload and replan. Matching completed files are reused. Reopen the split documents before Design handoff, update the v1 ledger's real path fields and hash for this revision and close only actual writes. Keep historical ledger references and the original ticket snapshot.

@@ -52,6 +52,8 @@ It must not duplicate editable requirements.
 `document_paths`, `metadata_paths`, and `legacy_read_only_paths`. Callers write
 the Product bundle from that result instead of rebuilding path strings.
 
+An existing or requested compact PRD uses the same v1 ledger and only its physical `prd_path`. See `_refs/product/compact-seed.md` for section references, observed closure and expansion.
+
 ## Lifecycle Metadata
 
 Every new or updated ledger uses schema version 1 and these top-level metadata

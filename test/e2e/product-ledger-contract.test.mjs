@@ -767,3 +767,189 @@ test('Product mode entry loads one ledger metadata example and refers to the sha
   assert.match(outputRules, /buildProductArtifactContext/u);
   assert.match(outputRules, /observed|successful write/iu);
 });
+
+const compactScope = { story_ids: ['US1'], scope_confirmed: true, risk: 'low', conflicts: [] };
+const compactOwner = { scope: 'repository', feature: 'orders', repository: { repository_id: 'github.com/acme/orders', available: true, writable: true }, execution_host_repository_id: 'github.com/tools/runner' };
+const fullPaths = resolveProductLedgerTarget(compactOwner);
+const compactPrdPath = fullPaths.metadata_paths.prd_path;
+const compactMarker = '<!-- sdcorejs-product:compact-v1 -->';
+const compactSections = {
+  user_stories: '| US1 | Find an order by its display code. |',
+  acceptance_criteria: '| AC-001 | Match the display code. |\n| AC-002 | Ignore the internal row ID. |\n| AC-003 | Keep the current visibility scope. |',
+  uat_checklist: 'UAT-1. Search for a known display code and check the visible row.',
+  decisions: 'D-014. Keep the current visibility scope.',
+};
+const compactAnchor = key => 'product-' + key.replaceAll('_', '-');
+function compactPrd() {
+  const header = ['---', 'artifact_id: product-doc:prd:orders', 'artifact_kind: product-doc', 'change_ref: totals',
+    'source_spec: .sdcorejs/specs/product/orders.md', 'source_plan: none', 'commit_policy: with-change', 'owner: sdcorejs-product', '---'];
+  return [...header, '', compactMarker, '# Orders', 'Only search orders visible to this customer.',
+    ...Object.entries(compactSections).flatMap(([category, body]) => ['', '## Search ' + category + ' <a id="' + compactAnchor(category) + '"></a>', '', body]), ''].join('\n');
+}
+function compactLedger() {
+  const metadata = ledgerMetadata({ change_ref: 'totals', owner_repository_id: compactOwner.repository.repository_id });
+  for (const field of Object.keys(fullPaths.metadata_paths)) if (field !== 'prd_path') delete metadata[field];
+  return createProductLedger({ metadata, traceability: ['AC-001','AC-002','AC-003'].map(id => traceability({ acceptance_criterion_id: id })[0]), source_artifacts: [] });
+}
+const compactLedgerMarkdown = ledger => [
+  '---', ...Object.entries(ledger.metadata).map(([key, value]) => key + ': ' + JSON.stringify(value)),
+  '---', '# Orders ledger', '', 'Traceability and evidence', JSON.stringify(ledger.traceability), '',
+].join('\n');
+const compactFiles = () => new Map([[compactPrdPath, Buffer.from(compactPrd())], [fullPaths.ledger_relative_path, Buffer.from(compactLedgerMarkdown(compactLedger()))]]);
+
+test('compact Seed selects one physical document only with an opted-in single low-risk story and an observed owner inventory', () => {
+  const target = (files, compact) => resolveProductLedgerTarget({ ...compactOwner, files, compact });
+  const selected = target({}, compactScope);
+  assert.deepEqual(selected.document_paths, [compactPrdPath]);
+  assert.deepEqual(selected.metadata_paths, { prd_path: compactPrdPath });
+  assert.equal(selected.layout, 'compact');
+  assert.throws(() => target(undefined, compactScope), /inventory/i);
+  for (const facts of [undefined, {}, { ...compactScope, story_ids: [] }, { ...compactScope, story_ids: ['US1', 'US2'] },
+    { ...compactScope, scope_confirmed: false }, { ...compactScope, risk: 'unknown' }, { ...compactScope, conflicts: ['visibility disputed'] }]) {
+    assert.deepEqual(target({}, facts).document_paths, fullPaths.document_paths);
+  }
+  for (const existing of [compactPrdPath, fullPaths.ledger_relative_path, fullPaths.metadata_paths.decisions_path, 'product/user-stories/orders.md']) {
+    assert.deepEqual(target({ [existing]: '# Existing owner text' }, compactScope).document_paths, fullPaths.document_paths, existing);
+  }
+  assert.equal(target(compactFiles(), undefined).layout, 'compact', 'Update keeps the existing representation');
+  assert.equal(target(compactFiles(), { ...compactScope, risk: 'high' }).status, 'blocked', 'expand the existing compact source before changing scope');
+});
+
+test('compact Seed closes two real Product files for three criteria and supplies Design with reopenable references', async () => {
+  const { resolveProductDocumentSources } = await import('../../_refs/shared/product-ledger.mjs');
+  const files = compactFiles();
+  const resolved = resolveProductDocumentSources({ feature: 'orders', files: Array.from(files, ([path, content]) => ({ path, content })) });
+  for (const [category, body] of Object.entries(compactSections)) {
+    const source = resolved.sources.find(s => s.category === category);
+    assert.equal(source.readPath, compactPrdPath, category);
+    assert.equal(source.writePath, compactPrdPath);
+    assert.equal(source.anchor, compactAnchor(category));
+    assert.ok(files.get(source.readPath).includes(Buffer.from(body)));
+  }
+  const ledger = compactLedger();
+  assert.equal(ledger.metadata.schema_version, 1);
+  assert.equal(validateProductLedger(ledger).ok, true);
+  assert.equal(fixtureArtifactHash(ledger), ledger.metadata.artifact_hash);
+  const request = { mode: 'seed', feature: 'orders', change_ref: 'totals', compact: compactScope, files, ledger_written: true, written_documents: ['prd'] };
+  assert.deepEqual(buildProductArtifactContext(request).required_with_change.map(row => row.path), [...files.keys()]);
+  for (const invalid of [{ files: new Map([[compactPrdPath, compactPrd()]]) }, { ledger_written: false }, { written_documents: ['prd','decisions'] },
+    { compact: { ...compactScope, story_ids: ['US2'] } }, { files: new Map([[compactPrdPath, compactPrd()], [fullPaths.ledger_relative_path, '# Wrong ledger']]) }]) {
+    assert.throws(() => buildProductArtifactContext({ ...request, ...invalid }), /compact|observed|ledger/i);
+  }
+});
+
+test('compact Seed refuses empty, hidden, duplicate and conflicting editable section sources', async () => {
+  const { resolveProductDocumentSources } = await import('../../_refs/shared/product-ledger.mjs');
+  const candidate = compactPrd();
+  const uat = '## Search uat_checklist <a id="product-uat-checklist"></a>';
+  for (const [label, change] of [
+    ['empty', candidate.replace(compactSections.uat_checklist, '')],
+    ['quoted', candidate.replace(uat, '> ' + uat)],
+    ['fenced', candidate.replace(uat, '~~~~markdown\n' + uat + '\n~~~\n' + uat + '\n~~~~')],
+    ['duplicate', candidate + '\n' + uat + '\nmanual review\n'],
+    ['comment', candidate.replace(uat, '<!--\n' + uat + '\n-->')],
+  ]) {
+    const result = resolveProductDocumentSources({ feature: 'orders', files: { [compactPrdPath]: change } });
+    assert.equal(result.status, 'blocked', label);
+  }
+  const files = compactFiles();
+  files.set(fullPaths.metadata_paths.acceptance_criteria_path, '# Separate requirements\nAC-001. Search all rows.');
+  const mixed = resolveProductDocumentSources({ feature: 'orders', files });
+  assert.equal(mixed.status, 'blocked');
+  assert.equal(mixed.sources.find(s => s.category === 'acceptance_criteria').readPath, fullPaths.metadata_paths.acceptance_criteria_path);
+  assert.equal(resolveProductLedgerTarget({ ...compactOwner, files, compact: compactScope }).status, 'blocked');
+});
+
+test('compact Seed expansion preserves IDs, existing text, anchors and bytes on interrupted retries', async () => {
+  const { planProductCompactExpansion, resolveProductDocumentSources } = await import('../../_refs/shared/product-ledger.mjs');
+  const files = compactFiles();
+  const priorLedger = Buffer.from(files.get(fullPaths.ledger_relative_path));
+  const plan = planProductCompactExpansion({ feature: 'orders', files });
+  assert.equal(plan.status, 'ready');
+  assert.deepEqual(plan.writes.map(file => file.path).sort(), [...fullPaths.document_paths].sort());
+  for (const [category, text] of Object.entries(compactSections)) {
+    const split = plan.writes.find(file => file.path === fullPaths.metadata_paths[category + '_path']);
+    assert.ok(split.bytes.includes(Buffer.from(text)));
+    assert.equal(split.expected_sha256, null);
+  }
+  const migratedPrd = plan.writes.find(file => file.path === compactPrdPath);
+  assert.equal(migratedPrd.expected_sha256, createHash('sha256').update(files.get(compactPrdPath)).digest('hex'));
+  assert.match(migratedPrd.bytes.toString(), /Only search orders visible to this customer/);
+  assert.match(migratedPrd.bytes.toString(), /<a id="product-user-stories"><\/a>/);
+  assert.doesNotMatch(migratedPrd.bytes.toString(), /Find an order by its display code|sdcorejs-product:compact-v1/);
+  const split = plan.writes.find(file => file.path !== compactPrdPath);
+  files.set(split.path, split.bytes);
+  const resumed = planProductCompactExpansion({ feature: 'orders', files });
+  assert.equal(resumed.status, 'ready');
+  assert.ok(!resumed.writes.some(file => file.path === split.path));
+  files.set(split.path, Buffer.from('Independent changes'));
+  assert.deepEqual(planProductCompactExpansion({ feature: 'orders', files }).writes, []);
+  for (const file of plan.writes) files.set(file.path, file.bytes);
+  assert.equal(resolveProductDocumentSources({ feature: 'orders', files }).sources.filter(s => s.readPath === compactPrdPath).length, 1);
+  assert.deepEqual(files.get(fullPaths.ledger_relative_path), priorLedger);
+});
+
+test('compact Seed routes a new ticket conflict through expansion without overwriting the PRD or promoting a proposal', async () => {
+  const { createTicketSnapshot, readTicketSnapshot, compareTicketSnapshots } = await import('../../_refs/product/ticket-intake.mjs');
+  const { planProductCompactExpansion } = await import('../../_refs/shared/product-ledger.mjs');
+  const { intake } = await import('./fixtures/ticket-intake-inputs.mjs');
+  const files = compactFiles();
+  const initial = createTicketSnapshot(intake());
+  files.set(initial.snapshot.path, initial.files[0].bytes);
+  const pending = { source_refs: ['description', 'comment:comment-1'], effect: 'The search field is disputed.', recommendation: 'Ask Spec which field to retain.' };
+  const context = { ...compactOwner, current_repository_id: compactOwner.repository.repository_id, files,
+    authorization: { source: 'explicit-user', reference: 'Record the proposal', owner_repository_id: compactOwner.repository.repository_id, path: fullPaths.metadata_paths.decisions_path } };
+  const capture = createTicketSnapshot({ ...intake(), conflicts: [pending] }, context);
+  assert.deepEqual(capture.files[0].bytes, initial.files[0].bytes);
+  assert.ok(capture.conflict_review.blockers.includes('DECISIONS_EXPANSION_REQUIRED'));
+  assert.equal(capture.conflict_review.write, null);
+  const refresh = compareTicketSnapshots(initial.snapshot, capture.snapshot, { ...context, conflicts: [pending] });
+  assert.equal(refresh.conflict_review.write, null);
+  assert.ok(refresh.conflict_review.blockers.includes('DECISIONS_EXPANSION_REQUIRED'));
+  assert.equal(files.get(compactPrdPath).toString(), compactPrd());
+  for (const file of planProductCompactExpansion({ feature: 'orders', files }).writes) files.set(file.path, file.bytes);
+  const after = createTicketSnapshot({ ...intake(), conflicts: [pending] }, context);
+  assert.equal(after.conflict_review.status, 'ready');
+  assert.equal(after.conflict_review.write.path, fullPaths.metadata_paths.decisions_path);
+  assert.ok(after.conflict_review.write.bytes.includes(Buffer.from(compactSections.decisions)));
+  assert.equal(readTicketSnapshot(initial.files[0].bytes, initial.snapshot.path).requirements[0].proposed_acceptance_criteria[0].status, 'proposed');
+});
+
+test('compact Seed reaches Product, Design and reports through the shared source resolver', async () => {
+  const [product, design, report] = await Promise.all(['skills/tracks/product/sdcorejs-product.md','skills/tracks/design/sdcorejs-design.md','_refs/product/traceability-report.md']
+    .map(file => readFile(path.join(root, file), 'utf8')));
+  assert.match(product, /_refs\/product\/compact-seed\.md/u);
+  assert.match(design, /resolveProductDocumentSources/u);
+  assert.match(design, /compact-seed\.md/u);
+  assert.match(report, /anchor/iu);
+});
+
+test('the documented compact example closes with its stable story ID in ordinary prose', async () => {
+  const guide = await readFile(path.join(root, '_refs/product/compact-seed.md'), 'utf8');
+  const example = guide.split('\u0060\u0060\u0060markdown\n')[1].split('\n\u0060\u0060\u0060')[0];
+  const original = compactPrd();
+  const files = compactFiles();
+  files.set(compactPrdPath, original.slice(0, original.indexOf(compactMarker)) + example + '\n');
+  const close = () => buildProductArtifactContext({ feature: 'orders', change_ref: 'totals', mode: 'seed', compact: compactScope,
+    files, written_documents: ['prd'], ledger_written: true });
+  assert.equal(close().required_with_change.length, 2);
+  files.set(compactPrdPath, files.get(compactPrdPath).replace('US1.', 'US10.'));
+  assert.throws(close, /story/iu);
+  files.set(compactPrdPath, original);
+  files.set(fullPaths.ledger_relative_path, '---\nartifact_kind: product-ledger\nartifact_id: product-ledger:orders\nchange_ref: totals\nprd_path: ' + compactPrdPath + '\n---\n');
+  assert.throws(close, /ledger/iu);
+});
+
+test('an existing split Product source supplies the missing compact category during explicit expansion', async () => {
+  const { resolveProductDocumentSources } = await import('../../_refs/shared/product-ledger.mjs');
+  const files = compactFiles();
+  const standalone = fullPaths.metadata_paths.acceptance_criteria_path;
+  files.set(standalone, '# Acceptance criteria\nAC-001. Match the approved display code.');
+  const withoutInlineAC = compactPrd().replace(/## Search acceptance_criteria[^\n]*\n[\s\S]*?(?=## Search uat_checklist)/u, '');
+  files.set(compactPrdPath, withoutInlineAC);
+  const sources = resolveProductDocumentSources({ feature: 'orders', files });
+  assert.equal(sources.status, 'resolved');
+  assert.equal(sources.sources.find(source => source.category === 'acceptance_criteria').readPath, standalone);
+  assert.equal(sources.sources.find(source => source.category === 'user_stories').readPath, compactPrdPath);
+  assert.equal(resolveProductLedgerTarget({ ...compactOwner, files, compact: compactScope }).status, 'blocked');
+});

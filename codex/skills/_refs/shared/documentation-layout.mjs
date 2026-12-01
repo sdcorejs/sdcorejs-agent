@@ -2412,7 +2412,7 @@ function registerDestination({
 const AUTHORITATIVE_PATH_FIELD =
   '(?:guide_path|guidePath|file|path|source_spec|source_plan|related_entry_path|entry_path|artifact_path|image_path)';
 
-function advanceFenceState(line, currentFence) {
+export function advanceFenceState(line, currentFence) {
   if (!currentFence) {
     const opening = line.match(/^\s{0,3}(`{3,}|~{3,})/);
     if (!opening) return { fence: null, delimiter: false };

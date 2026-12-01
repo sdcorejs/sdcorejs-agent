@@ -520,6 +520,7 @@ function reviewTicketConflicts(snapshot, findings = [], context) {
     const { feature } = context;
     const source = resolveProductDocumentSources({ feature, files }).sources.find(entry => entry.category === 'decisions');
     if (source.status === 'blocked') return report('pending', ['DECISIONS_SOURCE_AMBIGUOUS']);
+    if (source.anchor) return findings.length ? report('pending', ['DECISIONS_EXPANSION_REQUIRED']) : report('none');
     gap = 'DECISIONS_DOCUMENT_INVALID';
     const text = source.readPath === null ? '' : documentText(files.get(source.readPath));
     const header = decisionsHeader(text, feature, snapshot);
