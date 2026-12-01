@@ -632,3 +632,28 @@ test('F-008: published acceptance table survives ledger normalization and aggreg
   assert.equal(ledger.traceability[0].acceptance_criterion_id, 'AC-001');
   assert.throws(() => createProductLedger({metadata:ledgerMetadata(), traceability:traceability({acceptance_criterion_id:'AC0'}), source_artifacts:[]}), /INVALID_ACCEPTANCE_CRITERION_ID/);
 });
+
+test('standalone Seed and project G0 resolve an explicit repository across execution hosts', async () => {
+  const { resolveArtifactOwner, assertOwnerWriteTarget } = await import('../../_refs/shared/repository-contract.mjs');
+  const id = 'git.example.com/team/subgroup/orders';
+  const repository = { repository_id: id, available: true, writable: true };
+  const args = { feature: 'orders', scope: 'repository', repository, execution_host_repository_id: 'github.com/tools/runner' };
+  const projectOwner = resolveArtifactOwner({ ...args, artifact_kind: 'project-config' });
+  const target = resolveProductLedgerTarget(args);
+  assert.equal(projectOwner.owner_repository_id, id);
+  assert.equal(target.owner_repository_role, 'standalone');
+  assert.equal(target.owner_module_id, null);
+  assert.equal(target.status, 'resolved');
+  assert.equal(target.document_paths.length, 5);
+  assert.equal(target.owner_repository_id, projectOwner.owner_repository_id);
+  assert.throws(() => assertOwnerWriteTarget({ owner_repository_id: id, current_repository_id: args.execution_host_repository_id, repository_relative_path: target.ledger_relative_path }));
+  for (const repository of [undefined, {}, { repository_id: '../orders' }, { repository_id: 'https://host/team/orders' }, { repository_id: 'git.example/team/../orders' }]) {
+    assert.throws(() => resolveProductLedgerTarget({ ...args, repository }));
+  }
+  for (const state of [{ available: false }, { writable: false }, { writable: undefined }]) {
+    const denied = resolveProductLedgerTarget({ ...args, repository: { ...repository, ...state } });
+    assert.equal(denied.status, 'blocked');
+    assert.deepEqual(denied.document_paths, []);
+    assert.equal(denied.ledger_relative_path, null);
+  }
+});

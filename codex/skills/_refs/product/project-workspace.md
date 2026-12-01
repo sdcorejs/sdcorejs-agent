@@ -25,7 +25,10 @@ reserved device name (`isSafeProjectSegment`). A typical scope is `sprint-18`,
 - The content belongs to the repository returned by `resolveArtifactOwner`
   for project-level artifacts: a standalone repository, or the portal that owns
   `.sdcorejs/**` in a portal plus module topology. When ownership is ambiguous,
-  ask; never fall back silently.
+  ask; never fall back silently. For standalone G0 pass `scope: repository` and
+  `repository.repository_id` from the selected repository remote. Before writing,
+  verify that owner is available and writable and call `assertOwnerWriteTarget`
+  with the actual destination. Seed uses the same descriptor with `resolveProductLedgerTarget`.
 - No file stores a secret, token, cookie, or password. Store key names only.
 
 ## Frontmatter

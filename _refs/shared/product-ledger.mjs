@@ -464,6 +464,7 @@ export function createProductLedger(input) {
 export function resolveProductLedgerTarget({
   scope,
   feature,
+  repository,
   module,
   portal,
   execution_host_repository_id: executionHostRepositoryId,
@@ -474,14 +475,13 @@ export function resolveProductLedgerTarget({
   const owner = resolveArtifactOwner({
     artifact_kind: 'product-ledger',
     scope,
+    repository,
     module,
     portal,
     execution_host_repository_id: executionHostRepositoryId,
   });
-  if (
-    scope === 'module' &&
-    (module?.available !== true || module?.writable !== true)
-  ) {
+  const writeOwner = scope === 'repository' ? repository : module;
+  if (['module', 'repository'].includes(scope) && (writeOwner?.available !== true || writeOwner?.writable !== true)) {
     return {
       status: 'blocked',
       ...owner,
@@ -494,7 +494,7 @@ export function resolveProductLedgerTarget({
       metadata_paths: {},
       legacy_read_only_paths: [],
       blockers: [
-        module?.available !== true
+        writeOwner?.available !== true
           ? `owner repository is unavailable for ${module?.id ?? feature}; portal fallback is forbidden`
           : `owner repository is not writable for ${module?.id ?? feature}; portal fallback is forbidden`,
       ],
