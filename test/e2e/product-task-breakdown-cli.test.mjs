@@ -286,7 +286,11 @@ test('presentation CLI returns the pure selection across all artifact kinds and 
       assert.deepEqual(actual.output.result, selectPresentation({ ...input, data: task ? taskPresentationData(task, { siblings }) : entry.data }), entry.name);
     }
     for (const input of [{ kind: 'invented', data: {} }, { kind: 'plan', data: null },
-      { kind: 'task', task: TASKS.small, siblings: 'unknown' }, { kind: 'plan', data: {}, thresholds: { invented: 1 } }]) {
+      { kind: 'task', task: TASKS.small, siblings: 'unknown' }, { kind: 'plan', data: {}, thresholds: { invented: 1 } },
+      { kind: 'plan', data: { phase_count: 2, cross_phase_dependencies: 'false', approval_required: [[]] } },
+      { kind: 'task', data: { signals: { waiting_dependencies: '1', states: [17] } } },
+      { kind: 'task', task: {} }, { kind: 'task', task: { ...TASKS.small, sections: [17] } },
+      { kind: 'task', task: TASKS.small, siblings: [null] }]) {
       const verdict = cli(env, args, input);
       assert.equal(verdict.status, 1, JSON.stringify(input));
       assert.ok(codes(verdict).includes('PRESENTATION_INPUT_INVALID'), JSON.stringify(verdict.output.errors));

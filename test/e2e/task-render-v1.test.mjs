@@ -132,6 +132,75 @@ test('a mapped ticket produces the same exact downstream edge in the graph and f
   }
 });
 
+test('valid GFM tables with optional outer pipes retain the same blockers, waiting and native Jira cells', () => {
+  const task = structuredClone(TASKS.blocked);
+  delete task.waiting_on;
+  const table = (key, extra, omit) => {
+    const original = task.sections.find(section => section.key === key).content;
+    return (original + '\n' + extra).split('\n').map(line =>
+      omit ? line.replace(/^\|/u, '').replace(/\|$/u, '').trim() : line).join('\n');
+  };
+  const make = omit => editedTask(task, {
+    dependencies: [
+      'Read this contract first.', '#### API dependencies',
+      table('dependencies', '| Signed \\| preview | design | available | DS-29 | Copy the literal \\| |', omit),
+      '#### Follow-up | verify', 'Keep the decision in the rollout notes.',
+    ].join('\n'),
+    confirmations: table('confirmations', '| Confirm tone? | Design | Keep blue | no |', omit),
+  });
+  const explicit = make(false), implicit = make(true);
+  const signals = deriveTaskSignals(implicit);
+  assert.equal(signals.waiting_dependencies, 1);
+  assert.equal(signals.blocking_confirmations, 1);
+  assert.equal(signals.open_confirmations, 1);
+  assert.equal(signals.dependency_count, 2);
+  assert.deepEqual(signals, deriveTaskSignals(explicit));
+  const render = (raw, format) => renderTaskV1(selectedTask(raw), { format });
+  assert.match(render(implicit, 'text'), /\*\*Blocked\*\*/u);
+  assert.match(render(editedTask(implicit, { confirmations: 'None' }), 'text'), /\*\*Waiting on\*\*/u);
+  const nodes = render(implicit, 'rich-json');
+  assert.deepEqual(nodes, render(explicit, 'rich-json'));
+  const tables = [], headings = [], paragraphs = [];
+  walk(nodes, node => {
+    const text = (node.content ?? []).map(span => span.text ?? '').join('');
+    if (node.type === 'heading') headings.push(text);
+    if (node.type === 'paragraph') paragraphs.push(text);
+    if (node.type === 'table') tables.push(node.content.map(row => row.content.map(cell =>
+      cell.content[0].content.map(span => span.text).join(''))));
+  });
+  assert.ok(tables.some(rows => rows.length === 3 && rows[2][0] === 'Signed | preview' && rows[2][4] === 'Copy the literal |'));
+  assert.ok(tables.some(rows => rows.length === 3 && rows[2][0] === 'Confirm tone?'));
+  assert.ok(headings.includes('Follow-up | verify'));
+  assert.ok(paragraphs.includes('Read this contract first.'));
+  assert.ok(paragraphs.includes('Keep the decision in the rollout notes.'));
+});
+
+test('only real GFM header and delimiter pairs outside code contribute task dependency rows', () => {
+  const data = [
+    '```markdown', 'A | Type | Status | Ticket', '- | - | - | -', 'Fake | API | waiting | WRONG-1', '```',
+    '', 'A | Type | Status', '- | -', '| Text only | API | waiting | WRONG-2 |', '',
+    'A | Type | Status | Ticket', ':-- | -- | -: | ---:', 'Real | API | waiting | ORD-1',
+    '### Follow-up | policy', 'Ordinary text.', '',
+    'A | Type | Status | Ticket', '- | - | - | -', 'Other | UI | available | ORD-2',
+  ].join('\n');
+  const task = editedTask(TASKS.small, { dependencies: data });
+  const signals = deriveTaskSignals(task);
+  assert.equal(signals.dependency_count, 2);
+  assert.equal(signals.waiting_dependencies, 1);
+  assert.equal(signals.waiting_tickets, 1);
+});
+
+test('a code-formatted Jira source link keeps its code and destination and discards incompatible emphasis', () => {
+  const url = 'https://docs.example.com/source/invoice.ts';
+  const raw = editedTask(TASKS.small, { sources: '**[`invoice.ts`](' + url + ')**' });
+  const nodes = renderTaskV1(selectedTask(raw), { format: 'rich-json' });
+  const linkedCode = [];
+  walk(nodes, node => { if (node.type === 'text' && node.text === 'invoice.ts') linkedCode.push(node); });
+  assert.equal(linkedCode.length, 1);
+  assert.deepEqual(linkedCode[0].marks.map(mark => mark.type).sort(), ['code', 'link']);
+  assert.equal(linkedCode[0].marks.find(mark => mark.type === 'link').attrs.href, url);
+});
+
 test('waiting and available dependencies and mixed confirmations retain evidence in text and Jira', () => {
   const raw = editedTask(TASKS.blocked, {
     dependencies: TASKS.blocked.sections.find(s => s.key === 'dependencies').content + '\n| signed schema | design | available | DS-29 | reuse signed schema |',
@@ -158,6 +227,52 @@ test('checked criteria and work items become plain lists throughout when checkbo
     assert.doesNotMatch(visible, /\[[ xX]\]|"type":"taskList"/u);
     for (const name of ['Review state','Validate links','Keep names','Check report']) assert.ok(visible.includes(name));
   }
+});
+
+test('all GFM work-item markers select lanes and preserve checkbox state and source order in Jira', () => {
+  const steps = Array.from({ length: 9 }, (_, i) => 'Step ' + (i + 1));
+  for (const marker of ['+', '.', ')', '-', '*']) {
+    const ordered = marker === '.' || marker === ')';
+    const prefix = i => (ordered ? String(3 + i) : '') + marker + ' ';
+    const work = steps.map((name, i) => prefix(i) + (i % 2 ? '[X] ' : '[ ] ') + name).join('\n');
+    const raw = editedTask(TASKS.small, { work_items: work }, { meta: { ...TASKS.small.meta, size_points: 5 } });
+    assert.equal(deriveTaskSignals(raw).work_item_count, 9, marker);
+    const task = selectedTask(raw);
+    assert.equal(task.presentation.layout, 'lanes', marker);
+    assert.ok(renderTaskV1(task, { checkbox_supported: true }).includes(work));
+    assert.ok(renderTaskV1(task, { checkbox_supported: false }).includes(steps.map((name, i) => prefix(i) + name).join('\n')));
+    for (const checkbox_supported of [true, false]) {
+      const nodes = renderTaskV1(task, { format: 'rich-json', checkbox_supported });
+      const lists = [];
+      walk(nodes, node => {
+        if (['taskList', 'orderedList', 'bulletList'].includes(node.type) && node.content.length === 9) lists.push(node);
+      });
+      assert.equal(lists.length, 1, marker);
+      const [list] = lists;
+      assert.equal(list.type, checkbox_supported ? 'taskList' : ordered ? 'orderedList' : 'bulletList');
+      if (!checkbox_supported && ordered) assert.equal(list.attrs.order, 3);
+      const labels = [], states = [];
+      walk(list.content, node => {
+        if (node.type === 'text') labels.push(node.text);
+        if (node.type === 'taskItem') states.push(node.attrs.state);
+      });
+      assert.deepEqual(labels, steps);
+      assert.deepEqual(states, checkbox_supported ? steps.map((_, i) => i % 2 ? 'DONE' : 'TODO') : []);
+    }
+  }
+});
+
+test('plain ordered and unordered work items count while example checkboxes in a code fence stay literal', () => {
+  const work = '+ Inspect scope\n1) Check data\n* Existing task\n\n~~~text\n+ [ ] Example only\n~~~';
+  const raw = editedTask(TASKS.small, { work_items: work });
+  assert.equal(deriveTaskSignals(raw).work_item_count, 3);
+  const task = selectedTask(raw);
+  assert.ok(renderTaskV1(task, { checkbox_supported: false }).includes('+ [ ] Example only'));
+  const code = [];
+  walk(renderTaskV1(task, { format: 'rich-json', checkbox_supported: false }), node => {
+    if (node.type === 'codeBlock') code.push(node.content?.[0]?.text);
+  });
+  assert.ok(code.includes('+ [ ] Example only'));
 });
 
 test('rich task text contains native formatting and usable evidence links across lists and tables', () => {

@@ -7,6 +7,8 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- Opt in to evidence-based task layouts with `rendering.presentation: 1` and to delivery comments with `presentation: 1`. Task and delivery previews surface blockers, manual ACs and screen evidence with plain fallbacks. New requirement records, guides, technical docs and spec/plan drafts can use the same layout rules. `check presentation -` previews the blocks, and the context reader verifies the draft data wherever it appears. Approved snapshots keep their original bytes. Jira previews keep blocking questions and evidence links when tasks use standard Markdown tables and checklists.
+
 - Compact Seed reads historical rows only after a visible Markdown paragraph boundary. Product Audit flags verified ticket delivery with missing Spec provenance or a provisional contract identity.
 
 - Raw HTML examples cannot serve as the visible signed graph of a compact Product ledger. A separately visible valid graph can still close the same document.

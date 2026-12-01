@@ -179,7 +179,7 @@ Lane mapping for `lanes`:
 In `lanes`, "Done when" becomes the Testing table and "Work items" moves into
 Implementation; both remain present.
 
-Rich tracker output (`format: rich-json`) uses panels, expands, task lists, task items and rules when supported. Status stays readable as marked text. A tracker without a capability receives the open or plain equivalent.
+Rich tracker output (`format: rich-json`) uses native panels, expands, checklists and rules when supported. Keep linked evidence and source list order. Tables may omit their outer pipes. With checkboxes disabled, show plain bullet or numbered items. Status stays readable as marked text.
 
 ## Delivery comment
 
@@ -333,7 +333,7 @@ diagram needs structured `task.states` entries with source refs; markdown text
 alone never produces one.
 
 - No file, network or tracker access. Unknown `kind` or malformed input throws
-  `TypeError`.
+  `TypeError`. Validate supplied counts, flags and labels before choosing blocks, even when another signal already selects the layout. In a delivery preview, the overall result must match its unique applicable criteria.
 - `reason` cites the triggering field and value, for example
   `waiting_on = BE-CTR-415`.
 - Tasks: store the result as `presentation` on each task in the data block.

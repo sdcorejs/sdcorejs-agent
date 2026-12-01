@@ -2,10 +2,10 @@
 // Pure: renders one stored task with its stored `presentation` (selectPresentation result).
 // A block listed in presentation.fallbacks renders in its plain-Markdown form.
 
-import { downstreamTasks, sourcedStates, taskTableCells, taskTableRows } from '../../shared/output-presentation.mjs';
+import { downstreamTasks, sourcedStates, taskMarkdownBlocks, taskTableRows } from '../../shared/output-presentation.mjs';
 
 export const RICH_NODE_TYPES_V1 = Object.freeze([
-  'heading', 'paragraph', 'text', 'bulletList', 'listItem', 'table', 'tableRow', 'tableCell', 'codeBlock',
+  'heading', 'paragraph', 'text', 'bulletList', 'orderedList', 'listItem', 'table', 'tableRow', 'tableCell', 'codeBlock',
   'panel', 'expand', 'taskList', 'taskItem', 'rule',
 ]);
 
@@ -55,7 +55,9 @@ const present = (value) => text(value) !== '' && !isNone(value);
 
 /** One-line form of a short section: list markers removed, lines joined with " · ". */
 function inline(markdown) {
-  return text(markdown).split('\n').map((line) => line.replace(/^\s*[-*] (\[[ xX]\] )?/u, '').trim()).filter(Boolean).join(' · ');
+  const lines = text(markdown).split('\n');
+  const { items } = taskMarkdownBlocks(lines);
+  return lines.map((line, i) => (items.get(i)?.content ?? line).trim()).filter(Boolean).join(' · ');
 }
 
 function label(value) {
@@ -132,14 +134,16 @@ function transitionTable(state, L) {
 function laneCriteria(markdown, L) {
   const source = text(markdown);
   const lines = source.split('\n').filter(line => line.trim());
-  const entries = lines.map(line => /^\s*[-*] +(?:\[([ xX])\] +)?(?:\*\*|`)?(AC-\d+)(?:\*\*|`)?\s*[:·—-]?\s+(.+)$/u.exec(line));
+  const { items } = taskMarkdownBlocks(lines);
+  const entries = lines.map((_, i) => /^(?:\*\*|`)?(AC-\d+)(?:\*\*|`)?\s*[:·—-]?\s+(.+)$/u.exec(items.get(i)?.content ?? ''));
   if (!entries.length || entries.some(entry => !entry)) return source; // Preserve tables (including their verified test layers) and free-form criteria.
-  const hasState = entries.some(([, state]) => state !== undefined);
+  const hasState = [...items.values()].some(item => item.state !== null);
   const columns = hasState ? ['AC', L.check, L.state] : ['AC', L.check];
   const row = cells => `| ${cells.map(tableCell).join(' | ')} |`;
-  return [row(columns), row(columns.map(() => '---')), ...entries.map(([, state, ac, check]) => {
+  return [row(columns), row(columns.map(() => '---')), ...entries.map(([, ac, check], i) => {
+    const state = items.get(i).state;
     const cells = [ac, check];
-    if (hasState) cells.push(state === undefined ? '' : state === ' ' ? L.open : L.done);
+    if (hasState) cells.push(state === null ? '' : state === 'TODO' ? L.open : L.done);
     return row(cells);
   })].join('\n');
 }
@@ -157,7 +161,11 @@ function dependencyGraph(task, S, downstream, L) {
 }
 
 function checklist(markdown, checkbox) {
-  return checkbox ? text(markdown) : text(markdown).replace(/^(\s*[-*]) \[[ xX]\] /gmu, '$1 ');
+  const source = text(markdown);
+  if (checkbox) return source;
+  const lines = source.split('\n');
+  for (const [i, item] of taskMarkdownBlocks(lines).items) if (item.state) lines[i] = item.prefix + item.content;
+  return lines.join('\n');
 }
 
 function buildIR(task, { language, presentation, siblings, ticketKey, checkbox }) {
@@ -287,7 +295,7 @@ function inlineNodes(value, marks = []) {
   for (const match of value.matchAll(INLINE_MARKS)) {
     plain(value.slice(cursor, match.index), marks);
     const [token, ticks, code, strong, title, url] = match;
-    if (ticks) plain(code, [{ type: 'code' }]);
+    if (ticks) plain(code, [...marks.filter(mark => mark.type === 'link'), { type: 'code' }]);
     else if (strong !== undefined) nodes.push(...inlineNodes(strong, [...marks, { type: 'strong' }]));
     else if (url && !/[\s\p{Cc}\\]/u.test(url) && (!/^[\w+.-]+:/u.test(url) || /^(?:https?:\/\/|mailto:)/iu.test(url))) {
       nodes.push(...inlineNodes(title, [...marks, { type: 'link', attrs: { href: url } }]));
@@ -309,41 +317,52 @@ function localIds(taskId) {
 
 function markdownNodes(markdown, checkbox, nextId) {
   const lines = text(markdown).split('\n');
+  const { tables, items, fences } = taskMarkdownBlocks(lines);
+  const heading = /^ {0,3}(#{1,6})(?:[ \t]+(.*)|$)/u;
+  const listType = item => checkbox && item.state ? 'taskList' : item.order !== null ? 'orderedList' : 'bulletList';
   const nodes = [];
   let i = 0;
   while (i < lines.length) {
     const line = lines[i];
     if (line.trim() === '') { i += 1; continue; }
-    if (line.trimStart().startsWith('```')) {
-      const lang = line.trim().slice(3).split(/\s+/u)[0];
-      const body = [];
-      i += 1;
-      while (i < lines.length && !lines[i].trimStart().startsWith('```')) { body.push(lines[i]); i += 1; }
-      i += 1;
-      nodes.push({ type: 'codeBlock', attrs: lang ? { language: lang } : {}, content: body.join('\n') ? [textNode(body.join('\n'))] : [] });
+    const fence = fences.get(i);
+    if (fence) {
+      const body = lines.slice(i + 1, fence.close).join('\n');
+      nodes.push({ type: 'codeBlock', attrs: fence.language ? { language: fence.language } : {}, content: body ? [textNode(body)] : [] });
+      i = fence.close + 1;
       continue;
     }
-    if (line.trimStart().startsWith('|')) {
-      const table = [];
-      while (i < lines.length && lines[i].trimStart().startsWith('|')) { if (!/^\s*\|?\s*:?-{3,}/u.test(lines[i])) table.push(taskTableCells(lines[i])); i += 1; }
-      nodes.push({ type: 'table', content: table.map((row) => ({ type: 'tableRow', content: row.map((cell) => ({ type: 'tableCell', content: [paragraph(cell)] })) })) });
+    const table = tables.get(i);
+    if (table) {
+      nodes.push({ type: 'table', content: [table.header, ...table.rows].map((row) => ({ type: 'tableRow', content: row.map((cell) => ({ type: 'tableCell', content: [paragraph(cell)] })) })) });
+      i = table.end;
       continue;
     }
-    if (/^\s*[-*] /u.test(line)) {
-      const items = [];
-      const richCheckbox = value => checkbox && /^\s*[-*] \[[ xX]\] /u.test(value);
-      const tasks = richCheckbox(line);
-      while (i < lines.length && /^\s*[-*] /u.test(lines[i]) && richCheckbox(lines[i]) === tasks) {
-        items.push(lines[i].replace(/^\s*[-*] /u, '').trim());
-        i += 1;
+    const title = heading.exec(line);
+    if (title) {
+      nodes.push({ type: 'heading', attrs: { level: title[1].length }, content: inlineNodes((title[2] ?? '').replace(/\s+#+\s*$/u, '')) });
+      i++;
+      continue;
+    }
+    const first = items.get(i);
+    if (first) {
+      const type = listType(first);
+      const group = [];
+      while (items.has(i) && listType(items.get(i)) === type) group.push(items.get(i++));
+      if (type === 'taskList') {
+        nodes.push({ type, attrs: { localId: nextId('list') }, content: group.map(item => ({
+          type: 'taskItem', attrs: { localId: nextId('item'), state: item.state }, content: inlineNodes(item.content),
+        })) });
+      } else {
+        nodes.push({ type, ...(type === 'orderedList' ? { attrs: { order: first.order } } : {}),
+          content: group.map(item => ({ type: 'listItem', content: [paragraph(item.content)] })) });
       }
-      nodes.push(tasks
-        ? { type: 'taskList', attrs: { localId: nextId('list') }, content: items.map((item) => ({ type: 'taskItem', attrs: { localId: nextId('item'), state: /^\[[xX]\]/u.test(item) ? 'DONE' : 'TODO' }, content: inlineNodes(item.slice(4)) })) }
-        : { type: 'bulletList', content: items.map((item) => ({ type: 'listItem', content: [paragraph(item)] })) });
       continue;
     }
     const para = [];
-    while (i < lines.length && lines[i].trim() !== '' && !/^\s*(?:```|\||[-*] )/u.test(lines[i])) { para.push(lines[i].trim()); i += 1; }
+    while (i < lines.length && lines[i].trim() !== '' && !tables.has(i) && !items.has(i) && !fences.has(i) && !heading.test(lines[i])) {
+      para.push(lines[i++].trim());
+    }
     nodes.push(paragraph(para.join(' ')));
   }
   return nodes;

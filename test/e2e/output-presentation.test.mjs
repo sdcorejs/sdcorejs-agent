@@ -84,6 +84,22 @@ test('delivery keeps an explicit all-not-applicable result distinct from missing
   assert.deepEqual(select({ criteria: [], not_applicable_count: 2 }).blocks.map(({ id }) => id), ['result-callout', 'collapse-sources']);
 });
 
+test('the delivery selector ties its verdict to unique applicable criteria', () => {
+  const pass = { id: 'AC-001', result: 'PASS', automated: true };
+  const manual = { id: 'AC-002', result: 'MANUAL', automated: false };
+  const select = (status, criteria, extra = {}) => selectPresentation({
+    kind: 'delivery', data: { implementation_status: status, criteria, ...extra },
+  });
+  for (const call of [
+    () => select('PASS', [manual]),
+    () => select('MANUAL', [pass]),
+    () => select('MANUAL', [], { not_applicable_count: 2 }),
+    () => select('MANUAL', [{ ...manual, automated: true }]),
+    () => select('PASS', [pass, { ...pass }]),
+  ]) assert.throws(call, TypeError);
+  assert.ok(select('MANUAL', [pass, manual]).blocks.some(({ id }) => id === 'manual-first'));
+});
+
 test('the pure delivery renderer rejects malformed public projections before producing a comment', () => {
   const base = { marker: '<!-- sdcorejs-delivery:' + 'a'.repeat(64) + ' -->', summary: 'Reader update.',
     result: { result: 'PASS' }, criteria: [{ id: 'AC-001', automated: true, result: 'PASS' }],
@@ -126,6 +142,34 @@ test('thresholds come from config and unknown keys are rejected', () => {
   assert.throws(() => selectPresentation({ kind: 'task', data, thresholds: { compact: 3 } }), TypeError);
   assert.throws(() => selectPresentation({ kind: 'task', data, thresholds: { compact_points: 0 } }), TypeError);
   assert.deepEqual(Object.keys(DEFAULT_THRESHOLDS).sort(), ['ac_matrix_tasks', 'compact_points', 'footer_collapse_items', 'lanes_points', 'lanes_work_items', 'requirement_unknowns', 'screens_open', 'spec_ac_table', 'spec_split_lines', 'toc_headings']);
+});
+
+test('the selector rejects malformed evidence even when a different field already selects the block', () => {
+  const invalid = [
+    ['plan', { phase_count: 2, cross_phase_dependencies: 'false' }],
+    ['plan', { approval_required: [[]] }],
+    ['task', { size_points: 10, signals: { work_item_count: 'lots' } }],
+    ['task', { size_points: 10, signals: { dependency_count: false } }],
+    ['task', { signals: { waiting_dependencies: '1' } }],
+    ['task', { signals: { waiting_tickets: 2, downstream: '1' } }],
+    ['task', { size_points: 10, signals: { footer_items: -1 } }],
+    ['task', { signals: { states: [17] } }],
+    ['task', { signals: { empty_sections: [' '] } }],
+    ['task', { signals: {}, waiting_on: [] }],
+    ['task', { signals: {}, confidence: 'stale' }],
+    ['task', { signals: {}, breakdown: 2 }],
+    ['technical-doc', { doc_type: 'architecture-note', endpoints: -1 }],
+    ['technical-doc', { doc_type: 'api-reference', components_in_flow: '3' }],
+    ['technical-doc', { audience: 'operator', framework_evidence: 'false' }],
+    ['technical-doc', { unverified_required: [{}] }],
+    ['requirement', { owner: {}, unknown_fields: [] }],
+    ['requirement', { unknown_fields: [null] }],
+    ['user-guide', { coverage_status: 'gap', scope: {} }],
+    ['spec', { architecture_gate_status: 'required', supersedes: {} }],
+  ];
+  for (const [kind, data] of invalid) {
+    assert.throws(() => selectPresentation({ kind, data }), TypeError, JSON.stringify({ kind, data }));
+  }
 });
 
 test('malformed input throws TypeError', () => {

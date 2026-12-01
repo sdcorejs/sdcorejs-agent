@@ -127,6 +127,18 @@ function list(value, path) {
   return value;
 }
 
+function labels(value, path) {
+  const items = list(value, path);
+  if (!items.every(item => typeof item === 'string' && item.trim())) fail(`${path} must contain nonempty strings`);
+  return items;
+}
+
+function optionalText(value, path) {
+  if (value == null) return '';
+  if (typeof value !== 'string') fail(`${path} must be a string`);
+  return value.trim();
+}
+
 function bool(value, path) {
   if (value === undefined) return false;
   if (typeof value !== 'boolean') fail(`${path} must be a boolean`);
@@ -149,12 +161,62 @@ function normalizeThresholds(thresholds = {}) {
 // ---------- Task signals from stored markdown sections ----------
 
 export function taskTableCells(line) {
-  return line.trim().replace(/^\|/u, '').replace(/\|$/u, '').split(/(?<!\\)\|/u).map((cell) => cell.trim().replaceAll('\\|', '|'));
+  const cells = line.trim().split(/(?<!\\)\|/u);
+  if (cells.length > 1 && cells.at(-1) === '') cells.pop();
+  if (cells.length > 1 && cells[0] === '') cells.shift();
+  return cells.map((cell) => cell.trim().replaceAll('\\|', '|'));
+}
+
+const tablePipe = /(?<!\\)\|/u;
+const tableBoundary = /^(?:\s*$| {4}| {0,3}\t| {0,3}(?:#{1,6}(?:\s|$)|>|(?:[*+-]|\d{1,9}[.)])\s|`{3,}|~{3,}))/u;
+const fenceLine = /^ {0,3}(`{3,}|~{3,})(.*)$/u;
+const listItem = /^([ \t]*(?:[+*-]|(\d{1,9})[.)])[ \t]+)(?:\[([ xX])\](?:[ \t]+|$))?(.*)$/u;
+
+// Selection and Jira share the same list items, table boundaries and fenced examples.
+export function taskMarkdownBlocks(lines) {
+  const tables = new Map(), items = new Map(), fences = new Map();
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const marker = fenceLine.exec(line);
+    if (marker) {
+      let close = i + 1;
+      for (; close < lines.length; close++) {
+        const candidate = fenceLine.exec(lines[close]);
+        if (candidate?.[1].startsWith(marker[1]) && !candidate[2].trim()) break;
+      }
+      fences.set(i, { language: marker[2].trim().split(/\s+/u)[0], close });
+      i = close;
+      continue;
+    }
+    const item = listItem.exec(line);
+    if (item) {
+      const [, prefix, order, checkbox, content] = item;
+      items.set(i, { prefix, order: order === undefined ? null : Number(order),
+        state: checkbox === undefined ? null : checkbox === ' ' ? 'TODO' : 'DONE', content });
+      continue;
+    }
+    const delimiter = lines[i + 1];
+    if (!delimiter || tableBoundary.test(line) || !/^[ :|\t-]+$/u.test(delimiter) || /^(?: {4}| {0,3}\t)/u.test(delimiter)) continue;
+    if (!tablePipe.test(line) && !tablePipe.test(delimiter)) continue;
+    const header = taskTableCells(line);
+    const columns = taskTableCells(delimiter);
+    if (columns.length !== header.length || !columns.every(cell => /^:?-+:?$/u.test(cell))) continue;
+    const rows = [];
+    let end = i + 2;
+    while (end < lines.length && !tableBoundary.test(lines[end]) && (header.length === 1 || tablePipe.test(lines[end]))) {
+      const cells = taskTableCells(lines[end]);
+      rows.push(header.map((_, index) => cells[index] ?? ''));
+      end++;
+    }
+    tables.set(i, { header, rows, end });
+    i = end - 1;
+  }
+  return { tables, items, fences };
 }
 
 export function taskTableRows(markdown) {
-  const lines = String(markdown ?? '').replace(/\r\n?/gu, '\n').split('\n').filter((line) => line.trimStart().startsWith('|'));
-  return lines.filter((line) => !/^\s*\|?\s*:?-{3,}/u.test(line)).slice(1).map(taskTableCells);
+  const lines = String(markdown ?? '').replace(/\r\n?/gu, '\n').split('\n');
+  return [...taskMarkdownBlocks(lines).tables.values()].flatMap(({ rows }) => rows);
 }
 
 function normalizedWord(value) {
@@ -165,13 +227,25 @@ function isNone(content) {
   return NONE_VALUES.has(normalizedWord(content));
 }
 
+function storedSections(task, field) {
+  object(task, field);
+  object(task.meta, field + '.meta');
+  if (!Array.isArray(task.sections) || !task.sections.every(section =>
+    typeof section?.key === 'string' && section.key.trim() && typeof section.content === 'string')) {
+    fail(field + '.sections must contain keyed Markdown sections');
+  }
+  return task.sections;
+}
+
 /** Compare whole identities in the dependency's ticket cell, including linked ticket labels. */
 export function downstreamTasks(task, siblings = [], ticketKey = null) {
   const id = task.meta?.task_id;
   const refs = new Set([id, ticketKey].filter(Boolean));
   return list(siblings, 'siblings').filter((other) => {
-    if (other === task || (id && other?.meta?.task_id === id)) return false;
-    const dependency = list(other?.sections, 'sibling.sections').find((section) => section?.key === 'dependencies');
+    if (other === task) return false;
+    const sections = storedSections(other, 'sibling');
+    if (id && other.meta.task_id === id) return false;
+    const dependency = sections.find(section => section.key === 'dependencies');
     return taskTableRows(dependency?.content).some(([item, , , ticket = '']) => {
       const visible = ticket.replace(/\[([^\]\n]+)\]\([^)\n]*\)/gu, '$1');
       const tokens = visible.match(/[\p{L}\p{N}_./-]+/gu) ?? [];
@@ -195,8 +269,7 @@ export function sourcedStates(task) {
  * `siblings` are the other tasks of the same document; `ticket_key` is this task's ticket.
  */
 export function deriveTaskSignals(task, { siblings = [], ticket_key: ticketKey = null } = {}) {
-  object(task, 'task');
-  const sections = Object.fromEntries(list(task.sections, 'task.sections').map((section) => [section?.key, section?.content ?? '']));
+  const sections = Object.fromEntries(storedSections(task, 'task').map(section => [section.key, section.content]));
   const content = (key) => (isNone(sections[key]) ? '' : sections[key] ?? '');
   const dependencies = taskTableRows(content('dependencies'));
   const waiting = dependencies.filter((row) => WAITING_VALUES.has(normalizedWord(row[2])));
@@ -211,7 +284,7 @@ export function deriveTaskSignals(task, { siblings = [], ticket_key: ticketKey =
     downstream,
     blocking_confirmations: blocking.length,
     open_confirmations: confirmations.length - blocking.length,
-    work_item_count: content('work_items').split('\n').filter((line) => /^\s*[-*] /u.test(line)).length,
+    work_item_count: taskMarkdownBlocks(content('work_items').split(/\r?\n/u)).items.size,
     states: states.map(({ id }) => id),
     empty_sections: Object.entries(sections).filter(([, value]) => isNone(value)).map(([key]) => key),
     footer_items: ['estimate', 'sources', 'traceability'].filter((key) => content(key)).length
@@ -237,23 +310,34 @@ function taskRules(data, th) {
   object(data, 'data');
   const s = object(data.signals, 'data.signals');
   const size = count(data.size_points, 'data.size_points');
-  const confirmations = count(s.blocking_confirmations, 'signals.blocking_confirmations') + count(s.open_confirmations, 'signals.open_confirmations');
-  const compact = size <= th.compact_points && count(s.dependency_count, 'signals.dependency_count') === 0 && confirmations === 0;
-  const lanes = !compact && (size >= th.lanes_points || count(s.work_item_count, 'signals.work_item_count') > th.lanes_work_items);
-  const risk = count(data.breakdown?.regression_risk, 'data.breakdown.regression_risk');
-  const level = data.confidence?.level;
-  const empty = list(s.empty_sections, 'signals.empty_sections');
+  const blocking = count(s.blocking_confirmations, 'signals.blocking_confirmations');
+  const open = count(s.open_confirmations, 'signals.open_confirmations');
+  const dependencies = count(s.dependency_count, 'signals.dependency_count');
+  const waiting = count(s.waiting_dependencies, 'signals.waiting_dependencies');
+  const tickets = count(s.waiting_tickets, 'signals.waiting_tickets');
+  const downstream = count(s.downstream, 'signals.downstream');
+  const workItems = count(s.work_item_count, 'signals.work_item_count');
+  const footer = count(s.footer_items, 'signals.footer_items');
+  const states = labels(s.states, 'signals.states');
+  const empty = labels(s.empty_sections, 'signals.empty_sections');
+  const breakdown = data.breakdown === undefined ? {} : object(data.breakdown, 'data.breakdown');
+  const risk = count(breakdown.regression_risk, 'data.breakdown.regression_risk');
+  const confidence = data.confidence == null ? {} : object(data.confidence, 'data.confidence');
+  const level = optionalText(confidence.level, 'data.confidence.level');
+  const waitingOn = optionalText(data.waiting_on, 'data.waiting_on');
+  const compact = size <= th.compact_points && dependencies === 0 && blocking + open === 0;
+  const lanes = !compact && (size >= th.lanes_points || workItems > th.lanes_work_items);
   return [
     compact && ['compact', `size_points = ${size}, no dependencies, no confirmations`],
-    lanes && ['lanes', size >= th.lanes_points ? `size_points = ${size}` : `work_items = ${s.work_item_count}`],
-    s.blocking_confirmations > 0 && ['blocking-question', `${s.blocking_confirmations} blocking confirmation(s)`],
+    lanes && ['lanes', size >= th.lanes_points ? `size_points = ${size}` : `work_items = ${workItems}`],
+    blocking > 0 && ['blocking-question', `${blocking} blocking confirmation(s)`],
     risk >= 2 && ['risk-alert', `regression_risk = ${risk}`],
-    (data.waiting_on || s.waiting_dependencies > 0) && ['waiting-alert', data.waiting_on ? `waiting_on = ${data.waiting_on}` : `${s.waiting_dependencies} waiting dependencies`],
+    (waitingOn || waiting > 0) && ['waiting-alert', waitingOn ? `waiting_on = ${waitingOn}` : `${waiting} waiting dependencies`],
     (level === 'stale' || level === 'none') && ['confidence-note', `confidence.level = ${level}`],
-    list(s.states, 'signals.states').length > 0 && ['state-diagram', `states: ${s.states.join(', ')}`],
-    (count(s.waiting_tickets, 'signals.waiting_tickets') >= 2 || count(s.downstream, 'signals.downstream') > 0) && ['dependency-graph', `${s.waiting_tickets} waiting tickets, ${s.downstream} downstream`],
-    s.open_confirmations > 0 && s.blocking_confirmations === 0 && ['open-question', `${s.open_confirmations} non-blocking confirmation(s)`],
-    (lanes || count(s.footer_items, 'signals.footer_items') > th.footer_collapse_items) && ['collapse-reference', lanes ? 'lanes layout' : `${s.footer_items} reference items`],
+    states.length > 0 && ['state-diagram', `states: ${states.join(', ')}`],
+    (tickets >= 2 || downstream > 0) && ['dependency-graph', `${tickets} waiting tickets, ${downstream} downstream`],
+    open > 0 && blocking === 0 && ['open-question', `${open} non-blocking confirmation(s)`],
+    (lanes || footer > th.footer_collapse_items) && ['collapse-reference', lanes ? 'lanes layout' : `${footer} reference items`],
     ['empty-summary', empty.length ? `empty: ${empty.join(', ')}` : 'always'],
   ];
 }
@@ -264,13 +348,18 @@ function deliveryRules(data, th) {
   const criteria = list(data.criteria, 'data.criteria');
   const notApplicable = count(data.not_applicable_count, 'data.not_applicable_count');
   if (!Array.isArray(data.criteria) || (!criteria.length && !notApplicable)) fail('data.criteria must list the accepted criteria');
+  const ids = new Set();
   for (const criterion of criteria) {
     if (typeof criterion?.id !== 'string' || !criterion.id.trim() || !['PASS', 'MANUAL'].includes(criterion.result)) {
       fail('each delivery criterion needs an id and PASS or MANUAL result');
     }
-    bool(criterion.automated, 'criterion.automated');
+    if (ids.has(criterion.id)) fail('delivery criterion ids must be unique');
+    ids.add(criterion.id);
+    const automated = bool(criterion.automated, 'criterion.automated');
+    if (criterion.result === 'MANUAL' && automated) fail('a manual criterion cannot be automated');
   }
-  const manual = criteria.filter((c) => c?.result === 'MANUAL');
+  const manual = criteria.filter((c) => c.result === 'MANUAL');
+  if ((data.implementation_status === 'MANUAL') !== (manual.length > 0)) fail('delivery status must match the applicable criteria');
   const visual = count(data.visual_evidence, 'data.visual_evidence');
   const differences = count(data.remaining_differences, 'data.remaining_differences');
   return [
@@ -286,15 +375,17 @@ function deliveryRules(data, th) {
 function requirementRules(data, th) {
   object(data, 'data');
   const questions = count(data.open_questions, 'data.open_questions');
-  const unknown = list(data.unknown_fields, 'data.unknown_fields');
+  const unknown = labels(data.unknown_fields, 'data.unknown_fields');
+  const status = optionalText(data.status, 'data.status');
+  const owner = optionalText(data.owner, 'data.owner');
   const downstream = count(data.downstream_artifacts, 'data.downstream_artifacts');
   const proposed = count(data.proposed_criteria, 'data.proposed_criteria');
   return [
-    data.status === 'done' && questions === 0 && ['compact', 'status = done, no open questions'],
+    status === 'done' && questions === 0 && ['compact', 'status = done, no open questions'],
     bool(data.requires_spec_review, 'data.requires_spec_review') && ['source-changed', 'requires_spec_review = true'],
     bool(data.snapshot, 'data.snapshot') && ['read-only-view', 'record references a ticket snapshot'],
-    (!data.owner || unknown.length >= th.requirement_unknowns) && ['not-ready', !data.owner ? 'no owner' : `${unknown.length} unknown fields`],
-    data.status === 'draft' && questions > 0 && ['questions-first', `${questions} open question(s)`],
+    (!owner || unknown.length >= th.requirement_unknowns) && ['not-ready', !owner ? 'no owner' : `${unknown.length} unknown fields`],
+    status === 'draft' && questions > 0 && ['questions-first', `${questions} open question(s)`],
     downstream > 0 && ['trace-diagram', `${downstream} downstream artifact(s)`],
     proposed > 0 && ['proposals', `${proposed} proposed criteria`],
     ['empty-summary', unknown.length ? `unknown: ${unknown.join(', ')}` : 'always'],
@@ -305,13 +396,14 @@ function userGuideRules(data) {
   object(data, 'data');
   const steps = count(data.steps, 'data.steps');
   const coverage = data.coverage_status;
+  const scope = optionalText(data.scope, 'data.scope');
   if (!['selected', 'gap', 'conflict'].includes(coverage)) fail('data.coverage_status must be selected, gap or conflict');
   return [
     bool(data.harvest_incomplete, 'data.harvest_incomplete') && ['harvest-incomplete', 'Mode 3 harvest lacks facts for the scope'],
     steps >= 2 && ['numbered-steps', `${steps} steps`],
     count(data.irreversible_steps, 'data.irreversible_steps') > 0 && ['irreversible-step', `${data.irreversible_steps} irreversible step(s)`],
     count(data.verified_images, 'data.verified_images') > 0 && ['inline-image', `${data.verified_images} verified real-ui capture(s)`],
-    data.scope === 'role' && ['role-table', 'scope = role'],
+    scope === 'role' && ['role-table', 'scope = role'],
     count(data.error_messages, 'data.error_messages') > 0 && ['error-table', `${data.error_messages} user-visible error(s)`],
     coverage === 'selected' && ['coverage-compact', 'coverage.status = selected'],
     coverage !== 'selected' && ['coverage-gap', `coverage.status = ${coverage}`],
@@ -321,17 +413,21 @@ function userGuideRules(data) {
 
 function technicalDocRules(data, th) {
   object(data, 'data');
-  const type = data.doc_type;
-  const unverified = list(data.unverified_required, 'data.unverified_required');
+  const type = optionalText(data.doc_type, 'data.doc_type');
+  const audience = optionalText(data.audience, 'data.audience');
+  const endpoints = count(data.endpoints, 'data.endpoints');
+  const components = count(data.components_in_flow, 'data.components_in_flow');
+  const framework = bool(data.framework_evidence, 'data.framework_evidence');
+  const unverified = labels(data.unverified_required, 'data.unverified_required');
   return [
     type === 'architecture-note' && ['decision-first', 'architecture note'],
     count(data.h2_count, 'data.h2_count') > th.toc_headings && ['toc', `${data.h2_count} level-2 headings`],
-    type === 'api-reference' && count(data.endpoints, 'data.endpoints') >= 2 && ['endpoint-table', `${data.endpoints} endpoints`],
-    ['architecture-note', 'integration-guide'].includes(type) && count(data.components_in_flow, 'data.components_in_flow') >= 3 && ['flow-diagram', `${data.components_in_flow} components in the flow`],
+    type === 'api-reference' && endpoints >= 2 && ['endpoint-table', `${data.endpoints} endpoints`],
+    ['architecture-note', 'integration-guide'].includes(type) && components >= 3 && ['flow-diagram', `${data.components_in_flow} components in the flow`],
     bool(data.has_examples, 'data.has_examples') && ['examples', 'schema or sample payload in code'],
     count(data.error_codes, 'data.error_codes') > 0 && ['error-table', `${data.error_codes} error code(s)`],
     count(data.inferences, 'data.inferences') > 0 && ['inference-label', `${data.inferences} inference(s)`],
-    TECHNICAL_AUDIENCES.has(data.audience) && bool(data.framework_evidence, 'data.framework_evidence') && ['component-table', 'framework evidence'],
+    TECHNICAL_AUDIENCES.has(audience) && framework && ['component-table', 'framework evidence'],
     unverified.length > 0 && ['not-verified', `no evidence: ${unverified.join(', ')}`],
   ];
 }
@@ -339,10 +435,12 @@ function technicalDocRules(data, th) {
 function planRules(data, th) {
   object(data, 'data');
   const tasks = count(data.task_count, 'data.task_count');
-  const approvals = list(data.approval_required, 'data.approval_required');
+  const approvals = labels(data.approval_required, 'data.approval_required');
+  const phases = count(data.phase_count, 'data.phase_count');
+  const crossPhase = bool(data.cross_phase_dependencies, 'data.cross_phase_dependencies');
   return [
     approvals.length > 0 && ['separate-approval', `approval_required: ${approvals.join(', ')}`],
-    (count(data.phase_count, 'data.phase_count') >= 2 || bool(data.cross_phase_dependencies, 'data.cross_phase_dependencies')) && ['task-diagram', `${data.phase_count} phases`],
+    (phases >= 2 || crossPhase) && ['task-diagram', phases >= 2 ? `${phases} phases` : 'cross_phase_dependencies = true'],
     bool(data.parallel_allowed, 'data.parallel_allowed') && ['parallel-mark', 'parallel_candidates.allowed = true'],
     tasks > th.ac_matrix_tasks && ['ac-matrix', `task_count = ${tasks}`],
     tasks <= th.ac_matrix_tasks && ['ac-inline', `task_count = ${tasks}`],
@@ -360,12 +458,13 @@ function specRules(data, th) {
   const manual = count(data.manual_criteria_count, 'data.manual_criteria_count');
   const low = count(data.low_confidence_assumptions, 'data.low_confidence_assumptions');
   const lines = count(data.body_lines, 'data.body_lines');
+  const supersedes = optionalText(data.supersedes, 'data.supersedes');
   return [
     ['summary-first', 'always'],
     gate === 'blocked' && ['gate-blocked', 'architecture_gate.status = blocked'],
     low > 0 && ['low-confidence-assumptions', `${low} low-confidence assumption(s)`],
     gate === 'required' && ['architecture-required', 'architecture_gate.status = required'],
-    data.supersedes && ['revision-note', `supersedes ${data.supersedes}`],
+    supersedes && ['revision-note', `supersedes ${supersedes}`],
     manual > 0 && ['manual-criteria', `${manual} manual criteria`],
     lines > th.spec_split_lines && ['split-suggestion', `${lines} body lines`],
     criteria > th.spec_ac_table && ['ac-table', `${criteria} acceptance criteria`],

@@ -282,7 +282,7 @@ export function renderReport(rows, { language = 'vi' } = {}) {
 export const TASKS_DATA_FENCE = 'json sdcorejs-task-breakdown';
 export const WRITE_PLAN_FENCE = 'json sdcorejs-write-plan';
 export const RICH_NODE_TYPES = Object.freeze(['heading', 'paragraph', 'text', 'bulletList', 'listItem', 'table', 'tableRow', 'tableCell', 'codeBlock']);
-// Presentation v1 tasks (task.presentation.version === 1) may also use panel, expand, taskList, taskItem and rule.
+// Presentation v1 also supports native panels, disclosures, checklists, ordered lists and rules.
 export { RICH_NODE_TYPES_V1 };
 
 const META_LABELS = Object.freeze({

@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { parse } from 'yaml';
+
+import { extractContextBlock } from '../../_refs/shared/context-block.mjs';
+import { selectPresentation, taskPresentationData } from '../../_refs/shared/output-presentation.mjs';
+import { TASKS } from './fixtures/output-presentation-fixtures.mjs';
 
 import {
   isSafeProjectSegment,
@@ -698,4 +703,20 @@ test('case-relative-run-limit: comparison uses the point share before display ro
     assert.equal(result.assignments.some(row => row.task_id === 'qa'), fits);
     assert.deepEqual(result.unassigned.map(row => row.task_id), fits ? [] : ['qa']);
   }
+});
+
+test('the published Jira adoption recipe is valid and selects the documented diagram fallback', async () => {
+  const guide = await readFile(new URL('../../docs/ADOPTION.md', import.meta.url), 'utf8');
+  const section = guide.split('## Reader-facing documents and Jira updates\n')[1]?.split('\n## ')[0];
+  assert.ok(section, 'the adoption guide includes the opt-in and rollback recipe');
+  const settings = extractContextBlock(section, 'rendering');
+  assert.equal(settings.ok, true);
+  const { rendering } = parse(settings.block.raw);
+  assert.deepEqual(validateProjectConfig(configFrontmatter({ rendering }), { kind: 'task-breakdown-config' }).errors, []);
+  assert.equal(rendering.presentation, 1);
+  assert.equal(rendering.format, 'rich-json');
+  const layout = selectPresentation({ kind: 'task', data: taskPresentationData(TASKS.stateful), rendering });
+  assert.ok(layout.fallbacks.some(b => b.id === 'state-diagram'));
+  assert.ok(!layout.fallbacks.some(b => b.capability === 'callouts'));
+  assert.match(section, /remove .rendering\.presentation./i);
 });
