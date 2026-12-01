@@ -1039,6 +1039,86 @@ test('compact repair checks links left in the PRD and ordinary indented list ite
   assert.ok(text.includes('<!-- retained example [see](./literal.md) -->'));
 });
 
+function compactExpansionWith(story, lead = '') {
+  const files = compactFiles();
+  files.set(compactPrdPath, compactPrd().replace('# Orders', '# Orders\n\n' + lead)
+    .replace(compactSections.user_stories, compactSections.user_stories + '\n\n' + story));
+  return import('../../_refs/shared/product-ledger.mjs').then(({planProductCompactExpansion}) =>
+    planProductCompactExpansion({feature:'orders', files}));
+}
+
+for (const [name, story, lead] of [
+  ['paragraph indentation', 'Read the printed documentation.\n    Then [manual](manual.md).', ''],
+  ['wrapped reference definition', 'Read [guide][the manual].', '[the\nmanual]: manual.md'],
+  ['escaped reference definition', String.raw`Read [guide][the\]manual].`, String.raw`[the\]manual]: manual.md`],
+  ['multiline inline code', 'Use `a multi-line\n[example](sample.md)` then [read](manual.md).', ''],
+]) {
+  test('compact Markdown boundaries withhold uncertain expansion for ' + name, async () => {
+    const result = await compactExpansionWith(story, lead);
+    assert.equal(result.status, 'blocked');
+    assert.deepEqual(result.writes, []);
+    assert.match(result.blockers.join(' '), /link|reference|code/iu);
+  });
+}
+
+for (const [name, closing] of [['implicit', ''], ['explicit', '> ~~~\n']]) {
+  test('compact Markdown boundaries preserve literal quoted code and reopen links after an ' + name + ' fence end', async () => {
+    const story = '> ~~~markdown\n> [literal](sample.md)\n' + closing + '\nOpen [manual](manual.md).';
+    const result = await compactExpansionWith(story);
+    assert.equal(result.status, 'ready', JSON.stringify(result.blockers));
+    const page = result.writes.find(row => row.path === fullPaths.metadata_paths.user_stories_path);
+    const body = page.bytes.toString();
+    assert.ok(body.includes('> [literal](sample.md)'));
+    const link = body.match(/\[manual\]\(([^)]+)\)/u)[1];
+    assert.equal(new URL(link, 'https://repo.invalid/' + page.path).href,
+      new URL('manual.md', 'https://repo.invalid/' + compactPrdPath).href);
+  });
+}
+
+for (const format of ['fenced', 'historical']) {
+  test('compact Markdown boundaries require a visible signed ' + format + ' ledger graph', () => {
+    const ledger = compactLedger();
+    const text = compactLedgerMarkdown(ledger);
+    const header = text.slice(0, text.indexOf('\n---\n') + 5);
+    const {metadata, ...graph} = ledger;
+    const body = format === 'fenced' ? '~~~json\n' + JSON.stringify(graph) + '\n~~~\n' :
+      'Traceability and evidence\n' + JSON.stringify(graph.traceability) + '\n';
+    const files = compactFiles();
+    const close = bodyText => {
+      files.set(fullPaths.ledger_relative_path, header + bodyText);
+      return buildProductArtifactContext({feature:'orders',change_ref:'totals',mode:'seed',compact:compactScope,
+        files,ledger_written:true,written_documents:['prd']});
+    };
+    const hidden = '<!-- previous draft\n' + body + '-->\n';
+    assert.throws(() => close(hidden), /ledger/iu);
+    for (const current of [body, hidden + body, '~~~~example\n<!--\n~~~~\n' + body, 'Use `<!--` in an example.\n\n' + body]) {
+      assert.equal(close(current).required_with_change.length, 2);
+    }
+  });
+}
+
+test('compact Markdown boundaries rebase a unique retained explicit heading and block duplicate anchors', async () => {
+  const {planProductCompactExpansion} = await import('../../_refs/shared/product-ledger.mjs');
+  const content = compactPrd().replace(compactSections.user_stories, compactSections.user_stories +
+    '\nRead [requirements](#requirements) and the [glossary](./glossary.md).') +
+    '\n## Requirements <a id="requirements"></a>\nLocal requirements.\n';
+  const plan = text => planProductCompactExpansion({feature:'orders',files:new Map([[compactPrdPath,text]])});
+  const result = plan(content);
+  assert.equal(result.status, 'ready', JSON.stringify(result.blockers));
+  const story = result.writes.find(row => row.path === fullPaths.metadata_paths.user_stories_path);
+  const prd = result.writes.find(row => row.path === compactPrdPath);
+  for (const [label, dest] of [['requirements', '#requirements'], ['glossary', './glossary.md']]) {
+    const target = story.bytes.toString().split('[' + label + '](')[1].split(')')[0];
+    assert.equal(new URL(target, 'https://repo.invalid/' + story.path).href, new URL(dest, 'https://repo.invalid/' + prd.path).href);
+  }
+  assert.ok(prd.bytes.includes(Buffer.from('<a id="requirements"></a>\nLocal requirements.')));
+  for (const anchor of ['<a id="requirements"></a>', "<span id='requirements'>Again</span>", '<a name=requirements>Again</a>']) {
+    const duplicate = plan(content.replace(compactSections.decisions, compactSections.decisions + '\n' + anchor));
+    assert.equal(duplicate.status, 'blocked', anchor);
+    assert.deepEqual(duplicate.writes, []);
+  }
+});
+
 test('compact repair verifies the persisted ledger graph and its original hash before closing writes', () => {
   const ledger = compactLedger();
   const text = compactLedgerMarkdown(ledger);

@@ -2433,7 +2433,7 @@ export function advanceFenceState(line, currentFence) {
   return { fence: currentFence, delimiter: false };
 }
 
-export function transformOutsideInlineCode(line, transform) {
+export function transformOutsideInlineCode(line, transform, literal = text => text) {
   let output = '';
   let cursor = 0;
   const openerPattern = /`+/g;
@@ -2457,7 +2457,7 @@ export function transformOutsideInlineCode(line, transform) {
     }
     output += transform(line.slice(cursor, opener.index));
     const closingEnd = closing.index + delimiterLength;
-    output += line.slice(opener.index, closingEnd);
+    output += literal(line.slice(opener.index, closingEnd));
     cursor = closingEnd;
   }
   return output;

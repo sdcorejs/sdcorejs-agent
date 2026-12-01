@@ -9,6 +9,45 @@ import { advanceFenceState, transformMarkdownInlineLinks, transformOutsideInline
 const MARKER = '<!-- sdcorejs-product:compact-v1 -->';
 const anchorFor = category => 'product-' + category.replaceAll('_', '-');
 const digest = value => createHash('sha256').update(value).digest('hex');
+const identity = value => value;
+const spaces = value => ' '.repeat(value.length);
+
+// Inline code makes comment markers literal. Once a comment opens its raw terminator closes it.
+function outsideComments(line, state, transform, hidden = identity) {
+  let output = '', cursor = 0;
+  while (cursor < line.length) {
+    const rest = line.slice(cursor);
+    if (state.inComment) {
+      const end = rest.indexOf('-->');
+      const length = end < 0 ? rest.length : end + 3;
+      output += hidden(rest.slice(0, length));
+      cursor += length;
+      state.inComment = end < 0;
+    } else {
+      const visible = transformOutsideInlineCode(rest, identity, spaces);
+      const start = visible.indexOf('<!--');
+      const length = start < 0 ? rest.length : start;
+      output += transform(rest.slice(0, length));
+      cursor += length;
+      state.inComment = start >= 0;
+    }
+  }
+  return output;
+}
+
+// CommonMark fences belong to their container. Leaving the quote ends an unclosed fence.
+function advanceCompactFence(line, current) {
+  let body = line, depth = 0;
+  while (!current || depth < current.quoteDepth) {
+    const quote = /^ {0,3}>[ \t]?/u.exec(body);
+    if (!quote) break;
+    depth++;
+    body = body.slice(quote[0].length);
+  }
+  const state = advanceFenceState(body, current?.quoteDepth === depth ? current : null);
+  if (state.fence) state.fence.quoteDepth = depth;
+  return state;
+}
 
 function asText(value) {
   if (typeof value === 'string') return value;
@@ -54,32 +93,26 @@ export function readCompactPrd(bundle, inventory) {
   }
   const categories = new Map(bundle.documents.slice(1).map(doc => [anchorFor(doc.category), doc.category]));
   let fence = null;
-  let inComment = false;
+  const comments = { inComment: false };
   let section;
   const bodyStart = start + marker[0].length;
   const body = text.slice(bodyStart);
   for (const { 0: raw, index } of body.matchAll(/[^\n]*\n|[^\n]+$/gu)) {
     const line = raw.trimEnd();
     const position = bodyStart + index;
-    if (fence || !inComment) {
-      const next = advanceFenceState(line, fence);
+    if (fence || !comments.inComment) {
+      const next = advanceCompactFence(line, fence);
       fence = next.fence;
       if (fence || next.delimiter) continue;
     }
-    let rendered = line;
-    if (inComment) {
-      const end = rendered.indexOf('-->');
-      if (end < 0) continue;
-      rendered = rendered.slice(end + 3);
-    }
-    rendered = rendered.replace(/<!--.*?-->/gu, '');
-    const comment = rendered.indexOf('<!--');
-    inComment = comment >= 0;
-    if (inComment) rendered = rendered.slice(0, comment);
-    if (/^\s*(?:(?:>|[-*+]|\d+[.)])\s*)*\[[^\]]+\]:/u.test(rendered)) parsed.hasReferenceDefinitions = true;
-    for (const element of rendered.matchAll(/<(?:a|[a-z][\w-]*)\s[^>]*>/giu)) {
-      for (const attr of element[0].matchAll(/\s(?:id|name)\s*=\s*["']?(product-[\w-]+)/giu)) {
-        parsed.ids.set(attr[1], (parsed.ids.get(attr[1]) ?? 0) + 1);
+    const rendered = outsideComments(line, comments, identity, spaces);
+    const structure = transformOutsideInlineCode(rendered, identity, spaces);
+    // A definition can span lines and contain escaped brackets; its literal terminator survives both.
+    if (structure.includes(']:')) parsed.hasReferenceDefinitions = true;
+    for (const element of structure.matchAll(/<[a-z][\w-]*\s[^>]*>/giu)) {
+      for (const attr of element[0].matchAll(/\s(?:id|name)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'/>]+))/giu)) {
+        const id = attr[1] ?? attr[2] ?? attr[3];
+        parsed.ids.set(id, (parsed.ids.get(id) ?? 0) + 1);
       }
     }
     if (/^ {0,3}#{1,2}(?:\s|$)/u.test(rendered)) {
@@ -94,11 +127,14 @@ export function readCompactPrd(bundle, inventory) {
       section.visible.push(rendered);
     }
     const heading = /^ {0,3}#{1,6}\s+([\p{L}\p{N}]+(?:[ -][\p{L}\p{N}]+)*)\s*$/u.exec(rendered);
-    if (heading) {
-      const slug = heading[1].toLowerCase().replaceAll(' ', '-');
-      parsed.headingLocations.set(slug, parsed.headingLocations.has(slug) ? 'ambiguous' : section ? 'split' : 'prd');
+    const explicitHeading = /^ {0,3}#{1,6}\s+.+?\s+<a id="([A-Za-z][\w-]*)"><\/a>\s*$/u.exec(structure);
+    const anchors = explicitHeading ? [explicitHeading[1]] : [];
+    if (heading) anchors.push(heading[1].toLowerCase().replaceAll(' ', '-'));
+    for (const anchor of anchors) {
+      parsed.headingLocations.set(anchor, parsed.headingLocations.has(anchor) ? 'ambiguous' : section ? 'split' : 'prd');
     }
   }
+  for (const [id, count] of parsed.ids) if (count > 1) parsed.headingLocations.set(id, 'ambiguous');
   for (const [anchor, category] of categories) {
     const found = parsed.sections.get(category);
     if (parsed.ids.get(anchor) !== 1 || !found?.visible.some(line => /[\p{L}\p{N}]/u.test(line))) {
@@ -121,9 +157,15 @@ function readStoredLedger(text) {
   const metadata = { ...parseApprovedFrontmatter(metadataText), ...Object.fromEntries(collections) };
   const graphs = [];
   let fence = null;
+  const comments = { inComment: false };
   let jsonLines;
   let legacyRows = false;
   for (const line of text.slice(header[0].length).split(/\r?\n/u)) {
+    const rawRows = legacyRows && !comments.inComment && line.trimStart().startsWith('[');
+    if (!fence && !rawRows && outsideComments(line, comments, identity, spaces) !== line) {
+      legacyRows = false;
+      continue;
+    }
     const next = advanceFenceState(line, fence);
     if (next.delimiter) {
       if (fence && jsonLines) {
@@ -196,9 +238,12 @@ function relocateSectionLinks(content, bundle, destination, headingLocations, bl
     const relative = path.posix.relative(directory, original) || '.';
     return relative + (file.endsWith('/') ? '/' : '') + query + fragment;
   }
-  let fence = null, inComment = false;
+  let fence = null;
+  const comments = { inComment: false };
   const listIndents = [];
   function rewriteInline(part) {
+    // Balanced spans have already been protected. Multiline spans need full inline context.
+    if (part.includes('`')) warn();
     // Attribute targets and unparsed (e.g. nested or multiline) links need owner reconciliation.
     if (/<(?:a|img|source|video|audio|iframe|link|object|base)\b[^>]*(?:\b(?:href|src|srcset|poster|data)\s*=|$)/iu.test(part) &&
       (!retained || part.includes('#'))) warn();
@@ -208,29 +253,24 @@ function relocateSectionLinks(content, bundle, destination, headingLocations, bl
     return updated;
   }
   return content.split(/(?<=\n)/u).map(line => {
-    if (!inComment) {
-      const state = advanceFenceState(line.replace(/^(?: {0,3}> ?)+/u, ''), fence);
+    if (!comments.inComment) {
+      const state = advanceCompactFence(line, fence);
       fence = state.fence;
       if (state.delimiter || fence) return line;
       const indent = line.match(/^ */u)[0].length;
       if (line.trim()) while (listIndents.length && indent < listIndents.at(-1)) listIndents.pop();
       const listIndent = listIndents.at(-1);
       if (indent >= 4 || line.startsWith('\t')) {
-        if (!listIndent) return line;
-        if (indent >= listIndent + 4 || line.startsWith('\t')) {
-          if (/\]\(|\bhref\s*=/iu.test(line)) warn();
+        if (!listIndent || indent >= listIndent + 4 || line.startsWith('\t')) {
+          // Four spaces can continue a paragraph as well as start indented code.
+          if (/[\[<]/u.test(line)) warn();
           return line;
         }
       }
       const item = /^ *(?:[-*+]|\d+[.)]) +/u.exec(line);
       if (item) listIndents.push(item[0].length);
     }
-    return line.split(/(<!--|-->)/u).map(piece => {
-      if (piece === '<!--') inComment = true;
-      else if (piece === '-->') inComment = false;
-      else if (!inComment) return transformOutsideInlineCode(piece, rewriteInline);
-      return piece;
-    }).join('');
+    return outsideComments(line, comments, piece => transformOutsideInlineCode(piece, rewriteInline));
   }).join('');
 }
 

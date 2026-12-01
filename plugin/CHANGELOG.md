@@ -7,6 +7,8 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- Compact expansion protects links in continued paragraphs and reference definitions. Compact closure requires a visible ledger graph in both supported v1 representations.
+
 - Installed Product, Design and Review skills include the plugin publisher in their metadata for hosts and skill evaluators.
 
 - A new unapproved draft can be saved with a stable provisional contract identity. Product Audit requires a real contract before claiming verified delivery.
