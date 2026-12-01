@@ -3,12 +3,12 @@
 // regions only to propose candidates that the user confirms.
 import { createHash } from 'node:crypto';
 import { isSafeProjectSegment } from '../../shared/artifact-paths.mjs';
-import { WRITE_FORMATS, stableJson } from './safety.mjs';
+import { MARKER_STYLES, WRITE_FORMATS, stableJson } from './safety.mjs';
 
 const TASK_ID = /^([a-z0-9]+(?:-[a-z0-9]+)*)\/([A-Z0-9]+(?:-[A-Z0-9]+)*)\/([a-z0-9]+(?:-[a-z0-9]+)*)\/(\d{2})$/u;
 const MARKER = /(?:<!--\s*|\[)sdcorejs:task-breakdown:(begin|end) id=([^\s\]]+?)(?:\s*-->|\])/gu;
 
-export const MARKER_STYLES = Object.freeze(['html-comment', 'text']);
+export { MARKER_STYLES };
 
 /** Upper-case source key with only letters, digits and single dashes. */
 export function normalizeSourceKey(value) {
@@ -114,6 +114,12 @@ export function mergeOwnedRegion(text, { task_id: taskId, content, style = 'html
 export function fingerprint(text) {
   const normalized = String(text ?? '').replace(/\r\n?/gu, '\n').normalize('NFC');
   return `sha256:${createHash('sha256').update(normalized, 'utf8').digest('hex')}`;
+}
+
+/** Session-only proof of the exact approval input, scoped to one operation and read-back policy. */
+export function ticketPreimageProof(block, taskId, content) {
+  const payload = stableJson([block.approval.artifact.metadata.approval_hash, taskId, block.ignore_attrs ?? [], content]);
+  return `sha256:${createHash('sha256').update(payload, 'utf8').digest('hex')}`;
 }
 
 /** Fingerprints of the owned region and of everything outside it. */
@@ -256,6 +262,33 @@ export function ticketFingerprints({ format, current, task_id: taskId, ignore_at
     inside: fingerprint(stableJson(canonicalNode(region.nodes, ignoreAttrs))),
     outside: fingerprint(stableJson(canonicalNode(outside, ignoreAttrs))),
   };
+}
+
+// Keep the two sides separate so moving an otherwise intact region is detectable.
+// Include its original marker bytes or nodes in the owned portion.
+function readbackParts(format, current, taskId, ignoreAttrs) {
+  const text = format === 'text';
+  if (text && typeof current !== 'string') throw new TypeError('text content must be a string');
+  const found = text ? regionsFor(current, taskId) : richRegionsFor(current, taskId);
+  if (found.length > 1) throw new Error(`duplicate owned regions for ${taskId}`);
+  const [region] = found;
+  const source = text ? current : current.content;
+  const start = region?.start ?? source.length;
+  const end = region ? region.end + (text ? 0 : 1) : start;
+  const inside = region ? source.slice(start, end) : null;
+  const before = source.slice(0, start);
+  const after = source.slice(end);
+  if (text) return { inside, outside: [before, after] };
+  return canonicalNode({ inside, outside: [{ ...current, content: before }, after] }, ignoreAttrs);
+}
+
+/** Compare a read-back with the complete merge replayed from the approved preimage. */
+export function compareMergedTickets({ format, expected, current, task_id: taskId, ignore_attrs: ignoreAttrs = [] }) {
+  assertFormat(format);
+  const target = readbackParts(format, expected, taskId, ignoreAttrs);
+  const actual = readbackParts(format, current, taskId, ignoreAttrs);
+  const regions = ['inside', 'outside'].filter((side) => stableJson(target[side]) !== stableJson(actual[side]));
+  return { changed: regions.length > 0, regions };
 }
 
 /** Trimmed plain text of the task's owned region, or null when the ticket has none. */

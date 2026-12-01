@@ -7,6 +7,11 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- Task Breakdown verifies tracker read-back against the merge replayed from the
+  approved ticket. A first text append accepts its own newline separator and
+  detects edits to surrounding text, markers, task content and rich media.
+  Text appends use the marker style approved for the operation.
+
 - Product Audit checks each criterion against the current implementation, test and evidence revisions before reporting completion. Historical ledgers remain readable.
 
 - Standalone projects can resolve their Product bundle and task workspace from the selected repository, including when an agent runs in a different repository.

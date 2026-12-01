@@ -8,7 +8,7 @@ import { lstatSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 
 import { isSafeProjectSegment } from '../../shared/artifact-paths.mjs';
-import { detectTicketDrift, mergeTicketContent, ownedRegionPlainText, parseOwnedRegions, parseOwnedRichRegions, richPlainText, ticketFingerprints } from './identity.mjs';
+import { compareMergedTickets, detectTicketDrift, mergeTicketContent, parseOwnedRegions, parseOwnedRichRegions, richPlainText, ticketFingerprints, ticketPreimageProof } from './identity.mjs';
 import { approveWritePlan, buildWritePlan, redactValue, scanSecrets, stableJson, verifyWritePlan } from './safety.mjs';
 import { balanceLoad, suggestAssignees } from './sizing.mjs';
 import { sourceGuidance } from './sources.mjs';
@@ -26,13 +26,13 @@ const COMMAND_HELP = Object.freeze([
   { name: 'balance', synopsis: `balance - ${ROOT}`, stdin: '{members, tasks or assignments, velocity_per_member, rules} JSON', summary: 'Suggest assignees and compute the load table.' },
   { name: 'plan-approve', synopsis: `plan-approve <tasks-file> --run-id <id> --source-revision <sha> --owner-repository-id <id> --owner-repository-role <role> --owner-module-id <id|null> --approved-by <name> --approved-at <iso> ${ROOT}`, stdin: '{ops, current, ignore_attrs} JSON', summary: 'Bind the approved write plan to the run and return the document to write.' },
   { name: 'plan-verify', synopsis: `plan-verify <tasks-file> --run-id <id> ${ROOT}`, stdin: '{ops} JSON', summary: 'Check that the operations about to run match the approved write plan.' },
-  { name: 'drift', synopsis: `drift <tasks-file> --run-id <id> --task-id <id> [--after-write] ${ROOT}`, stdin: '{format, content} JSON', summary: 'Detect ticket changes since approval, or check the read-back after a write.' },
+  { name: 'drift', synopsis: `drift <tasks-file> --run-id <id> --task-id <id> [--after-write --preimage-proof <approval-session-proof>] ${ROOT}`, stdin: '{format, content} JSON, also preimage (the approved ticket content) for --after-write', summary: 'Detect ticket changes since approval, or verify the read-back against the exact approved merge.' },
   { name: 'merge', synopsis: `merge <tasks-file> --run-id <id> --task-id <id> --format text|rich-json ${ROOT}`, stdin: '{content} JSON', summary: 'Merge the approved task into the owned region of the ticket.' },
   { name: 'report', synopsis: `report <tasks-file> ${ROOT}`, stdin: 'none', summary: 'Render the run report table.' },
 ]);
 const COMMANDS = Object.freeze(COMMAND_HELP.map(({ name }) => name));
 const HELP_FLAGS = Object.freeze(['--help', '-h', 'help']);
-const VALUE_FLAGS = Object.freeze(['root', 'kind', 'slug', 'scope', 'source', 'run-id', 'task-id', 'format', 'source-revision',
+const VALUE_FLAGS = Object.freeze(['root', 'kind', 'slug', 'scope', 'source', 'run-id', 'task-id', 'format', 'preimage-proof', 'source-revision',
   'owner-repository-id', 'owner-repository-role', 'owner-module-id', 'approved-by', 'approved-at']);
 const BOOLEAN_FLAGS = Object.freeze(['after-write']);
 const PROJECT_FILES = Object.freeze({ 'project.md': 'project', 'task-breakdown.config.md': 'task-breakdown-config' });
@@ -80,7 +80,7 @@ function resolveRoot(flags) {
 }
 
 /** Resolve a file under <root>/.sdcorejs/projects/<slug>/ and refuse links on every path segment. */
-function workspaceFile(root, target) {
+function workspaceFile(root, target, { optional = false } = {}) {
   const full = path.resolve(root, target);
   const relative = path.relative(root, full);
   if (relative === '' || relative.startsWith('..') || path.isAbsolute(relative)) throw usage('PATH_OUTSIDE_WORKSPACE', 'only files under .sdcorejs/projects/<slug>/ can be read');
@@ -97,7 +97,10 @@ function workspaceFile(root, target) {
   for (const segment of segments) {
     current = path.join(current, segment);
     let stat;
-    try { stat = lstatSync(current); } catch { throw usage('FILE_NOT_FOUND', `${segments.join('/')} does not exist`); }
+    try { stat = lstatSync(current); } catch (error) {
+      if (optional && current === full && error.code === 'ENOENT') return null;
+      throw usage('FILE_NOT_FOUND', `${segments.join('/')} cannot be read`);
+    }
     if (stat.isSymbolicLink()) throw usage('SYMLINK_FORBIDDEN', 'links inside the project workspace are refused');
   }
   return { full, relative: segments.join('/'), slug, scope, kind: isProjectFile ? PROJECT_FILES[rest[0]] : null };
@@ -160,7 +163,17 @@ function approvedOp(block, taskId) {
   return op;
 }
 
-const normalizeSpace = (value) => String(value ?? '').replace(/\s+/gu, ' ').trim();
+function projectMarkerStyle(root, slug) {
+  const file = workspaceFile(root, path.join('.sdcorejs', 'projects', slug, 'task-breakdown.config.md'), { optional: true });
+  if (!file) return 'html-comment';
+  const config = validateProjectFileText(readText(file.full), { kind: file.kind });
+  if (!config.valid) {
+    const error = invalid('CONFIG_INVALID', 'check the project rendering configuration before approving the write plan', file.relative);
+    error.extra = config.errors;
+    throw error;
+  }
+  return config.frontmatter.rendering?.marker_style ?? 'html-comment';
+}
 
 function outsideContent(format, current, taskId) {
   if (format === 'text') {
@@ -171,6 +184,23 @@ function outsideContent(format, current, taskId) {
   const region = parseOwnedRichRegions(current).find((entry) => entry.task_id === taskId);
   const nodes = region ? [...current.content.slice(0, region.start), ...current.content.slice(region.end + 1)] : current.content;
   return JSON.stringify(nodes);
+}
+
+function mergeApprovedTask(tasks, op, format, current) {
+  const taskId = op.task_id;
+  let outside;
+  try { outside = outsideContent(format, current, taskId); } catch (error) { throw invalid('CURRENT_INVALID', error.message); }
+  if (scanSecrets(outside, { source: 'ticket' }).findings.length > 0) {
+    throw invalid('SECRET_OUTSIDE_REGION', 'the ticket holds a secret-shaped value outside the owned region; do not write, render a copy-paste draft and warn the user', 'outside');
+  }
+  const task = tasks.data.tasks.find((entry) => entry.meta.task_id === taskId);
+  const rendered = renderTask(task, { language: tasks.data.language, format });
+  const region = format === 'text' ? scanSecrets(rendered, { source: 'task' }).redacted : redactValue(rendered, { source: 'task' }).value;
+  let merged;
+  try {
+    merged = mergeTicketContent({ format, current, task_id: taskId, content: region, style: op.marker_style });
+  } catch (error) { throw invalid('CURRENT_INVALID', error.message); }
+  return { mode: merged.mode, content: merged.current, region_text: format === 'text' ? region.trim() : richPlainText(region).trim() };
 }
 
 const handlers = {
@@ -254,16 +284,24 @@ const handlers = {
     const input = readJsonStdin();
     const ignoreAttrs = Array.isArray(input.ignore_attrs) ? input.ignore_attrs.map(String) : [];
     const known = new Set(tasks.data.tasks.map((task) => task.meta.task_id));
+    let configuredStyle;
     const ops = (Array.isArray(input.ops) ? input.ops : []).map((op, index) => {
       if (!known.has(op?.task_id)) throw invalid('OP_UNKNOWN_TASK', `${op?.task_id} is not a task of this document`, `ops[${index}]`);
-      if (op.op !== 'update') return op;
-      const current = input.current?.[op.task_id];
-      if (!current) throw invalid('CURRENT_REQUIRED', `the current ticket content for ${op.task_id} is required to take fingerprints`, `ops[${index}]`);
-      try {
-        return { ...op, format: current.format, fingerprints: ticketFingerprints({ format: current.format, current: current.content, task_id: op.task_id, ignore_attrs: ignoreAttrs }) };
-      } catch (error) {
-        throw invalid('CURRENT_INVALID', error.message, `ops[${index}]`);
+      const operation = { ...op };
+      if (op.op === 'update') {
+        const current = input.current?.[op.task_id];
+        if (!current || current.content == null) throw invalid('CURRENT_REQUIRED', `the current ticket content for ${op.task_id} is required to take fingerprints`, `ops[${index}]`);
+        operation.format = current.format;
+        try {
+          if (current.format === 'text' && typeof current.content !== 'string') throw new TypeError('text content must be a string');
+          operation.fingerprints = ticketFingerprints({ format: current.format, current: current.content, task_id: op.task_id, ignore_attrs: ignoreAttrs });
+        } catch (error) { throw invalid('CURRENT_INVALID', error.message, `ops[${index}]`); }
       }
+      if (operation.format !== 'rich-json' && operation.marker_style === undefined) {
+        configuredStyle ??= projectMarkerStyle(root, tasks.file.slug);
+        operation.marker_style = configuredStyle;
+      }
+      return operation;
     });
     let plan;
     try { plan = buildWritePlan({ project_slug: tasks.file.slug, scope: tasks.file.scope, run_id: runId, ops }); } catch (error) { throw invalid('OP_INVALID', error.message); }
@@ -283,7 +321,9 @@ const handlers = {
     }
     const block = { run_id: runId, ignore_attrs: ignoreAttrs, plan, approval };
     const document = renderTasksDocument({ data: tasks.data, write_plans: [...tasks.write_plans, block] });
-    return { valid: true, errors: [], result: { block, document } };
+    const preimageProofs = Object.fromEntries(plan.ops.filter((op) => op.op === 'update').map(({ task_id }) =>
+      [task_id, ticketPreimageProof(block, task_id, input.current[task_id].content)]));
+    return { valid: true, errors: [], result: { block, document, preimage_proofs: preimageProofs } };
   },
 
   'plan-verify'(root, { flags, positional }) {
@@ -310,20 +350,31 @@ const handlers = {
     if (op.op !== 'update') throw invalid('OP_NOT_APPROVED', `${taskId} is not an approved update`);
     const input = readJsonStdin();
     if (input.format !== op.format) throw invalid('FORMAT_MISMATCH', `the ticket was approved as ${op.format}`);
-    let verdict; let regionText;
-    try {
-      verdict = detectTicketDrift({ approved: op.fingerprints, current: input.content, task_id: taskId, format: op.format, ignore_attrs: block.ignore_attrs ?? [] });
-      regionText = ownedRegionPlainText({ format: op.format, current: input.content, task_id: taskId });
-    } catch (error) {
-      throw invalid('CURRENT_INVALID', error.message);
+    const afterWrite = flags['after-write'];
+    if (afterWrite && input.preimage == null) {
+      throw invalid('PREIMAGE_REQUIRED', 'supply the ticket content used at approval to verify the read-back', 'preimage');
     }
-    if (flags['after-write']) {
-      const task = tasks.data.tasks.find((entry) => entry.meta.task_id === taskId);
-      const rendered = renderTask(task, { language: tasks.data.language, format: op.format });
-      const expected = op.format === 'text' ? rendered : richPlainText(rendered);
+    if (afterWrite && !flags['preimage-proof']) {
+      throw invalid('PREIMAGE_PROOF_REQUIRED', 'supply --preimage-proof from the original plan-approve result', '--preimage-proof');
+    }
+    const ticket = { task_id: taskId, format: op.format, ignore_attrs: block.ignore_attrs ?? [] };
+    const current = afterWrite ? input.preimage : input.content;
+    let verdict;
+    try {
+      if (op.format === 'text' && typeof current !== 'string') throw new TypeError('text content must be a string');
+      verdict = detectTicketDrift({ ...ticket, approved: op.fingerprints, current });
+    } catch (error) { throw invalid('CURRENT_INVALID', error.message); }
+    if (afterWrite) {
+      if (verdict.changed || ticketPreimageProof(block, taskId, current) !== flags['preimage-proof']) {
+        throw invalid('PREIMAGE_MISMATCH', 'the preimage does not match this operation in the approval session', 'preimage');
+      }
+      const merged = mergeApprovedTask(tasks, op, op.format, current);
+      try {
+        verdict = compareMergedTickets({ ...ticket, expected: merged.content, current: input.content });
+      } catch (error) { throw invalid('CURRENT_INVALID', error.message); }
       const errors = [];
       if (verdict.regions.includes('outside')) errors.push({ code: 'OUTSIDE_CHANGED', path: 'outside', message: 'content outside the owned region changed during the write' });
-      if (normalizeSpace(regionText) !== normalizeSpace(expected)) errors.push({ code: 'REGION_MISMATCH', path: 'inside', message: 'the owned region does not match the approved task' });
+      if (verdict.regions.includes('inside')) errors.push({ code: 'REGION_MISMATCH', path: 'inside', message: 'the owned region does not match the approved merge' });
       return { valid: errors.length === 0, errors, result: { ...verdict, after_write: true } };
     }
     const errors = verdict.changed ? [{ code: 'TICKET_CHANGED', path: verdict.regions.join(','), message: 'the ticket changed after approval; ask again before writing' }] : [];
@@ -343,17 +394,7 @@ const handlers = {
     if (op.format !== undefined && op.format !== format) throw invalid('FORMAT_MISMATCH', `the ticket was approved as ${op.format}`);
     const input = readJsonStdin();
     const current = input.content ?? (format === 'text' ? '' : { type: 'doc', version: 1, content: [] });
-    let outside;
-    try { outside = outsideContent(format, current, taskId); } catch (error) { throw invalid('CURRENT_INVALID', error.message); }
-    if (scanSecrets(outside, { source: 'ticket' }).findings.length > 0) {
-      return { valid: false, errors: [{ code: 'SECRET_OUTSIDE_REGION', path: 'outside', message: 'the ticket holds a secret-shaped value outside the owned region; do not write, render a copy-paste draft and warn the user' }], result: null };
-    }
-    const task = tasks.data.tasks.find((entry) => entry.meta.task_id === taskId);
-    const rendered = renderTask(task, { language: tasks.data.language, format });
-    const region = format === 'text' ? scanSecrets(rendered, { source: 'task' }).redacted : redactValue(rendered, { source: 'task' }).value;
-    let merged;
-    try { merged = mergeTicketContent({ format, current, task_id: taskId, content: region }); } catch (error) { throw invalid('CURRENT_INVALID', error.message); }
-    return { valid: true, errors: [], result: { mode: merged.mode, content: merged.current, region_text: format === 'text' ? region.trim() : richPlainText(region).trim() } };
+    return { valid: true, errors: [], result: mergeApprovedTask(tasks, op, format, current) };
   },
 
   sources() {

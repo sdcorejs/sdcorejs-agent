@@ -141,6 +141,43 @@ const codes = ({ output }) => output.errors.map(({ code }) => code);
 const withRoot = (env, ...args) => [args[0], '--root', env.root, ...args.slice(1)];
 const cleanup = (env) => { for (const dir of [env.root, env.outside, env.cwd]) rmSync(dir, { recursive: true, force: true }); };
 
+function approveArgs(env, runId) {
+  return withRoot(env, 'plan-approve', env.tasks, '--run-id', runId, '--source-revision', HEAD,
+    '--owner-repository-id', 'github.com/acme/portal', '--owner-repository-role', 'portal', '--owner-module-id', 'null',
+    '--approved-by', 'user', '--approved-at', '2026-10-15T01:00:00.000Z');
+}
+
+function approveUpdate(env, preimage, { format = 'text', markerStyle, ignoreAttrs = [], runId = 'readback' } = {}) {
+  const op = { op: 'update', ticket_key: 'DEMO-6224', task_id: UPDATE_ID };
+  if (markerStyle !== undefined) op.marker_style = markerStyle;
+  return cli(env, approveArgs(env, runId), { ops: [op], current: { [UPDATE_ID]: { format, content: preimage } }, ignore_attrs: ignoreAttrs });
+}
+
+function mergedUpdate(env, preimage, options = {}) {
+  const format = options.format ?? 'text';
+  const approved = approveUpdate(env, preimage, options);
+  assert.equal(approved.status, 0, JSON.stringify(approved.output.errors));
+  const { document, block, preimage_proofs: proofs } = approved.output.result;
+  const proof = proofs?.[UPDATE_ID];
+  writeFileSync(path.join(env.root, env.tasks), document);
+  const target = [env.tasks, '--run-id', 'readback', '--task-id', UPDATE_ID];
+  const merged = cli(env, withRoot(env, 'merge', ...target, '--format', format), { content: preimage });
+  assert.equal(merged.status, 0, JSON.stringify(merged.output.errors));
+  return {
+    document, proof, op: block.plan.ops[0], ...merged.output.result,
+    readback: (content, before, fromApproval = proof) => {
+      const flags = fromApproval ? ['--preimage-proof', fromApproval] : [];
+      return cli(env, withRoot(env, 'drift', ...target, '--after-write', ...flags), { format, content, preimage: before });
+    },
+  };
+}
+
+function writeMarkerConfig(env, style) {
+  const config = PROJECT_MD.replace('project-config-demo', 'task-breakdown-config-demo')
+    .replace('project:\n  name: Sales Platform\n  slug: demo', `roles:\n  - id: fe\n    label: Frontend\nrendering:\n  marker_style: ${style}`);
+  writeFileSync(path.join(env.workspace, 'task-breakdown.config.md'), config);
+}
+
 test('case-task-breakdown-cli-root: --root is required, resolved and echoed; cwd is never used', () => {
   const env = fixture();
   try {
@@ -260,11 +297,8 @@ test('case-task-breakdown-cli-write-gate: approve, verify, drift and merge are b
   try {
     const updateOp = { op: 'update', ticket_key: 'DEMO-6224', task_id: UPDATE_ID, fields: { assignee: 'acct-a' } };
     const createOp = { op: 'create', parent_key: 'DEMO-6020', task_id: CREATE_ID, title: '[FE] Task 2', fields: { assignee: 'acct-a' } };
-    const approveArgs = (runId, extra = []) => withRoot(env, 'plan-approve', env.tasks, '--run-id', runId, '--source-revision', HEAD,
-      '--owner-repository-id', 'github.com/acme/portal', '--owner-repository-role', 'portal', '--owner-module-id', 'null',
-      '--approved-by', 'user', '--approved-at', '2026-10-15T01:00:00.000Z', ...extra);
     const stdin = { ops: [updateOp, createOp], current: { [UPDATE_ID]: { format: 'rich-json', content: RICH_DOC } } };
-    const approved = cli(env, approveArgs('run-1'), stdin);
+    const approved = cli(env, approveArgs(env, 'run-1'), stdin);
     assert.equal(approved.status, 0, JSON.stringify(approved.output.errors));
     const block = approved.output.result.block;
     assert.equal(block.run_id, 'run-1');
@@ -278,7 +312,7 @@ test('case-task-breakdown-cli-write-gate: approve, verify, drift and merge are b
 
     const missingArg = withRoot(env, 'plan-approve', env.tasks, '--run-id', 'run-x', '--source-revision', HEAD, '--owner-repository-id', 'github.com/acme/portal');
     assert.equal(cli(env, missingArg, stdin).status, 2);
-    const unknownTask = cli(env, approveArgs('run-2'), { ops: [{ ...createOp, task_id: 'demo/DEMO-9999/fe/01' }], current: {} });
+    const unknownTask = cli(env, approveArgs(env, 'run-2'), { ops: [{ ...createOp, task_id: 'demo/DEMO-9999/fe/01' }], current: {} });
     assert.equal(unknownTask.status, 1);
     assert.ok(codes(unknownTask).includes('OP_UNKNOWN_TASK'));
     const noGit = cli(env, withRoot(env, 'plan-approve', env.tasks, '--run-id', 'run-3', '--source-revision', 'none', '--owner-repository-id', 'github.com/acme/portal',
@@ -314,6 +348,134 @@ test('case-task-breakdown-cli-write-gate: approve, verify, drift and merge are b
     assert.ok(!refused.stdout.includes(JWT));
     assert.equal(refused.output.result, null);
     assert.equal(cli(env, withRoot(env, 'merge', env.tasks, '--run-id', 'run-1', '--task-id', UPDATE_ID, '--format', 'text'), { content: RICH_DOC }).status, 1, 'read format must match the approved format');
+  } finally { cleanup(env); }
+});
+
+for (const [ending, preimage] of [['no newline', 'Foreign note  '], ['newline', 'Foreign note  \n']]) {
+  test(`case-task-breakdown-cli-readback: text append after ${ending} proves exactly the approved merge`, () => {
+    const env = fixture();
+    try {
+      const update = mergedUpdate(env, preimage);
+      assert.equal(update.mode, 'append');
+      assert.ok(!update.document.includes('Foreign note'), 'the ticket preimage stays out of durable state');
+      const readback = update.readback(update.content, preimage);
+      assert.equal(readback.status, 0, JSON.stringify(readback.output.errors));
+      assert.deepEqual(readback.output.result, { changed: false, regions: [], after_write: true });
+      for (const edit of [
+        update.content.replace('Foreign note', 'Changed note'),
+        update.content.replace('Foreign note  ', 'Foreign note '),
+        update.content.replace('\n\n<!--', '\n<!--'),
+        update.content + ' ',
+      ]) assert.deepEqual(codes(update.readback(edit, preimage)), ['OUTSIDE_CHANGED']);
+      const changedInside = update.content.replace(update.region_text, update.region_text.replace('## ', '##  '));
+      assert.deepEqual(codes(update.readback(changedInside, preimage)), ['REGION_MISMATCH']);
+      assert.deepEqual(codes(update.readback(update.content)), ['PREIMAGE_REQUIRED']);
+      assert.deepEqual(codes(update.readback(update.content + ' ', preimage + ' ')), ['PREIMAGE_MISMATCH']);
+    } finally { cleanup(env); }
+  });
+}
+
+test('case-task-breakdown-cli-readback: approval freezes the configured or explicit text marker style', () => {
+  for (const [override, style] of [[undefined, 'text'], ['html-comment', 'html-comment']]) {
+    const env = fixture();
+    try {
+      writeMarkerConfig(env, 'text');
+      const preimage = '';
+      const update = mergedUpdate(env, preimage, { markerStyle: override });
+      assert.equal(update.op.marker_style, style);
+      const textMarker = `[sdcorejs:task-breakdown:begin id=${UPDATE_ID}]`;
+      const htmlMarker = `<!-- sdcorejs:task-breakdown:begin id=${UPDATE_ID} -->`;
+      const [chosen, wrong] = style === 'text' ? [textMarker, htmlMarker] : [htmlMarker, textMarker];
+      assert.ok(update.content.startsWith(chosen));
+      writeMarkerConfig(env, 'html-comment');
+      const replay = cli(env, withRoot(env, 'merge', env.tasks, '--run-id', 'readback', '--task-id', UPDATE_ID, '--format', 'text'), { content: preimage });
+      assert.equal(replay.output.result.content, update.content);
+      assert.equal(update.readback(update.content, preimage).status, 0);
+      const changedStyle = update.content.replace(chosen, wrong).replace(chosen.replace(':begin', ':end'), wrong.replace(':begin', ':end'));
+      assert.deepEqual(codes(update.readback(changedStyle, preimage)), ['REGION_MISMATCH']);
+      const modifiedOp = { ...update.op, marker_style: style === 'text' ? 'html-comment' : 'text' };
+      assert.deepEqual(codes(cli(env, withRoot(env, 'plan-verify', env.tasks, '--run-id', 'readback'), { ops: [modifiedOp] })), ['OP_NOT_APPROVED']);
+    } finally { cleanup(env); }
+  }
+});
+
+test('case-task-breakdown-cli-readback: invalid configuration and invalid operation marker styles cannot be approved', () => {
+  const env = fixture();
+  try {
+    writeMarkerConfig(env, 'unsupported');
+    const config = cli(env, withRoot(env, 'project', '.sdcorejs/projects/demo/task-breakdown.config.md'));
+    assert.equal(config.status, 1);
+    assert.ok(config.output.errors.some(({ path }) => path === 'rendering.marker_style'));
+    assert.equal(approveUpdate(env, 'existing').status, 1);
+    writeMarkerConfig(env, 'text');
+    assert.equal(approveUpdate(env, 'existing', { markerStyle: 'unsupported' }).status, 1);
+  } finally { cleanup(env); }
+});
+
+test('case-task-breakdown-cli-readback: replacement retains the original markers and their position', () => {
+  const env = fixture();
+  try {
+    const begin = `[sdcorejs:task-breakdown:begin id=${UPDATE_ID}]`;
+    const end = begin.replace(':begin', ':end');
+    const preimage = `Before.\n${begin}\nPrior task\n${end}\nAfter.`;
+    const update = mergedUpdate(env, preimage, { markerStyle: 'html-comment' });
+    assert.equal(update.mode, 'replace');
+    assert.equal(update.content, preimage.replace('Prior task', update.region_text));
+    assert.equal(update.readback(update.content, preimage).status, 0);
+    const moved = update.content.slice('Before.\n'.length).replace('\nAfter.', 'Before.\n\nAfter.');
+    assert.deepEqual(codes(update.readback(moved, preimage)), ['OUTSIDE_CHANGED']);
+  } finally { cleanup(env); }
+});
+
+test('case-task-breakdown-cli-readback: rich read-back verifies foreign media and owned structure', () => {
+  const env = fixture();
+  try {
+    const update = mergedUpdate(env, RICH_DOC, { format: 'rich-json', ignoreAttrs: ['localId'] });
+    assert.deepEqual(update.content.content.slice(0, 2), RICH_DOC.content);
+    const readback = structuredClone(update.content);
+    readback.content[0].attrs.localId = 'regenerated';
+    assert.equal(update.readback(readback, RICH_DOC).status, 0);
+    readback.content[1].content[0].attrs.id = 'other-media';
+    assert.deepEqual(codes(update.readback(readback, RICH_DOC)), ['OUTSIDE_CHANGED']);
+    const changedInside = structuredClone(update.content);
+    changedInside.content.find((node) => node.type === 'heading').attrs.level = 6;
+    assert.deepEqual(codes(update.readback(changedInside, RICH_DOC)), ['REGION_MISMATCH']);
+  } finally { cleanup(env); }
+});
+
+test('case-task-breakdown-cli-preimage: the approval session binds the exact line endings and the run', () => {
+  const env = fixture();
+  try {
+    const preimage = 'Foreign\r\ntext';
+    const update = mergedUpdate(env, preimage);
+    const alteredPreimage = preimage.replace('\r\n', '\n');
+    const alteredReadback = update.content.replace(preimage, alteredPreimage);
+    assert.deepEqual(codes(update.readback(alteredReadback, alteredPreimage)), ['PREIMAGE_MISMATCH']);
+    assert.match(update.proof, /^sha256:[a-f0-9]{64}$/u);
+    assert.ok(!update.document.includes(update.proof), 'the exact preimage proof stays out of the tasks file');
+    const other = approveUpdate(env, preimage, { runId: 'other-run' });
+    assert.equal(other.status, 0);
+    assert.deepEqual(codes(update.readback(update.content, preimage, other.output.result.preimage_proofs[UPDATE_ID])), ['PREIMAGE_MISMATCH']);
+    const args = withRoot(env, 'drift', env.tasks, '--run-id', 'readback', '--task-id', UPDATE_ID, '--after-write');
+    const untrusted = cli(env, args, { format: 'text', content: update.content, preimage, preimage_proof: update.proof });
+    assert.deepEqual(codes(untrusted), ['PREIMAGE_PROOF_REQUIRED']);
+  } finally { cleanup(env); }
+});
+
+test('case-task-breakdown-cli-preimage: a substitute preimage cannot authorize changed markers or their position', () => {
+  const env = fixture();
+  try {
+    const begin = `[sdcorejs:task-breakdown:begin id=${UPDATE_ID}]`;
+    const end = begin.replace(':begin', ':end');
+    const preimage = `Before.${begin}\nPrior task\n${end}After.`;
+    const update = mergedUpdate(env, preimage);
+    for (const substitute of [
+      preimage.replace('Before.', '').replace('After.', 'Before.After.'),
+      preimage.replaceAll('[sdcorejs:', '<!-- sdcorejs:').replaceAll(`${UPDATE_ID}]`, `${UPDATE_ID} -->`),
+    ]) {
+      const forgedReadback = substitute.replace('Prior task', update.region_text);
+      assert.deepEqual(codes(update.readback(forgedReadback, substitute)), ['PREIMAGE_MISMATCH']);
+    }
   } finally { cleanup(env); }
 });
 

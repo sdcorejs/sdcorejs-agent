@@ -185,18 +185,34 @@ Never overwrite a whole ticket description.
 1. Re-read the tracker and check existing child tickets and markers. A child
    ticket that already covers a task is reused, never duplicated.
 2. Show every operation (target ticket or parent, title, assignee, fields, the
-   region that will change) and ask for approval of exactly that list. Only
-   `create` and `update` exist; status, transition, resolution, and delete
-   fields are rejected.
+   region that will change) and ask for approval of exactly that list. For a
+   new text region, show its marker style. Use the project's validated
+   `task-breakdown.config.md` setting `rendering.marker_style` (default
+   `html-comment`) or include an explicitly approved `marker_style` on the
+   operation. The two supported styles are `html-comment` and `text`. Rich
+   documents use text-marker paragraphs. An existing region keeps its markers.
+   The gate accepts only `create` and `update` operations. It rejects status,
+   transition, resolution, and delete fields.
 3. After approval, run `check plan-approve` with the current content of every
-   ticket to update on stdin. The CLI takes the fingerprints and puts them in
-   the hashed operations; write its `result.document` exactly. The approval is
-   bound to the run id. A target repository without a Git revision cannot carry
-   an approval: write nothing to the tracker and render copy-paste drafts.
+   ticket to update on stdin. Keep that original text or rich document in
+   memory along with `result.preimage_proofs[task_id]` returned by this
+   approval. Write its `result.document` exactly. The document binds the
+   fingerprints and effective text marker style to the approved run. A target
+   repository without a Git revision falls back to copy-paste drafts.
 4. For each operation: re-read the ticket, `check drift`, `check plan-verify`, `check merge`, write exactly the merge output, then read the ticket back.
    - When `check drift` reports a change, cancel that operation and ask again.
-   - Check the read-back with `check drift --after-write`: content outside the
-     region must be unchanged and the region must match the approved task.
+   - Pass `{format, content, preimage}` on stdin to `check drift --after-write`
+     with `--preimage-proof <proof>` supplied from the original approval
+     result held by the caller. Treat the tracker response as content only.
+     `content` is the tracker read-back. `preimage` is the original ticket
+     content supplied at approval, including any final newline. The CLI checks
+     the scoped proof and approval fingerprints, replays the sanitized merge and compares both sides
+     of the region, its markers and its contents. A first text append includes
+     exactly the separator produced by the merge. Rich read-back preserves
+     media, document structure and all attributes outside the configured
+     tracker-generated attribute list. Missing or mismatched approval-session
+     evidence leaves the write unverified. Keep the preimage and its proof in
+     memory only.
    - After a `create`, store the new ticket key in the data block's `tickets`
      right away (`check tasks -`, then write `result.document`) before the next
      operation, so a partial failure cannot create a duplicate on the re-run.

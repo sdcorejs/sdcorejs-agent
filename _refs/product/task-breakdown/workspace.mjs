@@ -3,7 +3,7 @@
 // for secrets and per-run rules are never persisted unless marked "always".
 import { parseApprovedFrontmatter } from '../../shared/approved-artifact.mjs';
 import { isSafeProjectSegment } from '../../shared/artifact-paths.mjs';
-import { redactValue, scanSecrets } from './safety.mjs';
+import { MARKER_STYLES, redactValue, scanSecrets } from './safety.mjs';
 
 export const PROJECT_CONFIG_KINDS = Object.freeze(['project', 'task-breakdown-config']);
 export const SOURCE_READ_VIA = Object.freeze(['connector', 'web', 'export', 'paste']);
@@ -83,6 +83,11 @@ function validateProject(config, errors) {
 }
 
 function validateTaskBreakdownConfig(config, errors) {
+  if (config.rendering !== undefined && (!config.rendering || typeof config.rendering !== 'object' || Array.isArray(config.rendering))) {
+    errors.push(issue('FIELD_INVALID', 'rendering', 'rendering must be an object'));
+  } else if (config.rendering?.marker_style !== undefined && !MARKER_STYLES.includes(config.rendering.marker_style)) {
+    errors.push(issue('FIELD_INVALID', 'rendering.marker_style', `marker_style must be one of ${MARKER_STYLES.join(', ')}`));
+  }
   if (!Array.isArray(config.roles) || config.roles.length === 0) {
     errors.push(issue('ROLE_ENTRY_INVALID', 'roles', 'roles must be a non-empty array'));
   } else {
