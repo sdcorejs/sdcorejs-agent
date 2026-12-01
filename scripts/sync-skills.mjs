@@ -22,6 +22,7 @@ const canonicalBehaviorEntrypointFiles = CANONICAL_BEHAVIOR_ENTRYPOINTS.map(
   (relativePath) => path.join(repoRoot, ...relativePath.split('/'))
 );
 
+const publisherAttributedSkills = new Set(['sdcorejs-simplify', 'sdcorejs-product', 'sdcorejs-design', 'sdcorejs-review']);
 const claudeSkillRoots = [
   path.join(repoRoot, '.claude', 'skills'),
   path.join(repoRoot, 'plugin', 'skills'),
@@ -224,9 +225,13 @@ async function mirrorCodexSkill(sourceText, name, root) {
 async function writeSkill(root, name, text) {
   const dir = path.join(root, name);
   await ensureDir(dir);
+  if (publisherAttributedSkills.has(name)) {
+    const { author } = JSON.parse(await readFile(path.join(repoRoot, 'plugin/.claude-plugin/plugin.json'), 'utf8'));
+    const contact = JSON.stringify(`${author.name} <${author.email}>`);
+    const tags = name === 'sdcorejs-simplify' ? '\n  tags: refactoring' : '';
+    text = text.replace('\n---\n', () => `\nmetadata:\n  author: ${contact}${tags}\n---\n`);
+  }
   if (name === 'sdcorejs-simplify') {
-    const manifest = JSON.parse(await readFile(path.join(repoRoot, 'plugin/.claude-plugin/plugin.json'), 'utf8'));
-    text = text.replace('\n---\n', `\nmetadata:\n  author: ${JSON.stringify(`${manifest.author.name} <${manifest.author.email}>`)}\n  tags: refactoring\n---\n`);
     const guide = 'simplify/before-writing-code.md';
     text = text.replace(/(?:\.\.\/)+_refs\/simplify\/before-writing-code\.md/g, `references/${guide}`);
     await copySimplifyGuides(path.join(dir, 'references'), new Set([guide]));

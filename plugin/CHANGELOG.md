@@ -7,6 +7,8 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- Installed Product, Design and Review skills include the plugin publisher in their metadata for hosts and skill evaluators.
+
 - A new unapproved draft can be saved with a stable provisional contract identity. Product Audit requires a real contract before claiming verified delivery.
 
 - Reading a malformed Product ledger reports the affected traceability row or evidence reference so its owner can repair it.

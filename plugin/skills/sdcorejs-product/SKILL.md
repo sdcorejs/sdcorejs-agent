@@ -2,6 +2,8 @@
 name: sdcorejs-product
 description: Product executor for Jira/GitHub ticket snapshots, source refresh, local images, proposed AC/conflicts, delivery evidence and tracker sync; PRDs, stories, AC/UAT, traceability, requirement consistency and fixed-format task breakdown with sizing and assignees. Writes Product, ticket and project artifacts; no app code. Standalone lightweight TASKID notes belong to Documentation. Runtime-localized.
 allowed-tools: AskUserQuestion, Bash, Edit, Glob, Grep, Read, TodoWrite, WebFetch, Write
+metadata:
+  author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---
 
 <!-- claude-adapter: generated from required-actions; do not edit mirror by hand -->

@@ -181,6 +181,16 @@ test('startup and resumed coding sessions receive a usable decision before openi
   assert.doesNotMatch(ordinary, /\]\(\.\.\//u, 'ordinary coding decisions work when only this skill is staged');
 });
 
+for (const skillName of ['sdcorejs-product', 'sdcorejs-design', 'sdcorejs-review']) {
+  test(`installed ${skillName} declares the plugin publisher as its author`, () => {
+    const { author } = JSON.parse(read('plugin/.claude-plugin/plugin.json'));
+    for (const layout of [...CLAUDE_LAYOUTS, 'codex/skills']) {
+      const skill = read(`${layout}/${skillName}/SKILL.md`);
+      assert.equal(parseYaml(skill.split('---')[1]).metadata?.author, `${author.name} <${author.email}>`, layout);
+    }
+  });
+}
+
 test('a standalone Simplify skill carries its ordinary guide; full-pack protocols resolve from shared refs', async () => {
   const { name, email } = JSON.parse(read('plugin/.claude-plugin/plugin.json')).author;
   for (const root of [...CLAUDE_LAYOUTS, 'codex/skills']) {
