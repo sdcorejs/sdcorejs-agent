@@ -183,6 +183,8 @@ the sanitized content hash alone cannot distinguish it.
 
 ## Behavior-based verification and delivery
 
+Load `_refs/shared/output-presentation.md` before building a delivery comment with `presentation: 1`.
+
 For an agreed UI handoff, include the
 [ticket evidence](../shared/ui-handoff-fidelity.md#ticket-evidence) in the authorized
 update. Preserve the current visual comparisons in the canonical validation

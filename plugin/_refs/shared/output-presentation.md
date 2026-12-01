@@ -353,6 +353,12 @@ Use the selected locale in `_refs/shared/output-presentation-labels.json` for do
 
 ## Rendering and verification
 
+Use the installed directory containing `_refs/` as `<pack-root>` and the resolved consuming repository as `<target-root>`. Pass a JSON object on stdin, for example `{"kind":"plan","data":{"task_count":3,"phase_count":1}}`.
+
+```sh
+node <pack-root>/_refs/product/task-breakdown/check.mjs presentation - --root <target-root>
+```
+
 - Run `check presentation -` for the selected kind before composing a document. Use only the selected blocks and their fallbacks with evidence available for that document. The command is read-only.
 - Render a task document through `check tasks -`. Reopen it with `check tasks <file>`. A stale stored presentation requires a fresh preview before any approved tracker update. The document and ticket use the same task, siblings, ticket identity and rendering settings.
 - Use the native tracker write plan and read-back for a ticket change. The exact delivery marker begins a legacy comment and ends a v1 comment. Payload and evidence hashes are still required in both cases.

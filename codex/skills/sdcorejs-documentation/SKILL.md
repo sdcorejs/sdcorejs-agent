@@ -12,6 +12,8 @@ description: Documentation executor/gate for documentation artifacts. Use for co
 
 ## Shared Protocols
 
+Load `../_refs/shared/output-presentation.md` before rendering requirement records, user guides or technical docs when the project requests presentation v1.
+
 Read `../_refs/shared/runtime-protocols.md`; load
 `../_refs/shared/documentation-layout.md` only for operations below
 `.sdcorejs/documentation/**`. Every `.sdcorejs/**` write applies

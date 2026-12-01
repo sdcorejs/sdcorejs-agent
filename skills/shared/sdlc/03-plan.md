@@ -208,6 +208,8 @@ approval and execution, and a fourth round is forbidden.
 
 ### 3. Draft the plan
 
+Load `_refs/shared/output-presentation.md` for a plan draft when the project requests presentation v1. Approval preserves the draft verbatim.
+
 Read `_refs/sdlc/plan-template.md` when producing the plan. Its `plan_context`
 is the canonical producer shape; verification commands live at
 `plan_context.verification_strategy.commands_planned`. Populate substantive

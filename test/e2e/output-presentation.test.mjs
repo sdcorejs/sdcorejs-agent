@@ -1,4 +1,9 @@
 import { test } from 'node:test';
+import { execFileSync } from 'node:child_process';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import {
   BLOCK_IDS, CALLOUT_ORDER, DEFAULT_THRESHOLDS, OUTPUT_KINDS,
@@ -163,4 +168,41 @@ test('thresholds reject inherited keys and presentation drift ignores object pro
   const stored = Object.fromEntries(Object.entries(expected).reverse());
   assert.equal(presentationDrift(stored, input).current, true);
   assert.equal(presentationDrift({ ...stored, blocks: [...stored.blocks].reverse() }, input).code, 'PRESENTATION_STALE');
+});
+
+test('installed skills reach the presentation reference only at their own rendering step', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'presentation-consumer-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const load = (path) => readFile(new URL('../../' + path, import.meta.url), 'utf8');
+  for (const [skills, refs] of [['.claude/skills', '.claude/_refs'], ['plugin/skills', 'plugin/_refs'], ['codex/skills', 'codex/skills/_refs']]) {
+    const document = await load(refs + '/shared/output-presentation.md');
+    assert.match(document, /^## Rendering capabilities$/m);
+    const invocation = document.match(/^node <pack-root>\/(\S+) presentation - --root <target-root>$/m);
+    assert.ok(invocation, 'the installed reference provides the complete invocation');
+    const installedCLI = fileURLToPath(new URL('../../' + refs + '/../' + invocation[1], import.meta.url));
+    const result = JSON.parse(execFileSync(process.execPath, [installedCLI, 'presentation', '-', '--root', root], {
+      input: JSON.stringify({ kind: 'plan', data: { task_count: 3, phase_count: 1 } }), encoding: 'utf8',
+    }));
+    assert.equal(result.valid, true);
+    assert.ok(result.result.blocks.some(b => b.id === 'ac-inline'));
+    const product = await load(skills + '/sdcorejs-product/SKILL.md');
+    const modes = [
+      [refs + '/product/task-breakdown.md', /presentation.{0,4}1/],
+      [refs + '/product/ticket-intake.md', /presentation.{0,4}1/],
+      [skills + '/sdcorejs-documentation/SKILL.md', /requirement records?.*user guides?.*technical doc/i],
+      [skills + '/sdcorejs-spec/SKILL.md', /draft/i],
+      [skills + '/sdcorejs-plan/SKILL.md', /draft/i],
+    ];
+    for (const [file, condition] of modes) {
+      const source = await load(file);
+      const triggers = source.split('\n').filter(line => line.includes('_refs/shared/output-presentation.md'));
+      assert.equal(triggers.length, 1, file);
+      assert.match(triggers[0], condition, file);
+    }
+    for (const mode of ['ticket-intake', 'task-breakdown']) assert.ok(product.includes('_refs/product/' + mode + '.md'));
+    const execute = await load(skills + '/sdcorejs-execute-plan/SKILL.md');
+    assert.match(execute, /extractContextBlock[\s\S]*?plan_context/);
+    assert.match(execute, /spec_context/);
+    assert.doesNotMatch(execute, /_refs\/shared\/output-presentation\.md/);
+  }
 });

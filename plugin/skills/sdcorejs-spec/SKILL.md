@@ -17,6 +17,8 @@ transition. Reuse scoped session authority; preserve unresolved risk decisions.
 
 ## Shared Protocols
 
+Load `../../_refs/shared/output-presentation.md` for a spec draft when the project requests presentation v1. Approval preserves the draft verbatim.
+
 Read `../../_refs/shared/runtime-protocols.md`. Draft and approved spec artifacts
 apply `../../_refs/shared/artifact-lifecycle.md` and emit `artifact_context`. Resolve
 track/profile/repository semantics from `../../_refs/shared/system-registry.json`.

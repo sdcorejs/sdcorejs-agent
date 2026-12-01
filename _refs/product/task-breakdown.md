@@ -17,6 +17,8 @@ Load the other private references only for the gate that needs them:
 
 ## Check CLI
 
+Load `_refs/shared/output-presentation.md` before rendering tasks when `rendering.presentation: 1`. The command `check tasks -` applies the selected blocks.
+
 Deterministic checks live in `_refs/product/task-breakdown/*.mjs`. The helpers
 are pure functions. `check.mjs` is the only module with I/O: it reads files under
 `<root>/.sdcorejs/projects/<slug>/` or stdin, calls the helpers, prints one JSON
