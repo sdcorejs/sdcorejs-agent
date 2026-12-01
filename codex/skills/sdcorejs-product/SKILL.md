@@ -56,7 +56,9 @@ If the request is only app code generation, do not replace the app executor. Run
 
 Load `../_refs/product/ticket-intake.md` and `../_refs/shared/governed-delivery.md`.
 Product owns immutable snapshots, reviewed local assets, proposed AC/conflicts,
-source deltas and evidence-linked sync. Spec owns accepted behavior. Use the
+source deltas and evidence-linked sync. On Intake and Refresh, read prior
+conflicts from the owner's feature decisions and record new proposals there
+with their snapshot hash. Spec owns accepted behavior. Use the
 helpers and canonical validation map; enforce current revision, scoped tracker
 write authority, idempotency and readback. Report local and remote outcomes separately.
 

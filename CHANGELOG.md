@@ -7,6 +7,8 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- Product Intake and Refresh preserve requirement conflicts in the owning feature's decisions document. A later session can recover both sources, the effect and the recommendation from the original ticket snapshot and decision record.
+
 - Product opens with one ledger template and points to the shared metadata and closure contract, reducing the instructions loaded for every mode.
 
 - Product ledgers link to the owning PRD, stories, acceptance criteria, UAT and decisions. Full Seed checks all six writes. Update reports the files actually written and preserves historical ledger text.

@@ -3,6 +3,10 @@
 import { createHash } from 'node:crypto';
 import { isIP } from 'node:net';
 import { systemRegistry } from '../shared/system-registry.mjs';
+import { parseApprovedFrontmatter } from '../shared/approved-artifact.mjs';
+import { requireFileInventory } from '../shared/artifact-paths.mjs';
+import { resolveProductDocumentSources, resolveProductLedgerTarget } from '../shared/product-ledger.mjs';
+import { assertOwnerWriteTarget } from '../shared/repository-contract.mjs';
 import { evaluateValidationEvidence } from '../shared/validation-map.mjs';
 import { projectUiCaptureManifest } from '../shared/ui-self-review.mjs';
 import { REDACTED, redactValue, scanSecrets, stableJson } from './task-breakdown/safety.mjs';
@@ -265,8 +269,13 @@ function sourceReferences(value, known) {
   return [...refs];
 }
 
+function ticketSourceFields(original, attachments) {
+  return new Set(['title', 'description', ...original.comments.map(({ id }) => `comment:${id}`),
+    ...original.acceptance_criteria.map(({ id }) => `criterion:${id}`), ...attachments.map(({ id }) => `attachment:${id}`)]);
+}
+
 /** Returns actual sanitized bytes. Missing assets produce a partial snapshot. */
-export function createTicketSnapshot(input) {
+export function createTicketSnapshot(input, decisionContext) {
   record(input, 'intake');
   const identity = ticketIdentity(input.identity);
   if (typeof input.attachments_complete !== 'boolean') throw new TypeError('attachments_complete must explicitly describe enumeration completeness');
@@ -284,7 +293,7 @@ export function createTicketSnapshot(input) {
     comments: uniqueRecords(input.comments, 'comments', (value) => ({ id: exact(value.id, 'comment.id'), body: clean(value.body, 'comment.body', { empty: true }) })),
     acceptance_criteria: uniqueRecords(input.acceptance_criteria, 'acceptance_criteria', (value) => ({ id: exact(value.id, 'criterion.id'), text: clean(value.text, 'criterion.text') })),
   };
-  const known = new Set(['title', 'description', ...original.comments.map(({ id }) => `comment:${id}`), ...original.acceptance_criteria.map(({ id }) => `criterion:${id}`), ...attachments.map(({ id }) => `attachment:${id}`)]);
+  const known = ticketSourceFields(original, attachments);
   const criterionIds = new Set();
   const requirements = uniqueRecords(input.requirements, 'requirements', (value) => {
     const id = exact(value.id, 'requirement.id');
@@ -308,7 +317,11 @@ export function createTicketSnapshot(input) {
     requirements, complete: blockers.length === 0, blockers: [...new Set(blockers)],
   };
   const bundle = fileBundle(identity.directory, 'snapshots', 'ticket-snapshot', body);
-  return { snapshot: bundle.artifact, assets: [...files.values()], files: [bundle.file, ...files.values()] };
+  const result = { snapshot: bundle.artifact, assets: [...files.values()], files: [bundle.file, ...files.values()] };
+  if (input.conflicts !== undefined || decisionContext !== undefined) {
+    result.conflict_review = reviewTicketConflicts(bundle.artifact, input.conflicts, decisionContext);
+  }
+  return result;
 }
 
 function checkedSnapshot(snapshot) {
@@ -359,7 +372,7 @@ function checkedSnapshot(snapshot) {
     sanitized(entry[textKey], key, { empty: key === 'comments' });
     return entry;
   });
-  const known = new Set(['title', 'description', ...snapshot.original.comments.map(({ id }) => `comment:${id}`), ...snapshot.original.acceptance_criteria.map(({ id }) => `criterion:${id}`), ...snapshot.attachments.map(({ id }) => `attachment:${id}`)]);
+  const known = ticketSourceFields(snapshot.original, snapshot.attachments);
   const criterionIds = new Set();
   uniqueRecords(snapshot.requirements, 'requirements', (entry) => {
     fields(entry, ['id', 'statement', 'source_refs', 'authority', 'proposed_acceptance_criteria'], 'requirement');
@@ -401,15 +414,166 @@ function readStoredTicket(bytes, path, kind) {
   return { body, classification };
 }
 
+const CONFLICT_FENCE = '```sdcorejs-ticket-conflict';
+
+function documentText(bytes) {
+  if (typeof bytes === 'string') return bytes;
+  if (!(bytes instanceof Uint8Array)) throw new TypeError('document content is unavailable');
+  return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
+}
+
+function conflictProposal(finding, snapshotPath, snapshotHash) {
+  record(finding, 'conflict');
+  if (finding.status !== undefined && finding.status !== 'pending') throw new TypeError('a conflict is a pending proposal');
+  const refs = array(finding.source_refs, 'conflict.source_refs').map(ref => {
+    if (typeof ref === 'string') {
+      sanitized(ref, 'ticket source reference');
+      if (!/^(?:title|description|(?:comment|criterion|attachment):.+)$/u.test(ref)) throw new TypeError('invalid ticket source reference');
+      return exact(ref, 'ticket source reference');
+    }
+    fields(ref, ['path', 'sha256', 'ref'], 'owner document reference');
+    const path = exact(ref.path, 'document path');
+    if (!path.split('/').every(part => /^[\p{L}\p{N}._ -]+$/u.test(part) && part !== '.' && part !== '..') ||
+      typeof ref.sha256 !== 'string' || !DIGEST.test(ref.sha256) || !/^[\p{L}\p{N}][\p{L}\p{N}._ -]*$/u.test(exact(ref.ref, 'document source locator'))) throw new TypeError('invalid owner document reference');
+    return { path: ref.path, sha256: ref.sha256, ref: ref.ref };
+  });
+  if (refs.length !== 2 || stableJson(refs[0]) === stableJson(refs[1])) throw new TypeError('two distinct sources are required');
+  return { snapshot_path: snapshotPath, snapshot_hash: snapshotHash, source_refs: refs, effect: clean(finding.effect, 'conflict.effect'),
+    recommendation: clean(finding.recommendation, 'conflict.recommendation'), status: 'pending' };
+}
+
+function checkConflictSources(proposal, snapshot, files) {
+  const known = ticketSourceFields(snapshot.original, snapshot.attachments.filter(entry => entry.status === 'available'));
+  for (const ref of proposal.source_refs) {
+    if (typeof ref === 'string') {
+      sourceReferences([ref], known);
+    } else {
+      const text = documentText(files.get(ref.path));
+      const locator = ref.ref.replaceAll('.', '\\.');
+      if (sha(text) !== ref.sha256 || !new RegExp(`(?<![\\p{L}\\p{N}_-])${locator}(?![\\p{L}\\p{N}_-])`, 'u').test(text)) {
+        throw new TypeError('owner document bytes or locator do not match');
+      }
+    }
+  }
+}
+
+function readConflictBlocks(text) {
+  const rows = [];
+  const lines = text.split(/\r?\n/u);
+  for (let index = 0; index < lines.length; index++) {
+    if (lines[index] !== CONFLICT_FENCE) continue;
+    const end = lines.indexOf('```', index + 1);
+    if (end < 0) throw new TypeError('incomplete conflict block');
+    const value = JSON.parse(lines.slice(index + 1, end).join('\n'));
+    const file = classifyTicketArtifactPath(value.snapshot_path);
+    if (file?.kind !== 'ticket-snapshot' || value.snapshot_hash !== file.sha256) throw new TypeError('invalid conflict snapshot reference');
+    const row = conflictProposal(value, value.snapshot_path, value.snapshot_hash);
+    if (stableJson(row) !== stableJson(value)) throw new TypeError('invalid stored conflict');
+    rows.push({ row, identity_hash: file.identity_hash });
+    index = end;
+  }
+  return rows;
+}
+
+function decisionsHeader(text, feature, snapshot) {
+  const id = `product-doc:decisions:${feature}`;
+  if (/^\uFEFF?---\r?\n/u.test(text)) {
+    const header = /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/u.exec(text);
+    if (!header) throw new TypeError('incomplete decisions frontmatter');
+    const meta = parseApprovedFrontmatter(header[1]);
+    if (meta.artifact_id !== id || meta.artifact_kind !== 'product-doc' || meta.owner !== 'sdcorejs-product' ||
+      meta.commit_policy !== 'with-change' || (meta.owner_repository_id !== undefined && meta.owner_repository_id !== snapshot.owner_repository_id)) {
+      throw new TypeError('decisions metadata contradicts its target');
+    }
+    return '';
+  }
+  return ['---', `artifact_id: ${id}`, 'artifact_kind: product-doc', `change_ref: ${JSON.stringify(snapshot.change_ref)}`,
+    'source_spec: none', 'source_plan: none', 'commit_policy: with-change', 'owner: sdcorejs-product',
+    `owner_repository_id: ${JSON.stringify(snapshot.owner_repository_id)}`, '---', '', text ? '' : `# Decisions - ${feature}\n`].join('\n');
+}
+
+// The host supplies the actual owner inventory. New findings and the connector
+// payload cannot authorize writes. A stored finding always reopens its own bytes.
+function reviewTicketConflicts(snapshot, findings = [], context) {
+  const rows = new Map();
+  const proposalGaps = new Set();
+  const report = (status, blockers = [], write = null) => ({
+    status, pending: [...rows.values()], blockers: [...proposalGaps, ...blockers], write,
+  });
+  const proposed = [];
+  if (!Array.isArray(findings)) proposalGaps.add('CONFLICT_PROPOSAL_INVALID');
+  else for (const finding of findings) {
+    try {
+      const row = conflictProposal(finding, snapshot.path, snapshot.content_hash);
+      proposed.push(row);
+      rows.set(stableJson(row), row);
+    } catch { proposalGaps.add('CONFLICT_PROPOSAL_INVALID'); }
+  }
+  let gap = 'DECISIONS_OWNER_UNAVAILABLE';
+  try {
+    const target = resolveProductLedgerTarget(context);
+    const descriptor = { module: context.module, repository: context.repository, 'portal-composition': context.portal }[context.scope];
+    if (descriptor?.available !== true || target.owner_repository_id !== snapshot.owner_repository_id ||
+      target.owner_repository_id !== context.current_repository_id) return report('pending', [gap]);
+    gap = 'DECISIONS_INVENTORY_UNAVAILABLE';
+    const files = requireFileInventory(context.files, 'ticket conflict review');
+    const { feature } = context;
+    const source = resolveProductDocumentSources({ feature, files }).sources.find(entry => entry.category === 'decisions');
+    if (source.status === 'blocked') return report('pending', ['DECISIONS_SOURCE_AMBIGUOUS']);
+    gap = 'DECISIONS_DOCUMENT_INVALID';
+    const text = source.readPath === null ? '' : documentText(files.get(source.readPath));
+    const header = decisionsHeader(text, feature, snapshot);
+    const stored = new Set();
+    const identity = ticketIdentity(snapshot.identity);
+    for (const { row, identity_hash } of readConflictBlocks(text)) {
+      if (identity_hash !== identity.hash) continue;
+      const key = stableJson(row);
+      stored.add(key);
+      rows.set(key, row);
+    }
+    for (const key of stored) {
+      const row = rows.get(key);
+      gap = 'CONFLICT_SNAPSHOT_UNVERIFIED';
+      const bytes = files.get(row.snapshot_path);
+      const original = readTicketSnapshot(typeof bytes === 'string' ? Buffer.from(bytes) : bytes, row.snapshot_path);
+      if (original.owner_repository_id !== snapshot.owner_repository_id || original.change_ref !== snapshot.change_ref) return report('pending', [gap]);
+      gap = 'CONFLICT_SOURCE_UNVERIFIED';
+      checkConflictSources(row, original, files);
+    }
+    gap = 'CONFLICT_SOURCE_UNVERIFIED';
+    for (const row of proposed) checkConflictSources(row, snapshot, files);
+    if (proposalGaps.size) return report('pending');
+    const additions = [...rows].filter(([key]) => !stored.has(key)).map(([, row]) => row);
+    if (!additions.length) return report(stored.size ? 'recorded' : 'none');
+    if (source.migration) return report('pending', ['DECISIONS_MIGRATION_REQUIRED']);
+    if (target.status !== 'resolved' || descriptor.writable !== true) return report('pending', ['DECISIONS_OWNER_NOT_WRITABLE']);
+    const path = target.metadata_paths.decisions_path;
+    assertOwnerWriteTarget({ owner_repository_id: target.owner_repository_id, current_repository_id: context.current_repository_id, repository_relative_path: path });
+    const auth = context.authorization;
+    if (!['explicit-user', 'session-delegation'].includes(auth?.source) || typeof auth.reference !== 'string' || !auth.reference.trim() ||
+      auth.owner_repository_id !== snapshot.owner_repository_id || auth.path !== path) return report('pending', ['DECISIONS_WRITE_AUTHORITY_REQUIRED']);
+    if (clean(text, 'existing decisions', { empty: true }) !== text) return report('pending', ['DECISIONS_REDACTION_REQUIRED']);
+    const blocks = additions.map(row => [CONFLICT_FENCE, JSON.stringify(row, null, 2), '```'].join('\n'));
+    const bytes = Buffer.from(`${header}${text}\n\n${blocks.join('\n\n')}\n`);
+    const write = { path, bytes, sha256: sha(bytes), expected_sha256: source.readPath === null ? null : sha(text), artifact_kind: 'product-doc', commit_policy: 'with-change' };
+    return report('ready', [], write);
+  } catch {
+    // Never echo private source content, owner IDs from an invalid document, or parser errors.
+    return report('pending', [gap]);
+  }
+}
+
 /** A refresh changes source facts only; accepting behavior still belongs to Spec. */
-export function compareTicketSnapshots(previous, next) {
+export function compareTicketSnapshots(previous, next, decisionContext) {
   const before = checkedSnapshot(previous);
   const after = checkedSnapshot(next);
   if (before.hash !== after.hash) throw new TypeError('snapshot identity mismatch');
   if (previous.owner_repository_id !== next.owner_repository_id || previous.change_ref !== next.change_ref) throw new TypeError('snapshot ownership or change mismatch');
   const revisionChanged = previous.revision !== next.revision;
   const contentChanged = previous.source_hash !== next.source_hash;
-  return { status: !next.complete ? 'blocked' : revisionChanged || contentChanged ? 'changed' : 'unchanged', revision_changed: revisionChanged, content_changed: contentChanged, requires_spec_review: revisionChanged || contentChanged, approved_behavior_changed: false };
+  const result = { status: !next.complete ? 'blocked' : revisionChanged || contentChanged ? 'changed' : 'unchanged', revision_changed: revisionChanged, content_changed: contentChanged, requires_spec_review: revisionChanged || contentChanged, approved_behavior_changed: false };
+  if (decisionContext !== undefined) result.conflict_review = reviewTicketConflicts(next, decisionContext?.conflicts, decisionContext);
+  return result;
 }
 
 function evaluation(input) {

@@ -38,10 +38,10 @@ the existing task-breakdown safety functions, and canonical
 | Export | Result |
 | --- | --- |
 | `ticketIdentity(identity)` | Canonical identity, SHA-256 identity hash and collision-safe directory. |
-| `createTicketSnapshot(input)` | `{snapshot, assets, files}` with actual sanitized `Buffer` bytes. |
+| `createTicketSnapshot(input, decisionContext?)` | `{snapshot, assets, files}` with sanitized bytes and a separate `conflict_review` when findings or decision context are supplied. |
 | `readTicketSnapshot(bytes, path)` | Verified snapshot hydrated from its exact immutable file bytes. |
 | `readTicketDelivery(bytes, path)` | Verified plan or receipt, including identity, ownership, source and recorded write/read-back consistency. |
-| `compareTicketSnapshots(previous, next)` | Revision/content change and spec-review decision; never an approved-behavior rewrite. |
+| `compareTicketSnapshots(previous, next, decisionContext?)` | Source delta and Spec review need. The decision context also recovers pending proposals and can capture new findings. |
 | `classifyTicketArtifactPath(path)` | Valid kind/hash/role, invalid-under-root code, or `null` for unrelated paths. |
 | `createTicketUpdatePlan(input)` | Canonical implementation status, separate sync status, blockers, and an exact comment plan when ready. |
 | `verifyTicketUpdatePreconditions(input)` | Ready payload/revision, already-applied identity, conflict, or blockers. |
@@ -161,6 +161,11 @@ bind a current real execution to that capture; a source image, mockup or
 generated illustration cannot be relabeled as executed UI evidence.
 
 ## Refresh and conflicts
+
+On every Intake and Refresh, resolve the feature owner and read its decisions
+inventory, even with no new findings. When a contradiction appears or a decisions
+file contains `sdcorejs-ticket-conflict`, use the [conflict recording and recovery contract](./ticket-conflicts.md).
+It binds both sources to the original snapshot and preserves Spec authority.
 
 Capture a new immutable snapshot on refresh. `compareTicketSnapshots` compares
 both revision and sanitized source hash, including attachment byte hashes.

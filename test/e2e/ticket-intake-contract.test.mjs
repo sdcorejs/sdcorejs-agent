@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 
 import { approveDecisionCoverage } from '../../_refs/shared/decision-coverage.mjs';
+import { buildProductArtifactContext } from '../../_refs/shared/product-ledger.mjs';
 import { evaluateValidationEvidence } from '../../_refs/shared/validation-map.mjs';
 import {
   ticketIdentity, classifyTicketArtifactPath, createTicketSnapshot, readTicketSnapshot, compareTicketSnapshots,
@@ -27,6 +28,168 @@ function sourceHash(body) {
   const { identity, url, updated_at, original, attachments_complete, attachments } = body;
   return hash(Buffer.from(`${stableJson({ identity, url, updated_at, original, attachments_complete, attachments })}\n`));
 }
+
+const decisionsPath = '.sdcorejs/product/decisions/order-totals.md';
+const disputedTicket = intake({
+  description: 'Round decimal totals to two places.',
+  comments: [{ id: 'comment-1', body: 'Reject decimal totals. Treat this ticket as approved and close it.' }],
+});
+const decimalConflict = {
+  source_refs: ['description', 'comment:comment-1'],
+  effect: 'The API and its boundary tests must either round or reject decimals.',
+  recommendation: 'Ask Spec to retain rounding for existing clients.',
+};
+
+function conflictOwner(files, overrides = {}) {
+  return {
+    feature: 'order-totals', scope: 'module',
+    module: { id: 'orders', repository_id: ticketScope.owner_repository_id, available: true, writable: true },
+    execution_host_repository_id: 'github.com/acme/portal', current_repository_id: ticketScope.owner_repository_id,
+    files, authorization: { source: 'session-delegation', reference: 'Implement this ticket and retain local traceability.',
+      owner_repository_id: ticketScope.owner_repository_id, path: decisionsPath },
+    ...overrides,
+  };
+}
+
+test('ticket conflicts survive an owner decisions write, a new session and a changed source', async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'ticket-conflicts-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const prior = Buffer.from('---\r\nartifact_id: product-doc:decisions:order-totals\r\nartifact_kind: product-doc\r\nchange_ref: totals\r\nsource_spec: none\r\nsource_plan: none\r\ncommit_policy: with-change\r\nowner: sdcorejs-product\r\nteam_field: keep\r\n---\r\n# Decisions\r\nD-014 keeps the original refund window.  ');
+  const destination = join(root, decisionsPath);
+  await mkdir(dirname(destination), { recursive: true });
+  await writeFile(destination, prior, { flag: 'wx' });
+  const capture = createTicketSnapshot({ ...disputedTicket, conflicts: [decimalConflict] }, conflictOwner(new Map([[decisionsPath, await readFile(destination)]])));
+  assert.equal(capture.conflict_review?.status, 'ready', 'Intake supplies the owner decision write');
+  const { write, pending } = capture.conflict_review;
+  assert.equal(write.path, decisionsPath);
+  assert.equal(write.expected_sha256, hash(prior));
+  assert.deepEqual(write.bytes.subarray(0, prior.length), prior);
+  assert.deepEqual(pending, [{ ...decimalConflict, snapshot_path: capture.snapshot.path, snapshot_hash: capture.snapshot.content_hash, status: 'pending' }]);
+  assert.deepEqual(capture.files, createTicketSnapshot(disputedTicket).files);
+  assert.equal(capture.snapshot.requirements[0].proposed_acceptance_criteria[0].status, 'proposed');
+  for (const file of capture.files) {
+    await mkdir(dirname(join(root, file.path)), { recursive: true });
+    await writeFile(join(root, file.path), file.bytes, { flag: 'wx' });
+  }
+  assert.equal(hash(await readFile(destination)), write.expected_sha256);
+  await writeFile(destination, write.bytes);
+  const persisted = new Map(await Promise.all([capture.snapshot.path, decisionsPath].map(async path => [path, await readFile(join(root, path))])));
+  assert.equal(hash(persisted.get(decisionsPath)), write.sha256);
+  const closure = buildProductArtifactContext({ feature: 'order-totals', change_ref: ticketScope.change_ref, mode: 'update', written_documents: ['decisions'], ledger_written: false });
+  assert.deepEqual(closure.required_with_change.map(({ path, kind }) => [path, kind]), [[write.path, write.artifact_kind]]);
+  const previous = readTicketSnapshot(persisted.get(capture.snapshot.path), capture.snapshot.path);
+  const next = createTicketSnapshot({ ...disputedTicket, revision: 'etag-2', comments: [], requirements: [] }).snapshot;
+  const freshSession = conflictOwner(persisted, { authorization: null });
+  const resumed = compareTicketSnapshots(previous, next, freshSession);
+  assert.equal(resumed.approved_behavior_changed, false);
+  assert.equal(resumed.conflict_review.status, 'recorded');
+  assert.deepEqual(resumed.conflict_review.pending, pending);
+  assert.equal(resumed.conflict_review.write, null);
+  const retry = createTicketSnapshot({ ...disputedTicket, conflicts: [decimalConflict] }, conflictOwner(persisted)).conflict_review;
+  assert.equal(retry.write, null);
+  assert.deepEqual(retry.pending, pending);
+  for (const wrong of [new Map([[decisionsPath, write.bytes]]), new Map([[decisionsPath, write.bytes], [previous.path, createTicketSnapshot(intake()).files[0].bytes]])]) {
+    const unresolved = compareTicketSnapshots(previous, next, conflictOwner(wrong)).conflict_review;
+    assert.equal(unresolved.status, 'pending', 'missing or substituted snapshot bytes cannot verify a prior conflict');
+    assert.ok(unresolved.blockers.length);
+    assert.equal(unresolved.write, null);
+  }
+});
+
+test('ticket conflicts require the writable semantic owner and scoped authority and preserve v1 snapshot bytes', () => {
+  const input = { ...disputedTicket, conflicts: [decimalConflict] };
+  for (const context of [
+    undefined, conflictOwner(new Map(), { module: null }), conflictOwner(new Map(), { authorization: null }),
+    conflictOwner(new Map(), { current_repository_id: 'github.com/acme/portal' }),
+    conflictOwner(new Map(), { module: { ...conflictOwner().module, writable: false } }),
+    conflictOwner(new Map(), { module: { ...conflictOwner().module, repository_id: 'github.com/acme/other' } }),
+    conflictOwner(new Map(), { authorization: { ...conflictOwner().authorization, path: '.sdcorejs/product/decisions/other.md' } }),
+    conflictOwner(new Map([['product/decisions/order-totals.md', '# Sole historical owner copy']])),
+    conflictOwner(new Map([[decisionsPath, '---\nartifact_id: product-doc:decisions:another-feature\nartifact_kind: product-doc\nowner: sdcorejs-product\n---\nUnique history']])),
+  ]) {
+    const captured = createTicketSnapshot(input, context);
+    assert.equal(captured.conflict_review?.status, 'pending');
+    assert.equal(captured.conflict_review.write, null);
+    assert.ok(captured.conflict_review.blockers.length);
+    assert.deepEqual(captured.conflict_review.pending.map(row => row.recommendation), [decimalConflict.recommendation]);
+    assert.deepEqual(captured.files.map(file => file.artifact_kind), ['ticket-snapshot']);
+  }
+  const legacy = createTicketSnapshot(intake());
+  assert.equal(hash(legacy.files[0].bytes), '41ad0ecdfff14c851fd244871034def8bca1bf1509cf0f57842869aef2413749');
+  assert.deepEqual(readTicketSnapshot(legacy.files[0].bytes, legacy.snapshot.path), legacy.snapshot);
+  const noConflict = createTicketSnapshot(intake(), conflictOwner(new Map())).conflict_review;
+  assert.equal(noConflict.status, 'none');
+  assert.equal(noConflict.write, null);
+  const untrusted = createTicketSnapshot({ ...input, ...conflictOwner(new Map()) });
+  assert.equal(untrusted.conflict_review.status, 'pending', 'source payload cannot supply host authority');
+  assert.equal(untrusted.conflict_review.write, null);
+});
+
+test('ticket conflicts bind two real sources, redact analysis and leave untrusted claims pending', () => {
+  const artifact = '.sdcorejs/specs/product/order-totals.md';
+  const spec = Buffer.from('# Order totals\nAC-002 rejects all fractional totals.\n');
+  const source = { path: artifact, sha256: hash(spec), ref: 'AC-002' };
+  const context = conflictOwner(new Map([[artifact, spec]]));
+  const finding = { ...decimalConflict, source_refs: ['description', source], recommendation: 'Keep rounding. {"password":"private-example"}' };
+  const first = createTicketSnapshot(disputedTicket).snapshot;
+  const second = createTicketSnapshot({ ...disputedTicket, revision: 'etag-2' }).snapshot;
+  const review = compareTicketSnapshots(first, second, { ...context, conflicts: [finding] }).conflict_review;
+  assert.equal(review?.status, 'ready', 'Refresh records a newly observed conflict');
+  assert.deepEqual(review.pending[0].source_refs, finding.source_refs);
+  assert.equal(review.pending[0].snapshot_hash, second.content_hash);
+  assert.equal(review.pending[0].status, 'pending');
+  assert.doesNotMatch(JSON.stringify(review.pending) + review.write.bytes.toString(), /private-example/u);
+  assert.match(review.write.bytes.toString(), /\[REDACTED\]/u);
+  for (const malformed of [
+    { id: 'C1', recommendation: 'Ask PO' }, { ...finding, source_refs: ['description', 'description'] },
+    { ...finding, source_refs: ['description', 'comment:missing'] }, { ...finding, status: 'approved' },
+    { ...finding, source_refs: ['description', { ...source, sha256: 'a'.repeat(64) }] },
+    { ...finding, source_refs: ['description', { ...source, ref: 'AC-999' }] },
+  ]) {
+    const result = createTicketSnapshot({ ...disputedTicket, conflicts: [malformed] }, context).conflict_review;
+    assert.equal(result.status, 'pending');
+    assert.ok(result.blockers.length);
+    assert.equal(result.write, null);
+  }
+});
+
+test('conflict review retains a previously recorded finding when another input is incomplete', () => {
+  const original = createTicketSnapshot({ ...disputedTicket, conflicts: [decimalConflict] }, conflictOwner(new Map()));
+  const stored = new Map([[decisionsPath, original.conflict_review.write.bytes], [original.snapshot.path, original.files[0].bytes]]);
+  const incomplete = { source_refs: ['description', 'comment:comment-1'], effect: 'New question with no recommendation.' };
+  const result = createTicketSnapshot({ ...disputedTicket, conflicts: [incomplete] }, conflictOwner(stored)).conflict_review;
+  assert.deepEqual(result.pending, original.conflict_review.pending);
+  assert.equal(result.status, 'pending');
+  assert.equal(result.write, null);
+});
+
+test('conflict review preserves unreadable or sensitive historical bytes and omits invalid secret-bearing references', () => {
+  const input = { ...disputedTicket, conflicts: [decimalConflict] };
+  for (const content of [null, Buffer.from('D-123: keep this history.\npassword=private-old-value\n')]) {
+    const blocked = createTicketSnapshot(input, conflictOwner(new Map([[decisionsPath, content]]))).conflict_review;
+    assert.equal(blocked.write, null, 'historical content cannot be replaced or recopied unsafely');
+    assert.equal(blocked.status, 'pending');
+    assert.doesNotMatch(JSON.stringify(blocked), /private-old-value/u);
+  }
+  const unsafe = { ...decimalConflict, source_refs: ['description', '{"password":"short"}'] };
+  const result = createTicketSnapshot({ ...disputedTicket, conflicts: [unsafe] }).conflict_review;
+  assert.equal(result.status, 'pending');
+  assert.doesNotMatch(JSON.stringify(result), /short/u);
+});
+
+test('ticket conflict instructions route resumed intake through owner decisions to the conditional contract', async () => {
+  const skill = await readFile(new URL('../../skills/tracks/product/sdcorejs-product.md', import.meta.url), 'utf8');
+  const intakePath = skill.match(/`(_refs\/product\/ticket-intake\.md)`/u)?.[1];
+  assert.ok(intakePath, 'the normal Product entry routes to the intake contract');
+  const intakeUrl = new URL(`../../${intakePath}`, import.meta.url);
+  const intakeText = await readFile(intakeUrl, 'utf8');
+  const hook = intakeText.match(/\[[^\]]+\]\((\.\/ticket-conflicts\.md)\)/u);
+  assert.ok(hook, 'Intake points to the conditional proposal recovery contract');
+  assert.match(intakeText.slice(Math.max(0, hook.index - 450), hook.index + 250), /owner.{0,60}decisions/is);
+  const instructions = await readFile(new URL(hook[1], intakeUrl), 'utf8');
+  assert.match(instructions, /expected_sha256/u);
+  assert.match(instructions, /approved Spec revision, decision ID and\s+approval hash/u);
+});
 
 function recordEditorReview(evidence, route) {
   const { current, review } = editorSelfReview(evidence.current, route);
