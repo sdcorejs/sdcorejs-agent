@@ -1,4 +1,5 @@
 const ABSOLUTE_WINDOWS_PATH = /^[A-Za-z]:[\\/]/u;
+const STANDALONE_REPOSITORY_ID = /^[a-z0-9.-]+(?:\/(?:[a-z0-9._-]|%20)+){2,}$/u;
 const GIT_REVISION = /^[a-f0-9]{40}$/u;
 const RESULTS = new Set([
   'PASSED',
@@ -66,8 +67,8 @@ export function resolveArtifactOwner({
   requiredString(executionHostRepositoryId, 'execution_host_repository_id');
   if (scope === 'repository') {
     const id = repository?.repository_id;
-    if (typeof id !== 'string' || !/^[a-z0-9.-]+(?:\/[a-z0-9._-]+){2,}$/u.test(id) ||
-        id.split('/').some(segment => segment === '.' || segment === '..')) {
+    if (typeof id !== 'string' || !STANDALONE_REPOSITORY_ID.test(id) ||
+        id.split('/').some(segment => ['', '.', '..'].includes(segment.replaceAll('%20', ' ').trim()))) {
       throw new TypeError('repository.repository_id must be an explicit stable repository identity');
     }
     return {

@@ -633,6 +633,23 @@ test('F-008: published acceptance table survives ledger normalization and aggreg
   assert.throws(() => createProductLedger({metadata:ledgerMetadata(), traceability:traceability({acceptance_criterion_id:'AC0'}), source_artifacts:[]}), /INVALID_ACCEPTANCE_CRITERION_ID/);
 });
 
+test('standalone Seed and G0 preserve the remote identity of a project with encoded spaces', async () => {
+  const { stableRepositoryId, resolveArtifactOwner } = await import('../../_refs/shared/repository-contract.mjs');
+  const id = stableRepositoryId({ remote_url: 'https://dev.azure.com/Acme/Order%20Entry/_git/Sales%20Orders' });
+  assert.equal(id, 'dev.azure.com/acme/order%20entry/_git/sales%20orders');
+  const args = { feature: 'orders', scope: 'repository', repository: { repository_id: id, available: true, writable: true },
+    execution_host_repository_id: 'github.com/tools/runner' };
+  const target = resolveProductLedgerTarget(args);
+  assert.equal(target.status, 'resolved');
+  assert.equal(target.owner_repository_id, id);
+  assert.equal(resolveArtifactOwner({ ...args, artifact_kind: 'project-config' }).owner_repository_id, id);
+  for (const bad of ['order entry', '%20', '..%20', 'order%2fentry', 'order%5centry', '%2e%2e', 'order%2520entry', 'order%00entry', 'order%2']) {
+    const repository = { ...args.repository, repository_id: `dev.azure.com/acme/${bad}/_git/orders` };
+    assert.throws(() => resolveProductLedgerTarget({ ...args, repository }), /explicit stable repository identity/u, bad);
+    assert.throws(() => resolveArtifactOwner({ ...args, repository, artifact_kind: 'project-config' }), /explicit stable repository identity/u, bad);
+  }
+});
+
 test('standalone Seed and project G0 resolve an explicit repository across execution hosts', async () => {
   const { resolveArtifactOwner, assertOwnerWriteTarget } = await import('../../_refs/shared/repository-contract.mjs');
   const id = 'git.example.com/team/subgroup/orders';
