@@ -140,63 +140,7 @@ that feature. Ambiguous or duplicate editable sources block; do not create
 another dated ledger to hide ambiguity. Use `supersedes` only for an explicit
 identity migration.
 
-Add lifecycle metadata to the ledger. For closure, pass the run mode and observed writes to `buildProductArtifactContext`:
-
-```yaml
-schema_version: 1
-artifact_id: product-ledger:<feature>
-artifact_kind: product-ledger
-contract_id: <approved contract id>
-requirement_id: <primary requirement id>
-change_ref: <change id>
-track: <canonical registry track>
-stack_profile: <canonical registry profile>
-owner_repository_id: <stable repository id>
-owner_repository_role: <registry repository role>
-owner_module_id: <module id | null>
-ownership_scope: <registry ownership scope>
-repository_relative_path: .sdcorejs/docs/product/<feature>.md
-source_revision: <40-character Git revision>
-parent_references: []
-supersedes: <prior artifact id | null>
-approval_hash: <sha256:v1 hash when applicable | null>
-artifact_hash: <sha256:v1 hash from product-ledger.mjs>
-source_spec: <repo-relative path | none>
-source_plan: <repo-relative path | none>
-prd_path: .sdcorejs/product/prds/<feature>.md
-user_stories_path: .sdcorejs/product/user-stories/<feature>.md
-acceptance_criteria_path: .sdcorejs/product/acceptance-criteria/<feature>.md
-uat_checklist_path: .sdcorejs/product/uat-checklists/<feature>.md
-decisions_path: .sdcorejs/product/decisions/<feature>.md
-commit_policy: with-change
-owner: sdcorejs-product
-```
-
-`validateProductLedger` rejects a root-level `product/**` value in any of those
-document path fields with `LEGACY_PRODUCT_DOCUMENT_PATH`.
-
-A full Seed that wrote all five documents and the ledger emits this closure:
-
-```yaml
-artifact_context:
-  schema_version: 1
-  change_ref: <change id>
-  required_with_change:
-    - path: .sdcorejs/product/prds/<feature>.md
-      kind: product-doc
-    - path: .sdcorejs/product/user-stories/<feature>.md
-      kind: product-doc
-    - path: .sdcorejs/product/acceptance-criteria/<feature>.md
-      kind: product-doc
-    - path: .sdcorejs/product/uat-checklists/<feature>.md
-      kind: product-doc
-    - path: .sdcorejs/product/decisions/<feature>.md
-      kind: product-doc
-    - path: .sdcorejs/docs/product/<feature>.md
-      kind: product-ledger
-```
-
-Record each successful write. Full Seed requires all five document categories and the ledger. Update lists exactly the written categories and includes the ledger only if written. Report interrupted writes as partial and keep their paths for recovery.
+Use the ledger template below and the field definitions in `../../_refs/shared/product-ledger.md#lifecycle-metadata`. `validateProductLedger` checks document paths and artifact identity. Pass the observed writes to `buildProductArtifactContext`. Full Seed requires the five documents and ledger. Update includes each document or ledger actually written. Report interrupted writes and their paths for recovery.
 
 A cross-module Product view may belong to the portal integration owner only as
 `view_kind: cross-module-view` with `editable_requirements: false`. It must

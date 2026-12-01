@@ -755,3 +755,15 @@ test('Product relationship ledger directs edits to the source and preserves hist
   assert.match(skill, /conflict[^.\n]*Spec/iu);
   assert.doesNotMatch(skill, /Resolve every Product read through/u);
 });
+
+test('Product mode entry loads one ledger metadata example and refers to the shared closure contract', async () => {
+  const skill = await readFile(path.join(root, 'skills/tracks/product/sdcorejs-product.md'), 'utf8');
+  const contract = await readFile(path.join(root, '_refs/shared/product-ledger.md'), 'utf8');
+  const outputRules = skill.split('## Output Path')[1].split('## Human-Readable Doc Templates')[0];
+  assert.equal((skill.match(/^artifact_kind: product-ledger$/gmu) ?? []).length, 1);
+  assert.doesNotMatch(outputRules, /^(?:artifact_context:|  required_with_change:)/mu);
+  assert.match(outputRules, /_refs\/shared\/product-ledger\.md#lifecycle-metadata/u);
+  assert.match(contract, /^## Lifecycle Metadata$/mu);
+  assert.match(outputRules, /buildProductArtifactContext/u);
+  assert.match(outputRules, /observed|successful write/iu);
+});

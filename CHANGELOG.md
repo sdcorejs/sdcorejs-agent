@@ -7,6 +7,8 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- Product opens with one ledger template and points to the shared metadata and closure contract, reducing the instructions loaded for every mode.
+
 - Product ledgers link to the owning PRD, stories, acceptance criteria, UAT and decisions. Full Seed checks all six writes. Update reports the files actually written and preserves historical ledger text.
 
 - Task Breakdown binds tracker writes to the exact preview approved in the
