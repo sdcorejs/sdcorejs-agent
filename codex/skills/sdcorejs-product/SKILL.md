@@ -425,15 +425,7 @@ For each acceptance criterion:
    evidence, mark it as a blocker before `verified` unless the user explicitly
    defers it. Missing test/evidence is not pass.
 
-Status vocabulary:
-
-- `done`: requirement, implementation, and test evidence all align.
-- `verified`: requirement, implementation, test, and current `PASSED` evidence align.
-- `partial`: one side is present but incomplete.
-- `missing`: no matching artifact.
-- `stale`: evidence is bound to an older repository revision.
-- `deferred`: user explicitly postponed it.
-- `n/a`: not applicable and explained.
+For Audit, closure and readiness, run `assessProductLedger` with observed repository revisions. Use its per-AC gaps and verdict. The ledger contract defines header, delivery and report terms.
 
 ## Report Format
 

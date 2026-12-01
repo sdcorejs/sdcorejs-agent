@@ -443,6 +443,34 @@ export function validateProductLedger(
   };
 }
 
+/** Assess a persisted ledger against observed revisions without rewriting its history. */
+export function assessProductLedger(input, { repository_revisions: revisions = {} } = {}) {
+  const validated = validateProductLedger(input);
+  const gaps = [...validated.errors];
+  if (!input?.metadata?.artifact_hash) gaps.push({ code: 'ARTIFACT_HASH_REQUIRED' });
+  if (gaps.length) return { ready: false, verdict: 'blocked', gaps };
+  let blocked = false;
+  for (const row of validated.traceability) {
+    const id = row.acceptance_criterion_id;
+    if (row.delivery_status !== 'verified') {
+      gaps.push({ acceptance_criterion_id: id, code: 'DELIVERY_INCOMPLETE', status: row.delivery_status });
+      if (['stale', 'blocked'].includes(row.delivery_status)) blocked = true;
+      continue;
+    }
+    for (const field of ['implementation_refs', 'test_refs', 'evidence_refs']) {
+      if (!row[field].length) gaps.push({ acceptance_criterion_id: id, code: 'REFERENCE_MISSING', field });
+      for (const ref of row[field]) {
+        const current = revisions && Object.hasOwn(revisions, ref.repository_id) && revisions[ref.repository_id];
+        const code = !GIT_REVISION.test(current) ? 'CURRENT_REVISION_MISSING' :
+          current !== ref.revision ? 'STALE_REFERENCE' : null;
+        if (code) gaps.push({ acceptance_criterion_id: id, code, field, repository_id: ref.repository_id });
+      }
+    }
+  }
+  blocked ||= gaps.some(gap => gap.code !== 'DELIVERY_INCOMPLETE');
+  return { ready: gaps.length === 0, verdict: blocked ? 'blocked' : gaps.length ? 'partial' : 'done', gaps };
+}
+
 export function createProductLedger(input) {
   const candidate = structuredClone(input ?? {});
   candidate.view_kind ??= 'module-ledger';

@@ -657,3 +657,33 @@ test('standalone Seed and project G0 resolve an explicit repository across execu
     assert.equal(denied.ledger_relative_path, null);
   }
 });
+
+test('current Product readiness requires each implementation, test and passing evidence on its own observed HEAD', async () => {
+  const { assessProductLedger } = await import('../../_refs/shared/product-ledger.mjs');
+  const repo = 'github.com/sdcorejs/orders';
+  const tests = 'github.com/example/test';
+  const row = traceability()[0];
+  row.test_refs[0].repository_id = tests;
+  row.test_refs[0].revision = SHA_B;
+  const ledger = createProductLedger({ metadata: ledgerMetadata(), traceability: [row], source_artifacts: [] });
+  const revisions = { [repo]: SHA_A, [tests]: SHA_B };
+  const assess = (value, heads) => assessProductLedger(value, { repository_revisions: heads });
+  assert.equal(assess(ledger, revisions).verdict, 'done');
+  const bytes = JSON.stringify(ledger);
+  for (const [heads, code] of [[{}, 'CURRENT_REVISION_MISSING'], [{ [repo]: SHA_A }, 'CURRENT_REVISION_MISSING'], [{ ...revisions, [tests]: SHA_A }, 'STALE_REFERENCE']]) {
+    const result = assess(ledger, heads);
+    assert.equal(result.ready, false);
+    assert.ok(result.gaps.some(gap => gap.code === code && gap.acceptance_criterion_id === 'AC-001'));
+  }
+  assert.equal(JSON.stringify(ledger), bytes);
+  const missingImpl = createProductLedger({ metadata: ledgerMetadata(), traceability: traceability({ implementation_refs: [] }), source_artifacts: [] });
+  assert.equal(validateProductLedger(missingImpl).ok, true);
+  assert.equal(assess(missingImpl, revisions).verdict, 'blocked');
+  for (const status of ['partial', 'deferred', 'referenced', 'stale']) {
+    const other = createProductLedger({ metadata: ledgerMetadata(), traceability: traceability({ delivery_status: status }), source_artifacts: [] });
+    assert.equal(assess(other, revisions).ready, false, status);
+  }
+  const damaged = structuredClone(ledger);
+  damaged.metadata.artifact_hash = APPROVAL_A;
+  assert.equal(assess(damaged, revisions).verdict, 'blocked');
+});

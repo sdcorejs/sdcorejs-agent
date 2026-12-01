@@ -7,6 +7,8 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- Product Audit checks each criterion against the current implementation, test and evidence revisions before reporting completion. Historical ledgers remain readable.
+
 - Standalone projects can resolve their Product bundle and task workspace from the selected repository, including when an agent runs in a different repository.
 
 - Product delivery reports a verified tracker sync only after the connector's

@@ -1,13 +1,13 @@
 # Product Traceability Report
 
-When auditing, report briefly:
+Use `assessProductLedger` with observed repository revisions for the verdict. Report each affected AC and the reason for any missing or stale proof.
 
 ```markdown
 Product traceability - <feature>
 
 | AC | Requirement | Implementation | Test | Status |
 |---|---|---|---|---|
-| AC-001 | agreed | done | done | done |
+| AC-001 | agreed | linked | PASSED | verified |
 | AC-002 | agreed | partial | missing | blocker |
 
 Verdict: done | partial | blocked
