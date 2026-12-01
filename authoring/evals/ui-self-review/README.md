@@ -43,7 +43,7 @@ Set `SDCOREJS_PLAYWRIGHT_MODULE` and `SDCOREJS_CHROMIUM_PATH` for the browser co
 | CSS and spacing | Active utilities, duplicate declarations, scope on a second route, nested padding and margin plus gap, the intended compact density and sensible line wrapping |
 | Delivery | Current code/config/environment, capture content hash and measurements, accepted targets, stale or contradictory observations, evidence redaction and ticket readback |
 
-On Chromium 141 and 159 the browser suite matched all 42 usability verdicts and both handoff verdicts. Each run produced 43 captures and verified 86 screenshot/observation files. The Angular suite matched all 22 source verdicts and measured eight layouts on both Chromium 141 and 155. Details are in the [Angular fixture results](core-README.md).
+For release 1.1.1, Chromium 141 and 159 each matched all 43 usability verdicts and both handoff verdicts. This includes the passing click before measurement and the measured clipping before the critique. Each run produced 43 captures and verified 86 screenshot and observation files. The Angular suite matched all 22 source verdicts and measured eight layouts on both Chromium 141 and 155. [Angular fixture results](core-README.md)
 
 The regression counts include cases deliberately designed to fail visual acceptance. Only a browser visit chosen by the implementation agent counts as voluntary inspection in the live benchmark. The separate browser oracle verifies the final UI and the task outcome. [Angular fixture and replay](core-README.md) · [Live-agent method](agent-method.md)
 
