@@ -53,7 +53,9 @@ numbered Markdown. Availability is a run input and is not stored in the config.
   is always overloaded. With no points assigned every load is 0 %.
 
 Show the mode in the table so readers know whether 100 % means a sprint's
-capacity or a fair share.
+capacity or a fair share. In relative mode a run limit applies to the member's
+share of the final assigned points, before display rounding. Unassigned tasks
+do not increase anyone's allowance.
 
 Run `check balance -` with the roster, the availability answers, the tasks with
 their points and the run rules on stdin. It returns the suggestions with their

@@ -7,6 +7,8 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- Task-breakdown respects per-person load limits when estimating relative capacity without velocity and explains which tasks remain unassigned.
+
 - Product Audit now identifies supplied implementation, test and evidence references with missing or changed revisions on partially delivered rows.
 
 - Grouped reports can select a v1 criterion stored as AC-1 with its canonical ID AC-001 and retain the hash of the original ledger.

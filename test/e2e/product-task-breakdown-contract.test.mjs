@@ -577,3 +577,72 @@ test('case-task-breakdown-rerun-idempotent: update operations carry their format
   const moved = structuredClone(plan); moved.ops[0].fingerprints.outside = fingerprint('y');
   assert.equal(verifyWritePlan({ approval, plan: moved, run_id: 'run-1' }).valid, false);
 });
+
+test('case-relative-run-limit: use the final assigned points and the available roster at an inclusive threshold', () => {
+  const members = [
+    { name: 'Sam', roles: ['qc'], availability: 50 },
+    { name: 'Jo', roles: ['be'], availability: 100 },
+    { name: 'Away', roles: ['ops'], availability: 0 },
+  ];
+  const tasks = [
+    { task_id: 'qa', role: 'qc', points: 3 },
+    { task_id: 'api', role: 'be', points: 5 },
+    { task_id: 'db', role: 'be', points: 3 },
+    { task_id: 'doc', role: 'be', points: 1 },
+    { task_id: 'ops', role: 'ops', points: 13 },
+  ];
+  for (const [limit, accepted] of [[75, true], [74.99, false], [0, false]]) {
+    const { assignments, unassigned } = suggestAssignees({ tasks, members, rules: { Sam: { max_load_percent: limit } } });
+    assert.deepEqual(assignments.map(({ task_id }) => task_id), accepted ? ['qa', 'api', 'db', 'doc'] : ['api', 'db', 'doc']);
+    assert.deepEqual(unassigned.map(({ task_id }) => task_id).sort(), accepted ? ['ops'] : ['ops', 'qa']);
+    const points = new Map(tasks.map(({ task_id, points }) => [task_id, points]));
+    const { rows } = balanceLoad({ members, assignments: assignments.map(row => ({ ...row, points: points.get(row.task_id) })) });
+    assert.deepEqual(rows.map(row => row.load_percent), accepted ? [75, 113, 0] : [0, 150, 0]);
+  }
+});
+
+test('case-relative-run-limit: mutually balanced capped peers can each accept their share', () => {
+  const members = ['A', 'B'].map(name => ({ name, roles: ['fe'], availability: 100 }));
+  const tasks = [
+    { task_id: 'first', role: 'fe', points: 5 },
+    { task_id: 'second', role: 'fe', points: 5, preferred_assignee: 'A' },
+  ];
+  const rules = { A: { max_load_percent: 100 }, B: { max_load_percent: 100 } };
+  const { assignments, unassigned } = suggestAssignees({ members, tasks, rules });
+  assert.deepEqual(assignments.map(row => row.assignee), ['A', 'B']);
+  assert.deepEqual(unassigned, []);
+  const noCap = suggestAssignees({ members, tasks });
+  assert.deepEqual(noCap.assignments.map(row => row.assignee), ['A', 'A']);
+});
+
+test('case-relative-run-limit: a task excluded by another run rule cannot subsidize a capped assignment', () => {
+  const members = [
+    { name: 'A', roles: ['fe'], availability: 50 },
+    { name: 'B', roles: ['be'], availability: 100 },
+    { name: 'C', roles: ['qc'], availability: 50 },
+  ];
+  const tasks = [
+    { task_id: 'client', role: 'fe', points: 3 },
+    { task_id: 'server', role: 'be', points: 5 },
+    { task_id: 'test', role: 'qc', points: 8 },
+  ];
+  const rules = { A: { max_load_percent: 100 }, C: { max_load_percent: 0 } };
+  const result = suggestAssignees({ tasks, members, rules });
+  assert.deepEqual(result.assignments.map(row => row.task_id), ['server']);
+  assert.deepEqual(result.unassigned.map(row => row.task_id).sort(), ['client', 'test']);
+  assert.ok(result.unassigned.every(row => /run rule/u.test(row.reason)));
+});
+
+test('case-relative-run-limit: comparison uses the point share before display rounding', () => {
+  const members = [
+    { name: 'Sam', roles: ['qc'], availability: 25 },
+    { name: 'Jo', roles: ['be'], availability: 75 },
+  ];
+  const tasks = [{ task_id: 'qa', role: 'qc', points: 1 }, { task_id: 'api', role: 'be', points: 8 }];
+  for (const [limit, fits] of [[44, false], [44.5, true]]) {
+    const result = suggestAssignees({ tasks, members, rules: { Sam: { max_load_percent: limit } } });
+    // One of nine points with a quarter of team availability is 44.44...%.
+    assert.equal(result.assignments.some(row => row.task_id === 'qa'), fits);
+    assert.deepEqual(result.unassigned.map(row => row.task_id), fits ? [] : ['qa']);
+  }
+});

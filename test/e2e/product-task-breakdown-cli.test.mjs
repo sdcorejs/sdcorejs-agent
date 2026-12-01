@@ -1305,3 +1305,23 @@ test('case-task-breakdown-cli-rubric-weights: a release 1.1.1 approved file uses
     assert.equal(verify().status, 1, 'a legacy approval did not approve a replacement factor');
   } finally { cleanup(env); }
 });
+
+test('case-relative-run-limit: a preferred owner cannot take the whole relative load under a 25 percent cap', () => {
+  const env = fixture();
+  try {
+    const input = {
+      members: [{ name: 'Sam', roles: ['qc'], availability: 100 }],
+      tasks: [{ task_id: 'orders/ORD-42/qc/01', role: 'qc', points: 5, preferred_assignee: 'Sam' }],
+      rules: { Sam: { max_load_percent: 25 } },
+    };
+    const run = cli(env, withRoot(env, 'balance', '-'), input);
+    assert.equal(run.status, 0, JSON.stringify(run.output.errors));
+    const { assignments, unassigned, balance } = run.output.result;
+    assert.equal(balance.mode, 'relative');
+    assert.deepEqual(assignments, []);
+    assert.deepEqual(unassigned.map(({ task_id }) => task_id), [input.tasks[0].task_id]);
+    assert.match(unassigned[0].reason, /run rule/u);
+    assert.equal(balance.rows[0].assigned_points, 0);
+    assert.equal(balance.rows[0].load_percent, 0);
+  } finally { cleanup(env); }
+});
