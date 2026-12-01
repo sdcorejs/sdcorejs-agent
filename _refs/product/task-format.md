@@ -72,6 +72,12 @@ provider-specific default:
 The persisted `tasks/<scope>.md` file always keeps the full Markdown version,
 which is the source of truth when a ticket is edited by hand.
 
+## Optional task evidence and layout
+
+A task may carry `states`, an array of `{ id, transitions: [{ from, to }], source_refs }`. Name the source for each state model and record only its documented transitions, including its initial state when known. Source references must be nonempty. Leave prose-only guesses out of this field.
+
+With `rendering.presentation: 1`, `check tasks -` stores the computed `presentation` on each task. It records version, kind, layout, ordered blocks, callouts and plain fallbacks. Regenerate it after an edit. The renderer uses the whole scope and the stored ticket mapping to identify downstream tasks in the workspace and on the tracker. The data block and approved plans share one machine-data section, collapsed only when the destination supports it. Removing the opt-in and rendering again restores the legacy document.
+
 ## Data block and rendered document
 
 `tasks/<scope>.md` is generated, not hand-written. A `json sdcorejs-task-breakdown`

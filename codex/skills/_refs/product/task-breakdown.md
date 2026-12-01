@@ -26,11 +26,13 @@ verdict `{command, root, valid, errors, result}` and never writes. Exit codes:
 The skill-pack root is the nearest ancestor directory of the skill file that contains `_refs/`.
 Run `node <pack-root>/_refs/product/task-breakdown/check.mjs <command> --root <target-root> [args]`.
 `<target-root>` is the repository resolved in G0, never the working directory.
-Commands: `project`, `tasks`, `scan`, `sources`, `balance`, `plan-approve`,
+Commands: `project`, `tasks`, `presentation`, `scan`, `sources`, `balance`, `plan-approve`,
 `plan-verify`, `drift`, `merge`, `report`.
 `check.mjs --help` (also `-h` or `help`) prints the synopsis, stdin and purpose of every
 command and needs no `--root`.
 
+- `tasks -` selects the configured layout for each task and returns the document to write. `tasks <file>` recomputes stored selections. On `PRESENTATION_STALE`, review the input and regenerate with `tasks -`. Removing `rendering.presentation` before regeneration restores the previous format.
+- `presentation -` previews the selection without writing. Supply JSON with `kind`, `data` and optional `rendering` and `thresholds`. For a task, the CLI also accepts `task`, `siblings` and its mapped `ticket_key`.
 - Cite the command and its verdict at the gate that needs it.
 - Run the check on the exact bytes before writing, then check the written file.
 - An invalid verdict blocks the write until the input is fixed and the check passes.

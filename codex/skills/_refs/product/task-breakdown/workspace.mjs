@@ -3,6 +3,7 @@
 // for secrets and per-run rules are never persisted unless marked "always".
 import { parseApprovedFrontmatter } from '../../shared/approved-artifact.mjs';
 import { isSafeProjectSegment } from '../../shared/artifact-paths.mjs';
+import { CAPABILITIES, DEFAULT_THRESHOLDS } from '../../shared/output-presentation.mjs';
 import { MARKER_STYLES, redactValue, scanSecrets } from './safety.mjs';
 import { effectiveRubricWeights } from './sizing.mjs';
 
@@ -83,7 +84,34 @@ function validateProject(config, errors) {
   }
 }
 
+export function validateRendering(config, errors) {
+  const rendering = config.rendering;
+  if (rendering === undefined) return;
+  const invalid = (path, message) => errors.push(issue('RENDERING_INVALID', path, message));
+  if (!rendering || typeof rendering !== 'object' || Array.isArray(rendering)) {
+    invalid('rendering', 'rendering must be an object');
+    return;
+  }
+  if (rendering.presentation !== undefined && rendering.presentation !== 1) {
+    invalid('rendering.presentation', 'presentation must be 1 or absent');
+  }
+  for (const key of CAPABILITIES) {
+    if (rendering[key] !== undefined && typeof rendering[key] !== 'boolean') invalid(`rendering.${key}`, `${key} must be boolean`);
+  }
+  const thresholds = rendering.thresholds;
+  if (thresholds === undefined) return;
+  if (!thresholds || typeof thresholds !== 'object' || Array.isArray(thresholds)) {
+    invalid('rendering.thresholds', 'thresholds must be an object');
+    return;
+  }
+  for (const [key, value] of Object.entries(thresholds)) {
+    if (!Object.hasOwn(DEFAULT_THRESHOLDS, key)) invalid(`rendering.thresholds.${key}`, 'unknown presentation threshold');
+    else if (!Number.isInteger(value) || value < 1) invalid(`rendering.thresholds.${key}`, 'threshold must be a positive integer');
+  }
+}
+
 function validateTaskBreakdownConfig(config, errors) {
+  validateRendering(config, errors);
   const rubric = config.rubric_overrides;
   if (rubric !== undefined) {
     if (!rubric || typeof rubric !== 'object' || ![Object.prototype, null].includes(Object.getPrototypeOf(rubric))) {
@@ -94,9 +122,7 @@ function validateTaskBreakdownConfig(config, errors) {
       }
     }
   }
-  if (config.rendering !== undefined && (!config.rendering || typeof config.rendering !== 'object' || Array.isArray(config.rendering))) {
-    errors.push(issue('FIELD_INVALID', 'rendering', 'rendering must be an object'));
-  } else if (config.rendering?.marker_style !== undefined && !MARKER_STYLES.includes(config.rendering.marker_style)) {
+  if (config.rendering?.marker_style !== undefined && !MARKER_STYLES.includes(config.rendering.marker_style)) {
     errors.push(issue('FIELD_INVALID', 'rendering.marker_style', `marker_style must be one of ${MARKER_STYLES.join(', ')}`));
   }
   if (!Array.isArray(config.roles) || config.roles.length === 0) {

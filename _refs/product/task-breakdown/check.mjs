@@ -8,11 +8,12 @@ import { lstatSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 
 import { isSafeProjectSegment } from '../../shared/artifact-paths.mjs';
+import { selectPresentation, taskPresentationData } from '../../shared/output-presentation.mjs';
 import { compareMergedTickets, detectTicketDrift, mergeTicketContent, parseOwnedRegions, parseOwnedRichRegions, richPlainText, ticketFingerprints, ticketPreimageProof } from './identity.mjs';
 import { approveWritePlan, buildWritePlan, redactValue, scanSecrets, stableJson, verifyWritePlan } from './safety.mjs';
 import { balanceLoad, effectiveRubricWeights, suggestAssignees } from './sizing.mjs';
 import { sourceGuidance } from './sources.mjs';
-import { isUnassigned, renderReport, renderTask, renderTasksDocument, reportRows, validateTasksDocument } from './task-format.mjs';
+import { isUnassigned, renderReport, renderTask, renderTasksDocument, reportRows, taskPresentationInput, taskRenderOptions, validateTask, validateTasksDocument } from './task-format.mjs';
 import { checkIntentPin, nativeCapture, nativeContext, nativeOperation, nativeVerdict } from './tracker-write.mjs';
 import { validateProjectFileText } from './workspace.mjs';
 
@@ -22,6 +23,7 @@ const ROOT = '--root <target-root>';
 const COMMAND_HELP = Object.freeze([
   { name: 'project', synopsis: `project <file> ${ROOT} or project - --kind project|task-breakdown-config ${ROOT}`, stdin: 'file text when the target is -', summary: 'Validate project.md or task-breakdown.config.md.' },
   { name: 'tasks', synopsis: `tasks <file> [--stage draft|proposal] [--rubric-proof <G4-proof>] ${ROOT} or tasks - --slug <slug> --scope <scope> [--stage draft|proposal] [--rubric-proof <G4-proof>] ${ROOT}`, stdin: 'With - use document text or {data, write_plans}. For a stage use {data, inventory, write_plans?} with - and {inventory} with a file. Keep the accepted G2 inventory and the G4 result.rubric_proof independently of the candidate.', summary: 'Validate a schema-v1 document. A new draft captures the project weights. A proposal uses the draft rubric.' },
+  { name: 'presentation', synopsis: `presentation - ${ROOT}`, stdin: '{kind, data, rendering?, thresholds?} JSON. For a task, supply task, siblings and ticket_key in place of data.', summary: 'Select the layout, blocks, callouts and fallbacks for one output.' },
   { name: 'scan', synopsis: `scan - [--source <name>] ${ROOT}`, stdin: 'source text', summary: 'Report secret-shaped values by location and return the redacted text.' },
   { name: 'sources', synopsis: `sources - ${ROOT}`, stdin: '{language, sources: [{ref, kind, reason}]} JSON', summary: 'Group unreadable sources by domain and kind and return per-source guidance.' },
   { name: 'balance', synopsis: `balance - ${ROOT}`, stdin: '{members, tasks or assignments, velocity_per_member, rules} JSON', summary: 'Suggest assignees and compute the load table.' },
@@ -141,8 +143,9 @@ function loadTasks(root, target, stageOptions = {}) {
   const file = workspaceFile(root, target);
   if (!file.scope) throw usage('PATH_OUTSIDE_WORKSPACE', 'expected tasks/<scope>.md');
   const text = readText(file.full);
-  const result = validateTasksDocument(text, { project_slug: file.slug, scope: file.scope, siblings: siblingsOf(root, file.slug, file.scope), ...stageOptions });
-  return { file, text, ...result };
+  const rendering = loadRendering(root, file.slug);
+  const result = validateTasksDocument(text, { project_slug: file.slug, scope: file.scope, siblings: siblingsOf(root, file.slug, file.scope), rendering, ...stageOptions });
+  return { file, text, rendering, ...result };
 }
 
 function requireValidTasks(tasks) {
@@ -167,18 +170,25 @@ function approvedOp(block, taskId) {
   return op;
 }
 
-function taskBreakdownConfig(root, slug, { forRendering = false } = {}) {
+function taskBreakdownConfig(root, slug, validation = 'all') {
   const file = workspaceFile(root, path.join('.sdcorejs', 'projects', slug, 'task-breakdown.config.md'), { optional: true });
   if (!file) return {};
   const config = validateProjectFileText(readText(file.full), { kind: file.kind });
-  // Saved estimates use the run rubric. Only rendering still needs the live config at G7.
-  const errors = forRendering ? config.errors.filter(({ code }) => code !== 'RUBRIC_WEIGHTS_INVALID') : config.errors;
+  // Ordinary document reads use only the presentation settings. G7 also validates
+  // the approved marker style but still uses the saved run rubric.
+  let errors = config.errors;
+  if (validation === 'presentation') errors = errors.filter(({ code }) => code === 'RENDERING_INVALID');
+  if (validation === 'approval') errors = errors.filter(({ code }) => code !== 'RUBRIC_WEIGHTS_INVALID');
   if (errors.length) {
-    const error = invalid('CONFIG_INVALID', 'check the task breakdown configuration for this project', file.relative);
+    const error = invalid(validation === 'presentation' ? 'RENDERING_INVALID' : 'CONFIG_INVALID', 'check the task breakdown configuration for this project', file.relative);
     error.extra = errors;
     throw error;
   }
-  return config.frontmatter;
+  return config.frontmatter ?? {};
+}
+
+function loadRendering(root, slug) {
+  return taskBreakdownConfig(root, slug, 'presentation').rendering ?? {};
 }
 
 function outsideContent(format, current, taskId) {
@@ -195,7 +205,7 @@ function outsideContent(format, current, taskId) {
 function taskRegion(tasks, taskId, format) {
   const task = tasks.data.tasks.find((entry) => entry.meta.task_id === taskId);
   if (!task) throw invalid('OP_UNKNOWN_TASK', 'the operation has no current task in this document');
-  const rendered = renderTask(task, { language: tasks.data.language, format });
+  const rendered = renderTask(task, { ...taskRenderOptions(tasks.data, task, tasks.rendering), format });
   return format === 'text' ? scanSecrets(rendered, { source: 'task' }).redacted : redactValue(rendered, { source: 'task' }).value;
 }
 
@@ -247,6 +257,7 @@ const handlers = {
     const scope = requireFlag(flags, 'scope');
     if (!isSafeProjectSegment(slug) || !isSafeProjectSegment(scope)) throw usage('ARGUMENT_INVALID', '--slug and --scope must be safe project segments');
     const input = readStdin();
+    const rendering = loadRendering(root, slug);
     let document = input;
     let inventory;
     if (input.trimStart().startsWith('{')) {
@@ -263,12 +274,46 @@ const handlers = {
         }
         parsed.data.rubric_weights = weights;
       }
-      try { document = renderTasksDocument({ data: parsed.data, write_plans: parsed.write_plans ?? [] }); } catch (error) { throw invalid('DATA_BLOCK_INVALID', error.message); }
+      if (Array.isArray(parsed.data?.tasks)) {
+        for (const [index, task] of parsed.data.tasks.entries()) {
+          if (!task || typeof task !== 'object') continue;
+          if (rendering.presentation !== 1) {
+            delete task.presentation;
+            continue;
+          }
+          try {
+            task.presentation = selectPresentation(taskPresentationInput(parsed.data, task, rendering));
+          } catch (error) {
+            const problem = validateTask(task).errors.find(({ code }) => code === 'TASK_STATES_INVALID');
+            if (problem) throw invalid(problem.code, problem.message, `tasks[${index}].${problem.path}`);
+            throw invalid('PRESENTATION_INPUT_INVALID', error.message, `tasks[${index}]`);
+          }
+        }
+      }
+      try { document = renderTasksDocument({ data: parsed.data, write_plans: parsed.write_plans ?? [], rendering }); } catch (error) { throw invalid('DATA_BLOCK_INVALID', error.message); }
     }
-    const result = validateTasksDocument(document, { project_slug: slug, scope, siblings: siblingsOf(root, slug, scope), stage, inventory, rubric_proof: flags['rubric-proof'] });
+    const result = validateTasksDocument(document, { project_slug: slug, scope, siblings: siblingsOf(root, slug, scope), stage, inventory, rendering, rubric_proof: flags['rubric-proof'] });
     const secret = hasSecretError(result.errors);
     return { valid: result.valid, errors: result.errors, result: { document: secret ? null : document, data: secret ? null : result.data, write_plans: secret ? [] : result.write_plans,
       ...(stage && result.valid ? { rubric_proof: result.rubric_proof } : {}) } };
+  },
+
+  presentation(root, { positional }) {
+    if (positional.length !== 1 || positional[0] !== '-') throw usage('ARGUMENT_INVALID', 'presentation expects - and a JSON input on stdin');
+    try {
+      const input = JSON.parse(readStdin());
+      if (!input || typeof input !== 'object' || Array.isArray(input)) throw new TypeError('stdin must be one JSON object');
+      const { kind, rendering, thresholds } = input;
+      let data = input.data;
+      if (kind === 'task' && Object.hasOwn(input, 'task')) {
+        if (input.ticket_key != null && typeof input.ticket_key !== 'string') throw new TypeError('ticket_key must be a string or null');
+        data = taskPresentationData(input.task, { siblings: input.siblings, ticket_key: input.ticket_key });
+      }
+      return { valid: true, errors: [], result: selectPresentation({ kind, data, rendering, thresholds }) };
+    } catch (error) {
+      if (error instanceof TypeError || error instanceof SyntaxError) throw invalid('PRESENTATION_INPUT_INVALID', error.message);
+      throw error;
+    }
   },
 
   scan(root, { flags }) {
@@ -333,7 +378,7 @@ const handlers = {
         } catch (error) { throw invalid('CURRENT_INVALID', error.message, `ops[${index}]`); }
       }
       if (operation.format !== 'rich-json' && operation.marker_style === undefined) {
-        configuredStyle ??= taskBreakdownConfig(root, tasks.file.slug, { forRendering: true }).rendering?.marker_style ?? 'html-comment';
+        configuredStyle ??= taskBreakdownConfig(root, tasks.file.slug, 'approval').rendering?.marker_style ?? 'html-comment';
         operation.marker_style = configuredStyle;
       }
       return operation;
@@ -368,7 +413,7 @@ const handlers = {
       return { valid: false, errors: [{ code: 'APPROVAL_FALLBACK', path: 'approval', message: approval.reason }], result: { fallback: approval.fallback } };
     }
     const block = { run_id: runId, ignore_attrs: ignoreAttrs, plan, approval };
-    const document = renderTasksDocument({ data: tasks.data, write_plans: [...tasks.write_plans, block] });
+    const document = renderTasksDocument({ data: tasks.data, write_plans: [...tasks.write_plans, block], rendering: tasks.rendering });
     const preimageProofs = Object.fromEntries(plan.ops.filter((op) => op.op === 'update').map(({ task_id }) =>
       [task_id, ticketPreimageProof(block, task_id, input.current[task_id].content)]));
     return { valid: true, errors: [], result: { block, document, preimage_proofs: preimageProofs } };

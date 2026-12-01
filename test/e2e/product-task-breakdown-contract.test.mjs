@@ -108,6 +108,38 @@ function configFrontmatter(overrides = {}) {
   };
 }
 
+
+test('presentation config validates only task breakdown layout settings', () => {
+  const check = rendering => validateProjectConfig(configFrontmatter({ rendering }), { kind: 'task-breakdown-config' }).errors;
+  for (const rendering of [{}, { format: 'instance-custom', media_strategy: 'keep', checkbox_supported: 'legacy' },
+    { presentation: 1, callouts: true, collapsible: false, diagrams: true, thresholds: { compact_points: 2 } }]) {
+    assert.deepEqual(check(rendering), []);
+  }
+  for (const rendering of [null, [], { presentation: '1' }, { presentation: 2 }, { diagrams: 0 }, { callouts: 'yes' },
+    { thresholds: null }, { thresholds: [] }, { thresholds: { unknown: 1 } }, { thresholds: { constructor: 1 } },
+    { thresholds: { compact_points: 1.5 } }, { thresholds: { compact_points: 0 } }]) {
+    assert.ok(check(rendering).some(e => e.code === 'RENDERING_INVALID'), JSON.stringify(rendering));
+  }
+  const ordinary = configFrontmatter({ rendering: { presentation: 42 }, project: { slug: 'demo', name: 'Demo' } });
+  assert.ok(!validateProjectConfig(ordinary, { kind: 'project' }).errors.some(e => e.code === 'RENDERING_INVALID'));
+});
+
+test('presentation config accepts historical tasks, sourced state transitions and valid stored selections', () => {
+  const task = sampleTask();
+  const presentation = { version: 1, kind: 'task', layout: 'standard', blocks: [], callouts: [], fallbacks: [] };
+  const state = { id: 'invoice', transitions: [{ from: 'draft', to: 'open' }], source_refs: ['Spec §2'] };
+  assert.deepEqual(validateTask(task).errors, []);
+  assert.deepEqual(validateTask({ ...task, presentation, states: [state] }).errors, []);
+  for (const value of [null, [], { ...presentation, version: 2 }, { ...presentation, kind: 'plan' },
+    { ...presentation, layout: 'wide' }, { ...presentation, blocks: null }, { ...presentation, fallbacks: {} }]) {
+    assert.ok(validateTask({ ...task, presentation: value }).errors.some(e => e.code === 'PRESENTATION_INVALID'));
+  }
+  for (const states of [null, {}, [null], [{ ...state, id: '' }], [{ ...state, source_refs: [] }],
+    [{ ...state, source_refs: [null] }], [{ ...state, transitions: 'draft' }], [{ ...state, transitions: [{ from: 'draft' }] }]]) {
+    assert.ok(validateTask({ ...task, states }).errors.some(e => e.code === 'TASK_STATES_INVALID'));
+  }
+});
+
 test('case-task-breakdown-workspace-path: project workspace resolves from the registry root with safe segments', () => {
   assert.equal(PROJECT_WORKSPACE_ROOT, '.sdcorejs/projects');
   assert.deepEqual(resolveProjectWorkspacePaths({ slug: 'demo', scope: 'sprint-18' }), {

@@ -2,6 +2,7 @@
 // Validators check keys, not display labels, so every language renders the same contract.
 import { parseApprovedFrontmatter } from '../../shared/approved-artifact.mjs';
 import { isSafeProjectSegment } from '../../shared/artifact-paths.mjs';
+import { BLOCK_IDS, CALLOUT_ORDER, CAPABILITIES, presentationDrift, taskPresentationData } from '../../shared/output-presentation.mjs';
 import { exactDigest } from './identity.mjs';
 import { scanSecrets, verifyWritePlan } from './safety.mjs';
 import { effectiveRubricWeights, scoreTask } from './sizing.mjs';
@@ -130,9 +131,30 @@ function validateConfidence(confidence, errors) {
   }
 }
 
+function validTaskPresentation(selection) {
+  const knownBlock = (id) => BLOCK_IDS.task.includes(id);
+  return selection?.version === 1 && selection.kind === 'task' && ['compact', 'standard', 'lanes'].includes(selection.layout)
+    && Array.isArray(selection.blocks) && selection.blocks.every((block) => knownBlock(block?.id))
+    && Array.isArray(selection.callouts) && selection.callouts.every((group) =>
+      CALLOUT_ORDER.includes(group?.severity) && Array.isArray(group.blocks) && group.blocks.every(knownBlock))
+    && Array.isArray(selection.fallbacks) && selection.fallbacks.every((entry) => knownBlock(entry?.id) && CAPABILITIES.includes(entry.capability));
+}
+
+function validStates(states) {
+  return Array.isArray(states) && states.every((state) => isText(state?.id)
+    && Array.isArray(state.transitions) && state.transitions.every((edge) => isText(edge?.from) && isText(edge?.to))
+    && Array.isArray(state.source_refs) && state.source_refs.length > 0 && state.source_refs.every(isText));
+}
+
 /** Validate one task: header meta plus twelve keyed sections in fixed order, none left blank. */
 export function validateTask(task, { stage } = {}) {
   const errors = [];
+  if (task?.presentation !== undefined && !validTaskPresentation(task.presentation)) {
+    errors.push(issue('PRESENTATION_INVALID', 'presentation', 'store a version 1 task selection from the presentation selector'));
+  }
+  if (task?.states !== undefined && !validStates(task.states)) {
+    errors.push(issue('TASK_STATES_INVALID', 'states', 'each state needs an id, from/to transitions and non-empty source references'));
+  }
   const meta = task?.meta ?? {};
   for (const key of TASK_META_KEYS) {
     if (key === 'suggested_assignee' && stage === 'draft') continue;
@@ -375,13 +397,18 @@ export function renderTask(task, { language = 'en', format = 'text', siblings = 
   return parts.join('\n\n');
 }
 
-function renderedTasks(data, rendering = {}) {
-  const language = data?.language ?? 'en';
+export function taskRenderOptions(data, task, rendering = {}) {
+  return { language: data.language ?? 'en', siblings: data.tasks, ticket_key: data.tickets?.[task?.meta?.task_id]?.key ?? null,
+    checkbox_supported: rendering.checkbox_supported !== false };
+}
+
+export function taskPresentationInput(data, task, rendering) {
+  return { kind: 'task', data: taskPresentationData(task, taskRenderOptions(data, task, rendering)), rendering, thresholds: rendering.thresholds };
+}
+
+function renderedTasks(data, rendering) {
   const tasks = Array.isArray(data?.tasks) ? data.tasks : [];
-  return tasks.map((task) => renderTask(task, {
-    language, format: 'text', siblings: tasks,
-    ticket_key: data.tickets?.[task?.meta?.task_id]?.key ?? null, checkbox_supported: rendering.checkbox_supported !== false,
-  })).join('\n\n');
+  return tasks.map((task) => renderTask(task, taskRenderOptions(data, task, rendering))).join('\n\n');
 }
 
 function fence(info, value) {
@@ -432,9 +459,10 @@ export function renderTasksDocument({ data, write_plans: writePlans = [], render
 
 // A v1 document has a generated introduction and exactly one machine wrapper.
 // Its machine section may contain only the data fence and write-plan fences.
-function readPresentationBody(text, head, data, dataBlock, planBlocks, fences, errors) {
+function readPresentationBody(text, head, data, dataBlock, planBlocks, fences, errors, rendering) {
   const start = humanTextEnd(text, dataBlock.index);
-  const wrapper = [false, true].map(collapsible => machineDataWrapper({ language: data.language, collapsible }))
+  const forms = rendering?.presentation === 1 ? [rendering.collapsible === true] : [false, true];
+  const wrapper = forms.map(collapsible => machineDataWrapper({ language: data.language, collapsible }))
     .find(({ open }) => text.slice(start, dataBlock.index) === open + '\n\n');
   let end = dataBlock.end;
   let validTail = true;
@@ -457,7 +485,7 @@ function readPresentationBody(text, head, data, dataBlock, planBlocks, fences, e
 }
 
 /** Parse a tasks document into frontmatter, data block, write plan blocks and the rendered task text. */
-export function parseTasksDocument(text) {
+export function parseTasksDocument(text, { rendering } = {}) {
   const normalized = String(text ?? '').replace(/\r\n?/gu, '\n');
   const errors = [];
   let frontmatter = null;
@@ -485,7 +513,7 @@ export function parseTasksDocument(text) {
   let rendered = null;
   if (data && dataBlocks.length >= 1 && Array.isArray(data.tasks) && data.tasks.length > 0) {
     if (data.tasks.some(task => task?.presentation?.version === 1)) {
-      rendered = readPresentationBody(normalized, head, data, dataBlocks[0], planBlocks, fences, errors);
+      rendered = readPresentationBody(normalized, head, data, dataBlocks[0], planBlocks, fences, errors, rendering);
     } else {
       const firstHeading = `## ${taskHeading(data.tasks[0])}`;
       const start = normalized.indexOf(`\n${firstHeading}\n`);
@@ -508,8 +536,8 @@ function taskIdsOf(data) {
  * rendered text, write plan blocks, secrets, and task ids reused by sibling files.
  */
 export function validateTasksDocument(text, { project_slug: projectSlug, scope, siblings = [], stage, inventory,
-  rubric_proof: expectedRubric, require_rubric_proof: requireRubricProof = false, rendering = {} } = {}) {
-  const parsed = parseTasksDocument(text);
+  rubric_proof: expectedRubric, require_rubric_proof: requireRubricProof = false, rendering } = {}) {
+  const parsed = parseTasksDocument(text, { rendering });
   const errors = [...parsed.errors];
   const { frontmatter, data } = parsed;
   let rubricProof;
@@ -549,7 +577,21 @@ export function validateTasksDocument(text, { project_slug: projectSlug, scope, 
     const seen = new Set();
     const retired = new Set((Array.isArray(data.tombstones) ? data.tombstones : []).map((entry) => entry?.task_id));
     tasks.forEach((task, index) => {
-      for (const error of validateTask(task, { stage }).errors) errors.push({ ...error, path: `tasks[${index}].${error.path}` });
+      const taskErrors = validateTask(task, { stage }).errors;
+      for (const error of taskErrors) errors.push({ ...error, path: `tasks[${index}].${error.path}` });
+      if (rendering !== undefined && task?.presentation !== undefined && !taskErrors.some(({ code }) => code === 'PRESENTATION_INVALID')) {
+        const at = `tasks[${index}].presentation`;
+        if (rendering.presentation !== 1) {
+          errors.push(issue('PRESENTATION_STALE', at, 'presentation is stored but rendering.presentation is off; run check tasks - to render again'));
+        } else {
+          try {
+            const drift = presentationDrift(task.presentation, taskPresentationInput(data, task, rendering));
+            if (!drift.current) errors.push(issue(drift.code, at, 'task data or rendering options changed; run check tasks - to render again'));
+          } catch (error) {
+            errors.push(issue('PRESENTATION_INPUT_INVALID', at, error.message));
+          }
+        }
+      }
       const id = task?.meta?.task_id;
       if (seen.has(id)) errors.push(issue('TASK_ID_DUPLICATE', `tasks[${index}]`, `${id} appears twice`));
       seen.add(id);
@@ -572,8 +614,14 @@ export function validateTasksDocument(text, { project_slug: projectSlug, scope, 
       const otherIds = taskIdsOf(other.data);
       for (const id of seen) if (otherIds.has(id)) errors.push(issue('TASK_ID_REUSED', sibling.path, `${id} is already used or tombstoned in ${sibling.path}`));
     }
-    if (tasks.length > 0 && parsed.rendered !== renderedTasks(data, rendering)) {
-      errors.push(issue('RENDER_MISMATCH', 'rendered', 'rendered task sections must equal renderTask of the data block; render the document again'));
+    if (tasks.length > 0 && !errors.some(({ code }) => ['PRESENTATION_INVALID', 'TASK_STATES_INVALID', 'PRESENTATION_INPUT_INVALID'].includes(code))) {
+      try {
+        if (parsed.rendered !== renderedTasks(data, rendering)) {
+          errors.push(issue('RENDER_MISMATCH', 'rendered', 'rendered task sections must equal renderTask of the data block; render the document again'));
+        }
+      } catch (error) {
+        errors.push(issue('RENDER_MISMATCH', 'rendered', error.message));
+      }
     }
   }
   const runs = new Set();

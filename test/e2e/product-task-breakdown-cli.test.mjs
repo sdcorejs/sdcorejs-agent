@@ -7,12 +7,14 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { selectPresentation, taskPresentationData } from '../../_refs/shared/output-presentation.mjs';
+import { ALL_ON, CASES, TASKS } from './fixtures/output-presentation-fixtures.mjs';
 import { RUBRIC_FACTORS, scoreTask } from '../../_refs/product/task-breakdown/sizing.mjs';
 import { TASK_SECTION_KEYS, noneLabel, renderTasksDocument } from '../../_refs/product/task-breakdown/task-format.mjs';
 
 const CLI = fileURLToPath(new URL('../../_refs/product/task-breakdown/check.mjs', import.meta.url));
 const SOURCES = fileURLToPath(new URL('../../_refs/product/task-breakdown/sources.mjs', import.meta.url));
-const COMMANDS = ['project', 'tasks', 'scan', 'sources', 'balance', 'plan-approve', 'plan-verify', 'drift', 'merge', 'report'];
+const COMMANDS = ['project', 'tasks', 'presentation', 'scan', 'sources', 'balance', 'plan-approve', 'plan-verify', 'drift', 'merge', 'report'];
 const SOURCE_KINDS = ['issue-tracker', 'wiki', 'design-tool', 'api-spec', 'login-gated', 'file', 'unknown'];
 const HEAD = 'b'.repeat(40);
 const JWT = ['eyJhbGciOiJIUzI1NiJ9', 'eyJzdWIiOiIxMjM0NTYifQ', 'c2lnbmF0dXJlLXZhbHVlLWZha2U'].join('.');
@@ -177,6 +179,126 @@ function writeMarkerConfig(env, style) {
     .replace('project:\n  name: Sales Platform\n  slug: demo', `roles:\n  - id: fe\n    label: Frontend\nrendering:\n  marker_style: ${style}`);
   writeFileSync(path.join(env.workspace, 'task-breakdown.config.md'), config);
 }
+
+
+function writePresentationConfig(env, lines = []) {
+  const contents = ['roles:', '  - id: fe', '    label: Frontend', ...lines].join('\n');
+  const config = PROJECT_MD.replace('project-config-demo', 'task-breakdown-config-demo')
+    .replace('project:\n  name: Sales Platform\n  slug: demo', contents);
+  writeFileSync(path.join(env.workspace, 'task-breakdown.config.md'), config);
+}
+
+const renderDraft = (env, input) => cli(env, withRoot(env, 'tasks', '-', '--slug', 'demo', '--scope', 'invoice-settlement'), { data: input });
+const digestBytes = (value) => createHash('sha256').update(typeof value === 'string' ? value : JSON.stringify(value)).digest('hex');
+
+test('presentation CLI keeps legacy document, approval, merge and read-back bytes for three existing project profiles', () => {
+  // SHA-256 of the same CLI operations at 3862a5b, before the renderer was added.
+  const baseline = {
+    "tasks": "5f41676348175298de38131c74d0a1b1dad7e579c72bbd18dac7f25b00900a2a",
+    "text": {
+      "approval": "d8174fc3dfe8996a2c3bbfd7a148fb8354f0cef947a5b7381a1a844ed445c732",
+      "merge": "e53fb6bf394c4176e18eddc4003ba3606426ab568a4ee321afebb2b95cfc0649",
+      "drift": "ce156d77fbbc6227c592fec22d3e06de9b71179598d7326617983e6479f9796e"
+    },
+    "rich-json": {
+      "approval": "a1b2f13a6f5e754b05b9b5c12759d985d9a3b29f889a6022643abb1a79db8af9",
+      "merge": "5e4a774ceb5bbafa3fdadfeb16a47f9c0f6b787764c6e7667a9b3ae040a2127f",
+      "drift": "ce156d77fbbc6227c592fec22d3e06de9b71179598d7326617983e6479f9796e"
+    }
+  };
+  const env = fixture();
+  try {
+    for (const config of [null, [], ['rendering:', '  marker_style: html-comment', '  checkbox_supported: false']]) {
+      if (config) writePresentationConfig(env, config);
+      const draft = renderDraft(env, data());
+      assert.equal(draft.status, 0, JSON.stringify(draft.output.errors));
+      const document = draft.output.result.document;
+      assert.equal(digestBytes(document), baseline.tasks);
+      for (const format of ['text', 'rich-json']) {
+        writeFileSync(path.join(env.root, env.tasks), document);
+        const original = format === 'text' ? 'Original reader text' : structuredClone(RICH_DOC);
+        const merged = mergedUpdate(env, original, { format });
+        const read = merged.readback(merged.content, original);
+        assert.equal(read.status, 0, JSON.stringify(read.output.errors));
+        assert.deepEqual({ approval: digestBytes(merged.document), merge: digestBytes(merged.content), drift: digestBytes(read.output.result) }, baseline[format]);
+      }
+    }
+  } finally { cleanup(env); }
+});
+
+test('presentation CLI renders both machine wrappers, uses ticket mappings in G7, detects stale selections and rolls back', () => {
+  const env = fixture();
+  const file = path.join(env.root, env.tasks);
+  try {
+    const input = data({ tickets: { [UPDATE_ID]: { key: 'DEMO-6224' } } });
+    input.tasks[0].sections.find(s => s.key === 'work_items').content = '- [ ] Add a filter';
+    input.tasks[1].sections.find(s => s.key === 'dependencies').content =
+      '| Item | Type | Status | Ticket | Can start |\n|---|---|---|---|---|\n| Filter | API | waiting | DEMO-6224 | Mock |';
+    const legacy = renderDraft(env, input).output.result.document;
+    for (const collapsible of [true, false]) {
+      writePresentationConfig(env, ['rendering:', '  presentation: 1', '  checkbox_supported: false',
+        '  callouts: true', '  diagrams: true', '  collapsible: ' + collapsible, '  thresholds:', '    compact_points: 2']);
+      const draft = renderDraft(env, input);
+      assert.equal(draft.status, 0, JSON.stringify(draft.output.errors));
+      writeFileSync(file, draft.output.result.document);
+      const checked = cli(env, withRoot(env, 'tasks', env.tasks));
+      assert.equal(checked.status, 0, JSON.stringify(checked.output.errors));
+      const stored = checked.output.result.data;
+      assert.ok(stored.tasks[0].presentation.blocks.some(b => b.id === 'dependency-graph'));
+      assert.equal(draft.output.result.document.includes('<details>'), collapsible);
+      const merged = mergedUpdate(env, 'Original reader text');
+      assert.equal(merged.document.includes('<details>'), collapsible);
+      assert.match(merged.region_text, /SELF --> N1\["Task 2"\]/);
+      assert.doesNotMatch(merged.region_text, /- \[ \] Add a filter/);
+      assert.equal(merged.readback(merged.content, 'Original reader text').status, 0);
+
+      const edited = structuredClone(stored);
+      edited.tasks[0].sections.find(s => s.key === 'confirmations').content =
+        '| Question | Who | Assumption | Blocking |\n|---|---|---|---|\n| Use UTC? | PO | — | yes |';
+      writeFileSync(file, renderTasksDocument({ data: edited, rendering: { collapsible, checkbox_supported: false } }));
+      const stale = cli(env, withRoot(env, 'tasks', env.tasks));
+      assert.ok(stale.output.errors.some(e => e.code === 'PRESENTATION_STALE' && e.path === 'tasks[0].presentation'), JSON.stringify(stale.output.errors));
+      const regenerated = renderDraft(env, edited);
+      assert.equal(regenerated.status, 0, JSON.stringify(regenerated.output.errors));
+      writeFileSync(file, regenerated.output.result.document);
+      assert.equal(cli(env, withRoot(env, 'tasks', env.tasks)).status, 0);
+
+      writeFileSync(file, draft.output.result.document);
+      writePresentationConfig(env);
+      assert.ok(codes(cli(env, withRoot(env, 'tasks', env.tasks))).includes('PRESENTATION_STALE'));
+      const rolledBack = renderDraft(env, stored);
+      assert.equal(rolledBack.status, 0, JSON.stringify(rolledBack.output.errors));
+      assert.equal(rolledBack.output.result.document, legacy);
+    }
+  } finally { cleanup(env); }
+});
+
+test('presentation CLI returns the pure selection across all artifact kinds and rejects malformed input', () => {
+  const env = fixture();
+  try {
+    const args = withRoot(env, 'presentation', '-');
+    for (const entry of CASES) {
+      const task = TASKS[entry.task];
+      const siblings = (entry.siblings ?? []).map(key => TASKS[key]);
+      const input = { kind: entry.kind, rendering: ALL_ON, ...(task ? { task, siblings } : { data: entry.data }) };
+      const actual = cli(env, args, input);
+      assert.equal(actual.status, 0, entry.name + JSON.stringify(actual.output.errors));
+      assert.deepEqual(actual.output.result, selectPresentation({ ...input, data: task ? taskPresentationData(task, { siblings }) : entry.data }), entry.name);
+    }
+    for (const input of [{ kind: 'invented', data: {} }, { kind: 'plan', data: null },
+      { kind: 'task', task: TASKS.small, siblings: 'unknown' }, { kind: 'plan', data: {}, thresholds: { invented: 1 } }]) {
+      const verdict = cli(env, args, input);
+      assert.equal(verdict.status, 1, JSON.stringify(input));
+      assert.ok(codes(verdict).includes('PRESENTATION_INPUT_INVALID'), JSON.stringify(verdict.output.errors));
+    }
+    for (const lines of [['  presentation: 2'], ['  callouts: "yes"'], ['  thresholds:', '    constructor: 1']]) {
+      writePresentationConfig(env, ['rendering:', ...lines]);
+      const verdict = renderDraft(env, data());
+      assert.equal(verdict.status, 1, JSON.stringify(verdict.output.errors));
+      assert.ok(codes(verdict).includes('RENDERING_INVALID'), JSON.stringify(verdict.output.errors));
+    }
+  } finally { cleanup(env); }
+});
 
 test('case-task-breakdown-cli-root: --root is required, resolved and echoed; cwd is never used', () => {
   const env = fixture();

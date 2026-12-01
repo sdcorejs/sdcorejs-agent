@@ -68,7 +68,7 @@ Unknown fields are preserved when the file is written again.
 - `rubric_overrides.weights` accepts the six factor names in
   `_refs/product/sizing-rubric.md`. Each weight is a finite number of zero or
   greater. Omitted factors use one. G4 captures all six weights for the run.
-- `rendering`: `format`, `checkbox_supported`, `media_strategy`, `marker_style`.
+- `rendering` retains `format`, `checkbox_supported`, `media_strategy` and `marker_style`. Set `presentation: 1` to select a task layout from its evidence. Omission uses the legacy format. `callouts`, `collapsible` and `diagrams` are independent booleans, all false by default. Set them only for capabilities verified on the destination. Optional `thresholds` accepts positive integers for keys in `DEFAULT_THRESHOLDS` in `_refs/shared/output-presentation.mjs`, for example `compact_points: 2`.
 - `tracker_notes`: free notes about tracker behavior, for example inherited
   fields that must not be set on sub-tasks.
 - `run_rules`: only rules the user asked to keep "always", each with
