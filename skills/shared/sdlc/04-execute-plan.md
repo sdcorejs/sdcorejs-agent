@@ -146,17 +146,15 @@ branch/HEAD, dirty-state, untracked-file, or intended-output checks.
 ### 1. Load the approved plan
 Read the plan from `.sdcorejs/plans/<track>/` or the plan path supplied by `sdcorejs-plan`.
 
-Extract:
+For file-backed recovery apply `_refs/sdlc/file-backed-context.md`. Use `extractContextBlock(markdown, 'plan_context')` or `extractContextBlock(markdown, 'spec_context')` from `_refs/shared/context-block.mjs`.
+Missing, duplicate or invalid blocks, or contract mismatches with the trusted handoff, block file-backed execution.
 
-- `plan_context`.
-- Scope and acceptance criteria.
-- Task list and phase order.
-- File paths and commands.
-- Coverage approach.
-- `allowed_paths` and `prohibited_paths`.
-- Dependency, env, and migration boundaries.
-- Verification strategy, `commands_planned`, and `commands_skipped`.
-- Any declared parallel candidates.
+Extract the following from the approved plan:
+
+- `plan_context`, scope, acceptance criteria and coverage approach.
+- Tasks, phase order, parallel candidates, file paths and commands.
+- `allowed_paths`, `prohibited_paths` and dependency, env and migration boundaries.
+- Verification strategy, `commands_planned` and `commands_skipped`.
 - The completed `plan_context.frontend_architecture` contract when the plan
   changes a non-trivial frontend feature.
 - Solution-root layout when present (`backend/`, `frontend/`, `test/`, `.sdcorejs/`, including the `.sdcorejs/product/` and `.sdcorejs/design/` artifact roots).

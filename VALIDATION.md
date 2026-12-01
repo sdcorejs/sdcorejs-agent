@@ -1158,3 +1158,12 @@ The shared Product content review adds 348 bytes across the ten scenarios in `np
 |---|---:|---:|
 | Aggregate just-in-time scenario bytes | 514,603 | 780,483 |
 | Total measured communication bytes | 577,334 | 830,418 |
+
+## Output presentation communication measurements
+
+The ten deterministic communication scenarios include the Spec review checklist when preparing an approval. File-backed execution recovery and the presentation reference load only when their entry conditions apply. The table measures UTF-8 source bytes.
+
+| Measure | Baseline | Current working tree |
+|---|---:|---:|
+| Aggregate just-in-time scenario bytes | 514,603 | 784,388 |
+| Total measured communication bytes | 577,334 | 834,323 |

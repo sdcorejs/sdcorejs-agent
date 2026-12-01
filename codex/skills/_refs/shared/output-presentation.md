@@ -127,8 +127,7 @@ Fenced data blocks (`json sdcorejs-task-breakdown`, `json sdcorejs-write-plan`,
 `yaml plan_context`) render after all human content. With `collapsible` true,
 wrap each in `<details><summary>`; otherwise put them under a "Machine data"
 heading with one line saying the block is generated. Parsers that slice the
-rendered text before the data block must ignore the wrapper lines (see
-Adoption checks).
+rendered text before the data block must ignore the wrapper lines. See [Rendering and verification](#rendering-and-verification).
 
 ### Values and symbols
 

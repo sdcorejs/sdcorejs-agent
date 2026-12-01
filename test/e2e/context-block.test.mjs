@@ -1,11 +1,66 @@
 import { test } from 'node:test';
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import { parse } from 'yaml';
+import { selectPresentation } from '../../_refs/shared/output-presentation.mjs';
 import {
   MACHINE_DATA_MARKER, extractContextBlock, findFencedBlocks, humanTextEnd, machineDataWrapper,
 } from '../../_refs/shared/context-block.mjs';
 
 const context = 'plan_context:\n  schema_version: 2\n  task_count: 3';
 const block = (body, info = 'yaml') => `\`\`\`${info}\n${body}\n\`\`\``;
+
+test('published spec and plan draft templates keep their review sections and exactly one unchanged context at the end', async () => {
+  const sources = [
+    { file: 'skills/shared/sdlc/02-spec.md', key: 'spec_context', sha: '754c6fd05dcc987db84776d31d386c836f66c6dd7b55cc618cd4e138ce3a763b',
+      headings: ['Problem & Goals', 'Requirements', 'Decisions', 'Assumptions', 'Architecture gate classification', 'Non-goals',
+        'Architecture', 'Stack profile and technology assumptions', 'File structure', 'Acceptance criteria', 'Risks & mitigations', 'Out of scope (deferred)'] },
+    { file: '_refs/sdlc/plan-template.md', key: 'plan_context', sha: '526b649ed5a1209280eef53bc2ebfb315a16db5a719101c838d032d99e74a520',
+      headings: ['Scope', 'Execution context', 'Tasks', 'Acceptance mapping', 'Verification'] },
+  ];
+  for (const { file, key, sha, headings } of sources) {
+    const source = await readFile(new URL('../../' + file, import.meta.url), 'utf8');
+    const drafts = findFencedBlocks(source).filter(b => b.info === 'markdown' && extractContextBlock(b.raw, key).ok);
+    assert.equal(drafts.length, 1, file);
+    const draft = drafts[0].raw;
+    const match = extractContextBlock(draft, key);
+    // A move in the draft is independent of the originating contract fields.
+    assert.equal(createHash('sha256').update(match.block.raw).digest('hex'), sha, key);
+    for (const header of headings) assert.ok(draft.slice(0, match.block.index).split('\n').includes('## ' + header), file + ' / ' + header);
+    assert.match(draft.slice(match.block.end).trim(), /^<\/details>$/);
+    assert.ok(draft.slice(0, match.block.index).includes('<summary>' + key + '</summary>'), file);
+    const plain = draft.replace(/<details>\s*<summary>[^<]+<\/summary>/, '## Machine data').replace(/<\/details>\s*$/, '');
+    assert.equal(extractContextBlock(plain, key).block.raw, match.block.raw);
+    const duplicate = draft + '\n\n' + block(match.block.raw);
+    assert.equal(extractContextBlock(duplicate, key).code, 'CONTEXT_BLOCK_DUPLICATE');
+  }
+});
+
+test('file-backed draft examples recover actual approval flags, phase counts and manual AC evidence', async () => {
+  const doc = async name => readFile(new URL('../../docs/output-presentation/examples/' + name + '.md', import.meta.url), 'utf8');
+  for (const [name, counts, matrix] of [['plan-small', [3, 1], false], ['plan-large', [6, 3], true]]) {
+    const markdown = await doc(name);
+    const extracted = extractContextBlock(markdown, 'plan_context');
+    const { plan_context: data } = parse(extracted.block.raw);
+    assert.deepEqual([data.task_count, data.phase_count], counts);
+    const approval_required = ['dependency_changes', 'env_changes', 'migration_changes'].filter(key => data[key].approval_required);
+    const selection = selectPresentation({ kind: 'plan', data: { ...data, approval_required, parallel_allowed: data.parallel_candidates?.allowed } });
+    const ids = selection.blocks.map(b => b.id);
+    assert.equal(ids.includes('separate-approval'), matrix);
+    assert.equal(ids.includes('task-diagram'), markdown.includes('```mermaid'));
+    assert.equal(ids.includes('ac-matrix'), matrix);
+    assert.equal(ids.includes('ac-inline'), !matrix);
+    assert.deepEqual(extractContextBlock(markdown.slice(0, extracted.block.index), 'plan_context'), { ok: false, code: 'CONTEXT_BLOCK_MISSING' });
+  }
+  const markdown = await doc('spec-draft');
+  const { spec_context: data } = parse(extractContextBlock(markdown, 'spec_context').block.raw);
+  const selection = selectPresentation({ kind: 'spec', data: { ...data, architecture_gate_status: data.architecture_gate.status } });
+  assert.equal(data.approval.approved, false);
+  assert.equal(data.manual_criteria_count, 1);
+  assert.ok(selection.blocks.some(b => b.id === 'ac-table') && selection.blocks.some(b => b.id === 'manual-criteria'));
+  assert.match(markdown, /^\|.*AC-004.*\|/mu);
+});
 
 test('plan_context is found at the top, at the end, or inside <details>', () => {
   const top = `# Plan\n\n${block(context)}\n\n## Tasks\n\n1. TASK-001`;

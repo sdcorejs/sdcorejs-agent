@@ -78,6 +78,10 @@ Read:
   `package.json` scripts. Record package manager/script evidence instead of
   guessing commands.
 
+When recovering `spec_context` from a file, follow
+`_refs/sdlc/file-backed-context.md` before drafting. Verify the approved spec
+and architecture handoff under the existing preconditions.
+
 Keep the approved spec as the `what`, `why`, constraints, and acceptance source
 of truth. The plan references its path/hash and carries only the short scope
 delta needed to explain the `how`, order, commands, and file-level changes; it
@@ -210,10 +214,26 @@ is the canonical producer shape; verification commands live at
 scope, owner, paths, dependencies, AC/evidence mappings and chosen TDD/post-hoc
 order. Do not fill unrelated framework schema merely to create boilerplate.
 
+For a draft with the project's explicit presentation v1 preference, run
+`check presentation -` with `kind: plan` before composing it. Supply the
+project's rendering capabilities and thresholds. Use `task_count`,
+`phase_count`, `parallel_allowed` from `parallel_candidates.allowed`, and
+`cross_phase_dependencies` from the actual task dependencies. Populate
+`approval_required` from the dependency, environment and migration changes
+whose `approval_required` is true. Show those specific changes in the alert
+before execution. Apply only the selected blocks and fallbacks in the draft
+template. Approval copies the draft verbatim. A rendering preference cannot
+trigger a rewrite of an approved snapshot.
+
 ### 4. Self-review before showing the user
 Fix the plan before presenting if any checklist item fails:
 
 - No placeholders.
+- Require exactly one `plan_context` block in the rendered draft. Call
+  `extractContextBlock(markdown, 'plan_context')` from
+  `_refs/shared/context-block.mjs`, decode its single YAML document, and
+  compare it with the draft context. Missing, duplicate, invalid or differing
+  data fails self-review in either layout.
 - Every task has a number, action marker, target path or command, and one-line intent.
 - Acceptance criteria map to at least one task.
 - `decision_coverage` passes strict `plan`-stage validation and embedded `goal_backward_review` has no unresolved blocker.

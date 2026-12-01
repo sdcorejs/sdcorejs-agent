@@ -132,10 +132,88 @@ Write the editable draft to:
 <semantic-owner-root>/.sdcorejs/docs/<track>/<YYYY-MM-DD-HH-mm>-<kebab-topic>-spec.md
 ```
 
-Use this template:
+Use the following layout for a new draft when the project explicitly requests
+presentation v1. Without that preference, keep the canonical headings below,
+the AC list, and the unwrapped YAML block immediately after the title. An
+existing approved snapshot keeps the exact bytes reviewed and hashed.
+Changing a project's preference alone does not create a revision.
+
+Before rendering a v1 draft, run `check presentation -` with `kind: spec` and
+the project's rendering capabilities and thresholds. Supply the classified
+`architecture_gate.status` as `architecture_gate_status`, `supersedes` and
+the two criterion counts from `spec_context`. Count low-confidence assumption
+records in the current decision coverage for `low_confidence_assumptions`.
+Count lines from Problem & Goals through Out of scope (deferred) for
+`body_lines`, excluding the summary, alerts and YAML block. Recompute from the
+revised draft when these inputs change.
+
+Keep the canonical section headings in English and localize the prose. Before
+Problem & Goals, render the selected alerts in CAUTION, WARNING, IMPORTANT,
+NOTE order, combining notes of the same severity. Name the actual blockers,
+assumptions, gate signals, superseded path and reason, or manual AC IDs behind
+the returned blocks. Suggest a split only when that block is selected.
+With callouts off, use bold-labelled paragraphs.
+Reuse the six facts from the approval summary in step 4.
 
 ````markdown
 # Spec - <Title> - <YYYY-MM-DD HH:mm>
+
+`draft` · revision <change_control.revision> · <acceptance_criteria_count> AC (<manual_criteria_count> manual) · architecture <architecture_gate.status> · track `<track>`
+
+<Selected document alerts or their plain fallbacks>
+
+**Summary**
+
+- **Goal:** <intended outcome>
+- **Scope:** <affected area>
+- **Files:** <number to create and edit>
+- **Acceptance:** <criterion count and manual count>
+- **Non-goals:** <explicit exclusions>
+- **Risks:** <recorded risks>
+
+## Problem & Goals
+<What problem this solves, who it serves, and what success looks like.>
+
+## Requirements
+- R-001 - <Observable or contractual requirement, source, status, and semantic owner>
+
+## Decisions
+- D-001 - <Question, selected value, source, status, scope, owner, rationale, and supersession>
+
+## Assumptions
+- A-001 - <Source, confidence, status, blocking flag, evidence, consequence, validation method, and owner>
+
+## Architecture gate classification
+- Status: required | not-applicable
+- Signals: <canonical signals or none>
+- Rationale/bypass: <concrete reason>
+
+## Non-goals
+- <Explicit out-of-scope item>
+
+## Architecture
+<How this fits the project, including context/track-specific conventions.>
+
+## Stack profile and technology assumptions
+- Track: <track>
+- Stack profile: <stack_profile>
+- Profile evidence: <short list>
+- Technology assumptions: <explicit, inferred, defaulted, or unknown>
+
+## File structure
+- `<path>` - <create/edit intent>
+
+## Acceptance criteria
+- AC-001 - <Concrete, testable criterion>
+
+## Risks & mitigations
+- **Risk:** <risk> -> **Mitigation:** <mitigation>
+
+## Out of scope (deferred)
+- <Deferred item> - defer until <trigger>
+
+<details>
+<summary>spec_context</summary>
 
 ```yaml
 spec_context:
@@ -193,47 +271,19 @@ spec_context:
     change_reason: <reason or null>
 ```
 
-## Problem & Goals
-<What problem this solves, who it serves, and what success looks like.>
-
-## Requirements
-- R-001 - <Observable or contractual requirement, source, status, and semantic owner>
-
-## Decisions
-- D-001 - <Question, selected value, source, status, scope, owner, rationale, and supersession>
-
-## Assumptions
-- A-001 - <Source, confidence, status, blocking flag, evidence, consequence, validation method, and owner>
-
-## Architecture gate classification
-- Status: required | not-applicable
-- Signals: <canonical signals or none>
-- Rationale/bypass: <concrete reason>
-
-## Non-goals
-- <Explicit out-of-scope item>
-
-## Architecture
-<How this fits the project, including context/track-specific conventions.>
-
-## Stack profile and technology assumptions
-- Track: <track>
-- Stack profile: <stack_profile>
-- Profile evidence: <short list>
-- Technology assumptions: <explicit, inferred, defaulted, or unknown>
-
-## File structure
-- `<path>` - <create/edit intent>
-
-## Acceptance criteria
-- AC-001 - <Concrete, testable criterion>
-
-## Risks & mitigations
-- **Risk:** <risk> -> **Mitigation:** <mitigation>
-
-## Out of scope (deferred)
-- <Deferred item> - defer until <trigger>
+</details>
 ````
+
+For `ac-table` (more than three criteria by default), replace the AC list
+with one row per criterion:
+
+| ID | Criterion | Verification |
+|---|---|---|
+| <stable AC id> | <observable criterion> | <automated, manual or deferred, with reason and owner when recorded> |
+
+In an open list, carry the same IDs and verification information. When
+collapsing is off, place the same YAML fence under a final `## Machine data`
+heading.
 
 For test-track specs, "File structure" may describe test files, fixtures, page objects, or harness files. For product-track specs, it may describe product ledgers, UAT checklists, traceability matrices, and source artifacts. For generic harness specs, it may describe the files/commands the harness is allowed to touch.
 
@@ -247,68 +297,24 @@ separate live-verification evidence, rollout, rollback, and non-goals. Apply
 unresolved.
 
 ### 3. Self-review before showing the user
-Fix the spec before presenting if any checklist item fails:
 
-- No `TBD`, `TODO`, `???`, or placeholder text.
-- Every template section is present and populated.
-- At least one explicit non-goal.
-- At least one acceptance criterion per user-visible behavior.
-- Acceptance criteria have stable IDs such as `AC-001`, `AC-002`; mark manual
-  or deferred criteria clearly.
-- Requirements, acceptance criteria, assumptions, and decisions contain the
-  complete type-specific fields from `../../_refs/shared/decision-coverage.md`.
-- Spec-stage decision coverage has no unresolved blocking decision or
-  assumption, duplicate ID, invalid enum, or dangling reference.
-- Architecture matches the confirmed requirement contract.
-- `classifyArchitectureGate` returns a valid required classification or a
-  concrete not-applicable bypass. Ambiguous or conflicting classification
-  blocks spec approval.
-- File paths match the detected context or are clearly marked generic harness paths.
-- Language is consistent with the user.
-- Scope is not too large; suggest splitting if the spec is over 2 pages.
-- Plain profiles stay plain: do not force SDCoreJS/Core UI/build-website
-  assumptions for `plain-angular`, `plain-nestjs`, `plain-nextjs`,
-  `react-vite`, `react-cra`, `react-next-generic`, `node-general`, or
-  `general`.
-- Redact secrets and PII; use `[REDACTED]` placeholders and record
-  `redaction_applied: true` if sensitive input appeared.
-- For `ai-agent`, verify the selected IDs exist in the manifest, provider state
-  remains disabled unless governance approval is explicit, generic raw tools
-  are absent, and acceptance criteria cover server denial plus the offline/live
-  evidence boundary.
+Read `../../_refs/sdlc/spec-review-and-approval.md` and pass its complete checklist
+before presenting the draft. Reopen the saved draft and require exactly one
+`spec_context` YAML block with `extractContextBlock(markdown, 'spec_context')` from
+`../../_refs/shared/context-block.mjs`. Parse the extracted YAML and compare its
+full draft-stage values with the prepared draft context. A missing,
+duplicate, malformed or mismatched block must be corrected before approval.
+On later read-back, apply the file/handoff checks in `sdcorejs-execute-plan`.
+Verify the approved artifact and parent graph before resolving approval-only
+fields from their producer. Preserve every other contract value.
 
 ### 4. Present the approval gate
-After self-review, resolve authority from `../../_refs/shared/session-authority.md`.
-With current scoped delegation, summarize the concrete spec and continue to
-step 5 without asking again. Record `approval_source: delegated-session-scope`,
-the real `instruction_reference`, and `document_review_performed: false`.
-Scope growth or unresolved material decisions still block affected work.
-Without that authority, show this summary and wait for an explicit decision:
 
-```text
-Spec written: <relative path>
-
-Summary:
-- Goal: <1 line>
-- Scope: <module/entity/page/test/harness area>
-- Files: <N> create, <M> edit
-- Acceptance: <N> criteria
-- Non-goals: <short list>
-- Risks: <short list>
-
-Do you approve this spec?
-
-Options:
-1. Approve - snapshot the spec, then route through the conditional architecture gate.
-2. Change - tell me what to update, then I will revise the spec.
-3. Cancel - stop here.
-
-Reply with `1`, `2`, or `3`. If you choose `2`, describe the change.
-```
-
-Translate the prompt at runtime.
-Silence is not approval. A thank-you, question, or unrelated follow-up also
-does not cross this gate.
+Resolve scoped authority using `../../_refs/shared/session-authority.md` and apply
+the approval gate in `../../_refs/sdlc/spec-review-and-approval.md`.
+With scoped delegation, record the actual instruction and
+review provenance. Otherwise present its localized summary and wait for the
+explicit choice. Silence is not approval.
 
 ### 5. Persist authorized decisions or handle user response
 
