@@ -1094,6 +1094,11 @@ for (const format of ['fenced', 'historical']) {
     for (const current of [body, hidden + body, '~~~~example\n<!--\n~~~~\n' + body, 'Use `<!--` in an example.\n\n' + body]) {
       assert.equal(close(current).required_with_change.length, 2);
     }
+    const rawExamples = ['pre','textarea','script','style'].map(tag => '<' + tag + '>\n\n' + body + '\n</' + tag + '>\n');
+    for (const example of [...rawExamples, '<div>\n' + body + '</div>\n', '<widget>\n' + body + '</widget>\n', '<?example\n' + body + '?>\n']) {
+      assert.throws(() => close(example), /ledger/iu);
+      assert.equal(close(example + '\n' + body).required_with_change.length, 2);
+    }
   });
 }
 

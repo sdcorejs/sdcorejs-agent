@@ -7,6 +7,8 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- Raw HTML examples cannot serve as the visible signed graph of a compact Product ledger. A separately visible valid graph can still close the same document.
+
 - Compact expansion protects links in continued paragraphs and reference definitions. Compact closure requires a visible ledger graph in both supported v1 representations.
 
 - Installed Product, Design and Review skills include the plugin publisher in their metadata for hosts and skill evaluators.

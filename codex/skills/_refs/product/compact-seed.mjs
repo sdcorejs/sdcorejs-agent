@@ -49,6 +49,27 @@ function advanceCompactFence(line, current) {
   return state;
 }
 
+// HTML examples are opaque to Markdown. Raw-text elements and declarations have
+// explicit ends; other tag blocks (including custom elements) run to a blank line.
+function inRawHtmlBlock(line, state) {
+  const value = line.toLowerCase();
+  if (state.end === '') {
+    if (line.trim()) return true;
+    state.end = null;
+  }
+  if (state.end === null) {
+    const start = value.match(/^ {0,3}<(pre|script|style|textarea)(?=[\s>]|$)/u);
+    if (start) state.end = '</' + start[1] + '>';
+    else if (/^ {0,3}<\?/u.test(line)) state.end = '?>';
+    else if (/^ {0,3}<!\[CDATA\[/u.test(line)) state.end = ']]>';
+    else if (/^ {0,3}<![A-Z]/u.test(line)) state.end = '>';
+    else if (/^ {0,3}<\/?[a-z][\w-]*(?=[\s/>]|$)/u.test(value)) state.end = '';
+    else return false;
+  }
+  if (state.end && value.includes(state.end)) state.end = null;
+  return true;
+}
+
 function asText(value) {
   if (typeof value === 'string') return value;
   if (value instanceof Uint8Array) return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(value);
@@ -158,9 +179,14 @@ function readStoredLedger(text) {
   const graphs = [];
   let fence = null;
   const comments = { inComment: false };
+  const html = { end: null };
   let jsonLines;
   let legacyRows = false;
   for (const line of text.slice(header[0].length).split(/\r?\n/u)) {
+    if (!fence && !comments.inComment && inRawHtmlBlock(line, html)) {
+      legacyRows = false;
+      continue;
+    }
     const rawRows = legacyRows && !comments.inComment && line.trimStart().startsWith('[');
     if (!fence && !rawRows && outsideComments(line, comments, identity, spaces) !== line) {
       legacyRows = false;
