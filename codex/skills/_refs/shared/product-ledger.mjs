@@ -454,14 +454,25 @@ export function validateProductLedger(
   };
 }
 
+function lacksSpecContractForDelivery({ metadata, traceability }) {
+  const claimed = metadata.approval_hash ? traceability : traceability.filter(row => row.delivery_status === 'verified');
+  if (!claimed.length) return false;
+  const declaredSpec = typeof metadata.source_spec === 'string' ? metadata.source_spec.trim().toLowerCase() : metadata.source_spec;
+  if (metadata.contract_id.trim().toLowerCase().startsWith('draft-contract:') ||
+      declaredSpec === 'none' || declaredSpec === '' || declaredSpec === null) return true;
+
+  const pinnedSpec = metadata.parent_references.some(ref => ref.artifact_kind === 'spec');
+  return !pinnedSpec && claimed.some(({ requirement_ref: source }) =>
+    source.artifact_kind === 'ticket-snapshot' || /^ticket(?:-snapshot)?:/iu.test(source.artifact_id.trim()));
+}
+
 /** Assess a persisted ledger against observed revisions without rewriting its history. */
 export function assessProductLedger(input, { repository_revisions: revisions = {} } = {}) {
   const validated = validateProductLedger(input);
   const gaps = [...validated.errors];
   if (!input?.metadata?.artifact_hash) gaps.push({ code: 'ARTIFACT_HASH_REQUIRED' });
   if (gaps.length) return { ready: false, verdict: 'blocked', gaps };
-  if (validated.metadata.contract_id.startsWith('draft-contract:') &&
-      (validated.metadata.approval_hash || validated.traceability.some(row => row.delivery_status === 'verified'))) {
+  if (lacksSpecContractForDelivery(validated)) {
     gaps.push({ code: 'SPEC_CONTRACT_REQUIRED', field: 'contract_id' });
   }
   let blocked = gaps.length > 0;

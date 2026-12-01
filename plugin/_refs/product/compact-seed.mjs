@@ -182,15 +182,21 @@ function readStoredLedger(text) {
   const html = { end: null };
   let jsonLines;
   let legacyRows = false;
+  let blockStart = true;
   for (const line of text.slice(header[0].length).split(/\r?\n/u)) {
     if (!fence && !comments.inComment && inRawHtmlBlock(line, html)) {
       legacyRows = false;
+      blockStart = html.end === null;
       continue;
     }
     const rawRows = legacyRows && !comments.inComment && line.trimStart().startsWith('[');
-    if (!fence && !rawRows && outsideComments(line, comments, identity, spaces) !== line) {
-      legacyRows = false;
-      continue;
+    if (!fence && !rawRows) {
+      const visible = outsideComments(line, comments, identity, spaces);
+      if (visible !== line) {
+        legacyRows = false;
+        if (visible.trim()) blockStart = false;
+        continue;
+      }
     }
     const next = advanceFenceState(line, fence);
     if (next.delimiter) {
@@ -200,13 +206,16 @@ function readStoredLedger(text) {
       }
       jsonLines = !fence && /^ {0,3}(?:`{3,}|~{3,})[ \t]*json[ \t]*$/iu.test(line) ? [] : undefined;
       legacyRows = false;
+      blockStart = !next.fence;
     } else if (fence) {
       jsonLines?.push(line);
     } else if (legacyRows && line.trimStart().startsWith('[')) {
       graphs.push({ view_kind: 'module-ledger', editable_requirements: true, source_artifacts: [], traceability: JSON.parse(line) });
       legacyRows = false;
     } else {
-      legacyRows = line === 'Traceability and evidence';
+      // The historical marker starts its own paragraph. A continuation may belong to an inline code sample.
+      legacyRows = blockStart && line === 'Traceability and evidence';
+      blockStart = !line.trim() || /^ {0,3}#{1,6}(?:[ \t]|$)/u.test(line);
     }
     fence = next.fence;
   }

@@ -90,7 +90,7 @@ uat_checklist_path: .sdcorejs/product/uat-checklists/<feature>.md
 decisions_path: .sdcorejs/product/decisions/<feature>.md
 ```
 
-Before Spec approval, leave `contract_id` unset when creating a new ledger with draft rows, a source requirement, and no Spec reference or approval hash. `createProductLedger` assigns `draft-contract:<feature>` within the selected repository. Keep ticket ACs proposed. When Spec approves the behavior, record its actual contract identity and pinned parent on the same ledger. A provisional ID cannot establish delivery readiness.
+Before Spec approval, leave `contract_id` unset when creating a new ledger with draft rows, a source requirement, and no Spec reference or approval hash. `createProductLedger` assigns `draft-contract:<feature>` within the selected repository. Keep ticket ACs proposed. When Spec approves the behavior, record its actual contract identity and pinned parent on the same ledger. Audit withholds verified delivery for a provisional ID or an explicitly missing Spec. A ticket-derived claim needs an approved, revision-pinned Spec parent. A plan, ticket, or contract label alone cannot approve it.
 
 Repository paths are always repository-relative. Checkout locations and the
 current working directory are not durable identity. `artifact_hash` binds the

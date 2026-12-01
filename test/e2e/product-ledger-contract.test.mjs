@@ -161,6 +161,44 @@ test('pre-Spec Seed assigns a stable provisional contract only to a scoped new d
   assert.equal(validateProductLedger(written).ok, true);
 });
 
+test('ticket-only readiness requires approved Spec provenance even when delivery evidence is current', async () => {
+  const { assessProductLedger } = await import('../../_refs/shared/product-ledger.mjs');
+  const base = ledgerMetadata({ parent_references: [], source_spec: 'none' });
+  const repo = base.owner_repository_id;
+  const heads = { repository_revisions: { [repo]: SHA_A } };
+  const req = { repository_id: repo, artifact_id: 'ticket:orders', revision: SHA_A };
+  const pinnedSpec = ledgerMetadata().parent_references[0];
+  const doc = (fields, source = req) => createProductLedger({
+    metadata: { ...base, ...fields }, traceability: traceability({ requirement_ref: source }), source_artifacts: [],
+  });
+  const assertPending = ledger => {
+    const original = JSON.stringify(ledger);
+    assert.equal(validateProductLedger(ledger).ok, true);
+    const result = assessProductLedger(ledger, heads);
+    assert.equal(result.ready, false);
+    assert.equal(result.verdict, 'blocked');
+    assert.ok(result.gaps.some(gap => gap.code === 'SPEC_CONTRACT_REQUIRED'));
+    assert.equal(JSON.stringify(ledger), original);
+  };
+  for (const fields of [
+    {}, { contract_id: ' draft-contract:orders ' }, { source_spec: undefined },
+    { source_spec: '.sdcorejs/specs/orders.md' },
+    { parent_references: [{ ...pinnedSpec, artifact_id: 'plan:orders', artifact_kind: 'plan' }] },
+    { source_spec: '.sdcorejs/specs/orders.md', parent_references: [pinnedSpec], contract_id: ' Draft-Contract:orders ' },
+  ]) assertPending(doc(fields));
+  assertPending(doc({ source_spec: undefined }, { ...req, artifact_id: 'ticket-snapshot:example' }));
+  assertPending(doc({ source_spec: undefined }, { ...req, artifact_id: 'orders-42', artifact_kind: 'ticket-snapshot' }));
+  assertPending(doc({ parent_references: [pinnedSpec] }));
+  const approved = doc({ source_spec: '.sdcorejs/specs/orders.md', parent_references: [pinnedSpec] });
+  assert.equal(assessProductLedger(approved, heads).verdict, 'done');
+  const mixed = createProductLedger({
+    metadata: ledgerMetadata({parent_references: []}),
+    traceability: [...traceability(), ...traceability({acceptance_criterion_id: 'AC-002', requirement_ref: req, delivery_status: 'draft'})],
+    source_artifacts: [],
+  });
+  assert.equal(assessProductLedger(mixed, heads).verdict, 'partial');
+});
+
 test('every central registry track is representable in a product ledger', () => {
   for (const { id: track } of systemRegistry.tracks) {
     const ledger = createProductLedger({
@@ -1150,6 +1188,28 @@ test('compact repair verifies the persisted ledger graph and its original hash b
     ['duplicate payload', fenced(graph) + '\n~~~json\n' + JSON.stringify(graph) + '\n~~~\n'],
   ]) {
     assert.throws(() => close(bytes), /ledger/iu, name);
+  }
+});
+
+test('compact proof at a Markdown block boundary excludes legacy markers inside a multiline code span', () => {
+  const ledger = compactLedger();
+  const {metadata, ...graph} = ledger;
+  const source = compactLedgerMarkdown(ledger);
+  const header = source.slice(0, source.indexOf('\n---\n') + 5);
+  const rows = 'Traceability and evidence\n' + JSON.stringify(ledger.traceability) + '\n';
+  const fence = '~~~json\n' + JSON.stringify(graph) + '\n~~~\n';
+  const inventory = compactFiles();
+  function close(body) {
+    inventory.set(fullPaths.ledger_relative_path, header + body);
+    return buildProductArtifactContext({feature:'orders',change_ref:'totals',mode:'seed',compact:compactScope,
+      files:inventory,ledger_written:true,written_documents:['prd']});
+  }
+  const hidden = 'A literal ``sample\n' + rows + 'ends`` here.\n';
+  const inlineComment = 'A literal ``sample\nwords <!-- old --> here\n' + rows + 'ends`` here.\n';
+  const firstLineComment = 'A literal ``sample <!-- inline --> here\n' + rows + 'ends`` here.\n';
+  for (const sample of [hidden, inlineComment, firstLineComment, 'Prior paragraph\n' + rows]) assert.throws(() => close(sample), /ledger/iu);
+  for (const body of [rows, '# Traceability\n' + rows, 'Prior paragraph\n\n' + rows, hidden + '\n' + rows, hidden + '\n' + fence]) {
+    assert.equal(close(body).required_with_change.length, 2);
   }
 });
 
