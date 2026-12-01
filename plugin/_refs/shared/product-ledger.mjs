@@ -785,7 +785,8 @@ async function readModuleReportSource(reference, readLedger) {
   }
   const ledger = observed.ledger;
   const metadata = ledger.metadata;
-  if (!SHA256_IDENTITY.test(metadata?.artifact_hash ?? '') || !validateProductLedger(ledger).ok) {
+  const validated = SHA256_IDENTITY.test(metadata?.artifact_hash ?? '') ? validateProductLedger(ledger) : null;
+  if (!validated?.ok) {
     throw new Error(`invalid module ledger or stored artifact hash for ${reference.artifact_id}`);
   }
   if ((ledger.view_kind !== undefined && ledger.view_kind !== 'module-ledger') ||
@@ -799,7 +800,7 @@ async function readModuleReportSource(reference, readLedger) {
       artifact_kind: metadata.artifact_kind, artifact_hash: metadata.artifact_hash, editable: false,
       ...(metadata.approval_hash ? { approval_hash: metadata.approval_hash } : {}),
     },
-    available: new Set(ledger.traceability.map((row) => row.acceptance_criterion_id)),
+    available: new Set(validated.traceability.map((row) => row.acceptance_criterion_id)),
     selected: new Set(),
   };
 }

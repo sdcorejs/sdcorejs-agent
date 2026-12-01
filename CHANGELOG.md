@@ -7,6 +7,8 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- Grouped reports can select a v1 criterion stored as AC-1 with its canonical ID AC-001 and retain the hash of the original ledger.
+
 - Seed and Task-breakdown accept stable repository IDs containing encoded spaces, including Azure DevOps project names.
 
 - Splitting a compact PRD preserves resolvable links and flags ambiguous references before writing. Compact Seed verifies the graph and original hash from the ledger actually written.

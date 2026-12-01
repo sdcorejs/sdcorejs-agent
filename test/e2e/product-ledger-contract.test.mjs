@@ -1128,6 +1128,31 @@ test('grouped Product report keeps source-owned ACs from two module ledgers and 
   assert.equal(report.sources[0].revision, SHA_B);
 });
 
+test('grouped Product report selects a canonical criterion from the original hashed v1 spelling', async () => {
+  const { buildCrossRepositoryProductReport: build } = await import('../../_refs/shared/product-ledger.mjs');
+  const source = groupedModuleFixture('orders', ['AC-001', 'AC-002']);
+  const legacy = structuredClone(source.ledger);
+  legacy.traceability[0].acceptance_criterion_id = 'AC-1';
+  legacy.metadata.artifact_hash = fixtureArtifactHash(legacy);
+  const storedBytes = JSON.stringify(legacy);
+  const normalized = validateProductLedger(legacy);
+  assert.equal(normalized.ok, true);
+  assert.notEqual(normalized.metadata.artifact_hash, legacy.metadata.artifact_hash);
+  const row = { ...source.row(normalized.traceability[0].acceptance_criterion_id), artifact_hash: legacy.metadata.artifact_hash };
+  const run = (ledger, refs = [row]) => build({ metadata: REPORT_OWNER, module_ledgers: refs,
+    read_ledger: () => ({ ...source.location, ledger }) });
+  const report = await run(legacy);
+  assert.equal(report.sources[0].artifact_hash, legacy.metadata.artifact_hash);
+  assert.deepEqual(report.sources[0].acceptance_criterion_ids, ['AC-001']);
+  assert.equal(JSON.stringify(legacy), storedBytes);
+  await assert.rejects(() => run(legacy, [{ ...row, artifact_hash: normalized.metadata.artifact_hash }]), /mismatch/u);
+  await assert.rejects(() => run(legacy, [{ ...row, acceptance_criterion_id: 'AC-003' }]), /missing/u);
+  const duplicate = structuredClone(legacy);
+  duplicate.traceability[1].acceptance_criterion_id = 'AC-001';
+  duplicate.metadata.artifact_hash = fixtureArtifactHash(duplicate);
+  await assert.rejects(() => run(duplicate, [{ ...row, artifact_hash: duplicate.metadata.artifact_hash }]), /invalid module ledger/u);
+});
+
 test('grouped Product report rejects ambiguous pins, local duplicates, editable sources and foreign owners', async () => {
   const { buildCrossRepositoryProductReport: build } = await import('../../_refs/shared/product-ledger.mjs');
   const orders = groupedModuleFixture('orders', ['AC-001', 'AC-002']);
