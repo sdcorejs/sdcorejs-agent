@@ -651,7 +651,8 @@ export function buildProductArtifactContext({
       writtenDocuments.length !== 1 || writtenDocuments[0] !== 'prd') {
       throw new TypeError('compact Seed requires the observed PRD and ledger');
     }
-    checkCompactSeed(bundle, files, compact, changeRef);
+    const ledger = checkCompactSeed(bundle, files, compact, changeRef);
+    if (!validateProductLedger(ledger).ok) throw new TypeError('compact Seed needs a valid observed ledger graph and its original hash');
   }
   if (mode !== undefined) {
     if (mode !== 'seed' && mode !== 'update') throw new TypeError('Product write mode must be seed or update');

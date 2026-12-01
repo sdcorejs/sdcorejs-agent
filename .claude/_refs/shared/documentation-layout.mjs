@@ -2433,7 +2433,7 @@ export function advanceFenceState(line, currentFence) {
   return { fence: currentFence, delimiter: false };
 }
 
-function transformOutsideInlineCode(line, transform) {
+export function transformOutsideInlineCode(line, transform) {
   let output = '';
   let cursor = 0;
   const openerPattern = /`+/g;
@@ -2766,7 +2766,7 @@ function rewriteLinkSyntax(value, rewriteTarget) {
   );
 }
 
-function transformMarkdownInlineLinks(value, transformTarget) {
+export function transformMarkdownInlineLinks(value, transformTarget) {
   let output = '';
   let outputCursor = 0;
   let searchCursor = 0;

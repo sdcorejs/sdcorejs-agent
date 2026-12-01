@@ -860,6 +860,106 @@ test('compact Seed refuses empty, hidden, duplicate and conflicting editable sec
   assert.equal(resolveProductLedgerTarget({ ...compactOwner, files, compact: compactScope }).status, 'blocked');
 });
 
+test('compact repair reopens moved Markdown links at their original content and keeps literal examples intact', async () => {
+  const { planProductCompactExpansion } = await import('../../_refs/shared/product-ledger.mjs');
+  const files = compactFiles();
+  const section = [
+    'US1. [criteria](#product-acceptance-criteria) and [terms](./order-glossary.md#codes "Glossary").',
+    '![sample](<images/order (v2).png>) and [external](https://example.org/a).',
+    'See `[literal](./leave.md)`.',
+    '~~~markdown', '[snippet](./stay.md)', '~~~',
+  ].join('\r\n');
+  const content = compactPrd().replaceAll('\n', '\r\n').replace(compactSections.user_stories, section);
+  files.set(compactPrdPath, content);
+  const getPlan = () => planProductCompactExpansion({feature: 'orders', files});
+  const plan = getPlan();
+  assert.equal(plan.status, 'ready', JSON.stringify(plan.blockers));
+  const story = plan.writes.find(row => row.path === fullPaths.metadata_paths.user_stories_path);
+  const base = 'https://repo.invalid/' + story.path;
+  const text = story.bytes.toString();
+  const acURL = new URL(text.match(/\[criteria\]\(([^)]+)\)/u)[1], base);
+  const acPage = plan.writes.find(row => '/' + row.path === acURL.pathname);
+  assert.ok(acPage?.bytes.includes(Buffer.from(compactSections.acceptance_criteria.replaceAll('\n', '\r\n'))), 'the link opens the acceptance criteria');
+  if (acURL.hash) assert.ok(acPage.bytes.includes(Buffer.from('id="' + acURL.hash.slice(1) + '"')));
+  assert.equal(new URL(text.match(/\[terms\]\(([^ ]+) "Glossary"\)/u)[1], base).href,
+    new URL('./order-glossary.md#codes', 'https://repo.invalid/' + compactPrdPath).href);
+  assert.equal(new URL(text.match(/!\[sample\]\(<([^>]+)>\)/u)[1], base).href,
+    new URL('images/order (v2).png', 'https://repo.invalid/' + compactPrdPath).href);
+  for (const literal of ['[external](https://example.org/a)', '`[literal](./leave.md)`', '~~~markdown\r\n[snippet](./stay.md)\r\n~~~']) assert.ok(text.includes(literal), literal);
+  files.set(story.path, story.bytes);
+  assert.equal(getPlan().status, 'ready');
+  assert.ok(!getPlan().writes.some(row => row.path === story.path));
+});
+
+test('compact repair returns an empty plan for links whose relocated meaning is unresolved', async () => {
+  const { planProductCompactExpansion } = await import('../../_refs/shared/product-ledger.mjs');
+  for (const [story, extra] of [
+    ['US1. Read the [terms][words].', '[words]: ./glossary.md'],
+    ['US1. Read the [notes](#some-local-heading).', ''],
+    ['US1. [Read terms](\n./glossary.md\n)', ''],
+  ]) {
+    const files = compactFiles();
+    files.set(compactPrdPath, compactPrd().replace(compactSections.user_stories, story) + extra);
+    const plan = planProductCompactExpansion({feature: 'orders', files});
+    assert.equal(plan.status, 'blocked', story);
+    assert.deepEqual(plan.writes, []);
+    assert.match(plan.blockers.join(' '), /link|reference|fragment/iu);
+  }
+});
+
+test('compact repair checks links left in the PRD and ordinary indented list items in a moved story', async () => {
+  const { planProductCompactExpansion } = await import('../../_refs/shared/product-ledger.mjs');
+  const withStory = compactPrd().replace(compactSections.user_stories, [
+    'US1. Find the order.', '### Eligibility', '- Rules',
+    '    - Open the [glossary](./glossary.md).', '    - Then read the [policy](./policy.md).', '',
+    '<!-- retained example [see](./literal.md) -->',
+  ].join('\n'));
+  const files = compactFiles();
+  const getPlan = () => planProductCompactExpansion({feature: 'orders', files});
+  files.set(compactPrdPath, withStory.replace('# Orders', '# Orders\nRead the [eligibility rule](#eligibility).'));
+  const unsafe = getPlan();
+  assert.equal(unsafe.status, 'blocked', 'a retained PRD link would lose its implicit heading');
+  assert.deepEqual(unsafe.writes, []);
+  files.set(compactPrdPath, withStory.replace('# Orders', '# Orders\nBack to [orders](#orders).'));
+  const plan = getPlan();
+  assert.equal(plan.status, 'ready', JSON.stringify(plan.blockers));
+  const story = plan.writes.find(row => row.path === fullPaths.metadata_paths.user_stories_path);
+  const text = story.bytes.toString();
+  const target = text.match(/\[glossary\]\(([^)]+)\)/u)[1];
+  assert.equal(new URL(target, 'https://repo.invalid/' + story.path).href, new URL('./glossary.md', 'https://repo.invalid/' + compactPrdPath).href);
+  assert.ok(text.includes('[policy](../prds/policy.md)'));
+  assert.ok(text.includes('<!-- retained example [see](./literal.md) -->'));
+});
+
+test('compact repair verifies the persisted ledger graph and its original hash before closing writes', () => {
+  const ledger = compactLedger();
+  const text = compactLedgerMarkdown(ledger);
+  const header = text.slice(0, text.indexOf('\n---\n') + 5);
+  const {metadata, ...graph} = ledger;
+  const fenced = (graph, fm = header) => fm + '\n# Orders\n\n~~~json\n' + JSON.stringify(graph, null, 2) + '\n~~~\n';
+  function close(bytes) {
+    const files = compactFiles();
+    files.set(fullPaths.ledger_relative_path, Buffer.from(bytes));
+    return buildProductArtifactContext({mode: 'seed', feature:'orders', change_ref:'totals', compact:compactScope, files, written_documents:['prd'], ledger_written:true});
+  }
+  assert.equal(close(fenced(graph)).required_with_change.length, 2);
+  assert.equal(close(fenced(ledger)).required_with_change.length, 2, 'matching embedded metadata');
+  assert.equal(close(text).required_with_change.length, 2, 'historical inline row encoding');
+  const oldRows = structuredClone(graph);
+  oldRows.traceability[0].acceptance_criterion_id = 'AC-1';
+  const oldHash = fixtureArtifactHash({metadata, ...oldRows});
+  assert.equal(close(fenced(oldRows, header.replace(metadata.artifact_hash, oldHash))).required_with_change.length, 2, 'historical identity hashes the original v1 bytes');
+  const emptyGraph = {...graph, traceability:[]};
+  for (const [name, bytes] of [
+    ['header only', header], ['hash-shaped string', header.replace(metadata.artifact_hash, 'sha256:v1:' + '0'.repeat(64))],
+    ['stale body', fenced(oldRows)], ['hash-correct invalid graph', fenced(emptyGraph, header.replace(metadata.artifact_hash, fixtureArtifactHash({metadata, ...emptyGraph})))],
+    ['metadata override', fenced({...graph, metadata:{...metadata, owner_repository_id:'wrong'}})], ['unclosed payload', fenced(graph).replace(/~~~\n$/u, '')],
+    ['duplicate payload', fenced(graph) + '\n~~~json\n' + JSON.stringify(graph) + '\n~~~\n'],
+  ]) {
+    assert.throws(() => close(bytes), /ledger/iu, name);
+  }
+});
+
 test('compact Seed expansion preserves IDs, existing text, anchors and bytes on interrupted retries', async () => {
   const { planProductCompactExpansion, resolveProductDocumentSources } = await import('../../_refs/shared/product-ledger.mjs');
   const files = compactFiles();
