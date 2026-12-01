@@ -7,11 +7,13 @@ The editor fixture demonstrates the regression in the published 1.1.0 pack. At 4
 | Same browser and click evidence | 1.1.0 readiness | Candidate UI verdict |
 | --- | --- | --- |
 | Clipped, no capture supplied | PASS | UNVERIFIED |
-| Clipped, measured capture | PASS | FAIL |
+| Clipped, measured capture only | PASS | FAIL |
+| Clipped, measured capture and review | PASS | FAIL |
 | Readable, no capture supplied | PASS | UNVERIFIED |
-| Readable, measured capture | PASS | PASS |
+| Readable, measured capture only | PASS | UNVERIFIED |
+| Readable, measured capture and review | PASS | PASS |
 
-The two validators receive the same approved legacy row, current revision, fixture, click result and screenshot bytes. A separate unchanged backend control makes a real HTTP request as a viewer, receives 403 and passes in both packages. The candidate accepts the one verified readable result. The other three rows exposed false readiness in 1.1.0. The checked-in browser runner hashes each screenshot and capture record. CI uploads these artifacts under **ui-self-review-evidence**.
+Each pair receives the same approved legacy row, current revision, fixture, click result and available visual evidence. A separate backend control makes a real HTTP request as a viewer, receives 403 and passes in both packages. The candidate accepts the readable result once its measured capture and review are available. The browser runner hashes each screenshot and capture record. CI uploads these artifacts under **ui-self-review-evidence**.
 
 ## Reproduce
 
@@ -27,7 +29,7 @@ node authoring/evals/ui-self-review/browser.mjs "$browser_evidence"
 node authoring/evals/ui-self-review/browser-compare.mjs "$browser_evidence" "$baseline_package" "$candidate_package"
 ```
 
-Append `--timing` to the comparison command to time the same four validation inputs in memory. On Node 24.22.1, after 100 warm-up batches, 500 alternating batches took a median of 0.806 ms on 1.1.0 and 0.913 ms on the candidate. Their respective p95s were 1.275 and 1.466 ms. These timings cover the evidence checks for four cases on a shared runner. Starting Chromium and gathering the evidence happen outside that interval.
+Append `--timing` to time the six validation inputs in memory. On Node 24.22.1, after 100 warm-up batches, 500 alternating batches had a median of 1.243 ms on 1.1.0 and 1.382 ms on the release candidate. The respective p95s were 2.732 ms and 2.917 ms. These measurements cover one six-case batch on a shared runner. Chromium startup and evidence collection happen outside the timed interval.
 
 Set `SDCOREJS_PLAYWRIGHT_MODULE` and `SDCOREJS_CHROMIUM_PATH` for the browser command. To check the project installation itself, point `SDCOREJS_UI_SKILL_ROOT` at its installed `.agents/skills` directory and run `node --test test/e2e/ui-self-review-consumer.test.mjs`. That test follows public skill references and executes the packaged validator for direct and approved Angular Core, Next.js and generic/plain Angular work. An independently routed source audit checks the installed Core components and services.
 

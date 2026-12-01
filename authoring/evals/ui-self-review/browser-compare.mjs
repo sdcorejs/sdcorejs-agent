@@ -91,18 +91,22 @@ for (const receipt of receipts) {
     acknowledgements: [], convergence_evidence_refs: ['EVIDENCE-001'], captures: [], commands_skipped: [], blockers: [], residual_risks: [], redactions_applied: true,
     data_lifecycle: { setup_status: 'completed', cleanup_status: 'completed', residual_data_risk: 'none' },
   };
-  const current = { ...freshness, ui_captures: [capture], ui_self_review: { impact: 'substantial', reason: 'The editor presents distinct publication outcomes.', targets: [proof.target] } };
-  for (const present of [false, true]) {
+  const clipped = proof.build === 'drift';
+  const stages = { click: 'UNVERIFIED', capture: clipped ? 'FAIL' : 'UNVERIFIED', review: clipped ? 'FAIL' : 'PASS' };
+  for (const [stage, expectedUi] of Object.entries(stages)) {
+    const current = { ...freshness, ui_captures: stage === 'click' ? [] : [capture], ui_self_review: {
+      impact: 'substantial', reason: 'The editor presents distinct publication outcomes.', targets: [proof.target],
+    } };
     const input = { validation_map: [row], coverage_matrix: coverage, decision_coverage: decisions, current,
-      test_evidence: { ...evidence, ui_self_review: present ? [receipt] : [] } };
+      test_evidence: { ...evidence, ui_self_review: stage === 'review' ? [receipt] : [] } };
     inputs.push(input);
     const old = baseline.evaluateValidationEvidence(structuredClone(input));
     const updated = candidate.evaluateValidationEvidence(structuredClone(input));
-    const expectedUi = present ? (proof.build === 'drift' ? 'FAIL' : 'PASS') : 'UNVERIFIED';
     assert.equal(old.result, 'PASS', JSON.stringify(old.blockers));
     assert.equal(updated.ui_self_review?.status, expectedUi, JSON.stringify(updated.blockers));
     assert.equal(updated.ready, expectedUi === 'PASS');
-    outcomes.push({ build: proof.build, review_present: present, behavior: proof.measurements.outcome, evidence: capture.evidence_ref,
+    outcomes.push({ build: proof.build, capture_present: stage !== 'click', review_present: stage === 'review',
+      behavior: proof.measurements.outcome, evidence: stage === 'click' ? null : capture.evidence_ref,
       baseline_result: old.result, candidate_result: updated.result, candidate_ui: updated.ui_self_review.status });
   }
 }

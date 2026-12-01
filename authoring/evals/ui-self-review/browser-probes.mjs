@@ -54,6 +54,7 @@ export async function editorAndAccess({ page, open, deploy, capture, check, hash
     await publish.click();
     const outcome = await page.locator('output').innerText();
     assert.equal(outcome, 'Published', build + ' must preserve the passing click');
+    if (build === 'drift') check('T05-click-without-observation', [editor], [], 'UNVERIFIED');
     const labels = page.locator('#editor span');
     const suffixes = await Promise.all([inspectText(labels.nth(0), 4), inspectText(labels.nth(1), 4)]);
     assert.ok(suffixes.every(s => s.entirelyPastRight === (build === 'drift')));
@@ -63,10 +64,10 @@ export async function editorAndAccess({ page, open, deploy, capture, check, hash
       measurements: { outcome, suffixes },
     });
     if (build === 'drift') {
-      check('T05-click-without-observation', [editor], [], 'UNVERIFIED');
+      check('T05-measured-clipping-without-critique', [editor], [], 'FAIL');
       check('T05-publishing-passes-but-both-labels-clip', [editor], [record], 'FAIL');
       const altered = check('T11-clipped-suffix-claimed-readable', [editor],
-        [{ ...record, observations: [{ id: 'both-suffixes-readable', observed: true }] }], 'UNVERIFIED');
+        [{ ...record, observations: [{ id: 'both-suffixes-readable', observed: true }] }], 'FAIL');
       assert.ok(altered.blockers.some(b => b.code === 'UI_REVIEW_CAPTURE_UNVERIFIED'));
       beforeRepair = record;
     } else {
