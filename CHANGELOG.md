@@ -7,6 +7,8 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- Cross-repository Product reports group acceptance criteria by their verified source ledger, so modules can keep their local IDs and link several criteria from the same revision.
+
 - Product can seed one confirmed low-risk story as a PRD and ledger. Design
   reads verified section anchors, and Product can expand to separate documents
   when the scope or consumer requires them.

@@ -143,7 +143,7 @@ identity migration.
 
 Use the ledger template below and the field definitions in `../_refs/shared/product-ledger.md#lifecycle-metadata`. `validateProductLedger` checks document paths and artifact identity. Pass the observed writes to `buildProductArtifactContext`. Full Seed requires the five documents and ledger. Update includes each document or ledger actually written. Report interrupted writes and their paths for recovery.
 
-A cross-module Product view may belong to the portal integration owner only as
+A cross-module Product view persisted in schema v1 belongs to the portal integration owner as
 `view_kind: cross-module-view` with `editable_requirements: false`. It must
 reference module artifacts with repository/module/path/revision/artifact-hash
 provenance and a source-owned `acceptance_criterion_id: AC-001` in canonical
@@ -356,7 +356,7 @@ For Audit, closure and readiness, run `assessProductLedger` with observed reposi
 ## Report Format
 
 Load `../_refs/product/traceability-report.md` for the concise AC/implementation/test
-report. Display canonical paths and only real gaps.
+report. For several module ledgers, use `buildCrossRepositoryProductReport` and display each AC under its pinned source. Display canonical paths and only real gaps.
 
 ## Rules
 

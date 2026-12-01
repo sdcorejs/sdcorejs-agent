@@ -20,3 +20,9 @@ Next actions:
 ```
 
 Every generated report and final response displays canonical paths.
+
+## Cross-repository report
+
+Await `buildCrossRepositoryProductReport({metadata, module_ledgers, read_ledger})` from `_refs/shared/product-ledger.mjs`. Pass the resolved portal owner and one immutable source reference per selected local AC, using the fields in the Product ledger contract. The host's `read_ledger` reads the named repository at the exact Git commit and returns the observed `{repository_id, repository_relative_path, revision, ledger}`. Decode the stored v1 ledger and keep its original `artifact_hash`. The Git revision identifies the file being read. Its embedded `source_revision` can predate that commit.
+
+Display each returned source's repository, module, artifact ID, path, revision, hashes and ordered AC IDs. Two modules can both own `AC-001`. An unreadable source, conflicting pin, repeated AC within a source, or AC absent from that ledger is a gap. These references supply no delivery verdict. Use the module's current assessment for readiness. Keep this report transient. Existing persisted flat views use `buildCrossRepositoryProductView`.

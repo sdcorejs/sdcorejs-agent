@@ -45,7 +45,7 @@ It must not duplicate editable requirements.
 | Resolve canonical-first reads with an explicit legacy fallback | `resolveProductDocumentSources` |
 | Plan a scoped legacy-to-canonical migration | `planProductArtifactMigration` |
 | Build `artifact_context` from the documents written in this run | `buildProductArtifactContext` |
-| Build an immutable-reference cross-module view | `buildCrossRepositoryProductView` |
+| Build a v1 cross-module view or a grouped report | `buildCrossRepositoryProductView` / `buildCrossRepositoryProductReport` |
 
 `resolveProductLedgerTarget` returns `repository_relative_path`,
 `ledger_relative_path`, `document_root`, `ledger_root`, `documents`,
@@ -178,7 +178,7 @@ Ledger header status describes the document (draft, planned, implemented, verifi
 
 ## Cross-Repository View
 
-`buildCrossRepositoryProductView` requires an integration/portal-owned
+`buildCrossRepositoryProductView` persists a flat v1 view and requires an integration/portal-owned
 `cross-repository-aggregate`. Every module contribution contains:
 
 ```yaml

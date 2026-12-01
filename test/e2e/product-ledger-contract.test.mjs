@@ -953,3 +953,193 @@ test('an existing split Product source supplies the missing compact category dur
   assert.equal(sources.sources.find(source => source.category === 'user_stories').readPath, compactPrdPath);
   assert.equal(resolveProductLedgerTarget({ ...compactOwner, files, compact: compactScope }).status, 'blocked');
 });
+
+function groupedModuleFixture(moduleId, criteria, approvalHash = null) {
+  const repository = `github.com/example/${moduleId}`;
+  const doc = '.sdcorejs/docs/product/orders.md';
+  const ledger = createProductLedger({
+    metadata: ledgerMetadata({
+      owner_repository_id: repository, owner_module_id: moduleId, repository_relative_path: doc,
+      source_revision: SHA_A, parent_references: [], approval_hash: approvalHash,
+    }),
+    traceability: criteria.flatMap((id) => traceability({
+      acceptance_criterion_id: id,
+      requirement_ref: { repository_id: repository, artifact_id: 'spec:orders', revision: SHA_A },
+      plan_refs: [], implementation_refs: [], test_refs: [], evidence_refs: [], delivery_status: 'draft',
+    })),
+    source_artifacts: [],
+  });
+  const location = { repository_id: repository, repository_relative_path: doc, revision: SHA_B };
+  const pin = {
+    ...location, module_id: moduleId, artifact_id: ledger.metadata.artifact_id,
+    artifact_kind: 'product-ledger', artifact_hash: ledger.metadata.artifact_hash, editable: false,
+    ...(approvalHash ? { approval_hash: approvalHash } : {}),
+  };
+  return { ledger, location, pin, row: (id) => ({ ...pin, acceptance_criterion_id: id }) };
+}
+
+const REPORT_OWNER = {
+  owner_repository_id: 'github.com/example/portal', owner_repository_role: 'portal',
+  owner_module_id: null, ownership_scope: 'cross-repository-aggregate',
+};
+
+test('grouped Product report keeps source-owned ACs from two module ledgers and reads each pin once', async () => {
+  const { buildCrossRepositoryProductReport: build } = await import('../../_refs/shared/product-ledger.mjs');
+  const orders = groupedModuleFixture('orders', ['AC-001', 'AC-002']);
+  const shipping = groupedModuleFixture('shipping', ['AC-001'], APPROVAL_A);
+  const locations = [];
+  const read = async (location) => {
+    const source = [orders, shipping].find((item) => item.location.repository_id === location.repository_id);
+    assert.deepEqual(location, source.location);
+    locations.push(location);
+    return { ...source.location, ledger: structuredClone(source.ledger) };
+  };
+  const refs = [shipping.row('AC-001'), orders.row('AC-002'), orders.row('AC-001')];
+  const run = (module_ledgers) => build({ metadata: REPORT_OWNER, module_ledgers, read_ledger: read });
+  const report = await run(refs);
+  assert.deepEqual(report, {
+    owner_repository_id: REPORT_OWNER.owner_repository_id,
+    editable_requirements: false,
+    sources: [
+      { ...orders.pin, acceptance_criterion_ids: ['AC-001', 'AC-002'] },
+      { ...shipping.pin, acceptance_criterion_ids: ['AC-001'] },
+    ],
+  });
+  assert.equal(locations.length, 2);
+  assert.deepEqual(await run([...refs].reverse()), report);
+  assert.equal(orders.ledger.metadata.source_revision, SHA_A);
+  assert.equal(report.sources[0].revision, SHA_B);
+});
+
+test('grouped Product report rejects ambiguous pins, local duplicates, editable sources and foreign owners', async () => {
+  const { buildCrossRepositoryProductReport: build } = await import('../../_refs/shared/product-ledger.mjs');
+  const orders = groupedModuleFixture('orders', ['AC-001', 'AC-002']);
+  const first = orders.row('AC-001');
+  const second = orders.row('AC-002');
+  const read = () => ({ ...orders.location, ledger: structuredClone(orders.ledger) });
+  const run = (module_ledgers, metadata = REPORT_OWNER) => build({ metadata, module_ledgers, read_ledger: read });
+  await assert.rejects(() => run([first, first]), /duplicate/i);
+  for (const change of [
+    { revision: SHA_A }, { artifact_hash: APPROVAL_A }, { module_id: 'shipping' },
+    { repository_relative_path: '.sdcorejs/docs/product/elsewhere.md' },
+  ]) await assert.rejects(() => run([first, { ...second, ...change }]), /conflict|mismatch/i);
+  for (const change of [
+    { editable: true }, { module_id: '' }, { revision: 'main' }, { artifact_hash: undefined },
+    { repository_relative_path: '.sdcorejs/docs/product/../secret.md' }, { acceptance_criterion_id: 'AC-1' },
+  ]) {
+    let reads = 0;
+    await assert.rejects(() => build({
+      metadata: REPORT_OWNER, module_ledgers: [{ ...first, ...change }],
+      read_ledger: () => { reads++; return read(); },
+    }), /immutable|reference|criterion|canonical/i);
+    assert.equal(reads, 0);
+  }
+  await assert.rejects(() => run([first], { ...REPORT_OWNER, owner_repository_role: 'module' }), /portal/i);
+});
+
+test('grouped Product report verifies the independently read location, ledger hash, owner and criterion', async () => {
+  const { buildCrossRepositoryProductReport: build } = await import('../../_refs/shared/product-ledger.mjs');
+  const orders = groupedModuleFixture('orders', ['AC-001']);
+  const row = orders.row('AC-001');
+  const observed = { ...orders.location, ledger: orders.ledger };
+  const run = (ref, observation) => build({ metadata: REPORT_OWNER, module_ledgers: [ref], read_ledger: () => observation });
+  for (const change of [
+    { repository_id: 'github.com/example/shipping' }, { revision: SHA_A },
+    { repository_relative_path: '.sdcorejs/docs/product/other.md' }, { ledger: undefined },
+  ]) await assert.rejects(() => run(row, { ...observed, ...change }), /read|observ|ledger|mismatch/i);
+  const tampered = structuredClone(orders.ledger);
+  tampered.traceability[0].acceptance_criterion_id = 'AC-002';
+  await assert.rejects(() => run(row, { ...observed, ledger: tampered }), /hash|invalid|ledger/i);
+  for (const change of [
+    { artifact_id: 'ledger:other' }, { artifact_hash: APPROVAL_A }, { module_id: 'shipping' }, { approval_hash: APPROVAL_A },
+    { acceptance_criterion_id: 'AC-003' },
+  ]) await assert.rejects(() => run({ ...row, ...change }, observed), /ledger|mismatch|criterion/i);
+  const alien = groupedModuleFixture('shipping', ['AC-001']);
+  await assert.rejects(() => run(
+    { ...row, module_id: 'shipping', artifact_hash: alien.pin.artifact_hash }, { ...observed, ledger: alien.ledger },
+  ), /owner|ledger|mismatch/i);
+  const aggregate = createProductLedger({ ...orders.ledger, view_kind: 'cross-module-view', editable_requirements: false });
+  await assert.rejects(() => run(
+    { ...row, artifact_hash: aggregate.metadata.artifact_hash }, { ...observed, ledger: aggregate },
+  ), /module|ledger/i);
+  const unbound = structuredClone(orders.ledger);
+  delete unbound.metadata.artifact_hash;
+  await assert.rejects(() => run(row, { ...observed, ledger: unbound }), /hash|ledger/i);
+  await assert.rejects(() => run(row, null), /read|ledger|observ/i);
+});
+
+
+test('grouped Product report reads a pinned Git file after the working copy has changed', async (t) => {
+  const { buildCrossRepositoryProductReport: build } = await import('../../_refs/shared/product-ledger.mjs');
+  const { execFileSync } = await import('node:child_process');
+  const { mkdir, mkdtemp, rm, writeFile } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const checkout = await mkdtemp(path.join(tmpdir(), 'product-report-revision-'));
+  t.after(() => rm(checkout, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', [
+    '-C', checkout, '-c', 'user.name=Product fixture', '-c', 'user.email=fixture@example.invalid',
+    '-c', 'commit.gpgSign=false', ...args,
+  ], { encoding: 'utf8' }).trim();
+  git('init', '--quiet', '--template=');
+  git('commit', '--quiet', '--allow-empty', '-m', 'Record the source revision');
+  const originalRevision = git('rev-parse', 'HEAD');
+  const { ledger, pin } = groupedModuleFixture('orders', ['AC-001']);
+  const persisted = createProductLedger({ ...ledger, metadata: { ...ledger.metadata, source_revision: originalRevision } });
+  const target = path.join(checkout, pin.repository_relative_path);
+  await mkdir(path.dirname(target), { recursive: true });
+  // This fixture host decodes the v1 ledger model from a JSON block in its Markdown.
+  const heading = '# Orders ledger\n\n';
+  const encode = (model) => heading + '```json\n' + JSON.stringify(model) + '\n```\n';
+  await writeFile(target, encode(persisted));
+  git('add', '--', pin.repository_relative_path);
+  git('commit', '--quiet', '-m', 'Record the Product ledger');
+  const revision = git('rev-parse', 'HEAD');
+  await writeFile(target, '# Uncommitted replacement\n');
+  const report = await build({
+    metadata: REPORT_OWNER,
+    module_ledgers: [{ ...pin, artifact_hash: persisted.metadata.artifact_hash, revision, acceptance_criterion_id: 'AC-001' }],
+    read_ledger: ({ repository_relative_path: sourcePath, revision: requested }) => {
+      const observed = git('rev-parse', requested + '^{commit}');
+      const contents = git('show', observed + ':' + sourcePath);
+      const body = contents.split('```json\n')[1].split('\n```')[0];
+      return { repository_id: pin.repository_id, repository_relative_path: sourcePath, revision: observed, ledger: JSON.parse(body) };
+    },
+  });
+  assert.equal(report.sources[0].revision, revision);
+  assert.equal(report.sources[0].artifact_hash, persisted.metadata.artifact_hash);
+  assert.deepEqual(report.sources[0].acceptance_criterion_ids, ['AC-001']);
+});
+
+test('grouped Product report is routed by Product with the v1 persisted view still available', async () => {
+  const [skill, guide] = await Promise.all([
+    readFile(path.join(root, 'skills/tracks/product/sdcorejs-product.md'), 'utf8'),
+    readFile(path.join(root, '_refs/product/traceability-report.md'), 'utf8'),
+  ]);
+  assert.match(skill.split('## Report Format')[1].split('## Rules')[0], /buildCrossRepositoryProductReport/u);
+  for (const term of ['buildCrossRepositoryProductReport', 'read_ledger', 'repository_relative_path',
+    'artifact_hash', 'buildCrossRepositoryProductView']) assert.ok(guide.includes(term), term);
+});
+
+test('grouped Product report retains the selected inputs and omits editable content across async reads', async () => {
+  const { buildCrossRepositoryProductReport: build } = await import('../../_refs/shared/product-ledger.mjs');
+  const orders = groupedModuleFixture('orders', ['AC-001', 'AC-002']);
+  const owner = { ...REPORT_OWNER };
+  const rows = [
+    { ...orders.row('AC-001'), private_note: 'omit-this-source-note', proposed_criterion: 'AC-999' },
+    orders.row('AC-002'),
+  ];
+  const report = await build({
+    metadata: owner, module_ledgers: rows,
+    read_ledger: async () => {
+      await Promise.resolve();
+      rows[1].acceptance_criterion_id = 'AC-999';
+      owner.owner_repository_id = 'another-portal';
+      return { ...orders.location, ledger: structuredClone(orders.ledger) };
+    },
+  });
+  assert.deepEqual(report, {
+    owner_repository_id: REPORT_OWNER.owner_repository_id,
+    editable_requirements: false,
+    sources: [{ ...orders.pin, acceptance_criterion_ids: ['AC-001', 'AC-002'] }],
+  });
+});

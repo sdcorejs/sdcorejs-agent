@@ -702,6 +702,16 @@ export function buildProductArtifactContext({
   };
 }
 
+function requireProductPortal(metadata) {
+  if (
+    metadata?.ownership_scope !== 'cross-repository-aggregate' ||
+    metadata?.owner_repository_role !== 'portal' ||
+    metadata?.owner_module_id !== null
+  ) {
+    throw new Error('cross-module product view must be owned by the portal integration owner');
+  }
+}
+
 export function buildCrossRepositoryProductView({ metadata, module_ledgers: moduleLedgers } = {}) {
   if (!Array.isArray(moduleLedgers) || moduleLedgers.length === 0) {
     throw new TypeError('module_ledgers must contain at least one module ledger reference');
@@ -735,13 +745,7 @@ export function buildCrossRepositoryProductView({ metadata, module_ledgers: modu
     }
     seenAcceptanceCriteria.add(acceptanceCriterionId);
   }
-  if (
-    metadata?.ownership_scope !== 'cross-repository-aggregate' ||
-    metadata?.owner_repository_role !== 'portal' ||
-    metadata?.owner_module_id !== null
-  ) {
-    throw new Error('cross-module product view must be owned by the portal integration owner');
-  }
+  requireProductPortal(metadata);
   const sourceArtifacts = moduleLedgers.map((source) => structuredClone(source));
   const traceability = sourceArtifacts.map((source) => ({
     requirement_id: `requirement:${source.module_id}`,
@@ -766,4 +770,82 @@ export function buildCrossRepositoryProductView({ metadata, module_ledgers: modu
     editable_requirements: false,
   });
   return { ok: true, ledger };
+}
+
+async function readModuleReportSource(reference, readLedger) {
+  const location = {
+    repository_id: reference.repository_id,
+    repository_relative_path: reference.repository_relative_path,
+    revision: reference.revision,
+  };
+  const observed = await readLedger({ ...location });
+  if (!observed?.ledger || Object.keys(location).some((key) => observed[key] !== location[key])) {
+    throw new Error(`module ledger read does not match the requested Git location for ${reference.artifact_id}`);
+  }
+  const ledger = observed.ledger;
+  const metadata = ledger.metadata;
+  if (!SHA256_IDENTITY.test(metadata?.artifact_hash ?? '') || !validateProductLedger(ledger).ok) {
+    throw new Error(`invalid module ledger or stored artifact hash for ${reference.artifact_id}`);
+  }
+  if ((ledger.view_kind !== undefined && ledger.view_kind !== 'module-ledger') ||
+      metadata.ownership_scope !== 'module' || metadata.owner_repository_role !== 'module' ||
+      metadata.owner_repository_id !== location.repository_id || metadata.repository_relative_path !== location.repository_relative_path) {
+    throw new Error(`module ledger owner or path mismatch for ${reference.artifact_id}`);
+  }
+  return {
+    source: {
+      ...location, module_id: metadata.owner_module_id, artifact_id: metadata.artifact_id,
+      artifact_kind: metadata.artifact_kind, artifact_hash: metadata.artifact_hash, editable: false,
+      ...(metadata.approval_hash ? { approval_hash: metadata.approval_hash } : {}),
+    },
+    available: new Set(ledger.traceability.map((row) => row.acceptance_criterion_id)),
+    selected: new Set(),
+  };
+}
+
+/** Project selected criteria from pinned module ledgers into a transient portal report. */
+export async function buildCrossRepositoryProductReport({ metadata, module_ledgers: references, read_ledger: readLedger } = {}) {
+  requireProductPortal(metadata);
+  const ownerRepositoryId = metadata.owner_repository_id;
+  if (typeof ownerRepositoryId !== 'string' || !ownerRepositoryId.trim()) {
+    throw new TypeError('the grouped report needs the resolved portal repository ID');
+  }
+  if (!Array.isArray(references) || !references.length || typeof readLedger !== 'function') {
+    throw new TypeError('supply immutable module references and a reader for the exact Git locations');
+  }
+  const groups = new Map();
+  const claimedFields = ['repository_id', 'module_id', 'artifact_id', 'artifact_kind', 'repository_relative_path', 'revision', 'artifact_hash'];
+  // Capture the caller's selected scalar identities before awaiting any host read.
+  const selectedRows = references.map((row) => Object.fromEntries(
+    [...claimedFields, 'approval_hash', 'editable', 'acceptance_criterion_id'].map((key) => [key, row?.[key]]),
+  ));
+  for (const ref of selectedRows) {
+    const errors = [];
+    validateSourceArtifacts([ref], errors);
+    requiredString(ref?.module_id, 'module_id', errors);
+    if (errors.length || ref.editable !== false || !claimedFields.every((key) => typeof ref[key] === 'string') ||
+        !ref.repository_relative_path.startsWith(CANONICAL_PRODUCT_LEDGER_PREFIX) ||
+        !ref.repository_relative_path.endsWith('.md') || /[\\\u0000-\u001f\u007f]/u.test(ref.repository_relative_path)) {
+      throw new TypeError('expected an immutable module ledger reference with its canonical Product path');
+    }
+    const criterion = ref.acceptance_criterion_id;
+    if (typeof criterion !== 'string' || normalizeAcceptanceCriterionId(criterion) !== criterion) {
+      throw new TypeError('a module ledger reference needs its canonical acceptance criterion ID');
+    }
+    const identity = JSON.stringify([ref.repository_id, ref.artifact_id]);
+    if (!groups.has(identity)) groups.set(identity, await readModuleReportSource(ref, readLedger));
+    const group = groups.get(identity);
+    if (claimedFields.some((key) => ref[key] !== group.source[key]) ||
+        (ref.approval_hash !== undefined && ref.approval_hash !== (group.source.approval_hash ?? null))) {
+      throw new Error(`module ledger provenance conflict or mismatch for ${ref.artifact_id}`);
+    }
+    if (!group.available.has(criterion)) throw new Error(`criterion ${criterion} is missing from source ledger ${ref.artifact_id}`);
+    if (group.selected.has(criterion)) throw new Error(`duplicate criterion ${criterion} in source ledger ${ref.artifact_id}`);
+    group.selected.add(criterion);
+  }
+  const sources = [...groups.keys()].sort().map((identity) => {
+    const { source, selected } = groups.get(identity);
+    return { ...source, acceptance_criterion_ids: [...selected].sort() };
+  });
+  return { owner_repository_id: ownerRepositoryId, editable_requirements: false, sources };
 }
