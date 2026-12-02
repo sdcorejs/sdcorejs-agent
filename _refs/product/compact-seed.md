@@ -1,7 +1,7 @@
 # Compact Product Seed
 
-1. **Choose the layout.** Use compact Seed for one identified story when the user chooses it, scope is confirmed, risk is low and conflicts are resolved. Ticket criteria stay proposed until Spec accepts them. Give the owner inventory and `compact: {story_ids: ['US1'], scope_confirmed: true, risk: 'low', conflicts: []}` to `resolveProductLedgerTarget`. Check its status and layout. Keep existing full, legacy or partial bundles in their resolved layout.
-2. **Draft one PRD.** Adapt the example to the agreed goal, scope and feature. Keep the header fields, marker and four anchors. Use the actual feature ID, change and source links. Use `none` only for an absent Spec or Plan. Localize the headings and preserve the real story, AC, UAT and decision IDs. Start each criterion with its ID in a visible paragraph, list item, table row or subheading. Mark pending approvals and explain absent decisions.
+1. Choose compact for one identified story when the user chooses it, scope is confirmed, risk is low and conflicts are resolved. Ticket AC stay proposed until Spec accepts them. Use the observed semantic owner and execution host. For repository scope, supply the stable repository ID, observed availability and writability. Use the module or portal descriptor for its own scope. Keep an existing full, legacy or partial bundle in its resolved layout.
+2. Adapt the PRD below. Keep the lifecycle header, marker, four anchors and actual story, AC, UAT and decision IDs. Start each criterion with its ID in visible text. Use `none` only for an absent Spec or Plan.
 
 ```markdown
 ---
@@ -30,6 +30,12 @@ UAT-1. Search for the code of an existing visible order and verify the row.
 No decisions recorded.
 ```
 
-3. **Check the in-chat preview.** Put the exact draft at the resolved `prd_path` in an in-memory copy of the owner's files. Run `resolveProductDocumentSources({feature, files})`. Require `status: resolved`, `layout: compact` and four `compact-section` sources at that PRD. Compare the draft’s `change_ref`, `source_spec` and `source_plan` with the agreed context before showing it. Repair mismatches, missing headers, anchors or visible text and retry. With no reader, check the template and label the preview unverified. Show the draft and its two proposed paths from `target.document_paths` and `target.ledger_relative_path`. Stop here for a preview.
+3. From the installed pack root run the worked standalone example:
 
-When saving or expanding, follow [Save or expand a compact feature](compact-seed-write.md). For a read-only Design handoff or report, open each source's physical `readPath` and append its verified `anchor` after `#`. Report missing or ambiguous sources.
+```sh
+node _refs/product/task-breakdown/check.mjs compact-preview - < _refs/product/compact-preview-example.json
+```
+
+For your draft send the same [request shape](compact-preview-example.json) on stdin. Supply the owner's observed Product/legacy files as `[{"path":"...","content":"..."}]`; use `[]` only for a confirmed empty inventory. Keep `draft` separate. Compare `change_ref`, `source_spec` and `source_plan` with independently agreed values in `expected`. The command runs `resolveProductLedgerTarget` then `resolveProductDocumentSources` on an in-memory copy. Require a valid compact result and four anchors at the target PRD. Show the draft and two proposed paths; stop here for a preview. Correct rejected input and retry. With no reader, mark the preview unverified.
+
+When saving or expanding, follow [Save or expand a compact feature](compact-seed-write.md). Design and reports use each source's physical `readPath` and verified anchor. Report missing or ambiguous sources.

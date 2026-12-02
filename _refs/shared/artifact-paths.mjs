@@ -471,7 +471,7 @@ function fileInventory(files) {
         inventory.set(normalizeArtifactPath(entry[0]), entry[1]);
         continue;
       }
-      if (entry && typeof entry === 'object' && 'path' in entry) {
+      if (entry && typeof entry === 'object' && Object.hasOwn(entry, 'path') && Object.hasOwn(entry, 'content')) {
         inventory.set(normalizeArtifactPath(entry.path), entry.content);
         continue;
       }

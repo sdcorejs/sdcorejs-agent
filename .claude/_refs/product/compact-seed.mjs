@@ -258,6 +258,11 @@ function readStoredLedger(text) {
 }
 
 /** Verify the written file pair before reporting a compact Seed. */
+export function matchesCompactStory(prd, storyId) {
+  const tokens = prd.sections.get('user_stories').visible.join('\n').match(/[\p{L}\p{N}]+(?:[._-][\p{L}\p{N}]+)*/gu) ?? [];
+  return tokens.includes(storyId) && !tokens.some(id => /^US-?\d+$/u.test(id) && id !== storyId);
+}
+
 export function checkCompactSeed(bundle, files, facts, changeRef) {
   const inventory = requireFileInventory(files, 'compact Seed');
   const prd = readCompactPrd(bundle, inventory);
@@ -265,8 +270,7 @@ export function checkCompactSeed(bundle, files, facts, changeRef) {
     bundle.documents.some(doc => inventory.has(doc.legacy_path) || (doc.category !== 'prd' && inventory.has(doc.path)))) {
     throw new TypeError('compact Seed needs a confirmed single story and a complete, unique compact PRD for this change');
   }
-  const tokens = prd.sections.get('user_stories').visible.join('\n').match(/[\p{L}\p{N}]+(?:[._-][\p{L}\p{N}]+)*/gu) ?? [];
-  if (!tokens.includes(facts.story_ids[0]) || tokens.some(id => /^US-?\d+$/u.test(id) && id !== facts.story_ids[0])) {
+  if (!matchesCompactStory(prd, facts.story_ids[0])) {
     throw new TypeError('compact Seed story does not match the observed scope');
   }
   let ledger;

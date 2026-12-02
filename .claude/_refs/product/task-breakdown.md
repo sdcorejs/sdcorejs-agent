@@ -29,7 +29,7 @@ The skill-pack root is the nearest ancestor directory of the skill file that con
 Run `node <pack-root>/_refs/product/task-breakdown/check.mjs <command> --root <target-root> [args]`.
 `<target-root>` is the repository resolved in G0, never the working directory.
 Commands: `project`, `tasks`, `presentation`, `scan`, `sources`, `balance`, `plan-approve`,
-`plan-verify`, `drift`, `merge`, `report`.
+`plan-verify`, `drift`, `merge`, `report`, `compact-preview`.
 `check.mjs --help` (also `-h` or `help`) prints the synopsis, stdin and purpose of every
 command and needs no `--root`.
 

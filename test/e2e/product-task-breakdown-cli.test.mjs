@@ -14,7 +14,7 @@ import { TASK_SECTION_KEYS, noneLabel, renderTasksDocument } from '../../_refs/p
 
 const CLI = fileURLToPath(new URL('../../_refs/product/task-breakdown/check.mjs', import.meta.url));
 const SOURCES = fileURLToPath(new URL('../../_refs/product/task-breakdown/sources.mjs', import.meta.url));
-const COMMANDS = ['project', 'tasks', 'presentation', 'scan', 'sources', 'balance', 'plan-approve', 'plan-verify', 'drift', 'merge', 'report'];
+const COMMANDS = ['project', 'tasks', 'presentation', 'scan', 'sources', 'balance', 'plan-approve', 'plan-verify', 'drift', 'merge', 'report', 'compact-preview'];
 const SOURCE_KINDS = ['issue-tracker', 'wiki', 'design-tool', 'api-spec', 'login-gated', 'file', 'unknown'];
 const HEAD = 'b'.repeat(40);
 const JWT = ['eyJhbGciOiJIUzI1NiJ9', 'eyJzdWIiOiIxMjM0NTYifQ', 'c2lnbmF0dXJlLXZhbHVlLWZha2U'].join('.');

@@ -7,6 +7,8 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- Compact Product drafts can be checked with `compact-preview -`. It verifies the observed owner, the four PRD sections and the independently agreed source references before showing a preview.
+
 ## 1.1.3 — 2026-12-02
 
 - The shorter README and the Vietnamese and English documentation share installation commands and a first-session check. The docs now include a walkthrough, visual examples and source links for all 25 skills.
