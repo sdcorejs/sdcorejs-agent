@@ -15,7 +15,7 @@ Node workspace is not distributed through npm.
 
 - File-backed Spec and Plan recovery reads indented Markdown context blocks and detects duplicate copies before execution. Examples nested inside lists stay outside the approval and Product evidence counts.
 
-- User guides can be drafted directly in chat. For irreversible steps, the guide places the consequence immediately before the action, including in plain Markdown. Jira previews keep the decision URL when a blocking flag uses a titled link.
+- User guides can be drafted directly in chat. The presentation CLI can render a procedure from inspected steps and verify the exact guide before delivery. It places a permanent consequence before its committing action and flags missing evidence or changed instructions. Jira previews keep the decision URL when a blocking flag uses a titled link.
 
 - The installed Documentation, Spec, Plan, and Execute Plan skills now list SDCoreJS as their author.
 

@@ -7,6 +7,7 @@
 import { lstatSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 
+import { checkGuideProcedure } from '../../documentation/guide-procedure.mjs';
 import { isSafeProjectSegment } from '../../shared/artifact-paths.mjs';
 import { selectPresentation, taskPresentationData } from '../../shared/output-presentation.mjs';
 import { compareMergedTickets, detectTicketDrift, mergeTicketContent, parseOwnedRegions, parseOwnedRichRegions, richPlainText, ticketFingerprints, ticketPreimageProof } from './identity.mjs';
@@ -23,7 +24,7 @@ const ROOT = '--root <target-root>';
 const COMMAND_HELP = Object.freeze([
   { name: 'project', synopsis: `project <file> ${ROOT} or project - --kind project|task-breakdown-config ${ROOT}`, stdin: 'file text when the target is -', summary: 'Validate project.md or task-breakdown.config.md.' },
   { name: 'tasks', synopsis: `tasks <file> [--stage draft|proposal] [--rubric-proof <G4-proof>] ${ROOT} or tasks - --slug <slug> --scope <scope> [--stage draft|proposal] [--rubric-proof <G4-proof>] ${ROOT}`, stdin: 'With - use document text or {data, write_plans}. For a stage use {data, inventory, write_plans?} with - and {inventory} with a file. Keep the accepted G2 inventory and the G4 result.rubric_proof independently of the candidate.', summary: 'Validate a schema-v1 document. A new draft captures the project weights. A proposal uses the draft rubric.' },
-  { name: 'presentation', synopsis: `presentation - ${ROOT}`, stdin: '{kind, data, rendering?, thresholds?} JSON. For a task, supply task, siblings and ticket_key in place of data.', summary: 'Select the layout, blocks, callouts and fallbacks for one output.' },
+  { name: 'presentation', synopsis: `presentation - ${ROOT}`, stdin: '{kind, data, rendering?, thresholds?} JSON. For a task, supply task, siblings and ticket_key in place of data. A user-guide procedure can add guide:{stage, actions, template, language?, markdown?}.', summary: 'Select presentation blocks or render and verify a source-backed guide procedure.' },
   { name: 'scan', synopsis: `scan - [--source <name>] ${ROOT}`, stdin: 'source text', summary: 'Report secret-shaped values by location and return the redacted text.' },
   { name: 'sources', synopsis: `sources - ${ROOT}`, stdin: '{language, sources: [{ref, kind, reason}]} JSON', summary: 'Group unreadable sources by domain and kind and return per-source guidance.' },
   { name: 'balance', synopsis: `balance - ${ROOT}`, stdin: '{members, tasks or assignments, velocity_per_member, rules} JSON', summary: 'Suggest assignees and compute the load table.' },
@@ -312,7 +313,11 @@ const handlers = {
         if (input.ticket_key != null && typeof input.ticket_key !== 'string') throw new TypeError('ticket_key must be a string or null');
         data = taskPresentationData(input.task, { siblings: input.siblings, ticket_key: input.ticket_key });
       }
-      return { valid: true, errors: [], result: selectPresentation({ kind, data, rendering, thresholds }) };
+      const selection = selectPresentation({ kind, data, rendering, thresholds });
+      if (!Object.hasOwn(input, 'guide')) return { valid: true, errors: [], result: selection };
+      if (kind !== 'user-guide') throw new TypeError('guide applies only to user-guide');
+      const { valid, errors, result: guide } = checkGuideProcedure(input.guide, data, selection);
+      return { valid, errors, result: { ...selection, guide } };
     } catch (error) {
       if (error instanceof TypeError || error instanceof SyntaxError) throw invalid('PRESENTATION_INPUT_INVALID', error.message);
       throw error;

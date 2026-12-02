@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import { resolveDocumentationAction } from '../../_refs/documentation/intent.mjs';
 import { classifyArchitectureGate } from '../../_refs/shared/architecture-contract.mjs';
@@ -48,6 +50,129 @@ test('the user-guide skill’s plain Markdown example places its unnumbered cons
   assert.equal(selection(1).blocks.find(block => block.id === 'irreversible-step').placement, 'step');
   assert.ok(selection(1).fallbacks.some(block => block.id === 'irreversible-step' && block.capability === 'callouts'));
   assert.ok(!selection(0).blocks.some(block => block.id === 'irreversible-step'));
+});
+
+const procedureTemplate = '# Close the register\n\n## Procedure\n\n{{guide_steps}}\n\n**Result:** Closed.';
+const observedActions = [
+  { instruction: 'Open the register.', effect: 'reversible', source_ref: 'ui/register.ts' },
+  { instruction: 'Review the closing preview.', effect: 'reversible', source_ref: 'ui/preview.ts' },
+  { instruction: 'Choose **Close register**.', effect: 'irreversible', source_ref: 'api/close.ts',
+    consequence: 'Closing locks the balance and permanently removes draft entries.' },
+];
+function procedureInput(actions = observedActions, irreversible = 1) {
+  return {
+    kind: 'user-guide', rendering: { callouts: false },
+    data: { coverage_status: 'selected', scope: 'task', steps: actions.length, irreversible_steps: irreversible },
+    guide: { stage: 'render', language: 'en', template: procedureTemplate, actions },
+  };
+}
+function presentationCommand(input) {
+  const cli = new URL('../../_refs/product/task-breakdown/check.mjs', import.meta.url);
+  const run = spawnSync(process.execPath, [fileURLToPath(cli), 'presentation', '-', '--root', os.tmpdir()], {
+    input: JSON.stringify(input), encoding: 'utf8',
+  });
+  assert.ifError(run.error);
+  return { status: run.status, ...JSON.parse(run.stdout) };
+}
+function verifiesGuide(input, markdown) {
+  return presentationCommand({ ...input, guide: { ...input.guide, stage: 'verify', markdown } });
+}
+
+test('the presentation CLI renders a cancellable preview before the warning and verifies the entire final guide', () => {
+  const input = procedureInput();
+  const [open, preview, commit] = input.guide.actions;
+  const warning = `**Caution:** ${commit.consequence}`;
+  const steps = `1. ${open.instruction}\n2. ${preview.instruction}\n\n${warning}\n\n3. ${commit.instruction}`;
+  const markdown = procedureTemplate.replace('{{guide_steps}}', steps);
+  const rendered = presentationCommand(input);
+  assert.equal(rendered.status, 0);
+  assert.deepEqual(rendered.result.guide, { status: 'rendered', markdown });
+  assert.deepEqual(verifiesGuide(input, markdown).result.guide, { status: 'verified', markdown });
+  for (const changed of [
+    markdown.replace(`${warning}\n\n3. ${commit.instruction}`, `3. ${commit.instruction}\n\n${warning}`),
+    markdown.replace(warning, `3. ${warning}`),
+    markdown.replace('**Result:** Closed.', '3. Choose **Close register**.'),
+    markdown + '\n', '',
+  ]) {
+    const checked = verifiesGuide(input, changed);
+    assert.equal(checked.status, 1);
+    assert.equal(checked.errors[0].code, 'GUIDE_DOCUMENT_MISMATCH');
+    assert.deepEqual(checked.result.guide, { status: 'pending', markdown: null });
+  }
+});
+
+test('the guide renderer attaches each permanent effect to its own action on native and plain viewers', () => {
+  const first = { instruction: 'Seal the journal.', consequence: 'The journal entries become read-only.', effect: 'irreversible', source_ref: 'ui/seal.ts' };
+  const last = { instruction: 'Release the journal.', consequence: 'Release permanently publishes the journal.', effect: 'irreversible', source_ref: 'ui/release.ts' };
+  const input = procedureInput([first, observedActions[1], last], 2);
+  input.guide.language = 'vi';
+  for (const [callouts, prefix] of [[false, '**Thận trọng:** '], [true, '> [!CAUTION]\n> ']]) {
+    input.rendering.callouts = callouts;
+    const expected = `${prefix}${first.consequence}\n\n1. ${first.instruction}\n2. ${observedActions[1].instruction}\n\n${prefix}${last.consequence}\n\n3. ${last.instruction}`;
+    const markdown = procedureTemplate.replace('{{guide_steps}}', expected);
+    assert.deepEqual(presentationCommand(input).result.guide, { status: 'rendered', markdown });
+    assert.equal(verifiesGuide(input, markdown).result.guide.status, 'verified');
+  }
+  const reversible = procedureInput(observedActions.slice(0, 2), 0);
+  assert.deepEqual(presentationCommand(reversible).result.guide, {
+    status: 'rendered', markdown: procedureTemplate.replace('{{guide_steps}}', '1. Open the register.\n2. Review the closing preview.'),
+  });
+});
+
+test('a guide with missing or inconsistent source facts, an ambiguous slot or absent proof stays pending', () => {
+  const edits = [
+    input => { delete input.guide.actions; },
+    input => { delete input.guide.actions[2].effect; },
+    input => { input.guide.actions[2].effect = 'unknown'; },
+    input => { input.guide.actions[2].consequence = ' '; },
+    input => { input.guide.actions[2].consequence = '<!-- internal editor note -->'; },
+    input => { input.guide.actions[0].instruction = '<span></span>'; },
+    input => { input.guide.actions[2].consequence = '<br>'; },
+    input => { input.guide.actions[2].source_ref = ''; },
+    input => { input.guide.actions[2].instruction += '\n4. Extra instruction'; },
+    input => { input.guide.actions[1].consequence = 'A permanent effect on a reversible step'; },
+    input => { input.guide.actions.pop(); },
+    input => { input.data.irreversible_steps = 0; },
+    input => { delete input.data.irreversible_steps; },
+    input => { input.guide.template = 'No slot'; },
+    input => { input.guide.template += '\n\n{{guide_steps}}'; },
+    input => { input.guide.template += '\n\n## Another section\n\n1. Choose **Close register**.'; },
+    input => { input.guide.template = '1. Extra step.\n\n{{guide_steps}}'; },
+    input => { input.guide.template = '<details>\n\n{{guide_steps}}\n\n</details>'; },
+    input => { input.guide.template = '<div hidden>\n\n{{guide_steps}}\n\n</div>'; },
+    input => { input.guide.template = '<!--\n\n{{guide_steps}}\n\n-->'; },
+    input => { input.guide.template = '---\nmetadata: |\n\n{{guide_steps}}\n\n---'; },
+    input => { input.guide.template = '\u0060\u0060\u0060markdown\n{{guide_steps}}\n\u0060\u0060\u0060'; },
+    input => { input.guide.stage = 'verify'; },
+  ];
+  for (const edit of edits) {
+    const input = structuredClone(procedureInput());
+    edit(input);
+    const checked = presentationCommand(input);
+    assert.equal(checked.status, 1, JSON.stringify(input));
+    assert.equal(checked.valid, false);
+    assert.deepEqual(checked.result.guide, { status: 'pending', markdown: null });
+  }
+  const { guide, ...selectorOnly } = procedureInput();
+  assert.deepEqual(presentationCommand(selectorOnly).result, selectPresentation(selectorOnly));
+});
+
+test('guide readback keeps the draft bytes, literal labels, verified step image and independent surrounding sections', () => {
+  const input = structuredClone(procedureInput());
+  input.guide.template = '# Register\r\n\r\n## References\r\n\r\n1. Accounting manual.\r\n\r\n## Procedure\r\n\r\n{{guide_steps}}\r\n\r\n**Result:** Closed.\r\n';
+  input.guide.actions[0].instruction = 'Open the <General> & <Special> register.';
+  input.guide.actions[2].consequence = 'Closing removes the `<Draft>` entry and its $& reference.';
+  input.data.verified_images = 1;
+  input.guide.actions[1].image = '![Review screen](images/review.png)';
+  const rendered = presentationCommand(input).result.guide;
+  assert.equal(rendered.status, 'rendered');
+  assert.ok(rendered.markdown.includes('Open the &lt;General&gt; &amp; &lt;Special&gt; register.\r\n'));
+  assert.ok(rendered.markdown.includes('2. Review the closing preview.\r\n\r\n   ![Review screen](images/review.png)\r\n\r\n**Caution:** Closing removes the `<Draft>` entry and its $&amp; reference.\r\n\r\n3. Choose **Close register**.'));
+  assert.ok(rendered.markdown.endsWith('\r\n'));
+  assert.equal(verifiesGuide(input, rendered.markdown).result.guide.status, 'verified');
+  assert.equal(verifiesGuide(input, rendered.markdown.replaceAll('\r\n', '\n')).result.guide.status, 'pending');
+  delete input.data.verified_images;
+  assert.equal(presentationCommand(input).result.guide.status, 'pending');
 });
 
 test('a workflow guide follows a verified journey without manufacturing CRUD screens', () => {

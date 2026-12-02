@@ -1,4 +1,8 @@
 {
+  "caution": {
+    "vi": "Thận trọng",
+    "en": "Caution"
+  },
   "done_when": {
     "vi": "Hoàn thành khi",
     "en": "Done when"

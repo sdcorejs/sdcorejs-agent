@@ -218,7 +218,7 @@ actual requested action; a ticket identifier is context, never write authority:
    requirement record; ticket IDs do not change intent. If the request is really project discovery ("summarize this project", "map the repo", "trace this flow", "setup dev"), route to `sdcorejs-explore`.
 3. If the requested action is to record/create/update a requirement (a `TASKID` alone is only context), load `../../_refs/documentation/write-requirement.md` and write/update the requirement record. Stop there unless the user also explicitly asked for technical docs.
 4. If the request asks for code comments, implementation comments, docstrings, doc comments, JSDoc, TSDoc, documentation comments, or public API documentation comments, load `../../_refs/documentation/code-documentation.md`, preserve executable behavior, and stop unless the user also explicitly asked for standalone technical docs.
-5. For a user guide, select `draft-user-guide` for a reply in chat or `write-user-guide` for a requested artifact. Load `../../_refs/documentation/write-user-guide.md` and return its guide in the requested destination.
+5. For a user guide, select `draft-user-guide` for a reply in chat or `write-user-guide` for a requested artifact. Load `../../_refs/documentation/write-user-guide.md`. For an irreversible or unresolved procedure, follow its render and final readback before returning or saving the guide.
 6. For a technical document, resolve an ambiguous file destination using existing conventions or ask for its path. Load `../../_refs/documentation/write-technical-doc.md`.
 7. Preserve source meaning; do not invent requirements, APIs, constraints, or acceptance criteria.
 

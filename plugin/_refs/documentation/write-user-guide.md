@@ -20,7 +20,9 @@ Load `_refs/documentation/documentation-profile.md` before choosing an outline
 or updating content; call its pure profile and safe-update helpers.
 
 For `draft-user-guide`, render the requested guide directly in chat using the
-same reader, step-order and coverage checks. File layout, writes and exports
+same reader, step-order and coverage checks. When a procedure includes an
+irreversible action or its effect is unknown, use the [procedure check](#verify-a-procedure-before-delivery)
+before returning the guide. File layout, writes and exports
 apply when the user requests a saved artifact.
 
 ## Purpose
@@ -226,10 +228,35 @@ For example, a plain Markdown viewer can show a review followed by a final actio
 **Result:** The period shows **Closed**.
 ```
 
-Before returning a guide in chat or saving it, read the steps in order. At
-each committing instruction the reader must already have seen its consequence
-in the preceding paragraph. Keep the caution attached to that step, count each
-source action once, and omit the caution for reversible actions.
+#### Verify a procedure before delivery
+
+For a new or updated procedure with an irreversible or unresolved action,
+use the [guide render and readback contract](../shared/output-presentation.md#guide-render-and-readback)
+in either layout. Ordinary procedures with known reversible actions can use
+the existing outline.
+
+1. Retain the inspected action sequence, each action's source, its effect,
+   and the exact permanent consequence of each committing action. Record the
+   total actions and irreversible actions from the inspection. A cancellable
+   preview is reversible. Preserve the user's permissions and the observed
+   completion message in the surrounding guide.
+2. Keep the surrounding draft (approved text where applicable) with one
+   `{{guide_steps}}` slot in place of the procedure. Run the installed
+   `check presentation -` with `guide.stage: "render"`. Use the complete
+   returned `result.guide.markdown` for the requested chat response or file.
+3. Run it again with `guide.stage: "verify"` and the **exact complete Markdown
+   about to be delivered** in `guide.markdown`. Reuse the original inspection,
+   counts, capabilities and surrounding draft independently of the candidate.
+   A successful native readback returns `valid: true` and
+   `result.guide.status: "verified"`. Deliver those bytes unchanged. For an
+   authorized save, reopen the written document and repeat the check.
+
+If the native command is unavailable, disclose that and do the portable
+readback against the same retained sources. Compare every numbered action in
+order, confirm that its own unnumbered consequence immediately precedes each
+commit and check the result follows. Identify the check as portable. Missing
+facts or a failed comparison leave the procedure pending. State the exact
+gap and withhold the affected instructions until resolved.
 
 Keep framework/component/service/directive inventories, including Angular Core
 UI usage, in technical documentation only.

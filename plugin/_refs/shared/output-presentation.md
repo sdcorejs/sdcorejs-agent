@@ -245,6 +245,46 @@ Requirement coverage · [missing images].
 Profile selection stays with `selectDocumentationProfile`; these blocks only
 decide how the returned sections render.
 
+### Guide render and readback
+
+The installed presentation command accepts an optional `guide` for one
+source-backed procedure. Supply the complete surrounding Markdown with one
+`{{guide_steps}}` alone between blank lines, visibly in the procedure
+section. Put the result and any error, coverage or source information outside
+the slot. Copy the ordered facts and counts from the original inspection.
+
+```json
+{
+  "kind": "user-guide",
+  "data": {"scope": "task", "coverage_status": "gap", "steps": 2, "irreversible_steps": 1},
+  "rendering": {"callouts": false},
+  "guide": {
+    "stage": "render",
+    "language": "en",
+    "actions": [
+      {"instruction": "Review the period.", "effect": "reversible", "source_ref": "ui/review.ts"},
+      {"instruction": "Select **Close period**.", "effect": "irreversible", "source_ref": "ui/close.ts", "consequence": "Closing permanently locks the entries against edits."}
+    ],
+    "template": "# Close a period\n\n{{guide_steps}}\n\n**Result:** The period shows **Closed**."
+  }
+}
+```
+
+Run `node <pack-root>/_refs/product/task-breakdown/check.mjs presentation - --root <target-root>`
+with that JSON on stdin. Use single-line reader text for instructions and
+consequences. Optional `action.image` is one Markdown image already verified
+for that step under the guide's capture rules. The renderer attaches a
+CAUTION to each committing instruction and uses a localized bold label on a
+plain Markdown surface.
+
+Render returns `result.guide.status: "rendered"` with the entire guide in
+`result.guide.markdown`. Retain this request and the original source facts.
+Set `guide.stage` to `"verify"` and `guide.markdown` to the actual complete
+outgoing guide or file readback. Require `valid: true` and
+`result.guide.status: "verified"`. A missing fact, ambiguous slot or changed
+document returns a pending verdict with no deliverable Markdown. A selector
+call without `guide` returns layout metadata only.
+
 ## Technical doc
 
 Skeleton: Title · Opening paragraph · [type blocks] · [not verified] · Open
