@@ -14,3 +14,5 @@ python3 "$routing_study/offline_summary.py" "$routing_output"
 ```
 
 Registration pins the source files, fixture prompts, scoring code and the shared provider library. The optional live comparison sends the synthetic prompts, public skill descriptions and model-selected skill or reference content to the official OpenAI Responses API. Use the same output directory when resuming a registered live run. The complete comparison has one USD 10 budget across Luna, Sol and Astra. See [the protocol and scoring rules](METHOD.md) for the live commands, token accounting, decision threshold and evidence limits.
+
+The [six-task G0 pilot](PILOT.md) uses native Responses tool history and scores the first project operation. Its standalone offline fixture requires no account or previous study data. A funded campaign supplies its own shared ledger.
