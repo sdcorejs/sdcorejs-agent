@@ -1782,7 +1782,8 @@ test('historical compact prose can identify its story in visible link text only'
       compact, files, written_documents: ['prd'], ledger_written: true });
   };
   for (const hidden of ['[details]: https://example.test/ORD-42', '[ORD-42]:\n  https://example.test/details',
-    '[details](https://example.test/returns "ORD-42")', 'See [details][ORD-42].\n[ORD-42]: /returns']) {
+    '[details](https://example.test/returns "ORD-42")', '[details](/returns\n  "ORD-42")',
+    '[details](\n  /ORD-42\n)', 'See [details][ORD-42].\n[ORD-42]: /returns']) {
     assert.throws(() => stored(hidden), /compact Seed/u, hidden);
   }
   assert.equal(stored('Background. The approved story [ORD-42](/returns) covers refunds.\n[details]: /returns').required_with_change.length, 2);
@@ -1801,7 +1802,8 @@ test('a compact preview and its saved ledger require unique visible criterion de
         compact: compactScope, files, written_documents: ['prd'], ledger_written: true }),
     };
   };
-  for (const invalid of ['Return a visible order.', '[AC-001]: /criteria', 'AC-001. Match.\nAC-1. Match again.']) {
+  for (const invalid of ['Return a visible order.', '[AC-001]: /criteria', 'AC-001. Match.\nAC-1. Match again.',
+    'AC-000. Match.', 'AC-001. Match.\nAC-0. Keep visibility.']) {
     const result = check(invalid);
     assert.equal(result.preview.valid, false, invalid);
     assert.throws(result.close, /compact Seed/u, invalid);
