@@ -15,7 +15,7 @@ Use the [read-only smoke prompt](/docs/quickstart/) and record the tool version,
 
 Symptoms: a skill cannot resolve `../_refs/...`, or `npm run check:skills` fails.
 
-- For a native installation, back up local edits and follow the [recovery procedure](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/docs/INSTALLATION.md#collisions-updates-and-recovery). For a manually attached Codex tree, keep `codex/skills` together with its `_refs`.
+- For a native installation, back up local edits and follow the [recovery procedure](https://github.com/sdcorejs/sdcorejs-agent/blob/4159af111e2c04ba93761ae3a8dcabea514db2b2/docs/INSTALLATION.md#collisions-updates-and-recovery). For a manually attached Codex tree, keep `codex/skills` together with its `_refs`.
 - Maintainer source changes: edit canonical `skills/`, `_refs/` or entrypoints; run `npm run sync:skills`, then `npm run check:skills`.
 - Do not hand-edit generated mirrors to conceal drift. If the install contains custom files, review the diff before replacement.
 
@@ -47,7 +47,7 @@ Distinguish missing commands, missing environments, unavailable dependencies/con
 
 Root pack checks differ from target application tests. Pack Full E2E needs a prepared environment. Live-agent/provider checks need separate conditions and evidence. Report NOT RUN for unavailable environments; do not alter a test to pretend success.
 
-Maintainer pack verification: [TESTING.md](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/TESTING.md) and [VALIDATION.md](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/VALIDATION.md).
+Maintainer pack verification: [TESTING.md](https://github.com/sdcorejs/sdcorejs-agent/blob/4159af111e2c04ba93761ae3a8dcabea514db2b2/TESTING.md) and [VALIDATION.md](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/VALIDATION.md).
 
 ## Vietnamese text appears corrupted
 

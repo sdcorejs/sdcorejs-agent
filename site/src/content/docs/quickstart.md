@@ -13,11 +13,11 @@ next:
 
 ## Chọn agent bạn dùng
 
-Claude Code có plugin. Codex và OpenCode có bộ cài npm. Cursor và GitHub Copilot dùng bản repo gắn vào dự án. Nếu cần ZIP theo phiên bản, cài cho mọi dự án hoặc gỡ cài đặt, xem [hướng dẫn cài đặt](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/docs/INSTALLATION.md).
+Claude Code có plugin. Codex và OpenCode có bộ cài npm. Cursor và GitHub Copilot dùng bản repo gắn vào dự án. Nếu cần ZIP theo phiên bản, cài cho mọi dự án hoặc gỡ cài đặt, xem [hướng dẫn cài đặt](https://github.com/sdcorejs/sdcorejs-agent/blob/4159af111e2c04ba93761ae3a8dcabea514db2b2/docs/INSTALLATION.md).
 
 ## Cài bộ skill
 
-Giữ `_refs` cùng các skill. Hợp nhất phần hướng dẫn cần dùng với `AGENTS.md`, `CLAUDE.md` hoặc rules hiện có của dự án. Với OpenCode, dùng `--agent opencode` ở đường cài npm. Trên Windows dùng `npx.cmd`. [Lệnh cho từng agent](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/README.md#install).
+Giữ `_refs` cùng các skill. Hợp nhất phần hướng dẫn cần dùng với `AGENTS.md`, `CLAUDE.md` hoặc rules hiện có của dự án. Với OpenCode, dùng `--agent opencode` ở đường cài npm. Trên Windows dùng `npx.cmd`. [Lệnh cho từng agent](https://github.com/sdcorejs/sdcorejs-agent/blob/4159af111e2c04ba93761ae3a8dcabea514db2b2/README.md#install).
 
 ## Kiểm tra trong phiên mới
 
