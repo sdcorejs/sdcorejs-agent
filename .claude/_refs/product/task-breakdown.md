@@ -81,7 +81,7 @@ offer the existing projects plus "new project". A new project runs the first-run
 wizard in `_refs/product/project-workspace.md`. Create the run id of this run
 (for example `run-<UTC timestamp>`) and keep it for every later gate.
 
-**Stop:** The first reply in this mode covers G0 only and then stops for the user. Do not inventory stories or draft tasks before the project is resolved or created. Reading tracker metadata to prefill the wizard is allowed.
+**Stop:** The first reply in this mode covers G0 only and then stops for the user. Confirm the selected project or ask which project to use. Wait for the user's G0 response before requesting a missing PRD, sprint stories or existing task IDs. Do not inventory stories or draft tasks before the project is resolved or created. Reading tracker metadata to prefill the wizard is allowed.
 
 **Evidence:** Run `check project - --kind project` or `check project - --kind task-breakdown-config` on the preview bytes, then `check project <file>` on the written file.
 

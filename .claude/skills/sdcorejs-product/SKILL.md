@@ -23,7 +23,7 @@ Product maintains feature requirements, their traceability and delivery evidence
 
 ## When to Use
 
-Choose the requested output before opening a mode reference. A ticket key identifies a source; its presence alone grants no permission to write.
+Choose the requested output before opening a mode reference. Use each path as printed. A path starting with the `_refs` directory starts at the pack root. A path starting with `..` starts beside this skill file. A `#` suffix names the heading to read. A ticket key identifies a source and grants no write permission.
 
 | Mode | Example request | First outcome |
 |---|---|---|
@@ -33,7 +33,7 @@ Choose the requested output before opening a mode reference. A ticket key identi
 | Seed | Draft the first PRD from this approved story | PO documents and ledger, or a compact in-chat preview when chosen |
 | Update | Revise the existing PRD after a plan or implementation change | Updated documents and implementation/test mapping |
 | Audit | Which AC lack current implementation or test evidence? | Per-AC gap report |
-| Task-breakdown | Split this story into child tasks for FE and QA | G0 project selection, then fixed-format role tasks, sizing and assignees |
+| Task-breakdown | Split this story into child tasks for FE and QA | Open `../../_refs/product/task-breakdown.md#G0 · Project` for project selection before drafting role tasks. |
 | Documentation | Record one requirement for an existing TASKID | `sdcorejs-documentation` / `write-requirement` |
 | Q&A | Summarize the pasted ticket | Answer in chat |
 
@@ -46,7 +46,7 @@ For “refresh the story, then split it”, follow Refresh → Task-breakdown/G0
 
 ## Task-breakdown mode
 
-Open `../../_refs/product/task-breakdown.md` and follow G0..G8. For a same-session handoff, carry the confirmed project and pinned sources into those gates. The first reply in this mode covers G0 only and then stops for the user. Run `../../_refs/product/task-breakdown/check.mjs` from the pack root (the nearest ancestor directory of the skill file that contains `_refs/`). Set `--root` to the resolved owner for task operations. A proposal, local write and tracker write have distinct permissions.
+Follow G0..G8 from the guide in the table. For a same-session handoff, carry the confirmed project and pinned sources into those gates. The first reply in this mode covers G0 only and then stops for the user. The pack root is the nearest ancestor directory of the skill file that contains the `_refs` directory. Resolve `../../_refs/product/task-breakdown/check.mjs` using the path rule above and run it with Node. Set `--root` to the resolved owner for task operations. A proposal, local write and tracker write have distinct permissions.
 
 ## Feature documents
 

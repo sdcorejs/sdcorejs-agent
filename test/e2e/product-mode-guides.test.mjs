@@ -6,6 +6,27 @@ const root = new URL('../../', import.meta.url);
 const product = 'skills/tracks/product/sdcorejs-product.md';
 const read = file => readFileSync(new URL(file, root), 'utf8');
 
+test('a task request reaches the G0 heading from the first Product route in every installation', () => {
+  for (const [entryPath, refsRoot] of [
+    [product, '_refs/'],
+    ['.claude/skills/sdcorejs-product/SKILL.md', '.claude/_refs/'],
+    ['plugin/skills/sdcorejs-product/SKILL.md', 'plugin/_refs/'],
+    ['codex/skills/sdcorejs-product/SKILL.md', 'codex/skills/_refs/'],
+  ]) {
+    const entry = read(entryPath);
+    const row = entry.split('\n').find(line => line.startsWith('| Task-breakdown |'));
+    const target = row?.match(/`([^`#]+)#([^`]+)`/u);
+    assert.ok(target, entryPath + ' must identify both the guide and its first gate');
+    const [, file, heading] = target;
+    const entryUrl = new URL(entryPath, root);
+    const guide = new URL(file, entryPath === product ? root : entryUrl);
+    assert.equal(guide.href, new URL(refsRoot + 'product/task-breakdown.md', root).href);
+    assert.equal(heading, 'G0 · Project');
+    assert.ok(readFileSync(guide, 'utf8').split('\n').includes('### ' + heading));
+    assert.ok(entry.includes('contains the `_refs` directory'), 'the directory name must survive mirror generation');
+  }
+});
+
 test('the Product entry maps requested deliverables, including non-Product outcomes, before loading a mode', () => {
   const entry = read(product);
   const routes = entry.slice(entry.indexOf('## When to Use'), entry.indexOf('## Ticket intake'));
