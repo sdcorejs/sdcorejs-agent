@@ -257,12 +257,13 @@ function readStoredLedger(text) {
   return { ...graphs[0], metadata };
 }
 
-/** Verify the written file pair before reporting a compact Seed. */
-export function matchesCompactStory(prd, storyId) {
+/** Preserve the historical v1 reader for stored compact stories. */
+function matchesCompactStory(prd, storyId) {
   const tokens = prd.sections.get('user_stories').visible.join('\n').match(/[\p{L}\p{N}]+(?:[._-][\p{L}\p{N}]+)*/gu) ?? [];
   return tokens.includes(storyId) && !tokens.some(id => /^US-?\d+$/u.test(id) && id !== storyId);
 }
 
+/** Verify the written file pair before reporting a compact Seed. */
 export function checkCompactSeed(bundle, files, facts, changeRef) {
   const inventory = requireFileInventory(files, 'compact Seed');
   const prd = readCompactPrd(bundle, inventory);

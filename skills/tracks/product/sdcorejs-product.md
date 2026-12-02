@@ -8,7 +8,7 @@ required-actions: artifact.read, artifact.write, context.pass, verification.run,
 
 ## Shared Protocols
 
-Read `_refs/shared/runtime-protocols.md` for the current operation. An in-chat preview works in memory. Before writing or verifying stored artifacts, staging, committing or pushing, read `_refs/shared/artifact-lifecycle.md`. Emit `artifact_context` for observed writes. Resolve track/profile in `_refs/shared/system-registry.json`, paths through `_refs/shared/artifact-paths.mjs` and semantic ownership through `_refs/shared/repository-contract.mjs`.
+Read `_refs/shared/runtime-protocols.md` for the current operation. If the project summary is missing or stale, use targeted reads for the requested scope. An in-chat preview works in memory. Before writing or verifying stored artifacts, staging, committing or pushing, read `_refs/shared/artifact-lifecycle.md`. Emit `artifact_context` for observed writes. Resolve track/profile in `_refs/shared/system-registry.json`, paths through `_refs/shared/artifact-paths.mjs` and semantic ownership through `_refs/shared/repository-contract.mjs`.
 
 ## Purpose
 

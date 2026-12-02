@@ -51,7 +51,7 @@ test('compact-preview rejects incomplete, ambiguous or malformed observed invent
 
 test('compact-preview binds the separate owner inventory, agreed context and story before accepting a draft', () => {
   const cases = [
-    {repository:{...repository,writable:false}}, {execution_host_repository_id:undefined}, {scope:'module'},
+    {feature:['orders']}, {files:[{path:'bad\0path',content:''}]}, {files:[{path:'C:relative',content:''}]}, {repository:{...repository,writable:false}}, {execution_host_repository_id:undefined}, {scope:'module'},
     {scope:'cross-repository-aggregate',portal:repository}, {files:[{path:prd,content:'# Full PRD'}]},
     {files:[{path:'product/prds/orders.md',content:draft}]}, {files:[{path:'.sdcorejs/product/decisions/orders.md',content:'# Existing decision'}]},
     {draft:draft.replace('id="product-decisions"','id="missing"')}, {draft:draft.replace('US1.', 'US10.')},
@@ -67,4 +67,27 @@ test('compact-preview binds the separate owner inventory, agreed context and sto
   }
   const module = {id:'orders', ...repository};
   assert.equal(preview({scope:'module',module,repository:undefined}).valid,true);
+});
+
+test('compact preview checks the observed portal as well as repository and module owners', () => {
+  const scope = 'portal-composition';
+  for (const observation of [{}, {available:false,writable:true}, {available:true,writable:false}]) {
+    const result = preview({scope, portal: {repository_id: repository.repository_id, ...observation}});
+    assert.equal(result.exit, 1);
+    assert.equal(result.result, null);
+  }
+  assert.equal(preview({scope, portal: repository}).exit, 0);
+});
+
+test('compact preview binds one visible story declaration even for project-specific IDs', () => {
+  const compact = {...input.compact, story_ids: ['ORD-42']};
+  for (const story of ['[Browse](https://example.test/ORD-42).', 'See another story named ORD-42.',
+    'ORD-42. Search.\nORD-43. Edit.', '| ORD-42 | Search |\n| ORD-43 | Edit |', '[ORD-42]: https://example.test/example']) {
+    const result = preview({compact, draft: draft.replace('US1. Find a visible order by its display code.', story)});
+    assert.equal(result.exit, 1, story);
+    assert.equal(result.errors[0].code, 'STORY_MISMATCH');
+  }
+  for (const story of ['ORD-42. Search; related ORD-43.', '| Story | Description |\n|---|---|\n| ORD-42 | Find ORD-43 |', '- **ORD-42**: Search an order.']) {
+    assert.equal(preview({compact, draft: draft.replace('US1. Find a visible order by its display code.', story)}).exit, 0, story);
+  }
 });

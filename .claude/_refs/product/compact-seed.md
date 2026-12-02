@@ -1,7 +1,7 @@
 # Compact Product Seed
 
 1. Choose compact for one identified story when the user chooses it, scope is confirmed, risk is low and conflicts are resolved. Ticket AC stay proposed until Spec accepts them. Use the observed semantic owner and execution host. For repository scope, supply the stable repository ID, observed availability and writability. Use the module or portal descriptor for its own scope. Keep an existing full, legacy or partial bundle in its resolved layout.
-2. Adapt the PRD below. Keep the lifecycle header, marker, four anchors and actual story, AC, UAT and decision IDs. Start each criterion with its ID in visible text. Use `none` only for an absent Spec or Plan.
+2. Adapt the PRD below. Keep the lifecycle header, marker, four anchors and actual story, AC, UAT and decision IDs. Start the story line with its ID followed by a period, or put the ID in the first table cell. Start each criterion with its ID in visible text. Use `none` only for an absent Spec or Plan.
 
 ```markdown
 ---

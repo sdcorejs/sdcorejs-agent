@@ -1612,6 +1612,13 @@ test('Product handoff preserves a pinned ticket proposal through G2 and cannot t
     assert.equal(blocked.status, 1);
     assert.ok(codes(blocked).includes('REQUIREMENT_PROPOSED'));
     assert.equal(proposal.status, 'proposed');
+    const draftRequirement = reopened.requirements[0];
+    assert.equal(draftRequirement.authority, 'draft');
+    scope.inventory.requirements[0] = draftRequirement;
+    scope.data.coverage.requirements[0] = { id: draftRequirement.id };
+    scope.data.coverage.exclusions.find(row => row.requirement_id === proposal.id).requirement_id = draftRequirement.id;
+    scope.data.tasks[0].covers = [draftRequirement.id];
+    assert.ok(codes(stagePreview(env, 'draft', scope)).includes('REQUIREMENT_PROPOSED'));
     assert.deepEqual(snapshot(env.root), before);
     const deliveryPlan = createTicketUpdatePlan(delivery()).plan;
     const preview = nativePreview(env, nativeInput());
