@@ -41,18 +41,21 @@ two documentation layers in the semantic owner repository:
 
 ## When to Use
 
-Use this skill in the following modes; tracked intake/delivery adds the modes below.
+Choose the requested output before opening a mode reference. A ticket key identifies a source; its presence alone grants no permission to write.
 
-| Mode | Trigger | Output |
+| Mode | Example request | First outcome |
 |---|---|---|
-| Intake / Refresh | a tracked implementation starts, resumes or its source changes | immutable sanitized ticket snapshot, local assets, rewrite, proposed AC/conflicts and delta |
-| Delivery | ticket verification and evidence are ready | bound evidence bundle, scoped tracker update plan and verified readback receipt |
-| Seed | after spec approval, or user asks for product/PO doc | full document bundle and ledger, or one compact PRD and ledger when chosen |
-| Update | after plan approval or implementation changes | product docs plus implementation/test mapping updated |
-| Audit | before done/commit/PR, or user asks if scope is complete | gap report across requirement, implementation, tests |
-| Task-breakdown | user asks to break PRDs or stories into tasks, create tickets for assignees, or review sprint stories for a role | role tasks in the fixed format, `.sdcorejs/projects/<slug>/tasks/<scope>.md`, optional approved tracker writes, run report |
+| Intake | Capture the new ticket and its proposed criteria | Immutable sanitized snapshot, local assets and conflicts |
+| Refresh | Compare the saved snapshot with today's ticket | New snapshot and source delta when the source changed |
+| Delivery | Prepare an evidence comment for the existing ticket | Bound evidence, exact update plan and verified readback after an authorized write |
+| Seed | Draft the first PRD from this approved story | PO documents and ledger, or a compact in-chat preview when chosen |
+| Update | Revise the existing PRD after a plan or implementation change | Updated documents and implementation/test mapping |
+| Audit | Which AC lack current implementation or test evidence? | Per-AC gap report |
+| Task-breakdown | Split this story into child tasks for FE and QA | G0 project selection, then fixed-format role tasks, sizing and assignees |
+| Documentation | Record one requirement for an existing TASKID | `sdcorejs-documentation` / `write-requirement` |
+| Q&A | Summarize the pasted ticket | Answer in chat |
 
-If the request is only app code generation, do not replace the app executor. Run this skill alongside it for traceability. Standalone lightweight TASKID records stay with `sdcorejs-documentation`; tracked intake and source snapshots belong here. A documentation view links to them without becoming another editable requirement authority.
+For “refresh the story, then split it”, follow Refresh → Task-breakdown/G0 in that order. For “handle this ticket”, ask which output the user needs. For implementation, keep the app executor and use Product for the requested traceability.
 
 ## Ticket intake, refresh and delivery
 
