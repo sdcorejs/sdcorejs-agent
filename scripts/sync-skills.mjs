@@ -5,6 +5,7 @@ import { access, cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'no
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CLAUDE_PLUGIN_DOCUMENTATION } from './release.mjs';
 import {
   CANONICAL_BEHAVIOR_ENTRYPOINTS,
   validateCapabilityContract,
@@ -21,6 +22,16 @@ const canonicalBehaviorEntrypointFiles = CANONICAL_BEHAVIOR_ENTRYPOINTS.map(
   (relativePath) => path.join(repoRoot, ...relativePath.split('/'))
 );
 
+const publisherAttributedSkills = new Set([
+  'sdcorejs-design',
+  'sdcorejs-documentation',
+  'sdcorejs-execute-plan',
+  'sdcorejs-plan',
+  'sdcorejs-product',
+  'sdcorejs-review',
+  'sdcorejs-simplify',
+  'sdcorejs-spec',
+]);
 const claudeSkillRoots = [
   path.join(repoRoot, '.claude', 'skills'),
   path.join(repoRoot, 'plugin', 'skills'),
@@ -68,6 +79,11 @@ async function main() {
     await validateSourcePack(sourceSkills, capabilityContract);
 
     await mirrorRefs(targets);
+    if (mode !== 'check') {
+      for (const [mirror, source] of Object.entries(CLAUDE_PLUGIN_DOCUMENTATION)) {
+        await cp(path.join(repoRoot, source), path.join(repoRoot, mirror));
+      }
+    }
 
     for (const skill of sourceSkills) {
       await mirrorClaudeSkill(
@@ -218,9 +234,13 @@ async function mirrorCodexSkill(sourceText, name, root) {
 async function writeSkill(root, name, text) {
   const dir = path.join(root, name);
   await ensureDir(dir);
+  if (publisherAttributedSkills.has(name)) {
+    const { author } = JSON.parse(await readFile(path.join(repoRoot, 'plugin/.claude-plugin/plugin.json'), 'utf8'));
+    const contact = JSON.stringify(`${author.name} <${author.email}>`);
+    const tags = name === 'sdcorejs-simplify' ? '\n  tags: refactoring' : '';
+    text = text.replace('\n---\n', () => `\nmetadata:\n  author: ${contact}${tags}\n---\n`);
+  }
   if (name === 'sdcorejs-simplify') {
-    const manifest = JSON.parse(await readFile(path.join(repoRoot, 'plugin/.claude-plugin/plugin.json'), 'utf8'));
-    text = text.replace('\n---\n', `\nmetadata:\n  author: ${JSON.stringify(`${manifest.author.name} <${manifest.author.email}>`)}\n  tags: refactoring\n---\n`);
     const guide = 'simplify/before-writing-code.md';
     text = text.replace(/(?:\.\.\/)+_refs\/simplify\/before-writing-code\.md/g, `references/${guide}`);
     await copySimplifyGuides(path.join(dir, 'references'), new Set([guide]));
@@ -334,6 +354,9 @@ async function checkMirrors(targets, count) {
   }
   drift = (await checkTree(targets.codexSkillsRoot, codexSkillsRoot, `${relative(codexSkillsRoot)}/`, `${count} source files + shared _refs`)) || drift;
   drift = (await checkFile(targets.cursorRuleFile, cursorRuleFile, relative(cursorRuleFile))) || drift;
+  for (const [mirror, source] of Object.entries(CLAUDE_PLUGIN_DOCUMENTATION)) {
+    drift = (await checkFile(path.join(repoRoot, source), path.join(repoRoot, mirror), mirror)) || drift;
+  }
   for (const manifest of targets.manifestFiles) {
     drift = (await checkFile(manifest.expected, manifest.actual, manifest.relativePath)) || drift;
   }

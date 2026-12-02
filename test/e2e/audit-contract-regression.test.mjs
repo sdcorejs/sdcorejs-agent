@@ -21,6 +21,17 @@ const fingerprint = 'b'.repeat(64);
 const owner = 'github.com/acme/orders';
 const parentHash = `sha256:v1:${'c'.repeat(64)}`;
 
+test('approved frontmatter keeps literal mapping keys on ordinary objects for schema validation', () => {
+  const source = 'rubric_overrides:\n  weights:\n    __proto__: 1\n    integration: 0';
+  const parsed = approval.parseApprovedFrontmatter(source);
+  const weights = parsed.rubric_overrides.weights;
+  assert.equal(Object.getPrototypeOf(weights), Object.prototype);
+  assert.deepEqual(Object.keys(weights), ['__proto__', 'integration']);
+  assert.equal(Object.getOwnPropertyDescriptor(weights, '__proto__').value, 1);
+  assert.equal(weights.integration, 0);
+  assert.throws(() => approval.parseApprovedFrontmatter(source + '\n    __proto__: 2'), /duplicate key/u);
+});
+
 // Read the published source itself; fill every scalar while retaining the
 // actual nested structure. This detects producer/consumer composition defects.
 async function publishedArtifact(kind, { withAlias = true, delegated = false } = {}) {
@@ -96,6 +107,17 @@ function yaml(value, indent = 0) {
 }
 
 for (const kind of ['spec', 'plan']) {
+  test(`${kind} approval stores the reviewed layout with LF line endings and Unicode NFC`, async () => {
+    const { metadata } = await publishedArtifact(kind);
+    const lines = ['# Café', '', '```yaml', `${kind}_context: {}`, '```', ''];
+    const reviewed = lines.join('\r\n').normalize('NFD');
+    const expected = lines.join('\n');
+    const approved = approval.createApprovedArtifact({ metadata, body: reviewed });
+    assert.equal(approved.body, expected);
+    const canonical = approval.createApprovedArtifact({ metadata, body: expected });
+    assert.equal(approval.verifyApprovedArtifact(approved).approval_hash, canonical.metadata.approval_hash);
+  });
+
   test(`skill-creator review ${kind}: delegated provenance survives the literal template and remains tamper-sensitive`, async () => {
     const artifact = await publishedArtifact(kind, { delegated: true });
     const serialized = `---\n${yaml(artifact.metadata)}\n---\n${artifact.body}`;

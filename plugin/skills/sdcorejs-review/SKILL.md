@@ -2,6 +2,8 @@
 name: sdcorejs-review
 description: Read-only review/audit for every central-registry track. Reviews code/artifacts, correctness, security, accessibility, performance, ownership, consistency, evidence and traceability. Checks parallel opportunities for substantial independent review scopes. Returns findings without writing or auto-repair. Runtime-localized.
 allowed-tools: AskUserQuestion, Bash, Edit, Glob, Grep, Read, TodoWrite, Write
+metadata:
+  author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---
 
 <!-- claude-adapter: generated from required-actions; do not edit mirror by hand -->
@@ -118,6 +120,8 @@ Deduplicate and verify returned findings, reconcile conflicting claims, and own
 the final severity and report. Delegation grants no repair or persistence rights.
 
 ## Step 1 - Classify Track, Track Profile, Dimension, and Mode
+
+For PRD, story, acceptance criteria or UAT content, apply `../../_refs/product/requirements-quality.md` to the requested revision and cite the affected criterion in each finding.
 
 ### Track and track_profile
 

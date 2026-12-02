@@ -8,6 +8,8 @@ required-actions: artifact.read, artifact.write, context.pass, verification.run,
 
 ## Shared Protocols
 
+Load `_refs/shared/output-presentation.md` before rendering requirement records, user guides or technical docs when the project requests presentation v1.
+
 Read `_refs/shared/runtime-protocols.md`; load
 `_refs/shared/documentation-layout.md` only for operations below
 `.sdcorejs/documentation/**`. Every `.sdcorejs/**` write applies
@@ -84,7 +86,7 @@ reference Product's snapshot and accepted spec; they do not duplicate authority.
 - Never include real secrets, tokens, passwords, private keys, production
   credentials, or sensitive internal values. Use placeholders such as
   `<API_KEY>`, `<PROJECT_ID>`, `<USER_ID>`, or `example.com`.
-- Mark destructive or irreversible actions clearly.
+- Mark destructive actions clearly. In a user guide, put the permanent consequence immediately above the action that commits an irreversible change. Use a separate, unnumbered **Caution:** paragraph in plain Markdown. Give the action once and its observed result afterward.
 
 ## Mode Selection
 
@@ -209,8 +211,8 @@ actual requested action; a ticket identifier is context, never write authority:
    requirement record; ticket IDs do not change intent. If the request is really project discovery ("summarize this project", "map the repo", "trace this flow", "setup dev"), route to `sdcorejs-explore`.
 3. If the requested action is to record/create/update a requirement (a `TASKID` alone is only context), load `_refs/documentation/write-requirement.md` and write/update the requirement record. Stop there unless the user also explicitly asked for technical docs.
 4. If the request asks for code comments, implementation comments, docstrings, doc comments, JSDoc, TSDoc, documentation comments, or public API documentation comments, load `_refs/documentation/code-documentation.md`, preserve executable behavior, and stop unless the user also explicitly asked for standalone technical docs.
-5. If the target artifact is ambiguous and no existing convention is discoverable, ask for the destination path.
-6. Load `_refs/documentation/write-technical-doc.md`.
+5. For a user guide, select `draft-user-guide` for a reply in chat or `write-user-guide` for a requested artifact. Load `_refs/documentation/write-user-guide.md`. For an irreversible or unresolved procedure, follow its render and final readback before returning or saving the guide.
+6. For a technical document, resolve an ambiguous file destination using existing conventions or ask for its path. Load `_refs/documentation/write-technical-doc.md`.
 7. Preserve source meaning; do not invent requirements, APIs, constraints, or acceptance criteria.
 
 ## Artifact Output

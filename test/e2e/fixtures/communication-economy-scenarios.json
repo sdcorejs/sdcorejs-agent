@@ -73,6 +73,7 @@
         "_refs/shared/user-choice-prompt.md",
         "_refs/shared/artifact-lifecycle.md",
         "skills/shared/sdlc/02-spec.md",
+        "_refs/sdlc/spec-review-and-approval.md",
         "_refs/harness/communication-economy.md"
       ],
       "context_contracts": [

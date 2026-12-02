@@ -17,6 +17,8 @@ Load the other private references only for the gate that needs them:
 
 ## Check CLI
 
+Load `_refs/shared/output-presentation.md` before rendering tasks when `rendering.presentation: 1`. The command `check tasks -` applies the selected blocks.
+
 Deterministic checks live in `_refs/product/task-breakdown/*.mjs`. The helpers
 are pure functions. `check.mjs` is the only module with I/O: it reads files under
 `<root>/.sdcorejs/projects/<slug>/` or stdin, calls the helpers, prints one JSON
@@ -26,17 +28,19 @@ verdict `{command, root, valid, errors, result}` and never writes. Exit codes:
 The skill-pack root is the nearest ancestor directory of the skill file that contains `_refs/`.
 Run `node <pack-root>/_refs/product/task-breakdown/check.mjs <command> --root <target-root> [args]`.
 `<target-root>` is the repository resolved in G0, never the working directory.
-Commands: `project`, `tasks`, `scan`, `sources`, `balance`, `plan-approve`,
+Commands: `project`, `tasks`, `presentation`, `scan`, `sources`, `balance`, `plan-approve`,
 `plan-verify`, `drift`, `merge`, `report`.
 `check.mjs --help` (also `-h` or `help`) prints the synopsis, stdin and purpose of every
 command and needs no `--root`.
 
+- `tasks -` selects the configured layout for each task and returns the document to write. `tasks <file>` recomputes stored selections. On `PRESENTATION_STALE`, review the input and regenerate with `tasks -`. Removing `rendering.presentation` before regeneration restores the previous format.
+- `presentation -` previews the selection without writing. Supply JSON with `kind`, `data` and optional `rendering` and `thresholds`. For a task, the CLI also accepts `task`, `siblings` and its mapped `ticket_key`.
 - Cite the command and its verdict at the gate that needs it.
 - Run the check on the exact bytes before writing, then check the written file.
 - An invalid verdict blocks the write until the input is fixed and the check passes.
 - `NOT RUN` is valid only with the attempted command and its error or permission denial.
 - A missing `check.mjs` is a skill-pack defect: stop and report it, never record it as `NOT RUN`.
-- Without the check CLI, tracker writes fall back to copy-paste drafts.
+- Without the check CLI, tracker writes fall back to copy-paste drafts. Mark each as an unverified manual draft and report the command error or pack defect. Resume checked writes when the official CLI is available.
 
 ## Inputs
 
@@ -64,14 +68,14 @@ point and cites its evidence.
 Resolve the target repository with `resolveArtifactOwner` from
 `_refs/shared/repository-contract.mjs`; never infer it from the current working
 directory. Resolve the project from the input (key prefix, board, link domain)
-against `.sdcorejs/projects/*/project.md`. One match: use it. Several or none:
+against `.sdcorejs/projects/*/project.md`. With one match, confirm the resolved project in the G0 reply. Carry forward an explicit project selection. With several matches or none,
 offer the existing projects plus "new project". A new project runs the first-run
 wizard in `_refs/product/project-workspace.md`. Create the run id of this run
 (for example `run-<UTC timestamp>`) and keep it for every later gate.
 
 **Stop:** The first reply in this mode covers G0 only and then stops for the user. Do not inventory stories or draft tasks before the project is resolved or created. Reading tracker metadata to prefill the wizard is allowed.
 
-**Evidence:** `check project -` on the preview bytes before writing, then `check project <file>`.
+**Evidence:** Run `check project - --kind project` or `check project - --kind task-breakdown-config` on the preview bytes, then `check project <file>` on the written file.
 
 ### G1 · Intake
 
@@ -88,11 +92,14 @@ Only the redacted text is used. Show the `result.table` of `check sources -` ver
 
 List the stories with status, existing child tickets and skill markers. Skip
 done or cancelled stories unless the user includes them. Ask which roles to
-break down; default to the roles detected in the sources.
+break down, using the roles detected in the sources as the default. Keep the
+accepted in-scope requirement IDs and selected role IDs in the run inventory.
+Both lists need at least one entry. For example, a single story might yield
+`{"requirements":[{"id":"AC-1"},{"id":"AC-2"}],"roles":["fe","be"]}`.
 
-**Stop:** do not draft tasks before the existing child tickets are known.
+**Stop:** do not draft tasks before the existing child tickets are known. An unreadable or partial child list is unknown. An empty inventory requires a complete read of every page or a current complete export. Record the affected story and the missing access or page.
 
-**Evidence:** the inventory table (story, status, existing child tickets, roles).
+**Evidence:** the inventory table (story, status, existing child tickets, in-scope requirements, selected roles).
 
 ### G3 · Reading mode
 
@@ -108,12 +115,19 @@ Read sequentially only when subagents are unsupported or unknown, or when
 
 For each story, read the relevant PRD sections, API specification, and code when
 available. Produce tasks per role in the fixed format, each with its rubric
-breakdown, plus the PRD coverage list. Each in-scope requirement maps to a task
-or to an exclusion with a reason.
+breakdown, concrete work items and testable done criteria. Map each G2
+requirement for each selected role to a task or an exclusion with a reason.
+Leave `suggested_assignee` empty or omit it until G5.
 
 **Stop:** fix every error before showing the drafts.
 
-**Evidence:** `check tasks - --slug <slug> --scope <scope>` on the data block (format, confidence, coverage, points recomputed from the breakdown).
+**Evidence:** run `check tasks - --stage draft --slug <slug> --scope <scope>`
+with `{data, inventory}` on stdin. Supply `inventory` from the accepted G2
+record independently of the candidate's `data.coverage`. This checks format,
+confidence, coverage and points recomputed from the validated project weights.
+Keep the returned `data.rubric_weights` with the draft and retain
+`result.rubric_proof` independently in the host session for this project and
+scope. Use that proof for edits within the same run.
 
 ### G5 · Capacity
 
@@ -125,26 +139,38 @@ or to leave the assignees empty.
 
 **Stop:** Do not suggest assignees before every roster member has an availability answer.
 
-**Evidence:** `check balance -` (suggestions with reasons and the load table).
+**Evidence:** `check balance -` returns assignments, the load table and
+`result.unassigned` with each unresolved task ID and its reason. Carry these
+reasons into the proposal when the user chooses to leave tasks unassigned.
 
 ### G6 · Proposal
 
 Show the proposal table (task, story, role, size, assignee, waiting on) and the
-load table, then ask for approval with `user.approve` as its own question.
-Re-run the checks after every edit.
+load table. For a task the user chose to leave unassigned, show the reason and
+set `meta.suggested_assignee` to `"Unassigned"` and `meta.unassigned_reason`
+to that reason. Ask for approval of the proposal, including those dispositions,
+with `user.approve` as its own question. Re-run the checks after every edit.
 
 **Stop:** Do not write `tasks/<scope>.md` before the proposal is approved.
 
-**Evidence:** `check tasks -` returns `result.document`; write it exactly, then run `check tasks <file>`.
+**Evidence:** run `check tasks - --stage proposal --slug <slug> --scope <scope>`
+with `--rubric-proof <G4-proof>` from the host session and `{data, inventory}`
+on stdin. After approval write the returned
+`result.document` exactly, then run `check tasks <file> --stage proposal` with
+the same proof and `{inventory}` from G2 on stdin again. A plain
+`check tasks <file>` validates the stored rubric. Historical schema-v1
+documents without a snapshot use unit weights. A saved proposal with recorded
+weights needs the host's G4 proof or an existing write plan that binds that rubric.
 
 ### G7 · Tracker write
 
 Run only when the user asked for tracker writes, and follow the tracker write
-gate below.
+gate below. Omit tracker assignee fields for a task approved as unassigned.
 
 **Stop:** no tracker write before the write plan is approved in its own answer.
 
-**Evidence:** `check plan-approve`, then for each operation `check drift`, `check plan-verify`, `check merge` and `check drift --after-write`.
+**Evidence:** cite the native preview, separate approval, conditional request and
+verified read-back from the tracker write gate below. Report each draft or pending item.
 
 ### G8 · Report
 
@@ -182,31 +208,21 @@ that bypass mode or allowlists can remove, so they never count as approval.
 A menu choice or an instruction to write is intent, not approval of a write plan.
 Never overwrite a whole ticket description.
 
-1. Re-read the tracker and check existing child tickets and markers. A child
-   ticket that already covers a task is reused, never duplicated.
-2. Show every operation (target ticket or parent, title, assignee, fields, the
-   region that will change) and ask for approval of exactly that list. Only
-   `create` and `update` exist; status, transition, resolution, and delete
-   fields are rejected.
-3. After approval, run `check plan-approve` with the current content of every
-   ticket to update on stdin. The CLI takes the fingerprints and puts them in
-   the hashed operations; write its `result.document` exactly. The approval is
-   bound to the run id. A target repository without a Git revision cannot carry
-   an approval: write nothing to the tracker and render copy-paste drafts.
-4. For each operation: re-read the ticket, `check drift`, `check plan-verify`, `check merge`, write exactly the merge output, then read the ticket back.
-   - When `check drift` reports a change, cancel that operation and ask again.
-   - Check the read-back with `check drift --after-write`: content outside the
-     region must be unchanged and the region must match the approved task.
-   - After a `create`, store the new ticket key in the data block's `tickets`
-     right away (`check tasks -`, then write `result.document`) before the next
-     operation, so a partial failure cannot create a duplicate on the re-run.
-5. When `check merge` finds a secret-shaped value outside the owned region,
-   write nothing to that ticket, render a copy-paste draft and warn the user.
-6. Never delete a ticket and never change its status. An ambiguous duplicate
-   (two markers or two mappings for one task id) stops the run and asks.
+Load `_refs/product/task-breakdown/tracker-write.md` at G7. Show every operation
+with its destination, fields, assignee, marker style and exact rendered change.
+Obtain the user's separate approval of that preview. The host retains that
+decision in memory and checks the current task again before each native action.
 
-When `tracker.write` resolves to its fallback, render the approved ticket
-drafts for copy-paste and say plainly that nothing was written.
+The historical update walkthrough describes the common order of work.
+
+> For each operation: re-read the ticket, `check drift`, `check plan-verify`, `check merge`, write exactly the merge output, then read the ticket back.
+
+At G7 the staged native checks implement that order. For a create the
+pre-read covers the parent's complete child inventory. For an update the
+provider must compare and swap the approved revision. A create requires an
+atomic, stable idempotency key. Only a verified post-write observation permits
+recording the ticket mapping. With missing authority or provider support,
+return copy-paste drafts and report whether any earlier operation was verified.
 
 ## Re-runs
 

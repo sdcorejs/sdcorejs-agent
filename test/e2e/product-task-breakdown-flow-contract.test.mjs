@@ -156,3 +156,11 @@ test('case-task-breakdown-flow-source-guidance: drift between the refs and the C
   for (const [index, mutated] of mutations.entries()) assert.ok(sourceGuidanceProblems(mutated, facts).length > 0, `mutation ${index} not detected`);
   assert.ok(sourceGuidanceProblems(texts, { ...facts, commands: [...facts.commands, 'extra'] }).length > 0, 'a new CLI command must be listed in the ref');
 });
+
+test('case-task-breakdown-cli-native: G7 directs the host to conditional updates and idempotent creation', async () => {
+  const { ref } = await readAll();
+  assert.ok(ref.includes('_refs/product/task-breakdown/tracker-write.md'));
+  const native = await readFile(new URL('../../_refs/product/task-breakdown/tracker-write.md', import.meta.url), 'utf8');
+  for (const phrase of ['--stage preview', '--stage approve', '--stage pre-write', '--stage post-write', 'if_revision',
+    'idempotency_key', 'readback-required', 'issue_tracker_write', 'pending', 'copy-paste']) assert.ok(native.includes(phrase), phrase);
+});

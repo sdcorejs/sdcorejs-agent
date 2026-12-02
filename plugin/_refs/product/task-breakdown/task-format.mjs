@@ -2,8 +2,12 @@
 // Validators check keys, not display labels, so every language renders the same contract.
 import { parseApprovedFrontmatter } from '../../shared/approved-artifact.mjs';
 import { isSafeProjectSegment } from '../../shared/artifact-paths.mjs';
-import { scanSecrets } from './safety.mjs';
-import { scoreTask } from './sizing.mjs';
+import { BLOCK_IDS, CALLOUT_ORDER, CAPABILITIES, presentationDrift, taskPresentationData } from '../../shared/output-presentation.mjs';
+import { exactDigest } from './identity.mjs';
+import { scanSecrets, verifyWritePlan } from './safety.mjs';
+import { effectiveRubricWeights, scoreTask } from './sizing.mjs';
+import { RICH_NODE_TYPES_V1, renderTaskV1, taskHeadingV1 } from './task-render-v1.mjs';
+import { findFencedBlocks, humanTextEnd, machineDataWrapper } from '../../shared/context-block.mjs';
 
 export const TASK_SECTION_KEYS = Object.freeze([
   'tldr',
@@ -63,6 +67,8 @@ export const SECTION_LABELS = Object.freeze({
 });
 
 const NONE_LABELS = Object.freeze({ vi: 'Không có', en: 'None' });
+const UNASSIGNED = 'Unassigned';
+const PLACEHOLDERS = new Set([...Object.values(NONE_LABELS), 'N/A', 'NA', 'TBD', 'TBA', 'TODO', 'pending', 'not applicable', 'placeholder'].map((label) => label.toLowerCase()));
 
 export const REPORT_COLUMNS = Object.freeze([
   { key: 'ticket', label: { vi: 'Ticket', en: 'Ticket' } },
@@ -83,6 +89,19 @@ function issue(code, path, message) {
 
 function isText(value) {
   return typeof value === 'string' && value.trim() !== '';
+}
+
+export function isUnassigned(value) {
+  return isText(value) && value.trim().toLowerCase() === UNASSIGNED.toLowerCase();
+}
+
+function hasDetail(value) {
+  if (!isText(value)) return false;
+  return value.split(/\r?\n/u).some((line) => {
+    const content = line.trim().replace(/^(?:\d+[.)]|[-*+])\s+/u, '').replace(/^\[[ xX]\]\s*/u, '')
+      .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '').toLowerCase();
+    return content.length > 0 && !PLACEHOLDERS.has(content);
+  });
 }
 
 /** Label written into an empty section so readers know it was checked. */
@@ -112,11 +131,33 @@ function validateConfidence(confidence, errors) {
   }
 }
 
+function validTaskPresentation(selection) {
+  const knownBlock = (id) => BLOCK_IDS.task.includes(id);
+  return selection?.version === 1 && selection.kind === 'task' && ['compact', 'standard', 'lanes'].includes(selection.layout)
+    && Array.isArray(selection.blocks) && selection.blocks.every((block) => knownBlock(block?.id))
+    && Array.isArray(selection.callouts) && selection.callouts.every((group) =>
+      CALLOUT_ORDER.includes(group?.severity) && Array.isArray(group.blocks) && group.blocks.every(knownBlock))
+    && Array.isArray(selection.fallbacks) && selection.fallbacks.every((entry) => knownBlock(entry?.id) && CAPABILITIES.includes(entry.capability));
+}
+
+function validStates(states) {
+  return Array.isArray(states) && states.every((state) => isText(state?.id)
+    && Array.isArray(state.transitions) && state.transitions.every((edge) => isText(edge?.from) && isText(edge?.to))
+    && Array.isArray(state.source_refs) && state.source_refs.length > 0 && state.source_refs.every(isText));
+}
+
 /** Validate one task: header meta plus twelve keyed sections in fixed order, none left blank. */
-export function validateTask(task) {
+export function validateTask(task, { stage } = {}) {
   const errors = [];
+  if (task?.presentation !== undefined && !validTaskPresentation(task.presentation)) {
+    errors.push(issue('PRESENTATION_INVALID', 'presentation', 'store a version 1 task selection from the presentation selector'));
+  }
+  if (task?.states !== undefined && !validStates(task.states)) {
+    errors.push(issue('TASK_STATES_INVALID', 'states', 'each state needs an id, from/to transitions and non-empty source references'));
+  }
   const meta = task?.meta ?? {};
   for (const key of TASK_META_KEYS) {
+    if (key === 'suggested_assignee' && stage === 'draft') continue;
     const value = meta[key];
     const empty = value === undefined || value === null || (typeof value === 'string' && value.trim() === '') ||
       (Array.isArray(value) && value.length === 0);
@@ -129,6 +170,13 @@ export function validateTask(task) {
     errors.push(issue('META_INVALID', 'meta.size_points', 'size_points must be a Fibonacci point (1, 2, 3, 5, 8, 13)'));
   }
   validateConfidence(meta.confidence, errors);
+  if (stage === 'proposal') {
+    if (isUnassigned(meta.suggested_assignee) && !hasDetail(meta.unassigned_reason)) {
+      errors.push(issue('UNASSIGNED_REASON_REQUIRED', 'meta.unassigned_reason', 'record the reason for the approved unassigned disposition'));
+    } else if (!hasDetail(meta.suggested_assignee)) {
+      errors.push(issue('ASSIGNEE_INVALID', 'meta.suggested_assignee', 'provide an assignee name or the explicit Unassigned disposition'));
+    }
+  }
 
   const sections = Array.isArray(task?.sections) ? task.sections : [];
   const keys = sections.map((section) => section?.key);
@@ -144,7 +192,9 @@ export function validateTask(task) {
     errors.push(issue('SECTION_ORDER_INVALID', 'sections', `sections must follow ${TASK_SECTION_KEYS.join(', ')}`));
   }
   for (const section of sections) {
-    if (!isText(section?.content)) errors.push(issue('SECTION_EMPTY', `sections.${String(section?.key)}`, 'write the None label instead of leaving a section blank'));
+    if (stage && ['work_items', 'done_criteria'].includes(section?.key) && !hasDetail(section.content)) {
+      errors.push(issue('SECTION_DETAIL_REQUIRED', `sections.${section.key}`, 'describe the work to perform or a testable outcome for this task'));
+    } else if (!isText(section?.content)) errors.push(issue('SECTION_EMPTY', `sections.${String(section?.key)}`, 'write the None label instead of leaving a section blank'));
   }
   return { valid: errors.length === 0, errors };
 }
@@ -163,6 +213,53 @@ export function validatePrdCoverage({ requirements = [], tasks = [], exclusions 
     }
   }
   return { valid: missing.length === 0, missing };
+}
+
+function inventoryIds(scope, path, errors) {
+  const requirements = Array.isArray(scope?.requirements) ? scope.requirements.map((entry) => entry?.id) : [];
+  const roles = Array.isArray(scope?.roles) ? scope.roles : [];
+  const ids = { requirements: new Set(requirements), roles: new Set(roles) };
+  if (!requirements.length || ids.requirements.size !== requirements.length || !requirements.every(isText)) {
+    errors.push(issue('INVENTORY_INVALID', `${path}.requirements`, 'provide a nonempty list of requirements with distinct IDs'));
+  }
+  if (!roles.length || ids.roles.size !== roles.length || !roles.every(isSafeProjectSegment)) {
+    errors.push(issue('INVENTORY_INVALID', `${path}.roles`, 'provide a nonempty list of distinct selected role IDs'));
+  }
+  return ids;
+}
+
+function coverageErrors(coverage, tasks, stage, inventory) {
+  const errors = [];
+  let scope = coverage;
+  const exclusions = coverage.exclusions ?? [];
+  if (stage) {
+    const accepted = inventoryIds(inventory, 'inventory', errors);
+    const candidate = inventoryIds(coverage, 'data.coverage', errors);
+    if (errors.length) return errors;
+    for (const key of ['requirements', 'roles']) {
+      if (candidate[key].size !== accepted[key].size || [...accepted[key]].some((id) => !candidate[key].has(id))) {
+        errors.push(issue('INVENTORY_MISMATCH', `data.coverage.${key}`, `candidate ${key} must match the accepted G2 inventory`));
+      }
+    }
+    if (!Array.isArray(exclusions) || exclusions.some((entry) =>
+      !accepted.requirements.has(entry?.requirement_id) || !accepted.roles.has(entry?.role) || !hasDetail(entry?.reason))) {
+      errors.push(issue('EXCLUSION_INVALID', 'data.coverage.exclusions', 'each exclusion needs an accepted requirement, selected role and concrete reason'));
+      return errors;
+    }
+    tasks.forEach((task, index) => {
+      if (!accepted.roles.has(task?.meta?.role)) errors.push(issue('TASK_ROLE_INVALID', `tasks[${index}].meta.role`, 'the task role must be selected at G2'));
+      if (!Array.isArray(task?.covers) || task.covers.some((id) => !accepted.requirements.has(id))) {
+        errors.push(issue('TASK_COVERS_INVALID', `tasks[${index}].covers`, 'list the accepted requirement IDs this task covers'));
+      }
+    });
+    scope = inventory;
+  }
+  const result = validatePrdCoverage({
+    requirements: scope.requirements ?? [], roles: scope.roles ?? [], exclusions,
+    tasks: tasks.map((task) => ({ role: task?.meta?.role, covers: task?.covers })),
+  });
+  for (const missing of result.missing) errors.push(issue('COVERAGE_MISSING', 'data.coverage', `${missing.requirement_id} has no ${missing.role} task or exclusion`));
+  return errors;
 }
 
 function cell(value) {
@@ -185,6 +282,8 @@ export function renderReport(rows, { language = 'vi' } = {}) {
 export const TASKS_DATA_FENCE = 'json sdcorejs-task-breakdown';
 export const WRITE_PLAN_FENCE = 'json sdcorejs-write-plan';
 export const RICH_NODE_TYPES = Object.freeze(['heading', 'paragraph', 'text', 'bulletList', 'listItem', 'table', 'tableRow', 'tableCell', 'codeBlock']);
+// Presentation v1 also supports native panels, disclosures, checklists, ordered lists and rules.
+export { RICH_NODE_TYPES_V1 };
 
 const META_LABELS = Object.freeze({
   vi: Object.freeze({ role: 'Vai trò', size: 'Size', confidence: 'Độ tin cậy', assignee: 'Đề xuất assignee', sources: 'Nguồn', waiting_on: 'Đang chờ' }),
@@ -203,6 +302,7 @@ function confidenceText(confidence) {
 }
 
 function taskHeading(task) {
+  if (task?.presentation?.version === 1) return taskHeadingV1(task);
   const title = isText(task?.title) ? ` · ${task.title.trim()}` : '';
   return `${task?.meta?.task_id ?? ''}${title}`;
 }
@@ -274,7 +374,8 @@ function contentNodes(markdown) {
  * Render one task deterministically. format "text" returns Markdown; format
  * "rich-json" returns rich document nodes built from RICH_NODE_TYPES only.
  */
-export function renderTask(task, { language = 'en', format = 'text' } = {}) {
+export function renderTask(task, { language = 'en', format = 'text', siblings = [], ticket_key: ticketKey = null, checkbox_supported: checkboxSupported = true } = {}) {
+  if (task?.presentation?.version === 1) return renderTaskV1(task, { language, format, siblings, ticket_key: ticketKey, checkbox_supported: checkboxSupported });
   const sections = Array.isArray(task?.sections) ? task.sections : [];
   if (format === 'rich-json') {
     const nodes = [
@@ -296,17 +397,38 @@ export function renderTask(task, { language = 'en', format = 'text' } = {}) {
   return parts.join('\n\n');
 }
 
-function renderedTasks(data) {
-  const language = data?.language ?? 'en';
-  return (Array.isArray(data?.tasks) ? data.tasks : []).map((task) => renderTask(task, { language, format: 'text' })).join('\n\n');
+export function taskRenderOptions(data, task, rendering = {}) {
+  return { language: data.language ?? 'en', siblings: data.tasks, ticket_key: data.tickets?.[task?.meta?.task_id]?.key ?? null,
+    checkbox_supported: rendering.checkbox_supported !== false };
+}
+
+export function taskPresentationInput(data, task, rendering) {
+  return { kind: 'task', data: taskPresentationData(task, taskRenderOptions(data, task, rendering)), rendering, thresholds: rendering.thresholds };
+}
+
+function renderedTasks(data, rendering) {
+  const tasks = Array.isArray(data?.tasks) ? data.tasks : [];
+  return tasks.map((task) => renderTask(task, taskRenderOptions(data, task, rendering))).join('\n\n');
 }
 
 function fence(info, value) {
   return `\`\`\`${info}\n${JSON.stringify(value, null, 2)}\n\`\`\``;
 }
 
+function documentIntroduction(data, id) {
+  const parts = [`# ${data.title ?? id}`];
+  if (isText(data.preamble)) parts.push(data.preamble.replace(/\r\n?/gu, '\n').trim());
+  // Keep assignment decisions in the preamble so v1 readers reproduce the same task sections.
+  for (const task of Array.isArray(data.tasks) ? data.tasks : []) {
+    if (isUnassigned(task?.meta?.suggested_assignee) && isText(task.meta.unassigned_reason)) {
+      parts.push(`- ${task.meta.task_id} · ${UNASSIGNED} (${task.meta.unassigned_reason})`);
+    }
+  }
+  return parts.join('\n\n');
+}
+
 /** Full tasks/<scope>.md text: lifecycle frontmatter, title, preamble, rendered tasks and data blocks. */
-export function renderTasksDocument({ data, write_plans: writePlans = [] } = {}) {
+export function renderTasksDocument({ data, write_plans: writePlans = [], rendering = {} } = {}) {
   if (!data || typeof data !== 'object') throw new TypeError('data must be the task-breakdown data block');
   const id = `task-breakdown-${data.project_slug}-${data.scope}`;
   const frontmatter = [
@@ -323,22 +445,47 @@ export function renderTasksDocument({ data, write_plans: writePlans = [] } = {})
     `redaction_applied: ${data.redaction_applied === true}`,
     '---',
   ].join('\n');
-  const parts = [frontmatter, `# ${data.title ?? id}`];
-  if (isText(data.preamble)) parts.push(data.preamble.replace(/\r\n?/gu, '\n').trim());
-  const tasks = renderedTasks(data);
+  const parts = [frontmatter, documentIntroduction(data, id)];
+  const tasks = renderedTasks(data, rendering);
   if (tasks) parts.push(tasks);
+  const v1 = (Array.isArray(data.tasks) ? data.tasks : []).some((task) => task?.presentation?.version === 1);
+  const wrapper = v1 ? machineDataWrapper({ language: data.language, collapsible: rendering?.collapsible === true }) : null;
+  if (wrapper) parts.push(wrapper.open);
   parts.push(fence(TASKS_DATA_FENCE, data));
   for (const block of writePlans) parts.push(fence(WRITE_PLAN_FENCE, block));
+  if (wrapper?.close) parts.push(wrapper.close);
   return `${parts.join('\n\n')}\n`;
 }
 
-function fencedBlocks(text, info) {
-  const pattern = new RegExp(`^\`\`\`${info.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}\\n([\\s\\S]*?)\\n\`\`\`$`, 'gmu');
-  return [...text.matchAll(pattern)].map((match) => ({ index: match.index, raw: match[1] }));
+// A v1 document has a generated introduction and exactly one machine wrapper.
+// Its machine section may contain only the data fence and write-plan fences.
+function readPresentationBody(text, head, data, dataBlock, planBlocks, fences, errors, rendering) {
+  const start = humanTextEnd(text, dataBlock.index);
+  const forms = rendering?.presentation === 1 ? [rendering.collapsible === true] : [false, true];
+  const wrapper = forms.map(collapsible => machineDataWrapper({ language: data.language, collapsible }))
+    .find(({ open }) => text.slice(start, dataBlock.index) === open + '\n\n');
+  let end = dataBlock.end;
+  let validTail = true;
+  for (const block of planBlocks) {
+    if (block.index < end || text.slice(end, block.index).trim()) validTail = false;
+    end = block.end;
+  }
+  const duplicateMarker = [...text.slice(0, start).matchAll(/^<!-- sdcorejs:machine-data -->$/gmu)]
+    .some(({ index }) => !fences.some(fence => index >= fence.index && index < fence.end));
+  if (!wrapper || duplicateMarker || !validTail || text.slice(end).trim() !== wrapper.close) {
+    errors.push(issue('RENDER_MISMATCH', 'rendered', 'the machine data wrapper must enclose exactly the stored data and write plans'));
+  }
+  const id = `task-breakdown-${data.project_slug}-${data.scope}`;
+  const introduction = '\n' + documentIntroduction(data, id) + '\n\n';
+  if (!head || !text.startsWith(introduction, head[0].length)) {
+    errors.push(issue('RENDER_MISMATCH', 'rendered', 'the document introduction must match the stored preamble and assignment notes'));
+    return '';
+  }
+  return text.slice(head[0].length + introduction.length, start).trim();
 }
 
 /** Parse a tasks document into frontmatter, data block, write plan blocks and the rendered task text. */
-export function parseTasksDocument(text) {
+export function parseTasksDocument(text, { rendering } = {}) {
   const normalized = String(text ?? '').replace(/\r\n?/gu, '\n');
   const errors = [];
   let frontmatter = null;
@@ -347,7 +494,12 @@ export function parseTasksDocument(text) {
   else {
     try { frontmatter = parseApprovedFrontmatter(head[1]); } catch (error) { errors.push(issue('FRONTMATTER_INVALID', '(root)', error.message)); }
   }
-  const dataBlocks = fencedBlocks(normalized, TASKS_DATA_FENCE);
+  const fences = findFencedBlocks(normalized);
+  // Task data has a fixed triple-backtick wire format. Other fenced examples are human content.
+  const machineBlocks = (info) => fences.filter(block => block.info === info &&
+    normalized.startsWith('```' + info + '\n', block.index) && normalized.slice(block.end - 4, block.end) === '\n```');
+  const dataBlocks = machineBlocks(TASKS_DATA_FENCE);
+  const planBlocks = machineBlocks(WRITE_PLAN_FENCE);
   let data = null;
   if (dataBlocks.length === 0) errors.push(issue('DATA_BLOCK_MISSING', '(root)', `a \`\`\`${TASKS_DATA_FENCE} block is required`));
   if (dataBlocks.length > 1) errors.push(issue('DATA_BLOCK_DUPLICATE', '(root)', 'exactly one data block is allowed'));
@@ -355,14 +507,18 @@ export function parseTasksDocument(text) {
     try { data = JSON.parse(dataBlocks[0].raw); } catch (error) { errors.push(issue('DATA_BLOCK_INVALID', 'data', error.message)); }
   }
   const writePlans = [];
-  for (const [index, block] of fencedBlocks(normalized, WRITE_PLAN_FENCE).entries()) {
+  for (const [index, block] of planBlocks.entries()) {
     try { writePlans.push(JSON.parse(block.raw)); } catch (error) { errors.push(issue('WRITE_PLAN_INVALID', `write_plans[${index}]`, error.message)); }
   }
   let rendered = null;
   if (data && dataBlocks.length >= 1 && Array.isArray(data.tasks) && data.tasks.length > 0) {
-    const firstHeading = `## ${taskHeading(data.tasks[0])}`;
-    const start = normalized.indexOf(`\n${firstHeading}\n`);
-    rendered = start === -1 || start > dataBlocks[0].index ? '' : normalized.slice(start + 1, dataBlocks[0].index).trim();
+    if (data.tasks.some(task => task?.presentation?.version === 1)) {
+      rendered = readPresentationBody(normalized, head, data, dataBlocks[0], planBlocks, fences, errors, rendering);
+    } else {
+      const firstHeading = `## ${taskHeading(data.tasks[0])}`;
+      const start = normalized.indexOf(`\n${firstHeading}\n`);
+      rendered = start === -1 || start > dataBlocks[0].index ? '' : normalized.slice(start + 1, dataBlocks[0].index).trim();
+    }
   }
   return { frontmatter, data, write_plans: writePlans, rendered, errors };
 }
@@ -379,10 +535,15 @@ function taskIdsOf(data) {
  * points recomputed from the rubric breakdown, PRD coverage, ticket mapping,
  * rendered text, write plan blocks, secrets, and task ids reused by sibling files.
  */
-export function validateTasksDocument(text, { project_slug: projectSlug, scope, siblings = [] } = {}) {
-  const parsed = parseTasksDocument(text);
+export function validateTasksDocument(text, { project_slug: projectSlug, scope, siblings = [], stage, inventory,
+  rubric_proof: expectedRubric, require_rubric_proof: requireRubricProof = false, rendering } = {}) {
+  const parsed = parseTasksDocument(text, { rendering });
   const errors = [...parsed.errors];
   const { frontmatter, data } = parsed;
+  let rubricProof;
+  let unitWeights = false;
+  const siblingTicketKeys = new Set();
+  if (stage && !Array.isArray(data?.tasks)) errors.push(issue('DATA_BLOCK_INVALID', 'data.tasks', 'staged task data must include a tasks array'));
   if (!isSafeProjectSegment(projectSlug) || !isSafeProjectSegment(scope)) errors.push(issue('SCOPE_MISMATCH', '(options)', 'project_slug and scope must be safe project segments'));
   if (frontmatter) {
     const expected = {
@@ -403,54 +564,104 @@ export function validateTasksDocument(text, { project_slug: projectSlug, scope, 
   if (data) {
     if (data.schema_version !== 1) errors.push(issue('DATA_SCHEMA_UNSUPPORTED', 'data.schema_version', 'only schema_version 1 is supported'));
     if (data.project_slug !== projectSlug || data.scope !== scope) errors.push(issue('SCOPE_MISMATCH', 'data', `data block belongs to ${data.project_slug}/${data.scope}`));
+    let weights;
+    try {
+      const stored = Object.hasOwn(data, 'rubric_weights');
+      weights = effectiveRubricWeights(data.rubric_weights, { complete: stored });
+      unitWeights = Object.values(weights).every(weight => weight === 1);
+      if (stored) rubricProof = exactDigest(['task-breakdown-rubric', projectSlug, scope, weights]);
+    } catch (error) {
+      errors.push(issue('RUBRIC_WEIGHTS_INVALID', 'data.rubric_weights', error.message));
+    }
+    if (expectedRubric !== undefined && expectedRubric !== rubricProof) {
+      errors.push(issue('RUBRIC_PROOF_MISMATCH', 'data.rubric_weights', 'the rubric differs from the draft retained for this project and scope'));
+    }
     const tasks = Array.isArray(data.tasks) ? data.tasks : [];
     const seen = new Set();
     const retired = new Set((Array.isArray(data.tombstones) ? data.tombstones : []).map((entry) => entry?.task_id));
     tasks.forEach((task, index) => {
-      for (const error of validateTask(task).errors) errors.push({ ...error, path: `tasks[${index}].${error.path}` });
+      const taskErrors = validateTask(task, { stage }).errors;
+      for (const error of taskErrors) errors.push({ ...error, path: `tasks[${index}].${error.path}` });
+      if (rendering !== undefined && task?.presentation !== undefined && !taskErrors.some(({ code }) => code === 'PRESENTATION_INVALID')) {
+        const at = `tasks[${index}].presentation`;
+        if (rendering.presentation !== 1) {
+          errors.push(issue('PRESENTATION_STALE', at, 'presentation is stored but rendering.presentation is off; run check tasks - to render again'));
+        } else {
+          try {
+            const drift = presentationDrift(task.presentation, taskPresentationInput(data, task, rendering));
+            if (!drift.current) errors.push(issue(drift.code, at, 'task data or rendering options changed; run check tasks - to render again'));
+          } catch (error) {
+            errors.push(issue('PRESENTATION_INPUT_INVALID', at, error.message));
+          }
+        }
+      }
       const id = task?.meta?.task_id;
       if (seen.has(id)) errors.push(issue('TASK_ID_DUPLICATE', `tasks[${index}]`, `${id} appears twice`));
       seen.add(id);
       if (retired.has(id)) errors.push(issue('TASK_ID_REUSED', `tasks[${index}]`, `${id} is tombstoned in this document`));
       try {
-        if (scoreTask(task?.breakdown).points !== task?.meta?.size_points) {
+        if (weights && scoreTask(task?.breakdown, { weights }).points !== task?.meta?.size_points) {
           errors.push(issue('POINTS_MISMATCH', `tasks[${index}].meta.size_points`, 'size_points must equal the score of the stored rubric breakdown'));
         }
       } catch (error) {
         errors.push(issue('BREAKDOWN_INVALID', `tasks[${index}].breakdown`, error.message));
       }
     });
-    const coverage = data.coverage ?? {};
-    const result = validatePrdCoverage({
-      requirements: coverage.requirements ?? [],
-      exclusions: coverage.exclusions ?? [],
-      roles: coverage.roles ?? [],
-      tasks: tasks.map((task) => ({ task_id: task?.meta?.task_id, role: task?.meta?.role, covers: task?.covers })),
-    });
-    for (const missing of result.missing) errors.push(issue('COVERAGE_MISSING', 'data.coverage', `${missing.requirement_id} has no ${missing.role} task or exclusion`));
-    for (const id of Object.keys(data.tickets ?? {})) {
+    errors.push(...coverageErrors(data.coverage ?? {}, tasks, stage, inventory));
+    const ticketKeys = new Set();
+    for (const [id, mapping] of Object.entries(data.tickets ?? {})) {
       if (!seen.has(id)) errors.push(issue('TICKET_UNKNOWN_TASK', `data.tickets.${id}`, 'ticket mapping must point to a task of this document'));
+      if (isText(mapping?.key)) {
+        if (ticketKeys.has(mapping.key)) errors.push(issue('TICKET_KEY_DUPLICATE', `data.tickets.${id}`, 'another task already maps to this ticket'));
+        ticketKeys.add(mapping.key);
+      }
     }
     for (const sibling of siblings) {
       const other = parseTasksDocument(sibling?.text);
       if (!other.data) { errors.push(issue('SIBLING_INVALID', sibling?.path ?? '(sibling)', 'sibling tasks document has no readable data block')); continue; }
       const otherIds = taskIdsOf(other.data);
       for (const id of seen) if (otherIds.has(id)) errors.push(issue('TASK_ID_REUSED', sibling.path, `${id} is already used or tombstoned in ${sibling.path}`));
+      for (const mapping of Object.values(other.data.tickets ?? {})) {
+        if (!isText(mapping?.key)) continue;
+        siblingTicketKeys.add(mapping.key);
+        if (ticketKeys.has(mapping.key)) errors.push(issue('TICKET_KEY_DUPLICATE', sibling.path, 'another scope of this project already maps to this ticket'));
+      }
     }
-    if (tasks.length > 0 && parsed.rendered !== renderedTasks(data)) {
-      errors.push(issue('RENDER_MISMATCH', 'rendered', 'rendered task sections must equal renderTask of the data block; render the document again'));
+    if (tasks.length > 0 && !errors.some(({ code }) => ['PRESENTATION_INVALID', 'TASK_STATES_INVALID', 'PRESENTATION_INPUT_INVALID'].includes(code))) {
+      try {
+        if (parsed.rendered !== renderedTasks(data, rendering)) {
+          errors.push(issue('RENDER_MISMATCH', 'rendered', 'rendered task sections must equal renderTask of the data block; render the document again'));
+        }
+      } catch (error) {
+        errors.push(issue('RENDER_MISMATCH', 'rendered', error.message));
+      }
     }
   }
   const runs = new Set();
+  let approvedRubric = false;
   parsed.write_plans.forEach((block, index) => {
     if (typeof block?.run_id !== 'string' || block.run_id.trim() === '') errors.push(issue('WRITE_PLAN_INVALID', `write_plans[${index}]`, 'run_id is required'));
     else if (runs.has(block.run_id)) errors.push(issue('WRITE_PLAN_DUPLICATE_RUN', `write_plans[${index}]`, `two write plan blocks for ${block.run_id}`));
     runs.add(block?.run_id);
+    if (block?.approval?.status === 'approved') {
+      const verified = verifyWritePlan(block);
+      if (!verified.valid) errors.push(issue('APPROVAL_INVALID', `write_plans[${index}]`, verified.reason));
+      else if (block.approval.artifact.metadata.rubric_proof === rubricProof) approvedRubric = true;
+      // A historical unit-weight approval can coexist with an explicit unit snapshot.
+      // Only an approval carrying the current proof can attest the saved G4 rubric.
+      else if (block.approval.artifact.metadata.rubric_proof !== undefined || !unitWeights) {
+        errors.push(issue('RUBRIC_APPROVAL_MISMATCH', `write_plans[${index}]`, 'the document rubric differs from the approved write plan'));
+      }
+    }
   });
+  if (requireRubricProof && rubricProof && expectedRubric === undefined && !approvedRubric) {
+    errors.push(issue('RUBRIC_PROOF_REQUIRED', 'data.rubric_weights', 'supply the original G4 result with --rubric-proof for this saved proposal'));
+  }
   for (const finding of scanSecrets(String(text ?? ''), { source: 'tasks-document' }).findings) {
     errors.push(issue('SECRET_VALUE_FORBIDDEN', `line ${finding.line}`, `a ${finding.kind} value must not be stored`));
   }
-  return { valid: errors.length === 0, errors, frontmatter, data, write_plans: parsed.write_plans };
+  return { valid: errors.length === 0, errors, frontmatter, data, write_plans: parsed.write_plans, sibling_ticket_keys: [...siblingTicketKeys],
+    ...(rubricProof === undefined ? {} : { rubric_proof: rubricProof }) };
 }
 
 /** Report rows for renderReport from a data block: ticket key, source, role, title, size, assignee, waiting on. */

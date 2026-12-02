@@ -12,6 +12,11 @@ import {
 } from './artifact-paths.mjs';
 import { resolveArtifactOwner } from './repository-contract.mjs';
 import { systemRegistry } from './system-registry.mjs';
+import { parseApprovedFrontmatter, verifyApprovedArtifact } from './approved-artifact.mjs';
+import { extractContextBlock } from './context-block.mjs';
+import { validateDecisionCoverage } from './decision-coverage.mjs';
+import { checkCompactSeed, eligibleCompactScope, readCompactPrd } from '../product/compact-seed.mjs';
+export { planProductCompactExpansion } from '../product/compact-seed.mjs';
 
 const GIT_REVISION = /^[a-f0-9]{40}$/u;
 const SHA256_IDENTITY = /^sha256:v1:[a-f0-9]{64}$/u;
@@ -81,11 +86,15 @@ function validRelativePath(value) {
   );
 }
 
+function isRecord(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
 function validateArtifactReference(reference, field, errors, {
   approvalHash = false,
   repositoryPath = false,
 } = {}) {
-  if (!reference || typeof reference !== 'object') {
+  if (!isRecord(reference)) {
     errors.push({ code: 'INVALID_ARTIFACT_REFERENCE', field });
     return;
   }
@@ -285,6 +294,10 @@ function normalizeTraceability(rows, repositoryRevisions, errors) {
   }
   const criteria = new Set();
   return rows.map((input, rowIndex) => {
+    if (!isRecord(input)) {
+      errors.push({ code: 'INVALID_TRACEABILITY_ROW', field: `traceability[${rowIndex}]` });
+      return input;
+    }
     const row = structuredClone(input);
     for (const field of ['requirement_id', 'delivery_status']) {
       requiredString(row[field], `traceability[${rowIndex}].${field}`, errors);
@@ -352,6 +365,7 @@ function normalizeTraceability(rows, repositoryRevisions, errors) {
         errors,
         { repositoryPath: true },
       );
+      if (!isRecord(evidence)) continue;
       requiredString(
         evidence.evidence_id,
         `traceability[${rowIndex}].evidence_refs[${index}].evidence_id`,
@@ -390,7 +404,7 @@ function normalizeTraceability(rows, repositoryRevisions, errors) {
       (
         row.test_refs.length === 0 ||
         row.evidence_refs.length === 0 ||
-        row.evidence_refs.some(({ result }) => result !== 'PASSED')
+        row.evidence_refs.some(evidence => evidence?.result !== 'PASSED')
       )
     ) {
       errors.push({
@@ -443,10 +457,114 @@ export function validateProductLedger(
   };
 }
 
+function approvedTicketCriteria(artifact, metadata, parseYaml) {
+  const { metadata: spec, approval_hash } = verifyApprovedArtifact(artifact);
+  const pinned = metadata.parent_references.some(ref => ref.artifact_kind === 'spec' &&
+    ref.repository_id === spec.owner_repository_id && ref.artifact_id === spec.artifact_id &&
+    ref.revision === spec.source_revision && ref.approval_hash === approval_hash);
+  if (!pinned || spec.artifact_kind !== 'spec' || spec.contract_id !== metadata.contract_id ||
+      spec.repository_relative_path !== metadata.source_spec || (spec.status !== undefined && spec.status !== 'approved')) {
+    throw new Error('The approved Spec does not match the ledger contract, source and parent pin.');
+  }
+  let coverage = spec.decision_coverage;
+  const block = extractContextBlock(artifact.body, 'spec_context');
+  if (block.ok) {
+    const context = parseYaml(block.block.raw).spec_context;
+    const identities = { source: 'sdcorejs-spec', contract_id: spec.contract_id, owner_repository_id: spec.owner_repository_id };
+    const conflictingIdentity = Object.entries(identities).some(([key, value]) => Object.hasOwn(context, key) && context[key] !== value);
+    const conflictingCoverage = coverage && ['schema_version', 'revision', 'records', 'history'].some(key =>
+      stableJson(coverage[key]) !== stableJson(context.decision_coverage?.[key]));
+    if (conflictingIdentity || conflictingCoverage ||
+        (context.approved_spec_path && context.approved_spec_path !== spec.repository_relative_path) ||
+        (context.approved_spec_hash && context.approved_spec_hash !== approval_hash)) {
+      throw new Error('The signed Spec context and protected metadata disagree.');
+    }
+    coverage = context.decision_coverage;
+  } else if (block.code !== 'CONTEXT_BLOCK_MISSING') {
+    throw new Error('The approved Spec has ambiguous context.');
+  }
+  const result = validateDecisionCoverage(coverage, { stage: 'spec' });
+  if (!result.valid) return new Map();
+  const requirements = new Set(result.records.filter(record => record.type === 'requirement' && record.status === 'active' &&
+    record.owner_repository_id === metadata.owner_repository_id &&
+    (record.owner_module_id === null || record.owner_module_id === metadata.owner_module_id)).map(record => record.id));
+  return new Map(result.records.filter(record => record.type === 'acceptance-criterion' && record.verification_kind !== 'deferred')
+    .map(record => [record.id, record.requirement_refs.filter(id => requirements.has(id))]));
+}
+
+function specDeliveryGaps({ metadata, traceability }, approvedSpec, parseYaml) {
+  const claimed = metadata.approval_hash ? traceability : traceability.filter(row => row.delivery_status === 'verified');
+  if (!claimed.length) return [];
+  const missingContract = [{ code: 'SPEC_CONTRACT_REQUIRED', field: 'contract_id' }];
+  const declaredSpec = typeof metadata.source_spec === 'string' ? metadata.source_spec.trim().toLowerCase() : metadata.source_spec;
+  if (metadata.contract_id.trim().toLowerCase().startsWith('draft-contract:') ||
+      declaredSpec === 'none' || declaredSpec === '' || declaredSpec === null) return missingContract;
+  const ticketRows = claimed.filter(({ requirement_ref: source }) =>
+    source.artifact_kind === 'ticket-snapshot' || /^ticket(?:-snapshot)?:/iu.test(source.artifact_id.trim()));
+  if (!ticketRows.length) return [];
+  let criteria;
+  try { criteria = approvedTicketCriteria(approvedSpec, metadata, parseYaml); }
+  catch { return ticketRows.map(row => ({ ...missingContract[0], acceptance_criterion_id: row.acceptance_criterion_id })); }
+  return ticketRows.filter(row => {
+    const requirements = criteria.get(row.acceptance_criterion_id);
+    return !requirements?.length || (/^R-\d+$/u.test(row.requirement_id) && !requirements.includes(row.requirement_id));
+  }).map(row => ({ code: 'SPEC_CRITERION_UNVERIFIED', acceptance_criterion_id: row.acceptance_criterion_id }));
+}
+
+/** Assess a persisted ledger against observed revisions without rewriting its history. */
+export function assessProductLedger(input, {
+  repository_revisions: revisions = {},
+  approved_spec: approvedSpec,
+  parse_yaml: parseYaml = parseApprovedFrontmatter,
+} = {}) {
+  const validated = validateProductLedger(input);
+  const gaps = [...validated.errors];
+  if (!input?.metadata?.artifact_hash) gaps.push({ code: 'ARTIFACT_HASH_REQUIRED' });
+  if (gaps.length) return { ready: false, verdict: 'blocked', gaps };
+  gaps.push(...specDeliveryGaps(validated, approvedSpec, parseYaml));
+  let blocked = gaps.length > 0;
+  for (const row of validated.traceability) {
+    const id = row.acceptance_criterion_id;
+    const verified = row.delivery_status === 'verified';
+    if (!verified) {
+      gaps.push({ acceptance_criterion_id: id, code: 'DELIVERY_INCOMPLETE', status: row.delivery_status });
+      if (['stale', 'blocked'].includes(row.delivery_status)) blocked = true;
+      if (!['implemented', 'partial'].includes(row.delivery_status)) continue;
+    }
+    const beforeProof = gaps.length;
+    for (const field of ['implementation_refs', 'test_refs', 'evidence_refs']) {
+      if (verified && !row[field].length) gaps.push({ acceptance_criterion_id: id, code: 'REFERENCE_MISSING', field });
+      for (const ref of row[field]) {
+        const current = revisions && Object.hasOwn(revisions, ref.repository_id) && revisions[ref.repository_id];
+        const code = !GIT_REVISION.test(current) ? 'CURRENT_REVISION_MISSING' :
+          current !== ref.revision ? 'STALE_REFERENCE' : null;
+        if (code) gaps.push({ acceptance_criterion_id: id, code, field, repository_id: ref.repository_id });
+      }
+    }
+    if (verified && gaps.length > beforeProof) blocked = true;
+  }
+  return { ready: gaps.length === 0, verdict: blocked ? 'blocked' : gaps.length ? 'partial' : 'done', gaps };
+}
+
+function bindEarlyDraftContract({ metadata, traceability, view_kind: viewKind }) {
+  if (!metadata || viewKind !== 'module-ledger' || (metadata.contract_id != null && metadata.contract_id !== '')) return;
+  const hasSpec = metadata.source_spec != null && metadata.source_spec !== 'none';
+  const draftRows = Array.isArray(traceability) && traceability.length > 0 && traceability.every(row => row?.delivery_status === 'draft');
+  if (hasSpec || metadata.approval_hash != null || !draftRows || !Array.isArray(metadata.parent_references) ||
+      metadata.parent_references.some(ref => ref?.artifact_kind === 'spec')) return;
+  const prefix = 'product-ledger:';
+  if (typeof metadata.artifact_id !== 'string' || !metadata.artifact_id.startsWith(prefix)) return;
+  const feature = metadata.artifact_id.slice(prefix.length);
+  if (SAFE_FEATURE.test(feature) && metadata.repository_relative_path === `${CANONICAL_PRODUCT_LEDGER_PREFIX}${feature}.md`) {
+    metadata.contract_id = 'draft-contract:' + feature;
+  }
+}
+
 export function createProductLedger(input) {
   const candidate = structuredClone(input ?? {});
   candidate.view_kind ??= 'module-ledger';
   candidate.editable_requirements ??= candidate.view_kind === 'module-ledger';
+  bindEarlyDraftContract(candidate);
   delete candidate.metadata?.artifact_hash;
   const validation = validateProductLedger(candidate);
   if (!validation.ok) {
@@ -464,9 +582,12 @@ export function createProductLedger(input) {
 export function resolveProductLedgerTarget({
   scope,
   feature,
+  repository,
   module,
   portal,
   execution_host_repository_id: executionHostRepositoryId,
+  files,
+  compact,
 } = {}) {
   if (!SAFE_FEATURE.test(feature ?? '')) {
     throw new TypeError('feature must be a lowercase kebab-case identifier');
@@ -474,14 +595,13 @@ export function resolveProductLedgerTarget({
   const owner = resolveArtifactOwner({
     artifact_kind: 'product-ledger',
     scope,
+    repository,
     module,
     portal,
     execution_host_repository_id: executionHostRepositoryId,
   });
-  if (
-    scope === 'module' &&
-    (module?.available !== true || module?.writable !== true)
-  ) {
+  const writeOwner = scope === 'repository' ? repository : module;
+  if (['module', 'repository'].includes(scope) && (writeOwner?.available !== true || writeOwner?.writable !== true)) {
     return {
       status: 'blocked',
       ...owner,
@@ -494,24 +614,39 @@ export function resolveProductLedgerTarget({
       metadata_paths: {},
       legacy_read_only_paths: [],
       blockers: [
-        module?.available !== true
+        writeOwner?.available !== true
           ? `owner repository is unavailable for ${module?.id ?? feature}; portal fallback is forbidden`
           : `owner repository is not writable for ${module?.id ?? feature}; portal fallback is forbidden`,
       ],
     };
   }
   const bundle = resolveProductArtifactPaths(feature);
+  let documents = bundle.documents;
+  if (files !== undefined || compact !== undefined) {
+    const inventory = requireFileInventory(files, 'Product Seed layout selection');
+    const current = resolveProductDocumentSources({ files: inventory, feature });
+    const occupied = inventory.has(bundle.ledger_relative_path) ||
+      bundle.documents.some(doc => inventory.has(doc.path) || inventory.has(doc.legacy_path));
+    const eligible = scope !== 'cross-repository-aggregate' && eligibleCompactScope(compact);
+    if (current.blockers.length || current.layout === 'mixed' || (current.layout === 'compact' && compact !== undefined && !eligible)) {
+      return { ...owner, status: 'blocked', repository_relative_path: null, ledger_relative_path: null,
+        document_root: bundle.document_root, ledger_root: bundle.ledger_root, documents: [], document_paths: [], metadata_paths: {},
+        legacy_read_only_paths: [], blockers: current.blockers.length ? current.blockers : ['Expand the existing compact Product source for the changed scope.'] };
+    }
+    if (current.layout === 'compact' || (!occupied && eligible)) documents = [bundle.documents[0]];
+  }
   return {
     status: 'resolved',
+    layout: documents.length === 1 ? 'compact' : 'full',
     ...owner,
     repository_relative_path: bundle.ledger_relative_path,
     ledger_relative_path: bundle.ledger_relative_path,
     document_root: bundle.document_root,
     ledger_root: bundle.ledger_root,
-    documents: bundle.documents,
-    document_paths: bundle.document_paths,
-    metadata_paths: bundle.metadata_paths,
-    legacy_read_only_paths: bundle.legacy.document_paths,
+    documents,
+    document_paths: documents.map(doc => doc.path),
+    metadata_paths: Object.fromEntries(documents.map(doc => [doc.metadata_field, doc.path])),
+    legacy_read_only_paths: documents.map(doc => doc.legacy_path),
     blockers: [],
   };
 }
@@ -522,20 +657,45 @@ export function resolveProductLedgerTarget({
  * when no canonical equivalent exists. Conflicting copies block.
  */
 export function resolveProductDocumentSources({ files, feature } = {}) {
-  requireFileInventory(files, 'product document source resolution');
+  const inventory = requireFileInventory(files, 'product document source resolution');
   const bundle = resolveProductArtifactPaths(feature);
   const sources = bundle.documents.map((document) => ({
     category: document.category,
     metadata_field: document.metadata_field,
     ...resolveArtifactReadSource({
-      files,
+      files: inventory,
       canonicalPath: document.path,
       legacyPath: document.legacy_path,
     }),
   }));
   const blockers = sources.flatMap((source) => source.blockers);
+  const prd = readCompactPrd(bundle, inventory);
+  const hasSplitDocument = sources.slice(1).some(source => source.status !== 'missing');
+  if (prd) {
+    blockers.push(...prd.blockers);
+    if (sources[0].state !== 'canonical-existing') blockers.push('Resolve the existing canonical and legacy PRD before using compact sources.');
+    for (const source of sources.slice(1)) {
+      const section = prd.sections.get(source.category);
+      if (source.status !== 'missing') {
+        if (section || prd.ids.has('product-' + source.category.replaceAll('_', '-'))) {
+          source.blockers.push('Resolve the separate document and compact PRD section for ' + source.category + ' before writing.');
+          source.status = 'blocked';
+          blockers.push(...source.blockers);
+        }
+      } else if (section && !prd.sectionIssues.has(source.category) && !prd.blockers.length && sources[0].state === 'canonical-existing') {
+        Object.assign(source, { status: 'canonical', state: 'compact-section', readPath: sources[0].readPath,
+          writePath: sources[0].writePath, canonicalPath: sources[0].canonicalPath, legacyPath: null, anchor: section.anchor });
+      } else {
+        source.status = 'blocked';
+        const issue = prd.sectionIssues.get(source.category) ?? ('The compact source for ' + source.category + ' is unavailable.');
+        source.blockers.push(issue);
+        blockers.push(issue);
+      }
+    }
+  }
   return {
     status: blockers.length > 0 ? 'blocked' : 'resolved',
+    layout: prd ? (hasSplitDocument ? 'mixed' : 'compact') : 'full',
     feature: bundle.feature,
     ledger_relative_path: bundle.ledger_relative_path,
     sources,
@@ -564,13 +724,36 @@ export function buildProductArtifactContext({
   change_ref: changeRef,
   source_spec: sourceSpec = 'none',
   source_plan: sourcePlan = 'none',
+  mode,
+  files,
+  compact,
   written_documents: writtenDocuments,
-  ledger_written: ledgerWritten = true,
+  ledger_written: ledgerWritten,
 } = {}) {
   if (typeof changeRef !== 'string' || changeRef.trim() === '') {
     throw new TypeError('change_ref is required to build a product artifact context');
   }
   const bundle = resolveProductArtifactPaths(feature);
+  if (compact !== undefined) {
+    if (mode !== 'seed' || ledgerWritten !== true || !Array.isArray(writtenDocuments) ||
+      writtenDocuments.length !== 1 || writtenDocuments[0] !== 'prd') {
+      throw new TypeError('compact Seed requires the observed PRD and ledger');
+    }
+    const ledger = checkCompactSeed(bundle, files, compact, changeRef);
+    if (!validateProductLedger(ledger).ok) throw new TypeError('compact Seed needs a valid observed ledger graph and its original hash');
+  }
+  if (mode !== undefined) {
+    if (mode !== 'seed' && mode !== 'update') throw new TypeError('Product write mode must be seed or update');
+    if (!Array.isArray(writtenDocuments) || typeof ledgerWritten !== 'boolean') {
+      throw new TypeError('supply the observed written_documents and ledger_written for this run');
+    }
+    if (new Set(writtenDocuments).size !== writtenDocuments.length) {
+      throw new TypeError('duplicate observed Product document category');
+    }
+    if (mode === 'seed' && compact === undefined && (!ledgerWritten || writtenDocuments.length !== bundle.documents.length)) {
+      throw new TypeError('full Product Seed requires all five documents and the ledger');
+    }
+  }
   const selected =
     writtenDocuments === undefined
       ? bundle.documents.map((document) => document.category)
@@ -588,7 +771,7 @@ export function buildProductArtifactContext({
       kind: 'product-doc',
       reason: `product ${document.category.replaceAll('_', ' ')} written for this change`,
     }));
-  if (ledgerWritten) {
+  if (ledgerWritten === undefined || ledgerWritten) {
     required.push({
       path: bundle.ledger_relative_path,
       kind: 'product-ledger',
@@ -606,6 +789,16 @@ export function buildProductArtifactContext({
     local_only: [],
     unrelated_observed: [],
   };
+}
+
+function requireProductPortal(metadata) {
+  if (
+    metadata?.ownership_scope !== 'cross-repository-aggregate' ||
+    metadata?.owner_repository_role !== 'portal' ||
+    metadata?.owner_module_id !== null
+  ) {
+    throw new Error('cross-module product view must be owned by the portal integration owner');
+  }
 }
 
 export function buildCrossRepositoryProductView({ metadata, module_ledgers: moduleLedgers } = {}) {
@@ -641,13 +834,7 @@ export function buildCrossRepositoryProductView({ metadata, module_ledgers: modu
     }
     seenAcceptanceCriteria.add(acceptanceCriterionId);
   }
-  if (
-    metadata?.ownership_scope !== 'cross-repository-aggregate' ||
-    metadata?.owner_repository_role !== 'portal' ||
-    metadata?.owner_module_id !== null
-  ) {
-    throw new Error('cross-module product view must be owned by the portal integration owner');
-  }
+  requireProductPortal(metadata);
   const sourceArtifacts = moduleLedgers.map((source) => structuredClone(source));
   const traceability = sourceArtifacts.map((source) => ({
     requirement_id: `requirement:${source.module_id}`,
@@ -672,4 +859,83 @@ export function buildCrossRepositoryProductView({ metadata, module_ledgers: modu
     editable_requirements: false,
   });
   return { ok: true, ledger };
+}
+
+async function readModuleReportSource(reference, readLedger) {
+  const location = {
+    repository_id: reference.repository_id,
+    repository_relative_path: reference.repository_relative_path,
+    revision: reference.revision,
+  };
+  const observed = await readLedger({ ...location });
+  if (!observed?.ledger || Object.keys(location).some((key) => observed[key] !== location[key])) {
+    throw new Error(`module ledger read does not match the requested Git location for ${reference.artifact_id}`);
+  }
+  const ledger = observed.ledger;
+  const metadata = ledger.metadata;
+  const validated = SHA256_IDENTITY.test(metadata?.artifact_hash ?? '') ? validateProductLedger(ledger) : null;
+  if (!validated?.ok) {
+    throw new Error(`invalid module ledger or stored artifact hash for ${reference.artifact_id}`);
+  }
+  if ((ledger.view_kind !== undefined && ledger.view_kind !== 'module-ledger') ||
+      metadata.ownership_scope !== 'module' || metadata.owner_repository_role !== 'module' ||
+      metadata.owner_repository_id !== location.repository_id || metadata.repository_relative_path !== location.repository_relative_path) {
+    throw new Error(`module ledger owner or path mismatch for ${reference.artifact_id}`);
+  }
+  return {
+    source: {
+      ...location, module_id: metadata.owner_module_id, artifact_id: metadata.artifact_id,
+      artifact_kind: metadata.artifact_kind, artifact_hash: metadata.artifact_hash, editable: false,
+      ...(metadata.approval_hash ? { approval_hash: metadata.approval_hash } : {}),
+    },
+    available: new Set(validated.traceability.map((row) => row.acceptance_criterion_id)),
+    selected: new Set(),
+  };
+}
+
+/** Project selected criteria from pinned module ledgers into a transient portal report. */
+export async function buildCrossRepositoryProductReport({ metadata, module_ledgers: references, read_ledger: readLedger } = {}) {
+  requireProductPortal(metadata);
+  const ownerRepositoryId = metadata.owner_repository_id;
+  if (typeof ownerRepositoryId !== 'string' || !ownerRepositoryId.trim()) {
+    throw new TypeError('the grouped report needs the resolved portal repository ID');
+  }
+  if (!Array.isArray(references) || !references.length || typeof readLedger !== 'function') {
+    throw new TypeError('supply immutable module references and a reader for the exact Git locations');
+  }
+  const groups = new Map();
+  const claimedFields = ['repository_id', 'module_id', 'artifact_id', 'artifact_kind', 'repository_relative_path', 'revision', 'artifact_hash'];
+  // Capture the caller's selected scalar identities before awaiting any host read.
+  const selectedRows = references.map((row) => Object.fromEntries(
+    [...claimedFields, 'approval_hash', 'editable', 'acceptance_criterion_id'].map((key) => [key, row?.[key]]),
+  ));
+  for (const ref of selectedRows) {
+    const errors = [];
+    validateSourceArtifacts([ref], errors);
+    requiredString(ref?.module_id, 'module_id', errors);
+    if (errors.length || ref.editable !== false || !claimedFields.every((key) => typeof ref[key] === 'string') ||
+        !ref.repository_relative_path.startsWith(CANONICAL_PRODUCT_LEDGER_PREFIX) ||
+        !ref.repository_relative_path.endsWith('.md') || /[\\\u0000-\u001f\u007f]/u.test(ref.repository_relative_path)) {
+      throw new TypeError('expected an immutable module ledger reference with its canonical Product path');
+    }
+    const criterion = ref.acceptance_criterion_id;
+    if (typeof criterion !== 'string' || normalizeAcceptanceCriterionId(criterion) !== criterion) {
+      throw new TypeError('a module ledger reference needs its canonical acceptance criterion ID');
+    }
+    const identity = JSON.stringify([ref.repository_id, ref.artifact_id]);
+    if (!groups.has(identity)) groups.set(identity, await readModuleReportSource(ref, readLedger));
+    const group = groups.get(identity);
+    if (claimedFields.some((key) => ref[key] !== group.source[key]) ||
+        (ref.approval_hash !== undefined && ref.approval_hash !== (group.source.approval_hash ?? null))) {
+      throw new Error(`module ledger provenance conflict or mismatch for ${ref.artifact_id}`);
+    }
+    if (!group.available.has(criterion)) throw new Error(`criterion ${criterion} is missing from source ledger ${ref.artifact_id}`);
+    if (group.selected.has(criterion)) throw new Error(`duplicate criterion ${criterion} in source ledger ${ref.artifact_id}`);
+    group.selected.add(criterion);
+  }
+  const sources = [...groups.keys()].sort().map((identity) => {
+    const { source, selected } = groups.get(identity);
+    return { ...source, acceptance_criterion_ids: [...selected].sort() };
+  });
+  return { owner_repository_id: ownerRepositoryId, editable_requirements: false, sources };
 }

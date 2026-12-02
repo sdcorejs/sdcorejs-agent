@@ -2412,7 +2412,7 @@ function registerDestination({
 const AUTHORITATIVE_PATH_FIELD =
   '(?:guide_path|guidePath|file|path|source_spec|source_plan|related_entry_path|entry_path|artifact_path|image_path)';
 
-function advanceFenceState(line, currentFence) {
+export function advanceFenceState(line, currentFence) {
   if (!currentFence) {
     const opening = line.match(/^\s{0,3}(`{3,}|~{3,})/);
     if (!opening) return { fence: null, delimiter: false };
@@ -2433,7 +2433,7 @@ function advanceFenceState(line, currentFence) {
   return { fence: currentFence, delimiter: false };
 }
 
-function transformOutsideInlineCode(line, transform) {
+export function transformOutsideInlineCode(line, transform, literal = text => text) {
   let output = '';
   let cursor = 0;
   const openerPattern = /`+/g;
@@ -2457,7 +2457,7 @@ function transformOutsideInlineCode(line, transform) {
     }
     output += transform(line.slice(cursor, opener.index));
     const closingEnd = closing.index + delimiterLength;
-    output += line.slice(opener.index, closingEnd);
+    output += literal(line.slice(opener.index, closingEnd));
     cursor = closingEnd;
   }
   return output;
@@ -2766,9 +2766,18 @@ function rewriteLinkSyntax(value, rewriteTarget) {
   );
 }
 
-function transformMarkdownInlineLinks(value, transformTarget) {
+export function transformMarkdownInlineLinks(value, transformTarget) {
   let output = '';
   let outputCursor = 0;
+  for (const { target, isImage, targetStart, targetEnd } of markdownInlineLinks(value)) {
+    output += value.slice(outputCursor, targetStart) + transformTarget({ target, isImage });
+    outputCursor = targetEnd;
+  }
+  return `${output}${value.slice(outputCursor)}`;
+}
+
+/** Iterate source ranges so migration, task selection and Jira rendering read the same link destinations. */
+export function* markdownInlineLinks(value) {
   let searchCursor = 0;
   while (searchCursor < value.length) {
     const labelStart = value.indexOf('[', searchCursor);
@@ -2806,12 +2815,13 @@ function transformMarkdownInlineLinks(value, transformTarget) {
       value[labelStart - 1] === '!' &&
       !isEscapedCharacter(value, labelStart - 1);
     const target = value.slice(destination.start, destination.end);
-    output += value.slice(outputCursor, destination.start);
-    output += transformTarget({ target, isImage });
-    outputCursor = destination.end;
+    const angled = value[destination.start - 1] === '<' && value[destination.end] === '>';
+    const suffix = value.slice(destination.end + (angled ? 1 : 0), destinationClose).trim();
+    const title = /^(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'|\(((?:\\.|[^()\\])*)\))$/u.exec(suffix);
+    yield { start: labelStart, end: destinationClose + 1, label: value.slice(labelStart + 1, labelEnd), target, isImage,
+      targetStart: destination.start, targetEnd: destination.end, title: title?.slice(1).find(part => part !== undefined), validTitle: !suffix || Boolean(title) };
     searchCursor = destinationClose + 1;
   }
-  return `${output}${value.slice(outputCursor)}`;
 }
 
 function findClosingDelimiter(value, openingIndex, opening, closing) {

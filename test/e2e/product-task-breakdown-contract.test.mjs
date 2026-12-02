@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { parse } from 'yaml';
+
+import { extractContextBlock } from '../../_refs/shared/context-block.mjs';
+import { selectPresentation, taskPresentationData } from '../../_refs/shared/output-presentation.mjs';
+import { TASKS } from './fixtures/output-presentation-fixtures.mjs';
 
 import {
   isSafeProjectSegment,
@@ -59,6 +64,7 @@ import {
   mergeTicketContent,
   normalizeSourceKey,
   ownedRegionPlainText,
+  richPlainText,
   parseOwnedRegions,
   parseTaskId,
   regionFingerprints,
@@ -107,6 +113,58 @@ function configFrontmatter(overrides = {}) {
     ...overrides,
   };
 }
+
+
+test('presentation config validates only task breakdown layout settings', () => {
+  const check = rendering => validateProjectConfig(configFrontmatter({ rendering }), { kind: 'task-breakdown-config' }).errors;
+  for (const rendering of [{}, { format: 'instance-custom', media_strategy: 'keep', checkbox_supported: 'legacy' },
+    { presentation: 1, callouts: true, collapsible: false, diagrams: true, thresholds: { compact_points: 2 } }]) {
+    assert.deepEqual(check(rendering), []);
+  }
+  for (const rendering of [null, [], { presentation: '1' }, { presentation: 2 }, { diagrams: 0 }, { callouts: 'yes' },
+    { thresholds: null }, { thresholds: [] }, { thresholds: { unknown: 1 } }, { thresholds: { constructor: 1 } },
+    { thresholds: { compact_points: 1.5 } }, { thresholds: { compact_points: 0 } }]) {
+    assert.ok(check(rendering).some(e => e.code === 'RENDERING_INVALID'), JSON.stringify(rendering));
+  }
+  const ordinary = configFrontmatter({ rendering: { presentation: 42 }, project: { slug: 'demo', name: 'Demo' } });
+  assert.ok(!validateProjectConfig(ordinary, { kind: 'project' }).errors.some(e => e.code === 'RENDERING_INVALID'));
+});
+
+test('presentation config accepts historical tasks, sourced state transitions and valid stored selections', () => {
+  const task = sampleTask();
+  const presentation = { version: 1, kind: 'task', layout: 'standard', blocks: [], callouts: [], fallbacks: [] };
+  const state = { id: 'invoice', transitions: [{ from: 'draft', to: 'open' }], source_refs: ['Spec §2'] };
+  assert.deepEqual(validateTask(task).errors, []);
+  assert.deepEqual(validateTask({ ...task, presentation, states: [state] }).errors, []);
+  for (const value of [null, [], { ...presentation, version: 2 }, { ...presentation, kind: 'plan' },
+    { ...presentation, layout: 'wide' }, { ...presentation, blocks: null }, { ...presentation, fallbacks: {} }]) {
+    assert.ok(validateTask({ ...task, presentation: value }).errors.some(e => e.code === 'PRESENTATION_INVALID'));
+  }
+  for (const states of [null, {}, [null], [{ ...state, id: '' }], [{ ...state, source_refs: [] }],
+    [{ ...state, source_refs: [null] }], [{ ...state, transitions: 'draft' }], [{ ...state, transitions: [{ from: 'draft' }] }]]) {
+    assert.ok(validateTask({ ...task, states }).errors.some(e => e.code === 'TASK_STATES_INVALID'));
+  }
+});
+
+
+test('rich ticket review reads legacy blocks and v1 checklists and expanded content in document order', () => {
+  const text = (value, marks = []) => ({ type: 'text', text: value, marks });
+  const para = value => ({ type: 'paragraph', content: [text(value)] });
+  const legacy = [
+    { type: 'heading', attrs: { level: 2 }, content: [text('Summary')] },
+    { type: 'bulletList', content: [{ type: 'listItem', content: [para('Keep links')] }] },
+    { type: 'table', content: [{ type: 'tableRow', content: [{ type: 'tableCell', content: [para('Cell')] }] }] },
+    { type: 'codeBlock', content: [text('a\nb')] },
+  ];
+  assert.equal(richPlainText(legacy), 'Summary\nKeep links\nCell\na\nb');
+  const nodes = [
+    ...legacy, { type: 'rule' },
+    { type: 'panel', content: [para('Warning')] },
+    { type: 'taskList', content: [{ type: 'taskItem', content: [text('Verify '), text('amount', [{ type: 'strong' }])] }] },
+    { type: 'expand', attrs: { title: 'References' }, content: [para('Invoice spec')] },
+  ];
+  assert.equal(richPlainText(nodes), 'Summary\nKeep links\nCell\na\nb\nWarning\nVerify amount\nReferences\nInvoice spec');
+});
 
 test('case-task-breakdown-workspace-path: project workspace resolves from the registry root with safe segments', () => {
   assert.equal(PROJECT_WORKSPACE_ROOT, '.sdcorejs/projects');
@@ -282,6 +340,22 @@ test('case-task-breakdown-capacity: balance by total points with absolute and re
   const noPoints = balanceLoad({ members, assignments: [] });
   assert.ok(noPoints.rows.every(({ load_percent, overloaded }) => load_percent === 0 && overloaded === false));
   assert.throws(() => balanceLoad({ members: [{ name: 'X', availability: 30 }], assignments: [] }), /availability/u);
+});
+
+test('case-task-breakdown-rubric-weights: scoring and project configuration accept only known finite nonnegative factor weights', () => {
+  const factors = { ...ZERO_FACTORS, ui_surface: 2, logic_complexity: 2, integration: 2 };
+  const weights = { ui_surface: 0, integration: 4, test_effort: 0.5 };
+  const config = (overrides) => validateProjectConfig(configFrontmatter({ rubric_overrides: overrides }), { kind: 'task-breakdown-config' });
+  assert.equal(config({ weights }).valid, true);
+  const result = scoreTask(factors, { weights });
+  assert.deepEqual([result.raw, result.points], [10, 8]);
+  assert.deepEqual(result.breakdown.map((row) => row.weight), [0, 1, 4, 1, 0.5, 1]);
+  for (const invalid of [null, [], 'unit', { typo: 2 }, { integration: -1 }, { integration: null }, { integration: '2' },
+    { integration: false }, { integration: NaN }, { integration: Infinity }]) {
+    assert.equal(config({ weights: invalid }).valid, false, String(invalid));
+    assert.throws(() => scoreTask(factors, { weights: invalid }), /weight|factor/iu);
+  }
+  for (const invalid of [null, [], 1]) assert.equal(config(invalid).valid, false);
 });
 
 test('case-task-breakdown-assignee: suggestions respect role, capacity and run rules without persisting them', () => {
@@ -560,4 +634,89 @@ test('case-task-breakdown-rerun-idempotent: update operations carry their format
   assert.equal(approval.artifact.metadata.owner_repository_role, 'portal');
   const moved = structuredClone(plan); moved.ops[0].fingerprints.outside = fingerprint('y');
   assert.equal(verifyWritePlan({ approval, plan: moved, run_id: 'run-1' }).valid, false);
+});
+
+test('case-relative-run-limit: use the final assigned points and the available roster at an inclusive threshold', () => {
+  const members = [
+    { name: 'Sam', roles: ['qc'], availability: 50 },
+    { name: 'Jo', roles: ['be'], availability: 100 },
+    { name: 'Away', roles: ['ops'], availability: 0 },
+  ];
+  const tasks = [
+    { task_id: 'qa', role: 'qc', points: 3 },
+    { task_id: 'api', role: 'be', points: 5 },
+    { task_id: 'db', role: 'be', points: 3 },
+    { task_id: 'doc', role: 'be', points: 1 },
+    { task_id: 'ops', role: 'ops', points: 13 },
+  ];
+  for (const [limit, accepted] of [[75, true], [74.99, false], [0, false]]) {
+    const { assignments, unassigned } = suggestAssignees({ tasks, members, rules: { Sam: { max_load_percent: limit } } });
+    assert.deepEqual(assignments.map(({ task_id }) => task_id), accepted ? ['qa', 'api', 'db', 'doc'] : ['api', 'db', 'doc']);
+    assert.deepEqual(unassigned.map(({ task_id }) => task_id).sort(), accepted ? ['ops'] : ['ops', 'qa']);
+    const points = new Map(tasks.map(({ task_id, points }) => [task_id, points]));
+    const { rows } = balanceLoad({ members, assignments: assignments.map(row => ({ ...row, points: points.get(row.task_id) })) });
+    assert.deepEqual(rows.map(row => row.load_percent), accepted ? [75, 113, 0] : [0, 150, 0]);
+  }
+});
+
+test('case-relative-run-limit: mutually balanced capped peers can each accept their share', () => {
+  const members = ['A', 'B'].map(name => ({ name, roles: ['fe'], availability: 100 }));
+  const tasks = [
+    { task_id: 'first', role: 'fe', points: 5 },
+    { task_id: 'second', role: 'fe', points: 5, preferred_assignee: 'A' },
+  ];
+  const rules = { A: { max_load_percent: 100 }, B: { max_load_percent: 100 } };
+  const { assignments, unassigned } = suggestAssignees({ members, tasks, rules });
+  assert.deepEqual(assignments.map(row => row.assignee), ['A', 'B']);
+  assert.deepEqual(unassigned, []);
+  const noCap = suggestAssignees({ members, tasks });
+  assert.deepEqual(noCap.assignments.map(row => row.assignee), ['A', 'A']);
+});
+
+test('case-relative-run-limit: a task excluded by another run rule cannot subsidize a capped assignment', () => {
+  const members = [
+    { name: 'A', roles: ['fe'], availability: 50 },
+    { name: 'B', roles: ['be'], availability: 100 },
+    { name: 'C', roles: ['qc'], availability: 50 },
+  ];
+  const tasks = [
+    { task_id: 'client', role: 'fe', points: 3 },
+    { task_id: 'server', role: 'be', points: 5 },
+    { task_id: 'test', role: 'qc', points: 8 },
+  ];
+  const rules = { A: { max_load_percent: 100 }, C: { max_load_percent: 0 } };
+  const result = suggestAssignees({ tasks, members, rules });
+  assert.deepEqual(result.assignments.map(row => row.task_id), ['server']);
+  assert.deepEqual(result.unassigned.map(row => row.task_id).sort(), ['client', 'test']);
+  assert.ok(result.unassigned.every(row => /run rule/u.test(row.reason)));
+});
+
+test('case-relative-run-limit: comparison uses the point share before display rounding', () => {
+  const members = [
+    { name: 'Sam', roles: ['qc'], availability: 25 },
+    { name: 'Jo', roles: ['be'], availability: 75 },
+  ];
+  const tasks = [{ task_id: 'qa', role: 'qc', points: 1 }, { task_id: 'api', role: 'be', points: 8 }];
+  for (const [limit, fits] of [[44, false], [44.5, true]]) {
+    const result = suggestAssignees({ tasks, members, rules: { Sam: { max_load_percent: limit } } });
+    // One of nine points with a quarter of team availability is 44.44...%.
+    assert.equal(result.assignments.some(row => row.task_id === 'qa'), fits);
+    assert.deepEqual(result.unassigned.map(row => row.task_id), fits ? [] : ['qa']);
+  }
+});
+
+test('the published Jira adoption recipe is valid and selects the documented diagram fallback', async () => {
+  const guide = await readFile(new URL('../../docs/ADOPTION.md', import.meta.url), 'utf8');
+  const section = guide.split('## Reader-facing documents and Jira updates\n')[1]?.split('\n## ')[0];
+  assert.ok(section, 'the adoption guide includes the opt-in and rollback recipe');
+  const settings = extractContextBlock(section, 'rendering');
+  assert.equal(settings.ok, true);
+  const { rendering } = parse(settings.block.raw);
+  assert.deepEqual(validateProjectConfig(configFrontmatter({ rendering }), { kind: 'task-breakdown-config' }).errors, []);
+  assert.equal(rendering.presentation, 1);
+  assert.equal(rendering.format, 'rich-json');
+  const layout = selectPresentation({ kind: 'task', data: taskPresentationData(TASKS.stateful), rendering });
+  assert.ok(layout.fallbacks.some(b => b.id === 'state-diagram'));
+  assert.ok(!layout.fallbacks.some(b => b.capability === 'callouts'));
+  assert.match(section, /remove .rendering\.presentation./i);
 });

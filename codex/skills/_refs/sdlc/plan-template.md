@@ -3,9 +3,41 @@
 Load only at the entrypoint trigger below. Preserve the shared session authority policy.
 
 ### 3. Draft the plan
-Use numbered steps grouped by phase:
+Use numbered tasks grouped by phase. The template below shows presentation
+v1 for new drafts. Without an explicit project preference for v1, keep the
+established outline: Scope, Execution context with its original bullets and
+unwrapped YAML, Tasks, the AC-to-task list under Acceptance mapping, then
+Verification. Both layouts use the single YAML contract shown below.
+
+For v1, make the approval state, revision, counts, track and approved spec
+path visible under the title. An IMPORTANT lists only changes that require
+separate approval before running. When callouts are unavailable use a bold
+label. Neither the plan summary nor the alert authorizes those changes.
+
+The four tasks below illustrate the shape. Replace every task, edge and AC
+mapping with evidence from the current plan. For a selected task diagram,
+draw one Mermaid subgraph per phase. Include
+every planned task and only verified dependency edges. Mark parallel
+candidates only when the plan allows them and their dependencies, owners
+and shared resources permit concurrency. Name the marked tasks in text.
+When diagrams are unavailable, list the tasks by phase with their dependencies
+and mark eligible parallel tasks in a note. Without a diagram this note also
+serves single-phase plans with parallel candidates.
+
+Show a matrix of active ACs against task IDs when `ac-matrix` is selected
+(default: more than three tasks). Otherwise append the mapped AC IDs to each
+task line and omit the matrix section. When collapsing is unavailable,
+replace the final details wrapper with `## Machine data` and keep the same
+YAML fence. Keep a blank line on each side of the fence inside details.
 
 ````markdown
+# Plan - <title>
+
+`<approval state>` · revision <change_control.revision> · <task_count> tasks · <phase_count> phases · <track> · spec `<approved_spec_path>`
+
+> [!IMPORTANT]
+> **Needs separate approval before running:** <specific packages, environment files or migrations requiring approval>
+
 ## Scope
 <2-4 lines from the approved spec>
 
@@ -15,6 +47,45 @@ Use numbered steps grouped by phase:
 - Stack profile: <stack_profile>
 - Coverage approach: <post-hoc|TDD>
 - Parallel candidates: <yes/no + why>
+
+```mermaid
+flowchart LR
+  subgraph P1["<Phase 1>"]
+    T1["TASK-001"] --> T2["TASK-002"]
+  end
+  subgraph P2["<Phase 2>"]
+    T3["TASK-003"]
+    T4["TASK-004"]
+  end
+  T2 --> T3
+  T2 --> T4
+  classDef parallel stroke-dasharray:5 3
+  class T3,T4 parallel
+```
+
+Parallel candidates: TASK-003 and TASK-004 after TASK-002, <evidence of independent ownership and resources>.
+
+## Tasks
+
+### Phase 1 - <phase name>
+1. TASK-001 CREATE <repository-id>:<path> - write the RED test before production code
+2. TASK-002 EDIT <same-repository-id>:<path> - implement only after the RED evidence
+
+### Phase 2 - Tests / verification
+3. TASK-003 CREATE <repository-id>:<path> - <intent>
+4. TASK-004 VERIFY <repository-id>:<path or command> - <independent check>
+
+## Acceptance mapping
+| AC | TASK-001 | TASK-002 | TASK-003 | TASK-004 |
+|---|---|---|---|---|
+| <Active AC ID> | Yes | Yes | | Yes |
+
+## Verification
+- `<detected package-manager command or existing script>`
+- Manual: <smoke check>
+
+<details>
+<summary>plan_context</summary>
 
 ```yaml
 plan_context:
@@ -131,22 +202,7 @@ plan_context:
     change_reason: <reason or null>
 ```
 
-## Tasks
-
-### Phase 1 - <phase name>
-1. TASK-001 CREATE <repository-id>:<path> - write the RED test before production code
-2. TASK-002 EDIT <same-repository-id>:<path> - implement only after the RED evidence
-
-### Phase 2 - Tests / verification
-3. TASK-003 CREATE <repository-id>:<path> - <intent>
-
-## Acceptance mapping
-- AC-001 -> TASK-001, TASK-003
-- AC-002 -> TASK-002, TASK-003
-
-## Verification
-- `<detected package-manager command or existing script>`
-- Manual: <smoke check>
+</details>
 ````
 
 For test-track plans, steps can be test cases, fixtures, page objects, harness scripts, and runner commands. For product-track plans, steps can be ledger creation, story/AC refinement, implementation map update, test map update, UAT checklist, and traceability audit. For generic harness plans, every task must name the tool/action and verification evidence.

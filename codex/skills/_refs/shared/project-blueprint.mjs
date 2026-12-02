@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { systemRegistry } from './system-registry.mjs';
 import { classifyConventionPath, isSafeRuleId, ruleFileStem } from './convention-paths.mjs';
 
@@ -79,6 +80,20 @@ export function validateProjectBlueprint(document, { path: candidatePath = null 
     }
   }
   return { ok: errors.length === 0, status: errors.length ? 'invalid' : gaps.length || observed.length ? 'incomplete' : 'complete', errors, gaps, observed };
+}
+
+/** Return a confirmed project decision only while its owner and cited bytes match. */
+export function selectConfirmedBlueprintDecision(document, { path, area, owner_repository_id, evidence_bytes } = {}) {
+  if (typeof path !== 'string' || !validateProjectBlueprint(document, { path }).ok ||
+      document.owner_repository_id !== owner_repository_id || !BLUEPRINT_AREAS.includes(area)) return null;
+  const decision = document.areas[area];
+  if (decision.status !== 'confirmed' || !(evidence_bytes instanceof Map)) return null;
+  const current = decision.evidence.every(ref => {
+    const bytes = evidence_bytes.get(ref.path);
+    return (typeof bytes === 'string' || bytes instanceof Uint8Array) &&
+      createHash('sha256').update(bytes).digest('hex') === ref.sha256;
+  });
+  return current ? structuredClone(decision) : null;
 }
 
 /** Classify actual behavior; an installed framework does not determine the layer. */

@@ -2,6 +2,8 @@
 name: sdcorejs-plan
 description: Plan authoring and approval gate. Use after approved spec, or when the user asks to write/review/approve/change an implementation plan. Produces numbered file/task plans, self-reviews, resolves explicit approval or scoped session delegation, then persists the approved snapshot under .sdcorejs/plans/ before execute-plan. Applies across tracks. Runtime-localized.
 allowed-tools: AskUserQuestion, Bash, Edit, Glob, Grep, Read, Write
+metadata:
+  author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---
 
 <!-- claude-adapter: generated from required-actions; do not edit mirror by hand -->
@@ -82,6 +84,10 @@ Read:
   `pnpm-lock.yaml`, `yarn.lock`, `bun.lockb`/`bun.lock`), workspace config, and
   `package.json` scripts. Record package manager/script evidence instead of
   guessing commands.
+
+When recovering `spec_context` from a file, follow
+`../../_refs/sdlc/file-backed-context.md` before drafting. Verify the approved spec
+and architecture handoff under the existing preconditions.
 
 Keep the approved spec as the `what`, `why`, constraints, and acceptance source
 of truth. The plan references its path/hash and carries only the short scope
@@ -209,16 +215,35 @@ approval and execution, and a fourth round is forbidden.
 
 ### 3. Draft the plan
 
+Load `../../_refs/shared/output-presentation.md` for a plan draft when the project requests presentation v1.
+
 Read `../../_refs/sdlc/plan-template.md` when producing the plan. Its `plan_context`
 is the canonical producer shape; verification commands live at
 `plan_context.verification_strategy.commands_planned`. Populate substantive
 scope, owner, paths, dependencies, AC/evidence mappings and chosen TDD/post-hoc
 order. Do not fill unrelated framework schema merely to create boilerplate.
 
+For a draft with the project's explicit presentation v1 preference, run
+`check presentation -` with `kind: plan` before composing it. Supply the
+project's rendering capabilities and thresholds. Use `task_count`,
+`phase_count`, `parallel_allowed` from `parallel_candidates.allowed`, and
+`cross_phase_dependencies` from the actual task dependencies. Populate
+`approval_required` from the dependency, environment and migration changes
+whose `approval_required` is true. Show those specific changes in the alert
+before execution. Apply only the selected blocks and fallbacks in the draft
+template. Include the reviewed draft and its layout in the approved contract.
+The helper stores the approved body with LF line endings and Unicode NFC.
+Leave existing approved snapshots untouched when the project changes its preference.
+
 ### 4. Self-review before showing the user
 Fix the plan before presenting if any checklist item fails:
 
 - No placeholders.
+- Require exactly one `plan_context` block in the rendered draft. Call
+  `extractContextBlock(markdown, 'plan_context')` from
+  `../../_refs/shared/context-block.mjs`, decode its single YAML document, and
+  compare it with the draft context. Missing, duplicate, invalid or differing
+  data fails self-review in either layout.
 - Every task has a number, action marker, target path or command, and one-line intent.
 - Acceptance criteria map to at least one task.
 - `decision_coverage` passes strict `plan`-stage validation and embedded `goal_backward_review` has no unresolved blocker.
@@ -313,7 +338,7 @@ Explicit Approve or current scoped delegation:
    The approved plan has exactly one parent: the approved architecture when
    required, otherwise the approved spec. Verify the resulting graph rather
    than copying or recomputing any approval hash.
-4. Build final `plan_context` with the approved path/hash, write scope,
+4. Build final `plan_context` from the stored body with the approved path/hash, write scope,
    verification and package-manager evidence, parallel candidates,
    dependency/env/migration boundaries, and change control; then run
    `validateArchitecturePlanHandoff` against the verified approved snapshot.

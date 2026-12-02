@@ -19,6 +19,12 @@ migrating, aggregating, exporting, or placing guide assets.
 Load `_refs/documentation/documentation-profile.md` before choosing an outline
 or updating content; call its pure profile and safe-update helpers.
 
+For `draft-user-guide`, render the requested guide directly in chat using the
+same reader, step-order and coverage checks. When a procedure includes an
+irreversible action or its effect is unknown, use the [procedure check](#verify-a-procedure-before-delivery)
+before returning the guide. File layout, writes and exports
+apply when the user requests a saved artifact.
+
 ## Purpose
 
 Generate and maintain **evergreen end-user feature references** for generated SDCoreJS apps. Unlike other `.sdcorejs/` artifacts, this reference produces documentation for *end users* (or QA / PMs), not for the next AI session.
@@ -181,26 +187,76 @@ Fill the YAML frontmatter:
 - `coverage` — filled by Mode 4; initialize with `status: gap` and null counts
   until the current approved AC selector succeeds
 
-Render the returned `sections` using the adaptive template and inspected facts:
+Render the returned `sections` from the inspected facts. Without an explicit
+project preference for presentation v1, use the standard outline in
+`_refs/shared/user-guide-template.md`. Adoption alone does not trigger a
+rewrite of saved guides.
 
-1. **Overview** states the reader's goal and supported scope in plain language.
-2. **Scope-specific sections** follow the selected profile: capabilities for a
-   module, reader-relevant records/fields for an entity, behavior for a feature,
-   steps/outcome for a task, responsibilities/allowed tasks for a role,
-   transitions for state scope, or ordered steps/handoffs for a journey.
-   Include prerequisites, results, recovery and permission details where
-   evidenced. Do not force screen-oriented or CRUD headings on other scopes.
-3. **Access and permissions** include only observed task restrictions and
-   roles. **Data fields** include only values that help the reader perform the
-   task; database schema inventories belong in technical docs.
-4. **Coverage vs requirements** is filled by Mode 4, using the actual rendered
-   section titles.
-5. **Illustration images — capture checklist** lists only required observed UI
-   states and their `ui-evidence-capture` inputs. Include
-   `![<screen>](images/<screen>.png)` only when current `ui_capture_context`
-   verifies that same-unit file during this run. File existence is insufficient.
-   Omit image links for missing/stale evidence and omit this section when no UI
-   evidence is needed.
+For presentation v1, use the [User guide block table](../shared/output-presentation.md#user-guide).
+Run `check presentation -` with kind `user-guide`, the selected scope, Mode
+4's coverage status, the observed step/error/capture counts and the project's
+rendering capabilities. Use only the selected blocks and their fallbacks.
+
+- Lead with the audience, goal and prerequisites. Give actual permissions and
+  preconditions. Distinguish verified absence from a prerequisite still unknown.
+- Use the selected profile sections for evidenced capabilities, records, tasks,
+  responsibilities, transitions or handoffs. For a role guide, the role table
+  relates allowed tasks and restrictions to their permission codes. Describe
+  only data fields the reader needs to perform a task.
+- Use one numbered instruction per observed action in a sequence. Identify the
+  exact action that commits each irreversible change. Immediately above that
+  instruction, put its specific permanent consequence in an unnumbered CAUTION
+  block, or a separate **Caution:** paragraph in plain Markdown. A cancellable
+  preview can precede this pair. Include a confirmation only if the interface
+  actually asks for it. Give the observed completion message after the action.
+- Place a verified real-UI image directly after the step whose state it shows.
+  Apply the capture and checklist rules in step 5. Include a **Message / Cause /
+  Action** table only for user-visible errors found in code. Describe each
+  recovery from inspected evidence and identify any unknown cause or action.
+- Render the coverage outcome from Mode 4, followed by the image checklist
+  when a required capture is missing. Localize the labels for the intended reader.
+
+For example, a plain Markdown viewer can show a review followed by a final action:
+
+```markdown
+1. Review the entries in the period.
+
+**Caution:** Closing the period permanently locks these entries against edits.
+
+2. Select **Close period**.
+
+**Result:** The period shows **Closed**.
+```
+
+#### Verify a procedure before delivery
+
+For a new or updated procedure with an irreversible or unresolved action,
+use the [guide render and readback contract](../shared/output-presentation.md#guide-render-and-readback)
+in either layout. Ordinary procedures with known reversible actions can use
+the existing outline.
+
+1. Retain the inspected action sequence, each action's source, its effect,
+   and the exact permanent consequence of each committing action. Record the
+   total actions and irreversible actions from the inspection. A cancellable
+   preview is reversible. Preserve the user's permissions and the observed
+   completion message in the surrounding guide.
+2. Keep the surrounding draft (approved text where applicable) with one
+   `{{guide_steps}}` slot in place of the procedure. Run the installed
+   `check presentation -` with `guide.stage: "render"`. Use the complete
+   returned `result.guide.markdown` for the requested chat response or file.
+3. Run it again with `guide.stage: "verify"` and the **exact complete Markdown
+   about to be delivered** in `guide.markdown`. Reuse the original inspection,
+   counts, capabilities and surrounding draft independently of the candidate.
+   A successful native readback returns `valid: true` and
+   `result.guide.status: "verified"`. Deliver those bytes unchanged. For an
+   authorized save, reopen the written document and repeat the check.
+
+If the native command is unavailable, disclose that and do the portable
+readback against the same retained sources. Compare every numbered action in
+order, confirm that its own unnumbered consequence immediately precedes each
+commit and check the result follows. Identify the check as portable. Missing
+facts or a failed comparison leave the procedure pending. State the exact
+gap and withhold the affected instructions until resolved.
 
 Keep framework/component/service/directive inventories, including Angular Core
 UI usage, in technical documentation only.
@@ -216,7 +272,8 @@ human frontmatter. Compare current bytes again immediately before writing.
 
 ### 4. Run Mode 4 — Coverage (always)
 
-After rendering the body sections, immediately run **Mode 4** to fill the `## Coverage vs requirements` table and update the `coverage` frontmatter counts. See Mode 4 below.
+Use **Mode 4** to populate `## Coverage vs Requirements` with its selected
+table or explicit gap/conflict reason and update the `coverage` frontmatter.
 
 ### 5. Request verified UI evidence
 
@@ -247,8 +304,9 @@ applicable and do not probe or invent a browser environment.
    visuals retain generator provenance and must never be presented as observed
    application state.
 
-When UI evidence is required, keep the `## Illustration images` checklist. For each missing, blocked, or stale
-image, record its requested state and blocker without a broken markdown link.
+Use `## Illustration Image Checklist` for each missing, blocked or stale
+required capture. Record its requested state, expected path as code and
+blocker. Emit an image link only for a verified capture.
 Login pages, access-denied pages, blank/error states, unverified manual files,
 and diagnostic failure screenshots cannot satisfy the checklist.
 
@@ -262,10 +320,10 @@ Failure captures, traces, videos, and auth state remain local-only.
 
 ### Purpose
 
-Map active accepted AC IDs from verified current approved specs to ✅ documented
-and implemented, ⚠️ partial, or ❌ missing. Keep supporting PRD/ticket claims,
+Map active accepted AC IDs from verified current approved specs to Met, Partial
+or Missing. Keep supporting PRD/ticket claims,
 proposals, superseded criteria and identity conflicts separate from the approved
-coverage table. Fills `## Coverage vs requirements` and the `coverage`
+coverage table. Fills `## Coverage vs Requirements` and the `coverage`
 frontmatter block without redefining acceptance authority.
 
 ### 1. Load the spec
@@ -329,23 +387,26 @@ coverage gap even when a PRD, ticket or implementation is available.
 
 For every selected active accepted AC ID, determine its documentation status by
 checking the guide's populated sections. Retain the originating spec identity:
-- **✅ met** — an actual selected-profile section explicitly covers it AND
+- **Met** — an actual selected-profile section explicitly covers it AND
   the harvest found the corresponding implementation evidence (task, role,
   transition, journey step, route, permission, field or action). This is
   documentation coverage, not a substitute for canonical test evidence.
-- **⚠️ partial** — the criterion is partially described or the implementation evidence is incomplete (e.g. field exists but no validation documented, or screen exists but permission guard missing).
-- **❌ missing** — no evidence in code or guide; include a short gap note.
+- **Partial** — the criterion is partially described or implementation evidence
+  is incomplete, such as a field whose validation is undocumented.
+- **Missing** — no evidence in code or guide. Include a short gap note.
+
+Read legacy guide statuses with or without their former symbols (✅ met,
+⚠️ partial, ❌ missing). Write the localized status words in new or authorized
+updated content. The numeric coverage fields keep their established meanings.
 
 ### 4. Render the coverage table
 
-```markdown
-## Coverage vs requirements
-| AC ID | Approved criterion | Current spec identity | Status | Documented in section |
-|---|---|---|---|---|
-| AC-001 | <accepted criterion text> | <artifact ID and approval hash> | ✅ met | <actual selected-profile section> |
-| AC-002 | <accepted criterion text> | <artifact ID and approval hash> | ⚠️ partial | <gap note> |
-| AC-003 | <accepted criterion text> | <artifact ID and approval hash> | ❌ missing | — |
-```
+When coverage is selected, use the AC table in the per-module template. Each
+row carries the active accepted AC ID, criterion, verified spec artifact ID
+and approval hash, status, and actual guide section or gap. For presentation
+v1, precede the table with one line of counts and give its `<details>` a
+descriptive `<summary>`. Where collapsing is unavailable, show the same table
+open under a level-4 heading. The default outline uses the open AC table.
 
 Render supporting-source provenance and proposals outside this table, with
 their source ID/path, claimed status and lifecycle. Surface conflicts rather
@@ -357,9 +418,9 @@ than choosing a version silently. These sections do not contribute to counts.
 coverage:
   status: selected
   total: <selector coverage_total>
-  met: <count of ✅>
-  partial: <count of ⚠️>
-  missing: <count of ❌>
+  met: <count of met criteria>
+  partial: <count of partial criteria>
+  missing: <count of missing criteria>
 ```
 
 Only publish these counts for `status: selected`; verify that the three status
@@ -368,13 +429,16 @@ counts sum to `coverage_total`. Otherwise record the selector's `gap` or
 aggregate must retain those gaps/conflicts rather than turn nulls into zero or
 claim complete coverage.
 
-### 6. No verified current approved spec
+### 6. Coverage gap or conflict
 
-If approval/current identity is missing or unverified, retain code observations
-and PRD/ticket proposals in separate sections. Do not label them approved or
-met. For example:
+For either selector result, state the specific reason in the coverage section.
+In presentation v1 use a NOTE, or a bold **Note:** paragraph when callouts
+are unavailable. Use a separate Observed behavior table when there are
+inspected observations. Keep PRD/ticket proposals in their own section.
+For example:
 ```markdown
-## Coverage vs requirements
+## Coverage vs Requirements
+> [!NOTE]
 > Coverage gap: no verified current approved spec is available. Approved
 > requirement coverage is not assessed.
 
@@ -384,9 +448,10 @@ met. For example:
 | <inspected path> | <task / transition / route / permission / screen> | <code evidence; not an approved AC> |
 ```
 
-Use `coverage: { status: gap, total: null, met: null, partial: null,
-missing: null }` until the existing spec/decision-coverage workflow provides
-verified current approval. Documentation must not create that approval itself.
+Use the selector's exact status, `gap` or `conflict`, with
+`total: null, met: null, partial: null, missing: null`. For a conflict, name
+the competing identities or criteria the selector reported. Documentation
+must not create approval itself.
 
 ---
 
@@ -511,7 +576,7 @@ Build `<target>/.sdcorejs/documentation/sdcorejs-user-guide.md` from the **aggre
 
 ```markdown
 ## Coverage vs requirements summary
-| Module | met ✅ | partial ⚠️ | missing ❌ |
+| Module | Met | Partial | Missing |
 |---|---|---|---|
 | <module1> | <met> | <partial> | <missing> |
 | **Total** | <sum_met> | <sum_partial> | <sum_missing> |
@@ -617,10 +682,13 @@ scope could not be resolved from the harvest, add a prominent notice. The lack
 of routes/screens is not a gap when the selected behavior has no UI:
 
 ```markdown
-> ⚠️ **Harvest incomplete** — some facts needed for the selected documentation scope
-> could not be resolved. The sections below are best-effort;
-> a developer should verify and fill in the missing details manually.
+> [!WARNING]
+> **Harvest incomplete.** <Identify the unresolved facts and what the reader
+> needs to verify.>
 ```
+
+Use a bold **Harvest incomplete:** paragraph in the default outline or where
+callouts are unavailable.
 
 Do not silently omit such modules — include them with the flag so the gap is visible.
 

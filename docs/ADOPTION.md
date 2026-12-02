@@ -194,6 +194,32 @@ recovery context belong to `sdcorejs-explore`, not
 `sdcorejs-documentation`. Use documentation only to summarize an explicitly
 named existing document.
 
+## Reader-facing documents and Jira updates
+
+Enable task presentation per project in the frontmatter of `.sdcorejs/projects/<slug>/task-breakdown.config.md`. This example is for a Jira Cloud instance where native panels, disclosures and checklists have been verified.
+
+```yaml
+rendering:
+  format: rich-json
+  checkbox_supported: true
+  marker_style: text
+  presentation: 1
+  callouts: true
+  collapsible: true
+  diagrams: false
+  thresholds:
+    compact_points: 2
+```
+
+Omit `presentation` to use the existing task format. Omitted capability flags default to false. For GitHub Markdown, enable callouts, disclosures and diagrams when supported. For Jira Cloud ADF, use native panel, expand and task-list support and an open table or list for diagrams. Explicitly approve `ignore_attrs: ["localId"]` only for an instance that regenerates those IDs. Confirm callouts for the team's GitLab or VS Code version and check Mermaid support in the installed preview. Verify Jira Server/Data Center wiki, Confluence macros and PDF/DOCX rendering on the actual destination. An unsupported capability uses the block's plain fallback.
+
+Use the current scope's data and write-plan blocks as input to `check tasks - --slug <slug> --scope <scope> --root <target-root>`. Review its `result.document`, write the exact bytes, then run `check tasks <tasks-file> --root <target-root>`. The first opt-in run proposes updates for every mapped ticket in the selected scope through the normal G7 write-plan preview. Review the exact operations, authorize the plan, check for drift and read back the result. To roll back, remove `rendering.presentation`, run `check tasks -` on the same data and plans, then review the regenerated legacy document and any new tracker preview.
+
+Delivery comments have a separate opt-in on `createTicketUpdatePlan`. Pass `presentation: 1`, optional `language: 'en' | 'vi'` and the capabilities supported by the comment surface. The marker moves to the last line. Preview and authorize the resulting payload hash for that particular comment. Older plans and receipts retain their recorded payloads.
+
+For agent-written requirement records, user guides, technical docs and spec/plan drafts, request presentation v1 in the project instructions or for the current output. For example, “Use presentation v1 for new guides and draft plans. Use open sections for our PDF export.” Only authorized draft or managed content updates adopt the layout. On approval, the helper preserves the reviewed content and layout, converting line endings to LF and Unicode to NFC. Existing approved snapshots retain their original bytes and approval hash. The selectors, full CLI invocation and fallback table are in `_refs/shared/output-presentation.md`.
+
+
 ## Portable Interaction And Delegation
 
 Canonical skills request semantic actions rather than vendor tool names.

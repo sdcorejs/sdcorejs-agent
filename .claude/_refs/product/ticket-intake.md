@@ -38,10 +38,10 @@ the existing task-breakdown safety functions, and canonical
 | Export | Result |
 | --- | --- |
 | `ticketIdentity(identity)` | Canonical identity, SHA-256 identity hash and collision-safe directory. |
-| `createTicketSnapshot(input)` | `{snapshot, assets, files}` with actual sanitized `Buffer` bytes. |
+| `createTicketSnapshot(input, decisionContext?)` | `{snapshot, assets, files}` with sanitized bytes and a separate `conflict_review` when findings or decision context are supplied. |
 | `readTicketSnapshot(bytes, path)` | Verified snapshot hydrated from its exact immutable file bytes. |
 | `readTicketDelivery(bytes, path)` | Verified plan or receipt, including identity, ownership, source and recorded write/read-back consistency. |
-| `compareTicketSnapshots(previous, next)` | Revision/content change and spec-review decision; never an approved-behavior rewrite. |
+| `compareTicketSnapshots(previous, next, decisionContext?)` | Source delta and Spec review need. The decision context also recovers pending proposals and can capture new findings. |
 | `classifyTicketArtifactPath(path)` | Valid kind/hash/role, invalid-under-root code, or `null` for unrelated paths. |
 | `createTicketUpdatePlan(input)` | Canonical implementation status, separate sync status, blockers, and an exact comment plan when ready. |
 | `verifyTicketUpdatePreconditions(input)` | Ready payload/revision, already-applied identity, conflict, or blockers. |
@@ -162,6 +162,11 @@ generated illustration cannot be relabeled as executed UI evidence.
 
 ## Refresh and conflicts
 
+On every Intake and Refresh, resolve the feature owner and read its decisions
+inventory, even with no new findings. When a contradiction appears or a decisions
+file contains `sdcorejs-ticket-conflict`, use the [conflict recording and recovery contract](./ticket-conflicts.md).
+It binds both sources to the original snapshot and preserves Spec authority.
+
 Capture a new immutable snapshot on refresh. `compareTicketSnapshots` compares
 both revision and sanitized source hash, including attachment byte hashes.
 Capture time alone is not a source change. A changed revision, description,
@@ -178,6 +183,8 @@ the sanitized content hash alone cannot distinguish it.
 
 ## Behavior-based verification and delivery
 
+Load `_refs/shared/output-presentation.md` before building a delivery comment with `presentation: 1`.
+
 For an agreed UI handoff, include the
 [ticket evidence](../shared/ui-handoff-fidelity.md#ticket-evidence) in the authorized
 update. Preserve the current visual comparisons in the canonical validation
@@ -186,7 +193,7 @@ The delivery plan includes the verified screen, state and evidence reference.
 Hosted links use the same URL sanitation as ticket attachments. Supply a
 durable link usable without its query string. The comment includes only the
 route path. Record filter and interaction details in the sanitized state.
-Add remaining differences to the sanitized delivery summary.
+For an explicitly verified remaining difference that ticket readers may see, use the redacted delivery summary. The opt-in format also accepts public `remaining_differences` sentences on the current, matching `running-app` UI self-review evidence record. Include only observed differences outside the agreed acceptance checkpoints. An unmet checkpoint still blocks delivery.
 
 Pass the actual approved `validation_map`, its exact `coverage_matrix`, current
 v2 `test_evidence`, current HEAD/diff/config/environment fingerprints, and
@@ -256,6 +263,8 @@ constitute live Jira/GitHub E2E or a live agent benchmark.
 
 `createTicketUpdatePlan` takes `snapshot`, a fresh `latest_snapshot`, stable
 `delivery_id`, a sanitized `summary`, `validation_evidence`, and `e2e_policy`.
+Optional `presentation: 1` produces a reader-facing delivery comment. `language` accepts `en` (the default) and `vi`. Select supported `rendering` capabilities for this destination. The verdict and any remaining visual differences come first, followed by the summary, screen comparisons, individual AC results and source references. Manual ACs remain visible. An explicitly nonapplicable criterion keeps its ID and rationale in the trace and is excluded from the automated pass count. Each public visual difference identifies its observed screen and state. Unsupported callouts and disclosures use plain Markdown. The legacy format starts with the managed marker. Version 1 places the same single marker on its last line. Both formats use the same plan and receipt schema. Changing the format changes the exact payload to be authorized.
+
 It blocks changed source or incomplete intake. Ready output includes the exact
 append-only comment payload, `payload_hash`, `plan_hash`, source revision/hash,
 evidence hash, a stable `sdcorejs-delivery` marker, and immutable plan `files`.

@@ -19,12 +19,13 @@ the contract list`. The role prefix comes from `task-breakdown.config.md`.
 | `source_refs` | Story keys, PRD section ids, acceptance criteria covered |
 | `size_points` | Fibonacci point from `_refs/product/sizing-rubric.md` |
 | `confidence` | `verified` (code ref and date), `stale` (code ref and commits behind), or `none` (note why code was not read) |
-| `suggested_assignee` | Name and the reason for the suggestion |
+| `suggested_assignee` | At G4 this may be absent or empty. At G6 use the suggested member's name or `"Unassigned"` with a documented `meta.unassigned_reason` for an explicitly unassigned task. |
 
 ## Sections
 
-All twelve sections are always present. A section with nothing to say contains
-the localized None label (`noneLabel`), so the reader knows it was checked.
+All twelve sections are always present. At G4 and G6, `work_items` describes
+work the assignee can perform and `done_criteria` states a testable outcome.
+Other sections with nothing to say use the localized None label (`noneLabel`).
 
 | # | Key | What to write |
 |---|---|---|
@@ -71,6 +72,12 @@ provider-specific default:
 The persisted `tasks/<scope>.md` file always keeps the full Markdown version,
 which is the source of truth when a ticket is edited by hand.
 
+## Optional task evidence and layout
+
+A task may carry `states`, an array of `{ id, transitions: [{ from, to }], source_refs }`. Name the source for each state model and record only its documented transitions, including its initial state when known. Source references must be nonempty. Leave prose-only guesses out of this field.
+
+With `rendering.presentation: 1`, `check tasks -` stores the computed `presentation` on each task. It records version, kind, layout, ordered blocks, callouts and plain fallbacks. Regenerate it after an edit. The renderer uses the whole scope and the stored ticket mapping to identify downstream tasks in the workspace and on the tracker. The data block and approved plans share one machine-data section, collapsed only when the destination supports it. Removing the opt-in and rendering again restores the legacy document.
+
 ## Data block and rendered document
 
 `tasks/<scope>.md` is generated, not hand-written. A `json sdcorejs-task-breakdown`
@@ -80,6 +87,12 @@ fenced block holds the data: `schema_version`, `project_slug`, `scope`,
 `breakdown`, `covers`, `waiting_on`), `coverage`, `tombstones`, and
 `tickets` (task id to ticket key and read-back result).
 
+- New proposals also carry `rubric_weights`, the six effective G4 weights for
+  this project and scope. Saved files use that rubric even after a project
+  configuration change. Historical v1 files without the field use unit weights.
+  A G4 rerun that explicitly records those six unit weights can retain a
+  historical plan and its original hash. The new proposal uses its own G4
+  proof until a new write plan binds that snapshot.
 - The readable task text is `renderTask` of each task in the project language.
   `check tasks` compares the rendered task sections byte for byte with the data
   block, so edit the data and render again instead of editing the text.
@@ -87,6 +100,7 @@ fenced block holds the data: `schema_version`, `project_slug`, `scope`,
   minimal node tree (paragraph, heading, bullet list, table, code) for trackers
   that store rich documents; `check merge` uses it for those tickets.
 - Each approved write plan is a `json sdcorejs-write-plan` block, one per run id.
-  Adding it or updating `tickets` keeps the document valid.
+  Its protected metadata binds the run rubric. Historical approvals retain
+  their original unit rubric. Adding a plan or updating `tickets` keeps the document valid.
 - Get the whole document from `check tasks -` (`result.document`) and write it
   exactly.

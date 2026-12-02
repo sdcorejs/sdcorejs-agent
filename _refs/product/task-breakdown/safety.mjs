@@ -7,6 +7,7 @@ import { isSafeProjectSegment } from '../../shared/artifact-paths.mjs';
 export const REDACTED = '[REDACTED]';
 export const WRITE_OPERATIONS = Object.freeze(['create', 'update']);
 export const WRITE_FORMATS = Object.freeze(['text', 'rich-json']);
+export const MARKER_STYLES = Object.freeze(['html-comment', 'text']);
 export const FORBIDDEN_WRITE_FIELDS = Object.freeze([
   'status',
   'state',
@@ -52,6 +53,7 @@ export function scanSecrets(text, { source = 'unknown', field } = {}) {
   for (const { kind, pattern, keep } of SECRET_PATTERNS) {
     pattern.lastIndex = 0;
     redacted = redacted.replace(pattern, (...args) => {
+      if (kind === 'credential-assignment' && args[2] === REDACTED) return args[0];
       const offset = args.at(-2);
       findings.push({ source, ...(field === undefined ? {} : { field }), kind, line: lineOf(redacted, offset) });
       return keep ? `${args[keep]}${REDACTED}` : REDACTED;
@@ -119,6 +121,12 @@ export function buildWritePlan({ project_slug: projectSlug, scope, run_id: runId
     if (operation.format !== undefined || operation.op === 'update') {
       if (!WRITE_FORMATS.includes(operation.format)) throw new TypeError(`${path}.format must be one of ${WRITE_FORMATS.join(', ')}`);
     }
+    if (operation.marker_style !== undefined && !MARKER_STYLES.includes(operation.marker_style)) {
+      throw new TypeError(`${path}.marker_style must be one of ${MARKER_STYLES.join(', ')}`);
+    }
+    if (operation.format === 'rich-json' && operation.marker_style === 'html-comment') {
+      throw new TypeError(`${path}.marker_style must be text for rich-json markers`);
+    }
     if (operation.op === 'update') {
       const prints = operation.fingerprints;
       const inside = prints?.inside;
@@ -155,6 +163,7 @@ function runSegment(runId) {
  */
 export function approveWritePlan({
   plan,
+  rubric_proof: rubricProof,
   owner_repository_id: ownerRepositoryId,
   owner_repository_role: ownerRepositoryRole = 'standalone',
   owner_module_id: ownerModuleId = null,
@@ -193,6 +202,7 @@ export function approveWritePlan({
       parent_references: [],
       supersedes: null,
       run_id: plan.run_id,
+      ...(rubricProof === undefined ? {} : { rubric_proof: rubricProof }),
     },
     body: stableJson(plan.ops),
   });

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, existsSync, writeFileSync, mkdirSync, realpathSync, symlinkSync, rmSync, readdirSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, existsSync, writeFileSync, mkdirSync, realpathSync, symlinkSync, rmSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -306,3 +306,64 @@ function testTarballInstallation(work, tarball) {
     assert.equal(readFileSync(path.join(consumer, file), 'utf8'), 'user instructions');
   }
 }
+
+test('Claude install documentation is discoverable and matches both canonical files', () => {
+  const readme = readFileSync(path.join(root, 'plugin/README.md'), 'utf8');
+  assert.equal(readme, readFileSync(path.join(root, 'scripts/release-claude-readme.md'), 'utf8'));
+  assert.match(readme, /claude --plugin-dir \.\/plugin/u);
+  assert.match(readme, /\]\(\.\/CHANGELOG\.md\)/u);
+  assert.match(readme, /\]\(https:\/\/github\.com\/sdcorejs\/sdcorejs-agent\/issues\)/u);
+  assert.deepEqual(readFileSync(path.join(root, 'plugin/CHANGELOG.md')), readFileSync(path.join(root, 'CHANGELOG.md')));
+});
+
+test('Claude install documentation survives tagged ZIP staging and stale package input is rejected', (t) => {
+  const work = temporary();
+  t.after(() => rmSync(work, { recursive: true, force: true }));
+  const repo = path.join(work, 'fixture');
+  mkdirSync(repo);
+  const inputs = ['codex/skills', 'plugin', 'images/plugin-icon.png', 'LICENSE', 'package.json', 'CHANGELOG.md',
+    'scripts/release.mjs', 'scripts/install-skills.mjs', 'scripts/release-package-readme.md', 'scripts/release-claude-readme.md'];
+  for (const name of inputs) {
+    const dest = path.join(repo, name);
+    mkdirSync(path.dirname(dest), { recursive: true });
+    cpSync(path.join(root, name), dest, { recursive: true });
+  }
+  git(repo, 'init', '-b', 'fixture');
+  git(repo, 'config', 'user.name', 'Release Fixture');
+  git(repo, 'config', 'user.email', 'fixture@example.invalid');
+  git(repo, 'add', '.');
+  git(repo, 'commit', '-m', 'release fixture');
+  git(repo, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  const tag = '1.1.1-docs-fixture';
+  git(repo, 'tag', tag);
+  const out = path.join(work, 'out');
+  buildRelease({ root: repo, tag, out });
+  const archive = path.join(out, `sdcorejs-agent-claude-${tag}.zip`);
+  for (const [entry, source] of [['README.md', 'scripts/release-claude-readme.md'], ['CHANGELOG.md', 'CHANGELOG.md']]) {
+    const bytes = execFileSync('python3', ['-c', 'import sys,zipfile; sys.stdout.buffer.write(zipfile.ZipFile(sys.argv[1]).read(sys.argv[2]))', archive, entry]);
+    assert.deepEqual(bytes, readFileSync(path.join(repo, source)), entry);
+  }
+  writeFileSync(path.join(repo, 'plugin/CHANGELOG.md'), 'stale fixture');
+  assert.throws(() => buildRelease({ root: repo, tag, out: path.join(work, 'drift'), preview: true }), /documentation.*out of sync/iu);
+});
+
+test('Claude install documentation drift is found and repaired by the mirror generator', (t) => {
+  const repo = temporary();
+  t.after(() => rmSync(repo, { recursive: true, force: true }));
+  git(repo, 'clone', '--quiet', '--shared', root, '.');
+  for (const file of ['scripts/sync-skills.mjs', 'scripts/release.mjs', 'scripts/release-claude-readme.md', 'CHANGELOG.md']) {
+    cpSync(path.join(root, file), path.join(repo, file));
+  }
+  const sync = (...args) => spawnSync(process.execPath, ['scripts/sync-skills.mjs', ...args], { cwd: repo, encoding: 'utf8' });
+  const generated = sync();
+  assert.equal(generated.status, 0, generated.stderr);
+  const target = path.join(repo, 'plugin/CHANGELOG.md');
+  writeFileSync(target, 'edited in this isolated mirror fixture');
+  const drift = sync('--check');
+  assert.equal(drift.status, 1);
+  assert.match(drift.stderr, /plugin\/CHANGELOG\.md is OUT OF SYNC/u);
+  assert.equal(readFileSync(target, 'utf8'), 'edited in this isolated mirror fixture');
+  assert.equal(sync('--clean').status, 0);
+  assert.deepEqual(readFileSync(target), readFileSync(path.join(repo, 'CHANGELOG.md')));
+  assert.equal(sync('--check').status, 0);
+});

@@ -107,9 +107,7 @@ Load what exists, in this order:
     compatibility fallback when no canonical `.sdcorejs` equivalent exists. See
     [Legacy Layout Compatibility](#legacy-layout-compatibility).
 
-Resolve every Design read through `resolveDesignArtifactSources` in
-`_refs/shared/design-handoff.mjs` so canonical locations always win and a legacy
-fallback is explicit.
+Resolve Product inputs with `resolveProductDocumentSources` in `_refs/shared/product-ledger.mjs`. Open its physical path and any verified section anchor. For a compact PRD or a downstream tool that needs split files, use `_refs/product/compact-seed.md` before handoff. Resolve Design artifacts with `resolveDesignArtifactSources` in `_refs/shared/design-handoff.mjs` for canonical-first reads and explicit legacy fallback.
 
 If product stories or acceptance criteria are missing, write only an exploratory design draft and mark requirements as `inferred - needs confirmation`.
 
@@ -360,8 +358,8 @@ commit_policy: with-change
 owner: sdcorejs-design
 feature: <kebab-feature>
 status: draft | reviewed | approved | partial
-sourceUserStories: .sdcorejs/product/user-stories/<feature>.md
-sourceAcceptanceCriteria: .sdcorejs/product/acceptance-criteria/<feature>.md
+sourceUserStories: <resolved Product story path and optional section anchor>
+sourceAcceptanceCriteria: <resolved Product AC path and optional section anchor>
 updatedAt: <ISO-8601 timestamp>
 editable_source_status: available | unavailable
 ---

@@ -7,6 +7,87 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+## 1.1.2 — 2026-12-02
+
+- Product checks ticket-derived acceptance criteria against the approved Spec for the same contract. Compact Seed checks that the visible PRD and ledger cover the same criteria. Conflicts that cite the decisions file can be read back after an append, and examples in that file stay out of the decision history.
+
+- Jira task previews keep source references and decision links alongside blocking questions. Tracker verification checks application data inside Jira extensions, catches duplicate ticket mappings across task files, and respects the project's rich-text setting for new tickets. Existing unit-weight approvals still work when drafting again.
+
+- File-backed Spec and Plan recovery reads indented Markdown context blocks and detects duplicate copies before execution. Examples nested inside lists stay outside the approval and Product evidence counts.
+
+- User guides can be drafted directly in chat. The presentation CLI can render a procedure from inspected steps and verify the exact guide before delivery. It places a permanent consequence before its committing action and flags missing evidence or changed instructions. Jira previews keep the decision URL when a blocking flag uses a titled link.
+
+- The installed Documentation, Spec, Plan, and Execute Plan skills now list SDCoreJS as their author.
+
+- Opt in to evidence-based task layouts with `rendering.presentation: 1` and to delivery comments with `presentation: 1`. Task and delivery previews surface blockers, manual ACs and screen evidence with plain fallbacks. New requirement records, guides, technical docs and spec/plan drafts can use the same layout rules. `check presentation -` previews the blocks, and the context reader verifies the draft data wherever it appears. Approved snapshots keep their original bytes. Jira previews keep blocking questions and evidence links when tasks use standard Markdown tables and checklists.
+
+- Compact Seed reads historical rows only after a visible Markdown paragraph boundary. Product Audit flags verified ticket delivery with missing Spec provenance or a provisional contract identity.
+
+- Raw HTML examples cannot serve as the visible signed graph of a compact Product ledger. A separately visible valid graph can still close the same document.
+
+- Compact expansion protects links in continued paragraphs and reference definitions. Compact closure requires a visible ledger graph in both supported v1 representations.
+
+- Installed Product, Design and Review skills include the plugin publisher in their metadata for hosts and skill evaluators.
+
+- A new unapproved draft can be saved with a stable provisional contract identity. Product Audit requires a real contract before claiming verified delivery.
+
+- Reading a malformed Product ledger reports the affected traceability row or evidence reference so its owner can repair it.
+
+- Task-breakdown respects per-person load limits when estimating relative capacity without velocity and explains which tasks remain unassigned.
+
+- Product Audit now identifies supplied implementation, test and evidence references with missing or changed revisions on partially delivered rows.
+
+- Grouped reports can select a v1 criterion stored as AC-1 with its canonical ID AC-001 and retain the hash of the original ledger.
+
+- Seed and Task-breakdown accept stable repository IDs containing encoded spaces, including Azure DevOps project names.
+
+- Splitting a compact PRD preserves resolvable links and flags ambiguous references before writing. Compact Seed verifies the graph and original hash from the ledger actually written.
+
+- Claude Code plugin installs include a local changelog and a bug-report link. The mirror check and release build verify the same documentation shipped in the ZIP.
+
+- Cross-repository Product reports group acceptance criteria by their verified source ledger, so modules can keep their local IDs and link several criteria from the same revision.
+
+- Product can seed one confirmed low-risk story as a PRD and ledger. Design
+  reads verified section anchors, and Product can expand to separate documents
+  when the scope or consumer requires them.
+
+- Task Breakdown uses the project's sizing weights through draft, proposal,
+  tracker approval and later file reads. Existing v1 files without recorded
+  weights keep their original unit-weight estimates.
+
+- Task Breakdown shows the required stdin flags, rescans already masked credentials, and distinguishes missing child inventory and unverified drafts at the relevant gates.
+
+- Product Intake and Refresh preserve requirement conflicts in the owning feature's decisions document. A later session can recover both sources, the effect and the recommendation from the original ticket snapshot and decision record.
+
+- Product opens with one ledger template and points to the shared metadata and closure contract, reducing the instructions loaded for every mode.
+
+- Product ledgers link to the owning PRD, stories, acceptance criteria, UAT and decisions. Full Seed checks all six writes. Update reports the files actually written and preserves historical ledger text.
+
+- Task Breakdown binds tracker writes to the exact preview approved in the
+  current session. Updates use the provider's version check. Creates reuse a
+  stable key across retries and runs. A ticket mapping requires the provider
+  acknowledgement and a matching read-back of the destination, fields and
+  complete description.
+
+- Product authors and reviewers can test a proposed criterion against an observable outcome, a boundary case and the selected project's accepted terminology.
+
+- Task Breakdown checks drafts and proposals against the requirements and roles
+  accepted at inventory. Each task needs concrete work and done criteria.
+  Drafts can wait for availability, and proposals can retain an explicitly
+  unassigned task with its reason.
+
+- Task Breakdown verifies tracker read-back against the merge replayed from the
+  approved ticket. A first text append accepts its own newline separator and
+  detects edits to surrounding text, markers, task content and rich media.
+  Text appends use the marker style approved for the operation.
+
+- Product Audit checks each criterion against the current implementation, test and evidence revisions before reporting completion. Historical ledgers remain readable.
+
+- Standalone projects can resolve their Product bundle and task workspace from the selected repository, including when an agent runs in a different repository.
+
+- Product delivery reports a verified tracker sync only after the connector's
+  versioned write matches the exact update observed on the target.
+
 ## 1.1.1 — 2026-12-01
 
 - On new screens and substantial UI changes, the implementer checks the first

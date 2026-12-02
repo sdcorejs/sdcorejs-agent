@@ -154,6 +154,37 @@ When applicable, render the technical inventory from inspected evidence:
 |---|---|---|
 | `<actual imported symbol>` | <concrete technical responsibility> | `<source path>` |
 
+### Rendering
+
+When the project explicitly requests presentation v1, follow the
+[Technical doc block table](../shared/output-presentation.md#technical-doc).
+Run `check presentation -` for `kind: technical-doc` using the selected doc
+type, technical audience, count of level-2 headings and inspected evidence.
+With no v1 preference, use the selected profile and existing project layout.
+Use the doc type's required sections above to identify missing evidence.
+
+- Open with the reader's purpose. For an API reference with at least two
+  evidenced endpoints, place the method, path, permission and purpose table
+  immediately after the opening. Group the supporting detail by endpoint.
+  Show request and response examples from inspected DTOs, schemas or sample
+  payloads, using placeholders for credentials. Under each relevant endpoint
+  show its own error table with the observed code and triggering condition.
+- Open an architecture note with its one-sentence decision directly under the
+  title. For an architecture note or integration guide with three or more
+  evidenced components in the flow, show the interactions in a Mermaid
+  sequence diagram or flowchart. When diagrams are off, show the same actors
+  and interactions as numbered steps. Mark each unproven statement inline
+  with **Inference** and its basis. Fill the technical component table above
+  from inspected imports and source paths when selected.
+- For required sections that lack evidence, collect their names once in a
+  **Not verified from code** NOTE before the open questions. With callouts
+  off, use a bold-labelled paragraph. Include the open question needed to
+  establish the missing behavior. Keep unverified claims and empty headings
+  out of the endpoint or architecture sections.
+- Put a short table of contents after the opening when `toc` is selected.
+  Count level-2 headings using `thresholds.toc_headings` (default eight);
+  the table of contents appears only above that threshold.
+
 ## Operation Rules
 
 ### write

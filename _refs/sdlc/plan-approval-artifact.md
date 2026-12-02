@@ -23,8 +23,9 @@ Write an immutable snapshot:
 
 Create and verify the immutable identity with
 `_refs/shared/approved-artifact.mjs`. Its versioned `sha256:v1`
-canonicalization includes body and protected metadata, normalizes UTF-8 line
-endings/field order, excludes `approval_hash` and the exact matching self-hash projection, and excludes absolute
+canonicalization covers the body and protected metadata. The helper stores
+the approved body with LF line endings and Unicode NFC. Hash calculation
+sorts metadata fields, excludes `approval_hash` and the exact matching self-hash projection, and excludes absolute
 checkout paths. `approved_plan_hash` is the compatibility projection of
 canonical `approval_hash`; verification rejects a mismatched alias. A parent
 `approved_spec_hash` remains protected metadata.
@@ -142,7 +143,7 @@ review that actually occurred; self-review never implies user document review.
 > Immutable contract authorized by the recorded approval source. Delegated authority does not mean the user reviewed this document. Re-author through `sdcorejs-plan` if the contract changes.
 
 ## Approved contract
-<verbatim approved plan content>
+<reviewed draft content and layout>
 
 ## Authority and review provenance
 - <real instruction/decision reference, scope, and whether user document review occurred>

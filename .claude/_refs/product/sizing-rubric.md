@@ -19,10 +19,17 @@ section.
 | `test_effort` | none | a few unit cases | unit plus integration or several branches | broad regression or manual end-to-end evidence |
 | `regression_risk` | isolated | touches a shared helper | touches a shared component used by many screens | changes a shared contract or cross-cutting behavior |
 
-The raw sum maps to points: 0-1 is 1, 2-3 is 2, 4-5 is 3, 6-8 is 5, 9-11 is 8,
-and 12 or more is 13. A task of 13 points is flagged for splitting before it is
-proposed. Project weights in `rubric_overrides.weights` multiply individual
-factors; they never change the thresholds.
+Multiply each factor by its project weight in `rubric_overrides.weights` and
+add the products. Omitted weights are one and zero removes that factor from
+the sum. Use the first inclusive upper bound of 1, 3, 5, 8 or 11 to award
+1, 2, 3, 5 or 8 points respectively. A larger sum earns 13 points and flags
+the task for splitting before proposal. For example, scores of two each for
+UI, logic and integration total six with unit weights (five points). Giving
+integration a weight of four raises the total to twelve (thirteen points).
+
+G4 captures all six effective weights in `data.rubric_weights`. Recompute
+estimates from that snapshot through G6 and when reopening the file. Schema-v1
+files without the field use one for every factor.
 
 Days are shown only when `velocity_per_member` (points one person completes in
 one sprint at 100 % availability) and `sprint_length_days` are configured:
@@ -46,7 +53,9 @@ numbered Markdown. Availability is a run input and is not stored in the config.
   is always overloaded. With no points assigned every load is 0 %.
 
 Show the mode in the table so readers know whether 100 % means a sprint's
-capacity or a fair share.
+capacity or a fair share. In relative mode a run limit applies to the member's
+share of the final assigned points, before display rounding. Unassigned tasks
+do not increase anyone's allowance.
 
 Run `check balance -` with the roster, the availability answers, the tasks with
 their points and the run rules on stdin. It returns the suggestions with their
@@ -64,6 +73,8 @@ the stored rubric breakdown by `check tasks`, so never edit `size_points` alone.
    still fits;
 4. otherwise the member with the lowest projected load.
 
-When nobody fits, the lowest projected load is chosen and flagged. Every
-suggestion carries a reason. Run rules are read, never written back to the
-config unless the user said "always".
+When the only eligible members are over capacity, the lowest projected load
+is chosen and flagged. When no available member has the role or all would
+break a run rule, `check balance -` lists the task and its reason in
+`result.unassigned`. Every suggestion carries a reason. Run rules are read,
+never written back to the config unless the user said "always".

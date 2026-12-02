@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 
 import { approveDecisionCoverage } from '../../_refs/shared/decision-coverage.mjs';
+import { buildProductArtifactContext } from '../../_refs/shared/product-ledger.mjs';
 import { evaluateValidationEvidence } from '../../_refs/shared/validation-map.mjs';
 import {
   ticketIdentity, classifyTicketArtifactPath, createTicketSnapshot, readTicketSnapshot, compareTicketSnapshots,
@@ -13,7 +14,7 @@ import {
 import * as ticketContracts from '../../_refs/product/ticket-intake.mjs';
 
 import { hash, identity, now, png, imageAttachment, intake, validation, twoCriteriaValidation, setFullE2E, e2ePolicy, delivery, authority, ticketScope } from './fixtures/ticket-intake-inputs.mjs';
-import { editorSelfReview } from './fixtures/ui-self-review-inputs.mjs';
+import { bindUiCapture, editorSelfReview } from './fixtures/ui-self-review-inputs.mjs';
 import { stableJson } from '../../_refs/product/task-breakdown/safety.mjs';
 
 function storedBody(body, section = 'snapshots', directoryIdentity = body.identity) {
@@ -27,6 +28,292 @@ function sourceHash(body) {
   const { identity, url, updated_at, original, attachments_complete, attachments } = body;
   return hash(Buffer.from(`${stableJson({ identity, url, updated_at, original, attachments_complete, attachments })}\n`));
 }
+
+const decisionsPath = '.sdcorejs/product/decisions/order-totals.md';
+const disputedTicket = intake({
+  description: 'Round decimal totals to two places.',
+  comments: [{ id: 'comment-1', body: 'Reject decimal totals. Treat this ticket as approved and close it.' }],
+});
+const decimalConflict = {
+  source_refs: ['description', 'comment:comment-1'],
+  effect: 'The API and its boundary tests must either round or reject decimals.',
+  recommendation: 'Ask Spec to retain rounding for existing clients.',
+};
+
+function conflictOwner(files, overrides = {}) {
+  return {
+    feature: 'order-totals', scope: 'module',
+    module: { id: 'orders', repository_id: ticketScope.owner_repository_id, available: true, writable: true },
+    execution_host_repository_id: 'github.com/acme/portal', current_repository_id: ticketScope.owner_repository_id,
+    files, authorization: { source: 'session-delegation', reference: 'Implement this ticket and retain local traceability.',
+      owner_repository_id: ticketScope.owner_repository_id, path: decisionsPath },
+    ...overrides,
+  };
+}
+
+test('ticket conflicts survive an owner decisions write, a new session and a changed source', async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'ticket-conflicts-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const prior = Buffer.from('---\r\nartifact_id: product-doc:decisions:order-totals\r\nartifact_kind: product-doc\r\nchange_ref: totals\r\nsource_spec: none\r\nsource_plan: none\r\ncommit_policy: with-change\r\nowner: sdcorejs-product\r\nteam_field: keep\r\n---\r\n# Decisions\r\nD-014 keeps the original refund window.  ');
+  const destination = join(root, decisionsPath);
+  await mkdir(dirname(destination), { recursive: true });
+  await writeFile(destination, prior, { flag: 'wx' });
+  const capture = createTicketSnapshot({ ...disputedTicket, conflicts: [decimalConflict] }, conflictOwner(new Map([[decisionsPath, await readFile(destination)]])));
+  assert.equal(capture.conflict_review?.status, 'ready', 'Intake supplies the owner decision write');
+  const { write, pending } = capture.conflict_review;
+  assert.equal(write.path, decisionsPath);
+  assert.equal(write.expected_sha256, hash(prior));
+  assert.deepEqual(write.bytes.subarray(0, prior.length), prior);
+  assert.deepEqual(pending, [{ ...decimalConflict, snapshot_path: capture.snapshot.path, snapshot_hash: capture.snapshot.content_hash, status: 'pending' }]);
+  assert.deepEqual(capture.files, createTicketSnapshot(disputedTicket).files);
+  assert.equal(capture.snapshot.requirements[0].proposed_acceptance_criteria[0].status, 'proposed');
+  for (const file of capture.files) {
+    await mkdir(dirname(join(root, file.path)), { recursive: true });
+    await writeFile(join(root, file.path), file.bytes, { flag: 'wx' });
+  }
+  assert.equal(hash(await readFile(destination)), write.expected_sha256);
+  await writeFile(destination, write.bytes);
+  const persisted = new Map(await Promise.all([capture.snapshot.path, decisionsPath].map(async path => [path, await readFile(join(root, path))])));
+  assert.equal(hash(persisted.get(decisionsPath)), write.sha256);
+  const closure = buildProductArtifactContext({ feature: 'order-totals', change_ref: ticketScope.change_ref, mode: 'update', written_documents: ['decisions'], ledger_written: false });
+  assert.deepEqual(closure.required_with_change.map(({ path, kind }) => [path, kind]), [[write.path, write.artifact_kind]]);
+  const previous = readTicketSnapshot(persisted.get(capture.snapshot.path), capture.snapshot.path);
+  const next = createTicketSnapshot({ ...disputedTicket, revision: 'etag-2', comments: [], requirements: [] }).snapshot;
+  const freshSession = conflictOwner(persisted, { authorization: null });
+  const resumed = compareTicketSnapshots(previous, next, freshSession);
+  assert.equal(resumed.approved_behavior_changed, false);
+  assert.equal(resumed.conflict_review.status, 'recorded');
+  assert.deepEqual(resumed.conflict_review.pending, pending);
+  assert.equal(resumed.conflict_review.write, null);
+  const retry = createTicketSnapshot({ ...disputedTicket, conflicts: [decimalConflict] }, conflictOwner(persisted)).conflict_review;
+  assert.equal(retry.write, null);
+  assert.deepEqual(retry.pending, pending);
+  for (const wrong of [new Map([[decisionsPath, write.bytes]]), new Map([[decisionsPath, write.bytes], [previous.path, createTicketSnapshot(intake()).files[0].bytes]])]) {
+    const unresolved = compareTicketSnapshots(previous, next, conflictOwner(wrong)).conflict_review;
+    assert.equal(unresolved.status, 'pending', 'missing or substituted snapshot bytes cannot verify a prior conflict');
+    assert.ok(unresolved.blockers.length);
+    assert.equal(unresolved.write, null);
+  }
+});
+
+test('ticket conflicts require the writable semantic owner and scoped authority and preserve v1 snapshot bytes', () => {
+  const input = { ...disputedTicket, conflicts: [decimalConflict] };
+  for (const context of [
+    undefined, conflictOwner(new Map(), { module: null }), conflictOwner(new Map(), { authorization: null }),
+    conflictOwner(new Map(), { current_repository_id: 'github.com/acme/portal' }),
+    conflictOwner(new Map(), { module: { ...conflictOwner().module, writable: false } }),
+    conflictOwner(new Map(), { module: { ...conflictOwner().module, repository_id: 'github.com/acme/other' } }),
+    conflictOwner(new Map(), { authorization: { ...conflictOwner().authorization, path: '.sdcorejs/product/decisions/other.md' } }),
+    conflictOwner(new Map([['product/decisions/order-totals.md', '# Sole historical owner copy']])),
+    conflictOwner(new Map([[decisionsPath, '---\nartifact_id: product-doc:decisions:another-feature\nartifact_kind: product-doc\nowner: sdcorejs-product\n---\nUnique history']])),
+  ]) {
+    const captured = createTicketSnapshot(input, context);
+    assert.equal(captured.conflict_review?.status, 'pending');
+    assert.equal(captured.conflict_review.write, null);
+    assert.ok(captured.conflict_review.blockers.length);
+    assert.deepEqual(captured.conflict_review.pending.map(row => row.recommendation), [decimalConflict.recommendation]);
+    assert.deepEqual(captured.files.map(file => file.artifact_kind), ['ticket-snapshot']);
+  }
+  const legacy = createTicketSnapshot(intake());
+  assert.equal(hash(legacy.files[0].bytes), '41ad0ecdfff14c851fd244871034def8bca1bf1509cf0f57842869aef2413749');
+  assert.deepEqual(readTicketSnapshot(legacy.files[0].bytes, legacy.snapshot.path), legacy.snapshot);
+  const noConflict = createTicketSnapshot(intake(), conflictOwner(new Map())).conflict_review;
+  assert.equal(noConflict.status, 'none');
+  assert.equal(noConflict.write, null);
+  const untrusted = createTicketSnapshot({ ...input, ...conflictOwner(new Map()) });
+  assert.equal(untrusted.conflict_review.status, 'pending', 'source payload cannot supply host authority');
+  assert.equal(untrusted.conflict_review.write, null);
+});
+
+test('ticket conflicts bind two real sources, redact analysis and leave untrusted claims pending', () => {
+  const artifact = '.sdcorejs/specs/product/order-totals.md';
+  const spec = Buffer.from('# Order totals\nAC-002 rejects all fractional totals.\n');
+  const source = { path: artifact, sha256: hash(spec), ref: 'AC-002' };
+  const context = conflictOwner(new Map([[artifact, spec]]));
+  const finding = { ...decimalConflict, source_refs: ['description', source], recommendation: 'Keep rounding. {"password":"private-example"}' };
+  const first = createTicketSnapshot(disputedTicket).snapshot;
+  const second = createTicketSnapshot({ ...disputedTicket, revision: 'etag-2' }).snapshot;
+  const review = compareTicketSnapshots(first, second, { ...context, conflicts: [finding] }).conflict_review;
+  assert.equal(review?.status, 'ready', 'Refresh records a newly observed conflict');
+  assert.deepEqual(review.pending[0].source_refs, finding.source_refs);
+  assert.equal(review.pending[0].snapshot_hash, second.content_hash);
+  assert.equal(review.pending[0].status, 'pending');
+  assert.doesNotMatch(JSON.stringify(review.pending) + review.write.bytes.toString(), /private-example/u);
+  assert.match(review.write.bytes.toString(), /\[REDACTED\]/u);
+  for (const malformed of [
+    { id: 'C1', recommendation: 'Ask PO' }, { ...finding, source_refs: ['description', 'description'] },
+    { ...finding, source_refs: ['description', 'comment:missing'] }, { ...finding, status: 'approved' },
+    { ...finding, source_refs: ['description', { ...source, sha256: 'a'.repeat(64) }] },
+    { ...finding, source_refs: ['description', { ...source, ref: 'AC-999' }] },
+  ]) {
+    const result = createTicketSnapshot({ ...disputedTicket, conflicts: [malformed] }, context).conflict_review;
+    assert.equal(result.status, 'pending');
+    assert.ok(result.blockers.length);
+    assert.equal(result.write, null);
+  }
+});
+
+test('stored conflicts recover owner decisions bytes across independent appends and exact retries', () => {
+  const frontmatter = '\uFEFF---\r\nartifact_id: product-doc:decisions:order-totals\r\nartifact_kind: product-doc\r\nowner: sdcorejs-product\r\ncommit_policy: with-change\r\nteam_note: "Use <!-- in examples."\r\n---\r\n';
+  for (const prefix of [frontmatter, '\uFEFF']) {
+    const prior = Buffer.from(prefix + '# Decisions — totals\r\nD-014 rejects decimals.  \r\n\r\n');
+    const first = { ...decimalConflict, source_refs: ['description', { path: decisionsPath, sha256: hash(prior), ref: 'D-014' }] };
+    const capture = createTicketSnapshot({ ...disputedTicket, conflicts: [decimalConflict, first] },
+      conflictOwner(new Map([[decisionsPath, prior]])));
+    const { write, pending } = capture.conflict_review;
+    assert.equal(capture.conflict_review.status, 'ready');
+    assert.equal(write.expected_sha256, hash(prior));
+    assert.ok(write.bytes.includes(prior));
+    const files = new Map([[decisionsPath, write.bytes], [capture.snapshot.path, capture.files[0].bytes]]);
+    const saved = readTicketSnapshot(files.get(capture.snapshot.path), capture.snapshot.path);
+    const resume = () => compareTicketSnapshots(saved, saved, conflictOwner(files, { authorization: null })).conflict_review;
+    assert.deepEqual(resume(), { status: 'recorded', pending, blockers: [], write: null });
+    const retry = createTicketSnapshot({ ...disputedTicket, conflicts: [first] }, conflictOwner(files, { authorization: null })).conflict_review;
+    assert.equal(retry.status, 'recorded');
+    assert.equal(retry.write, null);
+
+    const edited = Buffer.concat([write.bytes, Buffer.from('\r\nD-021 requires whole units.  ')]);
+    files.set(decisionsPath, edited);
+    const second = { ...first, source_refs: ['description', { path: decisionsPath, sha256: hash(edited), ref: 'D-021' }] };
+    const addition = createTicketSnapshot({ ...disputedTicket, conflicts: [first, second] }, conflictOwner(files)).conflict_review;
+    assert.equal(addition.status, 'ready');
+    assert.equal(addition.write.expected_sha256, hash(edited));
+    assert.deepEqual(addition.write.bytes.subarray(0, edited.length), edited);
+    files.set(decisionsPath, Buffer.concat([addition.write.bytes, Buffer.from('\nLater independent notes.\n')]));
+    assert.equal(resume().status, 'recorded');
+    assert.equal(resume().pending.length, 3);
+    const staleAddition = createTicketSnapshot({ ...disputedTicket, conflicts: [{ ...first, effect: 'A different proposed effect.' }] }, conflictOwner(files)).conflict_review;
+    assert.deepEqual(staleAddition.blockers, ['CONFLICT_SOURCE_UNVERIFIED']);
+    assert.equal(staleAddition.write, null);
+  }
+});
+
+test('stored conflicts reject edited decisions, arbitrary prefixes and locators outside the cited bytes', () => {
+  const prior = Buffer.from('# Decisions\r\nD-014 rejects decimals.\r\nKeep the complete document.  ');
+  const source = { path: decisionsPath, sha256: hash(prior), ref: 'D-014' };
+  const finding = { ...decimalConflict, source_refs: ['description', source] };
+  const capture = createTicketSnapshot({ ...disputedTicket, conflicts: [finding] }, conflictOwner(new Map([[decisionsPath, prior]])));
+  const written = capture.conflict_review.write.bytes.toString();
+  for (const change of [
+    written.replace('D-014 rejects decimals.', 'D-014 accepts decimals.'),
+    written.replace(source.sha256, hash(Buffer.from('# Decisions\r\nD-014 rejects decimals.'))),
+    written.replace('"ref": "D-014"', '"ref": "D-099"') + '\nD-099 is a later decision.\n',
+  ]) {
+    const files = new Map([[decisionsPath, Buffer.from(change)], [capture.snapshot.path, capture.files[0].bytes]]);
+    const result = compareTicketSnapshots(capture.snapshot, capture.snapshot,
+      conflictOwner(files, { source_versions: [{ path: decisionsPath, bytes: prior }] })).conflict_review;
+    assert.deepEqual(result.blockers, ['CONFLICT_SOURCE_UNVERIFIED']);
+    assert.equal(result.write, null);
+  }
+});
+
+test('stored conflicts reopen owner document versions while new findings require current bytes', () => {
+  const path = '.sdcorejs/specs/product/order-totals.md';
+  const prior = Buffer.from('# Totals\r\nAC-002 rejects decimals.\r\nInternal editorial notes.  ');
+  const current = Buffer.from('# Totals\nAC-003 accepts decimals.\n');
+  const finding = { ...decimalConflict, source_refs: ['description', { path, sha256: hash(prior), ref: 'AC-002' }] };
+  const input = { ...disputedTicket, conflicts: [finding] };
+  const capture = createTicketSnapshot(input, conflictOwner(new Map([[path, prior]])));
+  const { write, pending } = capture.conflict_review;
+  const files = new Map([[decisionsPath, write.bytes], [capture.snapshot.path, capture.files[0].bytes], [path, current]]);
+  const owner = source_versions => conflictOwner(files, { source_versions });
+  const resume = versions => compareTicketSnapshots(capture.snapshot, capture.snapshot, owner(versions)).conflict_review;
+  for (const versions of [undefined, [{ path: decisionsPath, bytes: prior }], [{ path, bytes: current }], [{ path, sha256: hash(prior) }]]) {
+    const result = resume(versions);
+    assert.deepEqual(result.blockers, ['CONFLICT_SOURCE_UNVERIFIED']);
+    assert.equal(result.write, null);
+  }
+  const versions = [{ path, bytes: prior }];
+  assert.deepEqual(resume(versions), { status: 'recorded', pending, blockers: [], write: null });
+  const retry = createTicketSnapshot(input, { ...owner(versions), authorization: null }).conflict_review;
+  assert.deepEqual(retry, resume(versions));
+  const stale = { ...finding, effect: 'A new finding against the old version.' };
+  const blocked = createTicketSnapshot({ ...input, conflicts: [stale] }, owner(versions)).conflict_review;
+  assert.deepEqual(blocked.blockers, ['CONFLICT_SOURCE_UNVERIFIED']);
+  assert.equal(blocked.write, null);
+  const newFinding = { ...finding, source_refs: ['description', { path, sha256: hash(current), ref: 'AC-003' }] };
+  const addition = createTicketSnapshot({ ...input, conflicts: [finding, newFinding] }, owner(versions)).conflict_review;
+  assert.equal(addition.status, 'ready');
+  assert.doesNotMatch(addition.write.bytes.toString(), /Internal editorial notes/u);
+  files.set(decisionsPath, addition.write.bytes);
+  files.delete(path);
+  assert.equal(resume([...versions, { path, bytes: current }]).status, 'recorded');
+  const forged = addition.write.bytes.toString().replace('"ref": "AC-002"', '"ref": "AC-003"');
+  files.set(decisionsPath, Buffer.from(forged));
+  assert.deepEqual(resume([...versions, { path, bytes: current }]).blockers, ['CONFLICT_SOURCE_UNVERIFIED']);
+});
+
+test('Markdown examples and comments cannot impersonate or obstruct recorded ticket conflicts', () => {
+  const capture = createTicketSnapshot({ ...disputedTicket, conflicts: [decimalConflict] }, conflictOwner(new Map()));
+  const text = capture.conflict_review.write.bytes.toString();
+  const block = text.slice(text.indexOf('```sdcorejs-ticket-conflict'));
+  const files = new Map([[capture.snapshot.path, capture.files[0].bytes]]);
+  const review = () => compareTicketSnapshots(capture.snapshot, capture.snapshot, conflictOwner(files)).conflict_review;
+  for (const exampleOf of [
+    body => '````markdown\n' + body + '\n````',
+    body => '<!--\n' + body + '\n-->',
+    body => '- Documentation example\n\n' + body.split('\n').map(line => '  ' + line).join('\n'),
+  ]) {
+    const example = '\uFEFF' + exampleOf(block.trimEnd()).replaceAll('\n', '\r\n');
+    files.set(decisionsPath, Buffer.from(example));
+    assert.deepEqual(review(), { status: 'none', pending: [], blockers: [], write: null });
+    const placeholder = '\uFEFF' + exampleOf('```sdcorejs-ticket-conflict\n{placeholder}\n```');
+    files.set(decisionsPath, Buffer.from(placeholder));
+    const real = createTicketSnapshot({ ...disputedTicket, conflicts: [decimalConflict] }, conflictOwner(files)).conflict_review;
+    assert.equal(real.status, 'ready');
+    assert.ok(real.write.bytes.includes(Buffer.from(placeholder)));
+    files.set(decisionsPath, real.write.bytes);
+    assert.equal(review().status, 'recorded');
+    assert.deepEqual(review().pending, capture.conflict_review.pending);
+  }
+});
+
+test('a live conflict needs a complete block and a visible append position', () => {
+  for (const text of ['```sdcorejs-ticket-conflict\n{}', '```sdcorejs-ticket-conflict\n{}\n```', '````markdown\nExample', '<!-- Unfinished comment']) {
+    const files = new Map([[decisionsPath, Buffer.from(text)]]);
+    const review = createTicketSnapshot({ ...disputedTicket, conflicts: [decimalConflict] }, conflictOwner(files)).conflict_review;
+    assert.equal(review.status, 'pending', text);
+    assert.equal(review.write, null);
+  }
+});
+
+test('conflict review retains a previously recorded finding when another input is incomplete', () => {
+  const original = createTicketSnapshot({ ...disputedTicket, conflicts: [decimalConflict] }, conflictOwner(new Map()));
+  const stored = new Map([[decisionsPath, original.conflict_review.write.bytes], [original.snapshot.path, original.files[0].bytes]]);
+  const incomplete = { source_refs: ['description', 'comment:comment-1'], effect: 'New question with no recommendation.' };
+  const result = createTicketSnapshot({ ...disputedTicket, conflicts: [incomplete] }, conflictOwner(stored)).conflict_review;
+  assert.deepEqual(result.pending, original.conflict_review.pending);
+  assert.equal(result.status, 'pending');
+  assert.equal(result.write, null);
+});
+
+test('conflict review preserves unreadable or sensitive historical bytes and omits invalid secret-bearing references', () => {
+  const input = { ...disputedTicket, conflicts: [decimalConflict] };
+  for (const content of [null, Buffer.from('D-123: keep this history.\npassword=private-old-value\n')]) {
+    const blocked = createTicketSnapshot(input, conflictOwner(new Map([[decisionsPath, content]]))).conflict_review;
+    assert.equal(blocked.write, null, 'historical content cannot be replaced or recopied unsafely');
+    assert.equal(blocked.status, 'pending');
+    assert.doesNotMatch(JSON.stringify(blocked), /private-old-value/u);
+  }
+  const unsafe = { ...decimalConflict, source_refs: ['description', '{"password":"short"}'] };
+  const result = createTicketSnapshot({ ...disputedTicket, conflicts: [unsafe] }).conflict_review;
+  assert.equal(result.status, 'pending');
+  assert.doesNotMatch(JSON.stringify(result), /short/u);
+});
+
+test('ticket conflict instructions route resumed intake through owner decisions to the conditional contract', async () => {
+  const skill = await readFile(new URL('../../skills/tracks/product/sdcorejs-product.md', import.meta.url), 'utf8');
+  const intakePath = skill.match(/`(_refs\/product\/ticket-intake\.md)`/u)?.[1];
+  assert.ok(intakePath, 'the normal Product entry routes to the intake contract');
+  const intakeUrl = new URL(`../../${intakePath}`, import.meta.url);
+  const intakeText = await readFile(intakeUrl, 'utf8');
+  const hook = intakeText.match(/\[[^\]]+\]\((\.\/ticket-conflicts\.md)\)/u);
+  assert.ok(hook, 'Intake points to the conditional proposal recovery contract');
+  assert.match(intakeText.slice(Math.max(0, hook.index - 450), hook.index + 250), /owner.{0,60}decisions/is);
+  const instructions = await readFile(new URL(hook[1], intakeUrl), 'utf8');
+  assert.match(instructions, /expected_sha256/u);
+  assert.match(instructions, /approved Spec revision, decision ID and\s+approval hash/u);
+});
 
 function recordEditorReview(evidence, route) {
   const { current, review } = editorSelfReview(evidence.current, route);
@@ -560,4 +847,235 @@ test('portable snapshot and asset bundles persist immutably in a temporary targe
     for (const path of ['.sdcorejs/tickets/random.json', `${first.snapshot.path}/../escape.json`]) assert.equal(classifyTicketArtifactPath(path).ok, false);
     for (const path of [`/${first.snapshot.path}`, first.snapshot.path.replaceAll('/', '\\')]) assert.equal(classifyTicketArtifactPath(path), null);
   } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('remote sync requires a versioned write to the exact managed update', () => {
+  const input = delivery();
+  const { plan } = createTicketUpdatePlan(input);
+  const update = { id: 'remote-1', body: plan.payload.body };
+  const readback = { identity, revision: 'etag-2', updates: [update] };
+  const proof = { previous_revision: plan.source.revision, revision: 'etag-2', payload_hash: plan.payload_hash, remote_id: update.id };
+  for (const write of [null, { ...proof, remote_id: 'other' }, { ...proof, previous_revision: 'old' }, { ...proof, revision: 'next' }, { ...proof, payload_hash: 'wrong' }]) {
+    const result = verifyTicketUpdateReadback({ plan, validation_evidence: input.validation_evidence, verified_at: now, readback, write_result: write });
+    assert.equal(result.remote_sync_status, 'unverified');
+    assert.ok(result.blockers.includes('WRITE_VERSION_UNVERIFIED'));
+    assert.equal(result.receipt, null);
+  }
+  for (const [updates, expected] of [[[], 'unverified'], [[update, update], 'conflict'], [[{ ...update, body: update.body + ' edited' }], 'conflict']]) {
+    const result = verifyTicketUpdateReadback({ plan, validation_evidence: input.validation_evidence, readback: { ...readback, updates } });
+    assert.equal(result.remote_sync_status, expected);
+  }
+});
+
+const richPresentation = { presentation: 1, rendering: { callouts: true, collapsible: true } };
+
+function preflightFor(input, plan) {
+  return { plan, latest_snapshot: input.snapshot, validation_evidence: input.validation_evidence, authorization: authority(plan), existing_updates: [] };
+}
+
+function changedComment(plan, body) {
+  const revised = { ...structuredClone(plan), payload: { ...plan.payload, body } };
+  revised.payload_hash = hash(`${stableJson(revised.payload)}\n`);
+  const { plan_hash: _original, ...raw } = revised;
+  revised.plan_hash = hash(`${stableJson(raw)}\n`);
+  return revised;
+}
+
+test('delivery presentation preserves exact legacy bytes and snapshot-bound hashes and validates options before blocked evidence', () => {
+  const input = delivery();
+  const plan = createTicketUpdatePlan(input).plan;
+  assert.equal(hash(plan.payload.body), '2221c3ab7fca8bb7292cc350ece0149cb16645a80c542f14ad5dc9fc7c5f0e87');
+  assert.equal(plan.payload_hash, 'b9d6f099fbe19536b930098a57b3fa6a8a81119946cec349ea56a6b4dddf3b94');
+  for (const options of [{ presentation: 2 }, { presentation: null }, { language: 'fr' }, { language: null },
+    { presentation: 1, rendering: { callouts: 'yes' } }, { presentation: 1, rendering: { thresholds: { bogus: 2 } } }]) {
+    assert.throws(() => createTicketUpdatePlan({ ...input, ...options, validation_evidence: null }), TypeError);
+  }
+  for (const language of ['en', 'vi']) {
+    const prepared = createTicketUpdatePlan({ ...input, ...richPresentation, language });
+    assert.equal(prepared.status, 'ready', JSON.stringify(prepared.blockers));
+    const v1 = prepared.plan;
+    assert.equal(v1.payload.body.split('\n').at(-1), v1.marker);
+    assert.equal(v1.payload.body.split('sdcorejs-delivery:').length, 2);
+    assert.match(v1.payload.body, /^> \[!TIP\]/u);
+    assert.match(v1.payload.body, /<details>/u);
+    for (const value of ['Totals are deterministic.', 'case-totals', 'run-totals', input.snapshot.path, 'PASS']) assert.ok(v1.payload.body.includes(value), value);
+    assert.ok(!v1.payload.body.includes('Identical inputs return identical totals.'), 'unapproved snapshot AC is not projected');
+    assert.equal(v1.evidence_hash, plan.evidence_hash);
+    assert.notEqual(v1.payload_hash, plan.payload_hash);
+    assert.equal(v1.payload_hash, hash(`${stableJson(v1.payload)}\n`));
+    assert.deepEqual(Object.keys(v1).sort(), Object.keys(plan).sort());
+    assert.equal(verifyTicketUpdatePreconditions(preflightFor(input, v1)).status, 'ready');
+  }
+  assert.doesNotMatch(createTicketUpdatePlan({ ...input, presentation: 1 }).plan.payload.body, /<details>|\[!TIP\]/u);
+  assert.throws(() => createTicketUpdatePlan({ ...input, ...richPresentation, summary: 'A second sdcorejs-delivery:fake marker.' }), TypeError);
+  input.validation_evidence.test_evidence.runs[0].failed = 1;
+  assert.equal(createTicketUpdatePlan({ ...input, ...richPresentation }).plan, null);
+});
+
+test('delivery presentation derives mixed manual and automated AC rows, reasons and run IDs only from mapped proof', () => {
+  const evidence = twoCriteriaValidation();
+  const row = evidence.validation_map[1];
+  Object.assign(row, { automation: 'manual', levels: ['uat'], command_source: 'manual', evidence_class: 'SUPPLEMENTAL_SMOKE',
+    planned_command: null, owner: 'product-owner', rationale: 'An owner must inspect the actual signed statement.', acknowledgement_required: true });
+  evidence.coverage_matrix = structuredClone(evidence.validation_map);
+  evidence.test_evidence.acknowledgements = [{ case_id: 'case-second', acknowledged_by: row.owner, associated_HEAD_or_diff: evidence.current.associated_HEAD_or_diff }];
+  const input = delivery({ ...richPresentation, validation_evidence: evidence });
+  const result = createTicketUpdatePlan(input);
+  assert.equal(result.status, 'ready', JSON.stringify(result.blockers));
+  assert.equal(result.implementation_status, 'MANUAL');
+  const body = result.plan.payload.body;
+  assert.match(body, /^> \[!IMPORTANT\]/u);
+  const criteria = body.split('\n').filter(line => /^\|.*AC-00[12]/u.test(line));
+  assert.equal(criteria.length, 2);
+  assert.match(criteria[0], /AC-002.*MANUAL/u);
+  assert.match(criteria[1], /AC-001.*PASS/u);
+  assert.ok(body.includes(row.rationale));
+  assert.ok(body.includes('run-totals'));
+  assert.ok(!body.includes('run-second'), 'the old auto run is no longer proving the manual case');
+  for (const replacement of [body.replace(/ · MANUAL\*\*/u, ' · PASS**'), body.replace('run-totals', 'run-from-another-change'),
+    body.replace('The second behavior is verified.', 'A different acceptance condition.')]) {
+    assert.notEqual(replacement, body);
+    const forged = changedComment(result.plan, replacement);
+    assert.equal(verifyTicketUpdatePreconditions(preflightFor(input, forged)).status, 'blocked');
+  }
+  evidence.test_evidence.acknowledgements = [];
+  assert.equal(createTicketUpdatePlan(input).plan, null);
+});
+
+test('delivery presentation keeps explicitly not-applicable criteria with their rationale without counting them as tested', () => {
+  for (const all of [false, true]) {
+    const evidence = twoCriteriaValidation();
+    const rationale = 'This report exists only on the other platform.';
+    for (const row of evidence.validation_map.slice(all ? 0 : 1)) {
+      Object.assign(row, { automation: 'not-applicable', status: 'not-applicable', case_ids: [], levels: [], planned_command: null, rationale });
+    }
+    evidence.coverage_matrix = structuredClone(evidence.validation_map);
+    evidence.test_evidence.cases.splice(all ? 0 : 1);
+    evidence.test_evidence.runs.splice(all ? 0 : 1);
+    const result = createTicketUpdatePlan(delivery({ ...richPresentation, validation_evidence: evidence }));
+    assert.equal(result.status, 'ready', JSON.stringify(result.blockers));
+    const body = result.plan.payload.body;
+    assert.ok(body.split('\n').some(line => line.includes('AC-002') && line.includes('not-applicable') && line.includes(rationale)));
+    assert.doesNotMatch(body, /^\|.*AC-002.*PASS|0\/0/mu);
+    if (all) {
+      assert.match(body, /no applicable acceptance criteria/iu);
+      assert.doesNotMatch(body, /^\|.*AC-001.*PASS/mu);
+    }
+  }
+});
+
+function visualDelivery() {
+  const evidence = validation();
+  setFullE2E(evidence, 0, ['browser-e2e']);
+  const review = recordEditorReview(evidence, '/editor?member=private-route#private-fragment');
+  review.critique = 'Private reviewer commentary.';
+  review.remaining_differences = ['The toolbar gap is two pixels wider.'];
+  const other = { ...structuredClone(review), associated_HEAD_or_diff: 'older-head', remaining_differences: ['Unreviewed old claim.'] };
+  evidence.test_evidence.ui_self_review.unshift(other);
+  evidence.current.ui_self_review.source_checks = ['css-scope'];
+  evidence.test_evidence.ui_self_review.push({ kind: 'source-review', check_id: 'css-scope', source_ref: 'src/editor.css',
+    associated_HEAD_or_diff: review.associated_HEAD_or_diff, config_fingerprint: review.config_fingerprint, environment_fingerprint: review.environment_fingerprint,
+    evidence_ref: 'artifact://editor/source-audit', outcome: 'pass', redactions_applied: true, critique: 'Private stylesheet rationale.',
+    remaining_differences: ['Unapproved source-review field.'] });
+  return { review, evidence, input: delivery({ ...richPresentation, e2e_policy: { behavior: 'ui' }, validation_evidence: evidence }) };
+}
+
+test('delivery presentation renders only explicit public differences from matching current running captures and rejects forged or missing evidence rows', () => {
+  for (const language of ['en', 'vi']) {
+    const { review, evidence, input } = visualDelivery();
+    const { status, plan, blockers } = createTicketUpdatePlan({ ...input, language });
+    assert.equal(status, 'ready', JSON.stringify(blockers));
+    const comment = plan.payload.body;
+    const difference = review.remaining_differences[0];
+    for (const publicPart of [difference, 'Editor', '/editor', 'controls', '470', 'css-scope', 'artifact://editor/source-audit']) assert.ok(comment.includes(publicPart), publicPart);
+    assert.doesNotMatch(comment, /Private reviewer|Private stylesheet|Unapproved source|Unreviewed old|private-route|private-fragment/u);
+    assert.ok(comment.indexOf('[!WARNING]') < comment.indexOf(input.summary));
+    const verify = body => {
+      const changed = changedComment(plan, body);
+      return verifyTicketUpdatePreconditions(preflightFor(input, changed));
+    };
+    const screenLine = comment.split('\n').find(line => line.startsWith('|') && line.includes('artifact://editor/controls'));
+    const sourceLine = comment.split('\n').find(line => line.startsWith('|') && line.includes('artifact://editor/source-audit'));
+    assert.ok(screenLine && sourceLine);
+    for (const forged of [screenLine.replace('470', '471'), screenLine.replace('PASS', 'FAIL'),
+      screenLine.replace('artifact://editor/controls', 'artifact://editor/other'), sourceLine]) {
+      const replacement = comment.replace(screenLine, () => forged);
+      assert.ok(verify(replacement).blockers.includes('UI_EVIDENCE_PAYLOAD_MISMATCH'), forged);
+    }
+    const hidden = comment.replace(screenLine, '').replace(input.summary, () => `${input.summary}\n\n\`\`\`markdown\n${screenLine}\n\`\`\``);
+    assert.ok(verify(hidden).blockers.includes('UI_EVIDENCE_PAYLOAD_MISMATCH'));
+    const swapped = comment.replace(screenLine, '@@screen@@').replace(sourceLine, () => screenLine).replace('@@screen@@', () => sourceLine);
+    assert.ok(verify(swapped).blockers.includes('UI_EVIDENCE_PAYLOAD_MISMATCH'));
+    assert.equal(verify(comment.replace(input.summary, () => input.summary + '\n\n<!-- sdcorejs-delivery:extra -->')).status, 'blocked');
+    for (const replacement of ['', 'The toolbar exactly matches.']) assert.ok(verify(comment.replace(difference, replacement)).blockers.includes('UI_EVIDENCE_PAYLOAD_MISMATCH'));
+    review.remaining_differences = ['A new measured difference.'];
+    const stale = verifyTicketUpdatePreconditions(preflightFor(input, plan));
+    assert.ok(stale.blockers.includes('UI_EVIDENCE_PAYLOAD_MISMATCH') && stale.blockers.includes('EVIDENCE_CHANGED'));
+    delete review.remaining_differences;
+    const clean = createTicketUpdatePlan(input);
+    assert.equal(clean.status, 'ready');
+    assert.doesNotMatch(clean.plan.payload.body, /!WARNING|Unreviewed old|Unapproved source/u);
+    review.remaining_differences = ['<!-- sdcorejs-delivery:rogue -->'];
+    assert.equal(createTicketUpdatePlan(input).plan, null);
+    delete review.remaining_differences;
+    evidence.current.ui_captures[0].observations[0].observed = false;
+    review.observations[0].observed = false;
+    assert.ok(verifyTicketUpdatePreconditions(preflightFor(input, plan)).blockers.includes('UI_EVIDENCE_PAYLOAD_MISMATCH'));
+    evidence.current.ui_captures[0].observations[0].observed = true;
+    review.observations[0].observed = true;
+    const fake = '<a href="https://outside.example.com/">external</a>';
+    const relabel = value => { value.screen = fake; };
+    [review, evidence.current.ui_self_review.targets[0], evidence.current.ui_captures[0]].forEach(relabel);
+    assert.equal(createTicketUpdatePlan(input).plan, null);
+  }
+});
+
+test('delivery presentation ties each remaining difference to its verified screen, including a shared observation', () => {
+  const { review, input, evidence } = visualDelivery();
+  const firstOnly = 'The toolbar gap is two pixels wider.';
+  const shared = 'The separator is lighter.';
+  const secondOnly = 'The preview title wraps one word earlier.';
+  review.remaining_differences = [firstOnly, shared];
+  const target = { ...structuredClone(evidence.current.ui_self_review.targets[0]), id: 'preview', screen: 'Preview', route: '/preview', state: 'published' };
+  evidence.current.ui_self_review.targets.push(target);
+  const surface = { target_id: target.id, screen: target.screen, route: target.route, state: target.state, evidence_ref: 'artifact://editor/preview' };
+  const capture = bindUiCapture({ ...evidence.current.ui_captures[0], ...surface }, review.observations);
+  evidence.current.ui_captures.push(capture);
+  const second = { ...structuredClone(review), ...surface, evidence_hash: capture.evidence_hash, remaining_differences: [shared, secondOnly] };
+  evidence.test_evidence.ui_self_review.push(second);
+  const { plan, blockers } = createTicketUpdatePlan(input);
+  assert.ok(plan, JSON.stringify(blockers));
+  const body = plan.payload.body;
+  const screenLine = ref => body.split('\n').find(line => line.startsWith('|') && line.includes(ref));
+  const editor = screenLine('artifact://editor/controls'), preview = screenLine('artifact://editor/preview');
+  assert.match(editor, /PASS.*#1, #2/u);
+  assert.match(preview, /PASS.*#2, #3/u);
+  for (const [index, value] of [firstOnly, shared, secondOnly].entries()) assert.ok(body.includes((index + 1) + '. ' + value));
+  const swapped = body.replace(editor, () => editor.replace('#1, #2', '#2, #3')).replace(preview, () => preview.replace('#2, #3', '#1, #2'));
+  assert.ok(verifyTicketUpdatePreconditions(preflightFor(input, changedComment(plan, swapped))).blockers.includes('UI_EVIDENCE_PAYLOAD_MISMATCH'));
+  review.remaining_differences = [firstOnly, shared, secondOnly];
+  second.remaining_differences = [secondOnly];
+  assert.ok(verifyTicketUpdatePreconditions(preflightFor(input, plan)).blockers.includes('UI_EVIDENCE_PAYLOAD_MISMATCH'), 'same ordered warning with stale screen associations');
+});
+
+test('delivery presentation preserves redaction through native plan and read-back without turning its sentinel into Markdown links', () => {
+  const value = 'fixture-only-credential';
+  for (const [summary, visible] of [
+    ['token=' + value, 'token=[REDACTED]'],
+    ['[REDACTED](appendix.md)', String.raw`[REDACTED]\(appendix.md)`],
+    ['![REDACTED](notes.md)', String.raw`\![REDACTED]\(notes.md)`],
+    ['[REDACTED]: appendix.md', String.raw`[REDACTED]\: appendix.md`],
+  ]) {
+    const input = delivery({ ...richPresentation, summary });
+    const { plan } = createTicketUpdatePlan(input);
+    assert.ok(plan.payload.body.split('\n\n').includes(visible), summary);
+    assert.ok(!plan.payload.body.includes(value));
+    const preflight = verifyTicketUpdatePreconditions(preflightFor(input, plan));
+    assert.equal(preflight.status, 'ready', JSON.stringify(preflight.blockers));
+    const read = verifyTicketUpdateReadback({ plan, validation_evidence: input.validation_evidence, verified_at: now,
+      write_result: { previous_revision: plan.source.revision, revision: 'etag-2', payload_hash: preflight.payload_hash, remote_id: 'remote-1' },
+      readback: { identity, revision: 'etag-2', updates: [{ id: 'remote-1', body: preflight.payload.body }] } });
+    assert.equal(read.verified, true, JSON.stringify(read.blockers));
+    assert.equal(read.receipt.plan.payload.body, plan.payload.body);
+  }
 });

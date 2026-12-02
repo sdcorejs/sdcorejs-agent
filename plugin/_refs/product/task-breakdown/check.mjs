@@ -7,32 +7,36 @@
 import { lstatSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 
+import { checkGuideProcedure } from '../../documentation/guide-procedure.mjs';
 import { isSafeProjectSegment } from '../../shared/artifact-paths.mjs';
-import { detectTicketDrift, mergeTicketContent, ownedRegionPlainText, parseOwnedRegions, parseOwnedRichRegions, richPlainText, ticketFingerprints } from './identity.mjs';
+import { selectPresentation, taskPresentationData } from '../../shared/output-presentation.mjs';
+import { compareMergedTickets, detectTicketDrift, mergeTicketContent, parseOwnedRegions, parseOwnedRichRegions, richPlainText, ticketFingerprints, ticketPreimageProof } from './identity.mjs';
 import { approveWritePlan, buildWritePlan, redactValue, scanSecrets, stableJson, verifyWritePlan } from './safety.mjs';
-import { balanceLoad, suggestAssignees } from './sizing.mjs';
+import { balanceLoad, effectiveRubricWeights, suggestAssignees } from './sizing.mjs';
 import { sourceGuidance } from './sources.mjs';
-import { renderReport, renderTask, renderTasksDocument, reportRows, validateTasksDocument } from './task-format.mjs';
+import { isUnassigned, renderReport, renderTask, renderTasksDocument, reportRows, taskPresentationInput, taskRenderOptions, validateTask, validateTasksDocument } from './task-format.mjs';
+import { checkIntentPin, nativeCapture, nativeContext, nativeOperation, nativeVerdict } from './tracker-write.mjs';
 import { validateProjectFileText } from './workspace.mjs';
 
 const USAGE = 'node <pack-root>/_refs/product/task-breakdown/check.mjs <command> --root <target-root> [args]';
 const ROOT = '--root <target-root>';
 // One entry per command, in the order the refs list them; `--help` prints this table.
 const COMMAND_HELP = Object.freeze([
-  { name: 'project', synopsis: `project <file>|- [--kind project|task-breakdown-config] ${ROOT}`, stdin: 'file text when the target is -', summary: 'Validate project.md or task-breakdown.config.md.' },
-  { name: 'tasks', synopsis: `tasks <file>|- [--slug <slug> --scope <scope>] ${ROOT}`, stdin: 'document text or {data, write_plans} JSON when the target is -', summary: 'Validate a tasks document; with - render it from the data block first.' },
+  { name: 'project', synopsis: `project <file> ${ROOT} or project - --kind project|task-breakdown-config ${ROOT}`, stdin: 'file text when the target is -', summary: 'Validate project.md or task-breakdown.config.md.' },
+  { name: 'tasks', synopsis: `tasks <file> [--stage draft|proposal] [--rubric-proof <G4-proof>] ${ROOT} or tasks - --slug <slug> --scope <scope> [--stage draft|proposal] [--rubric-proof <G4-proof>] ${ROOT}`, stdin: 'With - use document text or {data, write_plans}. For a stage use {data, inventory, write_plans?} with - and {inventory} with a file. Keep the accepted G2 inventory and the G4 result.rubric_proof independently of the candidate.', summary: 'Validate a schema-v1 document. A new draft captures the project weights. A proposal uses the draft rubric.' },
+  { name: 'presentation', synopsis: `presentation - ${ROOT}`, stdin: '{kind, data, rendering?, thresholds?} JSON. For a task, supply task, siblings and ticket_key in place of data. A user-guide procedure can add guide:{stage, actions, template, language?, markdown?}.', summary: 'Select presentation blocks or render and verify a source-backed guide procedure.' },
   { name: 'scan', synopsis: `scan - [--source <name>] ${ROOT}`, stdin: 'source text', summary: 'Report secret-shaped values by location and return the redacted text.' },
   { name: 'sources', synopsis: `sources - ${ROOT}`, stdin: '{language, sources: [{ref, kind, reason}]} JSON', summary: 'Group unreadable sources by domain and kind and return per-source guidance.' },
   { name: 'balance', synopsis: `balance - ${ROOT}`, stdin: '{members, tasks or assignments, velocity_per_member, rules} JSON', summary: 'Suggest assignees and compute the load table.' },
-  { name: 'plan-approve', synopsis: `plan-approve <tasks-file> --run-id <id> --source-revision <sha> --owner-repository-id <id> --owner-repository-role <role> --owner-module-id <id|null> --approved-by <name> --approved-at <iso> ${ROOT}`, stdin: '{ops, current, ignore_attrs} JSON', summary: 'Bind the approved write plan to the run and return the document to write.' },
-  { name: 'plan-verify', synopsis: `plan-verify <tasks-file> --run-id <id> ${ROOT}`, stdin: '{ops} JSON', summary: 'Check that the operations about to run match the approved write plan.' },
-  { name: 'drift', synopsis: `drift <tasks-file> --run-id <id> --task-id <id> [--after-write] ${ROOT}`, stdin: '{format, content} JSON', summary: 'Detect ticket changes since approval, or check the read-back after a write.' },
+  { name: 'plan-approve', synopsis: `plan-approve <tasks-file> --run-id <id> --source-revision <sha> --owner-repository-id <id> --owner-repository-role <role> --owner-module-id <id|null> [--rubric-proof <G4-proof>] (--stage preview | [--stage approve --approved-intent <digest>] --approved-by <name> --approved-at <iso>) ${ROOT}`, stdin: '{ops, current, ignore_attrs} JSON. For native preview and approval also supply targets and complete update observations.', summary: 'Preview the exact native write intent or return the approved v1 document.' },
+  { name: 'plan-verify', synopsis: `plan-verify <tasks-file> --run-id <id> [--stage pre-write|post-write --task-id <id> --approved-intent <digest>] ${ROOT}`, stdin: 'Historical membership uses {ops}. A native stage uses {capture, capabilities, ticket, inventory, ack} as applicable to the operation.', summary: 'Check operation membership, prepare a conditional request, or verify its acknowledged read-back.' },
+  { name: 'drift', synopsis: `drift <tasks-file> --run-id <id> --task-id <id> [--after-write --preimage-proof <approval-session-proof>] ${ROOT}`, stdin: '{format, content} JSON, also preimage (the approved ticket content) for --after-write', summary: 'Detect ticket changes since approval, or verify the read-back against the exact approved merge.' },
   { name: 'merge', synopsis: `merge <tasks-file> --run-id <id> --task-id <id> --format text|rich-json ${ROOT}`, stdin: '{content} JSON', summary: 'Merge the approved task into the owned region of the ticket.' },
   { name: 'report', synopsis: `report <tasks-file> ${ROOT}`, stdin: 'none', summary: 'Render the run report table.' },
 ]);
 const COMMANDS = Object.freeze(COMMAND_HELP.map(({ name }) => name));
 const HELP_FLAGS = Object.freeze(['--help', '-h', 'help']);
-const VALUE_FLAGS = Object.freeze(['root', 'kind', 'slug', 'scope', 'source', 'run-id', 'task-id', 'format', 'source-revision',
+const VALUE_FLAGS = Object.freeze(['root', 'kind', 'slug', 'scope', 'stage', 'rubric-proof', 'approved-intent', 'source', 'run-id', 'task-id', 'format', 'preimage-proof', 'source-revision',
   'owner-repository-id', 'owner-repository-role', 'owner-module-id', 'approved-by', 'approved-at']);
 const BOOLEAN_FLAGS = Object.freeze(['after-write']);
 const PROJECT_FILES = Object.freeze({ 'project.md': 'project', 'task-breakdown.config.md': 'task-breakdown-config' });
@@ -58,6 +62,8 @@ function parseArgs(argv) {
       const name = token.slice(2);
       if (BOOLEAN_FLAGS.includes(name)) { flags[name] = true; continue; }
       if (!VALUE_FLAGS.includes(name)) throw usage('ARGUMENT_UNKNOWN', `unknown option --${name}`);
+      if (name === 'stage' && !['tasks', 'plan-approve', 'plan-verify'].includes(command)) throw usage('ARGUMENT_INVALID', '--stage applies to tasks, plan-approve and plan-verify');
+      if (name === 'rubric-proof' && !['tasks', 'plan-approve'].includes(command)) throw usage('ARGUMENT_INVALID', '--rubric-proof applies to tasks and plan-approve');
       if (index + 1 >= rest.length) throw usage('ARGUMENT_REQUIRED', `--${name} needs a value`);
       flags[name] = rest[index + 1];
       index += 1;
@@ -80,7 +86,7 @@ function resolveRoot(flags) {
 }
 
 /** Resolve a file under <root>/.sdcorejs/projects/<slug>/ and refuse links on every path segment. */
-function workspaceFile(root, target) {
+function workspaceFile(root, target, { optional = false } = {}) {
   const full = path.resolve(root, target);
   const relative = path.relative(root, full);
   if (relative === '' || relative.startsWith('..') || path.isAbsolute(relative)) throw usage('PATH_OUTSIDE_WORKSPACE', 'only files under .sdcorejs/projects/<slug>/ can be read');
@@ -97,7 +103,10 @@ function workspaceFile(root, target) {
   for (const segment of segments) {
     current = path.join(current, segment);
     let stat;
-    try { stat = lstatSync(current); } catch { throw usage('FILE_NOT_FOUND', `${segments.join('/')} does not exist`); }
+    try { stat = lstatSync(current); } catch (error) {
+      if (optional && error.code === 'ENOENT') return null;
+      throw usage('FILE_NOT_FOUND', `${segments.join('/')} cannot be read`);
+    }
     if (stat.isSymbolicLink()) throw usage('SYMLINK_FORBIDDEN', 'links inside the project workspace are refused');
   }
   return { full, relative: segments.join('/'), slug, scope, kind: isProjectFile ? PROJECT_FILES[rest[0]] : null };
@@ -111,15 +120,19 @@ function readStdin() {
   try { return readFileSync(0, 'utf8'); } catch { return ''; }
 }
 
-function readJsonStdin() {
+function readJsonStdin({ optional = false } = {}) {
   const text = readStdin();
+  if (optional && !text.trim()) return {};
   try { return JSON.parse(text); } catch { throw usage('STDIN_INVALID', 'stdin must be one JSON object'); }
 }
 
 function siblingsOf(root, slug, scope) {
   const directory = path.join(root, '.sdcorejs', 'projects', slug, 'tasks');
   let names = [];
-  try { names = readdirSync(directory); } catch { return []; }
+  try { names = readdirSync(directory); } catch (error) {
+    if (error.code === 'ENOENT') return [];
+    throw usage('SIBLING_INVENTORY_UNAVAILABLE', 'the project task directory could not be enumerated');
+  }
   return names.filter((name) => name.endsWith('.md') && name !== `${scope}.md`).sort().map((name) => {
     const file = workspaceFile(root, path.join('.sdcorejs', 'projects', slug, 'tasks', name));
     return { path: file.relative, text: readText(file.full) };
@@ -130,12 +143,13 @@ function hasSecretError(errors) {
   return errors.some(({ code }) => code === 'SECRET_VALUE_FORBIDDEN');
 }
 
-function loadTasks(root, target) {
+function loadTasks(root, target, stageOptions = {}) {
   const file = workspaceFile(root, target);
   if (!file.scope) throw usage('PATH_OUTSIDE_WORKSPACE', 'expected tasks/<scope>.md');
   const text = readText(file.full);
-  const result = validateTasksDocument(text, { project_slug: file.slug, scope: file.scope, siblings: siblingsOf(root, file.slug, file.scope) });
-  return { file, text, ...result };
+  const rendering = loadRendering(root, file.slug);
+  const result = validateTasksDocument(text, { project_slug: file.slug, scope: file.scope, siblings: siblingsOf(root, file.slug, file.scope), rendering, ...stageOptions });
+  return { file, text, rendering, ...result };
 }
 
 function requireValidTasks(tasks) {
@@ -160,7 +174,26 @@ function approvedOp(block, taskId) {
   return op;
 }
 
-const normalizeSpace = (value) => String(value ?? '').replace(/\s+/gu, ' ').trim();
+function taskBreakdownConfig(root, slug, validation = 'all') {
+  const file = workspaceFile(root, path.join('.sdcorejs', 'projects', slug, 'task-breakdown.config.md'), { optional: true });
+  if (!file) return {};
+  const config = validateProjectFileText(readText(file.full), { kind: file.kind });
+  // Ordinary document reads use only the presentation settings. G7 also validates
+  // the approved marker style but still uses the saved run rubric.
+  let errors = config.errors;
+  if (validation === 'presentation') errors = errors.filter(({ code }) => code === 'RENDERING_INVALID');
+  if (validation === 'approval') errors = errors.filter(({ code }) => code !== 'RUBRIC_WEIGHTS_INVALID');
+  if (errors.length) {
+    const error = invalid(validation === 'presentation' ? 'RENDERING_INVALID' : 'CONFIG_INVALID', 'check the task breakdown configuration for this project', file.relative);
+    error.extra = errors;
+    throw error;
+  }
+  return config.frontmatter ?? {};
+}
+
+function loadRendering(root, slug) {
+  return taskBreakdownConfig(root, slug, 'presentation').rendering ?? {};
+}
 
 function outsideContent(format, current, taskId) {
   if (format === 'text') {
@@ -171,6 +204,27 @@ function outsideContent(format, current, taskId) {
   const region = parseOwnedRichRegions(current).find((entry) => entry.task_id === taskId);
   const nodes = region ? [...current.content.slice(0, region.start), ...current.content.slice(region.end + 1)] : current.content;
   return JSON.stringify(nodes);
+}
+
+function taskRegion(tasks, taskId, format) {
+  const task = tasks.data.tasks.find((entry) => entry.meta.task_id === taskId);
+  if (!task) throw invalid('OP_UNKNOWN_TASK', 'the operation has no current task in this document');
+  const rendered = renderTask(task, { ...taskRenderOptions(tasks.data, task, tasks.rendering), format });
+  return format === 'text' ? scanSecrets(rendered, { source: 'task' }).redacted : redactValue(rendered, { source: 'task' }).value;
+}
+
+function mergeApprovedTask(tasks, op, format, current, region = taskRegion(tasks, op.task_id, format)) {
+  const taskId = op.task_id;
+  let outside;
+  try { outside = outsideContent(format, current, taskId); } catch (error) { throw invalid('CURRENT_INVALID', error.message); }
+  if (scanSecrets(outside, { source: 'ticket' }).findings.length > 0) {
+    throw invalid('SECRET_OUTSIDE_REGION', 'the ticket holds a secret-shaped value outside the owned region; do not write, render a copy-paste draft and warn the user', 'outside');
+  }
+  let merged;
+  try {
+    merged = mergeTicketContent({ format, current, task_id: taskId, content: region, style: op.marker_style });
+  } catch (error) { throw invalid('CURRENT_INVALID', error.message); }
+  return { mode: merged.mode, content: merged.current, region_text: format === 'text' ? region.trim() : richPlainText(region).trim() };
 }
 
 const handlers = {
@@ -195,8 +249,11 @@ const handlers = {
   tasks(root, { flags, positional }) {
     const target = positional[0];
     if (!target) throw usage('ARGUMENT_REQUIRED', 'tasks needs a file or -');
+    const stage = flags.stage;
+    if (stage !== undefined && !['draft', 'proposal'].includes(stage)) throw usage('ARGUMENT_INVALID', '--stage must be draft or proposal');
     if (target !== '-') {
-      const tasks = loadTasks(root, target);
+      const inventory = stage ? readJsonStdin({ optional: true })?.inventory : undefined;
+      const tasks = loadTasks(root, target, { stage, inventory, rubric_proof: flags['rubric-proof'], require_rubric_proof: stage === 'proposal' });
       const secret = hasSecretError(tasks.errors);
       return { valid: tasks.valid, errors: tasks.errors, result: { data: secret ? null : tasks.data, write_plans: secret ? [] : tasks.write_plans } };
     }
@@ -204,15 +261,67 @@ const handlers = {
     const scope = requireFlag(flags, 'scope');
     if (!isSafeProjectSegment(slug) || !isSafeProjectSegment(scope)) throw usage('ARGUMENT_INVALID', '--slug and --scope must be safe project segments');
     const input = readStdin();
+    const rendering = loadRendering(root, slug);
     let document = input;
+    let inventory;
     if (input.trimStart().startsWith('{')) {
       let parsed;
       try { parsed = JSON.parse(input); } catch { throw usage('STDIN_INVALID', 'stdin JSON is invalid'); }
-      try { document = renderTasksDocument({ data: parsed.data, write_plans: parsed.write_plans ?? [] }); } catch (error) { throw invalid('DATA_BLOCK_INVALID', error.message); }
+      inventory = parsed.inventory;
+      if (stage && !flags['rubric-proof'] && parsed.data && typeof parsed.data === 'object') {
+        const weights = effectiveRubricWeights(taskBreakdownConfig(root, slug).rubric_overrides?.weights);
+        if (stage === 'proposal' && (parsed.data.rubric_weights !== undefined || Object.values(weights).some((weight) => weight !== 1))) {
+          throw invalid('RUBRIC_PROOF_REQUIRED', 'supply the original G4 result with --rubric-proof for this proposal', 'data.rubric_weights');
+        }
+        if (parsed.data.rubric_weights !== undefined && stableJson(parsed.data.rubric_weights) !== stableJson(weights)) {
+          throw invalid('RUBRIC_WEIGHTS_MISMATCH', 'the draft weights differ from the validated project configuration', 'data.rubric_weights');
+        }
+        parsed.data.rubric_weights = weights;
+      }
+      if (Array.isArray(parsed.data?.tasks)) {
+        for (const [index, task] of parsed.data.tasks.entries()) {
+          if (!task || typeof task !== 'object') continue;
+          if (rendering.presentation !== 1) {
+            delete task.presentation;
+            continue;
+          }
+          try {
+            task.presentation = selectPresentation(taskPresentationInput(parsed.data, task, rendering));
+          } catch (error) {
+            const problem = validateTask(task).errors.find(({ code }) => code === 'TASK_STATES_INVALID');
+            if (problem) throw invalid(problem.code, problem.message, `tasks[${index}].${problem.path}`);
+            throw invalid('PRESENTATION_INPUT_INVALID', error.message, `tasks[${index}]`);
+          }
+        }
+      }
+      try { document = renderTasksDocument({ data: parsed.data, write_plans: parsed.write_plans ?? [], rendering }); } catch (error) { throw invalid('DATA_BLOCK_INVALID', error.message); }
     }
-    const result = validateTasksDocument(document, { project_slug: slug, scope, siblings: siblingsOf(root, slug, scope) });
+    const result = validateTasksDocument(document, { project_slug: slug, scope, siblings: siblingsOf(root, slug, scope), stage, inventory, rendering, rubric_proof: flags['rubric-proof'] });
     const secret = hasSecretError(result.errors);
-    return { valid: result.valid, errors: result.errors, result: { document: secret ? null : document, data: secret ? null : result.data, write_plans: secret ? [] : result.write_plans } };
+    return { valid: result.valid, errors: result.errors, result: { document: secret ? null : document, data: secret ? null : result.data, write_plans: secret ? [] : result.write_plans,
+      ...(stage && result.valid ? { rubric_proof: result.rubric_proof } : {}) } };
+  },
+
+  presentation(root, { positional }) {
+    if (positional.length !== 1 || positional[0] !== '-') throw usage('ARGUMENT_INVALID', 'presentation expects - and a JSON input on stdin');
+    try {
+      const input = JSON.parse(readStdin());
+      if (!input || typeof input !== 'object' || Array.isArray(input)) throw new TypeError('stdin must be one JSON object');
+      const { kind, rendering, thresholds } = input;
+      let data = input.data;
+      if (kind === 'task' && Object.hasOwn(input, 'task')) {
+        if (input.ticket_key != null && typeof input.ticket_key !== 'string') throw new TypeError('ticket_key must be a string or null');
+        data = taskPresentationData(input.task, { siblings: input.siblings, ticket_key: input.ticket_key });
+      }
+      const selection = selectPresentation({ kind, data, rendering, thresholds });
+      if (!Object.hasOwn(input, 'guide')) return { valid: true, errors: [], result: selection };
+      if (kind !== 'user-guide') throw new TypeError('guide applies only to user-guide');
+      const { valid, errors, result: guide } = checkGuideProcedure(input.guide, data, selection);
+      return { valid, errors, result: { ...selection, guide } };
+    } catch (error) {
+      if (error instanceof TypeError || error instanceof SyntaxError) throw invalid('PRESENTATION_INPUT_INVALID', error.message);
+      throw error;
+    }
   },
 
   scan(root, { flags }) {
@@ -227,49 +336,69 @@ const handlers = {
       const members = input.members ?? [];
       const velocity = input.velocity_per_member;
       let assignments = input.assignments ?? [];
+      let unassigned = [];
       if (Array.isArray(input.tasks)) {
         const suggested = suggestAssignees({ tasks: input.tasks, members, rules: input.rules ?? {}, velocity_per_member: velocity });
+        unassigned = suggested.unassigned;
         assignments = suggested.assignments.map((entry) => ({ ...entry, points: input.tasks.find((task) => task.task_id === entry.task_id)?.points ?? 0 }));
       }
       const balance = balanceLoad({ members, assignments, velocity_per_member: velocity });
-      return { valid: true, errors: [], result: { assignments, balance } };
+      return { valid: true, errors: [], result: { assignments, unassigned, balance } };
     } catch (error) {
       throw invalid('BALANCE_INVALID', error.message);
     }
   },
 
   'plan-approve'(root, { flags, positional }) {
+    const stage = flags.stage;
+    if (stage !== undefined && !['preview', 'approve'].includes(stage)) throw usage('ARGUMENT_INVALID', '--stage must be preview or approve');
     const runId = requireFlag(flags, 'run-id');
     const sourceRevision = requireFlag(flags, 'source-revision');
     const owner = requireFlag(flags, 'owner-repository-id');
     const role = requireFlag(flags, 'owner-repository-role');
     const moduleFlag = requireFlag(flags, 'owner-module-id');
-    const approvedBy = requireFlag(flags, 'approved-by');
-    const approvedAt = requireFlag(flags, 'approved-at');
-    if (Number.isNaN(Date.parse(approvedAt))) throw usage('ARGUMENT_INVALID', '--approved-at must be an ISO-8601 timestamp');
+    const approvedBy = stage === 'preview' ? undefined : requireFlag(flags, 'approved-by');
+    const approvedAt = stage === 'preview' ? undefined : requireFlag(flags, 'approved-at');
+    if (stage !== 'preview' && Number.isNaN(Date.parse(approvedAt))) throw usage('ARGUMENT_INVALID', '--approved-at must be an ISO-8601 timestamp');
     if (!positional[0]) throw usage('ARGUMENT_REQUIRED', 'plan-approve needs the tasks file');
-    const tasks = loadTasks(root, positional[0]);
+    const tasks = loadTasks(root, positional[0], { rubric_proof: flags['rubric-proof'], require_rubric_proof: true });
     requireValidTasks(tasks);
     if (tasks.write_plans.some((entry) => entry?.run_id === runId)) throw invalid('WRITE_PLAN_DUPLICATE_RUN', `run ${runId} already has a write plan`);
     const input = readJsonStdin();
     const ignoreAttrs = Array.isArray(input.ignore_attrs) ? input.ignore_attrs.map(String) : [];
-    const known = new Set(tasks.data.tasks.map((task) => task.meta.task_id));
+    const known = new Map(tasks.data.tasks.map((task) => [task.meta.task_id, task]));
+    let configuredStyle;
     const ops = (Array.isArray(input.ops) ? input.ops : []).map((op, index) => {
-      if (!known.has(op?.task_id)) throw invalid('OP_UNKNOWN_TASK', `${op?.task_id} is not a task of this document`, `ops[${index}]`);
-      if (op.op !== 'update') return op;
-      const current = input.current?.[op.task_id];
-      if (!current) throw invalid('CURRENT_REQUIRED', `the current ticket content for ${op.task_id} is required to take fingerprints`, `ops[${index}]`);
-      try {
-        return { ...op, format: current.format, fingerprints: ticketFingerprints({ format: current.format, current: current.content, task_id: op.task_id, ignore_attrs: ignoreAttrs }) };
-      } catch (error) {
-        throw invalid('CURRENT_INVALID', error.message, `ops[${index}]`);
+      const task = known.get(op?.task_id);
+      if (!task) throw invalid('OP_UNKNOWN_TASK', `${op?.task_id} is not a task of this document`, `ops[${index}]`);
+      if (isUnassigned(task.meta.suggested_assignee) && [op, op.fields].some((fields) =>
+        Object.keys(fields ?? {}).some((key) => /^assignees?(?:_?(?:account_?)?ids?)?$/iu.test(key)))) {
+        throw invalid('UNASSIGNED_TRACKER_FIELD', 'omit the tracker assignee field for a task approved as unassigned', `ops[${index}]`);
       }
+      const operation = { ...op };
+      if (stage && op.op === 'create' && op.format === undefined && tasks.rendering.format !== undefined) {
+        operation.format = tasks.rendering.format;
+      }
+      if (op.op === 'update') {
+        const current = input.current?.[op.task_id];
+        if (!current || current.content == null) throw invalid('CURRENT_REQUIRED', `the current ticket content for ${op.task_id} is required to take fingerprints`, `ops[${index}]`);
+        operation.format = current.format;
+        try {
+          if (current.format === 'text' && typeof current.content !== 'string') throw new TypeError('text content must be a string');
+          operation.fingerprints = ticketFingerprints({ format: current.format, current: current.content, task_id: op.task_id, ignore_attrs: ignoreAttrs });
+        } catch (error) { throw invalid('CURRENT_INVALID', error.message, `ops[${index}]`); }
+      }
+      if (operation.format !== 'rich-json' && operation.marker_style === undefined) {
+        configuredStyle ??= taskBreakdownConfig(root, tasks.file.slug, 'approval').rendering?.marker_style ?? 'html-comment';
+        operation.marker_style = configuredStyle;
+      }
+      return operation;
     });
     let plan;
     try { plan = buildWritePlan({ project_slug: tasks.file.slug, scope: tasks.file.scope, run_id: runId, ops }); } catch (error) { throw invalid('OP_INVALID', error.message); }
     if (plan.secret_findings.length > 0) throw invalid('SECRET_VALUE_FORBIDDEN', 'an operation contains a secret-shaped value');
-    const approval = approveWritePlan({
-      plan,
+    const metadata = {
+      ...(tasks.rubric_proof === undefined ? {} : { rubric_proof: tasks.rubric_proof }),
       owner_repository_id: owner,
       owner_repository_role: role,
       owner_module_id: moduleFlag === 'null' ? null : moduleFlag,
@@ -277,21 +406,46 @@ const handlers = {
       repository_relative_path: tasks.file.relative,
       approved_by: approvedBy,
       approved_at: approvedAt,
-    });
+    };
+    if (stage) {
+      const captured = nativeVerdict(stage, () => {
+        const result = nativeCapture({ context: nativeContext(root, tasks.file, runId, metadata), plan, targets: input.targets,
+          current: input.current, ignored: input.ignore_attrs ?? [], render(op, format, current) {
+            const region = taskRegion(tasks, op.task_id, format);
+            return { region, content: mergeApprovedTask(tasks, op, format, current, region).content };
+          } });
+        if (stage === 'approve') checkIntentPin(result.capture, flags['approved-intent']);
+        return result;
+      });
+      if (!captured.valid || stage === 'preview') return captured;
+    }
+    const approval = approveWritePlan({ plan, ...metadata });
     if (approval.status !== 'approved') {
       return { valid: false, errors: [{ code: 'APPROVAL_FALLBACK', path: 'approval', message: approval.reason }], result: { fallback: approval.fallback } };
     }
     const block = { run_id: runId, ignore_attrs: ignoreAttrs, plan, approval };
-    const document = renderTasksDocument({ data: tasks.data, write_plans: [...tasks.write_plans, block] });
-    return { valid: true, errors: [], result: { block, document } };
+    const document = renderTasksDocument({ data: tasks.data, write_plans: [...tasks.write_plans, block], rendering: tasks.rendering });
+    const preimageProofs = Object.fromEntries(plan.ops.filter((op) => op.op === 'update').map(({ task_id }) =>
+      [task_id, ticketPreimageProof(block, task_id, input.current[task_id].content)]));
+    return { valid: true, errors: [], result: { block, document, preimage_proofs: preimageProofs } };
   },
 
   'plan-verify'(root, { flags, positional }) {
+    const stage = flags.stage;
+    if (stage !== undefined && !['pre-write', 'post-write'].includes(stage)) throw usage('ARGUMENT_INVALID', '--stage must be pre-write or post-write');
     const runId = requireFlag(flags, 'run-id');
     if (!positional[0]) throw usage('ARGUMENT_REQUIRED', 'plan-verify needs the tasks file');
     const tasks = loadTasks(root, positional[0]);
     requireValidTasks(tasks);
     const block = blockFor(tasks, runId);
+    if (stage) {
+      const taskId = requireFlag(flags, 'task-id');
+      const input = readJsonStdin();
+      return nativeVerdict(stage, () => nativeOperation({ stage, pin: flags['approved-intent'], input, block, taskId,
+        context: nativeContext(root, tasks.file, runId, block.approval.artifact.metadata), mappings: tasks.data.tickets ?? {},
+        siblingTicketKeys: tasks.sibling_ticket_keys,
+        renderRegion: (id, format) => taskRegion(tasks, id, format) }));
+    }
     const approved = new Set(block.plan.ops.map((op) => stableJson(op)));
     const ops = readJsonStdin().ops ?? [];
     if (!Array.isArray(ops) || ops.length === 0) throw usage('STDIN_INVALID', 'stdin must list the operations about to run');
@@ -310,20 +464,31 @@ const handlers = {
     if (op.op !== 'update') throw invalid('OP_NOT_APPROVED', `${taskId} is not an approved update`);
     const input = readJsonStdin();
     if (input.format !== op.format) throw invalid('FORMAT_MISMATCH', `the ticket was approved as ${op.format}`);
-    let verdict; let regionText;
-    try {
-      verdict = detectTicketDrift({ approved: op.fingerprints, current: input.content, task_id: taskId, format: op.format, ignore_attrs: block.ignore_attrs ?? [] });
-      regionText = ownedRegionPlainText({ format: op.format, current: input.content, task_id: taskId });
-    } catch (error) {
-      throw invalid('CURRENT_INVALID', error.message);
+    const afterWrite = flags['after-write'];
+    if (afterWrite && input.preimage == null) {
+      throw invalid('PREIMAGE_REQUIRED', 'supply the ticket content used at approval to verify the read-back', 'preimage');
     }
-    if (flags['after-write']) {
-      const task = tasks.data.tasks.find((entry) => entry.meta.task_id === taskId);
-      const rendered = renderTask(task, { language: tasks.data.language, format: op.format });
-      const expected = op.format === 'text' ? rendered : richPlainText(rendered);
+    if (afterWrite && !flags['preimage-proof']) {
+      throw invalid('PREIMAGE_PROOF_REQUIRED', 'supply --preimage-proof from the original plan-approve result', '--preimage-proof');
+    }
+    const ticket = { task_id: taskId, format: op.format, ignore_attrs: block.ignore_attrs ?? [] };
+    const current = afterWrite ? input.preimage : input.content;
+    let verdict;
+    try {
+      if (op.format === 'text' && typeof current !== 'string') throw new TypeError('text content must be a string');
+      verdict = detectTicketDrift({ ...ticket, approved: op.fingerprints, current });
+    } catch (error) { throw invalid('CURRENT_INVALID', error.message); }
+    if (afterWrite) {
+      if (verdict.changed || ticketPreimageProof(block, taskId, current) !== flags['preimage-proof']) {
+        throw invalid('PREIMAGE_MISMATCH', 'the preimage does not match this operation in the approval session', 'preimage');
+      }
+      const merged = mergeApprovedTask(tasks, op, op.format, current);
+      try {
+        verdict = compareMergedTickets({ ...ticket, expected: merged.content, current: input.content });
+      } catch (error) { throw invalid('CURRENT_INVALID', error.message); }
       const errors = [];
       if (verdict.regions.includes('outside')) errors.push({ code: 'OUTSIDE_CHANGED', path: 'outside', message: 'content outside the owned region changed during the write' });
-      if (normalizeSpace(regionText) !== normalizeSpace(expected)) errors.push({ code: 'REGION_MISMATCH', path: 'inside', message: 'the owned region does not match the approved task' });
+      if (verdict.regions.includes('inside')) errors.push({ code: 'REGION_MISMATCH', path: 'inside', message: 'the owned region does not match the approved merge' });
       return { valid: errors.length === 0, errors, result: { ...verdict, after_write: true } };
     }
     const errors = verdict.changed ? [{ code: 'TICKET_CHANGED', path: verdict.regions.join(','), message: 'the ticket changed after approval; ask again before writing' }] : [];
@@ -343,17 +508,7 @@ const handlers = {
     if (op.format !== undefined && op.format !== format) throw invalid('FORMAT_MISMATCH', `the ticket was approved as ${op.format}`);
     const input = readJsonStdin();
     const current = input.content ?? (format === 'text' ? '' : { type: 'doc', version: 1, content: [] });
-    let outside;
-    try { outside = outsideContent(format, current, taskId); } catch (error) { throw invalid('CURRENT_INVALID', error.message); }
-    if (scanSecrets(outside, { source: 'ticket' }).findings.length > 0) {
-      return { valid: false, errors: [{ code: 'SECRET_OUTSIDE_REGION', path: 'outside', message: 'the ticket holds a secret-shaped value outside the owned region; do not write, render a copy-paste draft and warn the user' }], result: null };
-    }
-    const task = tasks.data.tasks.find((entry) => entry.meta.task_id === taskId);
-    const rendered = renderTask(task, { language: tasks.data.language, format });
-    const region = format === 'text' ? scanSecrets(rendered, { source: 'task' }).redacted : redactValue(rendered, { source: 'task' }).value;
-    let merged;
-    try { merged = mergeTicketContent({ format, current, task_id: taskId, content: region }); } catch (error) { throw invalid('CURRENT_INVALID', error.message); }
-    return { valid: true, errors: [], result: { mode: merged.mode, content: merged.current, region_text: format === 'text' ? region.trim() : richPlainText(region).trim() } };
+    return { valid: true, errors: [], result: mergeApprovedTask(tasks, op, format, current) };
   },
 
   sources() {
