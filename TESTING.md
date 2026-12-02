@@ -198,6 +198,10 @@ metadata, scripts, lifecycle hooks, workflow credentials, registry commands, or
 dependency-install documentation while preserving npm development commands,
 release-version synchronization, and the 25-skill source/mirror inventories.
 
+### Product routes and first actions
+
+Run the Product CLI, ledger and ticket contract suites through `npm run test:e2e`. The [Product routing benchmark](authoring/evals/product-routing/README.md) compares the original entry, the mode guides and a simulated split on 24 English and Vietnamese requests. Its offline replay exercises the existing dispatcher. The optional provider run records instruction reads and the first concrete action.
+
 ### Release archives and Git fixtures
 
 Run `npm run test:e2e:release` from a Git checkout with its dependencies installed for full release coverage. Two cases need the source Git history: the reproducible full archives and the mirror generator repair. A source ZIP or `git archive` export reports those two as skipped and still runs the tagged documentation fixture, including its stale-input rejection.
