@@ -13,7 +13,9 @@ Node workspace is not distributed through npm.
 
 - Jira task previews keep source references and decision links alongside blocking questions. Tracker verification checks application data inside Jira extensions, catches duplicate ticket mappings across task files, and respects the project's rich-text setting for new tickets. Existing unit-weight approvals still work when drafting again.
 
-- File-backed Spec and Plan recovery reads indented Markdown context blocks and detects duplicate copies before execution.
+- File-backed Spec and Plan recovery reads indented Markdown context blocks and detects duplicate copies before execution. Examples nested inside lists stay outside the approval and Product evidence counts.
+
+- User guides can be drafted directly in chat. For irreversible steps, the guide places the consequence immediately before the action, including in plain Markdown. Jira previews keep the decision URL when a blocking flag uses a titled link.
 
 - The installed Documentation, Spec, Plan, and Execute Plan skills now list SDCoreJS as their author.
 

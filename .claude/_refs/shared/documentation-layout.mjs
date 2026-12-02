@@ -2769,6 +2769,15 @@ function rewriteLinkSyntax(value, rewriteTarget) {
 export function transformMarkdownInlineLinks(value, transformTarget) {
   let output = '';
   let outputCursor = 0;
+  for (const { target, isImage, targetStart, targetEnd } of markdownInlineLinks(value)) {
+    output += value.slice(outputCursor, targetStart) + transformTarget({ target, isImage });
+    outputCursor = targetEnd;
+  }
+  return `${output}${value.slice(outputCursor)}`;
+}
+
+/** Iterate source ranges so migration, task selection and Jira rendering read the same link destinations. */
+export function* markdownInlineLinks(value) {
   let searchCursor = 0;
   while (searchCursor < value.length) {
     const labelStart = value.indexOf('[', searchCursor);
@@ -2806,12 +2815,13 @@ export function transformMarkdownInlineLinks(value, transformTarget) {
       value[labelStart - 1] === '!' &&
       !isEscapedCharacter(value, labelStart - 1);
     const target = value.slice(destination.start, destination.end);
-    output += value.slice(outputCursor, destination.start);
-    output += transformTarget({ target, isImage });
-    outputCursor = destination.end;
+    const angled = value[destination.start - 1] === '<' && value[destination.end] === '>';
+    const suffix = value.slice(destination.end + (angled ? 1 : 0), destinationClose).trim();
+    const title = /^(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'|\(((?:\\.|[^()\\])*)\))$/u.exec(suffix);
+    yield { start: labelStart, end: destinationClose + 1, label: value.slice(labelStart + 1, labelEnd), target, isImage,
+      targetStart: destination.start, targetEnd: destination.end, title: title?.slice(1).find(part => part !== undefined), validTitle: !suffix || Boolean(title) };
     searchCursor = destinationClose + 1;
   }
-  return `${output}${value.slice(outputCursor)}`;
 }
 
 function findClosingDelimiter(value, openingIndex, opening, closing) {

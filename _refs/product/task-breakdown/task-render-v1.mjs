@@ -3,6 +3,7 @@
 // A block listed in presentation.fallbacks renders in its plain-Markdown form.
 
 import { downstreamTasks, isBlockingConfirmation, sourcedStates, taskMarkdownBlocks, taskTableRows } from '../../shared/output-presentation.mjs';
+import { markdownInlineLinks } from '../../shared/documentation-layout.mjs';
 
 export const RICH_NODE_TYPES_V1 = Object.freeze([
   'heading', 'paragraph', 'text', 'bulletList', 'orderedList', 'listItem', 'table', 'tableRow', 'tableCell', 'codeBlock',
@@ -289,23 +290,30 @@ function toText(ir) {
 const textNode = (value) => ({ type: 'text', text: value });
 // Parse only the inline forms emitted by this renderer and the documented task sections.
 // Unrecognized Markdown remains readable text, and unknown URI schemes never become active links.
-const INLINE_MARKS = /(`+)([^`\n]+?)\1|\*\*([^\n]+?)\*\*|(?<!!)\[([^\]\n]+)\]\(([^\s()<>]*(?:\([^()\s<>]*\)[^\s()<>]*)*)\)/gu;
+const INLINE_MARKS = /(`+)([^`\n]+?)\1|\*\*([^\n]+?)\*\*|\[/gu;
 
 function inlineNodes(value, marks = []) {
   const nodes = [];
   const plain = (content, active) => {
     if (content) nodes.push(active.length ? { ...textNode(content), marks: active } : textNode(content));
   };
+  const links = new Map();
+  for (const link of markdownInlineLinks(value)) if (!link.isImage && link.validTitle) links.set(link.start, link);
   let cursor = 0;
   for (const match of value.matchAll(INLINE_MARKS)) {
+    if (match.index < cursor) continue;
+    const [token, ticks, code, strong] = match;
+    const link = links.get(match.index);
+    if (token === '[' && !link) continue;
     plain(value.slice(cursor, match.index), marks);
-    const [token, ticks, code, strong, title, url] = match;
     if (ticks) plain(code, [...marks.filter(mark => mark.type === 'link'), { type: 'code' }]);
     else if (strong !== undefined) nodes.push(...inlineNodes(strong, [...marks, { type: 'strong' }]));
-    else if (url && !/[\s\p{Cc}\\]/u.test(url) && (!/^[\w+.-]+:/u.test(url) || /^(?:https?:\/\/|mailto:)/iu.test(url))) {
-      nodes.push(...inlineNodes(title, [...marks, { type: 'link', attrs: { href: url } }]));
-    } else plain(token, marks);
-    cursor = match.index + token.length;
+    else if (link.target && !/[\s\p{Cc}\\]/u.test(link.target) && (!/^[\w+.-]+:/u.test(link.target) || /^(?:https?:\/\/|mailto:)/iu.test(link.target))) {
+      const attrs = { href: link.target };
+      if (link.title) attrs.title = link.title;
+      nodes.push(...inlineNodes(link.label, [...marks, { type: 'link', attrs }]));
+    } else plain(value.slice(link.start, link.end), marks);
+    cursor = link?.end ?? match.index + token.length;
   }
   plain(value.slice(cursor), marks);
   return nodes;

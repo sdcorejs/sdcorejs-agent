@@ -109,6 +109,40 @@ test('indented Markdown fences recover the same context and count as a second vi
   }
 });
 
+test('list-item examples do not provide or shadow the top-level Plan context', () => {
+  const sample = block('plan_context:\n  task_count: 99');
+  const real = block(context);
+  for (const [intro, indent] of [
+    ['- Documentation example', 2], ['+ Example\n\n', 2], ['* Wrapped\nlazy continuation', 2],
+    ['1. Ordered example', 3], ['2) Ordered example', 3], [' - Indented marker', 3],
+    ['- Parent\n  - Child\n\n  More in the parent', 2], ['-     Indented code', 2], ['-', 2],
+    ['- > Quoted paragraph\nlazy continuation', 2], ['> Quoted paragraph\nlazy continuation\n2) Ordered item', 3],
+  ]) {
+    const example = sample.split('\n').map(line => ' '.repeat(indent) + line).join('\r\n');
+    const listed = intro.replaceAll('\n', '\r\n') + '\r\n' + example;
+    assert.deepEqual(findFencedBlocks(listed, { sourceOffsets: true, includeUnclosed: true }), [], intro);
+    const source = listed + '\r\n\r\n' + real.replaceAll('\n', '\r\n');
+    assert.deepEqual(extractContextBlock(source, 'plan_context').block?.raw, context, intro);
+    const [visible] = findFencedBlocks(source, { sourceOffsets: true });
+    assert.equal(source.slice(visible.index, visible.end), real.replaceAll('\n', '\r\n'));
+  }
+});
+
+test('standalone indented Plan contexts remain visible after list boundaries and ordinary prose', () => {
+  for (const [intro, indent] of [
+    ['- Item', 1], ['2) Item', 2], ['-  Wider item', 2], ['-\tTab padding', 3],
+    ['- Item\n\nIndependent paragraph', 2], ['- Item\n  ```text\n  Sample\n  ```\nIndependent paragraph', 2],
+    ['- <!-- list comment', 1], ['- Example\n  <!-- list comment', 1],
+    ['- Item\n  <!--\n  Comment body\nIndependent paragraph', 2],
+    ['* * *', 2], ['Text\n2. Ordinary continuation', 3], ['Text\n-', 2], ['-', 1],
+    ['-\n', 2], ['    - Code sample', 2], ['2. Prefix\n3. Sibling', 2],
+  ]) {
+    const real = block(context).split('\n').map(line => ' '.repeat(indent) + line).join('\n');
+    const found = extractContextBlock(intro + '\n' + real, 'plan_context');
+    assert.equal(found.block?.raw, context, intro);
+  }
+});
+
 test('a fence inside a longer outer fence belongs to the outer block', () => {
   const template = `\`\`\`\`markdown\n## Scope\n${block(context)}\n\`\`\`\``;
   const blocks = findFencedBlocks(template);

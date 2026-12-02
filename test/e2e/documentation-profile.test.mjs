@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { parse } from 'yaml';
+import { resolveDocumentationAction } from '../../_refs/documentation/intent.mjs';
 import { classifyArchitectureGate } from '../../_refs/shared/architecture-contract.mjs';
 import { extractContextBlock, findFencedBlocks } from '../../_refs/shared/context-block.mjs';
 import { selectPresentation, taskTableRows } from '../../_refs/shared/output-presentation.mjs';
@@ -19,6 +20,35 @@ import {
 const fact = (id, extra = {}) => ({ id, source_refs: [`src/${id}.ts`], ...extra });
 const managed = (id, content, eol = '\n') =>
   `<!-- sdcorejs:managed:${id}:start -->${eol}${content}<!-- sdcorejs:managed:${id}:end -->${eol}`;
+
+test('direct chat and saved guides reach the user-guide producer with their requested write scope', () => {
+  for (const [requested_action, writes] of [['draft-user-guide', false], ['write-user-guide', true]]) {
+    assert.deepEqual(resolveDocumentationAction({ requested_action, ticket_id: 'DOC-42' }), {
+      mode: 'write-user-guide', writes, ticket_id: 'DOC-42',
+    });
+  }
+});
+
+test('the user-guide skill’s plain Markdown example places its unnumbered consequence between preview and commit', async () => {
+  const source = await readFile(new URL('../../_refs/documentation/write-user-guide.md', import.meta.url), 'utf8');
+  const example = findFencedBlocks(source).find(block => block.info === 'markdown' && /^\*\*Caution:\*\*/mu.test(block.raw));
+  assert.ok(example, 'the guide producer supplies a plain Markdown fallback example');
+  const paragraphs = example.raw.split(/\n\s*\n/u);
+  const caution = paragraphs.findIndex(p => p.startsWith('**Caution:**'));
+  assert.ok(caution > 0 && caution + 2 < paragraphs.length);
+  const actions = example.raw.split('\n').filter(line => /^\d+\. /u.test(line));
+  assert.ok(paragraphs[caution - 1].endsWith(actions.at(-2)));
+  assert.equal(paragraphs[caution + 1], actions.at(-1));
+  assert.ok(paragraphs[caution + 2].startsWith('**Result:**'));
+  assert.equal(new Set(actions.map(line => line.replace(/^\d+\. /u, ''))).size, actions.length);
+  assert.doesNotMatch(example.raw, /> \[!|<details>/u);
+
+  const selection = irreversible_steps => selectPresentation({ kind: 'user-guide',
+    data: { scope: 'task', coverage_status: 'gap', steps: actions.length, irreversible_steps }, rendering: { callouts: false } });
+  assert.equal(selection(1).blocks.find(block => block.id === 'irreversible-step').placement, 'step');
+  assert.ok(selection(1).fallbacks.some(block => block.id === 'irreversible-step' && block.capability === 'callouts'));
+  assert.ok(!selection(0).blocks.some(block => block.id === 'irreversible-step'));
+});
 
 test('a workflow guide follows a verified journey without manufacturing CRUD screens', () => {
   const input = {

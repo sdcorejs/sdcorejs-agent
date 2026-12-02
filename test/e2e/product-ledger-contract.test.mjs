@@ -1089,6 +1089,44 @@ test('compact sources, Seed closure and expansion exclude raw HTML example secti
   assert.equal(close().required_with_change.length, 2);
 });
 
+test('compact inputs exclude list-fenced examples through source lookup, closure and expansion', async () => {
+  const { resolveProductDocumentSources, planProductCompactExpansion } = await import('../../_refs/shared/product-ledger.mjs');
+  const uat = '## Search uat_checklist <a id="product-uat-checklist"></a>\n\n' + compactSections.uat_checklist;
+  const files = compactFiles();
+  const close = () => buildProductArtifactContext({feature:'orders',change_ref:'totals',mode:'seed',compact:compactScope,
+    files,ledger_written:true,written_documents:['prd']});
+  for (const [open, indent] of [['- ~~~~markdown', '  '], ['1. ~~~~markdown', '   '], ['- Example\n  ~~~~markdown', '  '],
+    ['- - ~~~~markdown', '    '], ['> - ~~~~markdown', '>   '], ['- > ~~~~markdown', '  > ']]) {
+    const sample = open + '\n' + uat.split('\n').map(line => indent + line).join('\n') + '\n' + indent + '~~~~\n';
+    files.set(compactPrdPath, compactPrd().replace(uat, '') + '\n' + sample);
+    assert.equal(resolveProductDocumentSources({feature:'orders',files}).status, 'blocked', open);
+    assert.throws(close, /compact/iu, open);
+    assert.deepEqual(planProductCompactExpansion({feature:'orders',files}).writes, [], open);
+    // An example in a real section moves verbatim. Both explicit close and leaving the list end a fence.
+    for (const end of [indent + '~~~~\n', '']) {
+      const literal = open + '\n' + indent + '[literal](leave.md)\n' + end;
+      files.set(compactPrdPath, compactPrd().replace(compactSections.user_stories, compactSections.user_stories + '\n\n' + literal + '\nOpen [guide](guide.md).'));
+      assert.equal(close().required_with_change.length, 2, open);
+      const plan = planProductCompactExpansion({feature:'orders',files});
+      assert.equal(plan.status, 'ready', open);
+      const moved = plan.writes.find(row => row.path === fullPaths.metadata_paths.user_stories_path).bytes.toString();
+      assert.ok(moved.includes(literal) && moved.includes('[guide](../prds/guide.md)'), open);
+    }
+  }
+  const mixed = compactPrd().replace(uat, '') + '\n- ~~~markdown\n  Example\n<textarea>\n' + uat + '\n</textarea>\n';
+  files.set(compactPrdPath, mixed);
+  assert.equal(resolveProductDocumentSources({feature:'orders',files}).status, 'blocked', 'a dedent begins a real raw HTML block');
+  files.set(compactPrdPath, compactPrd());
+  const {metadata, ...graph} = compactLedger();
+  const header = compactLedgerMarkdown({metadata, ...graph}).split('\n---\n')[0] + '\n---\n';
+  const graphBlock = '~~~json\n' + JSON.stringify(graph) + '\n~~~\n';
+  const literalGraph = '- ````markdown\n' + graphBlock.trimEnd().split('\n').map(line => '  ' + line).join('\n') + '\n  ````\n';
+  files.set(fullPaths.ledger_relative_path, header + literalGraph);
+  assert.throws(close, /ledger/iu);
+  files.set(fullPaths.ledger_relative_path, header + literalGraph + '\n' + graphBlock);
+  assert.equal(close().required_with_change.length, 2);
+});
+
 test('compact Seed verifies the visible criterion declarations against the persisted v1 graph', () => {
   const files = compactFiles();
   const close = () => buildProductArtifactContext({feature:'orders',change_ref:'totals',mode:'seed',compact:compactScope,
@@ -1382,21 +1420,41 @@ test('compact Seed reaches Product, Design and reports through the shared source
 test('the documented compact example closes with its stable story ID in ordinary prose', async () => {
   const guide = await readFile(path.join(root, '_refs/product/compact-seed.md'), 'utf8');
   const example = guide.split('\u0060\u0060\u0060markdown\n')[1].split('\n\u0060\u0060\u0060')[0];
-  const original = compactPrd();
   const files = compactFiles();
   const ledger = compactLedger();
   files.set(fullPaths.ledger_relative_path, compactLedgerMarkdown(createProductLedger({
-    ...ledger, traceability: ledger.traceability.slice(0, 1),
+    ...ledger, metadata: {...ledger.metadata, change_ref:'orders-search'}, traceability: ledger.traceability.slice(0, 1),
   })));
-  files.set(compactPrdPath, original.slice(0, original.indexOf(compactMarker)) + example + '\n');
-  const close = () => buildProductArtifactContext({ feature: 'orders', change_ref: 'totals', mode: 'seed', compact: compactScope,
+  files.set(compactPrdPath, example + '\n');
+  const close = () => buildProductArtifactContext({ feature: 'orders', change_ref: 'orders-search', mode: 'seed', compact: compactScope,
     files, written_documents: ['prd'], ledger_written: true });
   assert.equal(close().required_with_change.length, 2);
   files.set(compactPrdPath, files.get(compactPrdPath).replace('US1.', 'US10.'));
   assert.throws(close, /story/iu);
-  files.set(compactPrdPath, original);
+  files.set(compactPrdPath, example);
   files.set(fullPaths.ledger_relative_path, '---\nartifact_kind: product-ledger\nartifact_id: product-ledger:orders\nchange_ref: totals\nprd_path: ' + compactPrdPath + '\n---\n');
   assert.throws(close, /ledger/iu);
+});
+
+test('the in-chat Product preview opens its entire draft through the ordinary source reader and repairs it in memory', async () => {
+  const { resolveProductDocumentSources } = await import('../../_refs/shared/product-ledger.mjs');
+  const skill = await readFile(path.join(root, 'skills/tracks/product/sdcorejs-product.md'), 'utf8');
+  const ref = skill.match(/in-chat[^\n]*?\x60(_refs\/product\/compact-seed\.md)\x60/iu)?.[1];
+  assert.ok(ref, 'the Product entry routes a preview to the complete compact template');
+  const guide = await readFile(path.join(root, ref), 'utf8');
+  const template = guide.match(/\x60{3}markdown\n([\s\S]*?)\n\x60{3}/u)[1];
+  const ownerFiles = new Map();
+  const selected = resolveProductLedgerTarget({...compactOwner, files:ownerFiles, compact:compactScope});
+  const preview = draft => resolveProductDocumentSources({feature:compactOwner.feature, files:new Map(ownerFiles).set(selected.metadata_paths.prd_path, draft)});
+  const isCompact = draft => draft.status === 'resolved' && draft.layout === 'compact' &&
+    draft.sources.filter(source => source.state === 'compact-section').length === 4;
+  for (const invalid of ['# Draft\n## Goals\nCount the records.', template.slice(template.indexOf(compactMarker)),
+    template.replace(/(?<=id="product-decisions"><\/a>\n)[^\n]+/u, '<!-- no decisions -->')]) {
+    assert.equal(isCompact(preview(invalid)), false);
+  }
+  assert.equal(isCompact(preview(template)), true);
+  assert.deepEqual([...selected.document_paths, selected.ledger_relative_path], [compactPrdPath, fullPaths.ledger_relative_path]);
+  assert.equal(ownerFiles.size, 0);
 });
 
 test('an existing split Product source supplies the missing compact category during explicit expansion', async () => {

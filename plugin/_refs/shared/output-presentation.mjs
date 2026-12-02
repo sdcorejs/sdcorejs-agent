@@ -3,6 +3,7 @@
 // and get back the ordered block list a renderer applies. Same input, same output.
 
 import { isDeepStrictEqual } from 'node:util';
+import { markdownInlineLinks } from './documentation-layout.mjs';
 
 export const PRESENTATION_VERSION = 1;
 export const OUTPUT_KINDS = Object.freeze(['task', 'delivery', 'requirement', 'user-guide', 'technical-doc', 'plan', 'spec']);
@@ -226,8 +227,9 @@ function normalizedWord(value) {
 /** A confirmation flag may link its visible label to the source of the decision. */
 export function isBlockingConfirmation(value) {
   const cell = normalizedWord(value);
-  const link = /^\[([^\]\n]+)\]\((?:[^\s()<>]|\([^\s()<>]*\))*\)$/u.exec(cell);
-  return YES_VALUES.has((link?.[1] ?? cell).trim());
+  const [link] = markdownInlineLinks(cell);
+  const label = link?.start === 0 && link.end === cell.length && link.validTitle ? link.label.trim() : cell;
+  return YES_VALUES.has(label);
 }
 
 function isNone(content) {

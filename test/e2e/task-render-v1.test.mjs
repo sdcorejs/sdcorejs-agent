@@ -246,21 +246,24 @@ test('task previews retain header-only sources and evidence accompanying confirm
 
 test('the visible label of a linked blocking flag selects the status and both previews retain its evidence', () => {
   const url = 'https://docs.example.test/rules/current';
-  for (const [label, blocked] of [['Yes', true], ['Có', true], ['No', false]]) {
+  for (const [label, target, blocked] of [['Yes', url, true], ['Có', `<${url}>`, true], ['No', url, false],
+    ['Yes', `${url} "Decision record"`, true], ['Yes', `<${url}> 'Decision record'`, true], ['No', `${url} (Decision record)`, false]]) {
+    const link = `[${label}](${target})`;
     const source = editedTask(TASKS.small, { confirmations: [
       '| Question | Owner | Assumption | Blocking |', '|---|---|---|---|',
-      `| Inventory unit? | Lea | Use pallets | [${label}](${url}) |`,
+      `| Inventory unit? | Lea | Use pallets | ${link} |`,
     ].join('\n') });
-    assert.equal(deriveTaskSignals(source).blocking_confirmations, Number(blocked));
+    assert.equal(deriveTaskSignals(source).blocking_confirmations, Number(blocked), link);
     const task = selectedTask(source);
     const markdown = renderTaskV1(task);
     assert.equal(markdown.includes('**Blocked**'), blocked);
-    assert.ok(markdown.includes(`[${label}](${url})`));
+    assert.ok(markdown.includes(link));
     const links = [];
     walk(renderTaskV1(task, { format: 'rich-json' }), node => {
       if (node.text === label) links.push(...(node.marks ?? []).filter(mark => mark.type === 'link'));
     });
-    assert.ok(links.some(mark => mark.attrs.href === url));
+    assert.ok(links.some(mark => mark.attrs.href === url &&
+      mark.attrs.title === (target.includes('Decision record') ? 'Decision record' : undefined)), link);
   }
 });
 

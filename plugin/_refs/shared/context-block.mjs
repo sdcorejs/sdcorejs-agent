@@ -46,10 +46,103 @@ function opensComment(line) {
   return false;
 }
 
+function nextHtmlEnd(line, current) {
+  if (current === null) {
+    current = htmlBlockEnd(line);
+    if (current === null) return opensComment(line) ? '-->' : null;
+  }
+  if (current === '') return line.trim() ? '' : null;
+  const end = line.toLowerCase().indexOf(current);
+  if (end < 0) return current;
+  return opensComment(line.slice(end + current.length)) ? '-->' : null;
+}
+
+const fenceLine = /^( {0,3})(`{3,}|~{3,})(.*)$/u;
+const thematicBreak = /^ {0,3}(?:(?:\*[ \t]*){3,}|(?:-[ \t]*){3,}|(?:_[ \t]*){3,})$/u;
+const quotePrefix = /^(?: {0,3}>[ \t]?)+/u;
+const opensFence = match => match && !(match[2][0] === '`' && match[3].includes('`'));
+const closesFence = (match, fence) => match && match[2].startsWith(fence) && !match[3].trim();
+
+function endColumn(whitespace, column = 0) {
+  for (const character of whitespace) column += character === '\t' ? 4 - column % 4 : 1;
+  return column;
+}
+
+/** Content starts after the list marker and its one to four columns of padding. */
+export function markdownListItem(line) {
+  const marker = /^( {0,3})([-+*]|(\d{1,9})[.)])(?=[ \t]|$)([ \t]*)(.*)$/u.exec(line);
+  if (!marker || thematicBreak.test(line)) return null;
+  const [, leading, label, order, whitespace, body] = marker;
+  const markerEnd = leading.length + label.length;
+  const padding = endColumn(whitespace, markerEnd) - markerEnd;
+  const used = body && padding <= 4 ? padding : 1;
+  return { indent: leading.length, contentIndent: markerEnd + used, orderedStart: order === undefined ? null : Number(order),
+    content: body && padding > used ? ' '.repeat(padding - used) + body : body };
+}
+
+function paragraphText(line, continuing) {
+  return Boolean(line.trim()) && !/^ {0,3}(?:>|#{1,6}(?:[ \t]|$)|<!--)/u.test(line) &&
+    !thematicBreak.test(line) && !opensFence(fenceLine.exec(line)) && htmlBlockEnd(line) === null &&
+    (continuing || !/^(?: {4}| {0,3}\t)/u.test(line));
+}
+
+// A blank line can separate blocks in the same item. An underindented line
+// ends the item unless it continues the text of an open paragraph.
+function insideList(line, state) {
+  if (!line.trim()) {
+    if (state.empty) state.indent = 0;
+    if (state.htmlEnd === '') state.htmlEnd = null;
+    state.quotedParagraph = false;
+    state.paragraph = false;
+    return state.indent !== 0;
+  }
+  const leading = /^[ \t]*/u.exec(line)[0];
+  const indent = endColumn(leading);
+  let content;
+  if (state.indent && indent >= state.indent) {
+    content = ' '.repeat(indent - state.indent) + line.slice(leading.length);
+  } else {
+    const item = markdownListItem(line);
+    if (item && (state.indent || !state.paragraph || (item.content && (item.orderedStart === null || item.orderedStart === 1)))) {
+      state.indent = item.contentIndent;
+      state.paragraph = false;
+      state.quotedParagraph = false;
+      content = item.content;
+    } else {
+      const paragraph = paragraphText(line, state.paragraph);
+      if (state.indent && state.paragraph && paragraph) return true;
+      state.indent = 0;
+      const quote = quotePrefix.exec(line);
+      state.quotedParagraph = quote ? paragraphText(line.slice(quote[0].length), false) : state.quotedParagraph && paragraph && !item;
+      state.paragraph = !state.quotedParagraph && paragraph && !/^ {0,3}(?:=+|-+)[ \t]*$/u.test(line);
+      return false;
+    }
+    state.fence = null;
+    state.htmlEnd = null;
+  }
+  state.empty = content === '';
+  if (!state.fence && state.htmlEnd === null) {
+    content = (markdownListItem(content)?.content ?? content).replace(quotePrefix, '');
+  }
+  const delimiter = fenceLine.exec(content);
+  if (state.fence) {
+    if (closesFence(delimiter, state.fence)) state.fence = null;
+    state.paragraph = false;
+  } else if (state.htmlEnd === null && opensFence(delimiter)) {
+    state.fence = delimiter[2];
+    state.paragraph = false;
+  } else {
+    const wasHtml = state.htmlEnd !== null;
+    state.htmlEnd = nextHtmlEnd(content, state.htmlEnd);
+    state.paragraph = !wasHtml && state.htmlEnd === null && paragraphText(content, state.paragraph);
+  }
+  return true;
+}
+
 /**
  * Read top-level fenced blocks. Offsets normally index LF-normalized Markdown.
  * A writer can request original string offsets and notice an unfinished fence.
- * Quoted examples, indented code and raw HTML are excluded.
+ * Quoted and listed examples, indented code and raw HTML are excluded.
  */
 export function findFencedBlocks(markdown, { sourceOffsets = false, includeUnclosed = false } = {}) {
   if (typeof markdown !== 'string') throw new TypeError('markdown must be a string');
@@ -57,6 +150,7 @@ export function findFencedBlocks(markdown, { sourceOffsets = false, includeUnclo
   const blocks = [];
   let open = null;
   let htmlEnd = null;
+  const list = { indent: 0, paragraph: false, quotedParagraph: false, empty: false, fence: null, htmlEnd: null };
 
   function finish(bodyEnd, end, closed) {
     let raw = normalize(text.slice(open.bodyStart, bodyEnd));
@@ -71,29 +165,20 @@ export function findFencedBlocks(markdown, { sourceOffsets = false, includeUnclo
   for (const match of text.matchAll(/([^\r\n]*)(?:\r\n|[\r\n]|$)/gu)) {
     const line = match[1];
     const start = match.index;
-    const delimiter = /^( {0,3})(`{3,}|~{3,})(.*)$/u.exec(line);
+    const delimiter = fenceLine.exec(line);
     if (open) {
-      if (delimiter && delimiter[2][0] === open.fence[0] && delimiter[2].length >= open.fence.length && !delimiter[3].trim()) {
+      if (closesFence(delimiter, open.fence)) {
         finish(start, start + line.length, true);
       }
       continue;
     }
     if (htmlEnd === '' && !line.trim()) htmlEnd = null;
-    if (htmlEnd === null && delimiter && !(delimiter[2][0] === '`' && delimiter[3].includes('`'))) {
+    if (htmlEnd === null && insideList(line, list)) continue;
+    if (htmlEnd === null && opensFence(delimiter)) {
       open = { indent: delimiter[1].length, fence: delimiter[2], info: delimiter[3].trim(), index: start, bodyStart: start + match[0].length };
       continue;
     }
-    if (htmlEnd === null) {
-      htmlEnd = htmlBlockEnd(line);
-      if (htmlEnd === null) {
-        if (opensComment(line)) htmlEnd = '-->';
-        continue;
-      }
-    }
-    if (htmlEnd) {
-      const end = line.toLowerCase().indexOf(htmlEnd);
-      if (end >= 0) htmlEnd = opensComment(line.slice(end + htmlEnd.length)) ? '-->' : null;
-    }
+    htmlEnd = nextHtmlEnd(line, htmlEnd);
   }
   if (open && includeUnclosed) finish(text.length, text.length, false);
   return blocks;

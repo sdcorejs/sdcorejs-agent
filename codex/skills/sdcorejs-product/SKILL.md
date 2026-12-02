@@ -119,7 +119,7 @@ or unwritable module owner blocks the write; portal fallback is forbidden.
 
 Obtain the complete path bundle from `resolveProductLedgerTarget` in
 `../_refs/shared/product-ledger.mjs`. Do not reconstruct these strings by hand.
-Full Seed is the default. For an explicitly chosen single low-risk story with confirmed scope, use `../_refs/product/compact-seed.md`. For full Seed, create the human-readable docs in that owner:
+Full Seed is the default. For an explicitly chosen compact story, including an in-chat preview, follow the complete PRD template and reader check in `../_refs/product/compact-seed.md`. The following split documents and templates apply to full Seed:
 
 ```text
 <semantic-owner-repository>/.sdcorejs/product/prds/<kebab-feature>.md

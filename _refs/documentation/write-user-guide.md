@@ -19,6 +19,10 @@ migrating, aggregating, exporting, or placing guide assets.
 Load `_refs/documentation/documentation-profile.md` before choosing an outline
 or updating content; call its pure profile and safe-update helpers.
 
+For `draft-user-guide`, render the requested guide directly in chat using the
+same reader, step-order and coverage checks. File layout, writes and exports
+apply when the user requests a saved artifact.
+
 ## Purpose
 
 Generate and maintain **evergreen end-user feature references** for generated SDCoreJS apps. Unlike other `.sdcorejs/` artifacts, this reference produces documentation for *end users* (or QA / PMs), not for the next AI session.
@@ -197,16 +201,35 @@ rendering capabilities. Use only the selected blocks and their fallbacks.
   responsibilities, transitions or handoffs. For a role guide, the role table
   relates allowed tasks and restrictions to their permission codes. Describe
   only data fields the reader needs to perform a task.
-- Use numbered steps for evidenced sequences of two or more actions. Write the
-  actual result after the last step. Immediately before each irreversible
-  action explain its specific effect using CAUTION, or a bold **Caution:**
-  paragraph when callouts are unavailable.
+- Use one numbered instruction per observed action in a sequence. Identify the
+  exact action that commits each irreversible change. Immediately above that
+  instruction, put its specific permanent consequence in an unnumbered CAUTION
+  block, or a separate **Caution:** paragraph in plain Markdown. A cancellable
+  preview can precede this pair. Include a confirmation only if the interface
+  actually asks for it. Give the observed completion message after the action.
 - Place a verified real-UI image directly after the step whose state it shows.
   Apply the capture and checklist rules in step 5. Include a **Message / Cause /
   Action** table only for user-visible errors found in code. Describe each
   recovery from inspected evidence and identify any unknown cause or action.
 - Render the coverage outcome from Mode 4, followed by the image checklist
   when a required capture is missing. Localize the labels for the intended reader.
+
+For example, a plain Markdown viewer can show a review followed by a final action:
+
+```markdown
+1. Review the entries in the period.
+
+**Caution:** Closing the period permanently locks these entries against edits.
+
+2. Select **Close period**.
+
+**Result:** The period shows **Closed**.
+```
+
+Before returning a guide in chat or saving it, read the steps in order. At
+each committing instruction the reader must already have seen its consequence
+in the preceding paragraph. Keep the caution attached to that step, count each
+source action once, and omit the caution for reversible actions.
 
 Keep framework/component/service/directive inventories, including Angular Core
 UI usage, in technical documentation only.

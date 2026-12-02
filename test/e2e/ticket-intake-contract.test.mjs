@@ -249,11 +249,15 @@ test('Markdown examples and comments cannot impersonate or obstruct recorded tic
   const block = text.slice(text.indexOf('```sdcorejs-ticket-conflict'));
   const files = new Map([[capture.snapshot.path, capture.files[0].bytes]]);
   const review = () => compareTicketSnapshots(capture.snapshot, capture.snapshot, conflictOwner(files)).conflict_review;
-  for (const [open, close] of [['````markdown', '````'], ['<!--', '-->']]) {
-    const example = '\uFEFF' + open + '\r\n' + block.replaceAll('\n', '\r\n') + close;
+  for (const exampleOf of [
+    body => '````markdown\n' + body + '\n````',
+    body => '<!--\n' + body + '\n-->',
+    body => '- Documentation example\n\n' + body.split('\n').map(line => '  ' + line).join('\n'),
+  ]) {
+    const example = '\uFEFF' + exampleOf(block.trimEnd()).replaceAll('\n', '\r\n');
     files.set(decisionsPath, Buffer.from(example));
     assert.deepEqual(review(), { status: 'none', pending: [], blockers: [], write: null });
-    const placeholder = '\uFEFF' + open + '\n```sdcorejs-ticket-conflict\n{placeholder}\n```\n' + close;
+    const placeholder = '\uFEFF' + exampleOf('```sdcorejs-ticket-conflict\n{placeholder}\n```');
     files.set(decisionsPath, Buffer.from(placeholder));
     const real = createTicketSnapshot({ ...disputedTicket, conflicts: [decimalConflict] }, conflictOwner(files)).conflict_review;
     assert.equal(real.status, 'ready');

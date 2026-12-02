@@ -4,7 +4,7 @@ import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { requireFileInventory, resolveProductArtifactPaths } from '../shared/artifact-paths.mjs';
 import { parseApprovedFrontmatter } from '../shared/approved-artifact.mjs';
-import { htmlBlockEnd } from '../shared/context-block.mjs';
+import { htmlBlockEnd, markdownListItem } from '../shared/context-block.mjs';
 import { advanceFenceState, transformMarkdownInlineLinks, transformOutsideInlineCode } from '../shared/documentation-layout.mjs';
 
 const MARKER = '<!-- sdcorejs-product:compact-v1 -->';
@@ -36,18 +36,46 @@ function outsideComments(line, state, transform, hidden = identity) {
   return output;
 }
 
-// CommonMark fences belong to their container. Leaving the quote ends an unclosed fence.
-function advanceCompactFence(line, current) {
-  let body = line, depth = 0;
-  while (!current || depth < current.quoteDepth) {
-    const quote = /^ {0,3}>[ \t]?/u.exec(body);
-    if (!quote) break;
+// Compare fence delimiters within their original quote/list containers. A dedent ends an
+// unclosed item fence; process that same line in the enclosing Markdown.
+function compactContainers(line, state) {
+  const { containers } = state;
+  let added = 0;
+  let body = line.replace(/[\r\n]+$/u, '').replace(/\t/gu, (_tab, index) => {
+    const width = 4 - (index + added) % 4;
+    added += width - 1;
+    return ' '.repeat(width);
+  });
+  let depth = 0;
+  for (const prefix of containers) {
+    if (prefix === '>') {
+      const quote = /^ {0,3}> ?/u.exec(body);
+      if (!quote) break;
+      body = body.slice(quote[0].length);
+    } else {
+      if (body.trim() && !body.startsWith(prefix)) break;
+      body = body.slice(prefix.length);
+    }
     depth++;
-    body = body.slice(quote[0].length);
   }
-  const state = advanceFenceState(body, current?.quoteDepth === depth ? current : null);
-  if (state.fence) state.fence.quoteDepth = depth;
-  return state;
+  if (depth !== containers.length) {
+    state.fence = null;
+    state.end = null;
+    containers.length = depth;
+  }
+  if (state.fence || state.end !== null) return body;
+  while (body) {
+    const quote = /^ {0,3}> ?/u.exec(body);
+    const item = markdownListItem(body);
+    if (quote) {
+      containers.push('>');
+      body = body.slice(quote[0].length);
+    } else if (item) {
+      containers.push(' '.repeat(item.contentIndent));
+      body = item.content;
+    } else break;
+  }
+  return body;
 }
 
 // HTML examples are opaque to Markdown. Raw-text elements and declarations have
@@ -64,6 +92,17 @@ function rawHtmlLineKind(line, state) {
   const kind = ['', '</pre>', '</code>'].includes(state.end) ? 'markup' : 'literal';
   if (state.end && line.toLowerCase().includes(state.end)) state.end = null;
   return kind;
+}
+
+const markdownState = () => ({ containers: [], fence: null, end: null });
+function compactLine(line, state, comments) {
+  if (comments.inComment) return {fence: null, delimiter: false};
+  const body = compactContainers(line, state);
+  const htmlBlock = !state.fence && rawHtmlLineKind(body, state);
+  if (htmlBlock) return {htmlBlock, fence: null, delimiter: false};
+  const next = advanceFenceState(body, state.fence);
+  state.fence = next.fence;
+  return next;
 }
 
 function asText(value) {
@@ -109,22 +148,16 @@ export function readCompactPrd(bundle, inventory) {
     return parsed;
   }
   const categories = new Map(bundle.documents.slice(1).map(doc => [anchorFor(doc.category), doc.category]));
-  let fence = null;
+  const markdown = markdownState();
   const comments = { inComment: false };
-  const html = { end: null };
   let section;
   const bodyStart = start + marker[0].length;
   const body = text.slice(bodyStart);
   for (const { 0: raw, index } of body.matchAll(/[^\n]*\n|[^\n]+$/gu)) {
     const line = raw.trimEnd();
     const position = bodyStart + index;
-    const htmlBlock = !fence && !comments.inComment && rawHtmlLineKind(line, html);
-    if (htmlBlock === 'literal') continue;
-    if (!htmlBlock && (fence || !comments.inComment)) {
-      const next = advanceCompactFence(line, fence);
-      fence = next.fence;
-      if (fence || next.delimiter) continue;
-    }
+    const {htmlBlock, fence, delimiter} = compactLine(line, markdown, comments);
+    if (htmlBlock === 'literal' || fence || delimiter) continue;
     const rendered = outsideComments(line, comments, identity, spaces);
     const structure = transformOutsideInlineCode(rendered, identity, spaces);
     // A definition can span lines and contain escaped brackets; its literal terminator survives both.
@@ -178,20 +211,20 @@ function readStoredLedger(text) {
   });
   const metadata = { ...parseApprovedFrontmatter(metadataText), ...Object.fromEntries(collections) };
   const graphs = [];
-  let fence = null;
+  const markdown = markdownState();
   const comments = { inComment: false };
-  const html = { end: null };
   let jsonLines;
   let legacyRows = false;
   let blockStart = true;
   for (const line of text.slice(header[0].length).split(/\r?\n/u)) {
-    if (!fence && !comments.inComment && rawHtmlLineKind(line, html)) {
+    const next = compactLine(line, markdown, comments);
+    if (next.htmlBlock) {
       legacyRows = false;
-      blockStart = html.end === null;
+      blockStart = markdown.end === null;
       continue;
     }
     const rawRows = legacyRows && !comments.inComment && line.trimStart().startsWith('[');
-    if (!fence && !rawRows) {
+    if (!next.fence && !next.delimiter && !rawRows) {
       const visible = outsideComments(line, comments, identity, spaces);
       if (visible !== line) {
         legacyRows = false;
@@ -199,16 +232,15 @@ function readStoredLedger(text) {
         continue;
       }
     }
-    const next = advanceFenceState(line, fence);
     if (next.delimiter) {
-      if (fence && jsonLines) {
+      if (!next.fence && jsonLines) {
         const body = JSON.parse(jsonLines.join('\n'));
         if (body && Object.hasOwn(body, 'traceability')) graphs.push(body);
       }
-      jsonLines = !fence && /^ {0,3}(?:`{3,}|~{3,})[ \t]*json[ \t]*$/iu.test(line) ? [] : undefined;
+      jsonLines = next.fence && !markdown.containers.length && /^ {0,3}(?:`{3,}|~{3,})[ \t]*json[ \t]*$/iu.test(line) ? [] : undefined;
       legacyRows = false;
       blockStart = !next.fence;
-    } else if (fence) {
+    } else if (next.fence) {
       jsonLines?.push(line);
     } else if (legacyRows && line.trimStart().startsWith('[')) {
       graphs.push({ view_kind: 'module-ledger', editable_requirements: true, source_artifacts: [], traceability: JSON.parse(line) });
@@ -218,7 +250,6 @@ function readStoredLedger(text) {
       legacyRows = blockStart && line === 'Traceability and evidence';
       blockStart = !line.trim() || /^ {0,3}#{1,6}(?:[ \t]|$)/u.test(line);
     }
-    fence = next.fence;
   }
   if (jsonLines || graphs.length !== 1 || (Object.hasOwn(graphs[0], 'metadata') && !isDeepStrictEqual(graphs[0].metadata, metadata))) {
     throw new Error('Expected one complete ledger graph matching its header.');
@@ -283,10 +314,8 @@ function relocateSectionLinks(content, bundle, destination, headingLocations, bl
     const relative = path.posix.relative(directory, original) || '.';
     return relative + (file.endsWith('/') ? '/' : '') + query + fragment;
   }
-  let fence = null;
+  const markdown = markdownState();
   const comments = { inComment: false };
-  const html = { end: null };
-  const listIndents = [];
   const htmlTarget = /<(?:a|img|source|video|audio|iframe|link|object|base)\b[^>]*(?:\b(?:href|src|srcset|poster|data)\s*=|$)/iu;
   function rewriteInline(part) {
     // Balanced spans have already been protected. Multiline spans need full inline context.
@@ -300,18 +329,15 @@ function relocateSectionLinks(content, bundle, destination, headingLocations, bl
     return updated;
   }
   return content.split(/(?<=\n)/u).map(line => {
-    const htmlBlock = !fence && !comments.inComment && rawHtmlLineKind(line, html);
+    const {htmlBlock, fence, delimiter} = compactLine(line, markdown, comments);
     if (htmlBlock) {
       if (htmlBlock === 'markup' && htmlTarget.test(line) && (!retained || line.includes('#'))) warn();
       return line;
     }
+    if (fence || delimiter) return line;
     if (!comments.inComment) {
-      const state = advanceCompactFence(line, fence);
-      fence = state.fence;
-      if (state.delimiter || fence) return line;
       const indent = line.match(/^ */u)[0].length;
-      if (line.trim()) while (listIndents.length && indent < listIndents.at(-1)) listIndents.pop();
-      const listIndent = listIndents.at(-1);
+      const listIndent = markdown.containers.reduce((width, prefix) => width + (prefix === '>' ? 0 : prefix.length), 0);
       if (indent >= 4 || line.startsWith('\t')) {
         if (!listIndent || indent >= listIndent + 4 || line.startsWith('\t')) {
           // Four spaces can continue a paragraph as well as start indented code.
@@ -319,8 +345,6 @@ function relocateSectionLinks(content, bundle, destination, headingLocations, bl
           return line;
         }
       }
-      const item = /^ *(?:[-*+]|\d+[.)]) +/u.exec(line);
-      if (item) listIndents.push(item[0].length);
     }
     return outsideComments(line, comments, piece => transformOutsideInlineCode(piece, rewriteInline));
   }).join('');
