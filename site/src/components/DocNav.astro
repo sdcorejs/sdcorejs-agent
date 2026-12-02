@@ -1,0 +1,9 @@
+---
+import { getNavigation } from '../data/navigation';
+import { localeUrl, messages, type Locale } from '../data/i18n';
+const { locale, pagePath } = Astro.props as { locale: Locale; pagePath: string };
+---
+<nav aria-label={messages[locale].nav}>
+  {getNavigation(locale).map(group => <div class="nav-group"><p>{group.label}</p>
+    {group.items.map(([label, path]) => <a href={localeUrl(locale, path)} aria-current={pagePath === path ? 'page' : path === '/skills/' && pagePath.startsWith(path) ? 'location' : undefined}>{label}</a>)}</div>)}
+</nav>

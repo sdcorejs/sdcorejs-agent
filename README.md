@@ -96,6 +96,7 @@ your host:
 ```bash
 git submodule add https://github.com/sdcorejs/sdcorejs-agent.git .sdcorejs-agent
 git -C .sdcorejs-agent checkout 1.1.3
+git add .sdcorejs-agent
 ```
 
 | Host | Project entrypoint / packaged surface |

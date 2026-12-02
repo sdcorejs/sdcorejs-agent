@@ -59,4 +59,4 @@ Kiểm chứng: tìm lệnh test có sẵn; nói rõ check nào chưa chạy.
 - [Chẩn đoán & sửa lỗi](/docs/recipes/debug/)
 - [Ứng dụng AI-agent](/docs/recipes/ai-agent/)
 
-Nguồn routing và fast-fix: [AGENTS.md](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/AGENTS.md), [Adoption Guide](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/docs/ADOPTION.md). Từng skill reference dẫn tới canonical source.
+Nguồn routing và fast-fix: [AGENTS.md](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/AGENTS.md), [Adoption Guide](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/docs/ADOPTION.md). Từng skill reference dẫn tới canonical source.
