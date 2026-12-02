@@ -1,6 +1,6 @@
 # Testing the SDCoreJS SDLC Agent
 
-Repository-level tests for the current 24-skill SDCoreJS Agent layout.
+Repository-level tests for the current 25-skill SDCoreJS Agent layout.
 
 The pack is documentation-driven, with deterministic executable contracts for
 capabilities, entry gating, delegation boundaries, summary freshness, and the
@@ -41,10 +41,10 @@ scheduled/manual `Full E2E` workflow runs phase 4 with `SDCOREJS_E2E_FULL=1`.
 
 ## Expected Inventory
 
-- Source skills: 24
-- `.claude/skills`: 24
-- `plugin/skills`: 24
-- `codex/skills`: 24 skill folders plus shared `_refs`
+- Source skills: 25
+- `.claude/skills`: 25
+- `plugin/skills`: 25
+- `codex/skills`: 25 skill folders plus shared `_refs`
 - Adapter harness manifests: 5 generated files with one canonical source hash
 - `_refs/**/*.md`: at least 60 committed markdown refs; Core UI component docs are fetched on demand
 - Internal `authoring/skills/sdcorejs-skill-authoring`: 1, excluded from every
@@ -200,7 +200,7 @@ release-version synchronization, and the 25-skill source/mirror inventories.
 
 ### Product routes and first actions
 
-Run the Product CLI, ledger and ticket contract suites through `npm run test:e2e`. The [Product routing benchmark](authoring/evals/product-routing/README.md) compares the original entry, the mode guides and a simulated split on 24 English and Vietnamese requests. Its offline replay exercises the existing dispatcher. The optional provider run records instruction reads and the first concrete action.
+Run the Product CLI, ledger and ticket contract suites through `npm run test:e2e`. The [Product routing benchmark](authoring/evals/product-routing/README.md) compares the original entry, the mode guides and a simulated split on 24 English and Vietnamese requests. Its offline replay exercises the existing dispatcher. The optional provider run records instruction reads and the first concrete action. The [six-request task pilot](authoring/evals/product-routing/PILOT.md) checks which project question the agent actually asks. Its offline regressions run with the repository suite and require Python 3.10 or later.
 
 ### Release archives and Git fixtures
 
