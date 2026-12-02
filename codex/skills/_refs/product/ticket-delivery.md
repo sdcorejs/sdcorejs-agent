@@ -119,7 +119,7 @@ and compare source version/hash immediately before the write. Execute the
 returned payload only with an atomic connector conditional write against
 `expected_revision` (for example, an equivalent of `If-Match`). If the provider
 cannot enforce that condition, leave sync pending and provide the exact draft;
-do not substitute a read-then-unconditional-write race.
+name the current connector or missing write tool and the unavailable atomic revision condition. A successful submission still needs independent readback.
 
 An existing exact marker and exact payload yields `already-applied`; write
 nothing again. An edited managed comment or duplicate marker yields `conflict`.

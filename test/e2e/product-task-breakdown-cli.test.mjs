@@ -1623,3 +1623,25 @@ test('Product handoff preserves a pinned ticket proposal through G2 and cannot t
     assert.deepEqual(snapshot(env.root), before);
   } finally { cleanup(env); }
 });
+
+test('native pre-write names the missing host capability and atomic guard for the selected operation', () => {
+  for (const [op, id, guard] of [['create', CREATE_ID, 'idempotent_create'], ['update', UPDATE_ID, 'conditional_update']]) {
+    const env = fixture();
+    try {
+      const session = nativeSession(env, nativeInput(op));
+      for (const [capabilities, expected] of [
+        [{}, ['issue_tracker_write=unknown', guard + '=unknown']],
+        [{ issue_tracker_write: 'unsupported', [guard]: 'supported' }, ['issue_tracker_write=unsupported']],
+        [{ issue_tracker_write: 'supported', [guard]: 'unexpected-private-value' }, [guard + '=unknown']],
+      ]) {
+        const verdict = session.check('pre-write', id, { capabilities });
+        blocked(verdict, 'draft');
+        const diagnostic = verdict.output.errors.find(error => error.code === 'NATIVE_GUARD_UNKNOWN');
+        assert.ok(diagnostic, JSON.stringify(verdict.output.errors));
+        for (const reason of expected) assert.ok(diagnostic.message.includes(reason), diagnostic.message);
+        assert.ok(!diagnostic.message.includes('unexpected-private-value'));
+        assert.ok(!diagnostic.message.includes(op === 'create' ? 'conditional_update' : 'idempotent_create'));
+      }
+    } finally { cleanup(env); }
+  }
+});

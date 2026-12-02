@@ -58,7 +58,7 @@ Send only those changes. Preserve rich media, attributes and surrounding text.
 The host resolves `capabilities.issue_tracker_write` plus the operation guard
 from the connector's actual guarantees. Both must be `supported`. Missing,
 `unknown` or `unsupported` means copy-paste draft and zero native writes.
-Report this outcome. A changed draft, baseline or destination needs a fresh
+Use the tools available in this session to identify the connector and whether it can enforce the condition for this operation. The static Claude harness declares tracker writes unknown. Name the observed tool (or its absence) and the missing guarantees reported by `NATIVE_GUARD_UNKNOWN` when handing over the exact draft. A changed draft, baseline or destination needs a fresh
 proposal. A secret-shaped value outside the owned region blocks that write.
 
 | Operation | Fresh evidence and provider contract |

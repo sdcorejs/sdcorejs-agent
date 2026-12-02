@@ -11,6 +11,8 @@ Node workspace is not distributed through npm.
 
 - Product opens guidance for the requested output and carries confirmed project and source references across a handoff. Task drafts flag criteria that still need Spec acceptance, and child-ticket approval stays specific to the proposed operations.
 
+- A tracker draft now identifies the missing write capability or atomic operation guard for the current connector. A submitted operation stays pending until independent readback verifies it.
+
 ## 1.1.3 — 2026-12-02
 
 - The shorter README and the Vietnamese and English documentation share installation commands and a first-session check. The docs now include a walkthrough, visual examples and source links for all 25 skills.

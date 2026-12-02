@@ -162,6 +162,13 @@ export function nativeOperation({ stage, pin, input, context, block, taskId, map
     'NATIVE_INTENT_MISMATCH', 'the current task differs from the approved preview');
   const { request } = row;
   const create = request.op === 'create';
+  if (stage === 'pre-write') {
+    const guard = create ? 'idempotent_create' : 'conditional_update';
+    const missing = ['issue_tracker_write', guard]
+      .filter(key => capabilities?.[key] !== 'supported')
+      .map(key => key + '=' + (capabilities?.[key] === 'unsupported' ? 'unsupported' : 'unknown'));
+    requireThat(!missing.length, 'NATIVE_GUARD_UNKNOWN', 'Missing connector guarantees: ' + missing.join(', '));
+  }
   requireThat(object(mappings) && (!Object.hasOwn(mappings, taskId) || exactId(mappings[taskId]?.key)),
     'NATIVE_TARGET_INVALID', 'check the existing local ticket mapping');
   const mapping = mappings[taskId];
@@ -172,9 +179,6 @@ export function nativeOperation({ stage, pin, input, context, block, taskId, map
     !Object.entries(mappings).some(([id, item]) => id !== taskId && item?.key === targetKey)),
     'NATIVE_TARGET_INVALID', 'another local task maps to this ticket');
   if (stage === 'pre-write') {
-    const guard = create ? 'idempotent_create' : 'conditional_update';
-    requireThat(capabilities?.issue_tracker_write === 'supported' && capabilities[guard] === 'supported',
-      'NATIVE_GUARD_UNKNOWN', 'the provider must support tracker writes and enforce the operation condition atomically');
     if (child) return { status: 'readback-required', id: child.id, key: child.key };
     if (!create) {
       requireThat(validTicket(ticket, request.destination) && ticket.id === request.id && ticket.key === request.key &&
