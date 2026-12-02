@@ -2,7 +2,7 @@
 
 The public npm package installs 25 skills and their shared references on explicit
 request. Run from the target project's root for project scope. Use a supported
-Node.js version (^22.22.3, ^24.15.0 or >=26.0.0). The examples pin version 1.1.0.
+Node.js version (^22.22.3, ^24.15.0 or >=26.0.0). The examples pin version 1.1.2.
 
 | Agent | Project scope | User scope |
 | --- | --- | --- |
@@ -14,6 +14,22 @@ The user paths are relative to your local home directory. Project scope is
 relative to the current directory. Trust the project according to your agent's
 rules, restart the agent, and ask it to use `sdcorejs-explore` to summarize the
 repository and its verification commands without editing files.
+
+## Checking a Claude marketplace installation
+
+Run these commands from the shell for an existing marketplace installation:
+
+```sh
+claude plugin list --json
+claude plugin marketplace update sdcorejs
+claude plugin update sdcorejs-agent@sdcorejs
+```
+
+Restart Claude Code and check the installed version again. The original Git
+source tag `1.1.2` declares `0.8.0` in the marketplace and plugin manifests.
+To run that exact release independently of the marketplace cache, download the
+[Claude ZIP for 1.1.2](https://github.com/sdcorejs/sdcorejs-agent/releases/download/1.1.2/sdcorejs-agent-claude-1.1.2.zip)
+and run `claude --plugin-dir <extracted-folder>`.
 
 ## Automatic coding guidance
 
@@ -31,7 +47,7 @@ request. Project scope installs in `.opencode/skills`. User scope uses
 with project rules, including existing top-level JSONC.
 
 ```sh
-npx sdcorejs-agent@1.1.0 install --agent opencode --scope project
+npx sdcorejs-agent@1.1.2 install --agent opencode --scope project
 ```
 
 The installer takes an unused `opencode.json` or `opencode.jsonc` in that
@@ -45,18 +61,18 @@ for that fallback with user scope. Preserve the other instruction entries.
 ## Linux, macOS and WSL
 
 ```sh
-npx sdcorejs-agent@1.1.0 list
-npx sdcorejs-agent@1.1.0 install --agent codex --scope project --dry-run
-npx sdcorejs-agent@1.1.0 install --agent codex --scope project
-npx sdcorejs-agent@1.1.0 uninstall --agent codex --scope project
+npx sdcorejs-agent@1.1.2 list
+npx sdcorejs-agent@1.1.2 install --agent codex --scope project --dry-run
+npx sdcorejs-agent@1.1.2 install --agent codex --scope project
+npx sdcorejs-agent@1.1.2 uninstall --agent codex --scope project
 ```
 
 ## PowerShell and Command Prompt
 
 ```bat
-npx.cmd sdcorejs-agent@1.1.0 install --agent claude-code --scope user --dry-run
-npx.cmd sdcorejs-agent@1.1.0 install --agent claude-code --scope user
-npx.cmd sdcorejs-agent@1.1.0 uninstall --agent claude-code --scope user
+npx.cmd sdcorejs-agent@1.1.2 install --agent claude-code --scope user --dry-run
+npx.cmd sdcorejs-agent@1.1.2 install --agent claude-code --scope user
+npx.cmd sdcorejs-agent@1.1.2 uninstall --agent claude-code --scope user
 ```
 
 ## Collisions, updates and recovery

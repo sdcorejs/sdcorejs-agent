@@ -1,4 +1,4 @@
-import { readPublishedContract as readFile } from './support/published-contract.mjs';
+import { readPublishedContract as readFile, readStableChangelogVersion } from './support/published-contract.mjs';
 import assert from 'node:assert/strict';
 import { readdir } from 'node:fs/promises';
 import test from 'node:test';
@@ -274,7 +274,7 @@ test('ai-agent: mutation guards fail when security and execution invariants are 
 
 test('ai-agent: package boundary remains dependency-free and repository suite includes the contract test', async () => {
   const pkg = await readJson(join(ROOT, 'package.json'));
-  assert.equal(pkg.version, '0.8.0');
+  assert.equal(pkg.version, await readStableChangelogVersion());
   assert.equal(pkg.packageManager, 'npm@10.9.2');
   assert.match(pkg.scripts['test:e2e:repository'], /test\/e2e\/ai-agent-track-contract\.test\.mjs/);
   assert.equal(pkg.dependencies?.openai, undefined);

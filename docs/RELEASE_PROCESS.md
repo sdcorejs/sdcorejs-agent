@@ -1,16 +1,22 @@
 # Release Process
 
-The Git tag is the release version: pushing `1.0.0` releases artifact version
-`1.0.0`. No manual version bumps or release commits are needed. Bare SemVer tags
-are supported; legacy `v` tags and build metadata are not release triggers.
-Prereleases such as `1.1.0-rc.1` publish under npm's `next` channel and produce a
-GitHub prerelease. Stable versions use `latest`.
+The Git tag is the release version for every archive. Bare SemVer tags trigger release.
+Stable versions use npm's `latest` channel. Prereleases such as `1.1.0-rc.1`
+use `next` and their archives carry the prerelease version.
 
-The private root workspace remains development tooling. Its `0.8.0` metadata,
-the site and checked-in Claude manifests are source snapshots, not the version
-of a generated release. Only staged artifact manifests receive the tag version.
-A source checkout's Claude marketplace therefore retains its snapshot version;
-use the versioned Claude ZIP when exact release metadata is required.
+Claude Code's GitHub marketplace reads `.claude-plugin/marketplace.json` and
+`plugin/.claude-plugin/plugin.json` directly from the repository. When preparing
+a stable release, put the version in those two manifests, the private root and
+site package manifests and their lockfiles, and the newest stable changelog
+heading. Refresh the repository summary fingerprint for the changed package manifests.
+Run `npm run test:e2e:release` before tagging. Stable tag verification
+also checks the workspace and both Claude manifests against the actual tag.
+The root package stays private. Prerelease archives can be built against the
+stable marketplace metadata.
+
+The original source tags through 1.1.2 recorded Claude snapshot version 0.8.0.
+For a pinned installation from one of those tags, the Claude ZIP attached to
+its GitHub Release carries its exact version.
 
 The release workflow validates that the tag resolves to the checked-out commit,
 the tree is clean and the commit is already on `origin/main`. It reuses all CI
@@ -197,7 +203,7 @@ Use `npm.cmd` and a Windows path in PowerShell or Command Prompt. See the
 
 ## 6. Release from main
 
-After merging and reviewing all release evidence, update the changelog as needed.
+Prepare stable metadata and the changelog in the reviewed change before merging.
 Run `npm view sdcorejs-agent versions --json` and
 `git ls-remote origin refs/tags/1.0.0` before tagging. Confirm the stable npm
 version and Git tag are unused. Git tag `1.0.0` selects the exact artifact

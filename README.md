@@ -57,15 +57,15 @@ Run in Claude Code:
 ```
 
 The plugin contains its generated skills, shared references and session hook.
-For a versioned 1.1.0 installation, use the Claude ZIP from GitHub Releases.
+For an exact release, download its Claude ZIP from [GitHub Releases](https://github.com/sdcorejs/sdcorejs-agent/releases). The original Git source tag `1.1.2` reports `0.8.0` to Claude Code. Its release ZIP reports `1.1.2`.
 
 ### Native Skills from npm
 
 Run from the target project directory:
 
 ```sh
-npx sdcorejs-agent@1.1.0 install --agent codex --scope project --dry-run
-npx sdcorejs-agent@1.1.0 install --agent codex --scope project
+npx sdcorejs-agent@latest install --agent codex --scope project --dry-run
+npx sdcorejs-agent@latest install --agent codex --scope project
 ```
 
 Use `--agent opencode` for OpenCode with automatic before-code instructions,

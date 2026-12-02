@@ -21,11 +21,52 @@ test('tag version is exact SemVer; prereleases never use latest', () => {
   }
 });
 
+function sourceManifests(repo, version) {
+  const metadata = {
+    'package.json': { name: 'sdcorejs-agent', private: true, version },
+    'plugin/.claude-plugin/plugin.json': { name: 'sdcorejs-agent', version },
+    '.claude-plugin/marketplace.json': { plugins: [{ name: 'sdcorejs-agent', source: './plugin/', version }] },
+  };
+  for (const [file, manifest] of Object.entries(metadata)) {
+    mkdirSync(path.dirname(path.join(repo, file)), { recursive: true });
+    writeFileSync(path.join(repo, file), JSON.stringify(manifest));
+  }
+}
+
+test('a stable tag matches the versions served by the GitHub marketplace and workspace', t => {
+  const repo = temporary();
+  t.after(() => rmSync(repo, { recursive: true, force: true }));
+  git(repo, 'init', '-b', 'main');
+  git(repo, 'config', 'user.name', 'Release Fixture');
+  git(repo, 'config', 'user.email', 'fixture@example.invalid');
+  const paths = ['package.json', 'plugin/.claude-plugin/plugin.json', '.claude-plugin/marketplace.json'];
+  for (const [index, file] of paths.entries()) {
+    const tag = `2.0.${index}`;
+    sourceManifests(repo, tag);
+    const target = path.join(repo, file);
+    const manifest = json(target);
+    (manifest.plugins?.[0] ?? manifest).version = '0.8.0';
+    writeFileSync(target, JSON.stringify(manifest));
+    git(repo, 'add', '.'); git(repo, 'commit', '-m', 'fixture');
+    git(repo, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+    git(repo, 'tag', tag);
+    assert.throws(() => verifyRelease(repo, tag), error => error.message.includes(file) && error.message.includes(tag), file);
+  }
+  sourceManifests(repo, '2.0.3');
+  git(repo, 'add', '.'); git(repo, 'commit', '-m', 'stable');
+  git(repo, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  git(repo, 'tag', '2.0.3');
+  git(repo, 'tag', '2.1.0-rc.1');
+  assert.equal(verifyRelease(repo, '2.0.3').distTag, 'latest');
+  assert.equal(verifyRelease(repo, '2.1.0-rc.1').distTag, 'next');
+});
+
 test('release requires the tag at HEAD, clean source, and main ancestry', () => {
   const repo = temporary();
   git(repo, 'init', '-b', 'main');
   git(repo, 'config', 'user.name', 'Release Fixture');
   git(repo, 'config', 'user.email', 'fixture@example.invalid');
+  sourceManifests(repo, '1.0.0');
   writeFileSync(path.join(repo, 'source'), 'one');
   git(repo, 'add', '.'); git(repo, 'commit', '-m', 'fixture');
   git(repo, 'update-ref', 'refs/remotes/origin/main', 'HEAD');

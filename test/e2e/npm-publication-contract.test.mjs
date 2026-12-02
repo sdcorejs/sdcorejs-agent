@@ -1,3 +1,4 @@
+import { readStableChangelogVersion } from './support/published-contract.mjs';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import test from 'node:test';
@@ -5,7 +6,7 @@ import { basename, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
-const EXPECTED_RELEASE_VERSION = '0.8.0';
+const EXPECTED_RELEASE_VERSION = await readStableChangelogVersion();
 const EXPECTED_SKILL_COUNT = 25;
 const EXPECTED_ROOT_NODE_RANGE = '^22.22.3 || ^24.15.0 || >=26.0.0';
 const CONTRACT_PATH = 'test/e2e/npm-publication-contract.test.mjs';
