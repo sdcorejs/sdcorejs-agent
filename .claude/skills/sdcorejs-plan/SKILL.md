@@ -2,6 +2,8 @@
 name: sdcorejs-plan
 description: Plan authoring and approval gate. Use after approved spec, or when the user asks to write/review/approve/change an implementation plan. Produces numbered file/task plans, self-reviews, resolves explicit approval or scoped session delegation, then persists the approved snapshot under .sdcorejs/plans/ before execute-plan. Applies across tracks. Runtime-localized.
 allowed-tools: AskUserQuestion, Bash, Edit, Glob, Grep, Read, Write
+metadata:
+  author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---
 
 <!-- claude-adapter: generated from required-actions; do not edit mirror by hand -->

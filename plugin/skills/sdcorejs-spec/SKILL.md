@@ -2,6 +2,8 @@
 name: sdcorejs-spec
 description: Spec authoring and approval gate. Use after brainstorming confirms requirements, or when the user asks to write/review/approve/change a spec or design doc. Writes a draft under .sdcorejs/docs, self-reviews, resolves explicit approval or scoped session delegation, then persists the approved snapshot under .sdcorejs/specs before plan. Applies across tracks. Runtime-localized.
 allowed-tools: AskUserQuestion, Bash, Edit, Glob, Grep, Read, Write
+metadata:
+  author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---
 
 <!-- claude-adapter: generated from required-actions; do not edit mirror by hand -->

@@ -104,8 +104,7 @@ Keep proposed AC separate and report tracker synchronization independently.
 
 ## Step 0.5 - Working-tree preflight
 
-Before any edit or subagent dispatch, inspect the current working tree and
-compare it to `plan_context`:
+Before any edit or subagent dispatch, inspect the current working tree and compare it to `plan_context`:
 
 - `git status --short`, staged/unstaged diffstat, and untracked files
 - current branch and `current_HEAD`
@@ -194,8 +193,7 @@ and must ask for explicit approval before adding `@sdcorejs/angular`,
 `@sd-angular/core`, or `@angular/material`.
 
 Do not route plain Angular to `sdcorejs-angular` by default; `plain-angular`
-uses the generic harness unless the approved plan is a migration request or
-brand-new SDCoreJS portal creation.
+uses the generic harness unless the approved plan is a migration request or brand-new SDCoreJS portal creation.
 
 #### NestJS project classification preflight
 
@@ -214,8 +212,7 @@ for `plain-nestjs` unless detected or approved.
 
 #### Next.js and React classification preflight
 
-Use approved plan metadata, `next.config.*`, React/Vite/CRA config, routes,
-content/i18n structure, and tests.
+Use approved plan metadata, `next.config.*`, React/Vite/CRA config, routes, content/i18n structure, and tests.
 
 | Classification | Evidence | Executor/fallback |
 |---|---|---|

@@ -22,7 +22,16 @@ const canonicalBehaviorEntrypointFiles = CANONICAL_BEHAVIOR_ENTRYPOINTS.map(
   (relativePath) => path.join(repoRoot, ...relativePath.split('/'))
 );
 
-const publisherAttributedSkills = new Set(['sdcorejs-simplify', 'sdcorejs-product', 'sdcorejs-design', 'sdcorejs-review']);
+const publisherAttributedSkills = new Set([
+  'sdcorejs-design',
+  'sdcorejs-documentation',
+  'sdcorejs-execute-plan',
+  'sdcorejs-plan',
+  'sdcorejs-product',
+  'sdcorejs-review',
+  'sdcorejs-simplify',
+  'sdcorejs-spec',
+]);
 const claudeSkillRoots = [
   path.join(repoRoot, '.claude', 'skills'),
   path.join(repoRoot, 'plugin', 'skills'),

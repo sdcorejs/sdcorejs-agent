@@ -181,7 +181,15 @@ test('startup and resumed coding sessions receive a usable decision before openi
   assert.doesNotMatch(ordinary, /\]\(\.\.\//u, 'ordinary coding decisions work when only this skill is staged');
 });
 
-for (const skillName of ['sdcorejs-product', 'sdcorejs-design', 'sdcorejs-review']) {
+for (const skillName of [
+  'sdcorejs-design',
+  'sdcorejs-documentation',
+  'sdcorejs-execute-plan',
+  'sdcorejs-plan',
+  'sdcorejs-product',
+  'sdcorejs-review',
+  'sdcorejs-spec',
+]) {
   test(`installed ${skillName} declares the plugin publisher as its author`, () => {
     const { author } = JSON.parse(read('plugin/.claude-plugin/plugin.json'));
     for (const layout of [...CLAUDE_LAYOUTS, 'codex/skills']) {
@@ -190,6 +198,13 @@ for (const skillName of ['sdcorejs-product', 'sdcorejs-design', 'sdcorejs-review
     }
   });
 }
+
+test('installed Execute Plan fits the 500-line SkillEvaluator limit with publisher metadata', () => {
+  for (const layout of [...CLAUDE_LAYOUTS, 'codex/skills']) {
+    const lines = read(`${layout}/sdcorejs-execute-plan/SKILL.md`).trimEnd().split('\n').length;
+    assert.ok(lines <= 500, `${layout} has ${lines} lines`);
+  }
+});
 
 test('a standalone Simplify skill carries its ordinary guide; full-pack protocols resolve from shared refs', async () => {
   const { name, email } = JSON.parse(read('plugin/.claude-plugin/plugin.json')).author;
