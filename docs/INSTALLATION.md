@@ -2,7 +2,7 @@
 
 The public npm package installs 25 skills and their shared references on explicit
 request. Run from the target project's root for project scope. Use a supported
-Node.js version (^22.22.3, ^24.15.0 or >=26.0.0). The examples pin version 1.1.2.
+Node.js version (^22.22.3, ^24.15.0 or >=26.0.0). The examples pin version 1.1.3.
 
 | Agent | Project scope | User scope |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ request. Project scope installs in `.opencode/skills`. User scope uses
 with project rules, including existing top-level JSONC.
 
 ```sh
-npx sdcorejs-agent@1.1.2 install --agent opencode --scope project
+npx sdcorejs-agent@1.1.3 install --agent opencode --scope project
 ```
 
 The installer takes an unused `opencode.json` or `opencode.jsonc` in that
@@ -61,18 +61,18 @@ for that fallback with user scope. Preserve the other instruction entries.
 ## Linux, macOS and WSL
 
 ```sh
-npx sdcorejs-agent@1.1.2 list
-npx sdcorejs-agent@1.1.2 install --agent codex --scope project --dry-run
-npx sdcorejs-agent@1.1.2 install --agent codex --scope project
-npx sdcorejs-agent@1.1.2 uninstall --agent codex --scope project
+npx sdcorejs-agent@1.1.3 list
+npx sdcorejs-agent@1.1.3 install --agent codex --scope project --dry-run
+npx sdcorejs-agent@1.1.3 install --agent codex --scope project
+npx sdcorejs-agent@1.1.3 uninstall --agent codex --scope project
 ```
 
 ## PowerShell and Command Prompt
 
 ```bat
-npx.cmd sdcorejs-agent@1.1.2 install --agent claude-code --scope user --dry-run
-npx.cmd sdcorejs-agent@1.1.2 install --agent claude-code --scope user
-npx.cmd sdcorejs-agent@1.1.2 uninstall --agent claude-code --scope user
+npx.cmd sdcorejs-agent@1.1.3 install --agent claude-code --scope user --dry-run
+npx.cmd sdcorejs-agent@1.1.3 install --agent claude-code --scope user
+npx.cmd sdcorejs-agent@1.1.3 uninstall --agent claude-code --scope user
 ```
 
 ## Collisions, updates and recovery
@@ -109,3 +109,22 @@ The installer leaves unrelated skills and project instruction files in place.
 [Cursor skills](https://cursor.com/docs/skills) ·
 [Copilot CLI skills](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) ·
 [Gemini CLI skills](https://geminicli.com/docs/cli/skills/)
+
+## Versioned plugin archives
+
+GitHub Releases provides separate OpenAI and Claude Code ZIPs, with SHA-256
+checksums. See [local testing and directory submission](PLUGIN_SUBMISSION.md)
+for the OpenAI artifact. The OpenAI directory listing requires a verified
+developer identity and OpenAI review.
+
+## Existing project instructions
+
+For existing projects, Explore can propose a bounded `AGENTS.md` block that
+records SDCoreJS use and offers installation when skills are missing. It can
+also propose consolidating shared `CLAUDE.md` instructions into same-scope
+`AGENTS.md`, preserving human rules and Claude-specific settings. Installation
+and instruction-file writes require their own scoped authorization.
+
+For reproducible adoption, pin a reviewed commit or an available published tag.
+See [adoption and compatibility](ADOPTION.md) and
+[troubleshooting](TROUBLESHOOTING.md).
