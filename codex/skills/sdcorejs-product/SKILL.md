@@ -14,9 +14,8 @@ metadata:
 
 ## Shared Protocols
 
-Read `../_refs/shared/runtime-protocols.md` and
-`../_refs/shared/artifact-lifecycle.md`; load
-`../_refs/shared/product-ledger.md` for ledger work. Resolve track/profile through
+Read `../_refs/shared/runtime-protocols.md` for the current operation. An in-chat preview works in memory. Before writing or verifying stored artifacts, staging, committing or pushing, read `../_refs/shared/artifact-lifecycle.md`. Read `../_refs/shared/product-ledger.md` when inspecting or writing a ledger.
+Resolve track/profile through
 `../_refs/shared/system-registry.json`, canonical artifact roots through
 `../_refs/shared/artifact-paths.mjs`, artifact/approval identity through
 `../_refs/shared/approved-artifact.mjs`, and semantic repository ownership through
@@ -47,7 +46,7 @@ Use this skill in the following modes; tracked intake/delivery adds the modes be
 |---|---|---|
 | Intake / Refresh | a tracked implementation starts, resumes or its source changes | immutable sanitized ticket snapshot, local assets, rewrite, proposed AC/conflicts and delta |
 | Delivery | ticket verification and evidence are ready | bound evidence bundle, scoped tracker update plan and verified readback receipt |
-| Seed | after spec approval, or user asks for product/PO doc | PRD + user stories + acceptance criteria + UAT checklist + ledger |
+| Seed | after spec approval, or user asks for product/PO doc | full document bundle and ledger, or one compact PRD and ledger when chosen |
 | Update | after plan approval or implementation changes | product docs plus implementation/test mapping updated |
 | Audit | before done/commit/PR, or user asks if scope is complete | gap report across requirement, implementation, tests |
 | Task-breakdown | user asks to break PRDs or stories into tasks, create tickets for assignees, or review sprint stories for a role | role tasks in the fixed format, `.sdcorejs/projects/<slug>/tasks/<scope>.md`, optional approved tracker writes, run report |
