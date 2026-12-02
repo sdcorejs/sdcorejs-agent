@@ -1,6 +1,6 @@
 import { isRelativeArtifactPath, normalizeArtifactPath, resolveProductArtifactPaths } from '../shared/artifact-paths.mjs';
 import { resolveProductDocumentSources, resolveProductLedgerTarget } from '../shared/product-ledger.mjs';
-import { matchesCompactStory, readCompactPrd } from './compact-seed.mjs';
+import { compactCriterionIds, matchesCompactStory, readCompactPrd } from './compact-seed.mjs';
 
 const contextFields = ['change_ref', 'source_spec', 'source_plan'];
 const failure = (code, path, message) => ({ valid: false, errors: [{ code, path, message }], result: null });
@@ -55,6 +55,9 @@ export function checkCompactPreview(input) {
   }
   if (!matchesCompactStory(prd, input.compact?.story_ids?.[0])) {
     return failure('STORY_MISMATCH', 'draft', 'The visible story must match the selected story.');
+  }
+  if (!compactCriterionIds(prd)) {
+    return failure('CRITERIA_INVALID', 'draft', 'Declare each acceptance criterion with a unique visible AC ID.');
   }
   return { valid: true, errors: [], result: {
     layout: read.layout, prd_path: prdPath, ledger_path: target.ledger_relative_path,

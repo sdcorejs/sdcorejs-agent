@@ -1754,3 +1754,59 @@ test('a compact preview and v1 closure agree on one declared story with referenc
   assert.equal(buildProductArtifactContext({ feature: 'orders', change_ref: 'totals', mode: 'seed', compact: compactScope,
     files: historical, written_documents: ['prd'], ledger_written: true }).required_with_change.length, 2);
 });
+
+test('a reference to the selected ticket inside a different declared story cannot close a compact Seed', async () => {
+  const { checkCompactPreview } = await import('../../_refs/product/compact-preview.mjs');
+  const compact = { ...compactScope, story_ids: ['ORD-42'] };
+  const expected = { change_ref: 'totals', source_spec: '.sdcorejs/specs/product/orders.md', source_plan: 'none' };
+  for (const story of [
+    'ORD-43. Record a return from an order referenced by ORD-42.',
+    '- **ORD-43**: See ORD-42.',
+    '| Story | Description |\n|---|---|\n| Returns | Refers to ORD-42 |',
+  ]) {
+    const draft = compactPrd().replace(compactSections.user_stories, story);
+    assert.equal(checkCompactPreview({ ...compactOwner, files: [], compact, expected, draft }).valid, false);
+    const files = compactFiles();
+    files.set(compactPrdPath, draft);
+    assert.throws(() => buildProductArtifactContext({ feature: 'orders', change_ref: 'totals', mode: 'seed',
+      compact, files, written_documents: ['prd'], ledger_written: true }), /story does not match/u, story);
+  }
+});
+
+test('historical compact prose can identify its story in visible link text only', () => {
+  const compact = { ...compactScope, story_ids: ['ORD-42'] };
+  const stored = story => {
+    const files = compactFiles();
+    files.set(compactPrdPath, compactPrd().replace(compactSections.user_stories, story));
+    return buildProductArtifactContext({ feature: 'orders', change_ref: 'totals', mode: 'seed',
+      compact, files, written_documents: ['prd'], ledger_written: true });
+  };
+  for (const hidden of ['[details]: https://example.test/ORD-42', '[ORD-42]:\n  https://example.test/details',
+    '[details](https://example.test/returns "ORD-42")', 'See [details][ORD-42].\n[ORD-42]: /returns']) {
+    assert.throws(() => stored(hidden), /compact Seed/u, hidden);
+  }
+  assert.equal(stored('Background. The approved story [ORD-42](/returns) covers refunds.\n[details]: /returns').required_with_change.length, 2);
+});
+
+test('a compact preview and its saved ledger require unique visible criterion declarations', async () => {
+  const { checkCompactPreview } = await import('../../_refs/product/compact-preview.mjs');
+  const expected = { change_ref: 'totals', source_spec: '.sdcorejs/specs/product/orders.md', source_plan: 'none' };
+  const check = text => {
+    const draft = compactPrd().replace(compactSections.acceptance_criteria, text);
+    const files = compactFiles();
+    files.set(compactPrdPath, draft);
+    return {
+      preview: checkCompactPreview({ ...compactOwner, files: [], compact: compactScope, expected, draft }),
+      close: () => buildProductArtifactContext({ feature: 'orders', change_ref: 'totals', mode: 'seed',
+        compact: compactScope, files, written_documents: ['prd'], ledger_written: true }),
+    };
+  };
+  for (const invalid of ['Return a visible order.', '[AC-001]: /criteria', 'AC-001. Match.\nAC-1. Match again.']) {
+    const result = check(invalid);
+    assert.equal(result.preview.valid, false, invalid);
+    assert.throws(result.close, /compact Seed/u, invalid);
+  }
+  const valid = check('AC-1. Match the display code, as in AC-2.\nAC-002. Ignore the row ID.\nAC-3. Keep visibility.');
+  assert.equal(valid.preview.valid, true);
+  assert.equal(valid.close().required_with_change.length, 2);
+});

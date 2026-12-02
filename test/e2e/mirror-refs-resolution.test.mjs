@@ -65,9 +65,9 @@ test('case-mirror-refs-resolve: concrete references resolve from the SKILL.md di
 });
 
 test('case-mirror-refs-header: a bare mention of the _refs directory keeps its meaning', () => {
-  for (const layout of CLAUDE_LAYOUTS) {
+  for (const layout of [...CLAUDE_LAYOUTS, 'codex/skills']) {
     const text = read(`${layout}/sdcorejs-product/SKILL.md`);
-    assert.ok(text.includes('nearest ancestor directory of the skill file that contains `_refs/`'), layout);
+    assert.ok(text.includes('nearest ancestor directory of the skill file that contains the `_refs` directory'), layout);
   }
 });
 
