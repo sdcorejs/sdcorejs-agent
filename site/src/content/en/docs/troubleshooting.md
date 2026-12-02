@@ -15,7 +15,7 @@ Use the [read-only smoke prompt](/docs/quickstart/) and record the tool version,
 
 Symptoms: a skill cannot resolve `../_refs/...`, or `npm run check:skills` fails.
 
-- For an npm install, back up local edits and follow the [recovery procedure](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/docs/INSTALLATION.md#collisions-updates-and-recovery). For a manually attached Codex tree, keep `codex/skills` together with its `_refs`.
+- For a native installation, back up local edits and follow the [recovery procedure](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/docs/INSTALLATION.md#collisions-updates-and-recovery). For a manually attached Codex tree, keep `codex/skills` together with its `_refs`.
 - Maintainer source changes: edit canonical `skills/`, `_refs/` or entrypoints; run `npm run sync:skills`, then `npm run check:skills`.
 - Do not hand-edit generated mirrors to conceal drift. If the install contains custom files, review the diff before replacement.
 
