@@ -42,6 +42,14 @@ command and needs no `--root`.
 - A missing `check.mjs` is a skill-pack defect: stop and report it, never record it as `NOT RUN`.
 - Without the check CLI, tracker writes fall back to copy-paste drafts. Mark each as an unverified manual draft and report the command error or pack defect. Resume checked writes when the official CLI is available.
 
+## Handoff from Intake, Refresh or Seed
+
+For a same-session request, carry the confirmed owner repository, project selection and change reference into G0. Name the project and stop at G0 as usual. Ask for the selection again only if it is missing, ambiguous or the owner changed.
+
+At G1 reopen the pinned sources. For a ticket use `readTicketSnapshot(bytes, path)` and compare its owner, change, content hash and provider revision with the handoff. For a PRD keep its path, section anchor and observed revision; use the agreed in-memory draft only while its exact content is still available. If a source changed or cannot be reopened, identify the affected stories and confirm the current source before using them.
+
+Carry story and criterion IDs with their source references. Ticket criteria remain `proposed` in confirmations until the owning approved Spec supports the same criterion in this contract. Build the G2 inventory from the accepted requirements and currently selected roles after reading existing children. A Delivery comment approval applies only to that comment. At G7 preview the exact child operations and obtain approval bound to their own digest.
+
 ## Inputs
 
 Accept any mix of these, with no assumption about one project's naming:

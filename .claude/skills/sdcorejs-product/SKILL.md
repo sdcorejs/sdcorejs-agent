@@ -46,7 +46,7 @@ For “refresh the story, then split it”, follow Refresh → Task-breakdown/G0
 
 ## Task-breakdown mode
 
-Open `../../_refs/product/task-breakdown.md` and follow G0..G8. The first reply in this mode covers G0 only and then stops for the user. Run `../../_refs/product/task-breakdown/check.mjs` from the pack root (the nearest ancestor directory of the skill file that contains `_refs/`). Set `--root` to the resolved owner for task operations. A proposal, local write and tracker write have distinct permissions.
+Open `../../_refs/product/task-breakdown.md` and follow G0..G8. For a same-session handoff, carry the confirmed project and pinned sources into those gates. The first reply in this mode covers G0 only and then stops for the user. Run `../../_refs/product/task-breakdown/check.mjs` from the pack root (the nearest ancestor directory of the skill file that contains `_refs/`). Set `--root` to the resolved owner for task operations. A proposal, local write and tracker write have distinct permissions.
 
 ## Feature documents
 

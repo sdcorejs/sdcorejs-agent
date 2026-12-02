@@ -1591,3 +1591,35 @@ test('case-relative-run-limit: a preferred owner cannot take the whole relative 
     assert.equal(balance.rows[0].load_percent, 0);
   } finally { cleanup(env); }
 });
+
+test('Product handoff preserves a pinned ticket proposal through G2 and cannot transfer Delivery approval to G7', async () => {
+  const { createTicketSnapshot, readTicketSnapshot, createTicketUpdatePlan } = await import('../../_refs/product/ticket-intake.mjs');
+  const { intake, delivery } = await import('./fixtures/ticket-intake-inputs.mjs');
+  const capture = createTicketSnapshot(intake());
+  const reopened = readTicketSnapshot(capture.files[0].bytes, capture.snapshot.path);
+  const proposal = reopened.requirements[0].proposed_acceptance_criteria[0];
+  assert.equal(proposal.status, 'proposed');
+  const env = fixture();
+  try {
+    const scope = stagedScope();
+    const select = scope.inventory.requirements[0].id;
+    scope.inventory.requirements[0] = proposal;
+    scope.data.coverage.requirements[0] = {id:proposal.id};
+    scope.data.coverage.exclusions.find(row => row.requirement_id === select).requirement_id = proposal.id;
+    scope.data.tasks[0].covers = [proposal.id];
+    const before = snapshot(env.root);
+    const blocked = stagePreview(env, 'draft', scope);
+    assert.equal(blocked.status, 1);
+    assert.ok(codes(blocked).includes('REQUIREMENT_PROPOSED'));
+    assert.equal(proposal.status, 'proposed');
+    assert.deepEqual(snapshot(env.root), before);
+    const deliveryPlan = createTicketUpdatePlan(delivery()).plan;
+    const preview = nativePreview(env, nativeInput());
+    assert.equal(preview.status, 0);
+    const approval = cli(env, [...approveArgs(env, 'native'), '--stage', 'approve', '--approved-intent', deliveryPlan.plan_hash], nativeInput());
+    assert.equal(approval.status, 1);
+    assert.ok(codes(approval).includes('NATIVE_INTENT_MISMATCH'));
+    assert.equal(approval.output.result?.document, undefined);
+    assert.deepEqual(snapshot(env.root), before);
+  } finally { cleanup(env); }
+});
