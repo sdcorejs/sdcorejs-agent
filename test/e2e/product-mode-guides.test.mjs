@@ -28,3 +28,19 @@ test('the Product entry maps requested deliverables, including non-Product outco
   assert.match(routes, /refresh.*then.*split[^\n]+Refresh[^\n]+Task-breakdown\/G0/iu);
   assert.match(routes, /ask[^\n]+which output/iu);
 });
+
+test('the Product entry defers full templates, feature migration and the Delivery contract to their own modes', () => {
+  const entry = read(product);
+  assert.ok(Buffer.byteLength(entry) < 7000, 'G0 should not load feature templates or migration instructions');
+  for (const [file, heading] of [
+    ['_refs/product/full-seed.md', '## Ledger Template'],
+    ['_refs/product/feature-sources.md', '## Legacy Layout Compatibility'],
+    ['_refs/product/ticket-delivery.md', 'verifyTicketUpdateReadback'],
+    ['_refs/product/traceability-report.md', '## Audit Rules'],
+  ]) {
+    assert.ok(entry.includes(file), file);
+    assert.ok(read(file).includes(heading), heading);
+  }
+  assert.doesNotMatch(entry, /^artifact_kind: product-ledger$/mu);
+  assert.doesNotMatch(read('_refs/product/ticket-intake.md'), /authorization:\s*\{\s*source:/u);
+});
