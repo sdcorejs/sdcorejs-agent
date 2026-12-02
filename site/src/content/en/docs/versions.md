@@ -6,12 +6,12 @@ description: Identify your installed version, look up each skill’s source and 
 
 ## Which version do these docs cover?
 
-The install examples use **1.1.4**. There are 25 public skills. Each skill page links to its canonical file at commit `4159af111e2c04ba93761ae3a8dcabea514db2b2`. Internal authoring tools are excluded from the catalog.
+The install examples use **1.1.4**. There are 25 public skills. Each skill page links to its canonical file at commit `be80059ddf6a09cbe177967283723ec9684e2f55`. Internal authoring tools are excluded from the catalog.
 
 ## Check your installation
 
 - **npm** — Compare the installer version with the [npm package](https://www.npmjs.com/package/sdcorejs-agent). The public package is assembled from a tag. The root Node workspace is for maintainers.
-- **Claude Code** — Run `claude plugin list --json`. If it still shows `0.8.0`, follow the [marketplace cache instructions](https://github.com/sdcorejs/sdcorejs-agent/blob/4159af111e2c04ba93761ae3a8dcabea514db2b2/docs/INSTALLATION.md#checking-a-claude-marketplace-installation). The historical 1.1.2 source tag declared 0.8.0, while its released ZIP reported 1.1.2.
+- **Claude Code** — Run `claude plugin list --json`. If it still shows `0.8.0`, follow the [marketplace cache instructions](https://github.com/sdcorejs/sdcorejs-agent/blob/be80059ddf6a09cbe177967283723ec9684e2f55/docs/INSTALLATION.md#checking-a-claude-marketplace-installation). The historical 1.1.2 source tag declared 0.8.0, while its released ZIP reported 1.1.2.
 - **Attached repositories** — Compare the recorded project commit with the tag or revision you approved. For ZIPs, checksums and release notes, see [GitHub Releases](https://github.com/sdcorejs/sdcorejs-agent/releases).
 
 ## Which evidence layers are available?
@@ -27,12 +27,12 @@ The site makes no quantitative claims about token/cost savings, speed or success
 
 ## Primary sources
 
-- [README & installation](https://github.com/sdcorejs/sdcorejs-agent/blob/4159af111e2c04ba93761ae3a8dcabea514db2b2/README.md)
-- [AGENTS.md & routing/scope](https://github.com/sdcorejs/sdcorejs-agent/blob/4159af111e2c04ba93761ae3a8dcabea514db2b2/AGENTS.md)
-- [System registry & artifact roots](https://github.com/sdcorejs/sdcorejs-agent/blob/4159af111e2c04ba93761ae3a8dcabea514db2b2/_refs/shared/system-registry.json)
-- [AI-agent engines/capability manifest](https://github.com/sdcorejs/sdcorejs-agent/blob/4159af111e2c04ba93761ae3a8dcabea514db2b2/_refs/ai-agent/manifest.json)
-- [Validation posture](https://github.com/sdcorejs/sdcorejs-agent/blob/4159af111e2c04ba93761ae3a8dcabea514db2b2/VALIDATION.md)
-- [Real-agent evidence format](https://github.com/sdcorejs/sdcorejs-agent/blob/4159af111e2c04ba93761ae3a8dcabea514db2b2/docs/REAL_AGENT_VALIDATION.md)
+- [README & installation](https://github.com/sdcorejs/sdcorejs-agent/blob/be80059ddf6a09cbe177967283723ec9684e2f55/README.md)
+- [AGENTS.md & routing/scope](https://github.com/sdcorejs/sdcorejs-agent/blob/be80059ddf6a09cbe177967283723ec9684e2f55/AGENTS.md)
+- [System registry & artifact roots](https://github.com/sdcorejs/sdcorejs-agent/blob/be80059ddf6a09cbe177967283723ec9684e2f55/_refs/shared/system-registry.json)
+- [AI-agent engines/capability manifest](https://github.com/sdcorejs/sdcorejs-agent/blob/be80059ddf6a09cbe177967283723ec9684e2f55/_refs/ai-agent/manifest.json)
+- [Validation posture](https://github.com/sdcorejs/sdcorejs-agent/blob/be80059ddf6a09cbe177967283723ec9684e2f55/VALIDATION.md)
+- [Real-agent evidence format](https://github.com/sdcorejs/sdcorejs-agent/blob/be80059ddf6a09cbe177967283723ec9684e2f55/docs/REAL_AGENT_VALIDATION.md)
 
 ## When updating the docs
 

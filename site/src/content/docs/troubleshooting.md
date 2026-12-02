@@ -15,7 +15,7 @@ Dùng [smoke prompt read-only](/docs/quickstart/) và ghi tool version, nguồn 
 
 Triệu chứng: skill không resolve `../_refs/...`, hoặc `npm run check:skills` fail.
 
-- Với bản cài npm, sao lưu thay đổi cục bộ và làm theo [các bước khôi phục](https://github.com/sdcorejs/sdcorejs-agent/blob/4159af111e2c04ba93761ae3a8dcabea514db2b2/docs/INSTALLATION.md#collisions-updates-and-recovery). Khi gắn repo thủ công, giữ toàn bộ cây `codex/skills` cùng `_refs`.
+- Với bản cài npm, sao lưu thay đổi cục bộ và làm theo [các bước khôi phục](https://github.com/sdcorejs/sdcorejs-agent/blob/be80059ddf6a09cbe177967283723ec9684e2f55/docs/INSTALLATION.md#collisions-updates-and-recovery). Khi gắn repo thủ công, giữ toàn bộ cây `codex/skills` cùng `_refs`.
 - Maintainer sửa source: sửa canonical `skills/`, `_refs/` hoặc entrypoints; chạy `npm run sync:skills`, rồi `npm run check:skills`.
 - Không sửa generated mirror bằng tay để che drift. Nếu install đang chứa custom files, xem diff trước khi thay thế.
 
@@ -47,7 +47,7 @@ Phân biệt command không có, environment thiếu, dependency/container unava
 
 Root pack checks khác tests của target app. Full E2E của pack cần prepared environment. Live-agent/provider checks cần điều kiện và evidence riêng. Báo NOT RUN khi thiếu environment; không đổi test để giả thành công.
 
-Để maintainer kiểm tra pack: [TESTING.md](https://github.com/sdcorejs/sdcorejs-agent/blob/4159af111e2c04ba93761ae3a8dcabea514db2b2/TESTING.md) và [VALIDATION.md](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/VALIDATION.md).
+Để maintainer kiểm tra pack: [TESTING.md](https://github.com/sdcorejs/sdcorejs-agent/blob/be80059ddf6a09cbe177967283723ec9684e2f55/TESTING.md) và [VALIDATION.md](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/VALIDATION.md).
 
 ## Nội dung tiếng Việt bị lỗi
 
