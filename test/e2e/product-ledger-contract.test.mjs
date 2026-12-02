@@ -1737,3 +1737,20 @@ test('grouped Product report retains the selected inputs and omits editable cont
     sources: [{ ...orders.pin, acceptance_criterion_ids: ['AC-001', 'AC-002'] }],
   });
 });
+
+test('a compact preview and v1 closure agree on one declared story with references to other stories', async () => {
+  const { checkCompactPreview } = await import('../../_refs/product/compact-preview.mjs');
+  const expected = { change_ref: 'totals', source_spec: '.sdcorejs/specs/product/orders.md', source_plan: 'none' };
+  for (const story of ['US1. Find the visible order. It depends on US2.', '| US1 | Find a visible order; see US2. |']) {
+    const draft = compactPrd().replace(compactSections.user_stories, story);
+    assert.equal(checkCompactPreview({ ...compactOwner, files: [], compact: compactScope, expected, draft }).valid, true);
+    const files = compactFiles();
+    files.set(compactPrdPath, draft);
+    assert.equal(buildProductArtifactContext({ feature: 'orders', change_ref: 'totals', mode: 'seed', compact: compactScope,
+      files, written_documents: ['prd'], ledger_written: true }).required_with_change.length, 2);
+  }
+  const historical = compactFiles();
+  historical.set(compactPrdPath, compactPrd().replace(compactSections.user_stories, 'Background. The approved story US1 finds a visible order.'));
+  assert.equal(buildProductArtifactContext({ feature: 'orders', change_ref: 'totals', mode: 'seed', compact: compactScope,
+    files: historical, written_documents: ['prd'], ledger_written: true }).required_with_change.length, 2);
+});

@@ -257,10 +257,25 @@ function readStoredLedger(text) {
   return { ...graphs[0], metadata };
 }
 
-/** Preserve the historical v1 reader for stored compact stories. */
-function matchesCompactStory(prd, storyId) {
-  const tokens = prd.sections.get('user_stories').visible.join('\n').match(/[\p{L}\p{N}]+(?:[._-][\p{L}\p{N}]+)*/gu) ?? [];
-  return tokens.includes(storyId) && !tokens.some(id => /^US-?\d+$/u.test(id) && id !== storyId);
+// New drafts declare a story at the start of a row. A link target or a reference in its text cannot supply the ID.
+export function matchesCompactStory(prd, selected, { stored = false } = {}) {
+  const lines = prd.sections.get('user_stories').visible;
+  const declaration = /^\s*(?:\|\s*|(?:#{3,6}|[-*+]|\d+[.)])\s+)?([*\x60_]*)([\p{L}\p{N}][\p{L}\p{N}._-]*?)\1(\s*\||[.:](?:\s|$)|\s+[-–—]\s)/u;
+  const ids = [];
+  for (const [i, line] of lines.entries()) {
+    if (line.trimStart().startsWith('|') && /^\s*\|\s*:?-{3,}:?\s*\|/u.test(lines[i + 1] ?? '')) continue;
+    const match = declaration.exec(line);
+    if (!match) continue;
+    const [, , id, separator] = match;
+    // A plain "Note:" or "Goal —" starts narrative, while "ORD-43:" names another ticket.
+    if (id === selected || ['.', '|'].includes(separator.trim()) || /[\d._-]/u.test(id)) ids.push(id);
+  }
+  if (ids.includes(selected)) return ids.length === 1;
+  if (!stored) return false;
+  // Early v1 files could identify their story in running prose. A link destination is not visible prose.
+  const text = lines.map(line => transformMarkdownInlineLinks(line, () => '')).join('\n');
+  const tokens = text.match(/[\p{L}\p{N}]+(?:[._-][\p{L}\p{N}]+)*/gu) ?? [];
+  return tokens.includes(selected) && !tokens.some(id => /^US-?\d+$/u.test(id) && id !== selected);
 }
 
 /** Verify the written file pair before reporting a compact Seed. */
@@ -271,7 +286,7 @@ export function checkCompactSeed(bundle, files, facts, changeRef) {
     bundle.documents.some(doc => inventory.has(doc.legacy_path) || (doc.category !== 'prd' && inventory.has(doc.path)))) {
     throw new TypeError('compact Seed needs a confirmed single story and a complete, unique compact PRD for this change');
   }
-  if (!matchesCompactStory(prd, facts.story_ids[0])) {
+  if (!matchesCompactStory(prd, facts.story_ids[0], { stored: true })) {
     throw new TypeError('compact Seed story does not match the observed scope');
   }
   let ledger;

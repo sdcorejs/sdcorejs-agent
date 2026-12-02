@@ -1,24 +1,9 @@
 import { isRelativeArtifactPath, normalizeArtifactPath, resolveProductArtifactPaths } from '../shared/artifact-paths.mjs';
 import { resolveProductDocumentSources, resolveProductLedgerTarget } from '../shared/product-ledger.mjs';
-import { readCompactPrd } from './compact-seed.mjs';
+import { matchesCompactStory, readCompactPrd } from './compact-seed.mjs';
 
 const contextFields = ['change_ref', 'source_spec', 'source_plan'];
 const failure = (code, path, message) => ({ valid: false, errors: [{ code, path, message }], result: null });
-
-// New drafts declare a story at the start of a row. A link target or a reference in its text cannot supply the ID.
-function oneDeclaredStory(lines, selected) {
-  const declaration = /^\s*(?:\|\s*|(?:#{3,6}|[-*+]|\d+[.)])\s+)?([*\x60_]*)([\p{L}\p{N}][\p{L}\p{N}._-]*?)\1(\s*\||[.:](?:\s|$)|\s+[-–—]\s)/u;
-  const ids = [];
-  for (const [i, line] of lines.entries()) {
-    if (line.trimStart().startsWith('|') && /^\s*\|\s*:?-{3,}:?\s*\|/u.test(lines[i + 1] ?? '')) continue;
-    const match = declaration.exec(line);
-    if (!match) continue;
-    const [, , id, separator] = match;
-    // A plain "Note:" or "Goal —" starts narrative, while "ORD-43:" names another ticket.
-    if (id === selected || ['.', '|'].includes(separator.trim()) || /[\d._-]/u.test(id)) ids.push(id);
-  }
-  return ids.length === 1 && ids[0] === selected;
-}
 
 /** Verify a proposed draft against the observed owner inventory and independently agreed context. */
 export function checkCompactPreview(input) {
@@ -68,7 +53,7 @@ export function checkCompactPreview(input) {
       return failure('CONTEXT_MISMATCH', 'expected.' + field, 'The draft differs from the agreed ' + field + '.');
     }
   }
-  if (!oneDeclaredStory(prd.sections.get('user_stories').visible, input.compact?.story_ids?.[0])) {
+  if (!matchesCompactStory(prd, input.compact?.story_ids?.[0])) {
     return failure('STORY_MISMATCH', 'draft', 'The visible story must match the selected story.');
   }
   return { valid: true, errors: [], result: {
