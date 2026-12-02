@@ -22,3 +22,10 @@ export async function readPublishedContract(file,encoding='utf8') {
  const text=await readFile(file,encoding);
  return typeof text==='string'?publishedContract(text):text;
 }
+
+export async function readStableChangelogVersion() {
+  const changelog = await readFile(path.join(root, 'CHANGELOG.md'), 'utf8');
+  const heading = changelog.match(/^## (\d+\.\d+\.\d+)(?=\s|$)/mu);
+  if (!heading) throw new Error('Missing stable release heading in CHANGELOG.md');
+  return heading[1];
+}

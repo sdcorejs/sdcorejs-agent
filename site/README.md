@@ -2,7 +2,7 @@
 
 Task-oriented Vietnamese and English docs for developers and team leads. Astro 7
 static HTML, vanilla CSS and small progressive JavaScript interactions; no UI
-framework or new dependency. Blue/orange identity and system fonts are retained.
+framework or new dependency. The navy and orange layout uses self-hosted Be Vietnam Pro and JetBrains Mono. Fontsource 5.3.0 WOFF2 subsets live in `src/assets/fonts/`. Their [Be Vietnam Pro](public/licenses/be-vietnam-pro-OFL.txt) and [JetBrains Mono](public/licenses/jetbrains-mono-OFL.txt) licenses ship with the deployed site.
 
 ## Local preview
 
@@ -25,7 +25,7 @@ The preview is local to the host; it is not an iOS-accessible public URL.
 
 ## Information architecture and locales
 
-Every content route has `/vi/` and `/en/` counterparts: 38 pages per language.
+Every content route has `/vi/` and `/en/` counterparts: 39 pages per language.
 The native language links retain the corresponding page. Each page emits its
 own canonical URL and alternate language links, with Vietnamese as `x-default`.
 The paths below follow either locale prefix:
@@ -39,9 +39,9 @@ The paths below follow either locale prefix:
 - `/angular/`: Angular adoption guide.
 - `/docs/artifacts/`: approval, ownership, artifact layout and evidence layers.
 - `/docs/troubleshooting/`: installation/context/gate/environment diagnosis.
-- `/docs/versions/`: main snapshot, candidate boundary and evidence limits.
+- `/docs/versions/`: release, source revision and verification evidence.
 
-The 38 unprefixed content URLs are static HTML aliases that redirect to
+The 39 unprefixed content URLs are static HTML aliases that redirect to
 their Vietnamese counterpart with a meta refresh and visible VI/EN links.
 These are not HTTP 301 redirects. Each locale has a `/404/` help page; the global
 `404.html` includes both languages because static hosting has one fallback file.
@@ -66,18 +66,15 @@ requires factual review of claims, commands and boundaries in both languages;
 changing only the link hash is insufficient. Main snapshots and candidates must
 remain clearly distinguished from verified releases.
 
-The current working-tree catalog includes the approved `sdcorejs-cleanup`
-utility as an unpublished candidate. Its canonical path does not exist in the
-documented pinned revision, so its page shows candidate status and the local
-source path without a GitHub blob link. The other 24 skill pages retain their
-pinned source links. `hasPublishedSource` checks local Git objects at build
-time; publishing the candidate remains a separately authorized Git delivery.
+All 25 public skills link to their canonical source at the documented commit.
+Pages fetches Git history and validates these links in the production build.
+Working-tree additions without a source at that revision retain candidate status.
 
-Static `vi/search-index.json` and `en/search-index.json` each cover all 38 pages,
+Static `vi/search-index.json` and `en/search-index.json` each cover all 39 pages,
 including Angular body text and skill notes. Search results stay in the active
 locale. The modal supports Tab/Enter/Escape and `/`; search and catalog filtering
 normalize Vietnamese accents. Navigation, guides, language links and all skill
-references remain accessible without JavaScript. Native `<details>` provides
+references remain accessible without JavaScript. A keyboard-operated navigation drawer provides
 mobile navigation; code remains selectable if clipboard access fails.
 
 ## Verification
@@ -85,7 +82,7 @@ mobile navigation; code remains selectable if clipboard access fails.
 Build first, then run `npm run check:links` with the same `SITE_BASE`. The checker
 validates HTML links/assets/fragments, both locale route sets and search indexes,
 language-switch targets, canonical/alternate links, legacy aliases, main
-landmarks, encoding and 41 pinned GitHub source paths against local Git objects.
+landmarks, encoding and all pinned GitHub source paths against local Git objects.
 Search inventory derives from canonical skills, guides and the three overview
 pages. Each skill's published/candidate status and source-link availability are
 checked against the documented revision; candidates cannot link to absent blobs.

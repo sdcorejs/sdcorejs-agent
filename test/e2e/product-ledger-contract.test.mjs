@@ -1417,6 +1417,23 @@ test('compact Seed reaches Product, Design and reports through the shared source
   assert.match(report, /anchor/iu);
 });
 
+test('compact preview loads a short guide and defers on-disk lifecycle and expansion to writes', async () => {
+  const product = await readFile(path.join(root, 'skills/tracks/product/sdcorejs-product.md'), 'utf8');
+  const protocols = product.split('## Shared Protocols')[1].split('## Purpose')[0];
+  assert.match(protocols, /in-chat preview/iu);
+  assert.match(protocols, /before.*(?:writ|sav).*artifact-lifecycle\.md/iu);
+  const guide = await readFile(path.join(root, '_refs/product/compact-seed.md'), 'utf8');
+  assert.ok(Buffer.byteLength(guide) <= 3000, 'the first-use compact guide includes its executable PRD sample within 3000 bytes');
+  assert.match(guide, /resolveProductDocumentSources/u);
+  assert.doesNotMatch(guide, /expected_sha256|planProductCompactExpansion|buildProductArtifactContext/u);
+  const writeRef = guide.match(/\]\((compact-seed-write\.md)\)/u)?.[1];
+  assert.ok(writeRef, 'the save and expansion route is reachable from the preview');
+  const writes = await readFile(path.join(root, '_refs/product', writeRef), 'utf8');
+  for (const fact of ['buildProductArtifactContext', 'planProductCompactExpansion', 'expected_sha256', 'readTicketSnapshot']) {
+    assert.ok(writes.includes(fact), `durable route retains ${fact}`);
+  }
+});
+
 test('the documented compact example closes with its stable story ID in ordinary prose', async () => {
   const guide = await readFile(path.join(root, '_refs/product/compact-seed.md'), 'utf8');
   const example = guide.split('\u0060\u0060\u0060markdown\n')[1].split('\n\u0060\u0060\u0060')[0];
@@ -1455,6 +1472,32 @@ test('the in-chat Product preview opens its entire draft through the ordinary so
   assert.equal(isCompact(preview(template)), true);
   assert.deepEqual([...selected.document_paths, selected.ledger_relative_path], [compactPrdPath, fullPaths.ledger_relative_path]);
   assert.equal(ownerFiles.size, 0);
+});
+
+test('a compact draft for a second feature checks its actual change, Spec and Plan before showing it', async () => {
+  const {readCompactPrd} = await import('../../_refs/product/compact-seed.mjs');
+  const {resolveProductArtifactPaths} = await import('../../_refs/shared/artifact-paths.mjs');
+  const {resolveProductDocumentSources} = await import('../../_refs/shared/product-ledger.mjs');
+  const guide = await readFile(path.join(root, '_refs/product/compact-seed.md'), 'utf8');
+  const template = guide.match(/\x60{3}markdown\n([\s\S]*?)\n\x60{3}/u)[1];
+  const context = {change_ref: 'invoice-118', source_spec: '.sdcorejs/specs/generic/invoice.md', source_plan: 'none'};
+  const inputs = {...compactOwner, feature: 'invoice-download', files: new Map(), compact: compactScope};
+  const target = resolveProductLedgerTarget(inputs);
+  const draft = template.replace('product-doc:prd:orders', 'product-doc:prd:invoice-download');
+  const check = text => {
+    const files = new Map(inputs.files).set(target.metadata_paths.prd_path, text);
+    const sources = resolveProductDocumentSources({feature: inputs.feature, files});
+    const {metadata, blockers, sections} = readCompactPrd(resolveProductArtifactPaths(inputs.feature), files);
+    assert.deepEqual(blockers, []);
+    assert.equal(sections.size, 4);
+    return {structural: sources.status, sameContext: Object.entries(context).every(([key, value]) => metadata[key] === value)};
+  };
+  assert.deepEqual(check(draft), {structural: 'resolved', sameContext: false});
+  const bound = draft.replace('orders-search', context.change_ref).replace('source_spec: none', 'source_spec: ' + context.source_spec);
+  assert.deepEqual(check(bound), {structural: 'resolved', sameContext: true});
+  assert.equal(check(bound.replace('source_plan: none', 'source_plan: unrelated')).sameContext, false);
+  assert.equal(inputs.files.size, 0);
+  assert.match(guide, /compare[^.]*change_ref[^.]*source_spec[^.]*source_plan/iu);
 });
 
 test('an existing split Product source supplies the missing compact category during explicit expansion', async () => {

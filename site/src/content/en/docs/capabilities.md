@@ -50,4 +50,4 @@ CI/CD rollout, IaC, observability, incident response, SRE, compliance and releas
 
 ## Sources
 
-These capabilities follow [AGENTS.md](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/AGENTS.md), the [Adoption Guide](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/docs/ADOPTION.md), canonical skill sources and the [AI-agent manifest](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/_refs/ai-agent/manifest.json). Read [versions & evidence](/docs/versions/) before adopting a candidate.
+These capabilities follow [AGENTS.md](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/AGENTS.md), the [Adoption Guide](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/docs/ADOPTION.md), canonical skill sources and the [AI-agent manifest](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/_refs/ai-agent/manifest.json). Read [versions & evidence](/docs/versions/) before adopting a candidate.

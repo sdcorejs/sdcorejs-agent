@@ -70,7 +70,7 @@ Policy này giúp team nhận câu trả lời gọn, đủ ý và giữ nguyên
 
 **Runtime context** giữ đầy đủ thông tin có kiểu, scope, IDs, hashes và evidence cho consumer. **User projection** chỉ trình bày phần cần thiết để người dùng hiểu kết quả và quyết định tiếp theo. Khi `runtime_context_channel` là unsupported hoặc unknown, **portable handoff** giữ đúng các fields consumer yêu cầu và các tham chiếu artifact/evidence trong phạm vi cần thiết. Giữ authority và liên kết bằng chứng; không copy toàn bộ artifact bodies vào handoff hoặc phần trả lời cho người dùng.
 
-Ví dụ: yêu cầu update tiến độ thường chỉ cần outcome và blocker; trước approval hoặc bàn giao, yêu cầu nêu rõ scope, checks đã chạy/chưa chạy và giới hạn. Xem [canonical policy](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/_refs/harness/communication-economy.md) để biết profile và fallback của phiên bản này.
+Ví dụ: yêu cầu update tiến độ thường chỉ cần outcome và blocker; trước approval hoặc bàn giao, yêu cầu nêu rõ scope, checks đã chạy/chưa chạy và giới hạn. Xem [canonical policy](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/_refs/harness/communication-economy.md) để biết profile và fallback của phiên bản này.
 
 ## Checklist khi nhận kết quả
 
@@ -81,4 +81,4 @@ Ví dụ: yêu cầu update tiến độ thường chỉ cần outcome và block
 - Checks fail, chưa chạy, giới hạn live-provider và blockers có được ghi rõ không?
 - Docs/artifacts đã xong trước gate read-only cuối chưa?
 
-Nguồn: [artifact roots](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/_refs/shared/system-registry.json), [finish gate](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/_refs/shared/finish-gate.md), [documentation layout](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/_refs/shared/documentation-layout.md).
+Nguồn: [artifact roots](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/_refs/shared/system-registry.json), [finish gate](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/_refs/shared/finish-gate.md), [documentation layout](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/_refs/shared/documentation-layout.md).

@@ -49,6 +49,18 @@ export function verifyRelease(root, tag) {
   } catch {
     throw new Error('Release commit must already belong to origin/main; fetch main before verification.');
   }
+  if (!version.prerelease) {
+    const pluginFile = 'plugin/.claude-plugin/plugin.json';
+    const marketFile = '.claude-plugin/marketplace.json';
+    const marketplace = json(path.join(root, marketFile)).plugins.find(plugin => plugin.name === 'sdcorejs-agent');
+    for (const [file, observed] of [
+      ['package.json', json(path.join(root, 'package.json')).version],
+      [pluginFile, json(path.join(root, pluginFile)).version],
+      [marketFile, marketplace?.version],
+    ]) {
+      if (observed !== tag) throw new Error(`Stable tag ${tag} requires ${file} to declare that version (found ${observed ?? 'no version'}).`);
+    }
+  }
   return { ...version, sourceCommit };
 }
 

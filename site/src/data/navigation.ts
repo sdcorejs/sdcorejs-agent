@@ -1,8 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 
-export const revision = 'ac820d70bd247a04f977aab9bbb864f6a054acb7';
-export const candidateRevision = '4703643432f7eda43a1c9ccb19db6669e56575f3';
+export const revision = '9f84e63e4825b59a3724d8fce7e27af558cc73a1';
 export const source = (path: string) => `https://github.com/sdcorejs/sdcorejs-agent/blob/${revision}/${path}`;
 const sourceAvailability = new Map<string,boolean>();
 // A working-tree skill can enter the catalog before it exists in the documented

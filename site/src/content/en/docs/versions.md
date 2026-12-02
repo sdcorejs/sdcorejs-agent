@@ -1,28 +1,18 @@
 ---
 slug: versions
-title: Versions & evidence
-description: Read capabilities by source revision; distinguish main, candidate and actual validation of the runtime you use.
-kicker: Sources & status
+title: Versions and evidence
+description: Identify your installed version, look up each skill’s source and check the available test evidence.
 ---
 
-## The snapshot these docs describe
+## Which version do these docs cover?
 
-Default content follows `main` at commit **`ac820d70bd247a04f977aab9bbb864f6a054acb7`**, verified from the remote on 1 October 2026. This is a main snapshot, not a claim about a published GitHub Release/tag. Repository/plugin metadata is `0.8.0`; the root workspace is private and validation-only, with no root npm-package installation path.
+The install examples use **1.1.3**. There are 25 public skills. Each skill page links to its canonical file at commit `9f84e63e4825b59a3724d8fce7e27af558cc73a1`. Internal authoring tools are excluded from the catalog.
 
-This snapshot has 23 canonical public skills. Internal authoring skills are not counted as public capabilities. The site build reads inventory from `skills/` and checks it against the editorial references; missing or extra references fail the build.
+## Check your installation
 
-## How do main and candidate differ?
-
-| Source | Status in these docs | Adoption approach |
-| --- | --- | --- |
-| Main `ac820d7` | Basis of the default guides | Actual readiness still needs checks in the target session |
-| `codex/simplify-design-handoff`, `4703643432f7eda43a1c9ccb19db6669e56575f3` | Separate candidate, excluded from default claims | Review its diff/source and evidence before adoption |
-
-The candidate changes simplify verification, design handoff/verification, UI review/interaction finish contracts, progressive skill/reference loading and repair/readiness contracts. A file/contract existing on a branch does not prove all implementation checks passed or that it was released.
-
-This docs rewrite does not import the candidate, modify runtime skills or incorporate the separate findings-repair patch. Reference pages link to main source; keep the candidate revision and corresponding report separate when reviewing it.
-
-[Compare the main snapshot → candidate](https://github.com/sdcorejs/sdcorejs-agent/compare/ac820d70bd247a04f977aab9bbb864f6a054acb7...4703643432f7eda43a1c9ccb19db6669e56575f3).
+- **npm** — Compare the installer version with the [npm package](https://www.npmjs.com/package/sdcorejs-agent). The public package is assembled from a tag. The root Node workspace is for maintainers.
+- **Claude Code** — Run `claude plugin list --json`. If it still shows `0.8.0`, follow the [marketplace cache instructions](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/docs/INSTALLATION.md#checking-a-claude-marketplace-installation). The historical 1.1.2 source tag declared 0.8.0, while its released ZIP reported 1.1.2.
+- **Attached repositories** — Compare the recorded project commit with the tag or revision you approved. For ZIPs, checksums and release notes, see [GitHub Releases](https://github.com/sdcorejs/sdcorejs-agent/releases).
 
 ## Which evidence layers are available?
 
@@ -37,12 +27,12 @@ The site makes no quantitative claims about token/cost savings, speed or success
 
 ## Primary sources
 
-- [README & installation](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/README.md)
-- [AGENTS.md & routing/scope](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/AGENTS.md)
-- [System registry & artifact roots](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/_refs/shared/system-registry.json)
-- [AI-agent engines/capability manifest](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/_refs/ai-agent/manifest.json)
-- [Validation posture](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/VALIDATION.md)
-- [Real-agent evidence format](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/docs/REAL_AGENT_VALIDATION.md)
+- [README & installation](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/README.md)
+- [AGENTS.md & routing/scope](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/AGENTS.md)
+- [System registry & artifact roots](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/_refs/shared/system-registry.json)
+- [AI-agent engines/capability manifest](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/_refs/ai-agent/manifest.json)
+- [Validation posture](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/VALIDATION.md)
+- [Real-agent evidence format](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/docs/REAL_AGENT_VALIDATION.md)
 
 ## When updating the docs
 

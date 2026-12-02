@@ -7,7 +7,7 @@ kicker: Troubleshooting
 
 ## A skill is missing or does not dispatch
 
-Check the install path and the entrypoint your host reads. For Codex native skills, keep `codex/skills/_refs` beside the skill folders and start a fresh session after updating. Cloning the repository alone does not prove its instructions are attached to the target project.
+Read the destination in the installation receipt. At project scope Codex uses `.agents/skills/_refs`, Claude Code uses `.claude/skills/_refs` and OpenCode uses `.opencode/skills/_refs`. For an attached checkout, verify that the project instructions reference it. Open a fresh session after updating.
 
 Use the [read-only smoke prompt](/docs/quickstart/) and record the tool version, skill source/revision and observed behavior. Product names in a compatibility table do not prove support in the current session.
 
@@ -15,7 +15,7 @@ Use the [read-only smoke prompt](/docs/quickstart/) and record the tool version,
 
 Symptoms: a skill cannot resolve `../_refs/...`, or `npm run check:skills` fails.
 
-- Native install: copy the whole `codex/skills` tree, including `_refs`; do not copy skill folders individually.
+- For a native installation, back up local edits and follow the [recovery procedure](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/docs/INSTALLATION.md#collisions-updates-and-recovery). For a manually attached Codex tree, keep `codex/skills` together with its `_refs`.
 - Maintainer source changes: edit canonical `skills/`, `_refs/` or entrypoints; run `npm run sync:skills`, then `npm run check:skills`.
 - Do not hand-edit generated mirrors to conceal drift. If the install contains custom files, review the diff before replacement.
 
@@ -47,7 +47,7 @@ Distinguish missing commands, missing environments, unavailable dependencies/con
 
 Root pack checks differ from target application tests. Pack Full E2E needs a prepared environment. Live-agent/provider checks need separate conditions and evidence. Report NOT RUN for unavailable environments; do not alter a test to pretend success.
 
-Maintainer pack verification: [TESTING.md](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/TESTING.md) and [VALIDATION.md](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/VALIDATION.md).
+Maintainer pack verification: [TESTING.md](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/TESTING.md) and [VALIDATION.md](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/VALIDATION.md).
 
 ## Vietnamese text appears corrupted
 
@@ -65,4 +65,4 @@ Command, exit/result and redacted logs:
 Missing artifact/reference:
 ```
 
-Diagnosis source: [repository Troubleshooting](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/docs/TROUBLESHOOTING.md). Do not put credentials, session data or private URLs in a public report.
+Diagnosis source: [repository Troubleshooting](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/docs/TROUBLESHOOTING.md). Do not put credentials, session data or private URLs in a public report.

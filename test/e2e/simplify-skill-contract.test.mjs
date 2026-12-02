@@ -1,4 +1,4 @@
-import { readPublishedContract } from './support/published-contract.mjs';
+import { readPublishedContract, readStableChangelogVersion } from './support/published-contract.mjs';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import test from 'node:test';
@@ -238,7 +238,7 @@ test('simplify: mutation guards detect removed safety and routing invariants', a
 
 test('simplify: package, mirrors, refs, catalog, and dependency boundary agree on 25 skills', async () => {
   const pkg = JSON.parse(await readFile(join(ROOT, 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '0.8.0');
+  assert.equal(pkg.version, await readStableChangelogVersion());
   assert.equal(pkg.packageManager, 'npm@10.9.2');
   assert.match(pkg.scripts['test:e2e:repository'], /test\/e2e\/simplify-skill-contract\.test\.mjs/);
 
@@ -273,7 +273,7 @@ test('simplify: package, mirrors, refs, catalog, and dependency boundary agree o
   }
 
   const lock = JSON.parse(await readFile(join(ROOT, 'package-lock.json'), 'utf8'));
-  assert.equal(lock.packages[''].version, '0.8.0');
+  assert.equal(lock.packages[''].version, pkg.version);
 
   const versionedMetadata = await Promise.all([
     'site/package.json',
@@ -283,11 +283,11 @@ test('simplify: package, mirrors, refs, catalog, and dependency boundary agree o
   ].map(async file => [file, JSON.parse(await readPublishedContract(join(ROOT, file), 'utf8'))]));
   for (const [file, metadata] of versionedMetadata) {
     if (file === '.claude-plugin/marketplace.json') {
-      assert.equal(metadata.plugins[0].version, '0.8.0', file);
+      assert.equal(metadata.plugins[0].version, pkg.version, file);
     } else if (file.endsWith('package-lock.json')) {
-      assert.equal(metadata.packages[''].version, '0.8.0', file);
+      assert.equal(metadata.packages[''].version, pkg.version, file);
     } else {
-      assert.equal(metadata.version, '0.8.0', file);
+      assert.equal(metadata.version, pkg.version, file);
     }
   }
 });

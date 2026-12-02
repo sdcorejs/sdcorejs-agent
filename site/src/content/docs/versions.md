@@ -1,28 +1,18 @@
 ---
 slug: versions
-title: Phiên bản & bằng chứng
-description: Đọc năng lực theo source revision; tách main, candidate và validation thực tế của runtime bạn đang dùng.
-kicker: Nguồn & trạng thái
+title: Phiên bản và bằng chứng
+description: Xác định phiên bản đang cài, tra nguồn của từng skill và xem bằng chứng kiểm thử.
 ---
 
-## Snapshot mà tài liệu đang mô tả
+## Tài liệu này áp dụng cho bản nào?
 
-Nội dung mặc định bám `main` tại commit **`ac820d70bd247a04f977aab9bbb864f6a054acb7`**, xác minh từ remote ngày 01/10/2026. Đây là snapshot của main, không phải tuyên bố về một GitHub Release/tag đã được phát hành. Metadata repo/plugin là `0.8.0`; root workspace private, validation-only, không có đường cài npm root package.
+Các ví dụ cài đặt dùng **1.1.3**. Có 25 skill công khai. Mỗi trang skill dẫn tới file nguồn tại commit `9f84e63e4825b59a3724d8fce7e27af558cc73a1`. Các công cụ soạn skill nội bộ nằm ngoài danh mục này.
 
-Canonical inventory tại snapshot này có 23 public skills. Internal authoring skills không được tính như public capabilities. Khi build site, inventory được đọc từ `skills/` và đối chiếu với editorial reference; thiếu/thừa reference làm build fail.
+## Kiểm tra bản bạn đang dùng
 
-## Main và candidate khác nhau thế nào?
-
-| Nguồn | Trạng thái trong docs | Cách sử dụng |
-| --- | --- | --- |
-| Main `ac820d7` | Nền của các hướng dẫn mặc định | Readiness thực tế vẫn cần check trong target session |
-| `codex/simplify-design-handoff`, `4703643432f7eda43a1c9ccb19db6669e56575f3` | Candidate riêng, chưa đưa vào claim mặc định | Xem diff/source và evidence của candidate trước adoption |
-
-Candidate có thay đổi ở simplify verification, design handoff/verification, UI review/interaction finish contracts, progressive skill/reference loading và repair/readiness contracts. Việc một file/contract tồn tại trên branch không chứng minh implementation đã pass mọi check hoặc đã release.
-
-Docs rewrite này không nhập candidate, không sửa runtime skills, và không nhập patch sửa findings riêng. Các trang reference dẫn source của main; khi đọc candidate, giữ revision và report tương ứng riêng.
-
-[Xem diff main snapshot → candidate](https://github.com/sdcorejs/sdcorejs-agent/compare/ac820d70bd247a04f977aab9bbb864f6a054acb7...4703643432f7eda43a1c9ccb19db6669e56575f3).
+- **npm** — Đối chiếu phiên bản ghi trong lệnh cài với [gói npm](https://www.npmjs.com/package/sdcorejs-agent). Gói công khai được đóng từ tag. Workspace Node ở gốc repo dành cho maintainer.
+- **Claude Code** — Chạy `claude plugin list --json`. Nếu bản cài vẫn ghi `0.8.0`, hãy kiểm tra cache theo [hướng dẫn cài đặt](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/docs/INSTALLATION.md#checking-a-claude-marketplace-installation). Tag nguồn 1.1.2 trước đây khai 0.8.0, còn ZIP phát hành ghi đúng 1.1.2.
+- **Repo gắn vào dự án** — Đối chiếu commit trong dự án với tag hoặc commit bạn đã duyệt. Xem ZIP, checksum và ghi chú tại [GitHub Releases](https://github.com/sdcorejs/sdcorejs-agent/releases).
 
 ## Lớp bằng chứng nào đã có?
 
@@ -37,12 +27,12 @@ Không có claim định lượng về token/cost savings, tốc độ hay succe
 
 ## Nguồn chính
 
-- [README & installation](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/README.md)
-- [AGENTS.md & routing/scope](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/AGENTS.md)
-- [System registry & artifact roots](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/_refs/shared/system-registry.json)
-- [AI-agent engines/capability manifest](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/_refs/ai-agent/manifest.json)
-- [Validation posture](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/VALIDATION.md)
-- [Real-agent evidence format](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/docs/REAL_AGENT_VALIDATION.md)
+- [README & installation](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/README.md)
+- [AGENTS.md & routing/scope](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/AGENTS.md)
+- [System registry & artifact roots](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/_refs/shared/system-registry.json)
+- [AI-agent engines/capability manifest](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/_refs/ai-agent/manifest.json)
+- [Validation posture](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/VALIDATION.md)
+- [Real-agent evidence format](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/docs/REAL_AGENT_VALIDATION.md)
 
 ## Khi cập nhật docs
 

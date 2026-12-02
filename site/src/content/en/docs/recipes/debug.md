@@ -35,4 +35,4 @@ For flaky tests, retain evidence from multiple runs and investigate concurrency,
 
 State the evidence-backed cause, changed paths, commands/cases and actual results, plus remaining review/repair findings. Distinguish "not reproduced", "fixed in this environment" and "live behavior not run".
 
-Sources: [Debug skill](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/skills/shared/workflow/debug.md), [Repair Loop](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/skills/orchestration/repair-loop.md).
+Sources: [Debug skill](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/skills/shared/workflow/debug.md), [Repair Loop](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/skills/orchestration/repair-loop.md).

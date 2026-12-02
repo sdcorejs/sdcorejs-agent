@@ -7,7 +7,7 @@ kicker: Troubleshooting
 
 ## Skill không xuất hiện hoặc không dispatch
 
-Kiểm tra đúng install path và entrypoint mà host đọc. Với Codex native, giữ `codex/skills/_refs` bên cạnh các skill folders và bắt đầu phiên mới sau cập nhật. Clone repo chưa tự chứng minh đã attach instructions vào target project.
+Đối chiếu với đường dẫn ghi trong biên nhận cài đặt. Với phạm vi dự án, Codex dùng `.agents/skills/_refs`, Claude Code dùng `.claude/skills/_refs`, OpenCode dùng `.opencode/skills/_refs`. Nếu dùng repo gắn kèm, kiểm tra hướng dẫn của dự án đã tham chiếu đến nó. Mở phiên mới sau khi cập nhật.
 
 Dùng [smoke prompt read-only](/docs/quickstart/) và ghi tool version, nguồn skill/revision và behavior quan sát được. Không suy ra support của phiên hiện tại từ tên sản phẩm trong compatibility table.
 
@@ -15,7 +15,7 @@ Dùng [smoke prompt read-only](/docs/quickstart/) và ghi tool version, nguồn 
 
 Triệu chứng: skill không resolve `../_refs/...`, hoặc `npm run check:skills` fail.
 
-- Native install: copy toàn bộ `codex/skills`, gồm `_refs`; đừng chép từng folder skill riêng lẻ.
+- Với bản cài npm, sao lưu thay đổi cục bộ và làm theo [các bước khôi phục](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/docs/INSTALLATION.md#collisions-updates-and-recovery). Khi gắn repo thủ công, giữ toàn bộ cây `codex/skills` cùng `_refs`.
 - Maintainer sửa source: sửa canonical `skills/`, `_refs/` hoặc entrypoints; chạy `npm run sync:skills`, rồi `npm run check:skills`.
 - Không sửa generated mirror bằng tay để che drift. Nếu install đang chứa custom files, xem diff trước khi thay thế.
 
@@ -47,7 +47,7 @@ Phân biệt command không có, environment thiếu, dependency/container unava
 
 Root pack checks khác tests của target app. Full E2E của pack cần prepared environment. Live-agent/provider checks cần điều kiện và evidence riêng. Báo NOT RUN khi thiếu environment; không đổi test để giả thành công.
 
-Để maintainer kiểm tra pack: [TESTING.md](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/TESTING.md) và [VALIDATION.md](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/VALIDATION.md).
+Để maintainer kiểm tra pack: [TESTING.md](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/TESTING.md) và [VALIDATION.md](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/VALIDATION.md).
 
 ## Nội dung tiếng Việt bị lỗi
 
@@ -65,4 +65,4 @@ Command, exit/result và log đã redact:
 Artifact/reference bị thiếu:
 ```
 
-Nguồn chẩn đoán: [Troubleshooting của repo](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/docs/TROUBLESHOOTING.md). Không đưa credentials, session data hay private URLs vào report công khai.
+Nguồn chẩn đoán: [Troubleshooting của repo](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/docs/TROUBLESHOOTING.md). Không đưa credentials, session data hay private URLs vào report công khai.
