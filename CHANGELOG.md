@@ -7,7 +7,9 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
-## 1.1.3 — in preparation
+## 1.1.3 — 2026-12-02
+
+- The shorter README and the Vietnamese and English documentation share installation commands and a first-session check. The docs now include a walkthrough, visual examples and source links for all 25 skills.
 
 - The Claude plugin and GitHub marketplace now show the current stable release version. Maintainers see a preflight error if a source manifest would advertise a different stable version.
 - Compact Product drafts start with one example and a read-only preview check. Product loads the save, expansion and artifact lifecycle instructions when a task reaches those operations.
