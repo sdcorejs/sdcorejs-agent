@@ -29,3 +29,9 @@ For a captured live study, keep the registration, source objects and private `ru
 ```sh
 python3 -B "$pilot" report --repo . --out "$routing_output" --ledger-receipt "$routing_output/ledger-receipt.json"
 ```
+
+Replay reconstructs the first action, delivered groups and resource bytes from the returned function calls and their matched outputs. It rejects a cached endpoint, byte count or terminal status inconsistent with those receipts. A compatible older capture retains its original results and receives the newer audit under `verified-replay`. The summary identifies the post-collection audit version.
+
+The current G0 scorer treats a single project lookup that also reads child tickets or sprint stories as mixed. A lookup that defers reading those sources until later stays at G0. Normal replay uses the registered scorer. Add `--rescore` to the captured-study report command to write the current score separately under `sensitivity-replay`.
+
+The current score also distinguishes requesting a project name or path from immediately requesting a PRD or sprint stories. A promise to use those sources after project selection stays at G0. This wording refinement came from reviewing captured first actions and is labeled as a post-review sensitivity when applied to older output.

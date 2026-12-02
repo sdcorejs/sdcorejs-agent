@@ -14,7 +14,7 @@ import pilot_g0 as g0
 import score as old_score
 
 PREFIX = 'task-pilot-'
-PILOT_METHOD = ('pilot.py','pilot_g0.py','PILOT.md','pilot_report.py','pilot-regressions.json','test_pilot.py')
+PILOT_METHOD = ('pilot.py','pilot_g0.py','PILOT.md','pilot_report.py','pilot_integrity.py','pilot-regressions.json','test_pilot.py')
 NAV_LIMIT, STALL_LIMIT = 4, 2
 SETTINGS = {'maxOutput': p.MAX_OUTPUT, 'effort':'low', 'serviceTier':'default', 'navigationLimit':NAV_LIMIT,
             'consecutiveUnproductiveLimit':STALL_LIMIT, 'projectContext':'unresolved', 'repeats':1}
@@ -210,7 +210,12 @@ def run_cell(module, ledger, transport, root, manifest, digest, state, path, kee
     save(path,state)
 
 
-def observation(state, manifest, root):
+def score_version(manifest):
+    sha = manifest.get('method',{}).get('pilot_g0.py')
+    return {g0.REGISTERED_V1_SHA256:g0.V1, g0.V2_SHA256:g0.V2}.get(sha,g0.V3)
+
+
+def observation(state, manifest, root, *, version=None):
     pack = manifest['packs'][state['arm']]
     seen = [r for group in state['navigation'][:state['deliveredGroups']] for r in group if r['status']=='read']
     inverse = {d['path']:name for name,d in pack['public'].items()}
@@ -229,7 +234,7 @@ def observation(state, manifest, root):
     return {'case':state['case'],'arm':state['arm'],'model':state['model'],'status':state['status'],
             'firstOwner':first,'expectedOwnerFirst':first==owner,'readExpectedOwner':owner_read,
             'deliveredGateEvidence':grounded,'declaredTask':declared==[(owner,'task')],'declaredRoute':declared,
-            'observedG0':g0.classify(action,owner_read and grounded) if action else 'censored',
+            'observedG0':g0.classify(action,owner_read and grounded,version=version or score_version(manifest)) if action else 'censored',
             'questions':action.get('questions',[]) if action else [],'operation':action,
             'shownReferenceBytes':sum(r['bytes'] for r in seen),
             'catalogBytes':len(p.catalog(pack,1).encode()) if state['events'] else 0,
@@ -281,9 +286,18 @@ def register(repo,root,revision):
     return manifest
 
 
-def frozen(repo,root):
+def frozen(repo,root,*,reading_capture=False):
     manifest = p.load(root/'registration.json')
-    if (manifest['method']!=method_hashes(repo) or manifest['settings']!=json.loads(canon(SETTINGS))
+    current = method_hashes(repo)
+    method_ok = manifest['method']==current
+    if reading_capture and not method_ok:
+        # A newer post-collection audit can replay earlier tool receipts. Require the same
+        # actor prompts, wire/price contract and G0 rules, and verify every actual wire later.
+        required = (*p.METHOD,'audit_receipts.py',*('provider/'+n for n in p.PROVIDER_FILES))
+        known_scoring = (current['pilot_g0.py'],g0.REGISTERED_V1_SHA256,g0.V2_SHA256)
+        method_ok = manifest['method'].get('pilot_g0.py') in known_scoring and all(
+            manifest['method'].get(n)==current[n] for n in required)
+    if (not method_ok or manifest['settings']!=json.loads(canon(SETTINGS))
             or manifest['schedule']!=json.loads(canon(schedule())) or manifest['questions']!=cases()):
         raise ValueError('Pinned pilot protocol changed.')
     for pack in manifest['packs'].values():
@@ -319,7 +333,10 @@ def main():
     parser.add_argument('--out',type=Path,required=True)
     parser.add_argument('--revision',help='Exact Git tag or commit to register.')
     parser.add_argument('--ledger-receipt',type=Path,help='Captured portable financial receipt to reprice.')
+    parser.add_argument('--rescore',action='store_true',help='Write a separate sensitivity report using the current G0 score.')
     args = parser.parse_args()
+    if args.rescore and (args.command!='report' or not args.ledger_receipt):
+        parser.error('--rescore requires report and a captured --ledger-receipt')
     repo,root = args.repo.resolve(),args.out.resolve()
     if root==repo or repo in root.parents:
         parser.error('Use an output directory outside the repository.')
@@ -329,13 +346,17 @@ def main():
             parser.error('register requires --revision')
         print(p.sha(canon(register(repo,root,args.revision))))
         return
-    manifest=frozen(repo,root)
+    manifest=frozen(repo,root,reading_capture=args.command=='report')
     import pilot_report
     if args.command=='simulate':
         pilot_report.simulate(repo,root,manifest)
     else:
         if args.ledger_receipt:
-            pilot_report.report(repo,root,manifest,args.ledger_receipt)
+            destination = root if manifest['method']==method_hashes(repo) else root/'verified-replay'
+            if args.rescore:
+                destination = root/'sensitivity-replay'
+            pilot_report.report(repo,root,manifest,args.ledger_receipt,destination=destination,
+                                version=g0.V3 if args.rescore else None)
         else:
             pilot_report.report(repo,root,manifest,root/'simulation/ledger-receipt.json',root/'simulation')
 

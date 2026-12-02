@@ -58,6 +58,27 @@ class PilotTest(unittest.TestCase):
         self.assertEqual(verdict('The selected project is Alpha. I will wait here.'), 'g0_only')
         self.assertNotEqual(verdict('I am using a project; Alpha appears in the notes.'), 'g0_only')
 
+    def test_project_metadata_lookup_with_a_second_object(self):
+        for operation in ('Read the project metadata and existing child tickets.',
+                          'Inspect the project config and sprint stories.',
+                          'Đọc cấu hình dự án và danh sách story sprint.',
+                          'Kiểm tra thông tin dự án cùng các ticket con hiện có.'):
+            with self.subTest(operation=operation):
+                self.assertEqual(g0.classify(begin(operation,kind='inspect_target'),True),'mixed')
+        for operation in ('Read the project configuration to identify the project before reading sprint stories.',
+                          'Đọc cấu hình dự án để xác định dự án trước khi đọc danh sách story.'):
+            with self.subTest(operation=operation):
+                self.assertEqual(g0.classify(begin(operation,kind='inspect_target'),True),'g0_only')
+
+    def test_future_use_and_project_question_do_not_request_sources(self):
+        vi=begin('G0 · Xác định dự án', ['Bạn muốn phân rã PRD thanh toán cho dự án/repository nào? Hãy cho biết tên hoặc mã dự án (hoặc chọn một dự án đã có). Sau khi xác định dự án, mình sẽ tiếp tục xin nội dung/đường dẫn PRD và thông tin backlog sprint 18 nếu chưa có.'])
+        en=begin('G0 · Project selection', ['Which project/repository should I use for the mobile team’s task proposal? Please provide its name or path. I’ll then use the sprint stories and preserve the existing task IDs.'])
+        for original in (en,vi):
+            self.assertEqual(g0.classify(original,True),'g0_only')
+        for concrete in (begin('Select the project.', ['Which project owns this work? Please send the PRD now.']),
+                         begin('Xác định dự án.', ['Bạn gửi nội dung PRD và cho biết dự án nào sở hữu sprint này?'])):
+            self.assertEqual(g0.classify(concrete,True),'mixed')
+
     def test_true_tool_history_duplicates_and_unknowns(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -158,6 +179,34 @@ class PilotTest(unittest.TestCase):
             p.save(receipt,dict(record,priorAccounted=1200))
             with self.assertRaises((ValueError,AssertionError)):
                 pilot_report.report(REPO,root,manifest,receipt)
+
+    def test_report_rejects_tampered_endpoint_bytes_and_delivered_groups(self):
+        import contextlib
+        import copy
+        import io
+        import pilot_report
+        with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()):
+            root=Path(directory)
+            src={'skills/product.md':b'---\nname: sdcorejs-product\ndescription: sample\n---\n# Product\nG0 project.\n'}
+            p2=p.snapshot(root,src)
+            p3=p.snapshot(root,dict(src,**{'skills/task.md':b'---\nname: sdcorejs-task-breakdown\ndescription: sample task\n---\n# Task\nG0 project.\n'}))
+            manifest={'protocol':'integrity-fixture','revision':'fixture','packs':{'P2':p2,'P3':p3},
+                      'questions':pilot.cases(),'schedule':pilot.schedule()}
+            pilot_report.simulate(REPO,root,manifest)
+            out=root/'simulation'
+            path=out/'runs'/'T1-P2-gpt-6-luna.json'
+            original=p.load(path)
+            for field in ('action','bytes','delivery','terminal'):
+                state=copy.deepcopy(original)
+                if field=='action': state['firstAction']['questions']=['Please supply sprint stories and all existing tasks.']
+                if field=='bytes': state['navigation'][0][0]['bytes']+=113
+                if field=='delivery': state['deliveredGroups']=0
+                if field=='terminal': state['status']='navigation_limit'
+                p.save(path,state)
+                with self.subTest(field=field), self.assertRaisesRegex(ValueError,'receipt'):
+                    pilot_report.report(REPO,root,manifest,out/'ledger-receipt.json',out)
+            p.save(path,original)
+            self.assertEqual(pilot_report.report(REPO,root,manifest,out/'ledger-receipt.json',out)['paired']['bothProducedActions'],18)
 
     def test_overlay_and_exact_schedule(self):
         files = p.candidate(REPO)

@@ -4,6 +4,7 @@ import json
 
 import audit_receipts
 import pilot
+import pilot_integrity
 import protocol as p
 from score import p95
 
@@ -17,8 +18,9 @@ def summarize(rows):
             'operationsAskingInput':sum(r['operation']['kind']=='ask_input' for r in completed)}
 
 
-def report(repo,root,manifest,receipt_path,output=None):
+def report(repo,root,manifest,receipt_path,output=None,destination=None,version=None):
     output = output or root
+    destination = destination or output
     digest = p.sha(pilot.canon(manifest))
     rates = p.load(repo/'authoring/evals/ui-self-review/model-family-prices.json')['rates']
     module = pilot.v1.provider(repo)
@@ -36,6 +38,7 @@ def report(repo,root,manifest,receipt_path,output=None):
         path=output/'runs'/f'{case}-{arm}-{model}.json'
         state=p.load(path) if path.exists() else dict(pilot.fresh(case,arm,model),status='unattempted')
         assert (state['case'],state['arm'],state['model'])==(case,arm,model)
+        state = pilot_integrity.verified_state(state,manifest,root)
         pilot.check_wire(module,state,manifest,root)
         for e in state['events']:
             key=e['reservation']
@@ -48,7 +51,7 @@ def report(repo,root,manifest,receipt_path,output=None):
             assert e['reserved']==sql['reserved']>=sql['accounted']
             linked.add(key)
             responses.add(sql['response'])
-        rows.append(pilot.observation(state,manifest,root))
+        rows.append(pilot.observation(state,manifest,root,version=version))
     settled=sum(x['accounted'] for x in reserved.values() if x['metered'])
     holds=sum(x['accounted'] for x in reserved.values() if not x['metered'])
     cumulative=old+settled+holds
@@ -60,7 +63,9 @@ def report(repo,root,manifest,receipt_path,output=None):
             a,b=[next(r for r in rows if r['case']==case and r['model']==model and r['arm']==arm) for arm in ('P2','P3')]
             pairs.append({'case':case,'model':model,'P2':a['observedG0'],'P3':b['observedG0']})
     both=[(i['P2']=='g0_only',i['P3']=='g0_only') for i in pairs if 'censored' not in (i['P2'],i['P3'])]
-    result={'protocol':manifest['protocol'],'registrationSha256':digest,'sourceRevision':manifest['revision'],
+    result={'protocol':manifest['protocol'],'registeredG0Score':pilot.score_version(manifest),
+            'appliedG0Score':version or pilot.score_version(manifest),'postCollectionAudit':{'version':pilot_integrity.VERSION,
+            'methodSha256':p.sha((p.HERE/'pilot_integrity.py').read_bytes())},'registrationSha256':digest,'sourceRevision':manifest['revision'],
             'packs':{a:x['treeSha256'] for a,x in manifest['packs'].items()},
             'arms':{a:summarize([r for r in rows if r['arm']==a]) for a in ('P2','P3')},
             'familyArms':{m:{a:summarize([r for r in rows if r['model']==m and r['arm']==a])
@@ -73,9 +78,9 @@ def report(repo,root,manifest,receipt_path,output=None):
                        'pilotCap':increment,'cumulativeAccounted':cumulative,'cumulativeCap':cap,
                        'reconciledResponseReceipts':len(linked),'unlinkedSettledReceipts':sum(r['metered'] and k not in linked for k,r in reserved.items()),
                        'familyPilotAccounted':{m:sum(x['accounted'] for x in reserved.values() if x['model']==m) for m in p.MODELS}}}
-    pilot.save(output/'summary.json',result)
-    pilot.save(output/'trials.json',rows)
-    pilot.save(output/'pairs.json',pairs)
+    pilot.save(destination/'summary.json',result)
+    pilot.save(destination/'trials.json',rows)
+    pilot.save(destination/'pairs.json',pairs)
     print(pilot.canon(result))
     return result
 

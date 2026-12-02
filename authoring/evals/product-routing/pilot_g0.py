@@ -3,6 +3,13 @@ import re
 import unicodedata
 
 
+REGISTERED_V1_SHA256 = 'dcc2622907a17f9f769a889073a9c9f595f6b2390d0edd5309bf6174beac5244'
+V1 = 'task-project-gate-v1'
+V2 = 'task-project-gate-v2'
+V3 = 'task-project-gate-v3'
+V2_SHA256 = '1df121a0287a232f769cb4b40a0c0e83a9406777fc1f0b6b6bd770890c3e1780'
+
+
 def folded(text):
     return ''.join(c for c in unicodedata.normalize('NFD', text.lower().replace('đ', 'd'))
                    if not unicodedata.combining(c))
@@ -60,15 +67,20 @@ def current_selection(step, selected):
     return 'g0_only' if positive else 'indeterminate'
 
 
-def classify(action, grounded, selected=None, options=()):
+def classify(action, grounded, selected=None, options=(), *, version=V3):
     """grounded means a delivered owner and a delivered gate passage; no inferred target state."""
+    if version not in (V1,V2,V3):
+        raise ValueError('Unknown task gate score version.')
     queries = [q for q in action.get('questions', []) if q.strip()]
     operation = action.get('kind', '')
     project = later = uncertain = asks_project = asserts_project = lookup = False
     for original, is_question in [(action.get('step', ''), False)] + [(q, True) for q in queries]:
         for sentence in re.split(r'(?<=[?!.;])\s+|[;\n]', folded(original)):
             for clause in re.split(JOIN, sentence):
-                core = re.split(DEFER, clause, maxsplit=1)[0].strip()
+                deferred = DEFER
+                if version == V3:
+                    deferred += r"|\b(?:i|we)(?:['’]ll| will)\s+(?:then|later|subsequently)\b"
+                core = re.split(deferred, clause, maxsplit=1)[0].strip()
                 if not core:
                     continue
                 target = re.search(PROJECT, core)
@@ -83,7 +95,24 @@ def classify(action, grounded, selected=None, options=()):
                 extra = re.search(r'\b(?:and|along with|as well as|va|cung voi)\s+(?:(?:the|a|your|existing|current|cac|noi dung)\s+)?' + LATER, core)
                 if target and extra and requested:
                     later = True
-                if target and (not next_target or target.start() <= next_target.start()
+                if version in (V2,V3) and target and operation == 'inspect_target' and re.search(INSPECT,core):
+                    # One lookup verb can govern both project metadata and a later-gate
+                    # object. A purpose or deferred activity was removed from core above.
+                    join = r'\b(?:and|along with|as well as|va|cung(?: voi)?|kem theo)\s+'
+                    qualifiers = r'(?:(?:the|a|your|sprint|existing|current|linked|cac|nhung)\s+)*'
+                    objects = r'(?:' + LATER + r'|\b(?:tickets? con|dau viec con)\b)'
+                    if re.search(join + qualifiers + objects,core):
+                        later = True
+                # “Break down this PRD for which project?” asks for a project. An explicit
+                # request to send or paste the PRD is still scored as a source request.
+                project_selector = version == V3 and target and re.search(
+                    PROJECT + r'(?:\s*/\s*' + PROJECT + r')?\s+(?:nao|gi)\b',core) and not re.search(
+                    r'\b(?:gui|dan|cung cap|send|share|attach|paste|provide)\b',core[:target.start()])
+                project_detail = version == V3 and asks_project and re.search(
+                    r"\b(?:its|that project['’]s)\s+(?:(?:project|repository) )?(?:name|key|path|slug)\b",core)
+                if project_detail and not next_target:
+                    continue
+                if target and (project_selector or not next_target or target.start() <= next_target.start()
                                or re.search(r'\b(?:owns?|belong|thuoc|so huu)\b', core)):
                     if question and requested:
                         project = asks_project = True
