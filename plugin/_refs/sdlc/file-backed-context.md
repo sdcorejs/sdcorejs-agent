@@ -13,7 +13,9 @@ handoff can be a receipt without an embedded context block.
    context shape block file-backed recovery.
 2. Compare the decoded contract fields exactly with the matching producer
    handoff, including scope, parent references, decision coverage and tasks.
-   An approved snapshot preserves its verbatim draft. Its self path/hash
+   At approval `createApprovedArtifact` stores the approved body with LF line
+   endings and Unicode NFC. Read the draft context embedded there for the
+   producer handoff. Its self path/hash
    (`approved_plan_path` and `approved_plan_hash`, or `approved_spec_path`
    and `approved_spec_hash`) can still be empty, and its approval can still
    be false with a null timestamp. Resolve only producer-deferred self-identity

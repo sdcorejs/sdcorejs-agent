@@ -90,7 +90,7 @@ uat_checklist_path: .sdcorejs/product/uat-checklists/<feature>.md
 decisions_path: .sdcorejs/product/decisions/<feature>.md
 ```
 
-Before Spec approval, leave `contract_id` unset when creating a new ledger with draft rows, a source requirement, and no Spec reference or approval hash. `createProductLedger` assigns `draft-contract:<feature>` within the selected repository. Keep ticket ACs proposed. When Spec approves the behavior, record its actual contract identity and pinned parent on the same ledger. Audit withholds verified delivery for a provisional ID or an explicitly missing Spec. A ticket-derived claim needs an approved, revision-pinned Spec parent. A plan, ticket, or contract label alone cannot approve it.
+Before Spec approval, leave `contract_id` unset when creating a new ledger with draft rows, a source requirement, and no Spec reference or approval hash. `createProductLedger` assigns `draft-contract:<feature>` within the selected repository. Keep ticket ACs proposed. When Spec approves the behavior, record its actual contract identity, `source_spec` path and pinned parent on the same ledger. Audit withholds verified delivery for a provisional ID or an explicitly missing Spec. A ticket-derived claim needs an approved, revision-pinned Spec parent and coverage for the claimed AC.
 
 Repository paths are always repository-relative. Checkout locations and the
 current working directory are not durable identity. `artifact_hash` binds the
@@ -175,6 +175,8 @@ implementation, tests, evidence, or delivery success.
 ## Current assessment
 
 For Audit, closure or readiness, call `assessProductLedger(ledger, {repository_revisions})` on the persisted artifact with observed HEADs for each implementation, test and evidence repository. Report its gaps per AC. For implemented or partial rows, flag supplied proof whose HEAD is missing or has moved. These warnings retain the partial verdict. Structural reading through `validateProductLedger` also supports historical v1 records without live HEADs.
+
+For ticket-derived delivery or approval, reopen the approved Spec from the parent's repository and pass its ordinary `{metadata, body}` envelope as `approved_spec` in the same options. Audit verifies the approval hash, artifact identity, repository, revision, declared Spec path and ledger contract. It reads the Spec's typed `decision_coverage` from protected metadata or from the single `spec_context` block in its signed body. For the full YAML syntax, pass the host's strict, single-document YAML decoder as `parse_yaml`. The default reader supports the pack's restricted frontmatter syntax. A verified AC must occur in the validated Spec records, apply to an active requirement owned by the ledger repository and match the row's typed requirement ID when supplied. Deferred criteria and untyped receipts leave the corresponding AC unverified. Structural reads keep their existing v1 format.
 
 Ledger header status describes the document (draft, planned, implemented, verified or partial). A row records delivery (draft, planned, implemented, verified, partial, stale, blocked, deferred or referenced). The report verdict is done, partial or blocked. Only a current assessment can produce done. Preserve historical labels when reading; never promote a stored done label into verified evidence.
 

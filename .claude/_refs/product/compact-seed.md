@@ -6,6 +6,8 @@ Pass the owner inventory and `compact: {story_ids: ['US1'], scope_confirmed: tru
 
 Use the ordinary seven-field PRD lifecycle frontmatter. On the first nonblank body line put the marker below. Keep the localized PRD goal and scope. Give the four populated sections unique stable anchors and keep the original story, AC, UAT and decision IDs. Record absent decisions explicitly. The heading labels and prose may follow the user's language.
 
+Put each criterion's ID first in its own Markdown paragraph, list item, table row or subheading under Acceptance criteria. Mention related ACs in its description. Seed closure compares the declared IDs with the persisted ledger rows, including historical v1 ID spellings. Raw HTML and fenced examples do not supply Markdown section headings or criterion declarations.
+
 ```markdown
 <!-- sdcorejs-product:compact-v1 -->
 # Orders

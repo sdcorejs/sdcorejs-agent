@@ -153,6 +153,126 @@ test('ticket conflicts bind two real sources, redact analysis and leave untruste
   }
 });
 
+test('stored conflicts recover owner decisions bytes across independent appends and exact retries', () => {
+  const frontmatter = '\uFEFF---\r\nartifact_id: product-doc:decisions:order-totals\r\nartifact_kind: product-doc\r\nowner: sdcorejs-product\r\ncommit_policy: with-change\r\nteam_note: "Use <!-- in examples."\r\n---\r\n';
+  for (const prefix of [frontmatter, '\uFEFF']) {
+    const prior = Buffer.from(prefix + '# Decisions — totals\r\nD-014 rejects decimals.  \r\n\r\n');
+    const first = { ...decimalConflict, source_refs: ['description', { path: decisionsPath, sha256: hash(prior), ref: 'D-014' }] };
+    const capture = createTicketSnapshot({ ...disputedTicket, conflicts: [decimalConflict, first] },
+      conflictOwner(new Map([[decisionsPath, prior]])));
+    const { write, pending } = capture.conflict_review;
+    assert.equal(capture.conflict_review.status, 'ready');
+    assert.equal(write.expected_sha256, hash(prior));
+    assert.ok(write.bytes.includes(prior));
+    const files = new Map([[decisionsPath, write.bytes], [capture.snapshot.path, capture.files[0].bytes]]);
+    const saved = readTicketSnapshot(files.get(capture.snapshot.path), capture.snapshot.path);
+    const resume = () => compareTicketSnapshots(saved, saved, conflictOwner(files, { authorization: null })).conflict_review;
+    assert.deepEqual(resume(), { status: 'recorded', pending, blockers: [], write: null });
+    const retry = createTicketSnapshot({ ...disputedTicket, conflicts: [first] }, conflictOwner(files, { authorization: null })).conflict_review;
+    assert.equal(retry.status, 'recorded');
+    assert.equal(retry.write, null);
+
+    const edited = Buffer.concat([write.bytes, Buffer.from('\r\nD-021 requires whole units.  ')]);
+    files.set(decisionsPath, edited);
+    const second = { ...first, source_refs: ['description', { path: decisionsPath, sha256: hash(edited), ref: 'D-021' }] };
+    const addition = createTicketSnapshot({ ...disputedTicket, conflicts: [first, second] }, conflictOwner(files)).conflict_review;
+    assert.equal(addition.status, 'ready');
+    assert.equal(addition.write.expected_sha256, hash(edited));
+    assert.deepEqual(addition.write.bytes.subarray(0, edited.length), edited);
+    files.set(decisionsPath, Buffer.concat([addition.write.bytes, Buffer.from('\nLater independent notes.\n')]));
+    assert.equal(resume().status, 'recorded');
+    assert.equal(resume().pending.length, 3);
+    const staleAddition = createTicketSnapshot({ ...disputedTicket, conflicts: [{ ...first, effect: 'A different proposed effect.' }] }, conflictOwner(files)).conflict_review;
+    assert.deepEqual(staleAddition.blockers, ['CONFLICT_SOURCE_UNVERIFIED']);
+    assert.equal(staleAddition.write, null);
+  }
+});
+
+test('stored conflicts reject edited decisions, arbitrary prefixes and locators outside the cited bytes', () => {
+  const prior = Buffer.from('# Decisions\r\nD-014 rejects decimals.\r\nKeep the complete document.  ');
+  const source = { path: decisionsPath, sha256: hash(prior), ref: 'D-014' };
+  const finding = { ...decimalConflict, source_refs: ['description', source] };
+  const capture = createTicketSnapshot({ ...disputedTicket, conflicts: [finding] }, conflictOwner(new Map([[decisionsPath, prior]])));
+  const written = capture.conflict_review.write.bytes.toString();
+  for (const change of [
+    written.replace('D-014 rejects decimals.', 'D-014 accepts decimals.'),
+    written.replace(source.sha256, hash(Buffer.from('# Decisions\r\nD-014 rejects decimals.'))),
+    written.replace('"ref": "D-014"', '"ref": "D-099"') + '\nD-099 is a later decision.\n',
+  ]) {
+    const files = new Map([[decisionsPath, Buffer.from(change)], [capture.snapshot.path, capture.files[0].bytes]]);
+    const result = compareTicketSnapshots(capture.snapshot, capture.snapshot,
+      conflictOwner(files, { source_versions: [{ path: decisionsPath, bytes: prior }] })).conflict_review;
+    assert.deepEqual(result.blockers, ['CONFLICT_SOURCE_UNVERIFIED']);
+    assert.equal(result.write, null);
+  }
+});
+
+test('stored conflicts reopen owner document versions while new findings require current bytes', () => {
+  const path = '.sdcorejs/specs/product/order-totals.md';
+  const prior = Buffer.from('# Totals\r\nAC-002 rejects decimals.\r\nInternal editorial notes.  ');
+  const current = Buffer.from('# Totals\nAC-003 accepts decimals.\n');
+  const finding = { ...decimalConflict, source_refs: ['description', { path, sha256: hash(prior), ref: 'AC-002' }] };
+  const input = { ...disputedTicket, conflicts: [finding] };
+  const capture = createTicketSnapshot(input, conflictOwner(new Map([[path, prior]])));
+  const { write, pending } = capture.conflict_review;
+  const files = new Map([[decisionsPath, write.bytes], [capture.snapshot.path, capture.files[0].bytes], [path, current]]);
+  const owner = source_versions => conflictOwner(files, { source_versions });
+  const resume = versions => compareTicketSnapshots(capture.snapshot, capture.snapshot, owner(versions)).conflict_review;
+  for (const versions of [undefined, [{ path: decisionsPath, bytes: prior }], [{ path, bytes: current }], [{ path, sha256: hash(prior) }]]) {
+    const result = resume(versions);
+    assert.deepEqual(result.blockers, ['CONFLICT_SOURCE_UNVERIFIED']);
+    assert.equal(result.write, null);
+  }
+  const versions = [{ path, bytes: prior }];
+  assert.deepEqual(resume(versions), { status: 'recorded', pending, blockers: [], write: null });
+  const retry = createTicketSnapshot(input, { ...owner(versions), authorization: null }).conflict_review;
+  assert.deepEqual(retry, resume(versions));
+  const stale = { ...finding, effect: 'A new finding against the old version.' };
+  const blocked = createTicketSnapshot({ ...input, conflicts: [stale] }, owner(versions)).conflict_review;
+  assert.deepEqual(blocked.blockers, ['CONFLICT_SOURCE_UNVERIFIED']);
+  assert.equal(blocked.write, null);
+  const newFinding = { ...finding, source_refs: ['description', { path, sha256: hash(current), ref: 'AC-003' }] };
+  const addition = createTicketSnapshot({ ...input, conflicts: [finding, newFinding] }, owner(versions)).conflict_review;
+  assert.equal(addition.status, 'ready');
+  assert.doesNotMatch(addition.write.bytes.toString(), /Internal editorial notes/u);
+  files.set(decisionsPath, addition.write.bytes);
+  files.delete(path);
+  assert.equal(resume([...versions, { path, bytes: current }]).status, 'recorded');
+  const forged = addition.write.bytes.toString().replace('"ref": "AC-002"', '"ref": "AC-003"');
+  files.set(decisionsPath, Buffer.from(forged));
+  assert.deepEqual(resume([...versions, { path, bytes: current }]).blockers, ['CONFLICT_SOURCE_UNVERIFIED']);
+});
+
+test('Markdown examples and comments cannot impersonate or obstruct recorded ticket conflicts', () => {
+  const capture = createTicketSnapshot({ ...disputedTicket, conflicts: [decimalConflict] }, conflictOwner(new Map()));
+  const text = capture.conflict_review.write.bytes.toString();
+  const block = text.slice(text.indexOf('```sdcorejs-ticket-conflict'));
+  const files = new Map([[capture.snapshot.path, capture.files[0].bytes]]);
+  const review = () => compareTicketSnapshots(capture.snapshot, capture.snapshot, conflictOwner(files)).conflict_review;
+  for (const [open, close] of [['````markdown', '````'], ['<!--', '-->']]) {
+    const example = '\uFEFF' + open + '\r\n' + block.replaceAll('\n', '\r\n') + close;
+    files.set(decisionsPath, Buffer.from(example));
+    assert.deepEqual(review(), { status: 'none', pending: [], blockers: [], write: null });
+    const placeholder = '\uFEFF' + open + '\n```sdcorejs-ticket-conflict\n{placeholder}\n```\n' + close;
+    files.set(decisionsPath, Buffer.from(placeholder));
+    const real = createTicketSnapshot({ ...disputedTicket, conflicts: [decimalConflict] }, conflictOwner(files)).conflict_review;
+    assert.equal(real.status, 'ready');
+    assert.ok(real.write.bytes.includes(Buffer.from(placeholder)));
+    files.set(decisionsPath, real.write.bytes);
+    assert.equal(review().status, 'recorded');
+    assert.deepEqual(review().pending, capture.conflict_review.pending);
+  }
+});
+
+test('a live conflict needs a complete block and a visible append position', () => {
+  for (const text of ['```sdcorejs-ticket-conflict\n{}', '```sdcorejs-ticket-conflict\n{}\n```', '````markdown\nExample', '<!-- Unfinished comment']) {
+    const files = new Map([[decisionsPath, Buffer.from(text)]]);
+    const review = createTicketSnapshot({ ...disputedTicket, conflicts: [decimalConflict] }, conflictOwner(files)).conflict_review;
+    assert.equal(review.status, 'pending', text);
+    assert.equal(review.write, null);
+  }
+});
+
 test('conflict review retains a previously recorded finding when another input is incomplete', () => {
   const original = createTicketSnapshot({ ...disputedTicket, conflicts: [decimalConflict] }, conflictOwner(new Map()));
   const stored = new Map([[decisionsPath, original.conflict_review.write.bytes], [original.snapshot.path, original.files[0].bytes]]);

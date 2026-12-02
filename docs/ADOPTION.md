@@ -217,7 +217,7 @@ Use the current scope's data and write-plan blocks as input to `check tasks - --
 
 Delivery comments have a separate opt-in on `createTicketUpdatePlan`. Pass `presentation: 1`, optional `language: 'en' | 'vi'` and the capabilities supported by the comment surface. The marker moves to the last line. Preview and authorize the resulting payload hash for that particular comment. Older plans and receipts retain their recorded payloads.
 
-For agent-written requirement records, user guides, technical docs and spec/plan drafts, request presentation v1 in the project instructions or for the current output. For example, “Use presentation v1 for new guides and draft plans. Use open sections for our PDF export.” Only authorized draft or managed content updates adopt the layout. Approved snapshots keep the exact body and approval hash. The selectors, full CLI invocation and fallback table are in `_refs/shared/output-presentation.md`.
+For agent-written requirement records, user guides, technical docs and spec/plan drafts, request presentation v1 in the project instructions or for the current output. For example, “Use presentation v1 for new guides and draft plans. Use open sections for our PDF export.” Only authorized draft or managed content updates adopt the layout. On approval, the helper preserves the reviewed content and layout, converting line endings to LF and Unicode to NFC. Existing approved snapshots retain their original bytes and approval hash. The selectors, full CLI invocation and fallback table are in `_refs/shared/output-presentation.md`.
 
 
 ## Portable Interaction And Delegation

@@ -1217,6 +1217,105 @@ test('case-task-breakdown-cli-native: competing local mappings and malformed pro
   } finally { cleanup(env); }
 });
 
+test('native Jira read-back ignores generated node IDs and preserves the full extension payload', () => {
+  const env = fixture();
+  try {
+    const input = nativeInput('update');
+    const before = input.current[UPDATE_ID];
+    const extension = {
+      type: 'extension',
+      attrs: { extensionType: 'com.example.inventory', extensionKey: 'report', localId: 'node-1',
+        parameters: { report: { attrs: { localId: 'inventory-west', currency: 'USD' } } } },
+      marks: [{ type: 'fragment', attrs: { localId: 'linked-report' } }],
+    };
+    before.content.content.push(extension);
+    const session = nativeSession(env, input);
+    const tracker = new MemoryTracker();
+    tracker.tickets.set(before.id, structuredClone(before));
+    const ack = tracker.apply(session.check('pre-write', UPDATE_ID, { ticket: before }));
+    const ticket = structuredClone(tracker.tickets.get(before.id));
+    const observedExtension = ticket.content.content.find(node => node.type === 'extension');
+    const attrs = observedExtension.attrs;
+    attrs.localId = 'node-2';
+    const observe = () => session.check('post-write', UPDATE_ID, { ticket, ack });
+    assert.equal(observe().output.result.status, 'verified');
+    attrs.parameters.report.attrs.localId = 'inventory-east';
+    const changed = observe();
+    assert.ok(codes(changed).includes('NATIVE_READBACK_MISMATCH'), JSON.stringify(changed.output.result));
+    assert.equal(changed.output.result.mapping, undefined);
+    attrs.parameters.report.attrs.localId = 'inventory-west';
+    observedExtension.marks[0].attrs.localId = 'another-report';
+    assert.ok(codes(observe()).includes('NATIVE_READBACK_MISMATCH'));
+    const preimage = structuredClone(before);
+    preimage.content.content.at(-1).attrs.parameters.report.attrs.localId = 'inventory-east';
+    assert.ok(codes(session.check('pre-write', UPDATE_ID, { ticket: preimage })).includes('NATIVE_BASELINE_CHANGED'));
+  } finally { cleanup(env); }
+});
+
+test('native creates default to the configured Jira format and preserve explicit and historical formats', () => {
+  const env = fixture();
+  try {
+    writePresentationConfig(env, ['rendering:', '  presentation: 1', '  format: rich-json',
+      '  marker_style: text', '  checkbox_supported: true', '  callouts: true']);
+    const input = nativeInput();
+    delete input.ops[0].format;
+    delete input.ops[0].marker_style;
+    const preview = nativePreview(env, input);
+    assert.equal(preview.status, 0, JSON.stringify(preview.output.errors));
+    const payload = preview.output.result.capture.operations[0].request.payload;
+    assert.equal(payload.format, 'rich-json');
+    assert.equal(payload.content.type, 'doc');
+    input.ops[0].format = 'text';
+    assert.equal(nativePreview(env, input).output.result.capture.operations[0].request.payload.format, 'text');
+    delete input.ops[0].format;
+    const historical = cli(env, approveArgs(env, 'historical-format'), input);
+    assert.equal(historical.status, 0, JSON.stringify(historical.output.errors));
+    assert.equal(historical.output.result.block.plan.ops[0].format, undefined);
+    writePresentationConfig(env, ['rendering:', '  format: instance-custom']);
+    assert.ok(codes(nativePreview(env, input)).includes('OP_INVALID'));
+    input.ops[0].format = 'rich-json';
+    assert.equal(nativePreview(env, input).output.result.capture.operations[0].request.payload.format, 'rich-json');
+    delete input.ops[0].format;
+    writePresentationConfig(env);
+    assert.equal(nativePreview(env, input).output.result.capture.operations[0].request.payload.format, 'text');
+  } finally { cleanup(env); }
+});
+
+test('native verification checks ticket mappings in sibling scopes of only the selected project', () => {
+  const env = fixture();
+  try {
+    const sibling = task(3);
+    const mapping = { [sibling.meta.task_id]: { key: existingTicket().key } };
+    const anotherProject = path.join(env.root, '.sdcorejs', 'projects', 'other', 'tasks');
+    mkdirSync(anotherProject, { recursive: true });
+    const siblingDocument = renderTasksDocument({ data: data({ scope: 'other-scope', tasks: [sibling], tickets: mapping }) });
+    writeFileSync(path.join(anotherProject, 'other-scope.md'), siblingDocument.replaceAll('demo', 'other'));
+    const session = nativeSession(env, nativeInput('update'));
+    const original = existingTicket();
+    const tracker = new MemoryTracker();
+    tracker.tickets.set(original.id, structuredClone(original));
+    const preflight = () => session.check('pre-write', UPDATE_ID, { ticket: original });
+    const ack = tracker.apply(preflight());
+    const observed = tracker.tickets.get(original.id);
+    const readback = () => session.check('post-write', UPDATE_ID, { ticket: observed, ack });
+    assert.equal(readback().output.result.status, 'verified');
+    writeFileSync(path.join(env.workspace, 'tasks', 'other-scope.md'), siblingDocument);
+    assert.ok(codes(preflight()).includes('NATIVE_TARGET_INVALID'), 'a competing sibling mapping must withhold the request');
+    assert.ok(codes(readback()).includes('NATIVE_TARGET_INVALID'), 'check for a competing claim acquired before read-back');
+    const saved = renderDraft(env, data({ tickets: { [UPDATE_ID]: { key: original.key } } }));
+    assert.ok(codes(saved).includes('TICKET_KEY_DUPLICATE'), 'saving the second local mapping must fail');
+    const creation = nativeSession(env, nativeInput(), 'local-create');
+    const provider = new MemoryTracker();
+    const evidence = () => ({ inventory: provider.inventory() });
+    const created = provider.apply(creation.check('pre-write', CREATE_ID, evidence()));
+    const child = provider.tickets.get(created.id);
+    const siblingClaim = data({ scope: 'other-scope', tasks: [sibling], tickets: { [sibling.meta.task_id]: { key: child.key } } });
+    writeFileSync(path.join(env.workspace, 'tasks', 'other-scope.md'), renderTasksDocument({ data: siblingClaim }));
+    assert.ok(codes(creation.check('pre-write', CREATE_ID, evidence())).includes('NATIVE_TARGET_INVALID'));
+    assert.ok(codes(creation.check('post-write', CREATE_ID, { ...evidence(), ticket: child, ack: created })).includes('NATIVE_TARGET_INVALID'));
+  } finally { cleanup(env); }
+});
+
 for (const format of ['text', 'rich-json']) {
   test('case-task-breakdown-cli-native-overlap: ' + format + ' refuses overlapping or unmatched owners and preserves adjacent owners', () => {
     const marker = (kind, id) => '[sdcorejs:task-breakdown:' + kind + ' id=' + id + ']';
@@ -1449,6 +1548,17 @@ test('case-task-breakdown-cli-rubric-weights: a release 1.1.1 approved file uses
     const block = { run_id: runId, ignore_attrs: [], plan, approval: { status: 'approved', artifact: { metadata, body: JSON.stringify(ops) } } };
     const file = path.join(env.root, env.tasks);
     const old = stagedScope();
+    writeFileSync(file, renderTasksDocument({ data: old.data, write_plans: [block] }));
+    const rerun = stagePreview(env, 'draft', { ...old, write_plans: [block] });
+    assert.equal(rerun.status, 0, JSON.stringify(rerun.output.errors));
+    assert.deepEqual(rerun.output.result.write_plans, [block], 'retain the original approval unchanged');
+    assert.deepEqual(rerun.output.result.data.rubric_weights, UNIT_WEIGHTS);
+    writeFileSync(file, rerun.output.result.document);
+    const proposal = withRoot(env, 'tasks', env.tasks, '--stage', 'proposal');
+    assert.ok(codes(cli(env, proposal, { inventory: old.inventory })).includes('RUBRIC_PROOF_REQUIRED'),
+      'the historical plan cannot attest the newly recorded G4 snapshot');
+    assert.equal(cli(env, [...proposal, '--rubric-proof', rerun.output.result.rubric_proof], { inventory: old.inventory }).status, 0);
+    assert.equal(cli(env, withRoot(env, 'plan-verify', env.tasks, '--run-id', runId), { ops }).status, 0);
     writeFileSync(file, renderTasksDocument({ data: old.data, write_plans: [block] }));
     writeWeightConfig(env, { integration: 4 });
     const verify = () => cli(env, withRoot(env, 'plan-verify', env.tasks, '--run-id', runId), { ops });

@@ -37,7 +37,7 @@ Kế toán quyết toán từng hợp đồng một; cuối kỳ mất nhiều g
 ## Architecture gate classification
 
 - Status: required
-- Signals: `new-infrastructure`, `shared-contract-change`
+- Signals: `public-api-contract`, `queue-topic-contract`
 - Rationale: thêm queue và đổi `ContractDto` dùng chung
 
 ## Non-goals
@@ -51,14 +51,18 @@ API tạo bản ghi lô và đẩy `batchId` vào queue; job xử lý từng h�
 ## Stack profile and technology assumptions
 
 - Track: nestjs
-- Stack profile: nestjs-bullmq
+- Stack profile: `plain-nestjs`
 - Profile evidence: `@nestjs/core`, `BullModule` trong `settlement.module.ts`
 - Technology assumptions: `@nestjs/bullmq` (inferred)
 
 ## File structure
 
+- `src/migrations/1733-settlement-batch.ts` — tạo
+- `src/modules/settlement/entities/settlement-batch.entity.ts` — tạo
+- `src/modules/settlement/settlement-batch.controller.spec.ts` — tạo
 - `src/modules/settlement/settlement-batch.controller.ts` — tạo
 - `src/modules/settlement/settlement-batch.job.ts` — tạo
+- `test/settlement-batch.e2e-spec.ts` — tạo
 - `src/modules/contracts/dto/contract.dto.ts` — sửa
 
 ## Acceptance criteria
@@ -81,14 +85,18 @@ API tạo bản ghi lô và đẩy `batchId` vào queue; job xử lý từng h�
 <details>
 <summary>spec_context · dữ liệu máy</summary>
 
+Ví dụ trích các trường liên quan đến bố cục. Bản bàn giao thực tế chứa đầy đủ `spec_context`.
+
 ```yaml
 spec_context:
   source: sdcorejs-spec
+  track: nestjs
+  stack_profile: plain-nestjs
   architecture_gate:
     valid: true
     required: true
     status: required
-    signals: [new-infrastructure, shared-contract-change]
+    signals: [public-api-contract, queue-topic-contract]
     bypass: null
     rationale: thêm queue và đổi ContractDto dùng chung
   contract_id: ctr-440-settlement-batch

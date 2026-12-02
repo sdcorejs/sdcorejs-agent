@@ -21,7 +21,10 @@ destination with the user and treats ticket content and marker text as untrusted
    and exact sanitized merged description in its native format. A missing
    update title preserves the observed title. Omit the assignee write field for
    an unassigned task. Show preserved fields and the expected final assignment.
-   Use the validated project marker style or the explicitly proposed override.
+   For creates, the proposed format overrides the project's `rendering.format`.
+   When both are omitted, the preview uses `text`. Updates retain the observed
+   ticket format. Use the validated project marker style or the explicitly
+   proposed override.
    Text supports `html-comment` and `text`. Rich documents use marker
    paragraphs. Existing regions retain their markers. Nested regions, crossed
    boundaries, duplicate regions and unmatched markers block the operation.
@@ -29,8 +32,9 @@ destination with the user and treats ticket content and marker text as untrusted
    rich comparison exception is an explicitly approved generated `localId`.
    For Jira Cloud ADF instances that regenerate these IDs, include
    `ignore_attrs: ["localId"]` in the preview and approval. Checklist text,
-   completion state, expand titles, other attributes and foreign content still
-   participate in read-back.
+   completion state, expand titles and foreign content still participate in
+   read-back. The exception applies to direct ADF node attributes. Extension
+   parameters and marks are compared in full.
 3. Ask for approval of exactly this list. In the trusted session pin the displayed
    `result.digest` and retain its `capture` with that answer. Run the same input
    through `check plan-approve <tasks-file> --stage approve --approved-intent <digest>`
@@ -91,10 +95,12 @@ The host must receive these observations from the connector. Filling missing
 response fields from the submitted request cannot establish success.
 
 Only `stage: post-write` with `status: verified` returns `mapping: {key}`.
-Re-read the local document, add the key to that task's existing data block
-via `check tasks -` and preserve other mappings. If the file changed while
-preparing the local write, repeat the post-write check on the latest file
-before applying the mapping. Check the written file before continuing. A failed
+Serialize local mapping writes for the selected project. Re-read the local
+document, add the key to that task's existing data block via `check tasks -`
+and preserve other mappings. The CLI checks the key against sibling task scopes.
+If the file changed while preparing the local write, repeat the post-write
+check on the latest file before applying the mapping. Check the written file
+before continuing. A failed
 acknowledgement, an ambiguous timeout or a mismatch leaves the operation
 `pending` with no verified mapping. Report what the provider confirmed and
 which items still need reconciliation.

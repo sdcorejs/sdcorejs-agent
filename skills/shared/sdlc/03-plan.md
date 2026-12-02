@@ -208,7 +208,7 @@ approval and execution, and a fourth round is forbidden.
 
 ### 3. Draft the plan
 
-Load `_refs/shared/output-presentation.md` for a plan draft when the project requests presentation v1. Approval preserves the draft verbatim.
+Load `_refs/shared/output-presentation.md` for a plan draft when the project requests presentation v1.
 
 Read `_refs/sdlc/plan-template.md` when producing the plan. Its `plan_context`
 is the canonical producer shape; verification commands live at
@@ -224,8 +224,9 @@ project's rendering capabilities and thresholds. Use `task_count`,
 `approval_required` from the dependency, environment and migration changes
 whose `approval_required` is true. Show those specific changes in the alert
 before execution. Apply only the selected blocks and fallbacks in the draft
-template. Approval copies the draft verbatim. A rendering preference cannot
-trigger a rewrite of an approved snapshot.
+template. Include the reviewed draft and its layout in the approved contract.
+The helper stores the approved body with LF line endings and Unicode NFC.
+Leave existing approved snapshots untouched when the project changes its preference.
 
 ### 4. Self-review before showing the user
 Fix the plan before presenting if any checklist item fails:
@@ -330,7 +331,7 @@ Explicit Approve or current scoped delegation:
    The approved plan has exactly one parent: the approved architecture when
    required, otherwise the approved spec. Verify the resulting graph rather
    than copying or recomputing any approval hash.
-4. Build final `plan_context` with the approved path/hash, write scope,
+4. Build final `plan_context` from the stored body with the approved path/hash, write scope,
    verification and package-manager evidence, parallel candidates,
    dependency/env/migration boundaries, and change control; then run
    `validateArchitecturePlanHandoff` against the verified approved snapshot.

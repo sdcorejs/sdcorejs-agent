@@ -218,6 +218,52 @@ test('waiting and available dependencies and mixed confirmations retain evidence
   }
 });
 
+test('task previews retain header-only sources and evidence accompanying confirmation tables', () => {
+  const url = 'https://docs.example.test/units';
+  for (const status of ['yes', 'no']) {
+    const raw = editedTask(TASKS.blocked, {
+      sources: 'None',
+      confirmations: ['| Question | Owner | Assumption | Blocking |', '|---|---|---|---|',
+        `| Which unit? | PO | Pieces | ${status} |`, '', `Check the [decision record](${url}) before changing the unit.`].join('\n'),
+    }, { meta: { ...TASKS.blocked.meta, source_refs: ['DEMO-10', 'PRD-CHAPTER-DELTA'] } });
+    const task = selectedTask(raw);
+    const markdown = renderTaskV1(task);
+    for (const value of ['DEMO-10', 'PRD-CHAPTER-DELTA', `[decision record](${url})`, 'Which unit?']) {
+      assert.ok(markdown.includes(value), value);
+    }
+    const rich = renderTaskV1(task, { format: 'rich-json' });
+    const visible = [], links = [];
+    walk(rich, node => {
+      if (node.type === 'text') visible.push(node.text);
+      for (const mark of node.marks ?? []) if (mark.type === 'link') links.push(mark.attrs.href);
+    });
+    for (const value of ['DEMO-10', 'PRD-CHAPTER-DELTA', 'Which unit?', 'decision record']) {
+      assert.ok(visible.join(' ').includes(value), value);
+    }
+    assert.ok(links.includes(url));
+  }
+});
+
+test('the visible label of a linked blocking flag selects the status and both previews retain its evidence', () => {
+  const url = 'https://docs.example.test/rules/current';
+  for (const [label, blocked] of [['Yes', true], ['Có', true], ['No', false]]) {
+    const source = editedTask(TASKS.small, { confirmations: [
+      '| Question | Owner | Assumption | Blocking |', '|---|---|---|---|',
+      `| Inventory unit? | Lea | Use pallets | [${label}](${url}) |`,
+    ].join('\n') });
+    assert.equal(deriveTaskSignals(source).blocking_confirmations, Number(blocked));
+    const task = selectedTask(source);
+    const markdown = renderTaskV1(task);
+    assert.equal(markdown.includes('**Blocked**'), blocked);
+    assert.ok(markdown.includes(`[${label}](${url})`));
+    const links = [];
+    walk(renderTaskV1(task, { format: 'rich-json' }), node => {
+      if (node.text === label) links.push(...(node.marks ?? []).filter(mark => mark.type === 'link'));
+    });
+    assert.ok(links.some(mark => mark.attrs.href === url));
+  }
+});
+
 test('checked criteria and work items become plain lists throughout when checkboxes are unsupported', () => {
   const raw = editedTask(TASKS.blocked, { done_criteria: '- [ ] Review state\n- [x] Validate links', work_items: '- [x] Keep names\n- [ ] Check report' });
   const task = selectedTask(raw);

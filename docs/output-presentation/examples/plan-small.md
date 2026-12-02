@@ -22,6 +22,8 @@ Thêm "Đã chọn N hợp đồng" vào thanh thao tác của danh sách hợp 
 <details>
 <summary>plan_context · dữ liệu máy</summary>
 
+Ví dụ trích các trường của `plan_context` từ bàn giao đã duyệt. Bản bàn giao để thực thi có đầy đủ thông tin.
+
 ```yaml
 plan_context:
   schema_version: 2

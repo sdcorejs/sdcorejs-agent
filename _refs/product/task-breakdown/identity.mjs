@@ -195,7 +195,7 @@ function richRegionsFor(doc, taskId) {
   return parseOwnedRichRegions(doc).filter((region) => region.task_id === taskId);
 }
 
-/** Drop attributes the tracker regenerates by itself (for example local node ids) and sort keys. */
+/** Historical schema-v1 fingerprints retain their original recursive normalization. */
 function canonicalNode(value, ignoreAttrs) {
   if (Array.isArray(value)) return value.map((item) => canonicalNode(item, ignoreAttrs));
   if (!value || typeof value !== 'object') return value;
@@ -209,6 +209,20 @@ function canonicalNode(value, ignoreAttrs) {
     output[key] = canonicalNode(value[key], ignoreAttrs);
   }
   return output;
+}
+
+// ADF nodes have child nodes in content. Extension parameters and mark attributes
+// may contain application data with the same property names as ADF node IDs.
+function readbackNode(node, ignoreAttrs) {
+  if (!ignoreAttrs.length || !node || typeof node !== 'object') return node;
+  const result = { ...node };
+  if (Array.isArray(node.content)) result.content = node.content.map(child => readbackNode(child, ignoreAttrs));
+  if (node.attrs && typeof node.attrs === 'object' && !Array.isArray(node.attrs)) {
+    const attrs = Object.fromEntries(Object.entries(node.attrs).filter(([name]) => !ignoreAttrs.includes(name)));
+    if (Object.keys(attrs).length) result.attrs = attrs;
+    else delete result.attrs;
+  }
+  return result;
 }
 
 /** Plain text of rich nodes; block nodes are separated by new lines. */
@@ -274,14 +288,15 @@ function readbackParts(format, current, taskId, ignoreAttrs) {
   if (text && typeof current !== 'string') throw new TypeError('text content must be a string');
   const found = text ? regionsFor(current, taskId) : richRegionsFor(current, taskId);
   const [region] = found;
-  const source = text ? current : current.content;
+  const document = text ? current : readbackNode(current, ignoreAttrs);
+  const source = text ? document : document.content;
   const start = region?.start ?? source.length;
   const end = region ? region.end + (text ? 0 : 1) : start;
   const inside = region ? source.slice(start, end) : null;
   const before = source.slice(0, start);
   const after = source.slice(end);
   if (text) return { inside, outside: [before, after] };
-  return canonicalNode({ inside, outside: [{ ...current, content: before }, after] }, ignoreAttrs);
+  return { inside, outside: [{ ...document, content: before }, after] };
 }
 
 /** Compare a read-back with the complete merge replayed from the approved preimage. */
@@ -294,7 +309,7 @@ export function compareMergedTickets({ format, expected, current, task_id: taskI
 }
 
 /** Bind the complete pre-write content, allowing only the chosen generated attributes. */
-export function ticketContentDigest({ format, current, task_id: taskId, ignore_attrs: ignoreAttrs }) {
+export function ticketContentDigest({ format, current, task_id: taskId, ignore_attrs: ignoreAttrs = [] }) {
   assertFormat(format);
   return exactDigest(readbackParts(format, current, taskId, ignoreAttrs));
 }

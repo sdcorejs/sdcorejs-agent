@@ -22,7 +22,7 @@ const blockTags = new Set(('address article aside base basefont blockquote body 
   'fieldset figcaption figure footer form frame frameset h1 h2 h3 h4 h5 h6 head header hgroup hr html iframe legend li link main menu ' +
   'menuitem nav noframes ol optgroup option p param search section summary table tbody td tfoot th thead title tr track ul').split(' '));
 
-function htmlBlockEnd(line) {
+export function htmlBlockEnd(line) {
   const raw = /^ {0,3}<(pre|code|script|style|textarea)(?=[\s>]|$)/iu.exec(line);
   if (raw) return '</' + raw[1].toLowerCase() + '>';
   if (/^ {0,3}<\?/u.test(line)) return '?>';
@@ -47,29 +47,40 @@ function opensComment(line) {
 }
 
 /**
- * Read closed top-level fences from normalized Markdown. A longer outer fence
- * owns its examples. Indented code, quoted lines and raw HTML are not fences.
+ * Read top-level fenced blocks. Offsets normally index LF-normalized Markdown.
+ * A writer can request original string offsets and notice an unfinished fence.
+ * Quoted examples, indented code and raw HTML are excluded.
  */
-export function findFencedBlocks(markdown) {
-  const text = normalize(markdown);
+export function findFencedBlocks(markdown, { sourceOffsets = false, includeUnclosed = false } = {}) {
+  if (typeof markdown !== 'string') throw new TypeError('markdown must be a string');
+  const text = sourceOffsets ? markdown : normalize(markdown);
   const blocks = [];
   let open = null;
   let htmlEnd = null;
-  let offset = 0;
-  for (const line of text.split('\n')) {
-    const start = offset;
-    offset += line.length + 1;
-    const delimiter = /^ {0,3}(`{3,}|~{3,})(.*)$/u.exec(line);
+
+  function finish(bodyEnd, end, closed) {
+    let raw = normalize(text.slice(open.bodyStart, bodyEnd));
+    if (closed && raw.endsWith('\n')) raw = raw.slice(0, -1);
+    if (open.indent) raw = raw.replace(new RegExp(`^ {1,${open.indent}}`, 'gmu'), '');
+    const block = { info: open.info, index: open.index, end, raw };
+    if (includeUnclosed) block.closed = closed;
+    blocks.push(block);
+    open = null;
+  }
+
+  for (const match of text.matchAll(/([^\r\n]*)(?:\r\n|[\r\n]|$)/gu)) {
+    const line = match[1];
+    const start = match.index;
+    const delimiter = /^( {0,3})(`{3,}|~{3,})(.*)$/u.exec(line);
     if (open) {
-      if (delimiter && delimiter[1][0] === open.fence[0] && delimiter[1].length >= open.fence.length && !delimiter[2].trim()) {
-        blocks.push({ info: open.info, index: open.index, end: offset - 1, raw: text.slice(open.bodyStart, Math.max(open.bodyStart, start - 1)) });
-        open = null;
+      if (delimiter && delimiter[2][0] === open.fence[0] && delimiter[2].length >= open.fence.length && !delimiter[3].trim()) {
+        finish(start, start + line.length, true);
       }
       continue;
     }
     if (htmlEnd === '' && !line.trim()) htmlEnd = null;
-    if (htmlEnd === null && delimiter && !(delimiter[1][0] === '`' && delimiter[2].includes('`'))) {
-      open = { fence: delimiter[1], info: delimiter[2].trim(), index: start, bodyStart: offset };
+    if (htmlEnd === null && delimiter && !(delimiter[2][0] === '`' && delimiter[3].includes('`'))) {
+      open = { indent: delimiter[1].length, fence: delimiter[2], info: delimiter[3].trim(), index: start, bodyStart: start + match[0].length };
       continue;
     }
     if (htmlEnd === null) {
@@ -84,6 +95,7 @@ export function findFencedBlocks(markdown) {
       if (end >= 0) htmlEnd = opensComment(line.slice(end + htmlEnd.length)) ? '-->' : null;
     }
   }
+  if (open && includeUnclosed) finish(text.length, text.length, false);
   return blocks;
 }
 

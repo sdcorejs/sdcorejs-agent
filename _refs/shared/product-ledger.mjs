@@ -12,6 +12,9 @@ import {
 } from './artifact-paths.mjs';
 import { resolveArtifactOwner } from './repository-contract.mjs';
 import { systemRegistry } from './system-registry.mjs';
+import { parseApprovedFrontmatter, verifyApprovedArtifact } from './approved-artifact.mjs';
+import { extractContextBlock } from './context-block.mjs';
+import { validateDecisionCoverage } from './decision-coverage.mjs';
 import { checkCompactSeed, eligibleCompactScope, readCompactPrd } from '../product/compact-seed.mjs';
 export { planProductCompactExpansion } from '../product/compact-seed.mjs';
 
@@ -454,27 +457,71 @@ export function validateProductLedger(
   };
 }
 
-function lacksSpecContractForDelivery({ metadata, traceability }) {
+function approvedTicketCriteria(artifact, metadata, parseYaml) {
+  const { metadata: spec, approval_hash } = verifyApprovedArtifact(artifact);
+  const pinned = metadata.parent_references.some(ref => ref.artifact_kind === 'spec' &&
+    ref.repository_id === spec.owner_repository_id && ref.artifact_id === spec.artifact_id &&
+    ref.revision === spec.source_revision && ref.approval_hash === approval_hash);
+  if (!pinned || spec.artifact_kind !== 'spec' || spec.contract_id !== metadata.contract_id ||
+      spec.repository_relative_path !== metadata.source_spec || (spec.status !== undefined && spec.status !== 'approved')) {
+    throw new Error('The approved Spec does not match the ledger contract, source and parent pin.');
+  }
+  let coverage = spec.decision_coverage;
+  const block = extractContextBlock(artifact.body, 'spec_context');
+  if (block.ok) {
+    const context = parseYaml(block.block.raw).spec_context;
+    const identities = { source: 'sdcorejs-spec', contract_id: spec.contract_id, owner_repository_id: spec.owner_repository_id };
+    const conflictingIdentity = Object.entries(identities).some(([key, value]) => Object.hasOwn(context, key) && context[key] !== value);
+    const conflictingCoverage = coverage && ['schema_version', 'revision', 'records', 'history'].some(key =>
+      stableJson(coverage[key]) !== stableJson(context.decision_coverage?.[key]));
+    if (conflictingIdentity || conflictingCoverage ||
+        (context.approved_spec_path && context.approved_spec_path !== spec.repository_relative_path) ||
+        (context.approved_spec_hash && context.approved_spec_hash !== approval_hash)) {
+      throw new Error('The signed Spec context and protected metadata disagree.');
+    }
+    coverage = context.decision_coverage;
+  } else if (block.code !== 'CONTEXT_BLOCK_MISSING') {
+    throw new Error('The approved Spec has ambiguous context.');
+  }
+  const result = validateDecisionCoverage(coverage, { stage: 'spec' });
+  if (!result.valid) return new Map();
+  const requirements = new Set(result.records.filter(record => record.type === 'requirement' && record.status === 'active' &&
+    record.owner_repository_id === metadata.owner_repository_id &&
+    (record.owner_module_id === null || record.owner_module_id === metadata.owner_module_id)).map(record => record.id));
+  return new Map(result.records.filter(record => record.type === 'acceptance-criterion' && record.verification_kind !== 'deferred')
+    .map(record => [record.id, record.requirement_refs.filter(id => requirements.has(id))]));
+}
+
+function specDeliveryGaps({ metadata, traceability }, approvedSpec, parseYaml) {
   const claimed = metadata.approval_hash ? traceability : traceability.filter(row => row.delivery_status === 'verified');
-  if (!claimed.length) return false;
+  if (!claimed.length) return [];
+  const missingContract = [{ code: 'SPEC_CONTRACT_REQUIRED', field: 'contract_id' }];
   const declaredSpec = typeof metadata.source_spec === 'string' ? metadata.source_spec.trim().toLowerCase() : metadata.source_spec;
   if (metadata.contract_id.trim().toLowerCase().startsWith('draft-contract:') ||
-      declaredSpec === 'none' || declaredSpec === '' || declaredSpec === null) return true;
-
-  const pinnedSpec = metadata.parent_references.some(ref => ref.artifact_kind === 'spec');
-  return !pinnedSpec && claimed.some(({ requirement_ref: source }) =>
+      declaredSpec === 'none' || declaredSpec === '' || declaredSpec === null) return missingContract;
+  const ticketRows = claimed.filter(({ requirement_ref: source }) =>
     source.artifact_kind === 'ticket-snapshot' || /^ticket(?:-snapshot)?:/iu.test(source.artifact_id.trim()));
+  if (!ticketRows.length) return [];
+  let criteria;
+  try { criteria = approvedTicketCriteria(approvedSpec, metadata, parseYaml); }
+  catch { return ticketRows.map(row => ({ ...missingContract[0], acceptance_criterion_id: row.acceptance_criterion_id })); }
+  return ticketRows.filter(row => {
+    const requirements = criteria.get(row.acceptance_criterion_id);
+    return !requirements?.length || (/^R-\d+$/u.test(row.requirement_id) && !requirements.includes(row.requirement_id));
+  }).map(row => ({ code: 'SPEC_CRITERION_UNVERIFIED', acceptance_criterion_id: row.acceptance_criterion_id }));
 }
 
 /** Assess a persisted ledger against observed revisions without rewriting its history. */
-export function assessProductLedger(input, { repository_revisions: revisions = {} } = {}) {
+export function assessProductLedger(input, {
+  repository_revisions: revisions = {},
+  approved_spec: approvedSpec,
+  parse_yaml: parseYaml = parseApprovedFrontmatter,
+} = {}) {
   const validated = validateProductLedger(input);
   const gaps = [...validated.errors];
   if (!input?.metadata?.artifact_hash) gaps.push({ code: 'ARTIFACT_HASH_REQUIRED' });
   if (gaps.length) return { ready: false, verdict: 'blocked', gaps };
-  if (lacksSpecContractForDelivery(validated)) {
-    gaps.push({ code: 'SPEC_CONTRACT_REQUIRED', field: 'contract_id' });
-  }
+  gaps.push(...specDeliveryGaps(validated, approvedSpec, parseYaml));
   let blocked = gaps.length > 0;
   for (const row of validated.traceability) {
     const id = row.acceptance_criterion_id;

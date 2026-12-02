@@ -223,6 +223,13 @@ function normalizedWord(value) {
   return String(value ?? '').replace(/[*_`]/gu, '').trim().toLowerCase();
 }
 
+/** A confirmation flag may link its visible label to the source of the decision. */
+export function isBlockingConfirmation(value) {
+  const cell = normalizedWord(value);
+  const link = /^\[([^\]\n]+)\]\((?:[^\s()<>]|\([^\s()<>]*\))*\)$/u.exec(cell);
+  return YES_VALUES.has((link?.[1] ?? cell).trim());
+}
+
 function isNone(content) {
   return NONE_VALUES.has(normalizedWord(content));
 }
@@ -274,7 +281,7 @@ export function deriveTaskSignals(task, { siblings = [], ticket_key: ticketKey =
   const dependencies = taskTableRows(content('dependencies'));
   const waiting = dependencies.filter((row) => WAITING_VALUES.has(normalizedWord(row[2])));
   const confirmations = taskTableRows(content('confirmations'));
-  const blocking = confirmations.filter((row) => YES_VALUES.has(normalizedWord(row[3])));
+  const blocking = confirmations.filter((row) => isBlockingConfirmation(row[3]));
   const downstream = downstreamTasks(task, siblings, ticketKey).length;
   const states = sourcedStates(task);
   return {

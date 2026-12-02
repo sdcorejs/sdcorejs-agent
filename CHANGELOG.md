@@ -7,6 +7,14 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+## 1.1.2 — 2026-12-02
+
+- Product checks ticket-derived acceptance criteria against the approved Spec for the same contract. Compact Seed checks that the visible PRD and ledger cover the same criteria. Conflicts that cite the decisions file can be read back after an append, and examples in that file stay out of the decision history.
+
+- Jira task previews keep source references and decision links alongside blocking questions. Tracker verification checks application data inside Jira extensions, catches duplicate ticket mappings across task files, and respects the project's rich-text setting for new tickets. Existing unit-weight approvals still work when drafting again.
+
+- File-backed Spec and Plan recovery reads indented Markdown context blocks and detects duplicate copies before execution.
+
 - The installed Documentation, Spec, Plan, and Execute Plan skills now list SDCoreJS as their author.
 
 - Opt in to evidence-based task layouts with `rendering.presentation: 1` and to delivery comments with `presentation: 1`. Task and delivery previews surface blockers, manual ACs and screen evidence with plain fallbacks. New requirement records, guides, technical docs and spec/plan drafts can use the same layout rules. `check presentation -` previews the blocks, and the context reader verifies the draft data wherever it appears. Approved snapshots keep their original bytes. Jira previews keep blocking questions and evidence links when tasks use standard Markdown tables and checklists.

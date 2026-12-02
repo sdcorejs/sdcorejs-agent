@@ -138,13 +138,14 @@ rendered text before the data block must ignore the wrapper lines. See [Renderin
 - Diagrams come only from evidence with a declared trigger. No decorative
   diagrams.
 
-### Approved artifacts stay verbatim
+### Draft layout and approved snapshots
 
-Approved spec and plan snapshots carry a `sha256:v1` `approval_hash` over the
-body and protected metadata. Apply this reference when writing a **draft**; the
-approved snapshot copies the draft verbatim. Never re-render an existing
-approved snapshot, and never re-render a task or document only to adopt a newer
-presentation without the normal write-plan or update approval.
+Apply presentation when writing a **draft**. Include the reviewed draft content
+and layout in the approved contract. At approval `createApprovedArtifact`
+stores the approved body with LF line endings and Unicode NFC. Its `sha256:v1`
+`approval_hash` covers that body and the protected metadata. Keep every existing approved snapshot's bytes
+and hash intact when preferences change. Adopting a new layout for a task or
+managed document follows its normal write-plan or update approval.
 
 ## Task description
 

@@ -19,7 +19,7 @@ transition. Reuse scoped session authority; preserve unresolved risk decisions.
 
 ## Shared Protocols
 
-Load `../../_refs/shared/output-presentation.md` for a spec draft when the project requests presentation v1. Approval preserves the draft verbatim.
+Load `../../_refs/shared/output-presentation.md` for a spec draft when the project requests presentation v1.
 
 Read `../../_refs/shared/runtime-protocols.md`. Draft and approved spec artifacts
 apply `../../_refs/shared/artifact-lifecycle.md` and emit `artifact_context`. Resolve
@@ -138,9 +138,8 @@ Write the editable draft to:
 
 Use the following layout for a new draft when the project explicitly requests
 presentation v1. Without that preference, keep the canonical headings below,
-the AC list, and the unwrapped YAML block immediately after the title. An
-existing approved snapshot keeps the exact bytes reviewed and hashed.
-Changing a project's preference alone does not create a revision.
+the AC list, and the unwrapped YAML block immediately after the title. Leave
+existing approved snapshots untouched when the project changes its preference.
 
 Before rendering a v1 draft, run `check presentation -` with `kind: spec` and
 the project's rendering capabilities and thresholds. Supply the classified
@@ -333,11 +332,13 @@ Explicit Approve or current scoped delegation:
 Build the approved body and protected metadata as UTF-8, then call
 `createApprovedArtifact` (or CLI `create`) from
 `../../_refs/shared/approved-artifact.mjs`. Immediately call
-`verifyApprovedArtifact` (or CLI `verify`) before persisting/handoff. The
-versioned `sha256:v1` algorithm normalizes line endings and field order,
-excludes only the self-referential `approval_hash`, and never includes an
-absolute checkout path. Supply the approved contract body excluding frontmatter and the hash field as the helper body input; the omitted field is
-self-referential. A non-zero/invalid result blocks the workflow.
+`verifyApprovedArtifact` (or CLI `verify`) before persisting/handoff. Include
+the reviewed draft in the approved body layout below. The helper returns the
+body with LF line endings and Unicode NFC. Its `sha256:v1` algorithm sorts
+protected metadata fields and excludes the self-referential `approval_hash`,
+its compatibility projection and absolute checkout paths.
+Supply the approved contract body excluding frontmatter and the hash field as the helper body input.
+A non-zero/invalid result blocks the workflow.
 
 2. Include frontmatter:
 
@@ -402,7 +403,7 @@ change_control:
 > Immutable contract authorized by the recorded approval source. Delegated authority does not mean the user reviewed this document. Re-author through `sdcorejs-spec` if the contract changes.
 
 ## Approved contract
-<verbatim approved spec content>
+<reviewed draft content and layout>
 
 ## Authority and review provenance
 - <real instruction/decision reference, scope, and whether user document review occurred>
@@ -412,7 +413,7 @@ change_control:
 sdcorejs-spec (self-review attempt <N> / 3; authority: <recorded approval source>)
 ```
 
-4. Build the final `spec_context` for the handoff. Include the
+4. Build the final `spec_context` from the stored body for the handoff. Include the
    `approved_spec_path`, canonical `approval_hash`, compatibility
    `approved_spec_hash`, approval metadata,
    `change_control`, and source `requirement_context` reference.

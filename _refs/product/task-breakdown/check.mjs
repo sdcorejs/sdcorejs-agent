@@ -128,7 +128,10 @@ function readJsonStdin({ optional = false } = {}) {
 function siblingsOf(root, slug, scope) {
   const directory = path.join(root, '.sdcorejs', 'projects', slug, 'tasks');
   let names = [];
-  try { names = readdirSync(directory); } catch { return []; }
+  try { names = readdirSync(directory); } catch (error) {
+    if (error.code === 'ENOENT') return [];
+    throw usage('SIBLING_INVENTORY_UNAVAILABLE', 'the project task directory could not be enumerated');
+  }
   return names.filter((name) => name.endsWith('.md') && name !== `${scope}.md`).sort().map((name) => {
     const file = workspaceFile(root, path.join('.sdcorejs', 'projects', slug, 'tasks', name));
     return { path: file.relative, text: readText(file.full) };
@@ -368,6 +371,9 @@ const handlers = {
         throw invalid('UNASSIGNED_TRACKER_FIELD', 'omit the tracker assignee field for a task approved as unassigned', `ops[${index}]`);
       }
       const operation = { ...op };
+      if (stage && op.op === 'create' && op.format === undefined && tasks.rendering.format !== undefined) {
+        operation.format = tasks.rendering.format;
+      }
       if (op.op === 'update') {
         const current = input.current?.[op.task_id];
         if (!current || current.content == null) throw invalid('CURRENT_REQUIRED', `the current ticket content for ${op.task_id} is required to take fingerprints`, `ops[${index}]`);
@@ -432,6 +438,7 @@ const handlers = {
       const input = readJsonStdin();
       return nativeVerdict(stage, () => nativeOperation({ stage, pin: flags['approved-intent'], input, block, taskId,
         context: nativeContext(root, tasks.file, runId, block.approval.artifact.metadata), mappings: tasks.data.tickets ?? {},
+        siblingTicketKeys: tasks.sibling_ticket_keys,
         renderRegion: (id, format) => taskRegion(tasks, id, format) }));
     }
     const approved = new Set(block.plan.ops.map((op) => stableJson(op)));

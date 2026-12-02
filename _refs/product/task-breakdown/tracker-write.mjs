@@ -149,7 +149,7 @@ function matchingChild(row, inventory, mapping, ignored) {
 }
 
 /** Only a ready pre-write result carries a request. Only post-write can return a mapping. */
-export function nativeOperation({ stage, pin, input, context, block, taskId, mappings, renderRegion }) {
+export function nativeOperation({ stage, pin, input, context, block, taskId, mappings, siblingTicketKeys = [], renderRegion }) {
   requireThat(object(input), 'NATIVE_EVIDENCE_REQUIRED', 'supply the retained capture and connector evidence');
   const { capture, capabilities, ticket, ack } = input;
   checkIntentPin(capture, pin);
@@ -168,7 +168,8 @@ export function nativeOperation({ stage, pin, input, context, block, taskId, map
   const child = create ? matchingChild(row, input.inventory, mapping, capture.ignore_attrs) : null;
   if (!create) requireThat(!mapping || mapping.key === request.key, 'NATIVE_TARGET_INVALID', 'the local mapping points to a different ticket');
   const targetKey = create ? child?.key : request.key;
-  requireThat(!targetKey || !Object.entries(mappings).some(([id, item]) => id !== taskId && item?.key === targetKey),
+  requireThat(!targetKey || (!siblingTicketKeys.includes(targetKey) &&
+    !Object.entries(mappings).some(([id, item]) => id !== taskId && item?.key === targetKey)),
     'NATIVE_TARGET_INVALID', 'another local task maps to this ticket');
   if (stage === 'pre-write') {
     const guard = create ? 'idempotent_create' : 'conditional_update';

@@ -3,8 +3,11 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { findFencedBlocks } from '../../_refs/shared/context-block.mjs';
-import { selectPresentation } from '../../_refs/shared/output-presentation.mjs';
+import { parse } from 'yaml';
+import { classifyArchitectureGate } from '../../_refs/shared/architecture-contract.mjs';
+import { extractContextBlock, findFencedBlocks } from '../../_refs/shared/context-block.mjs';
+import { selectPresentation, taskTableRows } from '../../_refs/shared/output-presentation.mjs';
+import { systemRegistry } from '../../_refs/shared/system-registry.mjs';
 import {
   hashDocumentationContent,
   planDocumentationUpdate,
@@ -262,6 +265,30 @@ test('reader-facing documentation templates preserve approved coverage and human
   for (const coverage_status of ['gap', 'conflict']) {
     const blocks = selectPresentation({ kind: 'user-guide', data: { scope: 'role', coverage_status } }).blocks.map(b => b.id);
     assert.ok(blocks.includes('role-table') && blocks.includes('coverage-gap') && !blocks.includes('coverage-compact'));
+  }
+});
+
+test('the CTR-440 presentation examples keep the registered architecture, stack and ACs from spec to plan', async () => {
+  const readExample = name => readFile(new URL(`../../docs/output-presentation/examples/${name}.md`, import.meta.url), 'utf8');
+  const [specText, planText] = await Promise.all([readExample('spec-draft'), readExample('plan-large')]);
+  const { spec_context: spec } = parse(extractContextBlock(specText, 'spec_context').block.raw);
+  const { plan_context: plan } = parse(extractContextBlock(planText, 'plan_context').block.raw);
+  const gate = classifyArchitectureGate(spec.architecture_gate);
+  assert.equal(gate.valid, true, gate.blocker_messages.join('\n'));
+  assert.equal(gate.status, spec.architecture_gate.status);
+  assert.deepEqual(gate.signals, spec.architecture_gate.signals);
+  assert.equal(plan.contract_id, spec.contract_id);
+  assert.equal(plan.track, spec.track);
+  assert.equal(plan.stack_profile, spec.stack_profile);
+  assert.ok(systemRegistry.stack_profiles.some(profile => profile.id === plan.stack_profile));
+
+  const accepted = taskTableRows(specText).filter(([id]) => /^AC-\d+$/u.test(id));
+  const matrix = taskTableRows(planText).filter(([label]) => /^AC-\d+ /u.test(label));
+  assert.equal(accepted.length, spec.acceptance_criteria_count);
+  assert.deepEqual(matrix.map(([label]) => label), accepted.map(([id, statement]) => `${id} ${statement}`));
+  for (const [label, ...tasks] of matrix) {
+    assert.equal(tasks.length, plan.task_count, label);
+    assert.ok(tasks.some(Boolean), `${label} needs a mapped task`);
   }
 });
 

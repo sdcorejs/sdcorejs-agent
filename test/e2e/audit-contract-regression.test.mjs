@@ -107,6 +107,17 @@ function yaml(value, indent = 0) {
 }
 
 for (const kind of ['spec', 'plan']) {
+  test(`${kind} approval stores the reviewed layout with LF line endings and Unicode NFC`, async () => {
+    const { metadata } = await publishedArtifact(kind);
+    const lines = ['# Café', '', '```yaml', `${kind}_context: {}`, '```', ''];
+    const reviewed = lines.join('\r\n').normalize('NFD');
+    const expected = lines.join('\n');
+    const approved = approval.createApprovedArtifact({ metadata, body: reviewed });
+    assert.equal(approved.body, expected);
+    const canonical = approval.createApprovedArtifact({ metadata, body: expected });
+    assert.equal(approval.verifyApprovedArtifact(approved).approval_hash, canonical.metadata.approval_hash);
+  });
+
   test(`skill-creator review ${kind}: delegated provenance survives the literal template and remains tamper-sensitive`, async () => {
     const artifact = await publishedArtifact(kind, { delegated: true });
     const serialized = `---\n${yaml(artifact.metadata)}\n---\n${artifact.body}`;

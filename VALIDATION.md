@@ -1165,5 +1165,5 @@ The ten deterministic communication scenarios include the Spec review checklist 
 
 | Measure | Baseline | Current working tree |
 |---|---:|---:|
-| Aggregate just-in-time scenario bytes | 514,603 | 784,686 |
-| Total measured communication bytes | 577,334 | 834,621 |
+| Aggregate just-in-time scenario bytes | 514,603 | 784,698 |
+| Total measured communication bytes | 577,334 | 834,633 |

@@ -90,6 +90,9 @@ fenced block holds the data: `schema_version`, `project_slug`, `scope`,
 - New proposals also carry `rubric_weights`, the six effective G4 weights for
   this project and scope. Saved files use that rubric even after a project
   configuration change. Historical v1 files without the field use unit weights.
+  A G4 rerun that explicitly records those six unit weights can retain a
+  historical plan and its original hash. The new proposal uses its own G4
+  proof until a new write plan binds that snapshot.
 - The readable task text is `renderTask` of each task in the project language.
   `check tasks` compares the rendered task sections byte for byte with the data
   block, so edit the data and render again instead of editing the text.

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { requireFileInventory, resolveProductArtifactPaths } from '../shared/artifact-paths.mjs';
 import { parseApprovedFrontmatter } from '../shared/approved-artifact.mjs';
+import { htmlBlockEnd } from '../shared/context-block.mjs';
 import { advanceFenceState, transformMarkdownInlineLinks, transformOutsideInlineCode } from '../shared/documentation-layout.mjs';
 
 const MARKER = '<!-- sdcorejs-product:compact-v1 -->';
@@ -51,23 +52,18 @@ function advanceCompactFence(line, current) {
 
 // HTML examples are opaque to Markdown. Raw-text elements and declarations have
 // explicit ends; other tag blocks (including custom elements) run to a blank line.
-function inRawHtmlBlock(line, state) {
-  const value = line.toLowerCase();
+function rawHtmlLineKind(line, state) {
   if (state.end === '') {
-    if (line.trim()) return true;
+    if (line.trim()) return 'markup';
     state.end = null;
   }
   if (state.end === null) {
-    const start = value.match(/^ {0,3}<(pre|script|style|textarea)(?=[\s>]|$)/u);
-    if (start) state.end = '</' + start[1] + '>';
-    else if (/^ {0,3}<\?/u.test(line)) state.end = '?>';
-    else if (/^ {0,3}<!\[CDATA\[/u.test(line)) state.end = ']]>';
-    else if (/^ {0,3}<![A-Z]/u.test(line)) state.end = '>';
-    else if (/^ {0,3}<\/?[a-z][\w-]*(?=[\s/>]|$)/u.test(value)) state.end = '';
-    else return false;
+    state.end = htmlBlockEnd(line.trimEnd());
+    if (state.end === null) return false;
   }
-  if (state.end && value.includes(state.end)) state.end = null;
-  return true;
+  const kind = ['', '</pre>', '</code>'].includes(state.end) ? 'markup' : 'literal';
+  if (state.end && line.toLowerCase().includes(state.end)) state.end = null;
+  return kind;
 }
 
 function asText(value) {
@@ -115,13 +111,16 @@ export function readCompactPrd(bundle, inventory) {
   const categories = new Map(bundle.documents.slice(1).map(doc => [anchorFor(doc.category), doc.category]));
   let fence = null;
   const comments = { inComment: false };
+  const html = { end: null };
   let section;
   const bodyStart = start + marker[0].length;
   const body = text.slice(bodyStart);
   for (const { 0: raw, index } of body.matchAll(/[^\n]*\n|[^\n]+$/gu)) {
     const line = raw.trimEnd();
     const position = bodyStart + index;
-    if (fence || !comments.inComment) {
+    const htmlBlock = !fence && !comments.inComment && rawHtmlLineKind(line, html);
+    if (htmlBlock === 'literal') continue;
+    if (!htmlBlock && (fence || !comments.inComment)) {
       const next = advanceCompactFence(line, fence);
       fence = next.fence;
       if (fence || next.delimiter) continue;
@@ -129,13 +128,15 @@ export function readCompactPrd(bundle, inventory) {
     const rendered = outsideComments(line, comments, identity, spaces);
     const structure = transformOutsideInlineCode(rendered, identity, spaces);
     // A definition can span lines and contain escaped brackets; its literal terminator survives both.
-    if (structure.includes(']:')) parsed.hasReferenceDefinitions = true;
+    if (!htmlBlock && structure.includes(']:')) parsed.hasReferenceDefinitions = true;
     for (const element of structure.matchAll(/<[a-z][\w-]*\s[^>]*>/giu)) {
       for (const attr of element[0].matchAll(/\s(?:id|name)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'/>]+))/giu)) {
         const id = attr[1] ?? attr[2] ?? attr[3];
         parsed.ids.set(id, (parsed.ids.get(id) ?? 0) + 1);
       }
     }
+    // Explicit anchors in real HTML still occupy the ID. Its apparent Markdown headings do not.
+    if (htmlBlock) continue;
     if (/^ {0,3}#{1,2}(?:\s|$)/u.test(rendered)) {
       if (section) section.end = position;
       section = undefined;
@@ -184,7 +185,7 @@ function readStoredLedger(text) {
   let legacyRows = false;
   let blockStart = true;
   for (const line of text.slice(header[0].length).split(/\r?\n/u)) {
-    if (!fence && !comments.inComment && inRawHtmlBlock(line, html)) {
+    if (!fence && !comments.inComment && rawHtmlLineKind(line, html)) {
       legacyRows = false;
       blockStart = html.end === null;
       continue;
@@ -251,6 +252,15 @@ export function checkCompactSeed(bundle, files, facts, changeRef) {
     bundle.documents.slice(1).some(doc => Object.hasOwn(metadata, doc.metadata_field))) {
     throw new TypeError('compact Seed needs the matching observed ledger with its single real PRD path');
   }
+  // A leading ID declares an entry. Cross-references in its description do not declare other ACs.
+  const declaration = /^\s*(?:\|\s*|(?:#{3,6}|[-*+]|\d+[.)])\s+)?([*`_]*)(?:\[)?(AC-\d+)(?:\])?\1(?=$|[\s|.:()–—])/u;
+  const digits = id => typeof id === 'string' ? id.replace(/^AC-0+(?=\d)/u, 'AC-') : null;
+  const entries = prd.sections.get('acceptance_criteria').visible.map(line => declaration.exec(line)?.[2]).filter(Boolean);
+  const declared = new Set(entries.map(digits));
+  if (!Array.isArray(ledger.traceability) || !declared.size || declared.size !== entries.length ||
+      ledger.traceability.length !== declared.size || ledger.traceability.some(row => !declared.has(digits(row?.acceptance_criterion_id)))) {
+    throw new TypeError('compact Seed criterion declarations must match the persisted ledger criteria');
+  }
   return ledger;
 }
 
@@ -275,12 +285,14 @@ function relocateSectionLinks(content, bundle, destination, headingLocations, bl
   }
   let fence = null;
   const comments = { inComment: false };
+  const html = { end: null };
   const listIndents = [];
+  const htmlTarget = /<(?:a|img|source|video|audio|iframe|link|object|base)\b[^>]*(?:\b(?:href|src|srcset|poster|data)\s*=|$)/iu;
   function rewriteInline(part) {
     // Balanced spans have already been protected. Multiline spans need full inline context.
     if (part.includes('`')) warn();
     // Attribute targets and unparsed (e.g. nested or multiline) links need owner reconciliation.
-    if (/<(?:a|img|source|video|audio|iframe|link|object|base)\b[^>]*(?:\b(?:href|src|srcset|poster|data)\s*=|$)/iu.test(part) &&
+    if (htmlTarget.test(part) &&
       (!retained || part.includes('#'))) warn();
     let parsed = 0;
     const updated = transformMarkdownInlineLinks(part, ({ target }) => { parsed++; return relocate(target); });
@@ -288,6 +300,11 @@ function relocateSectionLinks(content, bundle, destination, headingLocations, bl
     return updated;
   }
   return content.split(/(?<=\n)/u).map(line => {
+    const htmlBlock = !fence && !comments.inComment && rawHtmlLineKind(line, html);
+    if (htmlBlock) {
+      if (htmlBlock === 'markup' && htmlTarget.test(line) && (!retained || line.includes('#'))) warn();
+      return line;
+    }
     if (!comments.inComment) {
       const state = advanceCompactFence(line, fence);
       fence = state.fence;

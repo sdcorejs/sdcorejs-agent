@@ -2,7 +2,7 @@
 // Pure: renders one stored task with its stored `presentation` (selectPresentation result).
 // A block listed in presentation.fallbacks renders in its plain-Markdown form.
 
-import { downstreamTasks, sourcedStates, taskMarkdownBlocks, taskTableRows } from '../../shared/output-presentation.mjs';
+import { downstreamTasks, isBlockingConfirmation, sourcedStates, taskMarkdownBlocks, taskTableRows } from '../../shared/output-presentation.mjs';
 
 export const RICH_NODE_TYPES_V1 = Object.freeze([
   'heading', 'paragraph', 'text', 'bulletList', 'orderedList', 'listItem', 'table', 'tableRow', 'tableCell', 'codeBlock',
@@ -44,7 +44,6 @@ const SECTION_NAMES = Object.freeze({
 });
 
 const NONE_VALUES = new Set(['không có', 'none']);
-const YES_VALUES = new Set(['yes', 'có', 'co', 'true', 'blocking', 'chặn', 'chan']);
 const WAITING_VALUES = new Set(['waiting', 'no owner']);
 const EMPTY_CELLS = new Set(['', '—', '-']);
 
@@ -99,7 +98,7 @@ function confidenceLine(confidence, L) {
 
 function alertLines(id, task, S, L) {
   if (id === 'blocking-question') {
-    return taskTableRows(S.confirmations).filter((row) => YES_VALUES.has(word(row[3]))).map(([question, owner, assumption]) =>
+    return taskTableRows(S.confirmations).filter((row) => isBlockingConfirmation(row[3])).map(([question, owner, assumption]) =>
       [`**${L.decide_first}:** ${question} — ${owner}`, !EMPTY_CELLS.has(assumption ?? '') && `${L.interim}: ${assumption}`].filter(Boolean).join('. '));
   }
   if (id === 'risk-alert') return [`**${L.risk}:** ${inline(S.risks)}`];
@@ -193,15 +192,19 @@ function buildIR(task, { language, presentation, siblings, ticketKey, checkbox }
     if (lines.length) ir.push({ t: 'callout', severity: group.severity, lines, plain: group.blocks.some((id) => fallback.has(id)) });
   }
   const openQuestion = () => {
-    const questions = taskTableRows(S.confirmations);
-    if (has.has('open-question')) {
-      for (const [question, owner, assumption] of questions) {
+    if (!present(S.confirmations)) return;
+    const lines = text(S.confirmations).split('\n');
+    const table = taskMarkdownBlocks(lines).tables.get(0);
+    // Only summarize a standalone four-column table. Notes, links and additional fields belong in the preview.
+    if (!table?.rows.length || table.end !== lines.length || table.header.length !== 4 || table.rows.some(row => row[3].includes('[')) ||
+      (!has.has('open-question') && table.rows.some(row => !isBlockingConfirmation(row[3])))) {
+      h(sub, L.confirmations);
+      md(S.confirmations);
+    } else if (has.has('open-question')) {
+      for (const [question, owner, assumption] of table.rows) {
         const interim = EMPTY_CELLS.has(assumption ?? '') ? '' : ` ${L.interim}: ${assumption}.`;
         md(`**${L.open_question}:** ${question} — ${owner}.${interim}`);
       }
-    } else if (present(S.confirmations) && (!questions.length || questions.some(row => !YES_VALUES.has(word(row[3]))))) {
-      h(sub, L.confirmations);
-      md(S.confirmations);
     }
   };
 
@@ -252,12 +255,14 @@ function buildIR(task, { language, presentation, siblings, ticketKey, checkbox }
   if (present(S.risks) && !has.has('risk-alert')) { h(sub, L.risk); md(S.risks); }
   if (!lanes) openQuestion();
 
-  const empty = Object.entries(S).filter(([, value]) => isNone(value)).map(([key]) => names[key] ?? key);
+  const sources = new Set(Array.isArray(task.meta?.source_refs) ? task.meta.source_refs : []);
+  if (present(S.sources)) sources.add(inline(S.sources));
+  const empty = Object.entries(S).filter(([key, value]) => isNone(value) && !(key === 'sources' && sources.size)).map(([key]) => names[key] ?? key);
   const footer = [
     present(S.estimate) && `**${L.estimate}:** ${inline(S.estimate)}`,
     task.meta?.suggested_assignee && `**${L.assignee}:** ${task.meta.suggested_assignee}${task.meta.suggested_assignee === 'Unassigned' && present(task.meta.unassigned_reason) ? ` — ${task.meta.unassigned_reason}` : ''}`,
     confidenceLine(task.meta?.confidence, L) && `**${L.confidence}:** ${confidenceLine(task.meta.confidence, L)}`,
-    present(S.sources) && `**${L.sources}:** ${inline(S.sources)}`,
+    sources.size > 0 && `**${L.sources}:** ${[...sources].join(' · ')}`,
     present(S.traceability) && `**${L.traceability}:** ${inline(S.traceability)}`,
     has.has('empty-summary') && empty.length > 0 && `**${L.checked_none}:** ${empty.join(', ')}`,
   ].filter(Boolean).map((line) => `- ${line}`).join('\n');

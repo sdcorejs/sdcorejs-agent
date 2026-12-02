@@ -91,12 +91,42 @@ test('missing and duplicate blocks are reported, never guessed', () => {
   assert.throws(() => extractContextBlock('x', 'Plan Context'), TypeError);
 });
 
+test('indented Markdown fences recover the same context and count as a second visible copy', () => {
+  for (const name of ['spec_context', 'plan_context']) {
+    const yaml = `---\n# draft\n${name}:\n  approval:\n    approved: false`;
+    const plain = block(yaml);
+    for (const spaces of [1, 2, 3]) {
+      const indented = plain.split('\n').map(line => ' '.repeat(spaces) + line).join('\r\n');
+      const result = extractContextBlock(indented, name);
+      assert.equal(result.ok, true, `${name} at indent ${spaces}`);
+      assert.equal(result.block.raw, yaml);
+      assert.deepEqual(parse(result.block.raw), parse(yaml));
+      assert.deepEqual(extractContextBlock(`${plain}\n\n${indented}`, name),
+        { ok: false, code: 'CONTEXT_BLOCK_DUPLICATE', count: 2 });
+    }
+    const codeSample = plain.split('\n').map(line => '    ' + line).join('\n');
+    assert.equal(extractContextBlock(codeSample, name).code, 'CONTEXT_BLOCK_MISSING');
+  }
+});
+
 test('a fence inside a longer outer fence belongs to the outer block', () => {
   const template = `\`\`\`\`markdown\n## Scope\n${block(context)}\n\`\`\`\``;
   const blocks = findFencedBlocks(template);
   assert.equal(blocks.length, 1);
   assert.equal(blocks[0].info, 'markdown');
   assert.equal(extractContextBlock(template, 'plan_context').ok, false);
+});
+
+test('a source reader can locate visible closed and unfinished fences in the original Markdown', () => {
+  const markdown = '# Notes 📝\r\n\r\n  ~~~yaml\r\n  plan_context:\r\n   value: 2\r\n  ~~~\r\n\r\n```example\r\nunfinished';
+  const [complete, unfinished] = findFencedBlocks(markdown, { sourceOffsets: true, includeUnclosed: true });
+  assert.equal(complete.closed, true);
+  assert.equal(markdown.slice(complete.index, complete.end), '  ~~~yaml\r\n  plan_context:\r\n   value: 2\r\n  ~~~');
+  assert.equal(complete.raw, 'plan_context:\n value: 2');
+  assert.equal(unfinished.closed, false);
+  assert.equal(unfinished.end, markdown.length);
+  assert.equal(markdown.slice(unfinished.index), '```example\r\nunfinished');
+  assert.equal(findFencedBlocks(markdown).length, 1);
 });
 
 test('spec_context uses the same extractor', () => {

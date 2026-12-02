@@ -23,7 +23,11 @@ On every tracked Intake or Refresh, pass the `resolveProductLedgerTarget`
 feature and owner arguments, the actual `current_repository_id`, and a `files`
 inventory from that owner. Include the canonical and legacy decisions paths
 when present, the referenced immutable snapshots and the cited document bytes.
-Read only authorized sources beneath the verified owner root.
+New findings require current bytes in `files`. If another cited document has
+changed or moved, the host may pass `decisionContext.source_versions` with
+`{path, bytes}` entries from the verified owner's history. Use the original
+path and exact bytes for each stored reference. Read only authorized sources
+from the verified owner repository.
 Even a run with no new findings reads the feature's existing decisions. Only
 the host supplies local write `authorization` with `source` (`explicit-user`
 or `session-delegation`), the instruction `reference`, `owner_repository_id`
@@ -41,6 +45,10 @@ After an observed decisions write, add just that Product document to closure
 using `buildProductArtifactContext` in Update mode alongside the ticket bundle.
 
 `recorded` confirms that the cited proposal and its sources were read back.
+For a citation to the decisions file itself, review checks the preserved bytes
+before its top-level conflict block, including any original line endings.
+Fenced examples and HTML comments carry no proposals. Retrying an identical
+recorded finding verifies its sources and produces no additional write.
 `pending` reports blockers such as unavailable owner bytes or missing authority.
 Keep the proposal in the handoff. Preserve legacy-only decisions until the
 authorized feature migration. On resume, present each recovered conflict to

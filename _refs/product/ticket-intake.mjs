@@ -5,6 +5,7 @@ import { isIP } from 'node:net';
 import { systemRegistry } from '../shared/system-registry.mjs';
 import { parseApprovedFrontmatter } from '../shared/approved-artifact.mjs';
 import { requireFileInventory } from '../shared/artifact-paths.mjs';
+import { findFencedBlocks } from '../shared/context-block.mjs';
 import { resolveProductDocumentSources, resolveProductLedgerTarget } from '../shared/product-ledger.mjs';
 import { assertOwnerWriteTarget } from '../shared/repository-contract.mjs';
 import { evaluateValidationEvidence } from '../shared/validation-map.mjs';
@@ -448,7 +449,9 @@ function readStoredTicket(bytes, path, kind) {
   return { body, classification };
 }
 
-const CONFLICT_FENCE = '```sdcorejs-ticket-conflict';
+const CONFLICT_FORMAT = 'sdcorejs-ticket-conflict';
+const CONFLICT_FENCE = '```' + CONFLICT_FORMAT;
+const DECISIONS_FRONTMATTER_START = /^\uFEFF?---\r?\n/u;
 
 function documentText(bytes) {
   if (typeof bytes === 'string') return bytes;
@@ -476,54 +479,77 @@ function conflictProposal(finding, snapshotPath, snapshotHash) {
     recommendation: clean(finding.recommendation, 'conflict.recommendation'), status: 'pending' };
 }
 
-function checkConflictSources(proposal, snapshot, files) {
+function checkConflictSources(proposal, snapshot, files, historical) {
   const known = ticketSourceFields(snapshot.original, snapshot.attachments.filter(entry => entry.status === 'available'));
   for (const ref of proposal.source_refs) {
     if (typeof ref === 'string') {
       sourceReferences([ref], known);
     } else {
-      const text = documentText(files.get(ref.path));
-      const locator = ref.ref.replaceAll('.', '\\.');
-      if (sha(text) !== ref.sha256 || !new RegExp(`(?<![\\p{L}\\p{N}_-])${locator}(?![\\p{L}\\p{N}_-])`, 'u').test(text)) {
+      const locator = new RegExp(`(?<![\\p{L}\\p{N}_-])${ref.ref.replaceAll('.', '\\.')}(?![\\p{L}\\p{N}_-])`, 'u');
+      const matches = bytes => (typeof bytes === 'string' || bytes instanceof Uint8Array) &&
+        sha(bytes) === ref.sha256 && locator.test(documentText(bytes));
+      if (!historical?.(ref.path, matches) && !matches(files.get(ref.path))) {
         throw new TypeError('owner document bytes or locator do not match');
       }
     }
   }
 }
 
-function readConflictBlocks(text) {
+function readConflictBlocks(text, bodyStart) {
   const rows = [];
-  const lines = text.split(/\r?\n/u);
-  for (let index = 0; index < lines.length; index++) {
-    if (lines[index] !== CONFLICT_FENCE) continue;
-    const end = lines.indexOf('```', index + 1);
-    if (end < 0) throw new TypeError('incomplete conflict block');
-    const value = JSON.parse(lines.slice(index + 1, end).join('\n'));
+  for (const { info, index, end, raw, closed } of findFencedBlocks(text.slice(bodyStart), { sourceOffsets: true, includeUnclosed: true })) {
+    if (info !== CONFLICT_FORMAT) continue;
+    if (!closed) throw new TypeError('incomplete conflict block');
+    const value = JSON.parse(raw);
     const file = classifyTicketArtifactPath(value.snapshot_path);
     if (file?.kind !== 'ticket-snapshot' || value.snapshot_hash !== file.sha256) throw new TypeError('invalid conflict snapshot reference');
     const row = conflictProposal(value, value.snapshot_path, value.snapshot_hash);
     if (stableJson(row) !== stableJson(value)) throw new TypeError('invalid stored conflict');
-    rows.push({ row, identity_hash: file.identity_hash });
-    index = end;
+    const start = bodyStart + index;
+    const previous = rows.at(-1);
+    const sameAppend = previous?.row.snapshot_path === row.snapshot_path && text.slice(previous.end, start) === '\n\n';
+    rows.push({ row, identity_hash: file.identity_hash, start, end: bodyStart + end, firstInAppend: sameAppend ? previous.firstInAppend : rows.length });
   }
   return rows;
 }
 
+// The writer preserves the input bytes, then adds two LFs and one or more
+// conflict blocks. Contiguous rows from the same snapshot may share an append.
+function matchesPriorDecisions(text, blocks, position, header, matches) {
+  for (let at = blocks[position].firstInAppend; at <= position; at++) {
+    const { start } = blocks[at];
+    if (start < 2 || !text.startsWith('\n\n' + CONFLICT_FENCE, start - 2)) continue;
+    const prior = text.slice(0, start - 2);
+    if (matches(prior)) return true;
+    if (prior.startsWith(header)) {
+      const body = prior.slice(header.length);
+      if (body && !DECISIONS_FRONTMATTER_START.test(body) && matches(body)) return true;
+    }
+  }
+  return false;
+}
+
+function generatedDecisionsHeader(feature, snapshot) {
+  return ['---', `artifact_id: product-doc:decisions:${feature}`, 'artifact_kind: product-doc', `change_ref: ${JSON.stringify(snapshot.change_ref)}`,
+    'source_spec: none', 'source_plan: none', 'commit_policy: with-change', 'owner: sdcorejs-product',
+    `owner_repository_id: ${JSON.stringify(snapshot.owner_repository_id)}`, '---', '', ''].join('\n');
+}
+
 function decisionsHeader(text, feature, snapshot) {
   const id = `product-doc:decisions:${feature}`;
-  if (/^\uFEFF?---\r?\n/u.test(text)) {
-    const header = /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/u.exec(text);
+  if (DECISIONS_FRONTMATTER_START.test(text)) {
+    const header = /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)(?:\r?\n)?/u.exec(text);
     if (!header) throw new TypeError('incomplete decisions frontmatter');
     const meta = parseApprovedFrontmatter(header[1]);
     if (meta.artifact_id !== id || meta.artifact_kind !== 'product-doc' || meta.owner !== 'sdcorejs-product' ||
       meta.commit_policy !== 'with-change' || (meta.owner_repository_id !== undefined && meta.owner_repository_id !== snapshot.owner_repository_id)) {
       throw new TypeError('decisions metadata contradicts its target');
     }
-    return '';
+    const end = header[0].length;
+    return { prepend: '', bodyStart: end + (text[end] === '\uFEFF' ? 1 : 0) };
   }
-  return ['---', `artifact_id: ${id}`, 'artifact_kind: product-doc', `change_ref: ${JSON.stringify(snapshot.change_ref)}`,
-    'source_spec: none', 'source_plan: none', 'commit_policy: with-change', 'owner: sdcorejs-product',
-    `owner_repository_id: ${JSON.stringify(snapshot.owner_repository_id)}`, '---', '', text ? '' : `# Decisions - ${feature}\n`].join('\n');
+  return { prepend: generatedDecisionsHeader(feature, snapshot) + (text ? '' : `# Decisions - ${feature}\n`),
+    bodyStart: text.startsWith('\uFEFF') ? 1 : 0 };
 }
 
 // The host supplies the actual owner inventory. New findings and the connector
@@ -534,12 +560,10 @@ function reviewTicketConflicts(snapshot, findings = [], context) {
   const report = (status, blockers = [], write = null) => ({
     status, pending: [...rows.values()], blockers: [...proposalGaps, ...blockers], write,
   });
-  const proposed = [];
   if (!Array.isArray(findings)) proposalGaps.add('CONFLICT_PROPOSAL_INVALID');
   else for (const finding of findings) {
     try {
       const row = conflictProposal(finding, snapshot.path, snapshot.content_hash);
-      proposed.push(row);
       rows.set(stableJson(row), row);
     } catch { proposalGaps.add('CONFLICT_PROPOSAL_INVALID'); }
   }
@@ -557,28 +581,31 @@ function reviewTicketConflicts(snapshot, findings = [], context) {
     if (source.anchor) return findings.length ? report('pending', ['DECISIONS_EXPANSION_REQUIRED']) : report('none');
     gap = 'DECISIONS_DOCUMENT_INVALID';
     const text = source.readPath === null ? '' : documentText(files.get(source.readPath));
-    const header = decisionsHeader(text, feature, snapshot);
-    const stored = new Set();
+    const { prepend, bodyStart } = decisionsHeader(text, feature, snapshot);
+    const blocks = readConflictBlocks(text, bodyStart);
+    const stored = new Map();
     const identity = ticketIdentity(snapshot.identity);
-    for (const { row, identity_hash } of readConflictBlocks(text)) {
+    for (const [position, { row, identity_hash }] of blocks.entries()) {
       if (identity_hash !== identity.hash) continue;
       const key = stableJson(row);
-      stored.add(key);
+      if (!stored.has(key)) stored.set(key, position);
       rows.set(key, row);
     }
-    for (const key of stored) {
+    for (const [key, position] of stored) {
       const row = rows.get(key);
       gap = 'CONFLICT_SNAPSHOT_UNVERIFIED';
       const bytes = files.get(row.snapshot_path);
       const original = readTicketSnapshot(typeof bytes === 'string' ? Buffer.from(bytes) : bytes, row.snapshot_path);
       if (original.owner_repository_id !== snapshot.owner_repository_id || original.change_ref !== snapshot.change_ref) return report('pending', [gap]);
       gap = 'CONFLICT_SOURCE_UNVERIFIED';
-      checkConflictSources(row, original, files);
+      checkConflictSources(row, original, files, (path, matches) => path === source.readPath
+        ? matchesPriorDecisions(text, blocks, position, generatedDecisionsHeader(feature, original), matches)
+        : Array.isArray(context.source_versions) && context.source_versions.some(entry => entry?.path === path && matches(entry.bytes)));
     }
     gap = 'CONFLICT_SOURCE_UNVERIFIED';
-    for (const row of proposed) checkConflictSources(row, snapshot, files);
-    if (proposalGaps.size) return report('pending');
     const additions = [...rows].filter(([key]) => !stored.has(key)).map(([, row]) => row);
+    for (const row of additions) checkConflictSources(row, snapshot, files);
+    if (proposalGaps.size) return report('pending');
     if (!additions.length) return report(stored.size ? 'recorded' : 'none');
     if (source.migration) return report('pending', ['DECISIONS_MIGRATION_REQUIRED']);
     if (target.status !== 'resolved' || descriptor.writable !== true) return report('pending', ['DECISIONS_OWNER_NOT_WRITABLE']);
@@ -588,8 +615,13 @@ function reviewTicketConflicts(snapshot, findings = [], context) {
     if (!['explicit-user', 'session-delegation'].includes(auth?.source) || typeof auth.reference !== 'string' || !auth.reference.trim() ||
       auth.owner_repository_id !== snapshot.owner_repository_id || auth.path !== path) return report('pending', ['DECISIONS_WRITE_AUTHORITY_REQUIRED']);
     if (clean(text, 'existing decisions', { empty: true }) !== text) return report('pending', ['DECISIONS_REDACTION_REQUIRED']);
-    const blocks = additions.map(row => [CONFLICT_FENCE, JSON.stringify(row, null, 2), '```'].join('\n'));
-    const bytes = Buffer.from(`${header}${text}\n\n${blocks.join('\n\n')}\n`);
+    const appended = additions.map(row => [CONFLICT_FENCE, JSON.stringify(row, null, 2), '```'].join('\n'));
+    const suffix = '\n\n' + appended.join('\n\n') + '\n';
+    const body = text.slice(bodyStart);
+    if (!findFencedBlocks(body + suffix, { sourceOffsets: true }).some(block => block.index === body.length + 2 && block.info === CONFLICT_FORMAT)) {
+      return report('pending', ['DECISIONS_DOCUMENT_INVALID']);
+    }
+    const bytes = Buffer.from(prepend + text + suffix);
     const write = { path, bytes, sha256: sha(bytes), expected_sha256: source.readPath === null ? null : sha(text), artifact_kind: 'product-doc', commit_policy: 'with-change' };
     return report('ready', [], write);
   } catch {

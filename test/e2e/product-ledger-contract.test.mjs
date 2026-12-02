@@ -3,6 +3,8 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
+import { parse as parseYaml } from 'yaml';
+import { createApprovedArtifact } from '../../_refs/shared/approved-artifact.mjs';
 import {
   buildCrossRepositoryProductView,
   buildProductArtifactContext,
@@ -189,14 +191,68 @@ test('ticket-only readiness requires approved Spec provenance even when delivery
   assertPending(doc({ source_spec: undefined }, { ...req, artifact_id: 'ticket-snapshot:example' }));
   assertPending(doc({ source_spec: undefined }, { ...req, artifact_id: 'orders-42', artifact_kind: 'ticket-snapshot' }));
   assertPending(doc({ parent_references: [pinnedSpec] }));
-  const approved = doc({ source_spec: '.sdcorejs/specs/orders.md', parent_references: [pinnedSpec] });
-  assert.equal(assessProductLedger(approved, heads).verdict, 'done');
+  assertPending(doc({ source_spec: '.sdcorejs/specs/orders.md', parent_references: [pinnedSpec] }));
   const mixed = createProductLedger({
     metadata: ledgerMetadata({parent_references: []}),
     traceability: [...traceability(), ...traceability({acceptance_criterion_id: 'AC-002', requirement_ref: req, delivery_status: 'draft'})],
     source_artifacts: [],
   });
   assert.equal(assessProductLedger(mixed, heads).verdict, 'partial');
+});
+
+test('ticket readiness binds the specific accepted criterion to the reopened approved Spec and its pinned scope', async () => {
+  const { assessProductLedger } = await import('../../_refs/shared/product-ledger.mjs');
+  const { validation } = await import('./fixtures/ticket-intake-inputs.mjs');
+  const repo = 'github.com/acme/orders';
+  const specPath = '.sdcorejs/specs/product/orders.md';
+  const owner = ledgerMetadata({ owner_repository_id: repo, source_spec: specPath, requirement_id: 'R-001' });
+  const records = validation().decision_coverage;
+  delete records.approved_artifact;
+  const specMetadata = { ...owner, artifact_id: 'reviewed-orders-v3', artifact_kind: 'spec', repository_relative_path: specPath,
+    parent_repository_id: null, parent_references: [], approval_source: 'explicit-user-choice', approved_by: 'reviewer',
+    approved_at: '2026-11-29T00:00:00.000Z' };
+  function makeSpec(overrides = {}, body = 'Reviewed order totals.') {
+    return createApprovedArtifact({metadata: {...specMetadata, decision_coverage: records, ...overrides}, body});
+  }
+  function makeLedger(spec, overrides = {}) {
+    const pin = {repository_id: spec.metadata.owner_repository_id, artifact_id: spec.metadata.artifact_id, artifact_kind: 'spec',
+      revision: spec.metadata.source_revision, approval_hash: spec.metadata.approval_hash};
+    const row = traceability({requirement_id: 'R-001', requirement_ref: { repository_id: repo, artifact_kind: 'ticket-snapshot',
+      artifact_id: 'ticket:42', revision: SHA_A }, ...overrides})[0];
+    return createProductLedger({metadata: {...owner, parent_references: [pin]}, traceability: [row], source_artifacts: []});
+  }
+  const spec = makeSpec();
+  const assess = (ledger, approved_spec, extra = {}) => assessProductLedger(ledger, {
+    repository_revisions: { [ledgerMetadata().owner_repository_id]: SHA_A }, approved_spec, ...extra,
+  });
+  assert.equal(assess(makeLedger(spec), spec).verdict, 'done');
+  for (const foreign of [
+    makeSpec({ contract_id: 'registration' }),
+    makeSpec({ repository_relative_path: '.sdcorejs/specs/product/registration.md' }),
+  ]) assert.equal(assess(makeLedger(foreign), foreign).verdict, 'blocked');
+  const other = makeSpec({ owner_repository_id: 'github.com/acme/marketing', artifact_id: 'marketing',
+    repository_relative_path: '.sdcorejs/specs/product/marketing.md', contract_id: 'marketing' });
+  assert.equal(assess(makeLedger(other), spec).verdict, 'blocked');
+  assert.equal(assess(makeLedger(spec), {...spec, body: 'Changed after approval.'}).verdict, 'blocked');
+  assert.equal(assess(makeLedger(spec, {acceptance_criterion_id:'AC-002'}), spec).verdict, 'blocked');
+  assert.equal(assess(makeLedger(spec, {requirement_id:'R-007'}), spec).verdict, 'blocked');
+  const otherOwner = structuredClone(records);
+  otherOwner.records.find(record => record.type === 'requirement').owner_repository_id = 'github.com/acme/marketing';
+  const marketing = makeSpec({decision_coverage: otherOwner});
+  assert.equal(assess(makeLedger(marketing), marketing).verdict, 'blocked');
+  const deferred = structuredClone(records);
+  deferred.records.find(record => record.type === 'acceptance-criterion').verification_kind = 'deferred';
+  const deferredSpec = makeSpec({decision_coverage: deferred});
+  assert.equal(assess(makeLedger(deferredSpec), deferredSpec).verdict, 'blocked');
+  const untyped = createApprovedArtifact({metadata: specMetadata, body: 'AC-001 is proposed in the ticket.'});
+  assert.equal(assess(makeLedger(untyped), untyped).verdict, 'blocked');
+  // Current Spec snapshots embed their typed records in the signed body. Their deferred self-path
+  // is not a source of authority. The caller can use its installed YAML parser for the full schema.
+  const body = ['# Approved orders', '', '~~~yaml', 'spec_context:', '  decision_coverage: ' + JSON.stringify(records), '~~~'].join('\n');
+  const embedded = createApprovedArtifact({metadata: specMetadata, body});
+  assert.equal(assess(makeLedger(embedded), embedded, {parse_yaml: parseYaml}).verdict, 'done');
+  const both = makeSpec({}, body.replace('"AC-001"', '"AC-009"'));
+  assert.equal(assess(makeLedger(both), both, {parse_yaml: parseYaml}).verdict, 'blocked');
 });
 
 test('every central registry track is representable in a product ledger', () => {
@@ -1006,6 +1062,52 @@ test('compact Seed refuses empty, hidden, duplicate and conflicting editable sec
   assert.equal(resolveProductLedgerTarget({ ...compactOwner, files, compact: compactScope }).status, 'blocked');
 });
 
+test('compact sources, Seed closure and expansion exclude raw HTML example sections', async () => {
+  const { resolveProductDocumentSources, planProductCompactExpansion } = await import('../../_refs/shared/product-ledger.mjs');
+  const heading = '## Search uat_checklist <a id="product-uat-checklist"></a>';
+  const sample = heading + '\n\n' + compactSections.uat_checklist;
+  const files = compactFiles();
+  const close = () => buildProductArtifactContext({feature:'orders',change_ref:'totals',mode:'seed',compact:compactScope,
+    files,ledger_written:true,written_documents:['prd']});
+  for (const tag of ['textarea','pre','style']) {
+    const literal = '<' + tag + '>\n' + sample + '\n</' + tag + '>';
+    files.set(compactPrdPath, compactPrd().replace(sample, literal));
+    const sources = resolveProductDocumentSources({feature:'orders', files});
+    assert.equal(sources.sources.find(source => source.category === 'uat_checklist').status, 'blocked', tag);
+    assert.throws(close, /compact/iu, tag);
+    assert.equal(planProductCompactExpansion({feature:'orders',files}).status, 'blocked');
+    // An actual tag in <pre> still supplies an HTML ID. The raw-text elements expose only literal text.
+    const exampleHeading = tag === 'pre' ? heading.replace('id="product-uat-checklist"', 'id="sample-uat"') : heading;
+    const inside = '<' + tag + '>\n[sample](manual.md)\n' + exampleHeading + '\n</' + tag + '>';
+    files.set(compactPrdPath, compactPrd().replace(compactSections.user_stories, compactSections.user_stories + '\n\n' + inside));
+    assert.equal(close().required_with_change.length, 2);
+    const plan = planProductCompactExpansion({feature:'orders',files});
+    assert.equal(plan.status, 'ready');
+    assert.ok(plan.writes.find(row => row.path === fullPaths.metadata_paths.user_stories_path).bytes.includes(Buffer.from(inside)));
+  }
+  files.set(compactPrdPath, compactPrd().replace(heading, '<strong>Manual verification</strong>\n' + heading));
+  assert.equal(close().required_with_change.length, 2);
+});
+
+test('compact Seed verifies the visible criterion declarations against the persisted v1 graph', () => {
+  const files = compactFiles();
+  const close = () => buildProductArtifactContext({feature:'orders',change_ref:'totals',mode:'seed',compact:compactScope,
+    files,ledger_written:true,written_documents:['prd']});
+  for (const text of [
+    'AC-023. Another feature.',
+    '| AC-001 | See AC-002 and AC-003 for related work. |',
+    compactSections.acceptance_criteria + '\n- AC-004. One more condition.',
+    compactSections.acceptance_criteria.replace('AC-003', 'AC-002'),
+    'AC-001. Match the code.\n<!--\nAC-002. Example.\n-->\n~~~md\nAC-003. Example.\n~~~',
+  ]) {
+    files.set(compactPrdPath, compactPrd().replace(compactSections.acceptance_criteria, text));
+    assert.throws(close, /criteri/iu, text);
+  }
+  files.set(compactPrdPath, compactPrd().replace(compactSections.acceptance_criteria,
+    '- **AC-001**. Link AC-002.\n2. `AC-002` Observable result.\n### AC-003. Client boundary'));
+  assert.equal(close().required_with_change.length, 2);
+});
+
 test('compact repair reopens moved Markdown links at their original content and keeps literal examples intact', async () => {
   const { planProductCompactExpansion } = await import('../../_refs/shared/product-ledger.mjs');
   const files = compactFiles();
@@ -1282,6 +1384,10 @@ test('the documented compact example closes with its stable story ID in ordinary
   const example = guide.split('\u0060\u0060\u0060markdown\n')[1].split('\n\u0060\u0060\u0060')[0];
   const original = compactPrd();
   const files = compactFiles();
+  const ledger = compactLedger();
+  files.set(fullPaths.ledger_relative_path, compactLedgerMarkdown(createProductLedger({
+    ...ledger, traceability: ledger.traceability.slice(0, 1),
+  })));
   files.set(compactPrdPath, original.slice(0, original.indexOf(compactMarker)) + example + '\n');
   const close = () => buildProductArtifactContext({ feature: 'orders', change_ref: 'totals', mode: 'seed', compact: compactScope,
     files, written_documents: ['prd'], ledger_written: true });

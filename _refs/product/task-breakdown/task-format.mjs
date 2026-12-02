@@ -541,6 +541,8 @@ export function validateTasksDocument(text, { project_slug: projectSlug, scope, 
   const errors = [...parsed.errors];
   const { frontmatter, data } = parsed;
   let rubricProof;
+  let unitWeights = false;
+  const siblingTicketKeys = new Set();
   if (stage && !Array.isArray(data?.tasks)) errors.push(issue('DATA_BLOCK_INVALID', 'data.tasks', 'staged task data must include a tasks array'));
   if (!isSafeProjectSegment(projectSlug) || !isSafeProjectSegment(scope)) errors.push(issue('SCOPE_MISMATCH', '(options)', 'project_slug and scope must be safe project segments'));
   if (frontmatter) {
@@ -566,6 +568,7 @@ export function validateTasksDocument(text, { project_slug: projectSlug, scope, 
     try {
       const stored = Object.hasOwn(data, 'rubric_weights');
       weights = effectiveRubricWeights(data.rubric_weights, { complete: stored });
+      unitWeights = Object.values(weights).every(weight => weight === 1);
       if (stored) rubricProof = exactDigest(['task-breakdown-rubric', projectSlug, scope, weights]);
     } catch (error) {
       errors.push(issue('RUBRIC_WEIGHTS_INVALID', 'data.rubric_weights', error.message));
@@ -605,14 +608,24 @@ export function validateTasksDocument(text, { project_slug: projectSlug, scope, 
       }
     });
     errors.push(...coverageErrors(data.coverage ?? {}, tasks, stage, inventory));
-    for (const id of Object.keys(data.tickets ?? {})) {
+    const ticketKeys = new Set();
+    for (const [id, mapping] of Object.entries(data.tickets ?? {})) {
       if (!seen.has(id)) errors.push(issue('TICKET_UNKNOWN_TASK', `data.tickets.${id}`, 'ticket mapping must point to a task of this document'));
+      if (isText(mapping?.key)) {
+        if (ticketKeys.has(mapping.key)) errors.push(issue('TICKET_KEY_DUPLICATE', `data.tickets.${id}`, 'another task already maps to this ticket'));
+        ticketKeys.add(mapping.key);
+      }
     }
     for (const sibling of siblings) {
       const other = parseTasksDocument(sibling?.text);
       if (!other.data) { errors.push(issue('SIBLING_INVALID', sibling?.path ?? '(sibling)', 'sibling tasks document has no readable data block')); continue; }
       const otherIds = taskIdsOf(other.data);
       for (const id of seen) if (otherIds.has(id)) errors.push(issue('TASK_ID_REUSED', sibling.path, `${id} is already used or tombstoned in ${sibling.path}`));
+      for (const mapping of Object.values(other.data.tickets ?? {})) {
+        if (!isText(mapping?.key)) continue;
+        siblingTicketKeys.add(mapping.key);
+        if (ticketKeys.has(mapping.key)) errors.push(issue('TICKET_KEY_DUPLICATE', sibling.path, 'another scope of this project already maps to this ticket'));
+      }
     }
     if (tasks.length > 0 && !errors.some(({ code }) => ['PRESENTATION_INVALID', 'TASK_STATES_INVALID', 'PRESENTATION_INPUT_INVALID'].includes(code))) {
       try {
@@ -633,9 +646,12 @@ export function validateTasksDocument(text, { project_slug: projectSlug, scope, 
     if (block?.approval?.status === 'approved') {
       const verified = verifyWritePlan(block);
       if (!verified.valid) errors.push(issue('APPROVAL_INVALID', `write_plans[${index}]`, verified.reason));
-      else if (block.approval.artifact.metadata.rubric_proof !== rubricProof) {
+      else if (block.approval.artifact.metadata.rubric_proof === rubricProof) approvedRubric = true;
+      // A historical unit-weight approval can coexist with an explicit unit snapshot.
+      // Only an approval carrying the current proof can attest the saved G4 rubric.
+      else if (block.approval.artifact.metadata.rubric_proof !== undefined || !unitWeights) {
         errors.push(issue('RUBRIC_APPROVAL_MISMATCH', `write_plans[${index}]`, 'the document rubric differs from the approved write plan'));
-      } else approvedRubric = true;
+      }
     }
   });
   if (requireRubricProof && rubricProof && expectedRubric === undefined && !approvedRubric) {
@@ -644,7 +660,7 @@ export function validateTasksDocument(text, { project_slug: projectSlug, scope, 
   for (const finding of scanSecrets(String(text ?? ''), { source: 'tasks-document' }).findings) {
     errors.push(issue('SECRET_VALUE_FORBIDDEN', `line ${finding.line}`, `a ${finding.kind} value must not be stored`));
   }
-  return { valid: errors.length === 0, errors, frontmatter, data, write_plans: parsed.write_plans,
+  return { valid: errors.length === 0, errors, frontmatter, data, write_plans: parsed.write_plans, sibling_ticket_keys: [...siblingTicketKeys],
     ...(rubricProof === undefined ? {} : { rubric_proof: rubricProof }) };
 }
 
