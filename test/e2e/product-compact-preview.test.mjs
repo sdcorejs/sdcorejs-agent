@@ -87,7 +87,7 @@ test('compact preview binds one visible story declaration even for project-speci
     assert.equal(result.exit, 1, story);
     assert.equal(result.errors[0].code, 'STORY_MISMATCH');
   }
-  for (const story of ['ORD-42. Search; related ORD-43.', '| Story | Description |\n|---|---|\n| ORD-42 | Find ORD-43 |', '- **ORD-42**: Search an order.']) {
+  for (const story of ['ORD-42. Search; related ORD-43.', 'ORD-42. Search.\nNote: Keep the current visibility scope.\n- Goal: Find a visible order.', '| Story | Description |\n|---|---|\n| ORD-42 | Find ORD-43 |', '- **ORD-42**: Search an order.']) {
     assert.equal(preview({compact, draft: draft.replace('US1. Find a visible order by its display code.', story)}).exit, 0, story);
   }
 });

@@ -7,12 +7,15 @@ const failure = (code, path, message) => ({ valid: false, errors: [{ code, path,
 
 // New drafts declare a story at the start of a row. A link target or a reference in its text cannot supply the ID.
 function oneDeclaredStory(lines, selected) {
-  const declaration = /^\s*(?:\|\s*|(?:#{3,6}|[-*+]|\d+[.)])\s+)?([*\x60_]*)([\p{L}\p{N}][\p{L}\p{N}._-]*?)\1(?:\s*\||[.:](?:\s|$)|\s+[-–—]\s)/u;
+  const declaration = /^\s*(?:\|\s*|(?:#{3,6}|[-*+]|\d+[.)])\s+)?([*\x60_]*)([\p{L}\p{N}][\p{L}\p{N}._-]*?)\1(\s*\||[.:](?:\s|$)|\s+[-–—]\s)/u;
   const ids = [];
   for (const [i, line] of lines.entries()) {
     if (line.trimStart().startsWith('|') && /^\s*\|\s*:?-{3,}:?\s*\|/u.test(lines[i + 1] ?? '')) continue;
     const match = declaration.exec(line);
-    if (match) ids.push(match[2]);
+    if (!match) continue;
+    const [, , id, separator] = match;
+    // A plain "Note:" or "Goal —" starts narrative, while "ORD-43:" names another ticket.
+    if (id === selected || ['.', '|'].includes(separator.trim()) || /[\d._-]/u.test(id)) ids.push(id);
   }
   return ids.length === 1 && ids[0] === selected;
 }
