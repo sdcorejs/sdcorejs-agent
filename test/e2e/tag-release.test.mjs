@@ -13,6 +13,41 @@ const temporary = () => mkdtempSync(path.join(tmpdir(), 'sdcorejs-release-test-'
 const json = file => JSON.parse(readFileSync(file, 'utf8'));
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
+function sourceCheckoutSkip(directory) {
+  return existsSync(path.join(directory, '.git')) ? false : 'Requires a source Git checkout with its own .git directory or linked-worktree file.';
+}
+
+function commitDocumentationFixture(repo) {
+  try {
+    git(repo, 'commit', '-m', 'release fixture');
+  } catch (cause) {
+    throw new Error('Git rejected the documentation fixture commit before tagged ZIP staging. ' + cause.message, { cause });
+  }
+}
+
+test('a source archive nested in another checkout is identified before checkout-only release tests run', t => {
+  const outer = temporary();
+  t.after(() => rmSync(outer, { recursive: true, force: true }));
+  git(outer, 'init', '-b', 'fixture');
+  const archive = path.join(outer, 'extracted');
+  mkdirSync(archive);
+  assert.equal(sourceCheckoutSkip(outer), false);
+  assert.match(sourceCheckoutSkip(archive), /requires a source Git checkout/iu);
+});
+
+test('a refused fixture commit preserves the Git diagnosis before tagged ZIP staging', t => {
+  const repo = temporary();
+  t.after(() => rmSync(repo, { recursive: true, force: true }));
+  git(repo, 'init', '-b', 'fixture');
+  git(repo, 'config', 'user.name', 'Release Fixture');
+  git(repo, 'config', 'user.email', 'fixture@example.invalid');
+  writeFileSync(path.join(repo, 'tracked'), 'fixture');
+  git(repo, 'add', 'tracked');
+  writeFileSync(path.join(repo, '.git/index.lock'), 'locked in the fixture');
+  assert.throws(() => commitDocumentationFixture(repo), error =>
+    /before tagged ZIP staging/u.test(error.message) && /index\.lock/u.test(error.cause?.message));
+});
+
 test('tag version is exact SemVer; prereleases never use latest', () => {
   assert.deepEqual(parseTag('1.0.0'), { version: '1.0.0', distTag: 'latest', prerelease: false });
   assert.deepEqual(parseTag('1.2.3-rc.1'), { version: '1.2.3-rc.1', distTag: 'next', prerelease: true });
@@ -95,7 +130,7 @@ test('staging refuses a symlink in the tracked skill inputs before creating outp
   assert.equal(existsSync(out), false);
 });
 
-test('real archives carry tag versions, all public skills and refs, without authoring or install hooks', t => {
+test('real archives carry tag versions, all public skills and refs, without authoring or install hooks', { skip: sourceCheckoutSkip(root) }, t => {
   const work = temporary();
   t.after(() => rmSync(work, { recursive: true, force: true }));
   const before = readFileSync(path.join(root, 'package.json'));
@@ -362,18 +397,30 @@ test('Claude install documentation survives tagged ZIP staging and stale package
   t.after(() => rmSync(work, { recursive: true, force: true }));
   const repo = path.join(work, 'fixture');
   mkdirSync(repo);
-  const inputs = ['codex/skills', 'plugin', 'images/plugin-icon.png', 'LICENSE', 'package.json', 'CHANGELOG.md',
-    'scripts/release.mjs', 'scripts/install-skills.mjs', 'scripts/release-package-readme.md', 'scripts/release-claude-readme.md'];
+  const inputs = [
+    'LICENSE', 'package.json', 'images/plugin-icon.png', 'CHANGELOG.md',
+    'plugin/README.md', 'plugin/CHANGELOG.md', 'plugin/.claude-plugin/plugin.json', 'plugin/hooks/run-hook.cmd',
+    'scripts/release.mjs', 'scripts/install-skills.mjs', 'scripts/release-package-readme.md', 'scripts/release-claude-readme.md',
+  ];
   for (const name of inputs) {
     const dest = path.join(repo, name);
     mkdirSync(path.dirname(dest), { recursive: true });
-    cpSync(path.join(root, name), dest, { recursive: true });
+    cpSync(path.join(root, name), dest);
+  }
+  // The packaging gate counts skill entrypoints. The full-archive test exercises their actual contents.
+  for (const entry of readdirSync(path.join(root, 'codex/skills'), { withFileTypes: true })) {
+    if (!entry.isDirectory() || !existsSync(path.join(root, 'codex/skills', entry.name, 'SKILL.md'))) continue;
+    const dest = path.join(repo, 'codex/skills', entry.name);
+    mkdirSync(dest, { recursive: true });
+    writeFileSync(path.join(dest, 'SKILL.md'), '# ' + entry.name + '\n');
   }
   git(repo, 'init', '-b', 'fixture');
   git(repo, 'config', 'user.name', 'Release Fixture');
   git(repo, 'config', 'user.email', 'fixture@example.invalid');
   git(repo, 'add', '.');
-  git(repo, 'commit', '-m', 'release fixture');
+  const staged = git(repo, 'diff', '--cached', '--name-only', '-z').split('\0').filter(Boolean);
+  assert.ok(staged.length <= 40, `Documentation-only release fixture staged ${staged.length} paths; use the release inputs for this check.`);
+  commitDocumentationFixture(repo);
   git(repo, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
   const tag = '1.1.1-docs-fixture';
   git(repo, 'tag', tag);
@@ -388,7 +435,7 @@ test('Claude install documentation survives tagged ZIP staging and stale package
   assert.throws(() => buildRelease({ root: repo, tag, out: path.join(work, 'drift'), preview: true }), /documentation.*out of sync/iu);
 });
 
-test('Claude install documentation drift is found and repaired by the mirror generator', (t) => {
+test('Claude install documentation drift is found and repaired by the mirror generator', { skip: sourceCheckoutSkip(root) }, (t) => {
   const repo = temporary();
   t.after(() => rmSync(repo, { recursive: true, force: true }));
   git(repo, 'clone', '--quiet', '--shared', root, '.');

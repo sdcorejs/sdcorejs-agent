@@ -196,7 +196,13 @@ node --test test/e2e/npm-publication-contract.test.mjs
 Verifies that the private root tooling workspace has no npm publication
 metadata, scripts, lifecycle hooks, workflow credentials, registry commands, or
 dependency-install documentation while preserving npm development commands,
-release-version synchronization, and the 24-skill source/mirror inventories.
+release-version synchronization, and the 25-skill source/mirror inventories.
+
+### Release archives and Git fixtures
+
+Run `npm run test:e2e:release` from a Git checkout with its dependencies installed for full release coverage. Two cases need the source Git history: the reproducible full archives and the mirror generator repair. A source ZIP or `git archive` export reports those two as skipped and still runs the tagged documentation fixture, including its stale-input rejection.
+
+The documentation fixture commits 25 tiny skill entrypoints plus its release inputs in a temporary repository. It runs the normal Git hooks. A diagnostic beginning with “Git rejected the documentation fixture commit” identifies a failure before packaging. A “documentation is out of sync” error comes from the packaging check itself.
 
 ### Phase 1: Skill Pack Runner
 
