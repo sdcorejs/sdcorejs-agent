@@ -4,10 +4,12 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { evaluateUiHandoffEvidence, evaluateUiSelfReview } from '../../../_refs/shared/validation-map.mjs';
-import { editorAndAccess, invoicesAndStates, catalogAndSpacing, groupsAndForm } from './browser-probes.mjs';
+import { editorAndAccess, invoicesAndStates, catalogAndSpacing, groupsAndForm, searchFocus } from './browser-probes.mjs';
 
 const { SDCOREJS_PLAYWRIGHT_MODULE: modulePath, SDCOREJS_CHROMIUM_PATH: executablePath } = process.env;
 assert.ok(process.argv[2] && modulePath && executablePath, 'Supply a new output directory, SDCOREJS_PLAYWRIGHT_MODULE and SDCOREJS_CHROMIUM_PATH');
+const mode = process.argv[3];
+assert.ok(process.argv.length <= 4 && (!mode || mode === '--control-focus'), 'Optional mode: --control-focus');
 const output = resolve(process.argv[2]);
 await mkdir(output);
 const [template, fixtureBytes, model] = await Promise.all([
@@ -79,7 +81,7 @@ try {
       const dataset = url.searchParams.get('layout') === 'wide' && fixture === 'boundary' ? 'wide' : fixture;
       return route.fulfill({ json: { items: data.invoices[dataset] } });
     }
-    if (!['/editor', '/preview/editor', '/invoices', '/catalog', '/purchase-requests', '/groups', '/form', '/login'].includes(url.pathname)) return route.abort();
+    if (!['/editor', '/preview/editor', '/invoices', '/catalog', '/purchase-requests', '/groups', '/form', '/search', '/login'].includes(url.pathname)) return route.abort();
     return route.fulfill({ contentType: 'text/html; charset=utf-8', body: html });
   });
   let startedAt;
@@ -88,7 +90,7 @@ try {
     return page.goto(origin + path, { waitUntil: 'domcontentloaded' });
   }
   const captures = [], reviews = [], checks = [], fidelity = [];
-  async function capture({ target, fixture = target.fixtures[0].id, state, actual, critique, measurements = {}, tag = '' }) {
+  async function capture({ target, fixture = target.fixtures[0].id, state, actual, critique, measurements = {}, tag = '', screenshotBytes }) {
     const screen = await page.locator('h1').innerText();
     const main = page.locator('main');
     const bounds = await main.boundingBox();
@@ -105,7 +107,8 @@ try {
       observations: Object.entries(actual).map(([id, observed]) => ({ id, observed })),
     };
     const screenshot = name + '.png';
-    const pixels = await page.screenshot({ path: join(output, screenshot), fullPage: true });
+    const pixels = screenshotBytes ?? await page.screenshot({ fullPage: true });
+    await writeFile(join(output, screenshot), pixels);
     const proof = JSON.stringify({
       browserCapture, target, build, viewport, measurements, screenshot,
       started_at: startedAt.toISOString(), finished_at: new Date().toISOString(),
@@ -144,14 +147,18 @@ try {
     fidelity.push({ id, ready: result.ready, blockers: result.blockers, evidence: record.evidence_ref });
   }
   const harness = { page, open, deploy, capture, check, data, hash, checkFidelity, setAccess(value) { access = value; } };
-  await editorAndAccess(harness);
-  await invoicesAndStates(harness);
-  await catalogAndSpacing(harness);
-  await groupsAndForm(harness);
+  if (mode === '--control-focus') {
+    await searchFocus(harness);
+  } else {
+    await editorAndAccess(harness);
+    await invoicesAndStates(harness);
+    await catalogAndSpacing(harness);
+    await groupsAndForm(harness);
+  }
   await writeFile(join(output, 'browser-captures.json'), JSON.stringify(captures, null, 2) + '\n');
   const report = {
     scope: 'Routed synthetic HTML in Chromium, public UI evidence evaluators, desktop',
-    browser: browser.version(), viewport, invocation: ['node', 'authoring/evals/ui-self-review/browser.mjs', process.argv[2]],
+    browser: browser.version(), viewport, invocation: ['node', 'authoring/evals/ui-self-review/browser.mjs', ...process.argv.slice(2)],
     field_contract: { source: modelSource, limits, rejected_name_length: overLimit.name.length },
     captures: captures.length, reviews, checks, fidelity,
   };
