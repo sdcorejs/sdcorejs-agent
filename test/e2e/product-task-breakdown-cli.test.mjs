@@ -127,9 +127,9 @@ function snapshot(root) {
   return entries;
 }
 
-function cli(env, args, input, tool = CLI) {
+function cli(env, args, input) {
   const before = snapshot(env.root);
-  const result = spawnSync(process.execPath, [tool, ...args], { cwd: env.cwd, input: input === undefined ? '' : typeof input === 'string' ? input : JSON.stringify(input), encoding: 'utf8', windowsHide: true });
+  const result = spawnSync(process.execPath, [CLI, ...args], { cwd: env.cwd, input: input === undefined ? '' : typeof input === 'string' ? input : JSON.stringify(input), encoding: 'utf8', windowsHide: true });
   assert.deepEqual(snapshot(env.root), before, `check ${args[0]} must not change any file`);
   const stdout = result.stdout.trim();
   let output;
@@ -144,20 +144,28 @@ const withRoot = (env, ...args) => [args[0], '--root', env.root, ...args.slice(1
 const cleanup = (env) => { for (const dir of [env.root, env.outside, env.cwd]) rmSync(dir, { recursive: true, force: true }); };
 
 test('the Product entry example validates project drafts and explains the returned error in every pack', t => {
-  const env = fixture();
-  t.after(() => cleanup(env));
+  const owner = mkdtempSync(path.join(tmpdir(), 'product owner $audit_label-'));
+  t.after(() => rmSync(owner, { recursive: true, force: true }));
+  writeFileSync(path.join(owner, 'project.md'), PROJECT_MD);
+  const before = snapshot(owner);
   const repo = fileURLToPath(new URL('../../', import.meta.url));
   for (const entry of ['skills/tracks/product/sdcorejs-product.md', '.claude/skills/sdcorejs-product/SKILL.md',
     'plugin/skills/sdcorejs-product/SKILL.md', 'codex/skills/sdcorejs-product/SKILL.md']) {
     const file = path.join(repo, entry);
     const text = readFileSync(file, 'utf8');
     const section = text.split('## Task-breakdown mode')[1]?.split('\n## ')[0];
-    const example = section?.match(/^`{3}sh\r?\nnode ([^\r\n]+)\r?\n`{3}/mu);
+    const example = section?.match(/^`{3}sh\r?\n(node [^\r\n]+)\r?\n`{3}/mu);
     assert.ok(example, 'Missing runnable Product example in ' + entry);
-    const [tool, ...parameters] = example[1].split(' ');
-    const args = parameters.map(token => token === '"<owner-root>"' ? env.root : token);
     const cwd = entry.startsWith('skills/') ? repo : path.dirname(file);
-    const run = input => cli({ ...env, cwd }, args, input, tool);
+    const [shell, ...args] = process.platform === 'win32'
+      ? ['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', '$owner_root = $env:owner_root\n' + example[1] + '\nexit $LASTEXITCODE']
+      : ['sh', '-c', example[1]];
+    const run = input => {
+      const result = spawnSync(shell, args, { cwd, input, env: { ...process.env, owner_root: owner }, encoding: 'utf8', windowsHide: true });
+      assert.ifError(result.error);
+      assert.deepEqual(snapshot(owner), before, entry);
+      return { status: result.status, output: JSON.parse(result.stdout) };
+    };
     const invalid = run('# Project\n');
     assert.equal(invalid.status, 1, entry);
     assert.ok(codes(invalid).includes('FRONTMATTER_INVALID'), entry);
@@ -166,6 +174,7 @@ test('the Product entry example validates project drafts and explains the return
     assert.equal(valid.status, 0, entry);
     assert.equal(valid.output.valid, true, entry);
     assert.equal(valid.output.command, 'project', entry);
+    assert.equal(valid.output.root, realpathSync(owner), entry);
   }
 });
 

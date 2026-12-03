@@ -48,6 +48,10 @@ test('the Product entry maps requested deliverables, including non-Product outco
   }
   assert.match(routes, /refresh.*then.*split[^\n]+Refresh[^\n]+Task-breakdown\/G0/iu);
   assert.match(routes, /ask[^\n]+which output/iu);
+  const implementationRoute = routes.split('\n').find(line => line.includes('app executor'));
+  assert.match(implementationRoute ?? '', /implementation/iu);
+  assert.match(implementationRoute ?? '', /Product[^\n]+requested traceability/iu,
+    'mixed implementation and traceability requests must name both owners');
 });
 
 test('the Product entry defers full templates, feature migration and the Delivery contract to their own modes', () => {

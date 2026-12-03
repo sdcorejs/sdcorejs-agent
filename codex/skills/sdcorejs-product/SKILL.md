@@ -14,7 +14,7 @@ metadata:
 
 ## Shared Protocols
 
-Read `../_refs/shared/runtime-protocols.md`. If the project summary is missing or stale, read only the requested scope. An in-chat preview works in memory. Before writing or verifying stored artifacts, staging, committing or pushing, read `../_refs/shared/artifact-lifecycle.md`. Emit `artifact_context` for observed writes. Resolve track/profile in `../_refs/shared/system-registry.json`, paths in `../_refs/shared/artifact-paths.mjs` and owners in `../_refs/shared/repository-contract.mjs`.
+Read `../_refs/shared/runtime-protocols.md`. For a missing or stale project summary, use targeted reads within scope. Preview in chat without writing. Before writing or verifying stored artifacts, staging, committing or pushing, read `../_refs/shared/artifact-lifecycle.md`. Emit `artifact_context` for observed writes. Resolve track/profile in `../_refs/shared/system-registry.json`, paths in `../_refs/shared/artifact-paths.mjs` and owners in `../_refs/shared/repository-contract.mjs`.
 
 ## Purpose
 
@@ -40,7 +40,7 @@ Choose the requested output first. Resolve `_refs` from the pack root and `..` f
 
 - For “handle this ticket”, ask which output the user needs.
 - For “refresh the story, then split it”, follow Refresh → Task-breakdown/G0 in that order.
-- Keep implementation with the app executor.
+- The app executor owns implementation. Product handles requested traceability.
 
 ## Ticket intake, refresh and delivery
 
@@ -49,23 +49,23 @@ Choose the requested output first. Resolve `_refs` from the pack root and `..` f
 
 ## Task-breakdown mode
 
-Follow G0..G8. Carry the confirmed project and pinned sources across handoffs. The first reply in this mode covers G0 only and then stops for the user. The pack root is the nearest ancestor directory of the skill file that contains the `_refs` directory. Set `--root` to the resolved owner. Keep proposal, local write and tracker write permissions separate.
+Follow G0..G8. Carry the confirmed project and pinned sources across handoffs. The first reply in this mode covers G0 only and then stops for the user. The pack root is the nearest ancestor directory of the skill file that contains the `_refs` directory. Keep proposal, local write and tracker write permissions separate.
 
 ### Prerequisites
 
-Project checks require Node.js and the confirmed owner directory. Run in the installed skill directory (pack root for canonical source).
+Set `owner_root` to the confirmed owner's absolute path. Run Node.js from the installed skill directory (pack root for canonical source).
 
 ### Examples
 
 After project selection, validate `project.md` on stdin before saving.
 
 ```sh
-node ../_refs/product/task-breakdown/check.mjs project - --kind project --root "<owner-root>"
+node ../_refs/product/task-breakdown/check.mjs project - --kind project --root "$owner_root"
 ```
 
 ### Troubleshooting
 
-Read the validation error's code and path. For `FRONTMATTER_INVALID`, fix the YAML header and retry. If Node.js fails, record the command and error. Report a missing helper as a pack defect.
+Read the error code and path. For `FRONTMATTER_INVALID`, fix the YAML header and retry. If Node.js fails, record the command and error. Report a missing helper as a pack defect.
 
 ## Feature documents
 
