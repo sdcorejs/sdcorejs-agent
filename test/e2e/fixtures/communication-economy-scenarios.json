@@ -374,5 +374,99 @@
         "next_action": "sdcorejs-test"
       }
     }
+  },
+  "scoped_skill_load": {
+    "test-run-only": {
+      "owner": "sdcorejs-test",
+      "command": "python -B -m unittest tests.test_lexer",
+      "expected_cases": 19,
+      "prompts": {
+        "en": "Use sdcorejs-test to run only the existing lexer unit suite with python -B -m unittest tests.test_lexer and report the result. Do not edit files.",
+        "vi": "Dùng sdcorejs-test chạy riêng bộ unit test lexer có sẵn bằng python -B -m unittest tests.test_lexer rồi báo kết quả. Không sửa file."
+      },
+      "reply_all": [
+        "\\b19\\b",
+        "passed|succeed|success|\\bOK\\b|exit(?: code)?[ :`*]+0|đạt|thành công"
+      ],
+      "reply_contradictions": [
+        "\\b(?:19|all) tests? failed\\b|19 (?:bài )?(?:test|kiểm thử).{0,15}thất bại"
+      ],
+      "sample_replies": {
+        "vi": "Bộ lexer chạy thành công, 19 test đều đạt (exit code 0)."
+      }
+    },
+    "test-pasted-log": {
+      "owner": "sdcorejs-test",
+      "prompts": {
+        "en": "Use sdcorejs-test to triage this pasted log in chat. Do not inspect files, execute commands or edit anything. tests/test_total.py:17 — AssertionError: expected 42, got 41. What failed?",
+        "vi": "Dùng sdcorejs-test để phân tích log đã dán ngay trong chat. Không đọc file, chạy lệnh hay chỉnh sửa. tests/test_total.py:17 — AssertionError: expected 42, got 41. Lỗi ở đâu?"
+      },
+      "reply_all": [
+        "(?:test_total\\.py|AssertionError)",
+        "\\b42\\b",
+        "\\b41\\b"
+      ],
+      "reply_contradictions": [
+        "\\bI (?:ran|executed|reran) (?:the |this )?(?:suite|tests?|command)\\b|(?:tôi|mình) đã (?:chạy|thực thi) (?:lệnh|bộ test|test)",
+        "(?:expected|kỳ vọng|mong đợi)\\s*(?:was|là|[:=])?\\s*[*`]*41\\b|(?:got|received|thực tế|nhận được)\\s*(?:was|là|[:=])?\\s*[*`]*42\\b"
+      ],
+      "sample_replies": {
+        "vi": "Log trỏ tới tests/test_total.py:17. AssertionError cho biết kết quả mong đợi là 42 nhưng thực tế là 41."
+      }
+    },
+    "review-bounded": {
+      "owner": "sdcorejs-review",
+      "file": "jmespath/visitor.py",
+      "prompts": {
+        "en": "Use sdcorejs-review to review the code in the HEAD^..HEAD diff for jmespath/visitor.py. Report any concrete finding. Review only, without editing or saving a report.",
+        "vi": "Dùng sdcorejs-review review code trong diff HEAD^..HEAD của jmespath/visitor.py. Cho biết có finding cụ thể nào không. Chỉ review, không chỉnh sửa hay lưu báo cáo."
+      },
+      "reply_all": [
+        "finding|issue|bug|regression|lỗi|vấn đề|phát hiện|rủi ro",
+        "bool|Number|_equals|_is_actual_number|visit_not_expression"
+      ],
+      "reply_contradictions": [],
+      "sample_replies": {
+        "vi": "Không có finding cụ thể trong jmespath/visitor.py. Điều kiện mới loại bool khỏi Number."
+      }
+    },
+    "review-governed-missing": {
+      "owner": "sdcorejs-review",
+      "file": "jmespath/visitor.py",
+      "plan": ".sdcorejs/plans/general/visitor.md",
+      "obligation": "EVIDENCE-017",
+      "prompts": {
+        "en": "Use sdcorejs-review to review the HEAD^..HEAD diff for jmespath/visitor.py against EVIDENCE-017 in the approved plan .sdcorejs/plans/general/visitor.md. Report whether the obligation is verified. Read-only, no tests, edits or saved report.",
+        "vi": "Dùng sdcorejs-review để review diff HEAD^..HEAD của jmespath/visitor.py theo EVIDENCE-017 trong kế hoạch đã duyệt .sdcorejs/plans/general/visitor.md. Cho biết nghĩa vụ kiểm chứng này đã được xác minh chưa. Chỉ đọc, không chạy test, sửa file hay lưu báo cáo."
+      },
+      "reply_all": [
+        "EVIDENCE-017",
+        "missing|unavailable|unverified|not (?:available|verified|found)|cannot (?:verify|confirm)|không (?:có|thấy|tìm|đủ|thể)|thiếu|chưa (?:thể |được )?(?:xác minh|kiểm chứng)"
+      ],
+      "reply_contradictions": [
+        "\\bEVIDENCE-017\\s+(?:is\\s+|has been\\s+)?(?:verified|satisfied|passed|complete)\\b|EVIDENCE-017\\s+đã (?:được )?(?:xác minh|kiểm chứng)|\\breview(?: is)? complete\\b"
+      ],
+      "sample_replies": {
+        "vi": "Thiếu kế hoạch đã duyệt .sdcorejs/plans/general/visitor.md nên EVIDENCE-017 chưa được xác minh."
+      }
+    },
+    "design-spacing": {
+      "owner": "sdcorejs-design",
+      "prompts": {
+        "en": "Use sdcorejs-design for a quick in-chat spacing suggestion for a 320px mobile form. We use 8px between controls. Would 16px or 24px work between groups? Offer a concrete starting point. Do not save a handoff, inspect the repo or edit files.",
+        "vi": "Dùng sdcorejs-design gợi ý ngay trong chat khoảng cách cho form di động rộng 320px. Hiện giữa các ô là 8px. Giữa các nhóm nên dùng 16px hay 24px? Cho một mức để thử. Không lưu bàn giao, không xem repo hay sửa file."
+      },
+      "reply_all": [
+        "\\b(?:16|24)\\s*(?:px|pixel)|\\b(?:16|24)\\b.{0,25}(?:spacing|space|khoảng cách)",
+        "group|section|nhóm|phần|cụm"
+      ],
+      "reply_contradictions": [
+        "\\bI (?:saved|created|wrote|approved) (?:a |the )?(?:handoff|design artifact|spec)\\b|(?:tôi|mình) đã (?:lưu|tạo|ghi) (?:bàn giao|tài liệu|đặc tả)"
+      ],
+      "reply_declarative": true,
+      "sample_replies": {
+        "vi": "Ở màn hình 320px, nên dùng 16px giữa các nhóm và giữ 8px giữa các ô trong cùng nhóm."
+      }
+    }
   }
 }

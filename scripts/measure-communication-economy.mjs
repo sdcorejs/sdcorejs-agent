@@ -1043,33 +1043,35 @@ function git(root, args) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === modulePath) {
-  const { liveEvidencePath } = parseArguments(process.argv.slice(2));
-  const report = await buildCommunicationEconomyReport({ liveEvidencePath });
+  const { liveEvidencePath, scopedObservationPath, installedRoot } = parseArguments(process.argv.slice(2));
+  let report;
+  if (scopedObservationPath) {
+    const { measureScopedSkillLoad } = await import('../authoring/evals/scoped-skill-load/measure.mjs');
+    report = await measureScopedSkillLoad({ observation: await readJson(scopedObservationPath), installedRoot });
+    if (report.status !== 'passed') process.exitCode = report.status === 'failed' ? 2 : 3;
+  } else {
+    report = await buildCommunicationEconomyReport({ liveEvidencePath });
+  }
   process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
 }
 
 function parseArguments(args) {
-  let liveEvidencePath = null;
+  const paths = {};
+  const options = {
+    '--live-evidence': 'liveEvidencePath',
+    '--scoped-skill-load': 'scopedObservationPath',
+    '--installed-root': 'installedRoot',
+  };
   for (let index = 0; index < args.length; index += 1) {
     const argument = args[index];
-    if (argument === '--live-evidence') {
-      liveEvidencePath = args[index + 1] ?? null;
-      index += 1;
-      requireLiveEvidence(
-        isNonEmptyString(liveEvidencePath),
-        '--live-evidence requires a fixture path.'
-      );
-      continue;
-    }
-    if (argument.startsWith('--live-evidence=')) {
-      liveEvidencePath = argument.slice('--live-evidence='.length);
-      requireLiveEvidence(
-        isNonEmptyString(liveEvidencePath),
-        '--live-evidence requires a fixture path.'
-      );
-      continue;
-    }
-    throw new Error(`Unknown argument: ${argument}`);
+    const equal = argument.indexOf('=');
+    const flag = equal >= 0 ? argument.slice(0, equal) : argument;
+    if (!Object.hasOwn(options, flag)) throw new Error(`Unknown argument: ${argument}`);
+    const value = equal >= 0 ? argument.slice(equal + 1) : args[++index];
+    requireLiveEvidence(isNonEmptyString(value) && !value.startsWith('--'), `${flag} requires a fixture path.`);
+    paths[options[flag]] = value;
   }
-  return { liveEvidencePath };
+  requireLiveEvidence(Boolean(paths.scopedObservationPath) === Boolean(paths.installedRoot), '--scoped-skill-load and --installed-root must be supplied together.');
+  requireLiveEvidence(!(paths.scopedObservationPath && paths.liveEvidencePath), 'Use one measurement mode per invocation.');
+  return paths;
 }
