@@ -1,6 +1,6 @@
 # Implement the visible task
 
-For a new control, select `custom-control` in the UI/UX index and capture keyboard focus in the running app.
+When you write a custom control, select `custom-control` in the UI/UX index and capture keyboard focus in the running app.
 
 Before editing, follow the route's calls to the working renderer or formatter. Trace one input through the user's action to its visible result. Wire the existing implementation into the new path first and add missing behavior at its owner. If it cannot meet the task, record the visible fields, formatting and states it already supplies. Preserve them in the replacement and compare each record with the original.
 

@@ -34,7 +34,7 @@ and fixture. For `kind: running-app`, record `target_id`, `fixture_id`,
 For example, both labels on `/editor` at 470 CSS px can read “Save” even
 when publishing succeeds. Record the visible mismatch. For loading, capture
 while the response is pending and check the settled state separately.
-For a new search control, capture `state: keyboard-focus` after Tab and record whether the ring follows the whole field, including its icon. Replace superseded records after rechecking.
+For a custom search field written for this change, capture `state: keyboard-focus` after Tab and record whether the ring follows the whole field, including its icon. Replace superseded records after rechecking.
 
 For each applicable `kind: source-review` audit, record `check_id`
 (`core-reuse` or `css-scope`), `outcome` (`pass`, `required-fix` or

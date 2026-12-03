@@ -116,6 +116,17 @@ test('implementation, design and review pointers resolve to the same interaction
   }
 });
 
+test('the standalone guide and validation map scope focus evidence to writing a control', async () => {
+  const installed = new URL('codex/skills/_refs/', root);
+  const { runUiReviewBridge } = await import(new URL('harness/ui-review-loop.mjs', installed));
+  let guide = '';
+  assert.equal(await runUiReviewBridge(['--guide'], { output: { write: text => { guide += text; } } }), 0);
+  const map = await readFile(new URL('shared/validation-map.md', installed), 'utf8');
+  assert.match(guide, /(?:write a custom control|control you write)[^\n]*custom-control[^\n]*keyboard focus/iu);
+  assert.match(map, /(?:write a custom control|control you write)[^\n]*state: keyboard-focus[^\n]*shape/iu);
+  assert.ok(Buffer.byteLength(guide) <= 1250, 'the direct implementation brief stays compact');
+});
+
 test('Core UI exact docs selection supports aliases and refuses version guessing', () => {
   for (const name of ['@sdcorejs/angular', '@sd-angular/core']) {
     assert.deepEqual(exactVersionCandidates({ installedPackage: { name, version: '21.0.7' } }), ['21.0.7']);
