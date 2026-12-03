@@ -14,6 +14,8 @@ jobs:
       matrix:
         node: [24.15.0, 26.13.0]
     steps:
+      - name: Enable long checkout paths
+        run: git config --global core.longpaths true
       - uses: actions/checkout@v7
         with:
           ref: dfbea9c0ff70c9b00776a4b562807d1eaf614fc0
