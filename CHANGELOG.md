@@ -7,7 +7,10 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
-- When a new control is built from a single-state design, the agent derives its interaction states from project controls and tokens. It captures keyboard focus in the running app so a rectangular ring inside a rounded field is reported as a visible defect.
+## 1.1.5 — 2026-12-03
+
+- When a control must be written from a single-state design, the UI guide asks for its interaction states and their sources in the handoff. It calls for a keyboard-focus capture in the running app so reviewers can check the ring around the whole control, including its icon.
+- In a six-session trial of the initial guidance, two of three agents captured keyboard focus on their final implementation, up from zero of three on 1.1.4. All six fields passed the rendered-focus check. Every handoff omitted part of the state inventory, prompting the final clarification. [Trial method and results](https://github.com/sdcorejs/sdcorejs-agent/blob/b0d3747d7ba6f9a37c7c1bb054ee7a7801d9ac4f/authoring/evals/ui-self-review/search-control-results.json)
 
 ## 1.1.4 — 2026-12-02
 
