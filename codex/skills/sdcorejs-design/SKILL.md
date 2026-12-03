@@ -225,7 +225,7 @@ Cover at minimum:
 
 ### 2. Write the design spec
 
-Write `.sdcorejs/design/specs/<feature>.md`:
+Write `.sdcorejs/design/specs/<feature>.md`. Only for a control written for this change, include the [New Component States](../_refs/design/frontend-design.md#new-component-states) table.
 
 ```markdown
 # Design Spec - <Feature>
@@ -266,11 +266,6 @@ Use `confirmed`, `candidate`, `unknown`, or `new`. Mark paths `candidate` or
 ## States
 | Screen | State | Behavior |
 |---|---|---|
-
-## New Component States (omit for reused controls)
-| Component | State | Appearance | Source |
-|---|---|---|---|
-| <new control> | <applicable state> | <indicator and token> | shown in <source> or candidate derived from <project control/token> |
 
 ## Copy
 <labels, buttons, empty states, validation messages>

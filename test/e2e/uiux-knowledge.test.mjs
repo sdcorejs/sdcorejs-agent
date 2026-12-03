@@ -127,6 +127,16 @@ test('the standalone guide and validation map scope focus evidence to writing a 
   assert.ok(Buffer.byteLength(guide) <= 1250, 'the direct implementation brief stays compact');
 });
 
+test('Design links to an optional state table when the spec introduces a control', async () => {
+  for (const file of ['skills/tracks/design/sdcorejs-design.md', 'plugin/skills/sdcorejs-design/SKILL.md', 'codex/skills/sdcorejs-design/SKILL.md']) {
+    const skill = new URL(file, root);
+    const pointer = (await readFile(skill, 'utf8')).match(/only for a control written for this change[^\n]*\[New Component States\]\(([^)]+)#new-component-states\)/iu);
+    assert.ok(pointer, file);
+    const ref = await readFile(new URL(pointer[1], skill), 'utf8');
+    assert.match(ref, /### New Component States\n[\s\S]*?\| Component \| State \| Appearance \| Source \|/u);
+  }
+});
+
 test('Core UI exact docs selection supports aliases and refuses version guessing', () => {
   for (const name of ['@sdcorejs/angular', '@sd-angular/core']) {
     assert.deepEqual(exactVersionCandidates({ installedPackage: { name, version: '21.0.7' } }), ['21.0.7']);

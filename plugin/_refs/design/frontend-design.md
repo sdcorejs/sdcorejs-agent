@@ -190,6 +190,14 @@ Motion should serve the subject:
 - Describe hover, focus, keyboard, loading, disabled, and optimistic/success
   feedback states in the handoff. For a control written for this change, use [interaction states](uiux/states.md#ux-state-interaction---complete-the-states-of-a-new-control).
 
+### New Component States
+
+Include this table in the spec only for a control written for the change.
+
+| Component | State | Appearance | Source |
+|---|---|---|---|
+| <new control> | <applicable state> | <indicator and token> | shown in <source> or candidate derived from <project control/token> |
+
 ## Copy Guidance
 
 Words are part of the interface:
