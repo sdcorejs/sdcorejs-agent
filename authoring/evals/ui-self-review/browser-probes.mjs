@@ -519,52 +519,83 @@ export async function measureSearchFocusPixels({ surface, input, icon, restingPn
     const offsets = [rect.left - bounds.left, bounds.right - rect.right, rect.top - bounds.top, bounds.bottom - rect.bottom];
     return Math.min(...offsets) >= -4 && Math.max(...offsets) <= 10 && Math.max(...offsets) - Math.min(...offsets) <= 3;
   }
+  const candidates = Object.entries({ surface: frame, input: editor }).filter(([, element]) => fits(element.box));
+  // A fixed sample column can land in a deliberate gap. Look within one dash
+  // of that column while still requiring painted evidence on each side.
+  const dashGap = outline => ['dotted', 'dashed'].includes(outline.style) ? Math.ceil(3 * parseFloat(outline.width)) : 0;
+  const gap = Math.max(0, ...candidates.map(([, { outline }]) => dashGap(outline)));
+  function acrossGap(value, maxGap, start, end, matches) {
+    const center = Math.round(value);
+    for (let p = Math.max(Math.ceil(start), center - maxGap); p <= Math.min(end, center + maxGap); p++) {
+      if (matches(p)) return true;
+    }
+    return false;
+  }
+  const paintedNear = (column, matches) => acrossGap(column, gap, minX, maxX, matches);
   // A square ring can share a pill's bounding box. Check both end curves against
   // the outermost changed pixels and the two straight edges across the editable area.
   const radius = (maxY - minY) / 2, midY = (minY + maxY) / 2;
   const columns = bounds ? [minX + radius * 0.15, minX + radius * 0.5, minX + radius,
     (minX + maxX) / 2, maxX - radius, maxX - radius * 0.5, maxX - radius * 0.15] : [];
-  const curved = columns.length > 0 && columns.every(col => {
-    const x = Math.round(col);
-    const dx = Math.max(0, minX + radius - (x + 0.5), x + 0.5 - (maxX + 1 - radius));
-    const dy = Math.sqrt(Math.max(0, radius * radius - dx * dx));
-    return Math.abs(upper[x] - (midY - dy)) <= 2 && Math.abs(lower[x] - (midY + dy)) <= 2;
-  });
+  const capDx = x => Math.max(0, minX + radius - (x + 0.5), x + 0.5 - (maxX + 1 - radius));
+  const capHeight = x => Math.sqrt(Math.max(0, radius * radius - capDx(x) ** 2));
+  // Across a dash gap, also reject any painted square corner outside the fitted capsule.
+  const withinCaps = !gap || upper.every((y, x) => !Number.isFinite(y) ||
+    Math.hypot(capDx(x), Math.max(midY - y, lower[x] - midY)) <= radius + 2);
+  const curved = columns.length > 0 && withinCaps && columns.every(col =>
+    paintedNear(col, x => Math.abs(upper[x] - (midY - capHeight(x))) <= 2) &&
+    paintedNear(col, x => Math.abs(lower[x] - (midY + capHeight(x))) <= 2));
   // Compare a narrow band with the adjacent interior, before and after focus.
   // A fill can change every pixel in a capsule without painting a separate stroke.
-  function strokeAt(x, y, nx, ny, checkOutside = false) {
-    const sample = distance => Math.floor(y + ny * distance) * width + Math.floor(x + nx * distance);
-    const inside = sample(6) * 4, outside = sample(-6) * 4;
-    return [-3, -2, -1, 0, 1, 2, 3].some(distance => {
+  function strokeAt(x, y, nx, ny, checkOutside = false, halfWidth = 3) {
+    const sample = distance => {
+      const px = Math.floor(x + nx * distance), py = Math.floor(y + ny * distance);
+      return px >= 0 && px < width && py >= 0 && py < height ? py * width + px : -1;
+    };
+    const inside = sample(halfWidth + 3) * 4, outside = sample(-halfWidth - 3) * 4;
+    if (inside < 0 || (checkOutside && outside < 0)) return false;
+    for (let distance = -halfWidth; distance <= halfWidth; distance++) {
       const edge = sample(distance);
-      if (changed[edge] !== 1) return false;
-      if (checkOutside && ![0, 1, 2].some(c => Math.abs(after[edge * 4 + c] - after[outside + c]) >= 16)) return false;
-      return [0, 1, 2].some(c => {
+      if (changed[edge] !== 1) continue;
+      if (checkOutside && ![0, 1, 2].some(c => Math.abs(after[edge * 4 + c] - after[outside + c]) >= 16)) continue;
+      if ([0, 1, 2].some(c => {
         const contrast = after[edge * 4 + c] - after[inside + c];
         const previous = before[edge * 4 + c] - before[inside + c];
         return Math.abs(contrast) >= 16 && Math.abs(contrast - previous) >= 16;
-      });
-    });
+      })) return true;
+    }
+    return false;
   }
   const along = [0.3, 0.5, 0.7];
   const perimeterStroke = Boolean(bounds) && along.every(t => {
-    const x = Math.round(minX + (maxX - minX) * t);
-    return strokeAt(x, upper[x], 0, 1) && strokeAt(x, lower[x] - 1, 0, -1);
+    const col = minX + (maxX - minX) * t;
+    return paintedNear(col, x => strokeAt(x, upper[x], 0, 1)) && paintedNear(col, x => strokeAt(x, lower[x] - 1, 0, -1));
   });
-  const candidates = Object.entries({ surface: frame, input: editor }).filter(([, element]) => fits(element.box));
   const hasStroke = element => element.outline.style !== 'none' || element.shadow !== 'none';
   const outlined = candidates.filter(([, element]) => hasStroke(element));
   const owner = !perimeterStroke ? 'none' : candidates.length === 1 ? candidates[0][0] : outlined.length === 1 ? outlined[0][0] : 'unresolved';
   // An inner outline, border or shadow can compete with a valid outer stroke.
-  function innerStrokeAt(x, y, nx, ny) {
+  function innerStrokeAt(x, y, nx, ny, halfWidth) {
     const r = box.height / 2;
     const dx = Math.max(0, box.left + r - x, x - (box.right - r));
-    return Math.hypot(dx, y - (box.top + r)) < r - 5 && strokeAt(x - left, y - top, nx, ny, true);
+    return Math.hypot(dx, y - (box.top + r)) < r - 5 && strokeAt(x - left, y - top, nx, ny, true, halfWidth);
   }
-  const competingInnerRing = perimeterStroke && curved && fits(box) && !fits(field) && (
-    [[field.left, 1], [field.right, -1]].some(([x, nx]) => along.every(t => innerStrokeAt(x, field.top + field.height * t, nx, 0))) ||
-    [[field.top, 1], [field.bottom, -1]].some(([y, ny]) => along.every(t => innerStrokeAt(field.left + field.width * t, y, 0, ny)))
-  );
+  function paintedInnerBand(outset, halfWidth, maxGap = 0) {
+    const rect = { left: field.left - outset, right: field.right + outset, top: field.top - outset, bottom: field.bottom + outset };
+    if (fits(rect) || rect.right <= rect.left || rect.bottom <= rect.top) return false;
+    function edgeHasInk(from, to, clipStart, clipSize, matches) {
+      const first = Math.max(from, clipStart), last = Math.min(to, clipStart + clipSize - 1);
+      return along.every(t => acrossGap(from + (to - from) * t, maxGap, first, last, matches));
+    }
+    return [[rect.left, 1], [rect.right, -1]].some(([x, nx]) =>
+      edgeHasInk(rect.top, rect.bottom, top, height, y => innerStrokeAt(x, y, nx, 0, halfWidth))) ||
+      [[rect.top, 1], [rect.bottom, -1]].some(([y, ny]) =>
+        edgeHasInk(rect.left, rect.right, left, width, x => innerStrokeAt(x, y, 0, ny, halfWidth)));
+  }
+  const halfOutline = parseFloat(editor.outline.width) / 2;
+  const outlineCenter = parseFloat(editor.outline.offset) + halfOutline;
+  const competingInnerRing = perimeterStroke && curved && fits(box) && (paintedInnerBand(0, 3) ||
+    (editor.outline.style !== 'none' && halfOutline > 0 && paintedInnerBand(outlineCenter, Math.ceil(halfOutline), dashGap(editor.outline))));
   const style = getComputedStyle(input);
   const textLeft = field.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft);
   const textRight = field.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight);
@@ -626,12 +657,21 @@ export async function searchFocus({ page, open, deploy, capture, check, hash }) 
   // Reuse Catalog for classifier controls. Only the three actual task states above
   // are submitted as UI self-review evidence.
   const surface = '.search label:first-child .search-field', focus = surface + ':has(input:focus-visible)';
+  const inputFocus = surface + ' input:focus-visible';
   const fill = focus + ' { background: #e1ebf4; }';
   const variants = [
     ['outline and fill', fill, true, false],
     ['fill alone', fill + focus + ' { outline: none; }', false, false],
     ['competing input border', surface + ' input { border: 2px solid transparent; } ' +
-      surface + ' input:focus-visible { border-color: #5c218b; }', false, true],
+      inputFocus + ' { border-color: #5c218b; }', false, true],
+    ...[-6, 4, 5].map(offset => ['input outline at ' + offset + 'px',
+      inputFocus + ' { outline: 2px solid #9b168a; outline-offset: ' + offset + 'px; }', false, true]),
+    ['dotted outer outline', focus + ' { outline: 2px dotted #1652d7; }', true, false],
+    ['dashed outer outline', focus + ' { outline: 3px dashed #1652d7; }', true, false],
+    ['square dashed outline', focus + ' { border-radius: 0; outline: 5px dashed #1652d7; }', false, false],
+    ['competing dashed outline', inputFocus + ' { outline: 2px dashed #9b168a; outline-offset: 4px; }', false, true],
+    ['transparent inner outline', inputFocus + ' { outline: 2px solid transparent; outline-offset: 5px; }', true, false],
+    ['transparent outer ink', focus + ' { outline: 3px dashed transparent; box-shadow: 0 0 0 3px transparent; }', false, false],
   ];
   const observed = [];
   for (const [name, css] of variants) {

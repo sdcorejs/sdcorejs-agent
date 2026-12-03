@@ -51,7 +51,7 @@ On `/search`, the two 320 × 44 CSS px search pills have identical resting pixel
 
 Open the three PNGs beside `report.json` to inspect the states. Each capture JSON identifies the measured surface, focus owner and paint extent in CSS pixels.
 
-The single-image agent comparison uses the same paint measurement on a field implemented by an agent. On one task across three model pairs, all six fields passed the keyboard ring and filtering checks. Voluntary final-source Tab captures rose from 0/3 to 2/3. Complete state inventories stayed at 0/3 in both groups. [Method](search-control-method.md) · [Recorded results](search-control-results.json)
+The single-image trial compared 1.1.4 with the initial custom-control guidance. All six fields passed the keyboard ring and filtering checks. Voluntary final-source Tab captures rose from 0/3 to 2/3. Complete state inventories stayed at 0/3 in both groups. The 1.1.5 guide now asks for those states and their sources in the handoff. The trial records the exact package and paint-probe hashes it used. [Method](search-control-method.md) · [Recorded results](search-control-results.json)
 
 ## Coverage
 
