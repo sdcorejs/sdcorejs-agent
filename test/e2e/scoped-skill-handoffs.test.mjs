@@ -24,12 +24,17 @@ const governance = {
   validation_map: [{ case_id: 'denial', decision_refs: ['DEC-1'] }],
 };
 
-async function localFixture(t, shouldPass) {
+async function localFixture(t, shouldPass, counts) {
   const cwd = await mkdtemp(path.join(tmpdir(), 'scoped-test-'));
   t.after(() => rm(cwd, { recursive: true, force: true }));
   const owner = 'fixture/unit-tests';
-  const pkg = JSON.stringify({ name: 'unit-tests', private: true, scripts: { test: 'node --test fixture.test.mjs' } });
-  const source = "import assert from 'node:assert/strict';\nassert.equal(2 + 2, " + (shouldPass ? '4' : '5') + ');\n';
+  const script = counts ? 'node --test --test-reporter=tap --test-reporter-destination=fixture.tap --experimental-test-isolation=none fixture.test.mjs' : 'node --test fixture.test.mjs';
+  const pkg = JSON.stringify({ name: 'unit-tests', private: true, scripts: { test: script } });
+  const source = counts
+    ? "import test from 'node:test';\nimport assert from 'node:assert/strict';\n" +
+      "test('addition', { skip: " + (counts === 'all-skipped') + " }, () => assert.equal(2 + 2, 4));\n" +
+      "test('unavailable fixture', { skip: true }, () => {});\n"
+    : "import assert from 'node:assert/strict';\nassert.equal(2 + 2, " + (shouldPass ? '4' : '5') + ');\n';
   await Promise.all([
     writeFile(path.join(cwd, 'package.json'), pkg), writeFile(path.join(cwd, 'package-lock.json'), '{}'),
     writeFile(path.join(cwd, 'fixture.test.mjs'), source),
@@ -57,12 +62,20 @@ async function localFixture(t, shouldPass) {
     .then(output => ({ ...output, exitCode: 0 }), error => ({ ...error, exitCode: error.code }));
   assert.equal(actual.exitCode, shouldPass ? 0 : 1, actual.stdout + actual.stderr);
   context.execution.commands_run = [command];
+  const output = counts ? await readFile(path.join(cwd, 'fixture.tap'), 'utf8') : actual.stdout + actual.stderr;
   const run = {
     ...current, run_id: 'run-1', command, cwd, command_source: context.runner.command_sources[0],
     runner: context.runner.runner_name, environment_id: context.environment.environment_id,
-    exit_code: actual.exitCode, output_digest: fingerprint(actual.stdout + actual.stderr),
+    exit_code: actual.exitCode, output_digest: fingerprint(output),
     stale: false, interrupted: false, redactions_applied: true,
   };
+  if (counts) {
+    for (const [key, label] of [['passed', 'pass'], ['failed', 'fail'], ['skipped', 'skipped']]) {
+      const match = output.match(new RegExp('^# ' + label + ' (\\d+)$', 'mu'));
+      assert.ok(match, 'Missing TAP summary for ' + label);
+      run[key] = Number(match[1]);
+    }
+  }
   const testEvidence = {
     ...projected.test_evidence, associated_HEAD_or_diff: current.associated_HEAD_or_diff,
     status: { ...projected.test_evidence.status, execution: 'executed', result: shouldPass ? 'pass' : 'fail', evidence: 'current' },
@@ -129,6 +142,76 @@ test('unverified, mismatched, interrupted and historical local runs cannot claim
   planned.context.execution.commands_run = [];
   delete planned.testEvidence;
   assert.equal(projectRuntimeContext({ ...planned, consumer: 'sdcorejs-review' }).user_projection.status, 'not-run');
+});
+
+test('local results require an identified runner and a local environment with no required services or data blockers', async t => {
+  const fixture = await localFixture(t, true);
+  const invalidEvidence = [
+    a => { delete a.context.runner.runner_name; delete a.testEvidence.runs[0].runner; },
+    a => { a.context.runner.runner_name = 'unknown'; a.testEvidence.runs[0].runner = 'unknown'; },
+    a => { a.context.scope.owner_repository_id = 'unknown'; a.current.repository_id = 'unknown'; a.testEvidence.runs[0].repository_id = 'unknown'; },
+    a => { a.context.environment.environment_id = 'unknown'; a.testEvidence.runs[0].environment_id = 'unknown'; },
+    a => { a.testEvidence.runs[0].environment_class = 'production'; },
+    a => { a.testEvidence.runs[0].evidence_class = 'FULL_E2E'; },
+    a => { a.context.data.blockers = ['Shared database ownership unresolved']; },
+  ];
+  const invalidScope = [
+    c => { c.environment.required_services = ['postgres:shared']; },
+    c => { c.classification.environment_class = 'production'; },
+  ];
+  for (const consumer of testConsumers) {
+    for (const capabilityStatus of ['supported', 'unknown']) {
+      for (const change of invalidEvidence) {
+        const args = { ...structuredClone(fixture), consumer, capabilityStatus };
+        change(args);
+        const result = projectRuntimeContext(args);
+        assert.equal(result.user_projection.status, 'unverified', String(change));
+        assert.ok(result.user_projection.blockers.length);
+      }
+      for (const change of invalidScope) {
+        const args = { ...structuredClone(fixture), consumer, capabilityStatus };
+        change(args.context);
+        assert.throws(() => projectRuntimeContext(args), /local/i, String(change));
+        assert.throws(() => buildPortableHandoff(args), /local/i);
+      }
+    }
+  }
+});
+
+test('local v2 renders observed counts, preserves unreported counts, and rejects positive claims for failure or wholly skipped runs', async t => {
+  const mixed = await localFixture(t, true, 'mixed');
+  const onlySkipped = await localFixture(t, true, 'all-skipped');
+  const actual = mixed.testEvidence.runs[0];
+  assert.deepEqual([actual.passed, actual.failed, actual.skipped], [1, 0, 1]);
+  assert.deepEqual([onlySkipped.testEvidence.runs[0].passed, onlySkipped.testEvidence.runs[0].skipped], [0, 2]);
+  for (const capabilityStatus of ['supported', 'unsupported', 'unknown']) {
+    const project = (fixture, consumer = 'sdcorejs-ship') => projectRuntimeContext({ ...fixture, consumer, capabilityStatus }).user_projection;
+    for (const consumer of testConsumers) {
+      const report = project(mixed, consumer);
+      assert.equal(report.status, 'pass');
+      assert.deepEqual(report.evidence[0], actual);
+      assert.ok(renderUserProjection(report).includes('skipped: 1'));
+      assert.equal(project(onlySkipped, consumer).status, 'unverified');
+    }
+    for (const change of [
+      e => { e.runs[0].failed = 1; }, e => { e.runs[0].failed_specs = ['fixture.test.mjs']; },
+      e => { e.runs[0].skipped = -1; }, e => { e.runs[0].passed = '1'; },
+      e => { e.cases = [{ case_id: 'addition', result: 'fail', evidence_run_id: actual.run_id }]; },
+    ]) {
+      const changed = structuredClone(mixed);
+      change(changed.testEvidence);
+      assert.equal(project(changed).status, 'unverified', String(change));
+    }
+    const unknown = structuredClone(mixed);
+    delete unknown.testEvidence.runs[0].passed;
+    unknown.testEvidence.runs[0].failed = null;
+    delete unknown.testEvidence.runs[0].skipped;
+    const report = project(unknown);
+    assert.equal(report.status, 'pass');
+    assert.equal(Object.hasOwn(report.evidence[0], 'passed'), false);
+    assert.equal(report.evidence[0].failed, null);
+    assert.equal(Object.hasOwn(report.evidence[0], 'skipped'), false);
+  }
 });
 
 test('governed v2 retains every original prerequisite and a local marker cannot downgrade a different source or mode', async t => {
@@ -292,5 +375,62 @@ test('a historical review passes through both channels as unknown, and a new bas
     for (const fragment of [{ reviewed_complete: true }, { risk_coverage: 'complete' }, { review_baseline_version: 1 }]) {
       assert.throws(() => buildPortableHandoff({ ...args, context: { ...report, ...fragment } }));
     }
+  }
+});
+
+test('the evaluated read-only convention context reaches Ship and Repair with its exact policy, scope and provenance', async () => {
+  const { input, report, subject } = await reviewFixture();
+  const owner = input.owner_repository_id;
+  const convention = {
+    schema_version: 1, mode: 'read-only', write_actions: [], redaction: { applied: true },
+    scope: { repositories: [owner], modules: [], files: [subject], boundaries: ['server'], change_ref: null },
+    policy: { status: 'valid', path: '.sdcorejs/conventions/policy.yaml', capture_mode: 'after-review' },
+    loaded_rules: { accepted: [], observed: [], conflicted: [], stale: [], deprecated: [], invalid: [] },
+    findings: {}, candidates: [], ownership: { execution_host_repository_id: owner, target_owner_repository_ids: [owner] },
+    persistence: { authorized: false, performed: false, target_paths: [] },
+  };
+  const withConventions = { ...input, convention_context: convention };
+  assert.equal(review.evaluateReviewContract(withConventions).status, 'reviewed');
+  const projected = review.buildReviewHandoffContext(report, withConventions);
+  assert.deepEqual(projected.convention_context, convention);
+  assert.deepEqual(review.buildReviewHandoffContext({ ...report, convention_context: structuredClone(convention) }, withConventions), projected);
+  assert.throws(() => review.buildReviewHandoffContext({ ...report, convention_context: convention }, input), /convention/i);
+
+  for (const consumer of reviewConsumers) {
+    const args = { contextType: 'review_context', consumer, context: projected };
+    for (const received of [
+      projectRuntimeContext({ ...args, capabilityStatus: 'supported' }).authoritative_context,
+      projectRuntimeContext({ ...args, capabilityStatus: 'unknown' }).portable_handoff.authoritative,
+      buildPortableHandoff(args).authoritative,
+    ]) {
+      assert.deepEqual(received.convention_context, convention);
+      assert.deepEqual(validateRequiredHandoffFields({ ...args, context: received }), []);
+    }
+    for (const mutate of [
+      c => { c.mode = 'write'; }, c => { c.write_actions = ['persist']; }, c => { c.persistence.performed = true; },
+      c => { c.redaction.applied = false; }, c => { c.ownership.execution_host_repository_id = 'other/host'; },
+      c => { c.scope.repositories = ['other/subject']; }, c => { c.loaded_rules.accepted = {}; },
+    ]) {
+      const dirty = structuredClone(convention);
+      mutate(dirty);
+      assert.throws(() => review.buildReviewHandoffContext({ ...report, convention_context: dirty }, withConventions), /convention/i);
+      assert.throws(() => review.buildReviewHandoffContext(report, { ...input, convention_context: dirty }), /convention/i);
+      const context = { ...projected, convention_context: dirty };
+      for (const receipt of [context, { ...report, convention_context: dirty }]) {
+        const bad = { ...args, context: receipt };
+        assert.match(validateRequiredHandoffFields(bad).join(' '), /convention/i);
+        assert.throws(() => buildPortableHandoff(bad), /convention/i);
+        assert.throws(() => projectRuntimeContext({ ...bad, capabilityStatus: 'supported' }), /convention/i);
+      }
+    }
+    for (const declaration of [{ source: 'sdcorejs-execute-plan' }, { mode: 'write' }, { write_actions: ['persist'] }]) {
+      const bad = { ...args, context: { ...report, ...declaration, convention_context: convention } };
+      assert.throws(() => buildPortableHandoff(bad), /convention/i);
+      assert.throws(() => projectRuntimeContext({ ...bad, capabilityStatus: 'supported' }), /convention/i);
+    }
+    const different = structuredClone(convention);
+    different.scope.files = [];
+    assert.throws(() => review.buildReviewHandoffContext({ ...report, convention_context: different }, withConventions), /convention/i);
+    assert.equal(Object.hasOwn(buildPortableHandoff({ ...args, context: report }).authoritative, 'convention_context'), false);
   }
 });

@@ -19,7 +19,7 @@ function optionalRuntimeFields(contextType) {
     ...OPTIONAL_SHARED_RUNTIME_FIELDS, source: 'string', review_profile: 'string', mode: 'string',
     write_actions: 'array', artifact_identity: 'object', source_revision_map: 'object', portal_pinned_module_revision_map: 'object',
     current_diff_hash: 'string', review_baseline_version: 'number', risk_assessment: 'object', risk_coverage: 'string', risk_gaps: 'array',
-    reviewed_complete: 'boolean',
+    reviewed_complete: 'boolean', convention_context: 'nullable-object',
   };
   if (contextType === 'test_evidence') return { ...OPTIONAL_SHARED_RUNTIME_FIELDS, ui_handoff: 'array', ui_self_review: 'array' };
   if (contextType === 'execution_context' || contextType === 'test_context') return { ...OPTIONAL_SHARED_RUNTIME_FIELDS, ui_self_review: 'object', ui_captures: 'array' };
@@ -1234,6 +1234,11 @@ export function shouldEmitProgress({
 
 const LOCAL_TEST_REASON = 'This standalone local unit report stays with Test. Governed Review and Ship handoffs require the approved plan context.';
 const PLAN_TEST_FIELDS = ['decision_coverage', 'goal_backward_review', 'architecture_gate', 'architecture_context', 'validation_map'];
+const TEST_RUN_COUNTS = ['passed', 'failed', 'skipped'];
+
+function hasTestIdentity(value) {
+  return isNonEmptyString(value) && !['unknown', 'unresolved', 'not-applicable'].includes(value.trim().toLowerCase());
+}
 
 function isLocalTestReport(contextType, context) {
   return contextType === 'test_context' && context?.classification?.evidence_scope === 'local-run';
@@ -1244,6 +1249,8 @@ function localTestScopeErrors(context, consumer) {
   if (!['sdcorejs-review', 'sdcorejs-ship'].includes(consumer) ||
       context.source !== 'sdcorejs-test' || context.schema_version !== 2 ||
       context.classification.test_action !== 'run-only' || context.environment?.class !== 'local' ||
+      (context.classification.environment_class !== undefined && context.classification.environment_class !== 'local') ||
+      (context.environment.required_services !== undefined && !isDeepStrictEqual(context.environment.required_services, [])) ||
       !levels.length || levels.some(level => !isDeepStrictEqual(level, ['unit'])) ||
       context.auth?.required !== false || context.data?.strategy !== 'read-only' || context.redaction_applied !== true) {
     return ['The local-run scope requires a direct redacted v2 local unit run-only Test context.'];
@@ -1266,13 +1273,14 @@ function localTestProjection(context, evidence, current, currentHeadOrDiff) {
     ['unknown', 'blocked', 'not-applicable'].includes(evidence.status.result) && Array.isArray(evidence.runs) && !evidence.runs.length);
   if (preflight && Array.isArray(observed) && !observed.length) {
     report.status = 'not-run';
-    report.blockers = [context.environment?.blockers, context.auth?.blockers, evidence?.blockers].filter(Array.isArray).flat();
+    report.blockers = [context.environment?.blockers, context.auth?.blockers, context.data?.blockers, evidence?.blockers].filter(Array.isArray).flat();
     assertNoEmbeddedArtifactBody(report, 'local test report');
     return report;
   }
   if (!isPlainObject(evidence) || evidence.source !== context.source || evidence.schema_version !== 2 ||
       evidence.redactions_applied !== true || evidence.status?.execution !== 'executed' || evidence.status.executability === 'blocked' ||
-      context.auth?.blockers?.length || context.environment?.blockers?.length || context.execution?.commands_skipped?.length ||
+      context.auth?.blockers?.length || context.environment?.blockers?.length || context.data?.blockers?.length ||
+      evidence.status.blockers?.length || context.execution?.commands_skipped?.length ||
       !['pass', 'fail'].includes(evidence.status?.result) || evidence.status?.evidence !== 'current' ||
       !Array.isArray(evidence.runs) || !evidence.runs.length || evidence.convergence_evidence_refs?.length ||
       evidence.change_ref !== context.change?.change_ref || !Array.isArray(observed) || !Array.isArray(planned)) {
@@ -1280,7 +1288,7 @@ function localTestProjection(context, evidence, current, currentHeadOrDiff) {
     return report;
   }
   const source = current?.associated_HEAD_or_diff;
-  if (!isNonEmptyString(current?.repository_id) || context.scope?.owner_repository_id !== current.repository_id ||
+  if (!hasTestIdentity(current?.repository_id) || context.scope?.owner_repository_id !== current.repository_id ||
       !(isUiFingerprint(source) || /^[a-f0-9]{40}$/u.test(source ?? '')) ||
       (currentHeadOrDiff != null && currentHeadOrDiff !== source) || evidence.associated_HEAD_or_diff !== source ||
       context.change?.associated_HEAD_or_diff !== source || !/^[a-f0-9]{64}$/u.test(current?.source_fingerprint ?? '') ||
@@ -1297,23 +1305,38 @@ function localTestProjection(context, evidence, current, currentHeadOrDiff) {
   }
   const fields = ['repository_id', 'associated_HEAD_or_diff', 'source_fingerprint', 'config_fingerprint', 'environment_fingerprint'];
   for (const run of runs) {
-    if (!isPlainObject(run) || fields.some(field => run[field] !== current[field]) ||
+    if (!isPlainObject(run) || !hasTestIdentity(run.run_id) || fields.some(field => run[field] !== current[field]) ||
         !planned.includes(run.command) || run.cwd !== context.execution.working_directory ||
-        !isNonEmptyString(run.command_source) || !Array.isArray(context.runner?.command_sources) ||
+        !hasTestIdentity(run.command_source) || !Array.isArray(context.runner?.command_sources) ||
         !context.runner.command_sources.includes(run.command_source) ||
-        run.runner !== context.runner?.runner_name || !isNonEmptyString(run.environment_id) ||
+        !hasTestIdentity(run.runner) || run.runner !== context.runner?.runner_name || !hasTestIdentity(run.environment_id) ||
+        (run.environment_class !== undefined && run.environment_class !== 'local') ||
+        (run.evidence_class !== undefined && run.evidence_class !== 'UNIT') ||
         run.environment_id !== context.environment.environment_id || run.stale !== false || run.interrupted !== false ||
         !(isUiFingerprint(run.output_digest) || /^(?:sha256:)?[a-f0-9]{64}$/u.test(run.output_digest ?? ''))) {
       report.blockers.push('A run disagrees with the discovered command, cwd, environment or current source, or lacks complete output.');
     }
+    if (TEST_RUN_COUNTS.some(field => run?.[field] != null && (!Number.isSafeInteger(run[field]) || run[field] < 0))) {
+      report.blockers.push('Reported test counts must be nonnegative integers or null.');
+    }
   }
   const passed = runs.every(run => run?.exit_code === 0);
   if (passed !== (evidence.status.result === 'pass')) report.blockers.push('The local result disagrees with the observed exit codes.');
+  if (evidence.status.result === 'pass') {
+    const cases = Array.isArray(evidence.cases) ? evidence.cases : [];
+    if (runs.some(run => run?.failed > 0 || run?.failed_specs?.length) || cases.some(item => item?.result === 'fail')) {
+      report.blockers.push('A reported failure contradicts the local pass.');
+    }
+    if (runs.every(run => run?.passed === 0) ||
+        (cases.length && cases.every(item => item?.result === 'skipped') && !runs.some(run => run?.passed > 0))) {
+      report.blockers.push('The reported counts or cases show no passing test.');
+    }
+  }
   if (report.blockers.length) return report;
 
   report.status = evidence.status.result;
   const detail = [...fields, 'run_id', 'command', 'cwd', 'command_source', 'runner', 'environment_id', 'exit_code',
-    'output_digest', 'stale', 'interrupted', 'redactions_applied', 'first_useful_error'];
+    'output_digest', 'stale', 'interrupted', 'redactions_applied', 'first_useful_error', 'environment_class', 'evidence_class', ...TEST_RUN_COUNTS];
   report.evidence = runs.map(run => pickPaths(run, detail.filter(field => Object.hasOwn(run, field))));
   assertNoEmbeddedArtifactBody(report, 'local test report');
   return report;

@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import {
   CONSISTENCY_FINDING_KINDS,
+  evaluateConventionContext,
   validateConsistencyFinding,
 } from './convention-contract.mjs';
 import { systemRegistry } from './system-registry.mjs';
@@ -60,6 +61,36 @@ function finding(id, severity, kind, observation, requiredFix) {
     impact: observation.impact,
     required_fix: requiredFix,
   };
+}
+
+function reviewConventionErrors(convention, subject) {
+  if (convention == null) return [];
+  let result;
+  try {
+    result = evaluateConventionContext(convention);
+  } catch (error) {
+    // The convention validator iterates its declared collections. Malformed
+    // wire input must produce contract errors in validateRequiredHandoffFields.
+    if (!(error instanceof TypeError)) throw error;
+    return ['convention_context contains a malformed collection.'];
+  }
+  const errors = result.blockers.map(blocker => 'convention_context: ' + blocker);
+  if (!Array.isArray(convention.write_actions) || (convention.persistence?.performed !== undefined && convention.persistence.performed !== false)) {
+    errors.push('convention_context requires a read-only record of actual write actions.');
+  }
+  const repositories = convention.scope?.repositories;
+  const modules = convention.scope?.modules;
+  const host = convention.ownership?.execution_host_repository_id;
+  if (Array.isArray(repositories) && repositories.length && !repositories.includes(subject.owner_repository_id)) {
+    errors.push('convention_context scope does not include the reviewed repository.');
+  }
+  if (subject.owner_module_id != null && Array.isArray(modules) && modules.length && !modules.includes(subject.owner_module_id)) {
+    errors.push('convention_context scope does not include the reviewed module.');
+  }
+  if (host != null && host !== subject.execution_host_repository_id) {
+    errors.push('convention_context execution host disagrees with the review subject.');
+  }
+  return errors;
 }
 
 export function evaluateReviewContract(context) {
@@ -174,18 +205,9 @@ export function evaluateReviewContract(context) {
     sequence += 1;
   }
 
-  const conventionContext = context?.convention_context ?? null;
-  if (conventionContext) {
-    if (conventionContext.mode !== 'read-only') {
-      blockers.push('convention_context carried by review must stay read-only');
-    }
-    if ((conventionContext.write_actions ?? []).length > 0) {
-      blockers.push('convention_context carried by review cannot contain write actions');
-    }
-    if (conventionContext.persistence?.performed === true) {
-      blockers.push('review must not perform convention persistence');
-    }
-  }
+  const conventionContext = context?.convention_context;
+  const conventionErrors = reviewConventionErrors(conventionContext, context);
+  blockers.push(...conventionErrors);
 
   const artifacts = context?.artifacts ?? [];
   for (const artifact of artifacts) {
@@ -308,11 +330,7 @@ export function evaluateReviewContract(context) {
     consistency_scope_reason: consistency.reason,
     risk_coverage: riskAssessment.coverage,
     risk_gaps: riskAssessment.gaps,
-    convention_context_read_only:
-      conventionContext == null
-        ? null
-        : conventionContext.mode === 'read-only' &&
-          (conventionContext.write_actions ?? []).length === 0,
+    convention_context_read_only: conventionContext == null ? null : conventionErrors.length === 0,
     findings,
     blockers,
   };
@@ -328,6 +346,9 @@ export function buildReviewHandoffContext(report, input) {
   if (input.review_baseline_version !== undefined && !Array.isArray(input.write_actions)) {
     throw new Error('A versioned Review handoff requires the recorded write_actions.');
   }
+  if (report.convention_context != null && input.convention_context == null) {
+    throw new Error('The reported convention_context is absent from the review input.');
+  }
   const result = evaluateReviewContract(input);
   if (result.status !== 'reviewed') throw new Error('Review handoff blocked: ' + result.blockers.join('; '));
 
@@ -341,7 +362,7 @@ export function buildReviewHandoffContext(report, input) {
     risk_coverage: result.risk_coverage, risk_gaps: result.risk_gaps,
   };
   if (input.current_revision_map !== undefined) fields.source_revision_map = input.current_revision_map;
-  for (const field of ['portal_pinned_module_revision_map', 'current_diff_hash', 'review_baseline_version', 'risk_assessment', 'reviewed_complete']) {
+  for (const field of ['convention_context', 'portal_pinned_module_revision_map', 'current_diff_hash', 'review_baseline_version', 'risk_assessment', 'reviewed_complete']) {
     if (Object.hasOwn(input, field)) fields[field] = input[field];
   }
   for (const [key, value] of Object.entries(report.artifact_identity ?? {})) {
@@ -361,7 +382,12 @@ export function buildReviewHandoffContext(report, input) {
 }
 
 export function evaluateReviewHandoffRisk(context, currentHeadOrDiff) {
-  const errors = [];
+  const errors = reviewConventionErrors(context.convention_context, context.artifact_identity ?? {});
+  if (context.convention_context != null && (
+    (context.source !== undefined && context.source !== 'sdcorejs-review') ||
+    (context.mode !== undefined && context.mode !== 'read-only') ||
+    (context.write_actions !== undefined && !isDeepStrictEqual(context.write_actions, []))
+  )) errors.push('convention_context contradicts the declared source or read-only Review mode.');
   let coverage = 'unknown';
   let gaps = [];
   const assessed = Object.hasOwn(context, 'review_baseline_version') || Object.hasOwn(context, 'risk_assessment') ||
