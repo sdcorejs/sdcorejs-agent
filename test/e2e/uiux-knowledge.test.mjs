@@ -127,6 +127,26 @@ test('the standalone guide and validation map scope focus evidence to writing a 
   assert.ok(Buffer.byteLength(guide) <= 1250, 'the direct implementation brief stays compact');
 });
 
+test('the installed guide carries the state inventory and its sources into the consumer handoff', async () => {
+  for (const layout of ['plugin', 'codex/skills']) {
+    const installed = new URL(`${layout}/_refs/`, root);
+    const { runUiReviewBridge } = await import(new URL('harness/ui-review-loop.mjs', installed));
+    let guide = '';
+    assert.equal(await runUiReviewBridge(['--guide'], { output: { write: text => { guide += text; } } }), 0);
+    const instruction = guide.split('\n').find(line => line.includes('`custom-control`'));
+    assert.match(instruction, /handoff[^\n]*states?[^\n]*sources?/iu);
+
+    const { selectUiuxReferences } = await import(new URL('design/uiux/select-references.mjs', installed));
+    const selection = selectUiuxReferences({ surface: 'public-website', task: 'implement', topics: ['custom-control'] });
+    const reference = selection.references.find(ref => ref.rule_ids.includes('UX-STATE-INTERACTION'));
+    const text = await readFile(new URL(`../${reference.path}`, installed), 'utf8');
+    const rule = text.split('### UX-STATE-INTERACTION')[1].split('\n### ')[0];
+    assert.match(rule, /handoff/iu);
+    assert.match(rule, /(?:inapplicable|do not apply)[^\n]*reason/iu);
+    assert.match(rule, /shown states[\s\S]*candidate[\s\S]*unverified/iu);
+  }
+});
+
 test('Design links to an optional state table when the spec introduces a control', async () => {
   for (const file of ['skills/tracks/design/sdcorejs-design.md', 'plugin/skills/sdcorejs-design/SKILL.md', 'codex/skills/sdcorejs-design/SKILL.md']) {
     const skill = new URL(file, root);
