@@ -26,6 +26,7 @@ export function evaluateRiskAssessment(context = {}) {
   const revision = context.current_revision_map?.[context.owner_repository_id];
   if (!text(revision) || assessment.revision !== revision || !text(context.current_diff_hash) || assessment.diff_hash !== context.current_diff_hash) errors.push('risk assessment is stale or lacks revision/diff identity');
   if (JSON.stringify(assessment.dimensions) !== JSON.stringify(context.dimensions)) errors.push('risk assessment must preserve requested dimensions');
+  if (!Array.isArray(assessment.categories)) errors.push('risk assessment categories must be an array');
   const rows = Array.isArray(assessment.categories) ? assessment.categories : [];
   const seen = new Set(), findings = new Map();
   for (const f of context.reported_findings ?? []) {

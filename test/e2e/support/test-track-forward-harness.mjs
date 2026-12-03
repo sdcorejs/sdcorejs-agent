@@ -1,5 +1,7 @@
 import { access, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { projectCoverageMatrix, validateValidationMap } from '../../../_refs/shared/validation-map.mjs';
 import {
   validateGuideImageRelationship,
 } from '../../../_refs/shared/documentation-layout.mjs';
@@ -12,15 +14,21 @@ async function readJson(root, relativePath) {
   return JSON.parse(await readFile(join(root, relativePath), 'utf8'));
 }
 
-async function findPackage(root) {
-  if (await exists(root, 'package.json')) return readJson(root, 'package.json');
-  if (await exists(root, 'frontend/package.json')) return readJson(root, 'frontend/package.json');
-  if (await exists(root, 'backend/package.json')) return readJson(root, 'backend/package.json');
-  return {};
-}
+const sourcePack = fileURLToPath(new URL('../../../', import.meta.url));
 
-function dependencies(pkg) {
-  return { ...(pkg.dependencies ?? {}), ...(pkg.devDependencies ?? {}) };
+async function findProject(root) {
+  if (await exists(root, 'package.json')) {
+    return { cwd: root, pkg: await readJson(root, 'package.json') };
+  }
+  const candidates = [];
+  for (const name of ['frontend', 'backend']) {
+    if (await exists(root, name + '/package.json')) candidates.push(join(root, name));
+  }
+  if (candidates.length === 1) {
+    const cwd = candidates[0];
+    return { cwd, pkg: await readJson(cwd, 'package.json') };
+  }
+  return { cwd: root, pkg: {} };
 }
 
 async function discoverPackageManager(root) {
@@ -32,18 +40,12 @@ async function discoverPackageManager(root) {
     ['package-lock.json', 'npm'],
     ['npm-shrinkwrap.json', 'npm'],
   ];
+  const managers = new Set();
   for (const [marker, manager] of markers) {
-    if (await exists(root, marker)) return manager;
+    if (await exists(root, marker)) managers.add(manager);
   }
-
-  const nestedManagers = new Set();
-  for (const directory of ['frontend', 'backend']) {
-    for (const [marker, manager] of markers) {
-      if (await exists(root, `${directory}/${marker}`)) nestedManagers.add(manager);
-    }
-  }
-  if (nestedManagers.size === 1) return [...nestedManagers][0];
-  return nestedManagers.size > 1 ? 'ambiguous' : 'unknown';
+  if (managers.size === 1) return [...managers][0];
+  return managers.size ? 'ambiguous' : 'unknown';
 }
 
 function commandForScript(packageManager, scriptName) {
@@ -63,7 +65,7 @@ async function classifyRepository(root, pkg) {
   return 'single-app';
 }
 
-async function classifyStack(root, deps) {
+function classifyStack(deps) {
   if (deps['@angular/core']) {
     if (deps['@sdcorejs/angular']) return 'core-ui-angular';
     if (deps['@sd-angular/core']) return 'legacy-core-ui-angular';
@@ -79,31 +81,38 @@ async function classifyStack(root, deps) {
   return 'general';
 }
 
-async function discoverRunner(root, pkg, deps, packageManager) {
-  if (
+async function discoverRunner(root, pkg, deps, packageManager, level) {
+  const browser = ['browser-e2e', 'ui-evidence-capture'].includes(level);
+  if (browser &&
     await exists(root, 'requirements.txt') &&
     await exists(root, 'Projects/Portal/Tests/login.robot')
   ) {
     return { runnerName: 'robotframework', command: null };
   }
   if (await exists(root, 'go.mod')) {
+    const makefile = await exists(root, 'Makefile') ? await readFile(join(root, 'Makefile'), 'utf8') : '';
+    const hasTestTarget = /^test\s*:/m.test(makefile);
     return {
       runnerName: 'go',
-      command: await exists(root, 'Makefile') ? 'make test' : 'go test ./...',
+      command: hasTestTarget ? 'make test' : null,
+      commandSource: hasTestTarget ? 'Makefile#test' : null,
     };
   }
 
   const scripts = pkg.scripts ?? {};
   const playwrightScript = Object.entries(scripts)
     .find(([, body]) => /playwright/i.test(body))?.[0] ?? null;
-  if (playwrightScript || deps['@playwright/test']) {
+  if (browser && (playwrightScript || deps['@playwright/test'])) {
     return {
       runnerName: 'playwright',
       command: commandForScript(packageManager, playwrightScript),
       commandSource: playwrightScript ? `package.json#scripts.${playwrightScript}` : null,
     };
   }
-  const scriptName = scripts.test ? 'test' : scripts['test:e2e'] ? 'test:e2e' : null;
+  const specificScript = {
+    unit: 'test:unit', integration: 'test:integration', 'api-e2e': 'test:e2e', 'browser-e2e': 'test:e2e',
+  }[level];
+  const scriptName = scripts[specificScript] ? specificScript : scripts.test ? 'test' : null;
   const script = scriptName ? scripts[scriptName] : '';
   if (/vitest/i.test(script)) {
     return {
@@ -178,28 +187,61 @@ function selectedPersonaState(catalog, request, environmentId) {
   return { personaIds, credentialSources, storageStates, blockers, environment };
 }
 
-function loadedRefs(stackProfile, runnerName, action) {
-  const refs = [
-    '_refs/shared/testing-philosophy.md',
-    '_refs/shared/test-command-discovery.md',
-    '_refs/shared/test-environment-guard.md',
-    '_refs/shared/test-context.md',
-    '_refs/shared/test-scope-and-coverage.md',
-    '_refs/shared/test-auth-personas.md',
-    '_refs/shared/test-data-lifecycle.md',
-  ];
-  if (['core-ui-angular', 'legacy-core-ui-angular'].includes(stackProfile)) {
-    refs.push('_refs/angular/test-e2e.md');
-  } else {
-    refs.push('_refs/shared/test-generic.md');
+function selectedRefs(request, {
+  stackProfile, runnerName, commandRequired, writing, standalone, governed, authRequired, dataRequired,
+}) {
+  const refs = [];
+  const shared = name => refs.push('_refs/shared/' + name + '.md');
+  const planning = ['test-plan-readonly', 'coverage-audit', 'uat-cases'].includes(request.action);
+  if (commandRequired || writing || request.action === 'test-plan-readonly') shared('test-command-discovery');
+  if (commandRequired || writing) shared('test-environment-guard');
+  if (commandRequired || writing || governed) shared('test-context');
+  if (standalone) return refs;
+
+  if (commandRequired || writing || governed) shared('test-action-workflow');
+  if (planning || writing || governed) shared('test-scope-and-coverage');
+  if (writing) shared('testing-philosophy');
+  if (authRequired) shared('test-auth-personas');
+  if (dataRequired) shared('test-data-lifecycle');
+  if (governed) shared('validation-map');
+  if (commandRequired && request.runtimeRequired) shared('explore-env-setup-actions');
+  if (request.parallel) shared('test-downstream-context');
+
+  const level = {
+    unit: 'unit', component: 'integration', integration: 'integration',
+    'api-e2e': 'e2e', 'browser-e2e': 'e2e', 'ui-evidence-capture': 'e2e',
+  }[request.level];
+  if (writing || commandRequired) {
+    if (['core-ui-angular', 'legacy-core-ui-angular'].includes(stackProfile) && level) {
+      refs.push('_refs/angular/test-' + level + '.md');
+    } else if (stackProfile === 'sdcorejs-nestjs' && level) {
+      refs.push('_refs/nestjs/test-' + level + '.md');
+    } else {
+      shared('test-generic');
+    }
+    if (runnerName === 'robotframework') refs.push('_refs/angular/e2e-robot-conventions.md');
+    if (runnerName === 'playwright') shared('test-playwright');
   }
-  if (runnerName === 'robotframework') refs.push('_refs/angular/e2e-robot-conventions.md');
-  if (runnerName === 'playwright') refs.push('_refs/shared/test-playwright.md');
-  if (action === 'ui-evidence-capture') refs.push('_refs/shared/test-ui-evidence.md');
+  if (request.action === 'ui-evidence-capture') shared('test-ui-evidence');
+  if (['tdd-red', 'tdd-cycle'].includes(request.action)) shared('tdd');
   return refs;
 }
 
-function captureArtifacts(request, head, runnerName, command) {
+async function readSelectedRefs(packRoot, paths) {
+  const loaded = [];
+  const blockers = [];
+  for (const ref of paths) {
+    const contents = await readFile(join(packRoot, ref), 'utf8').catch(() => '');
+    if (!contents.trim()) {
+      blockers.push('missing-test-reference:' + ref);
+      break;
+    }
+    loaded.push(ref);
+  }
+  return { loaded, blockers };
+}
+
+function captureArtifacts(request, head, runnerName, command, preflightBlockers) {
   const requiredWithChange = [];
   const localOnly = [];
   const capture = request.capture;
@@ -264,6 +306,7 @@ function captureArtifacts(request, head, runnerName, command) {
   }
   if (!runnerName || runnerName === 'unknown') blockers.push('capture-runner-unresolved');
   if (!command) blockers.push('capture-command-unresolved');
+  blockers.push(...preflightBlockers);
 
   const safe = blockers.length === 0;
   const item = {
@@ -293,8 +336,8 @@ function captureArtifacts(request, head, runnerName, command) {
       source_test_ref: capture.sourceTestRef ?? null,
       associated_HEAD_or_diff: associatedHeadOrDiff,
       environment: {
-        environment_id: request.environment ?? 'local',
-        class: request.environment ?? 'local',
+        environment_id: request.environment ?? 'unknown',
+        class: request.environment ?? 'unknown',
         base_url_source: 'E2E_BASE_URL',
       },
       persona: {
@@ -332,36 +375,49 @@ function captureArtifacts(request, head, runnerName, command) {
   };
 }
 
-export async function projectTestFixture(root, request) {
-  const pkg = await findPackage(root);
-  const deps = dependencies(pkg);
-  const packageManager = await discoverPackageManager(root);
-  const repositoryKind = await classifyRepository(root, pkg);
-  const stackProfile = await classifyStack(root, deps);
-  const { runnerName, command, commandSource } = await discoverRunner(
-    root,
-    pkg,
-    deps,
-    packageManager,
-  );
-  const environmentId = request.environment ?? 'local';
-  const catalog = await discoverPersonaCatalog(root);
-  const personaState = selectedPersonaState(catalog, request, environmentId);
-  const authControls = new Set((request.authControls ?? []).map((item) => item.toLowerCase()));
-  const manualAuth = ['sso', 'mfa', 'captcha', 'vpn'].some((item) => authControls.has(item));
-  const authRequired = request.authRequired ?? (request.personas?.length > 0);
-  const stateChanging = request.stateChanging === true;
+async function inspectProject(root, level) {
+  const { pkg, cwd } = await findProject(root);
+  const deps = { ...pkg.dependencies, ...pkg.devDependencies };
+  let packageManager = await discoverPackageManager(cwd);
+  if (cwd !== root && packageManager === 'unknown') packageManager = await discoverPackageManager(root);
+  const runner = await discoverRunner(cwd, pkg, deps, packageManager, level);
+  return {
+    cwd, pkg, deps, packageManager, ...runner,
+    repositoryKind: await classifyRepository(root, pkg),
+    stackProfile: classifyStack(deps),
+  };
+}
+
+export async function projectTestFixture(root, request, { packRoot = sourcePack } = {}) {
+  const suppliedOnly = ['failing-output-triage', 'debug-handoff'].includes(request.action);
+  const project = suppliedOnly
+    ? { cwd: null, pkg: {}, deps: {}, repositoryKind: 'unknown', stackProfile: 'general', runnerName: 'unknown' }
+    : await inspectProject(root, request.level);
+  const {
+    cwd, pkg, deps, packageManager, repositoryKind, stackProfile, runnerName, command, commandSource,
+  } = project;
+  const environmentId = request.environment ?? 'unknown';
+  const authControls = new Set((request.authControls ?? []).map(item => item.toLowerCase()));
+  const manualAuth = !suppliedOnly && ['sso', 'mfa', 'captcha', 'vpn'].some(item => authControls.has(item));
+  const authRequired = !suppliedOnly && (request.authRequired === true || !!request.personas?.length || manualAuth);
+  const catalog = authRequired ? await discoverPersonaCatalog(cwd) : null;
+  const personaState = selectedPersonaState(catalog, authRequired ? request : {}, environmentId);
+  const stateChanging = !suppliedOnly && request.stateChanging === true;
+  const externalEffects = suppliedOnly ? [] : request.externalEffects ?? [];
+  const dataOwnership = stateChanging ? request.dataOwnership : null;
+  const isolatedData = !!dataOwnership?.ownershipFilter && dataOwnership.idempotentCleanup === true;
   const production = environmentId === 'prod' || environmentId === 'production';
   const staging = environmentId === 'staging';
-  const unknownEnvironment = environmentId === 'unknown';
+  const unknownEnvironment = !['local', 'dev', 'staging', 'prod', 'production'].includes(environmentId);
   const environmentBlockers = [];
   let writePolicy = catalog?.environments?.[environmentId]?.writePolicy ?? 'isolated-only';
   if (production) writePolicy = 'read-only';
-  if (staging) writePolicy = 'read-only';
+  if (staging || environmentId === 'dev' && !isolatedData) writePolicy = 'read-only';
   if (unknownEnvironment) writePolicy = 'blocked';
-  if (staging && stateChanging) environmentBlockers.push('staging-write-not-approved');
+  if (staging && stateChanging && request.approvedIsolatedWrite && isolatedData) writePolicy = 'isolated-only';
+  if (staging && stateChanging && writePolicy === 'read-only') environmentBlockers.push('staging-write-not-approved');
   if (production && stateChanging) environmentBlockers.push('production-write-forbidden');
-  if (production && !request.explicitProductionSmoke) environmentBlockers.push('production-smoke-not-approved');
+  if (!suppliedOnly && production && !request.explicitProductionSmoke) environmentBlockers.push('production-smoke-not-approved');
   if (unknownEnvironment && stateChanging) environmentBlockers.push('unknown-environment-write-forbidden');
 
   const authBlockers = [...personaState.blockers];
@@ -371,44 +427,84 @@ export async function projectTestFixture(root, request) {
   if (manualAuth) authBlockers.push('interactive-auth-control');
   const commandRequired = ['run-only', 'write-and-run', 'tdd-red', 'tdd-cycle', 'ui-evidence-capture']
     .includes(request.action);
-  const commandBlockers = commandRequired && !command ? ['test-command-unresolved'] : [];
-  const capture = captureArtifacts(request, 'fixture-diff', runnerName, command);
-  const blockers = [
-    ...environmentBlockers,
-    ...authBlockers,
-    ...commandBlockers,
-    ...capture.blockers,
-  ];
-
-  let owner = 'project';
+  const writing = ['write-tests', 'write-and-run', 'tdd-red', 'tdd-cycle'].includes(request.action);
+  const governed = !suppliedOnly && (request.governed === true || request.planContext != null);
+  const validationMap = request.planContext?.validation_map;
+  const mapCheck = governed && Array.isArray(validationMap)
+    ? validateValidationMap(validationMap, { decision_coverage: request.planContext.decision_coverage })
+    : null;
+  const standalone = request.standalone === true && request.action === 'run-only' && request.level === 'unit'
+    && environmentId === 'local' && !governed && !authRequired && !stateChanging
+    && !externalEffects.length && !request.runtimeRequired && !request.parallel;
+  const head = request.associatedHeadOrDiff ?? (suppliedOnly || request.standalone ? null : 'fixture-diff');
+  let owner = suppliedOnly ? 'unknown' : 'project';
   if (repositoryKind === 'multi-project' && request.level === 'browser-e2e') owner = 'shared-test-project';
   else if (repositoryKind === 'monorepo' && request.level === 'browser-e2e') owner = 'portal';
   else if (deps['@nestjs/core']) owner = 'backend-service';
 
-  let dataStrategy = stateChanging ? 'existing-helper' : 'read-only';
-  if (await exists(root, 'test/helpers/test-db.ts')) dataStrategy = 'test-database';
+  let dataStrategy = stateChanging ? dataOwnership?.strategy ?? 'unknown' : 'read-only';
+  if (!suppliedOnly && !standalone && ['integration', 'api-e2e'].includes(request.level) &&
+      await exists(cwd, 'test/helpers/test-db.ts')) dataStrategy = 'test-database';
 
-  const refsLoaded = loadedRefs(stackProfile, runnerName, request.action);
-  const executionCommands = command ? [command] : [];
+  const paths = suppliedOnly ? [] : selectedRefs(request, {
+    stackProfile, runnerName, commandRequired, writing, standalone, governed, authRequired,
+    dataRequired: stateChanging || externalEffects.length > 0 || dataStrategy === 'test-database',
+  });
+  const refs = await readSelectedRefs(packRoot, paths);
+  const preflightBlockers = [...environmentBlockers, ...authBlockers, ...refs.blockers];
+  if (commandRequired && !command) preflightBlockers.push('test-command-unresolved');
+  if (commandRequired && (unknownEnvironment || production) && typeof request.stateChanging !== 'boolean') {
+    preflightBlockers.push('environment-effects-unverified');
+  }
+  const sandboxedEffects = new Set(request.sandboxedEffects ?? []);
+  if (commandRequired && externalEffects.some(effect => effect.startsWith('real-') || !sandboxedEffects.has(effect))) {
+    preflightBlockers.push('unisolated-external-effects');
+  }
+  if (commandRequired && stateChanging && !isolatedData) preflightBlockers.push('data-ownership-unresolved');
+  const script = commandSource?.match(/^package\.json#scripts\.(.+)$/u)?.[1];
+  if (commandRequired && script) {
+    for (const hook of ['pre' + script, 'post' + script]) {
+      if (pkg.scripts[hook] && !request.inspectedHooks?.includes(hook)) {
+        preflightBlockers.push('unverified-script-hook:' + hook);
+      }
+    }
+  }
+  if (standalone && (!request.ownerRepositoryId || !head)) preflightBlockers.push('standalone-unit-identity-unresolved');
+  if (governed && (!Array.isArray(validationMap) || !validationMap.length)) {
+    preflightBlockers.push('approved-validation-map-missing');
+  } else if (governed && !mapCheck?.approval_ready) {
+    preflightBlockers.push('approved-validation-map-invalid');
+  }
+  const captureRequest = request.action === 'ui-evidence-capture' ? request : {};
+  const capture = captureArtifacts(captureRequest, head, runnerName, command, preflightBlockers);
+  const blockers = [...new Set([...preflightBlockers, ...capture.blockers])];
+  const executionCommands = command && (commandRequired || request.action === 'test-plan-readonly') ? [command] : [];
   const result = blockers.length ? 'blocked' : 'unknown';
+  const sourcePlan = governed ? request.planContext?.approved_plan_path ?? null : null;
+  const sourceSpec = governed ? request.planContext?.approved_spec_path ?? null : null;
   const context = {
     schema_version: 2,
     source: 'sdcorejs-test',
     change: {
       change_ref: 'fixture-change',
-      source_spec: null,
-      source_plan: null,
-      associated_HEAD_or_diff: 'fixture-diff',
+      source_spec: sourceSpec,
+      source_plan: sourcePlan,
+      associated_HEAD_or_diff: head,
     },
     classification: {
       test_action: request.action,
+      ...(standalone && !blockers.length ? { evidence_scope: 'local-run' } : {}),
       stack_profile: stackProfile,
       repository_kind: repositoryKind,
     },
     scope: {
       owner,
+      ...(request.ownerRepositoryId ? {
+        owner_repository_id: request.ownerRepositoryId,
+        execution_host_repository_id: request.executionHostRepositoryId ?? request.ownerRepositoryId,
+      } : {}),
       target_paths: request.targetModules ?? [],
-      test_levels: [request.level],
+      test_levels: request.level ? [request.level] : [],
       requirement_refs: [],
       exclusions: [],
     },
@@ -417,7 +513,7 @@ export async function projectTestFixture(root, request) {
       package_manager: Object.keys(pkg).length ? packageManager : 'not-applicable',
       config_paths: [],
       command_sources: commandSource ? [commandSource] : [],
-      refs_loaded: refsLoaded,
+      refs_loaded: refs.loaded,
       assumptions: [],
     },
     environment: {
@@ -425,6 +521,7 @@ export async function projectTestFixture(root, request) {
       class: environmentId,
       base_url_source: catalog?.environments?.[environmentId]?.baseUrlEnv ?? null,
       write_policy: writePolicy,
+      external_effects: externalEffects,
       blockers: environmentBlockers,
     },
     auth: {
@@ -441,53 +538,43 @@ export async function projectTestFixture(root, request) {
     data: {
       strategy: dataStrategy,
       records_owned_by_run: [],
-      ownership_filter: stateChanging ? 'fixture-run-id' : null,
+      ownership_filter: dataOwnership?.ownershipFilter ?? null,
       cleanup_required: stateChanging,
     },
     execution: {
-      working_directory: root,
+      working_directory: cwd,
       commands_planned: executionCommands,
       commands_run: [],
       commands_skipped: blockers.length ? executionCommands : [],
       write_paths_planned: [],
       local_artifact_paths: [],
     },
-    coverage_matrix: [],
+    ...(mapCheck?.valid ? { validation_map: validationMap } : {}),
+    coverage_matrix: mapCheck?.valid ? projectCoverageMatrix(validationMap) : [],
     redaction_applied: true,
   };
 
+  const status = {
+    planning: suppliedOnly ? 'not-applicable' : 'planned',
+    authoring: writing ? 'not-written' : 'not-requested',
+    executability: blockers.length ? 'blocked' : commandRequired ? 'ready' : 'not-applicable',
+    execution: 'not-run',
+    result,
+    evidence: 'absent',
+    documentation: request.action === 'ui-evidence-capture'
+      ? blockers.length ? 'blocked' : capture.uiCaptureContext ? 'verified' : 'pending'
+      : 'not-requested',
+    blockers,
+  };
   return {
     test_context: context,
-    test_status: {
-      planning: 'planned',
-      authoring: ['write-tests', 'write-and-run', 'tdd-red', 'tdd-cycle'].includes(request.action)
-        ? 'not-written'
-        : 'not-requested',
-      executability: blockers.length ? 'blocked' : 'ready',
-      execution: 'not-run',
-      result,
-      evidence: 'absent',
-      documentation: request.action === 'ui-evidence-capture'
-        ? blockers.length ? 'blocked' : 'verified'
-        : 'not-requested',
-      blockers,
-    },
+    test_status: status,
     test_evidence: {
       schema_version: 2,
       source: 'sdcorejs-test',
       change_ref: 'fixture-change',
-      associated_HEAD_or_diff: 'fixture-diff',
-      status: {
-        planning: 'planned',
-        authoring: 'not-requested',
-        executability: blockers.length ? 'blocked' : 'ready',
-        execution: 'not-run',
-        result,
-        evidence: 'absent',
-        documentation: request.action === 'ui-evidence-capture'
-          ? blockers.length ? 'blocked' : 'verified'
-          : 'not-requested',
-      },
+      associated_HEAD_or_diff: head,
+      status: { ...status },
       runs: [],
       cases: [],
       captures: capture.uiCaptureContext ? [capture.uiCaptureContext] : [],
@@ -504,8 +591,8 @@ export async function projectTestFixture(root, request) {
     artifact_context: {
       schema_version: 1,
       change_ref: 'fixture-change',
-      source_spec: null,
-      source_plan: null,
+      source_spec: sourceSpec,
+      source_plan: sourcePlan,
       required_with_change: capture.requiredWithChange,
       shared_owned: [],
       conditional: [],

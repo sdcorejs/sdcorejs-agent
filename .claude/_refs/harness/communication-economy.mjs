@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
+import { evaluateReviewHandoffRisk } from '../shared/review-contract.mjs';
 import { isCoreUiProfile, isUiFingerprint, isUiText, preservesUiReviewScope, projectUiCaptureManifest } from '../shared/ui-self-review.mjs';
 import { evaluateChangeUiSelfReview, evaluateUiHandoffEvidence } from '../shared/validation-map.mjs';
 import {
@@ -14,6 +15,12 @@ const OPTIONAL_SHARED_RUNTIME_FIELDS = Object.freeze({
   cleanup: 'nullable-object',
 });
 function optionalRuntimeFields(contextType) {
+  if (contextType === 'review_context') return {
+    ...OPTIONAL_SHARED_RUNTIME_FIELDS, source: 'string', review_profile: 'string', mode: 'string',
+    write_actions: 'array', artifact_identity: 'object', source_revision_map: 'object', portal_pinned_module_revision_map: 'object',
+    current_diff_hash: 'string', review_baseline_version: 'number', risk_assessment: 'object', risk_coverage: 'string', risk_gaps: 'array',
+    reviewed_complete: 'boolean',
+  };
   if (contextType === 'test_evidence') return { ...OPTIONAL_SHARED_RUNTIME_FIELDS, ui_handoff: 'array', ui_self_review: 'array' };
   if (contextType === 'execution_context' || contextType === 'test_context') return { ...OPTIONAL_SHARED_RUNTIME_FIELDS, ui_self_review: 'object', ui_captures: 'array' };
   if (contextType === 'simplify_context') return {
@@ -1225,12 +1232,103 @@ export function shouldEmitProgress({
   };
 }
 
-export function validateRequiredHandoffFields({ contextType, consumer, context } = {}) {
+const LOCAL_TEST_REASON = 'This standalone local unit report stays with Test. Governed Review and Ship handoffs require the approved plan context.';
+const PLAN_TEST_FIELDS = ['decision_coverage', 'goal_backward_review', 'architecture_gate', 'architecture_context', 'validation_map'];
+
+function isLocalTestReport(contextType, context) {
+  return contextType === 'test_context' && context?.classification?.evidence_scope === 'local-run';
+}
+
+function localTestScopeErrors(context, consumer) {
+  const levels = [context.classification.test_levels, context.scope?.test_levels].filter(level => level !== undefined);
+  if (!['sdcorejs-review', 'sdcorejs-ship'].includes(consumer) ||
+      context.source !== 'sdcorejs-test' || context.schema_version !== 2 ||
+      context.classification.test_action !== 'run-only' || context.environment?.class !== 'local' ||
+      !levels.length || levels.some(level => !isDeepStrictEqual(level, ['unit'])) ||
+      context.auth?.required !== false || context.data?.strategy !== 'read-only' || context.redaction_applied !== true) {
+    return ['The local-run scope requires a direct redacted v2 local unit run-only Test context.'];
+  }
+  if (PLAN_TEST_FIELDS.some(field => Object.hasOwn(context, field)) ||
+      context.change?.source_spec != null || context.change?.source_plan != null ||
+      context.coverage_matrix?.length || context.scope?.acceptance_criteria?.length || context.scope?.traceability_ids?.length ||
+      context.execution?.write_paths_planned?.length || context.environment?.external_effects?.length) {
+    return ['A local-run context cannot contain governed plan or mapped acceptance claims.'];
+  }
+  return [];
+}
+
+function localTestProjection(context, evidence, current, currentHeadOrDiff) {
+  const observed = context.execution?.commands_run;
+  const planned = context.execution?.commands_planned;
+  const report = { status: 'unverified', outcome: LOCAL_TEST_REASON, evidence: [], blockers: [] };
+  const preflight = evidence == null || (evidence.source === context.source && evidence.schema_version === 2 &&
+    evidence.redactions_applied === true && evidence.status?.execution === 'not-run' &&
+    ['unknown', 'blocked', 'not-applicable'].includes(evidence.status.result) && Array.isArray(evidence.runs) && !evidence.runs.length);
+  if (preflight && Array.isArray(observed) && !observed.length) {
+    report.status = 'not-run';
+    report.blockers = [context.environment?.blockers, context.auth?.blockers, evidence?.blockers].filter(Array.isArray).flat();
+    assertNoEmbeddedArtifactBody(report, 'local test report');
+    return report;
+  }
+  if (!isPlainObject(evidence) || evidence.source !== context.source || evidence.schema_version !== 2 ||
+      evidence.redactions_applied !== true || evidence.status?.execution !== 'executed' || evidence.status.executability === 'blocked' ||
+      context.auth?.blockers?.length || context.environment?.blockers?.length || context.execution?.commands_skipped?.length ||
+      !['pass', 'fail'].includes(evidence.status?.result) || evidence.status?.evidence !== 'current' ||
+      !Array.isArray(evidence.runs) || !evidence.runs.length || evidence.convergence_evidence_refs?.length ||
+      evidence.change_ref !== context.change?.change_ref || !Array.isArray(observed) || !Array.isArray(planned)) {
+    report.blockers.push('A current v2 local result requires redacted executed runs for this change.');
+    return report;
+  }
+  const source = current?.associated_HEAD_or_diff;
+  if (!isNonEmptyString(current?.repository_id) || context.scope?.owner_repository_id !== current.repository_id ||
+      !(isUiFingerprint(source) || /^[a-f0-9]{40}$/u.test(source ?? '')) ||
+      (currentHeadOrDiff != null && currentHeadOrDiff !== source) || evidence.associated_HEAD_or_diff !== source ||
+      context.change?.associated_HEAD_or_diff !== source || !/^[a-f0-9]{64}$/u.test(current?.source_fingerprint ?? '') ||
+      (context.change.source_fingerprint != null && context.change.source_fingerprint !== current.source_fingerprint) ||
+      !isUiFingerprint(current.config_fingerprint) || !isUiFingerprint(current.environment_fingerprint)) {
+    report.blockers.push('Local evidence needs matching current owner, revision/diff, source, configuration and environment fingerprints.');
+    return report;
+  }
+  report.blockers.push(...validateTestEvidenceSemantics('local report', evidence));
+  const runs = evidence.runs;
+  const commands = observed.map(entry => typeof entry === 'string' ? entry : entry?.command);
+  if (!isDeepStrictEqual(commands, runs.map(run => run?.command)) || new Set(runs.map(run => run?.run_id)).size !== runs.length) {
+    report.blockers.push('Recorded local commands must match the observed runs with unique run IDs.');
+  }
+  const fields = ['repository_id', 'associated_HEAD_or_diff', 'source_fingerprint', 'config_fingerprint', 'environment_fingerprint'];
+  for (const run of runs) {
+    if (!isPlainObject(run) || fields.some(field => run[field] !== current[field]) ||
+        !planned.includes(run.command) || run.cwd !== context.execution.working_directory ||
+        !isNonEmptyString(run.command_source) || !Array.isArray(context.runner?.command_sources) ||
+        !context.runner.command_sources.includes(run.command_source) ||
+        run.runner !== context.runner?.runner_name || !isNonEmptyString(run.environment_id) ||
+        run.environment_id !== context.environment.environment_id || run.stale !== false || run.interrupted !== false ||
+        !(isUiFingerprint(run.output_digest) || /^(?:sha256:)?[a-f0-9]{64}$/u.test(run.output_digest ?? ''))) {
+      report.blockers.push('A run disagrees with the discovered command, cwd, environment or current source, or lacks complete output.');
+    }
+  }
+  const passed = runs.every(run => run?.exit_code === 0);
+  if (passed !== (evidence.status.result === 'pass')) report.blockers.push('The local result disagrees with the observed exit codes.');
+  if (report.blockers.length) return report;
+
+  report.status = evidence.status.result;
+  const detail = [...fields, 'run_id', 'command', 'cwd', 'command_source', 'runner', 'environment_id', 'exit_code',
+    'output_digest', 'stale', 'interrupted', 'redactions_applied', 'first_useful_error'];
+  report.evidence = runs.map(run => pickPaths(run, detail.filter(field => Object.hasOwn(run, field))));
+  assertNoEmbeddedArtifactBody(report, 'local test report');
+  return report;
+}
+
+export function validateRequiredHandoffFields({ contextType, consumer, context, currentHeadOrDiff } = {}) {
   const fields = CONSUMER_REQUIRED_FIELDS[contextType]?.[consumer];
   if (!fields) return [`no consumer field contract for ${contextType ?? '<unknown>'} -> ${consumer ?? '<unknown>'}`];
   if (!isPlainObject(context)) return [`${contextType} must be an object`];
 
-  const compatibility = normalizeCompatibilityInput(contextType, context);
+  if (isLocalTestReport(contextType, context)) {
+    const errors = localTestScopeErrors(context, consumer);
+    return errors.length ? errors : [LOCAL_TEST_REASON];
+  }
+  const compatibility = normalizeCompatibilityInput(contextType, context, currentHeadOrDiff);
   const normalizedContext = compatibility.context;
   const errors = [...compatibility.errors];
   // Conditional evidence must survive transfer when present. Existing
@@ -1239,6 +1337,8 @@ export function validateRequiredHandoffFields({ contextType, consumer, context }
     if (!Object.hasOwn(normalizedContext, field)) continue;
     const value = normalizedContext[field];
     const valid = kind === 'string' ? isNonEmptyString(value)
+      : kind === 'number' ? Number.isInteger(value)
+      : kind === 'boolean' ? typeof value === 'boolean'
       : kind === 'array' ? Array.isArray(value)
       : kind === 'nullable-object' ? value === null || isPlainObject(value)
         : isPlainObject(value);
@@ -1377,7 +1477,7 @@ function buildCheckedPortableHandoff({
   stateDelta = {},
   redactionApplied,
 }, checked) {
-  const errors = validateRequiredHandoffFields({ contextType, consumer, context });
+  const errors = validateRequiredHandoffFields({ contextType, consumer, context, currentHeadOrDiff });
   if (errors.length > 0) {
     const error = new Error(`portable handoff blocked: ${errors.join('; ')}`);
     error.code = 'ERR_INCOMPLETE_PORTABLE_HANDOFF';
@@ -1386,6 +1486,7 @@ function buildCheckedPortableHandoff({
 
   const normalizedContext = normalizeCompatibilityInput(contextType, context).context;
 
+  if (contextType === 'review_context') checkReviewProjection(normalizedContext, stateDelta);
   const resolvedNextAction = nextAction ?? consumer;
   const terminalSource = checked ? completion?.current?.associated_HEAD_or_diff : null;
   const resolvedFreshness = isUiFingerprint(terminalSource) || /^[a-f0-9]{40}$/u.test(terminalSource ?? '')
@@ -1502,8 +1603,17 @@ export function projectRuntimeContext({
   stateDelta,
   redactionApplied,
   completion,
+  testEvidence,
+  current,
 } = {}) {
-  const errors = validateRequiredHandoffFields({ contextType, consumer, context });
+  if (isLocalTestReport(contextType, context) && !localTestScopeErrors(context, consumer).length) {
+    return {
+      handoff_mode: 'local-only', profile: PROFILES.has(profile) ? profile : 'compact',
+      authoritative_context: null, portable_handoff: null, full_context: null,
+      user_projection: localTestProjection(context, testEvidence, current, currentHeadOrDiff),
+    };
+  }
+  const errors = validateRequiredHandoffFields({ contextType, consumer, context, currentHeadOrDiff });
   if (errors.length > 0) {
     const error = new Error(`runtime context projection blocked: ${errors.join('; ')}`);
     error.code = 'ERR_INCOMPLETE_RUNTIME_CONTEXT';
@@ -1512,6 +1622,10 @@ export function projectRuntimeContext({
 
   const normalizedContext = normalizeCompatibilityInput(contextType, context).context;
 
+  if (contextType === 'review_context') {
+    checkReviewProjection(normalizedContext, projection);
+    checkReviewProjection(normalizedContext, stateDelta);
+  }
   const resolvedStatus = CAPABILITY_STATUSES.has(capabilityStatus) ? capabilityStatus : 'unknown';
   assertNoEmbeddedArtifactBody(projection, 'user projection');
   const checked = executionCompletion(contextType, normalizedContext, completion, currentHeadOrDiff, projection?.status, stateDelta?.status);
@@ -1837,10 +1951,16 @@ function hasPath(object, dottedPath) {
   return cursor !== undefined && cursor !== null;
 }
 
-function normalizeCompatibilityInput(contextType, context) {
+function normalizeCompatibilityInput(contextType, context, currentHeadOrDiff) {
   if (!isPlainObject(context)) return { context, errors: [] };
   const normalized = cloneValue(context);
   const errors = [];
+  if (contextType === 'review_context') {
+    const risk = evaluateReviewHandoffRisk(normalized, currentHeadOrDiff);
+    errors.push(...risk.errors);
+    normalized.risk_coverage = risk.coverage;
+    normalized.risk_gaps = risk.gaps;
+  }
   if (contextType === 'execution_context') delete normalized.implementation_completion;
   if ((contextType === 'test_context' || contextType === 'execution_context') && Object.hasOwn(normalized, 'ui_captures')) {
     normalized.ui_captures = projectUiCaptureManifest(normalized.ui_captures);
@@ -1863,6 +1983,15 @@ function normalizeCompatibilityInput(contextType, context) {
     delete normalized[legacyField];
   }
   return { context: normalized, errors };
+}
+
+function checkReviewProjection(context, claim) {
+  if (!isPlainObject(claim)) return;
+  if ((claim.risk_coverage !== undefined && claim.risk_coverage !== context.risk_coverage) ||
+      (claim.risk_gaps !== undefined && !isDeepStrictEqual(claim.risk_gaps, context.risk_gaps)) ||
+      ((claim.reviewed_complete === true || claim.status === 'reviewed-complete') && context.risk_coverage !== 'complete')) {
+    throw new Error('Review projection cannot override the evaluated risk coverage or gaps.');
+  }
 }
 
 function validateRequiredFieldValue(contextType, field, value) {
@@ -2592,6 +2721,7 @@ function hasLineBreak(value) {
 }
 
 function inferFreshness(context) {
+  if (context.review_baseline_version === 1 && context.risk_assessment) return context.current_diff_hash;
   for (const path of [
     'current_HEAD_or_diff',
     'associated_HEAD_or_diff',
