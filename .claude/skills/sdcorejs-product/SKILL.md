@@ -15,7 +15,7 @@ metadata:
 
 ## Shared Protocols
 
-Read `../../_refs/shared/runtime-protocols.md`. For a missing or stale project summary, use targeted reads within scope. Preview in chat without writing. Before writing or verifying stored artifacts, staging, committing or pushing, read `../../_refs/shared/artifact-lifecycle.md`. Emit `artifact_context` for observed writes. Resolve track/profile in `../../_refs/shared/system-registry.json`, paths in `../../_refs/shared/artifact-paths.mjs` and owners in `../../_refs/shared/repository-contract.mjs`.
+Read `../../_refs/shared/runtime-protocols.md`. For a missing or stale project summary, use targeted reads within scope. An in-chat preview works in memory. Before writing or verifying stored artifacts, staging, committing or pushing, read `../../_refs/shared/artifact-lifecycle.md`. Emit `artifact_context` for observed writes. Resolve track/profile in `../../_refs/shared/system-registry.json`, paths in `../../_refs/shared/artifact-paths.mjs` and owners in `../../_refs/shared/repository-contract.mjs`.
 
 ## Purpose
 
