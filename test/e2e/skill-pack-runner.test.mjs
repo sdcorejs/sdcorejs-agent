@@ -405,7 +405,10 @@ test('phase 1: mandatory workflow invariants are encoded in source skills and re
   assert.match(sharedReviewArchitecture, /Most frontend and backend stacks benefit from layered architecture/);
 
   const testSkill = sourceByName.get('sdcorejs-test');
-  assert.match(testSkill, /## Purpose and ownership/);
+  const testEntry = pack.sourceSkills.find(skill => skill.name === 'sdcorejs-test').text;
+  assert.match(testEntry, /Choose one `test_action`/);
+  assert.match(testEntry, /`sdcorejs-documentation` owns guide prose/i);
+  assert.match(testEntry, /`debug-handoff`[^\n]+sdcorejs-debug/i);
   assert.match(testSkill, /## Direct invocation tail/);
   assert.match(testSkill, /test_action/);
   assert.match(testSkill, /stack_profile/);
@@ -427,17 +430,20 @@ test('phase 1: mandatory workflow invariants are encoded in source skills and re
   assert.match(testSkill, /_refs\/shared\/test-command-discovery\.md/);
   assert.match(testSkill, /_refs\/shared\/test-environment-guard\.md/);
   assert.match(testSkill, /_refs\/shared\/test-context\.md/);
-  assert.match(testSkill, /_refs\/shared\/test-generic\.md/);
-  assert.match(testSkill, /_refs\/shared\/test-auth-personas\.md/);
-  assert.match(testSkill, /_refs\/shared\/test-data-lifecycle\.md/);
-  assert.match(testSkill, /_refs\/shared\/test-ui-evidence\.md/);
+  const workflowUrl = new URL('../../_refs/shared/test-action-workflow.md', import.meta.url);
+  const testWorkflow = await readFile(workflowUrl, 'utf8');
+  for (const filename of ['test-generic.md', 'test-auth-personas.md', 'test-data-lifecycle.md', 'test-ui-evidence.md']) {
+    assert.ok(testWorkflow.includes(`](${filename})`), `Test workflow links the applicable ${filename}`);
+    assert.match(await readFile(new URL(filename, workflowUrl), 'utf8'), /^# /mu);
+  }
   assert.match(testSkill, /test_context/);
   assert.match(testSkill, /test_status/);
   assert.match(testSkill, /test_evidence/);
   assert.match(testSkill, /## TDD ledger/);
   assert.match(testSkill, /narrowest relevant command/);
   assert.match(testSkill, /Never invent a command/);
-  assert.match(testSkill, /must\s+not invoke Git/i);
+  assert.match(testEntry, /authorized read-only revision\/diff lookup/i);
+  assert.match(testEntry, /Git writes and Git workflow actions require separate scoped authority/i);
   assert.match(testSkill, /sdcorejs-debug/);
   assert.match(testSkill, /sdcorejs-documentation/);
   assert.match(testSkill, /ui-evidence-capture/);
@@ -2158,6 +2164,9 @@ test('phase 3: direct test prompts dispatch to sdcorejs-test or debug handoff', 
     ]
   );
 
+  assert.equal(dispatchPrompt(pack, 'What should we test before changing checkout?')?.name, 'sdcorejs-test');
+  assert.equal(dispatchPrompt(pack, 'Tìm khoảng trống test coverage cho checkout.')?.name, 'sdcorejs-test');
+  assert.equal(dispatchPrompt(pack, 'Tìm nguyên nhân test checkout thất bại.')?.name, 'sdcorejs-debug');
   assert.equal(dispatchPrompt(pack, 'debug failing login test')?.name, 'sdcorejs-debug');
   assert.equal(dispatchPrompt(pack, 'explain failing login test output without changing files')?.name, 'sdcorejs-test');
 });

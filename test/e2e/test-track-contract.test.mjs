@@ -1,6 +1,6 @@
 import { readPublishedContract as readFile } from './support/published-contract.mjs';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile as readLiteral, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
@@ -25,7 +25,18 @@ async function writeFixture(root, files) {
 }
 
 test('test track keeps public actions and profiles while delegating detailed contracts', async () => {
-  const skill = await readRepoFile('skills/tracks/test/sdcorejs-test.md');
+  const entry = new URL('skills/tracks/test/sdcorejs-test.md', repoRoot);
+  const skill = await readLiteral(entry, 'utf8');
+  async function linked(source, location, file) {
+    const expected = new URL(file, repoRoot);
+    const href = [...source.matchAll(/\]\(([^)#\s]+)(?:#[^)]*)?\)/gu)]
+      .map(match => new URL(match[1], location))
+      .find(target => target.href === expected.href);
+    assert.ok(href, location.pathname + ' must link to ' + file);
+    return { url: href, text: await readLiteral(href, 'utf8') };
+  }
+  const workflow = await linked(skill, entry, '_refs/shared/test-action-workflow.md');
+  const downstream = await linked(skill, entry, '_refs/shared/test-downstream-context.md');
   const actions = [
     'run-only',
     'write-tests',
@@ -53,33 +64,38 @@ test('test track keeps public actions and profiles while delegating detailed con
   ];
 
   for (const action of actions) assert.match(skill, new RegExp(`\\b${action}\\b`), action);
-  for (const profile of profiles) assert.match(skill, new RegExp(`\\b${profile}\\b`), profile);
+  for (const profile of profiles) assert.match(workflow.text, new RegExp(`\\b${profile}\\b`), profile);
 
   assert.match(skill, /ui-evidence-capture/);
   assert.match(skill, /direct\/internal|internal evidence action/i);
-  assert.match(skill, /Project Context Preflight v2|project-context\.md/);
+  assert.match(workflow.text, /Project Context Preflight v2|project-context\.md/);
   assert.match(skill, /artifact-lifecycle\.md/);
   assert.match(skill, /Missing or stale summary.*never blocks|missing\/stale summary.*not.*block/i);
   assert.match(skill, /sdcorejs-debug/);
   assert.match(skill, /sdcorejs-documentation/);
-  assert.match(skill, /Do not invoke Git|must not invoke Git|Do not call `sdcorejs-git`/i);
-  assert.doesNotMatch(skill, /current-session\.md/);
-  assert.doesNotMatch(skill, /summary-refresh/);
+  assert.match(skill, /Git writes.*separate scoped authority/is);
+  assert.match(skill, /authorized read-only revision\/diff lookup/i);
+  for (const text of [skill, workflow.text, downstream.text]) {
+    assert.doesNotMatch(text, /current-session\.md/);
+    assert.doesNotMatch(text, /summary-refresh/);
+  }
 
   const lineCount = skill.split(/\r?\n/).length;
-  assert.ok(lineCount <= 350, `sdcorejs-test has ${lineCount} lines; keep it as a concise orchestrator`);
+  assert.ok(lineCount <= 100, `sdcorejs-test has ${lineCount} lines; keep it as a concise orchestrator`);
 
+  const scope = await linked(skill, entry, '_refs/shared/test-scope-and-coverage.md');
+  assert.match(scope.text.slice(0, 2500), /## Contents/);
   for (const reference of [
-    '_refs/shared/test-scope-and-coverage.md',
     '_refs/shared/test-auth-personas.md',
     '_refs/shared/test-data-lifecycle.md',
     '_refs/shared/test-playwright.md',
     '_refs/shared/test-ui-evidence.md',
   ]) {
-    const text = await readRepoFile(reference);
-    assert.ok(text, `${reference} must exist`);
-    assert.match(skill, new RegExp(reference.replaceAll('/', '\\/')));
-    assert.match(text.slice(0, 2500), /## Contents/, `${reference} exposes compact navigation`);
+    const { text } = await linked(workflow.text, workflow.url, reference);
+    assert.match(text.slice(0, 2500), /## Contents/, reference + ' exposes compact navigation');
+  }
+  for (const file of ['test-command-discovery.md', 'test-environment-guard.md', 'test-context.md']) {
+    await linked(skill, entry, '_refs/shared/' + file);
   }
 });
 
