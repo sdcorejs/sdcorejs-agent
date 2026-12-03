@@ -268,6 +268,11 @@ Use `confirmed`, `candidate`, `unknown`, or `new`. Mark paths `candidate` or
 | Screen | State | Behavior |
 |---|---|---|
 
+## New Component States (omit for reused controls)
+| Component | State | Appearance | Source |
+|---|---|---|---|
+| <new control> | <applicable state> | <indicator and token> | shown in <source> or candidate derived from <project control/token> |
+
 ## Copy
 <labels, buttons, empty states, validation messages>
 

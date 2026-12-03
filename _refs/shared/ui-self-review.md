@@ -21,10 +21,12 @@ Start the review as soon as the first changed screen can exercise the primary ta
 ## After implementation
 
 1. Reconcile targets with the final diff and its consumers. Use the project's runner or a direct browser to open each route in the current app with the intended persona, fixture and state. Measure content width in CSS pixels after the sidebar or panel. Perform the primary task, including relevant hover, selection or expansion.
-2. Describe what the user sees. With no accepted pattern, follow reading order, grouping, density and primary-action prominence. If the grouping misleads, name the heading or row and the mistaken association. A color or radius preference stays advisory. [Visual hierarchy](../design/uiux/visual.md)
+2. Describe what the user sees. With no accepted pattern, follow reading order, grouping, density and primary-action prominence. If the grouping misleads, name the heading or row and the mistaken association. A purely stylistic color or radius preference stays advisory. [Visual hierarchy](../design/uiux/visual.md)
 3. Reuse observations only while they match the final source, targets and fixtures. Recheck a later change on the affected screen within the remaining repair allowance. Name remaining defects and their task impact.
 
 Select probes for the changed surface only.
+
+- For a newly written control, Tab to it and capture keyboard focus. Check that the indicator follows the painted shape and bounds, including any icon inside. Record a mismatch as a visible defect. Exercise its other applicable [interaction states](../design/uiux/states.md#ux-state-interaction---complete-the-states-of-a-new-control).
 
 - Place short and wrapping rows together. Match codes, amounts, units, statuses and actions to headers and row IDs. Compare the opened ID with the visible record. Try existing disclosure or scrolling for clipped values and actions. In forms, associate multiline errors with their fields, reach the next field by keyboard and correct the error with other values preserved. [Tables](../design/uiux/tables.md) · [Forms](../design/uiux/forms.md) · [Reflow](review-accessibility.md#ux-a11y-reflow---preserve-content-under-zoom-and-text-changes)
 - Distinguish an empty collection, zero filtered results and a missing cell. Compare `0`, `false`, null and permitted empty strings with project formatting. Observe loading before the response, then empty, error or partial results as supported. Exercise permitted recovery such as clearing filters or retrying. [States](../design/uiux/states.md)

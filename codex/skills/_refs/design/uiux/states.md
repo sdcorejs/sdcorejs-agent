@@ -1,4 +1,4 @@
-# Data and Action States
+# Data, Action and Control States
 
 Source/status: SDCoreJS-authored behavior heuristics, grounded in approved state
 and API contracts. These are alternative states, not mandatory new capabilities.
@@ -42,3 +42,14 @@ and API contracts. These are alternative states, not mandatory new capabilities.
   live-region chatter, or claiming save success when the request is still pending.
 - Verify: pointer/keyboard/assistive output, focus stability, rapid repeats,
   slow/failing requests and success-to-next-action behavior.
+
+### UX-STATE-INTERACTION - Complete the states of a new control
+
+- Applies: a control written for this change when no existing component fits, including one built from an image.
+- Excludes: states owned by an unchanged library or project component.
+- Do: list rest, hover, keyboard focus, pressed and disabled, plus error and read-only for inputs, where applicable.
+  Mark shown states. For each unshown state, cite the nearest comparable project control and its tokens as `candidate`. Mark a state unverified when its source is missing.
+  Paint state rings, borders and backgrounds on the element that carries the visible shape, following its radius and bounds with any project-defined offset.
+  For a single input inside a shaped wrapper, keep native keyboard focus on the input and show the ring on the wrapper (on the web, `:focus-within` or `:has(:focus-visible)`). Suppress an inner ring only while an equivalent visible indicator is active.
+- Avoid: unverified browser or global styles, hover-only feedback, and a shared ring that hides which child has focus.
+- Verify: in the running app, Tab to the control and capture keyboard focus. Compare the ring with the control at rest and its project peer. Exercise applicable hover, press, disabled, error and read-only states.

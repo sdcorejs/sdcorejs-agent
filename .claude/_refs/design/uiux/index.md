@@ -15,7 +15,8 @@ approved scope, or mandatory accessibility requirements.
    Q&A answers directly; non-UI/backend tasks do not load this knowledge.
 3. Select the surface and only the affected topics below. A sidebar spacing fix
    needs `spacing`; a modal focus fix needs `focus`. A mobile table design needs
-   `table` and `mobile`. Do not load every reference for every UI change.
+   `table` and `mobile`. A search field drawn from an image when no component fits needs `form` and `custom-control`.
+   Do not load every reference for every UI change.
 4. Read the selected rule's applicability and exclusions. Record stable rule IDs
    beside decisions/findings when useful. A match is a retrieval result, not a
    verified design, API, conformance claim, or approved project convention.
@@ -38,7 +39,7 @@ topics; missing topics return no match rather than expanding the workflow.
 | navigation, sidebar, breadcrumb, module-switcher | [Navigation](navigation.md) |
 | table, density, filter, selection, row-action, pagination | [Tables](tables.md) |
 | form, detail, validation, drawer, unsaved-changes | [Forms](forms.md) |
-| state, loading, empty, error, retry, disabled | [States](states.md) |
+| state, loading, empty, error, retry, disabled, custom-control, interaction-state, hover, pressed, focus-ring | [States](states.md) |
 | hierarchy, layout, typography, color, icon, spacing, motion | [Visual hierarchy](visual.md) |
 | chart, metric, dashboard | [Charts](charts.md) |
 | public-web, landing, content, conversion | [Public web](public-web.md) |

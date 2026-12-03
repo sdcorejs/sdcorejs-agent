@@ -7,6 +7,8 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- When a new control is built from a single-state design, the agent derives its interaction states from project controls and tokens. It captures keyboard focus in the running app so a rectangular ring inside a rounded field is reported as a visible defect.
+
 ## 1.1.4 — 2026-12-02
 
 - Compact Product drafts can be checked with `compact-preview -`. It verifies the observed owner, the four PRD sections and the independently agreed source references before showing a preview.

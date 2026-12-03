@@ -3,7 +3,7 @@ import { readFile, mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { verifyApprovedArtifact } from '../../_refs/shared/approved-artifact.mjs';
 import { selectUiuxReferences } from '../../_refs/design/uiux/select-references.mjs';
@@ -22,6 +22,9 @@ const selectionCases = [
   ['review', 'dashboard', 'review', ['chart', 'accessibility'], ['charts', 'accessibility']],
   ['focus-fix', 'enterprise-portal', 'fix', ['focus'], ['accessibility']],
   ['spacing-fix', 'enterprise-portal', 'fix', ['spacing'], ['visual']],
+  ['new search control', 'enterprise-portal', 'implement', ['form', 'custom-control'], ['forms', 'states']],
+  ['new website control', 'public-website', 'implement', ['custom-control'], ['states']],
+  ['ordinary existing form', 'enterprise-portal', 'implement', ['form'], ['forms']],
 ];
 
 for (const [id, surface, task, topics, expected] of selectionCases) {
@@ -76,6 +79,41 @@ test('the catalog has resolvable rule locations and no hidden eager file loading
   }
   const code = await readFile(new URL('_refs/design/uiux/select-references.mjs', root), 'utf8');
   assert.doesNotMatch(code, /fetch\(|https:|child_process|process\.env|writeFile|mkdir/);
+});
+
+test('the installed control topics resolve to one rule, without broadening keyboard-only work', async () => {
+  const rule = 'UX-STATE-INTERACTION';
+  for (const layout of ['plugin', 'codex/skills']) {
+    const installed = path.join(fileURLToPath(root), layout);
+    const moduleURL = pathToFileURL(path.join(installed, '_refs/design/uiux/select-references.mjs'));
+    const { selectUiuxReferences: select } = await import(moduleURL.href);
+    for (const topic of ['custom-control', 'interaction-state', 'hover', 'pressed', 'focus-ring']) {
+      const result = select({ surface: 'public-website', task: 'implement', topics: [topic] });
+      assert.equal(result.status, 'matched', topic);
+      assert.deepEqual(result.references.map(ref => ref.id), ['states']);
+      const [ref] = result.references;
+      assert.ok(ref.rule_ids.includes(rule));
+      assert.ok((await readFile(path.join(installed, ref.path), 'utf8')).includes(`### ${rule} `));
+    }
+    const keyboard = select({ surface: 'enterprise-portal', task: 'fix', topics: ['focus', 'keyboard'] });
+    assert.deepEqual(keyboard.references.map(ref => ref.id), ['accessibility']);
+  }
+});
+
+test('implementation, design and review pointers resolve to the same interaction rule and section', async () => {
+  for (const layout of ['', 'plugin/', 'codex/skills/']) {
+    for (const source of ['shared/ui-handoff-fidelity.md', 'shared/ui-self-review.md',
+      'shared/review-accessibility.md', 'angular/write-code/input-analysis.md', 'design/frontend-design.md']) {
+      const from = new URL(`${layout}_refs/${source}`, root);
+      const guide = await readFile(from, 'utf8');
+      const pointer = guide.match(/\]\(([^)\s]+states\.md)#([^)]*ux-state-interaction[^)]*)\)/u);
+      assert.ok(pointer, `${layout}${source} links to the interaction rule`);
+      const destination = new URL(pointer[1], from);
+      assert.equal(destination.href, new URL(`${layout}_refs/design/uiux/states.md`, root).href);
+      const headings = (await readFile(destination, 'utf8')).split('\n').filter(line => line.startsWith('### '));
+      assert.ok(headings.some(line => line.slice(4).toLowerCase().replaceAll(' ', '-') === pointer[2]));
+    }
+  }
 });
 
 test('Core UI exact docs selection supports aliases and refuses version guessing', () => {

@@ -282,7 +282,7 @@ Prefer reuse in this order:
 3. Feature-specific component or service that composes existing primitives into
    domain behavior.
 4. Custom primitive only when Core UI and local shared assets do not fit, with a
-   clear reason in the summary.
+   clear reason in the summary. For that primitive, apply the [new control states](../../design/uiux/states.md#ux-state-interaction---complete-the-states-of-a-new-control).
 
 For `plain-angular`, skip step 1 entirely: local/shared/design-system assets are
 first, and installed UI libraries may be used only if they are already

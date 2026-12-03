@@ -188,7 +188,7 @@ Motion should serve the subject:
 - Avoid scattered animation that makes the design feel generated rather than
   intentional.
 - Describe hover, focus, keyboard, loading, disabled, and optimistic/success
-  feedback states in the handoff.
+  feedback states in the handoff. For a new control, use [interaction states](uiux/states.md#ux-state-interaction---complete-the-states-of-a-new-control).
 
 ## Copy Guidance
 

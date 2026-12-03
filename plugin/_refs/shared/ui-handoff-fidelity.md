@@ -22,8 +22,9 @@ Before editing, record the smallest set of observable constraints that could
 change the result. Include affected screens, routes, agreed devices, states and
 usable content widths. Check consequential details such as column count, content
 width, default panel visibility, action placement and row structure. Include
-demonstrated interactive states such as hover, selected and expanded. An agreed
-desktop priority puts desktop verification first. Test the agreed device scope.
+demonstrated interactive states such as hover, selected and expanded.
+A single-state image establishes only the appearance shown. For a new control, document unshown appearances as candidates from [the project's control states](../design/uiux/states.md#ux-state-interaction---complete-the-states-of-a-new-control). Business actions and permissions still require an authorized source.
+An agreed desktop priority puts desktop verification first. Test the agreed device scope.
 For governed work, carry the checks on the corresponding approved validation
 rows through [the validation map](validation-map.md#agreed-ui-handoff).
 
