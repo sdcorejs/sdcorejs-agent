@@ -3,7 +3,7 @@
   "adapter": "copilot",
   "source_path": "_refs/harness/capability-contract.json",
   "source_hash": "sha256:d56e9766ccbbc98360fd42eea6df5aa6578fde5dec29656d74f4141f601c2bcd",
-  "content_hash": "sha256:d908498b2270f412bf1f07d02dbd471d9f3bade8aa98957201df68baeebe81b3",
+  "content_hash": "sha256:e6ccabadbb2d031cbb33f8c17bbaf1abb9c98433b2b7a654fab14d29baffcea9",
   "generated_path": ".github/sdcorejs-harness.json",
   "capabilities": {
     "runtime_context_channel": "unknown",
@@ -352,7 +352,6 @@
       "source_path": "skills/shared/workflow/review.md",
       "required_actions": [
         "artifact.read",
-        "artifact.write",
         "context.pass",
         "verification.run",
         "progress.create",

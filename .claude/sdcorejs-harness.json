@@ -3,7 +3,7 @@
   "adapter": "claude-code",
   "source_path": "_refs/harness/capability-contract.json",
   "source_hash": "sha256:d56e9766ccbbc98360fd42eea6df5aa6578fde5dec29656d74f4141f601c2bcd",
-  "content_hash": "sha256:4b5a49d713f079a2197779d49985ff523de3b90f1dc555ee907e434331ac68be",
+  "content_hash": "sha256:72c003398d849ec28214278f8c10be772f3e71bfd9ad399bd22e09cb61cec897",
   "generated_path": ".claude/sdcorejs-harness.json",
   "capabilities": {
     "runtime_context_channel": "unknown",
@@ -387,7 +387,6 @@
       "source_path": "skills/shared/workflow/review.md",
       "required_actions": [
         "artifact.read",
-        "artifact.write",
         "context.pass",
         "verification.run",
         "progress.create",

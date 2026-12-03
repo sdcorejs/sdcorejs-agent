@@ -123,6 +123,15 @@ runtime-root fallback, and the shell-free browser launcher.
 It binds only ephemeral loopback ports and writes only under a temporary
 directory, so it needs no browser and no network access.
 
+### Observed reads for small Test, Review and Design tasks
+
+Run `node --test test/e2e/scoped-skill-load.test.mjs` to verify how read
+ranges, unavailable guards, execution outcomes and provider usage are scored.
+To replay a real observation against the exact installed pack, see
+[the scoped load benchmark](authoring/evals/scoped-skill-load/README.md).
+It reports unique Markdown bytes before the first action and over the full
+run. Native output matching supplies a lower bound.
+
 ### Communication Economy Policy
 
 ```bash

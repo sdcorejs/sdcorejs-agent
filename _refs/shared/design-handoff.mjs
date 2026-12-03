@@ -18,6 +18,7 @@ import {
   resolveDesignArtifactPaths,
   validateCanonicalArtifactMetadataPath,
 } from './artifact-paths.mjs';
+import { verifyApprovedArtifact, verifyApprovedArtifactGraph } from './approved-artifact.mjs';
 import { resolveArtifactOwner } from './repository-contract.mjs';
 import { systemRegistry } from './system-registry.mjs';
 
@@ -25,6 +26,7 @@ const GIT_REVISION = /^[a-f0-9]{40}$/u;
 const HASH_IDENTITY = /^sha256:v1:[a-f0-9]{64}$/u;
 const CONTENT_HASH = /^[a-f0-9]{64}$/u;
 const SAFE_FEATURE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
+const WRITE_STATUSES = new Set(['draft', 'reviewed', 'approved', 'partial']);
 const EXPERIENCE_SCOPES = new Set([
   'module',
   'portal-shell',
@@ -50,16 +52,92 @@ function stableJson(value) {
   return JSON.stringify(canonicalize(value));
 }
 
+function contentHash(value) {
+  return `sha256:v1:${createHash('sha256').update(stableJson(value), 'utf8').digest('hex')}`;
+}
+
 function calculateArtifactHash(handoff) {
   const payload = structuredClone(handoff);
   delete payload.metadata?.artifact_hash;
-  return `sha256:v1:${createHash('sha256')
-    .update(stableJson(payload), 'utf8')
-    .digest('hex')}`;
+  return contentHash(payload);
+}
+
+/** Present this exact target before asking the user to approve a reviewed candidate. */
+export function getDesignApprovalTarget(input) {
+  const candidate = structuredClone(input);
+  const metadata = candidate.metadata;
+  delete metadata.artifact_hash;
+  delete metadata.approval_hash;
+  delete metadata.approval_ref;
+  metadata.track = systemRegistry.aliases[metadata.track] ?? metadata.track;
+  candidate.status = 'approved';
+  if (Object.hasOwn(metadata, 'status')) metadata.status = candidate.status;
+  const kind = 'design-handoff-approval';
+  return {
+    kind,
+    owner_repository_id: metadata.owner_repository_id,
+    artifact_id: metadata.artifact_id,
+    source_revision: metadata.source_revision,
+    candidate_hash: contentHash({ kind, candidate }),
+  };
+}
+
+function hasText(value) {
+  return typeof value === 'string' && value.trim() !== '';
+}
+
+function canonicalMember(path, category) {
+  const member = validateCanonicalArtifactMetadataPath(path, { track: 'design', category });
+  return member.ok && member.path === path ? member : null;
+}
+
+function matchesEditablePath(source, feature) {
+  const member = canonicalMember(source?.path, 'wireframe');
+  return !!member && member.feature === feature && (['figma', 'figjam'].includes(source.format) ||
+    (['html', 'svg'].includes(source.format) && source.path.endsWith('.' + source.format)));
+}
+
+/** Read the current bounded owner inventory before presenting a candidate, and again before claiming approval. */
+export function buildDesignContentManifest(handoff, { readDesignBundle } = {}) {
+  const metadata = handoff?.metadata;
+  const spec = canonicalMember(metadata?.repository_relative_path, 'spec');
+  const source = handoff?.editable_source;
+  if (!spec || !hasText(metadata.owner_repository_id) || !GIT_REVISION.test(metadata.source_revision ?? '') ||
+      source?.status !== 'available' || !matchesEditablePath(source, spec.feature) || typeof readDesignBundle !== 'function') {
+    throw new Error('A canonical Design spec, editable source and trusted owner reader are required.');
+  }
+  const paths = resolveDesignArtifactPaths(spec.feature);
+  const snapshot = readDesignBundle({
+    owner_repository_id: metadata.owner_repository_id, source_revision: metadata.source_revision,
+    feature: spec.feature, document_paths: paths.document_paths, wireframe_directory: paths.wireframe_directory,
+  });
+  if (snapshot?.owner_repository_id !== metadata.owner_repository_id || snapshot.source_revision !== metadata.source_revision ||
+      !Array.isArray(snapshot.files)) throw new Error('The current owner bundle is unavailable or stale.');
+  const hashes = new Map();
+  for (const file of snapshot.files) {
+    const member = canonicalMember(file?.path);
+    if (!member || member.feature !== spec.feature || !['spec', 'flow', 'decisions', 'wireframe'].includes(member.category) ||
+        hashes.has(file.path)) throw new Error('Unexpected or duplicate Design source in the owner inventory.');
+    const sha256 = file.bytes instanceof Uint8Array ? createHash('sha256').update(file.bytes).digest('hex') : file.sha256;
+    if (!CONTENT_HASH.test(sha256 ?? '') || (file.sha256 !== undefined && file.sha256 !== sha256)) {
+      throw new Error('The current source bytes or independently verified digest are missing or inconsistent.');
+    }
+    hashes.set(file.path, sha256);
+  }
+  if (!hashes.has(spec.path) || !hashes.has(source.path)) throw new Error('The current written spec or editable source is missing.');
+  let editableHash = hashes.get(source.path);
+  if (['figma', 'figjam'].includes(source.format)) {
+    const native = snapshot.editable_surface;
+    if (!hasText(source.surface_ref) || native?.surface_ref !== source.surface_ref || native.format !== source.format ||
+        !CONTENT_HASH.test(native.sha256 ?? '')) throw new Error('The exact native editable surface is unverified.');
+    editableHash = native.sha256;
+  }
+  if (source.artifact_hash !== 'sha256:v1:' + editableHash) throw new Error('The current editable source has changed.');
+  return [...hashes.keys()].sort().map(path => ({ path, sha256: hashes.get(path) }));
 }
 
 function requiredString(value, field, errors) {
-  if (typeof value !== 'string' || value.trim() === '') {
+  if (!hasText(value)) {
     errors.push({ code: 'MISSING_DESIGN_FIELD', field });
     return false;
   }
@@ -109,7 +187,7 @@ function rejectLegacyDesignPath(value, field, errors) {
   return true;
 }
 
-function validateMetadata(metadata, errors) {
+function validateMetadata(metadata, errors, historical) {
   if (!metadata || typeof metadata !== 'object') {
     errors.push({ code: 'MISSING_DESIGN_METADATA' });
     return;
@@ -140,8 +218,6 @@ function validateMetadata(metadata, errors) {
   const track = systemRegistry.aliases[metadata.track] ?? metadata.track;
   if (!systemRegistry.tracks.some(({ id }) => id === track)) {
     errors.push({ code: 'UNKNOWN_DESIGN_TRACK' });
-  } else {
-    metadata.track = track;
   }
   if (!systemRegistry.stack_profiles.some(({ id }) => id === metadata.stack_profile)) {
     errors.push({ code: 'UNKNOWN_DESIGN_STACK_PROFILE' });
@@ -158,7 +234,8 @@ function validateMetadata(metadata, errors) {
   if (
     !isRelativePath(metadata.repository_relative_path) ||
     !metadata.repository_relative_path.startsWith(CANONICAL_DESIGN_HANDOFF_PREFIX) ||
-    !metadata.repository_relative_path.endsWith('.md')
+    !metadata.repository_relative_path.endsWith('.md') ||
+    (!historical && !canonicalMember(metadata.repository_relative_path, 'spec'))
   ) {
     errors.push({
       code: 'INVALID_DESIGN_HANDOFF_PATH',
@@ -231,14 +308,15 @@ function validateMetadata(metadata, errors) {
   }
 }
 
-function validateEditableSource(source, errors) {
+function validateEditableSource(handoff, errors, historical) {
+  const source = handoff.editable_source;
   if (!source || typeof source !== 'object') {
     errors.push({ code: 'MISSING_EDITABLE_SOURCE' });
     return;
   }
   if (source.status === 'unavailable') {
     requiredString(source.limitation, 'editable_source.limitation', errors);
-    errors.push({ code: 'EDITABLE_SOURCE_UNAVAILABLE' });
+    if (handoff.status !== 'partial') errors.push({ code: 'EDITABLE_SOURCE_UNAVAILABLE' });
     return;
   }
   if (source.status !== 'available') {
@@ -247,7 +325,8 @@ function validateEditableSource(source, errors) {
   }
   if (
     !isRelativePath(source.path) ||
-    !source.path.startsWith(CANONICAL_DESIGN_WIREFRAME_PREFIX)
+    !source.path.startsWith(CANONICAL_DESIGN_WIREFRAME_PREFIX) ||
+    (!historical && !matchesEditablePath(source, canonicalMember(handoff.metadata?.repository_relative_path, 'spec')?.feature))
   ) {
     errors.push({ code: 'INVALID_EDITABLE_SOURCE_PATH', path: source.path });
     rejectLegacyDesignPath(source.path, 'editable_source.path', errors);
@@ -260,7 +339,8 @@ function validateEditableSource(source, errors) {
   }
 }
 
-function validateVisuals(handoff, errors) {
+function validateVisuals(handoff, errors, historical) {
+  const validScreenshotId = historical ? value => typeof value === 'string' : hasText;
   if (!Array.isArray(handoff.static_exports)) {
     errors.push({ code: 'INVALID_STATIC_EXPORTS' });
   } else {
@@ -268,6 +348,7 @@ function validateVisuals(handoff, errors) {
       if (
         !isRelativePath(output?.path) ||
         !output.path.startsWith(CANONICAL_DESIGN_PNG_EXPORT_PREFIX) ||
+        (!historical && !canonicalMember(output.path, 'png_export')) ||
         !['generated-mockup', 'illustration'].includes(output.classification) ||
         !CONTENT_HASH.test(output.sha256 ?? '') ||
         !HASH_IDENTITY.test(output.source_editable_artifact_hash ?? '')
@@ -291,11 +372,12 @@ function validateVisuals(handoff, errors) {
       if (
         !isRelativePath(screenshot?.path) ||
         !screenshot.path.startsWith(CANONICAL_DESIGN_REFERENCE_PREFIX) ||
+        (!historical && !canonicalMember(screenshot.path, 'reference')) ||
         screenshot.classification !== 'real-product-screenshot' ||
-        typeof screenshot.repository_id !== 'string' ||
+        !validScreenshotId(screenshot.repository_id) ||
         !GIT_REVISION.test(screenshot.source_revision ?? '') ||
         !GIT_REVISION.test(screenshot.app_revision ?? '') ||
-        typeof screenshot.evidence_id !== 'string' ||
+        !validScreenshotId(screenshot.evidence_id) ||
         Number.isNaN(Date.parse(screenshot.captured_at ?? '')) ||
         !CONTENT_HASH.test(screenshot.sha256 ?? '')
       ) {
@@ -368,14 +450,17 @@ function validateResponsiveAndComponents(handoff, errors) {
 
 function validateCrossRepositoryReferences(
   handoff,
-  repositoryRevisions,
+  { repository_revisions: repositoryRevisions, resolveModuleHandoff },
   errors,
+  historical,
 ) {
   if (!Array.isArray(handoff.cross_repository_references)) {
     errors.push({ code: 'INVALID_CROSS_REPOSITORY_DESIGN_REFERENCES' });
     return;
   }
   const identities = new Set();
+  const modules = new Set();
+  const repositories = new Set();
   for (const [index, reference] of handoff.cross_repository_references.entries()) {
     validateReference(
       reference,
@@ -387,6 +472,8 @@ function validateCrossRepositoryReferences(
       reference?.artifact_kind !== 'design-handoff' ||
       !isRelativePath(reference.repository_relative_path) ||
       !reference.repository_relative_path.startsWith(CANONICAL_DESIGN_HANDOFF_PREFIX) ||
+      (!historical && (!hasText(reference.module_id) || reference.repository_id === handoff.metadata?.owner_repository_id ||
+        !canonicalMember(reference.repository_relative_path, 'spec'))) ||
       !HASH_IDENTITY.test(reference.artifact_hash ?? '') ||
       reference.editable !== false
     ) {
@@ -402,6 +489,27 @@ function validateCrossRepositoryReferences(
       errors.push({ code: 'DUPLICATE_EDITABLE_DESIGN_SOURCE', identity });
     }
     identities.add(identity);
+    modules.add(reference?.module_id);
+    repositories.add(reference?.repository_id);
+    if (!historical && handoff.status === 'approved' && reference) {
+      try {
+        if (!Object.hasOwn(repositoryRevisions ?? {}, reference.repository_id) ||
+            repositoryRevisions[reference.repository_id] !== reference.revision || typeof resolveModuleHandoff !== 'function' ||
+            !canonicalMember(reference.repository_relative_path, 'spec')) throw new Error('Current module pin is unavailable.');
+        const record = resolveModuleHandoff({
+          repository_id: reference.repository_id, module_id: reference.module_id, artifact_id: reference.artifact_id,
+          repository_relative_path: reference.repository_relative_path, revision: reference.revision,
+        });
+        const current = record?.metadata;
+        if (!current || current.experience_scope !== 'module' || current.owner_repository_role !== 'module' ||
+            current.owner_repository_id !== reference.repository_id || current.owner_module_id !== reference.module_id ||
+            current.artifact_id !== reference.artifact_id || current.repository_relative_path !== reference.repository_relative_path ||
+            current.source_revision !== reference.revision || current.artifact_hash !== reference.artifact_hash ||
+            !readDesignHandoff(record).ok) throw new Error('Current module handoff does not match its immutable reference.');
+      } catch (error) {
+        errors.push({ code: 'STALE_DESIGN_REFERENCE', index, reason: error.message });
+      }
+    }
     if (
       repositoryRevisions?.[reference?.repository_id] &&
       repositoryRevisions[reference.repository_id] !== reference.revision
@@ -415,7 +523,7 @@ function validateCrossRepositoryReferences(
   }
   if (
     handoff.metadata?.experience_scope === 'cross-module' &&
-    handoff.cross_repository_references.length < 2
+    (handoff.cross_repository_references.length < 2 || (!historical && (modules.size < 2 || repositories.size < 2)))
   ) {
     errors.push({ code: 'CROSS_MODULE_DESIGN_REQUIRES_MULTIPLE_SOURCES' });
   }
@@ -427,10 +535,158 @@ function validateCrossRepositoryReferences(
   }
 }
 
-export function validateDesignHandoff(
-  input,
-  { repository_revisions: repositoryRevisions = {} } = {},
-) {
+// Only the host can supply this resolver. A candidate's embedded evidence is never consulted.
+function externalEvidence(ref, resolveEvidence) {
+  if (!hasText(ref) || typeof resolveEvidence !== 'function') return null;
+  try {
+    const record = resolveEvidence(ref);
+    return record?.evidence_ref === ref ? record : null;
+  } catch {
+    return null;
+  }
+}
+
+function validateInspection(handoff, { agreed_visual_scope: scope, resolveEvidence }, errors) {
+  const { visual_inspection: inspection, metadata } = handoff;
+  if (inspection === undefined && handoff.status === 'draft') return;
+  const observed = inspection?.targets ?? [];
+  const partial = inspection?.status === 'unverified' && ['draft', 'partial'].includes(handoff.status)
+    && hasText(inspection.limitation);
+  if (partial && Array.isArray(observed) && observed.length === 0) return;
+
+  const fail = details => errors.push({ code: 'DESIGN_VISUAL_INSPECTION_REQUIRED', ...details });
+  if (!metadata || !hasText(scope?.evidence_ref) || inspection?.scope_ref !== scope.evidence_ref ||
+      scope.owner_repository_id !== metadata.owner_repository_id || scope.artifact_id !== metadata.artifact_id ||
+      scope.source_revision !== metadata.source_revision || !Array.isArray(scope.targets) ||
+      !Array.isArray(metadata.parent_references) || !metadata.parent_references.some(ref =>
+        ref?.artifact_kind === 'plan' && ref.approval_hash === scope.plan_hash)) {
+    fail({ reason: 'Current host-owned visual scope is missing or does not match this handoff.' });
+    return;
+  }
+  if (inspection.status === 'not-applicable') {
+    if (scope.material !== false || scope.targets.length || !hasText(scope.rationale) ||
+        !Array.isArray(observed) || observed.length || scope.candidate_hash !== getDesignApprovalTarget(handoff).candidate_hash) {
+      fail({ reason: 'A nonvisual change requires a grounded host scope for this exact candidate.' });
+    }
+    return;
+  }
+  if (scope.material !== true || !scope.targets.length || !Array.isArray(observed) ||
+      (!partial && inspection.status !== 'inspected')) {
+    fail({ reason: 'A material visual handoff requires the agreed comparison targets.' });
+    return;
+  }
+  const remaining = new Map();
+  for (const target of scope.targets) {
+    if (!hasText(target?.id) || remaining.has(target.id) || !hasText(target.viewport) || !hasText(target.state)) {
+      fail({ reason: 'The agreed visual scope has a missing or duplicate target.' });
+      return;
+    }
+    remaining.set(target.id, target);
+  }
+  for (const [index, target] of observed.entries()) {
+    const agreed = remaining.get(target?.id);
+    const witness = externalEvidence(target?.evidence_ref, resolveEvidence);
+    if (!agreed || agreed.viewport !== target.viewport || agreed.state !== target.state ||
+        witness?.kind !== 'design-source-inspection' || witness.target_id !== agreed.id ||
+        !['editable-preview', 'rendered-preview'].includes(witness.method) ||
+        handoff.editable_source?.status !== 'available' ||
+        witness.owner_repository_id !== metadata.owner_repository_id || witness.source_revision !== metadata.source_revision ||
+        witness.source_path !== handoff.editable_source.path || witness.source_hash !== handoff.editable_source.artifact_hash ||
+        witness.viewport !== agreed.viewport || witness.state !== agreed.state || !hasText(witness.observation)) {
+      fail({ index, target_id: target?.id });
+      continue;
+    }
+    remaining.delete(agreed.id);
+  }
+  if (!partial && remaining.size) fail({ missing_target_ids: [...remaining.keys()] });
+}
+
+function verifiedParent(ref, parents) {
+  const matches = parents.filter(parent => parent?.metadata?.owner_repository_id === ref?.repository_id &&
+    parent?.metadata?.artifact_id === ref?.artifact_id);
+  if (matches.length !== 1) throw new Error('An approved parent is missing or ambiguous.');
+  const { metadata, approval_hash } = verifyApprovedArtifact(matches[0]);
+  if (metadata.artifact_kind !== ref.artifact_kind || metadata.source_revision !== ref.revision ||
+      approval_hash !== ref.approval_hash) throw new Error('The approved parent identity is stale.');
+  return matches[0];
+}
+
+function validateParentSnapshots(metadata, parents, errors) {
+  if (!Array.isArray(metadata.parent_references)) return; // Reported by the structural validator.
+  try {
+    if (!Array.isArray(parents)) throw new Error('The approved parent snapshots are unavailable.');
+    const declared = metadata.parent_references.map(ref => verifiedParent(ref, parents));
+    const specs = declared.filter(parent => parent.metadata.artifact_kind === 'spec');
+    const coveredSpecs = new Set();
+    for (const plan of declared.filter(parent => parent.metadata.artifact_kind === 'plan')) {
+      let child = plan;
+      const planRefs = plan.metadata.parent_references;
+      if (plan.metadata.contract_id !== metadata.contract_id || planRefs.length !== 1) {
+        throw new Error('The approved plan must belong to this contract and identify its immutable parent.');
+      }
+      if (planRefs[0].artifact_kind === 'architecture') {
+        child = verifiedParent(planRefs[0], parents);
+        verifyApprovedArtifactGraph(plan, [child]);
+        if (child.metadata.contract_id !== metadata.contract_id) throw new Error('Architecture belongs to another contract.');
+      }
+      const specRefs = child.metadata.parent_references;
+      if (specRefs.length !== 1 || specRefs[0].artifact_kind !== 'spec') {
+        throw new Error('The approved plan or its architecture must identify the approved spec.');
+      }
+      const spec = verifiedParent(specRefs[0], specs);
+      if (spec.metadata.contract_id !== metadata.contract_id) throw new Error('The spec belongs to another contract.');
+      verifyApprovedArtifactGraph(child, [spec]);
+      coveredSpecs.add(spec);
+    }
+    if (coveredSpecs.size !== specs.length) throw new Error('An approved spec is unrelated to the plan.');
+  } catch (error) {
+    errors.push({ code: 'DESIGN_PARENT_UNVERIFIED', reason: error.message });
+  }
+}
+
+function validateNewClaims(handoff, options, errors) {
+  const { resolveEvidence, approved_parents: parents, repository_revisions: revisions } = options;
+  const { status, metadata } = handoff;
+  if (!WRITE_STATUSES.has(status) || (metadata && Object.hasOwn(metadata, 'status') && metadata.status !== status)) {
+    errors.push({ code: 'INVALID_DESIGN_STATUS' });
+  }
+  if (!HASH_IDENTITY.test(metadata?.artifact_hash ?? '')) {
+    errors.push({ code: 'DESIGN_ARTIFACT_HASH_REQUIRED' });
+  }
+  validateInspection(handoff, options, errors);
+  if (!metadata) return;
+  const sourceOwner = handoff.editable_source?.repository_id;
+  if (sourceOwner !== undefined && sourceOwner !== metadata.owner_repository_id) {
+    errors.push({ code: 'EDITABLE_SOURCE_OWNER_MISMATCH' });
+  }
+  if (status !== 'approved') {
+    if (metadata.approval_hash != null || metadata.approval_ref != null) {
+      errors.push({ code: 'UNEXPECTED_DESIGN_APPROVAL' });
+    }
+    return;
+  }
+  if (revisions && (!Object.hasOwn(revisions, metadata.owner_repository_id) ||
+      revisions[metadata.owner_repository_id] !== metadata.source_revision)) {
+    errors.push({ code: 'STALE_DESIGN_SOURCE_REVISION' });
+  }
+  validateParentSnapshots(metadata, parents, errors);
+  try {
+    const current = buildDesignContentManifest(handoff, options);
+    if (stableJson(current) !== stableJson(handoff.content_manifest)) throw new Error('The approved bundle manifest is stale or incomplete.');
+  } catch (error) {
+    errors.push({ code: 'DESIGN_CONTENT_UNVERIFIED', reason: error.message });
+  }
+  const decision = externalEvidence(metadata.approval_ref, resolveEvidence);
+  const target = getDesignApprovalTarget(handoff);
+  if (decision?.actor_role !== 'user' || decision.decision !== 'approved' ||
+      (Object.hasOwn(decision, 'actor_id') && !hasText(decision.actor_id)) ||
+      metadata.approval_hash !== target.candidate_hash ||
+      !Object.entries(target).every(([field, value]) => decision[field] === value)) {
+    errors.push({ code: 'DESIGN_USER_APPROVAL_REQUIRED' });
+  }
+}
+
+function inspectHandoff(input, options, historical) {
   const handoff = structuredClone(input ?? {});
   const errors = [];
   if (handoff.visual_selection !== undefined) {
@@ -446,11 +702,11 @@ export function validateDesignHandoff(
       errors.push({ code: 'INVALID_VISUAL_SELECTION', reason: error.message });
     }
   }
-  validateMetadata(handoff.metadata, errors);
-  validateEditableSource(handoff.editable_source, errors);
-  validateVisuals(handoff, errors);
+  validateMetadata(handoff.metadata, errors, historical);
+  validateEditableSource(handoff, errors, historical);
+  validateVisuals(handoff, errors, historical);
   validateResponsiveAndComponents(handoff, errors);
-  validateCrossRepositoryReferences(handoff, repositoryRevisions, errors);
+  validateCrossRepositoryReferences(handoff, options, errors, historical);
   if (
     !Array.isArray(handoff.production_code_paths) ||
     handoff.production_code_paths.length > 0
@@ -459,17 +715,37 @@ export function validateDesignHandoff(
   }
   if (
     handoff.metadata?.artifact_hash &&
-    handoff.metadata.artifact_hash !== calculateArtifactHash(handoff)
+    handoff.metadata.artifact_hash !== calculateArtifactHash(input)
   ) {
     errors.push({ code: 'DESIGN_ARTIFACT_HASH_MISMATCH' });
   }
-  return { ok: errors.length === 0, handoff, errors };
+  if (!historical) validateNewClaims(handoff, options, errors);
+  const ok = errors.length === 0;
+  const approved = !historical && ok && handoff.status === 'approved';
+  return {
+    ok, handoff, errors,
+    verification: approved ? 'approved' : 'unverified',
+    completion_authorized: approved,
+  };
 }
 
-export function createDesignHandoff(input) {
+/** Read an existing v1 record, including pre-approval statuses and absent integrity hashes. */
+export function readDesignHandoff(input, options = {}) {
+  return inspectHandoff(input, options, true);
+}
+
+/** Validate a sealed record for a new write or claim with current evidence from the host. */
+export function validateDesignHandoff(input, options = {}) {
+  return inspectHandoff(input, options, false);
+}
+
+export function createDesignHandoff(input, options = {}) {
   const handoff = structuredClone(input ?? {});
-  delete handoff.metadata?.artifact_hash;
-  const validation = validateDesignHandoff(handoff);
+  if (handoff.metadata && typeof handoff.metadata === 'object') {
+    handoff.metadata.track = systemRegistry.aliases[handoff.metadata.track] ?? handoff.metadata.track;
+    handoff.metadata.artifact_hash = calculateArtifactHash(handoff);
+  }
+  const validation = validateDesignHandoff(handoff, options);
   if (!validation.ok) {
     const message = validation.errors
       .map(({ code }) => {
@@ -484,8 +760,7 @@ export function createDesignHandoff(input) {
       .join(', ');
     throw new Error(`invalid design handoff: ${message}`);
   }
-  handoff.metadata.artifact_hash = calculateArtifactHash(handoff);
-  return canonicalize(handoff);
+  return canonicalize(validation.handoff);
 }
 
 export function resolveDesignHandoffTarget({

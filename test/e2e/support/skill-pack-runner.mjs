@@ -67,7 +67,7 @@ const LOCALIZED_ALIASES = new Map([
   ['kiem', ['check', 'review']],
   ['tra', ['check', 'review']],
   ['dieu', ['investigate']],
-  ['tim', ['find', 'root-cause']],
+  ['tim', ['find']],
   ['nguyen', ['cause', 'root-cause']],
   ['nhan', ['cause', 'root-cause']],
   ['goc', ['root-cause']],
@@ -722,7 +722,7 @@ function hasDirectTestWorkIntent(prompt, tokens) {
     /\b(test|testing)\s+(plan|case|cases|coverage)\b/.test(prompt) ||
     /\bcoverage\b.*\b(test|tests|gap|gaps)\b/.test(prompt) ||
     (tokens.has('coverage') && hasAny(tokens, ['audit', 'review', 'gap', 'gaps']) && !hasProductCoverageIntent(prompt, tokens)) ||
-    /\bwhat\b.*\bshould\b.*\b(be\s+)?tested\b/.test(prompt) ||
+    /\bwhat should we test\b|\bwhat\b.*\bshould\b.*\b(be\s+)?tested\b/u.test(prompt) ||
     /\buat\b.*\b(test|case|cases|checklist|scenario|scenarios)\b/.test(prompt)
   );
 }

@@ -7,6 +7,11 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- Test recognizes an isolated local unit run and a pasted failure log. It reports what the runner actually observed and uses the governed evidence workflow for work tied to acceptance or delivery.
+- Review opens the guidance needed for the requested scope. A short review calls out findings and evidence gaps, and passes its complete assessment to Ship or Repair. Saving a local report requires an explicit request.
+- Design keeps exploratory drafts in the conversation. A durable handoff records the user's approval of the exact materials, rechecks them on reuse, and identifies any agreed visual states that still need inspection.
+- The standalone Design rendering check now works with native Windows paths containing spaces, Unicode and URL punctuation.
+
 ## 1.1.4 — 2026-12-02
 
 - Compact Product drafts can be checked with `compact-preview -`. It verifies the observed owner, the four PRD sections and the independently agreed source references before showing a preview.

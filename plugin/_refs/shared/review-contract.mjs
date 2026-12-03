@@ -1,5 +1,7 @@
+import { isDeepStrictEqual } from 'node:util';
 import {
   CONSISTENCY_FINDING_KINDS,
+  evaluateConventionContext,
   validateConsistencyFinding,
 } from './convention-contract.mjs';
 import { systemRegistry } from './system-registry.mjs';
@@ -59,6 +61,36 @@ function finding(id, severity, kind, observation, requiredFix) {
     impact: observation.impact,
     required_fix: requiredFix,
   };
+}
+
+function reviewConventionErrors(convention, subject) {
+  if (convention == null) return [];
+  let result;
+  try {
+    result = evaluateConventionContext(convention);
+  } catch (error) {
+    // The convention validator iterates its declared collections. Malformed
+    // wire input must produce contract errors in validateRequiredHandoffFields.
+    if (!(error instanceof TypeError)) throw error;
+    return ['convention_context contains a malformed collection.'];
+  }
+  const errors = result.blockers.map(blocker => 'convention_context: ' + blocker);
+  if (!Array.isArray(convention.write_actions) || (convention.persistence?.performed !== undefined && convention.persistence.performed !== false)) {
+    errors.push('convention_context requires a read-only record of actual write actions.');
+  }
+  const repositories = convention.scope?.repositories;
+  const modules = convention.scope?.modules;
+  const host = convention.ownership?.execution_host_repository_id;
+  if (Array.isArray(repositories) && repositories.length && !repositories.includes(subject.owner_repository_id)) {
+    errors.push('convention_context scope does not include the reviewed repository.');
+  }
+  if (subject.owner_module_id != null && Array.isArray(modules) && modules.length && !modules.includes(subject.owner_module_id)) {
+    errors.push('convention_context scope does not include the reviewed module.');
+  }
+  if (host != null && host !== subject.execution_host_repository_id) {
+    errors.push('convention_context execution host disagrees with the review subject.');
+  }
+  return errors;
 }
 
 export function evaluateReviewContract(context) {
@@ -173,18 +205,9 @@ export function evaluateReviewContract(context) {
     sequence += 1;
   }
 
-  const conventionContext = context?.convention_context ?? null;
-  if (conventionContext) {
-    if (conventionContext.mode !== 'read-only') {
-      blockers.push('convention_context carried by review must stay read-only');
-    }
-    if ((conventionContext.write_actions ?? []).length > 0) {
-      blockers.push('convention_context carried by review cannot contain write actions');
-    }
-    if (conventionContext.persistence?.performed === true) {
-      blockers.push('review must not perform convention persistence');
-    }
-  }
+  const conventionContext = context?.convention_context;
+  const conventionErrors = reviewConventionErrors(conventionContext, context);
+  blockers.push(...conventionErrors);
 
   const artifacts = context?.artifacts ?? [];
   for (const artifact of artifacts) {
@@ -307,14 +330,105 @@ export function evaluateReviewContract(context) {
     consistency_scope_reason: consistency.reason,
     risk_coverage: riskAssessment.coverage,
     risk_gaps: riskAssessment.gaps,
-    convention_context_read_only:
-      conventionContext == null
-        ? null
-        : conventionContext.mode === 'read-only' &&
-          (conventionContext.write_actions ?? []).length === 0,
+    convention_context_read_only: conventionContext == null ? null : conventionErrors.length === 0,
     findings,
     blockers,
   };
+}
+
+// The evaluator uses observation names; the runtime report uses consumer names.
+// Keep this binding at the producer so a complete evaluated finding set is carried.
+export function buildReviewHandoffContext(report, input) {
+  if (!report || !input || (input.source !== undefined && input.source !== 'sdcorejs-review') ||
+      (input.findings !== undefined && !isDeepStrictEqual(input.findings, input.reported_findings))) {
+    throw new Error('Review handoff requires the review producer and its reported_findings.');
+  }
+  if (input.review_baseline_version !== undefined && !Array.isArray(input.write_actions)) {
+    throw new Error('A versioned Review handoff requires the recorded write_actions.');
+  }
+  if (report.convention_context != null && input.convention_context == null) {
+    throw new Error('The reported convention_context is absent from the review input.');
+  }
+  const result = evaluateReviewContract(input);
+  if (result.status !== 'reviewed') throw new Error('Review handoff blocked: ' + result.blockers.join('; '));
+
+  const identity = { ...report.artifact_identity, owner_repository_id: result.owner_repository_id };
+  if (input.owner_module_id !== undefined) identity.owner_module_id = input.owner_module_id;
+  if (result.execution_host_repository_id != null) identity.execution_host_repository_id = result.execution_host_repository_id;
+  const fields = {
+    source: 'sdcorejs-review', track: result.subject_track, review_profile: result.review_profile,
+    mode: input.mode, write_actions: input.write_actions ?? [], dimensions: result.requested_dimensions,
+    findings: result.findings, finding_ids: result.findings.map(finding => finding.id),
+    risk_coverage: result.risk_coverage, risk_gaps: result.risk_gaps,
+  };
+  if (input.current_revision_map !== undefined) fields.source_revision_map = input.current_revision_map;
+  for (const field of ['convention_context', 'portal_pinned_module_revision_map', 'current_diff_hash', 'review_baseline_version', 'risk_assessment', 'reviewed_complete']) {
+    if (Object.hasOwn(input, field)) fields[field] = input[field];
+  }
+  for (const [key, value] of Object.entries(report.artifact_identity ?? {})) {
+    if (!isDeepStrictEqual(value, identity[key])) throw new Error('Review handoff owner/host mismatch: ' + key);
+  }
+  for (const [key, value] of Object.entries(fields)) {
+    if (!Object.hasOwn(report, key) || isDeepStrictEqual(report[key], value)) continue;
+    // A report may contain its submitted observations before the evaluator adds findings.
+    if (key === 'findings' && isDeepStrictEqual(report.findings, input.reported_findings)) continue;
+    if (key === 'finding_ids' && isDeepStrictEqual(report.finding_ids, input.reported_findings?.map(f => f.id))) continue;
+    throw new Error('Review handoff disagrees with the evaluated ' + key);
+  }
+  const context = structuredClone({ ...report, ...fields, artifact_identity: identity });
+  const risk = evaluateReviewHandoffRisk(context);
+  if (risk.errors.length) throw new Error('Review handoff blocked: ' + risk.errors.join('; '));
+  return context;
+}
+
+export function evaluateReviewHandoffRisk(context, currentHeadOrDiff) {
+  const errors = reviewConventionErrors(context.convention_context, context.artifact_identity ?? {});
+  if (context.convention_context != null && (
+    (context.source !== undefined && context.source !== 'sdcorejs-review') ||
+    (context.mode !== undefined && context.mode !== 'read-only') ||
+    (context.write_actions !== undefined && !isDeepStrictEqual(context.write_actions, []))
+  )) errors.push('convention_context contradicts the declared source or read-only Review mode.');
+  let coverage = 'unknown';
+  let gaps = [];
+  const assessed = Object.hasOwn(context, 'review_baseline_version') || Object.hasOwn(context, 'risk_assessment') ||
+    context.reviewed_complete === true;
+  if (assessed) {
+    if (context.source !== 'sdcorejs-review' || context.review_baseline_version !== 1 ||
+        !Array.isArray(context.write_actions) || !Array.isArray(context.dimensions) || !context.dimensions.length ||
+        !Array.isArray(context.findings) || context.findings.some(f => !f || typeof f !== 'object')) {
+      errors.push('Risk coverage requires the versioned read-only review producer, dimensions and findings.');
+    } else {
+      const result = evaluateReviewContract({
+        schema_version: 1, mode: context.mode, write_actions: context.write_actions,
+        subject_track: context.track, review_profile: context.review_profile, dimensions: context.dimensions,
+        owner_repository_id: context.artifact_identity?.owner_repository_id, current_revision_map: context.source_revision_map,
+        current_diff_hash: context.current_diff_hash, reported_findings: context.findings,
+        review_baseline_version: context.review_baseline_version, risk_assessment: context.risk_assessment,
+        reviewed_complete: context.reviewed_complete,
+      });
+      coverage = result.risk_coverage;
+      gaps = result.risk_gaps;
+      errors.push(...result.blockers);
+      if (!isDeepStrictEqual(context.finding_ids, result.findings.map(f => f.id))) {
+        errors.push('Review finding_ids disagree with the evaluated findings.');
+      }
+    }
+    const { owner_module_id: moduleId, owner_repository_id: owner } = context.artifact_identity ?? {};
+    const pins = context.portal_pinned_module_revision_map;
+    if (moduleId != null && pins && Object.hasOwn(pins, moduleId) && pins[moduleId] !== context.source_revision_map?.[owner]) {
+      errors.push('The portal-pinned module revision disagrees with the assessed owner revision.');
+    }
+    for (const current of [currentHeadOrDiff, context.current_HEAD_or_diff]) {
+      if (current != null && current !== context.current_diff_hash) errors.push('Review diff disagrees with the current checkout.');
+    }
+  }
+  if (Object.hasOwn(context, 'risk_coverage') && context.risk_coverage !== coverage) {
+    errors.push('Declared risk_coverage disagrees with the evaluated assessment.');
+  }
+  if (Object.hasOwn(context, 'risk_gaps') && !isDeepStrictEqual(context.risk_gaps, gaps)) {
+    errors.push('Declared risk_gaps disagree with the evaluated assessment.');
+  }
+  return { coverage, gaps, errors };
 }
 
 export const firstClassReviewProfiles = Object.freeze(

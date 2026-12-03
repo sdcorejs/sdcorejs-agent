@@ -4,6 +4,7 @@
 
 - [Scope inputs](#scope-inputs)
 - [Risk matrix](#risk-matrix)
+- [Risk-to-test adequacy](#risk-to-test-adequacy)
 - [Coverage matrix](#coverage-matrix)
 - [Status rules](#status-rules)
 - [Parallel ownership](#parallel-ownership)
@@ -25,15 +26,6 @@ requirement by itself. Record:
 Missing or stale project summary is not a blocker. Use current files, the diff,
 requirements, and targeted discovery.
 
-Read `_refs/shared/decision-coverage.md`. Treat the approved
-`decision_coverage` and `goal_backward_review` as authoritative coverage input:
-preserve exact `R-###`, `AC-###`, `D-###`, `INV-###`, `TASK-###`, and
-`EVIDENCE-###` identities, and surface any missing task, evidence, or invariant
-mapping as a coverage gap. Test planning and execution may attach current run
-evidence, but they do not renumber or silently replace approved identities.
-For plan-backed work, also read `_refs/shared/validation-map.md`; it turns the
-risk choices below into the single approved row-level validation authority.
-
 ## Risk matrix
 
 Choose tests from observable risk rather than a fixed stack checklist.
@@ -48,11 +40,36 @@ Choose tests from observable risk rather than a fixed stack checklist.
 | Requirement sign-off | UAT | evidence link or explicit manual result |
 | Guide screenshot | `ui-evidence-capture` | provenance, PII screening, artifact closure |
 
-Test authorization at the server/API boundary when it exists. A hidden or
-disabled control is useful UI behavior evidence, but is not proof that an
-unauthorized request is denied.
+## Risk-to-test adequacy
+
+For a finding or a small fix, trace the actual trigger to the smallest layer
+that observes its consequence. Record the requirement or finding, expected
+failure, relevant assertion, case ID, exact command and current revision/diff.
+Use the existing test context, coverage statuses, evidence classes and approved
+validation-map identities where applicable. A formatting-only change with no
+behavior risk needs no new test.
+
+- **Data completeness.** Derive the effective cap N, including configured caps
+  and server clamps. Check exact result sets, order and final IDs at N-1, N
+  and N+1. Use a dataset beyond the bound and exercise continuation and later-page errors. A page-size assertion
+  or an unrelated green suite cannot prove delivery of every record.
+- **Protection.** Exercise the real server/API enforcement boundary as an
+  unauthenticated actor and with the wrong permission, owner and tenant.
+  Hidden or disabled UI only proves visibility. Preserve the negative controls.
+- **Mutation evidence.** For continuation or enforcement findings, confirm that a
+  targeted mutation removing the relevant behavior fails the proving assertion.
+  A setup/import/build failure cannot establish that the test detected the defect.
+  Keep unit/contract, executable fixture/integration and fresh reviewer evidence
+  distinct. Treat unknown or stale runs as gaps.
 
 ## Coverage matrix
+
+For an approved plan, read [`_refs/shared/decision-coverage.md`](decision-coverage.md) and retain
+the authoritative `decision_coverage` and `goal_backward_review` with exact
+`R-###`, `AC-###`, `D-###`, `INV-###`, `TASK-###` and `EVIDENCE-###` IDs.
+Report missing task, evidence or invariant mappings as gaps. Attach current
+evidence without renumbering or replacing approved identities. The
+[validation map](validation-map.md) is the single approved row-level authority.
 
 For plan-backed work, create `coverage_matrix` only by exact runtime projection
 of `plan_context.validation_map`:
@@ -62,8 +79,8 @@ validation_map: <exact approved plan_context.validation_map>
 coverage_matrix: <projectCoverageMatrix(validation_map) without edits>
 ```
 
-Use `_refs/shared/validation-map.mjs`; do not merge, drop, infer, or rewrite rows
-at test time. Every in-scope AC or material risk needs a status.
+Use the [validation map projection](validation-map.mjs). Preserve every approved
+row exactly at test time. Every in-scope AC or material risk needs a status.
 `not-applicable` and `deferred` require a rationale. Do not invent a numeric
 coverage threshold. If the project already enforces one, preserve it and report
 the discovered source.
@@ -91,14 +108,3 @@ artifacts. Assign one auth setup writer per persona/environment state.
 The coordinator merges case IDs, coverage rows, run IDs, artifact contexts, and
 shared configuration after deterministic fan-in without dropping prior
 evidence. Global verification and any Git handoff happen only after fan-in.
-
-## Risk-to-test adequacy
-
-A green unrelated suite or assertion on pageSize cannot prove all data arrived.
-Trace finding -> trigger -> expected failure -> assertion -> case -> exact command
-and current source/diff. Use a dataset beyond the bound, verify last record and
-set/order, and exercise server clamps/continuation/error paths. For authorization,
-exercise the server boundary with owner/tenant/permission denial. Confirm a
-mutation removing the relevant behavior is killed by that assertion. Distinguish
-unit/contract, executable fixture/integration and fresh reviewer evidence; their
-results are not interchangeable. Unknown or stale runs remain evidence gaps.

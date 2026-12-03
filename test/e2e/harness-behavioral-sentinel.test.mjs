@@ -244,7 +244,7 @@ test('canonical skills declare semantic actions while adapter manifests own prov
     'skills/shared/workflow/debug.md': ['context.pass', 'user.choose'],
     'skills/shared/workflow/explore.md': ['context.pass', 'user.choose'],
     'skills/shared/workflow/git.md': ['context.pass', 'user.choose'],
-    'skills/shared/workflow/review.md': ['artifact.write', 'context.pass', 'user.choose'],
+    'skills/shared/workflow/review.md': ['artifact.read', 'context.pass', 'user.choose'],
     'skills/shared/workflow/ship.md': ['context.pass', 'user.choose'],
     'skills/shared/workflow/simplify.md': ['context.pass', 'user.choose'],
   };
@@ -260,6 +260,10 @@ test('canonical skills declare semantic actions while adapter manifests own prov
       assert.ok(declared.has(action), `${relativePath} declares ${action} for its operational behavior`);
     }
   }
+
+  const review = await readFile(new URL('../../skills/shared/workflow/review.md', import.meta.url), 'utf8');
+  assert.ok(!review.match(/^required-actions: (.+)$/mu)[1].split(', ').includes('artifact.write'),
+    'Direct review resolves report persistence only after an explicit request');
 
   const claudeUsingSkills = await readFile(
     new URL('../../.claude/skills/sdcorejs-using-skills/SKILL.md', import.meta.url),

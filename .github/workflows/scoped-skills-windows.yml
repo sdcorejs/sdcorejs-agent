@@ -41,3 +41,5 @@ jobs:
       - name: Run the full thumbnail suite on the candidate
         working-directory: candidate
         run: node --test --test-reporter=spec test/e2e/design-thumbnails.test.mjs
+  repository:
+    uses: ./.github/workflows/ci.yml

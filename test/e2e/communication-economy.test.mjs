@@ -10,6 +10,7 @@ import { isMap, isScalar, isSeq, parseDocument } from 'yaml';
 import * as runtimePolicy from '../../_refs/harness/runtime-policy.mjs';
 import * as communication from '../../_refs/harness/communication-economy.mjs';
 import { editorSelfReview } from './fixtures/ui-self-review-inputs.mjs';
+import './scoped-skill-handoffs.test.mjs';
 
 const root = path.resolve(new URL('../..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
 const baselineUrl = new URL('./fixtures/communication-economy-baseline.json', import.meta.url);
@@ -1634,7 +1635,7 @@ test('projection preserves exact content, review findings, and approval or secur
     profile: 'detailed',
     fullContextRequested: true,
   });
-  assert.deepEqual(full.full_context, reviewContext);
+  assert.deepEqual(full.full_context, { ...reviewContext, risk_coverage: 'unknown', risk_gaps: [] });
   assert.equal(full.profile, 'detailed');
   assert.match(render(full.user_projection, {
     profile: 'detailed',

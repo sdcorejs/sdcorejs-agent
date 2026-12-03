@@ -2,12 +2,39 @@
 
 ## Contents
 
+- [Standalone local unit run](#standalone-local-unit-run)
 - [Separation of concerns](#separation-of-concerns)
 - [Test context](#test-context)
 - [Test status](#test-status)
 - [Test evidence](#test-evidence)
 - [Freshness and legacy input](#freshness-and-legacy-input)
 - [Redaction](#redaction)
+
+## Standalone local unit run
+
+For a direct local `run-only` unit request, set v2
+`test_context.classification.evidence_scope` to `local-run` after resolving the
+semantic owner, local environment, current source and existing runner/command/cwd.
+Required services, non-local environments and unresolved data blockers need the guarded workflow.
+Keep `change.source_spec` and `change.source_plan` absent or null. Keep
+`test_status` and each redacted `test_evidence.runs` record with the caller.
+A planned command has `not-run` status until it actually executes.
+
+Call `projectRuntimeContext({ contextType: 'test_context', consumer, context,
+testEvidence, current, capabilityStatus })` for Review or Ship. Derive
+`current.repository_id`, `associated_HEAD_or_diff`, `source_fingerprint`,
+`config_fingerprint` and `environment_fingerprint` from the current owner
+checkout and runner. Record the command in `execution.commands_run` and
+match its command source, runner, cwd and environment to each observed v2
+run, including exit code, output digest and freshness. Native and portable
+hosts return `handoff_mode: local-only`. The local `user_projection` renders
+the observed result and evidence. Missing, stale or mismatched execution proof
+yields `unverified`. Preserve reported pass, fail and skip counts, including partial skips.
+An explicit failure or an entirely skipped suite cannot prove a pass. Leave unreported counts unknown.
+A direct `buildPortableHandoff` request returns the
+local-only reason. Governed consumers require the original approved context
+and validation map. Pasted output, a local pass or a missing map cannot grant
+acceptance, convergence or repair authority.
 
 ## Separation of concerns
 
@@ -34,8 +61,8 @@ When an approved/governed validation map applies, read
 `plan_context.validation_map`; `coverage_matrix` is only its runtime projection.
 For direct ungoverned unit runs, retain current owner, command, environment,
 result and freshness evidence without manufacturing decision/architecture/map
-approvals. Use absent/null/empty optional plan fields as the consumer permits;
-do not call mapped acceptance/convergence gates with a fabricated empty map.
+approvals. Use the standalone local unit report above for its supported scope. Call mapped
+acceptance and convergence gates only with their approved plan inputs.
 
 ## Test context
 

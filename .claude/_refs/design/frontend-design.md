@@ -39,7 +39,9 @@ Before designing, identify:
   target industry, and any known stakeholder preference.
 
 If the brief leaves any of these vague, infer a conservative candidate and mark
-it `inferred - needs confirmation` in the design spec or decision log.
+it `inferred - needs confirmation`. Keep an exploratory response in chat. For
+a governed handoff record confirmed details and remaining assumptions in the
+resolved design spec or decision log.
 
 Use the subject's real materials, terms, objects, and workflow pressure to shape
 the design. Do not decorate with arbitrary numbers, badges, gradients, or
@@ -252,5 +254,10 @@ components. When codebase evidence exists, name the exact reuse candidate/path.
 When it does not, use `candidate` or `unknown`; do not invent a folder, provider,
 service, declaration, route registration, or public export.
 
-PNG previews are optional evidence. Editable specs and wireframes remain the
-source of truth.
+Before completing a material visual handoff, inspect the current editable
+preview or render at every viewport and state in the independently agreed
+visual scope. Record what you saw and
+the exact source reference. If inspection is unavailable, record the missing
+check and its concrete limitation as `partial`. The durable evidence and user
+decision fields live in `_refs/shared/design-handoff.md`. PNG previews are
+optional. Editable specs and wireframes remain the source of truth.

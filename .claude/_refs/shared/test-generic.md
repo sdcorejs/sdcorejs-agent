@@ -33,14 +33,9 @@ reporter. Do not invent a package manager or translate every project into npm.
 
 ## Test design
 
-Map current requirements and risks to the smallest useful level:
-
-- pure branches and transformations: unit;
-- component interaction and accessibility: component;
-- database, adapter, queue, or service boundary: integration;
-- HTTP contract, authorization, and tenant isolation: API e2e;
-- critical user journey: browser e2e;
-- acceptance sign-off: UAT/manual evidence.
+Choose the smallest layer that can expose the identified defect using the
+[risk matrix](test-scope-and-coverage.md#risk-matrix). A run of an existing
+unit case can reuse its established command and assertion.
 
 Follow nearby naming, imports, lifecycle, and assertion style. Prefer observable
 behavior over implementation details. Add retry, idempotency, performance, or
@@ -49,6 +44,9 @@ thresholds if they exist; never create a universal threshold.
 
 ## Output
 
-Return v2 `test_context`, independent `test_status`, append-oriented
-`test_evidence`, the requirement/risk coverage matrix, commands and cwd,
-cleanup outcome, blockers, and artifact classification.
+For a direct local unit run, report the observed result with the redacted
+command, cwd, owner, revision, exit code and fingerprints under the
+[standalone v2 contract](test-context.md#standalone-local-unit-run).
+For governed work, retain the original approved coverage matrix, v2
+`test_context`, independent `test_status`, append-oriented `test_evidence`,
+cleanup outcome, blockers and artifact classification.

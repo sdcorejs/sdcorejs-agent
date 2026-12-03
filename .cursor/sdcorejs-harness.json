@@ -3,7 +3,7 @@
   "adapter": "cursor",
   "source_path": "_refs/harness/capability-contract.json",
   "source_hash": "sha256:d56e9766ccbbc98360fd42eea6df5aa6578fde5dec29656d74f4141f601c2bcd",
-  "content_hash": "sha256:0d9ae9a4a0f34602c07d45f880f9adb44aa244a3ea85f3a23ca884f28e2290b6",
+  "content_hash": "sha256:980402c726a0932be470a16f07111ed36f4a094e166e58851139295d8b2e8c69",
   "generated_path": ".cursor/sdcorejs-harness.json",
   "capabilities": {
     "runtime_context_channel": "unknown",
@@ -352,7 +352,6 @@
       "source_path": "skills/shared/workflow/review.md",
       "required_actions": [
         "artifact.read",
-        "artifact.write",
         "context.pass",
         "verification.run",
         "progress.create",
