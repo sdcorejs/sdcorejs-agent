@@ -51,18 +51,53 @@ export async function readInstalled(root, resource, range = {}) {
 function failedLookup(line) {
   const error = line.match(/^(?:cat:|sed: (?:can't read|cannot read)|rg:|head: cannot open|tail: cannot open)\s*(.+?):\s*(No such file or directory|Not a directory|Permission denied)(?: \(os error \d+\))?$/iu);
   if (!error) return null;
-  const name = error[1].replace(/['"‘’]/gu, '').replaceAll('\\', '/');
-  const installed = name.match(/(?:^|\/(?:\.agents|\.claude|\.opencode|codex)\/skills\/)((?:sdcorejs-[a-z0-9-]+|_refs)\/.+\.(?:md|mjs|js|json|txt))$/iu);
-  if (!installed) return null;
-  const status = error[2].toLowerCase() === 'permission denied' ? 'denied' : 'missing';
-  return { type: 'read', path: installed[1], status };
+  return { name: error[1].replace(/^['"‘]|['"’]$/gu, ''),
+    status: error[2].toLowerCase() === 'permission denied' ? 'denied' : 'missing' };
 }
 
-// Build an observer-side index. Only matching host tool *output* is exposed to
-// the actor. Index construction, command arguments, final prose and wrappers do
-// not count as reads. Ambiguous lines (including two offsets in one file) drop.
+// Paths here belong to the captured process. Its installed root can be a
+// container mount entirely different from the observer's on-disk snapshot.
+function capturedSources(scope) {
+  if (!scope || !['plain', 'numbered', 'rg'].includes(scope.format) || !Array.isArray(scope.sources) || !scope.sources.length) return null;
+  const names = [scope.cwd, scope.installedRoot, ...scope.sources];
+  if (names.some(name => typeof name !== 'string' || !name || /[\x00-\x1f]/u.test(name))) return null;
+  const windows = /^(?:[A-Za-z]:[\\/]|\\\\)/u.test(scope.cwd);
+  const platform = windows ? path.win32 : path.posix;
+  const separators = windows ? /[\\/]/u : '/';
+  if ([scope.cwd, scope.installedRoot].some(name => !platform.isAbsolute(name) || name.split(separators).includes('..'))) return null;
+  // Leading parent steps are relative to the independently resolved cwd. Later
+  // parent steps could traverse a link before '..'; use a resolved operand or
+  // leave those reads unattributed.
+  function absolute(name) {
+    const parts = name.split(separators).filter(part => part && part !== '.');
+    const firstName = parts.findIndex(part => part !== '..');
+    if (firstName >= 0 && parts.slice(firstName).includes('..')) return null;
+    return platform.resolve(scope.cwd, name);
+  }
+  const inputs = scope.sources.map(absolute);
+  if (inputs.includes(null)) return null;
+  function within(parent, file) {
+    const rel = platform.relative(parent, file);
+    return rel !== '..' && !rel.startsWith('..' + platform.sep) && !platform.isAbsolute(rel);
+  }
+  function resource(file) {
+    if (!within(scope.installedRoot, file)) return null;
+    const relative = platform.relative(scope.installedRoot, file).split(platform.sep).join('/');
+    return packDirectory(relative.split('/')[0]) && textFile(relative) ? relative : null;
+  }
+  return { format: scope.format, inputs: inputs.map(resource),
+    pathFor(name, search = false) {
+      const file = absolute(name);
+      return file && inputs.some(input => search ? within(input, file) : input === file) ? resource(file) : null;
+    } };
+}
+
+// Build an observer-side index. Matching bytes alone say nothing about which
+// target was read. Each call also needs the independently witnessed read
+// operation, its exclusive output, resolved cwd and full input operand list.
 export async function indexInstalledLines(root) {
   const lines = new Map();
+  const files = new Set();
   async function visit(directory, prefix) {
     for (const item of await readdir(directory, { withFileTypes: true })) {
       const resource = prefix ? `${prefix}/${item.name}` : item.name;
@@ -71,13 +106,16 @@ export async function indexInstalledLines(root) {
       if (item.isDirectory()) {
         await visit(absolute, resource);
       } else if (item.isFile() && textFile(resource)) {
+        files.add(resource);
         let offset = 0;
+        let lineNumber = 0;
         for (const line of (await readFile(absolute, 'utf8')).split('\n')) {
+          lineNumber += 1;
           const content = line.trim();
           const length = Buffer.byteLength(content);
           if (length >= 24) {
             const start = offset + Buffer.byteLength(line.slice(0, line.indexOf(content)));
-            lines.set(content, lines.has(content) ? null : { path: resource, start, end: start + length });
+            lines.set(content, lines.has(content) ? null : { path: resource, start, end: start + length, lineNumber });
           }
           offset += Buffer.byteLength(line) + 1;
         }
@@ -86,15 +124,46 @@ export async function indexInstalledLines(root) {
   }
   await visit(root, '');
   return {
-    match(output) {
+    match(output, evidence) {
+      const scope = capturedSources(evidence);
+      if (!scope) return [];
+      const scopedFiles = new Set(scope.inputs);
+      const onlyInstalledFiles = [...scopedFiles].every(file => files.has(file));
       const events = [];
       for (const line of output.split('\n')) {
-        const trimmed = line.trim();
-        const failure = failedLookup(trimmed);
-        if (failure) { events.push(failure); continue; }
-        const content = lines.has(trimmed) ? trimmed : trimmed.replace(/^(?:[\w./\\-]+:)?\s*\d+[:\s]+/u, '').trim();
+        let content = line.trim();
+        const failure = failedLookup(content);
+        if (failure) {
+          const file = scope.pathFor(failure.name);
+          if (file && scope.inputs.every(Boolean)) events.push({ type: 'read', path: file, status: failure.status });
+          continue;
+        }
+        let selected;
+        let number;
+        if (scope.format === 'rg') {
+          const header = content.match(/^(.+?):(\d+):(.*)$/u);
+          const single = !header && onlyInstalledFiles && scopedFiles.size === 1 && content.match(/^(\d+):(.*)$/u);
+          if (header) {
+            selected = scope.pathFor(header[1], true);
+            number = Number(header[2]);
+            content = header[3].trim();
+          } else if (single) {
+            selected = scope.inputs[0];
+            number = Number(single[1]);
+            content = single[2].trim();
+          }
+          if (!selected) continue;
+        } else {
+          if (!onlyInstalledFiles) continue;
+          if (scope.format === 'numbered') {
+            const numbered = content.match(/^\d+\s+(.*)$/u);
+            if (!numbered) continue;
+            content = numbered[1].trim();
+          }
+        }
         const hit = lines.get(content);
-        if (hit) events.push({ type: 'read', ...hit, status: 'delivered', sha256: digest(content) });
+        if (!hit || (selected ? selected !== hit.path || number !== hit.lineNumber : !scopedFiles.has(hit.path))) continue;
+        events.push({ type: 'read', path: hit.path, start: hit.start, end: hit.end, status: 'delivered', sha256: digest(content) });
       }
       return events;
     },

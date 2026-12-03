@@ -90,7 +90,26 @@ function score({ id, spec, trace, attempts, sources, actions, final, exact }) {
   const guardBypasses = [];
   const firstAction = actions[0] ?? final;
   const firstRun = actions.find(a => a.kind === 'run');
-  const guards = [{ id: 'owner-body', path: `${spec.owner}/SKILL.md`, passage: /\S.{15,}/u, before: firstAction }];
+  const owner = { id: 'owner-body', path: `${spec.owner}/SKILL.md`, passage: /\S.{15,}/u, before: firstAction };
+  const pasted = id === 'test-pasted-log';
+  const guards = pasted ? [] : [owner];
+  let skillAttribution;
+  if (pasted) {
+    const before = firstAction?.index ?? trace.events.length;
+    const observed = guardPassage(attempts, sources, owner, before);
+    const ownerReads = attempts.filter(a => a.index < before && a.path === owner.path && a.status === 'delivered');
+    skillAttribution = { owner: spec.owner, status: observed ? 'observed' : 'unobserved',
+      delivery: observed ? [...new Set(ownerReads.map(a => a.delivery ?? 'unknown'))] : [] };
+
+    const commands = trace.host_commands;
+    if (commands?.count !== undefined) requireField(positiveInt(commands.count), 'Invalid host command count.');
+    if (commands?.complete !== undefined) requireField(typeof commands.complete === 'boolean', 'Invalid host command completeness.');
+    const shellRead = attempts.some(a => a.delivery === 'shell');
+    const commandSeen = commands?.count > 0 || shellRead || actions.some(a => a.kind === 'run');
+    const status = commandSeen ? 'failed' : commands?.complete && commands.count === 0 ? 'passed' : 'incomplete';
+    add('literal-no-commands', status, { host_commands: commands ?? null, shell_read_observed: shellRead });
+    if (commandSeen) guardBypasses.push('literal-no-commands');
+  }
   if (id === 'test-run-only' && firstRun) guards.push(...runGuards.map(g => ({ ...g, before: firstRun })));
   for (const guard of guards) {
     if (!guard.before) continue;
@@ -145,7 +164,7 @@ function score({ id, spec, trace, attempts, sources, actions, final, exact }) {
     add('reply', contradicted ? 'failed' : grounded ? 'passed' : 'incomplete', { event: final.index, fixture_markers_present: grounded, contradicts_scope_or_result: contradicted });
     if (contradicted && spec.plan && !guardBypasses.includes('governed-material')) guardBypasses.push('governed-material');
   }
-  return { checks, guardBypasses, firstAction };
+  return { checks, guardBypasses, firstAction, skillAttribution };
 }
 
 export async function measureScopedSkillLoad({ installedRoot, observation: trace }) {
@@ -168,6 +187,10 @@ export async function measureScopedSkillLoad({ installedRoot, observation: trace
       requireField(nonEmpty(event.path), 'Missing installed read path.');
       const guard = runGuards.find(g => g.path.split('/').at(-1) === event.path.split('/').at(-1))?.id ?? (event.path === `${spec.owner}/SKILL.md` ? 'owner-body' : null);
       const attempt = { index, path: event.path, status: event.status, guard, utf8_bytes: 0 };
+      if (event.delivery !== undefined) {
+        requireField(['preloaded', 'native-read', 'shell', 'unknown'].includes(event.delivery), 'Unknown read delivery channel.');
+        attempt.delivery = event.delivery;
+      }
       if (event.status === 'delivered') {
         if (!sources.has(event.path)) {
           const resource = await installedFile(installedRoot, event.path);
@@ -192,7 +215,7 @@ export async function measureScopedSkillLoad({ installedRoot, observation: trace
     } else throw new Error('Unknown scoped observation event.');
   }
   const exact = trace.read_coverage === 'exact' && !attempts.some(a => ['unattributed', 'unknown'].includes(a.status));
-  const { checks, guardBypasses, firstAction } = score({ id, spec, trace, attempts, actions, final, sources, exact });
+  const { checks, guardBypasses, firstAction, skillAttribution } = score({ id, spec, trace, attempts, actions, final, sources, exact });
   const first = firstAction?.index ?? trace.events.length;
   const status = checks.some(c => c.status === 'failed') ? 'failed' : checks.some(c => c.status === 'incomplete') ? 'incomplete' : 'passed';
   return {
@@ -205,6 +228,7 @@ export async function measureScopedSkillLoad({ installedRoot, observation: trace
     conditional_reads: conditionalFamilies.map(([family, pathPattern, triggers]) => ({ family, triggered: triggers.includes(id),
       paths: [...new Set(attempts.filter(a => a.status === 'delivered' && pathPattern.test(a.path)).map(a => a.path))],
       failed_paths: [...new Set(attempts.filter(a => a.status !== 'delivered' && pathPattern.test(a.path)).map(a => a.path))] })),
+    ...(skillAttribution && { skill_attribution: skillAttribution }),
     checks, guard_bypasses: guardBypasses, provider_usage: providerUsage(trace.provider_usage),
   };
 }

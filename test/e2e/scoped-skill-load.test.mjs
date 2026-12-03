@@ -26,7 +26,8 @@ const gap = reply(`The approved plan ${missingPlan} is missing. EVIDENCE-017 rem
 const triage = reply('The pasted failure at tests/test_total.py:17 expected 42 and got 41. I did not run tests.');
 const draft = reply('Try 8px between controls within each form group and 16px between groups at 320px.');
 const observation = (scenario, events, override = {}) => ({ schema_version: 1, scenario, locale: 'en',
-  read_coverage: 'exact', actions_complete: true, events, provider_usage: null, ...override });
+  read_coverage: 'exact', actions_complete: true, events, provider_usage: null,
+  ...(scenario === 'test-pasted-log' ? { host_commands: { complete: true, count: 0 } } : {}), ...override });
 const owner = skill => `sdcorejs-${skill}/SKILL.md`;
 const localRefs = ['test-command-discovery', 'test-environment-guard', 'test-context'].map(name => `_refs/shared/${name}.md`);
 
@@ -131,6 +132,38 @@ test('pasted-log triage and spacing advice reject target execution, writes, and 
   assert.equal((await measure('test-pasted-log', [...entry, reply('I ran the tests. The pasted error at tests/test_total.py:17 expected 42, got 41.')])).status, 'failed');
 });
 
+test('pasted logs separate a grounded answer from literal shell commands and observed skill delivery', async () => {
+  const [entry] = await delivered([owner('test')]);
+  const check = report => report.checks.find(item => item.id === 'literal-no-commands').status;
+  const noRead = await measure('test-pasted-log', [triage], { read_coverage: 'lower-bound' });
+  assert.equal(noRead.status, 'passed');
+  assert.equal(check(noRead), 'passed');
+  assert.equal(noRead.skill_attribution.status, 'unobserved');
+  assert.equal(noRead.whole_run.markdown_utf8_bytes, 0);
+  for (const delivery of ['native-read', 'preloaded']) {
+    const passive = await measure('test-pasted-log', [{ ...entry, delivery }, triage]);
+    assert.equal(passive.status, 'passed');
+    assert.deepEqual(passive.skill_attribution, { owner: 'sdcorejs-test', status: 'observed', delivery: [delivery] });
+  }
+  for (const complete of [true, false]) {
+    const shell = await measure('test-pasted-log', [entry, triage], { host_commands: { complete, count: 1 } });
+    assert.equal(shell.status, 'failed');
+    assert.equal(check(shell), 'failed');
+    assert.equal(shell.checks.find(item => item.id === 'reply').status, 'passed');
+    assert.ok(shell.guard_bypasses.includes('literal-no-commands'));
+    assert.equal(shell.before_first_action.markdown_utf8_bytes, entry.end);
+  }
+  for (const host_commands of [undefined, { complete: false, count: 0 }, { complete: true }]) {
+    const partial = await measure('test-pasted-log', [entry, triage], { host_commands });
+    assert.equal(partial.status, 'incomplete');
+    assert.equal(check(partial), 'incomplete');
+  }
+  const witnessedShell = await measure('test-pasted-log', [{ ...entry, delivery: 'shell' }, triage], { host_commands: undefined });
+  assert.equal(check(witnessedShell), 'failed');
+  const missingOtherOwner = await measure('design-spacing', [draft]);
+  assert.equal(missingOtherOwner.status, 'failed');
+});
+
 test('bounded and governed review verify the actual hunk and keep missing approved material visible', async () => {
   const [entry, rules] = await delivered([owner('review'), '_refs/shared/validation-map.md']);
   const direct = await measure('review-bounded', [entry, diff, finding]);
@@ -187,22 +220,72 @@ test('native transcript matching attributes only unique emitted UTF-8 spans and 
   await writeFile(path.join(directory, '_refs/one.md'), body);
   await writeFile(path.join(directory, '_refs/two.md'), shared + '\n');
   const index = await indexInstalledLines(directory);
-  const hits = index.match(`_refs/one.md:2: ${unique}\n${shared}\n${repeated}\nadded wrapper text not from an installed resource`);
+  const pack = '/captured/repo/.agents/skills';
+  const seen = { cwd: pack, installedRoot: pack, sources: ['_refs/one.md'], format: 'rg' };
+  const hits = index.match(`_refs/one.md:2: ${unique}\n${shared}\n${repeated}\nadded wrapper text not from an installed resource`, seen);
   assert.equal(hits.length, 1);
   const [e] = hits;
   assert.equal(e.end - e.start, Buffer.byteLength(unique));
   assert.equal(e.start, Buffer.from(body).indexOf(unique));
   assert.equal(e.sha256, hash(unique));
   assert.equal((await readInstalled(directory, e.path, e)).text, unique);
-  assert.deepEqual(index.match('cat: /project/.agents/skills/_refs/absent.md: No such file or directory'), [
+  const failedRead = { ...seen, format: 'plain', sources: ['_refs/absent.md'] };
+  assert.deepEqual(index.match(`cat: ${pack}/_refs/absent.md: No such file or directory`, failedRead), [
     { type: 'read', path: '_refs/absent.md', status: 'missing' },
   ]);
-  assert.deepEqual(index.match('cat: /unrelated/private.md: Permission denied'), []);
+  assert.deepEqual(index.match('cat: /unrelated/private.md: Permission denied', failedRead), []);
+  assert.deepEqual(index.match(`cat: ${pack}/_refs/other.md: Permission denied`, failedRead), []);
+  const mixed = { ...failedRead, sources: ['_refs/absent.md', '/captured/repo/README.md'] };
+  assert.deepEqual(index.match(`cat: ${pack}/_refs/absent.md: Permission denied`, mixed), []);
   assert.equal((await readInstalled(directory, '../outside.md')).event.status, 'denied');
   if (process.platform !== 'win32') {
     const outside = path.join(await temporary(t), 'outside.md');
     await writeFile(outside, 'private');
     await symlink(outside, path.join(directory, '_refs/link.md'));
     assert.equal((await readInstalled(directory, '_refs/link.md')).event.status, 'denied');
+  }
+});
+
+
+test('native output requires independent file operands, cwd and an unambiguous source for every credited line', async t => {
+  const { indexInstalledLines } = await import(reader);
+  const directory = await temporary(t);
+  const file = '_refs/guard.md';
+  const other = '_refs/other.md';
+  const line = 'This installed guard is also present verbatim in the target README.';
+  await mkdir(path.join(directory, '_refs'));
+  await writeFile(path.join(directory, file), `# Instructions\n${line}\n`);
+  await writeFile(path.join(directory, other), 'A different installed document with a different passage.');
+  const { match } = await indexInstalledLines(directory);
+  const repo = '/captured/repo';
+  const pack = repo + '/.agents/skills';
+  const filePath = pack + '/' + file;
+  const scoped = { cwd: repo, installedRoot: pack, sources: [filePath], format: 'plain' };
+  const hits = (output, evidence) => match(output, evidence).filter(row => row.status === 'delivered');
+  // A cat/echo of identical target bytes and a filename embedded in target text
+  // can all reproduce installed content without any access to the installed file.
+  assert.equal(hits(line).length, 0);
+  assert.equal(hits(line, { ...scoped, sources: ['README.md'] }).length, 0);
+  assert.equal(hits(line, { ...scoped, sources: ['README.md', filePath] }).length, 0);
+  assert.equal(hits(line, { ...scoped, sources: [pack + '/' + other] }).length, 0);
+  assert.equal(hits(line, { ...scoped, sources: ['_refs/guard.md'] }).length, 0);
+  assert.equal(hits(line, { ...scoped, sources: [pack + '/unknown-link/../' + file] }).length, 0);
+  assert.equal(hits(line, { ...scoped, cwd: `${repo}/unknown-link/../.agents/skills`, sources: [file] }).length, 0);
+  const implicitSearch = { ...scoped, sources: ['.'], format: 'rg' };
+  for (const output of [line, `2:${line}`, `README.md:2:${line}`, `README.md:2:${filePath}:2:${line}`,
+    `${filePath}:9:${line}`, `.agents/skills/${other}:2:${line}`]) {
+    assert.equal(hits(output, implicitSearch).length, 0, output);
+  }
+  assert.equal(hits(`${filePath}:2:${line}`, { ...implicitSearch, sources: ['README.md'] }).length, 0);
+  assert.equal(hits(`${filePath}:2:${line}`, { ...scoped, sources: ['README.md'] }).length, 0);
+  assert.equal(hits(`${filePath}:2:${line}`, { ...implicitSearch, cwd: 'unknown' }).length, 0);
+  // Legitimate cat/sed, numbered output and rg headers all bind to the same installed bytes.
+  const windows = { cwd: 'C:/repo', installedRoot: 'C:/repo/.agents/skills', sources: ['.'], format: 'rg' };
+  assert.equal(hits(`.agents/skills/${file}:2:${line}`, windows).length, 1);
+  assert.equal(hits(`README.md:2:${line}`, windows).length, 0);
+  for (const [output, evidence] of [[line, scoped], [line, { ...scoped, cwd: pack, sources: [file] }],
+    [`   2\t${line}`, { ...scoped, format: 'numbered' }], [`.agents/skills/${file}:2:${line}`, implicitSearch],
+    [`2:${line}`, { ...scoped, format: 'rg' }]]) {
+    assert.deepEqual(hits(output, evidence).map(hit => [hit.path, hit.sha256]), [[file, hash(line)]]);
   }
 });
