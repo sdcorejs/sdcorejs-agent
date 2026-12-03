@@ -19,11 +19,11 @@ Read `../../_refs/shared/runtime-protocols.md`. If the project summary is missin
 
 ## Purpose
 
-Product maintains requirements, traceability and delivery evidence. It does not write application code. The ledger records relationships. Spec owns approved behavior, Plan owns execution, Design owns handoffs and Test owns verification evidence.
+Product maintains requirements, traceability and delivery evidence. It does not write application code. The ledger records relationships. Spec owns approved behavior, Plan execution, Design handoffs and Test verification evidence.
 
 ## When to Use
 
-Choose the requested output first. Resolve `_refs` from the pack root and `..` from this skill file. A `#` suffix names the heading. A ticket key identifies a source and grants no write permission.
+Choose the requested output first. Resolve `_refs` from the pack root and `..` from this skill file. A `#` suffix names the heading. Ticket keys identify sources without granting write permission.
 
 | Mode | Example request | First outcome |
 |---|---|---|
@@ -39,7 +39,9 @@ Choose the requested output first. Resolve `_refs` from the pack root and `..` f
 
 ## Instructions
 
-For “refresh the story, then split it”, follow Refresh → Task-breakdown/G0 in that order. For “handle this ticket”, ask which output the user needs. Route implementation to the app executor.
+- For “handle this ticket”, ask which output the user needs.
+- For “refresh the story, then split it”, follow Refresh → Task-breakdown/G0 in that order.
+- Keep implementation with the app executor.
 
 ## Ticket intake, refresh and delivery
 
@@ -52,11 +54,11 @@ Follow G0..G8. Carry the confirmed project and pinned sources across handoffs. T
 
 ### Prerequisites
 
-Project checks require Node.js and the confirmed owner directory. Run the installed example from its skill directory. For the canonical example, use the pack root.
+Project checks require Node.js and the confirmed owner directory. Run in the installed skill directory (pack root for canonical source).
 
 ### Examples
 
-After project selection, validate the proposed `project.md` before saving. Pass the exact draft on stdin.
+After project selection, validate `project.md` on stdin before saving.
 
 ```sh
 node ../../_refs/product/task-breakdown/check.mjs project - --kind project --root "<owner-root>"
@@ -64,12 +66,12 @@ node ../../_refs/product/task-breakdown/check.mjs project - --kind project --roo
 
 ### Troubleshooting
 
-On a validation error, inspect its code and path. For `FRONTMATTER_INVALID`, correct the opening YAML header and retry. Record the command and error if Node.js fails. Report a missing packaged helper as a pack defect.
+Read the validation error's code and path. For `FRONTMATTER_INVALID`, fix the YAML header and retry. If Node.js fails, record the command and error. Report a missing helper as a pack defect.
 
 ## Feature documents
 
 - **Seed.** For one explicitly chosen low-risk story or an in-chat compact preview, use `../../_refs/product/compact-seed.md`. For full Seed, resolve ownership with `../../_refs/product/feature-sources.md` and use the templates in `../../_refs/product/full-seed.md`.
-- **Update.** Use `../../_refs/product/feature-sources.md` to preserve feature identity, map observed changes and read legacy layouts. Load full templates only for new documents.
+- **Update.** Use `../../_refs/product/feature-sources.md` for feature identity, observed changes and legacy layouts. Load full templates only for new documents.
 - **Requirements quality.** Use `../../_refs/product/requirements-quality.md` for behavioral Seed/Update or content Audit. For ledger reads/writes use `../../_refs/shared/product-ledger.md`.
 
 ## Report Format
