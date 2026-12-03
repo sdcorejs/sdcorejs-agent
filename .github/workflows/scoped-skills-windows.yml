@@ -1,0 +1,41 @@
+name: Scoped skills Windows verification
+on:
+  push:
+    branches: [ci/scoped-skills-windows-114]
+permissions:
+  contents: read
+jobs:
+  loader:
+    name: 'Native Windows paths (Node ${{ matrix.node }})'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [24.15.0, 26.13.0]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: dfbea9c0ff70c9b00776a4b562807d1eaf614fc0
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - name: Confirm the tagged loader fails on Windows
+        working-directory: baseline
+        shell: pwsh
+        run: |
+          $result = node --test --test-reporter=spec --test-name-pattern="standalone rendering imports" test/e2e/design-thumbnails.test.mjs 2>&1 | Out-String
+          $status = $LASTEXITCODE
+          Write-Output $result
+          if ($status -eq 0 -or $result -notmatch 'ERR_UNSUPPORTED_ESM_URL_SCHEME') { throw 'The tagged Windows regression was not reproduced' }
+          exit 0
+      - name: Run the full thumbnail suite on the candidate
+        working-directory: candidate
+        run: node --test --test-reporter=spec test/e2e/design-thumbnails.test.mjs
