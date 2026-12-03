@@ -40,7 +40,7 @@ Choose the requested output first. Resolve `_refs` from the pack root and `..` f
 
 - For “handle this ticket”, ask which output the user needs.
 - For “refresh the story, then split it”, follow Refresh → Task-breakdown/G0 in that order.
-- The app executor owns implementation. Product handles requested traceability.
+- Use the app executor for implementation and Product for requested traceability.
 
 ## Ticket intake, refresh and delivery
 
