@@ -232,7 +232,7 @@ test('installed skills reach the presentation reference only at their own render
     const product = await load(skills + '/sdcorejs-product/SKILL.md');
     const modes = [
       [refs + '/product/task-breakdown.md', /presentation.{0,4}1/],
-      [refs + '/product/ticket-intake.md', /presentation.{0,4}1/],
+      [refs + '/product/ticket-delivery.md', /presentation.{0,4}1/],
       [skills + '/sdcorejs-documentation/SKILL.md', /requirement records?.*user guides?.*technical doc/i],
       [skills + '/sdcorejs-spec/SKILL.md', /draft/i],
       [skills + '/sdcorejs-plan/SKILL.md', /draft/i],
@@ -243,7 +243,7 @@ test('installed skills reach the presentation reference only at their own render
       assert.equal(triggers.length, 1, file);
       assert.match(triggers[0], condition, file);
     }
-    for (const mode of ['ticket-intake', 'task-breakdown']) assert.ok(product.includes('_refs/product/' + mode + '.md'));
+    for (const mode of ['ticket-intake', 'ticket-delivery', 'task-breakdown']) assert.ok(product.includes('_refs/product/' + mode + '.md'));
     const execute = await load(skills + '/sdcorejs-execute-plan/SKILL.md');
     assert.match(execute, /extractContextBlock[\s\S]*?plan_context/);
     assert.match(execute, /spec_context/);

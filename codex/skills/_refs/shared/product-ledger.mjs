@@ -16,12 +16,12 @@ import { parseApprovedFrontmatter, verifyApprovedArtifact } from './approved-art
 import { extractContextBlock } from './context-block.mjs';
 import { validateDecisionCoverage } from './decision-coverage.mjs';
 import { checkCompactSeed, eligibleCompactScope, readCompactPrd } from '../product/compact-seed.mjs';
+import { normalizeAcceptanceCriterionId } from '../product/criterion-id.mjs';
 export { planProductCompactExpansion } from '../product/compact-seed.mjs';
 
 const GIT_REVISION = /^[a-f0-9]{40}$/u;
 const SHA256_IDENTITY = /^sha256:v1:[a-f0-9]{64}$/u;
 const SAFE_FEATURE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
-const ACCEPTANCE_CRITERION_ID = /^AC-(\d+)$/u;
 const DELIVERY_STATUSES = new Set([
   'draft',
   'planned',
@@ -66,13 +66,6 @@ function requiredString(value, field, errors) {
     return false;
   }
   return true;
-}
-
-function normalizeAcceptanceCriterionId(value) {
-  const match = ACCEPTANCE_CRITERION_ID.exec(value ?? '');
-  if (!match || !/[1-9]/u.test(match[1])) return null;
-  const digits = match[1].replace(/^0+/u, '');
-  return `AC-${digits.padStart(3, '0')}`;
 }
 
 function validRelativePath(value) {

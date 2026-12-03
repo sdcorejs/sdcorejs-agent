@@ -5,7 +5,8 @@ import { isDeepStrictEqual } from 'node:util';
 import { requireFileInventory, resolveProductArtifactPaths } from '../shared/artifact-paths.mjs';
 import { parseApprovedFrontmatter } from '../shared/approved-artifact.mjs';
 import { htmlBlockEnd, markdownListItem } from '../shared/context-block.mjs';
-import { advanceFenceState, transformMarkdownInlineLinks, transformOutsideInlineCode } from '../shared/documentation-layout.mjs';
+import { advanceFenceState, markdownInlineLinks, transformMarkdownInlineLinks, transformOutsideInlineCode } from '../shared/documentation-layout.mjs';
+import { normalizeAcceptanceCriterionId } from './criterion-id.mjs';
 
 const MARKER = '<!-- sdcorejs-product:compact-v1 -->';
 const anchorFor = category => 'product-' + category.replaceAll('_', '-');
@@ -257,6 +258,54 @@ function readStoredLedger(text) {
   return { ...graphs[0], metadata };
 }
 
+// Reference definitions have no rendered text. The destination and optional title can continue on the next line.
+function declarationLines(prd, category) {
+  const raw = prd.sections.get(category).visible.join('\n');
+  const definition = /^ {0,3}\[(?:\\.|[^\[\]\\])+\]:[ \t]*(?:\n[ \t]*)?[^\n]+(?:\n[ \t]*(?:"[^"]*"|'[^']*'|\([^()]*\))[ \t]*$)?/gmu;
+  return raw.replace(definition, '').split('\n');
+}
+
+function visibleStoryText(source) {
+  let text = '', cursor = 0;
+  for (const { start, end, label } of markdownInlineLinks(source)) {
+    text += source.slice(cursor, start) + label;
+    cursor = end;
+  }
+  return (text + source.slice(cursor)).replace(/\]\[(?:\\.|[^\[\]\\])*\]/gu, ']').replace(/<\/?[A-Za-z][\w-]*(?:\s[^>]*|\s*\/?)>/gu, ' ');
+}
+
+// New drafts declare a story at the start of a row. A link target or a reference in its text cannot supply the ID.
+export function matchesCompactStory(prd, selected, { stored = false } = {}) {
+  const lines = declarationLines(prd, 'user_stories');
+  const declaration = /^\s*(?:\|\s*|(?:#{3,6}|[-*+]|\d+[.)])\s+)?([*\x60_]*)([\p{L}\p{N}][\p{L}\p{N}._-]*?)\1(\s*\||[.:](?:\s|$)|\s+[-–—]\s)/u;
+  const ids = [];
+  let hasExplicitRow = false;
+  for (const [i, line] of lines.entries()) {
+    if (line.trimStart().startsWith('|') && /^\s*\|\s*:?-{3,}:?\s*\|/u.test(lines[i + 1] ?? '')) continue;
+    const match = declaration.exec(line);
+    if (!match) continue;
+    const [, , id, separator] = match;
+    // A plain "Note:" or "Goal —" starts narrative, while "ORD-43:" names another ticket.
+    const explicit = separator.trim() === '|' || /[\p{N}._-]/u.test(id);
+    if (explicit) hasExplicitRow = true;
+    if (id === selected || explicit || separator.trim() === '.') ids.push(id);
+  }
+  if (ids.includes(selected)) return ids.length === 1;
+  if (!stored || hasExplicitRow) return false;
+  // Early v1 files could identify their story in running prose when no explicit row claimed another story.
+  const text = visibleStoryText(lines.join('\n'));
+  const tokens = text.match(/[\p{L}\p{N}]+(?:[._-][\p{L}\p{N}]+)*/gu) ?? [];
+  return tokens.includes(selected) && !tokens.some(id => /^US-?\d+$/u.test(id) && id !== selected);
+}
+
+// Only leading IDs declare criteria. A description may refer to other criteria.
+export function compactCriterionIds(prd) {
+  const declaration = /^\s*(?:\|\s*|(?:#{3,6}|[-*+]|\d+[.)])\s+)?([*\x60_]*)(?:\[)?(AC-\d+)(?:\])?\1(?=$|[\s|.:()–—])/u;
+  const entries = declarationLines(prd, 'acceptance_criteria').map(line => declaration.exec(line)?.[2]).filter(Boolean);
+  const ids = new Set(entries.map(normalizeAcceptanceCriterionId));
+  return ids.size && ids.size === entries.length && !ids.has(null) ? ids : null;
+}
+
 /** Verify the written file pair before reporting a compact Seed. */
 export function checkCompactSeed(bundle, files, facts, changeRef) {
   const inventory = requireFileInventory(files, 'compact Seed');
@@ -265,8 +314,7 @@ export function checkCompactSeed(bundle, files, facts, changeRef) {
     bundle.documents.some(doc => inventory.has(doc.legacy_path) || (doc.category !== 'prd' && inventory.has(doc.path)))) {
     throw new TypeError('compact Seed needs a confirmed single story and a complete, unique compact PRD for this change');
   }
-  const tokens = prd.sections.get('user_stories').visible.join('\n').match(/[\p{L}\p{N}]+(?:[._-][\p{L}\p{N}]+)*/gu) ?? [];
-  if (!tokens.includes(facts.story_ids[0]) || tokens.some(id => /^US-?\d+$/u.test(id) && id !== facts.story_ids[0])) {
+  if (!matchesCompactStory(prd, facts.story_ids[0], { stored: true })) {
     throw new TypeError('compact Seed story does not match the observed scope');
   }
   let ledger;
@@ -283,13 +331,9 @@ export function checkCompactSeed(bundle, files, facts, changeRef) {
     bundle.documents.slice(1).some(doc => Object.hasOwn(metadata, doc.metadata_field))) {
     throw new TypeError('compact Seed needs the matching observed ledger with its single real PRD path');
   }
-  // A leading ID declares an entry. Cross-references in its description do not declare other ACs.
-  const declaration = /^\s*(?:\|\s*|(?:#{3,6}|[-*+]|\d+[.)])\s+)?([*`_]*)(?:\[)?(AC-\d+)(?:\])?\1(?=$|[\s|.:()–—])/u;
-  const digits = id => typeof id === 'string' ? id.replace(/^AC-0+(?=\d)/u, 'AC-') : null;
-  const entries = prd.sections.get('acceptance_criteria').visible.map(line => declaration.exec(line)?.[2]).filter(Boolean);
-  const declared = new Set(entries.map(digits));
-  if (!Array.isArray(ledger.traceability) || !declared.size || declared.size !== entries.length ||
-      ledger.traceability.length !== declared.size || ledger.traceability.some(row => !declared.has(digits(row?.acceptance_criterion_id)))) {
+  const declared = compactCriterionIds(prd);
+  if (!Array.isArray(ledger.traceability) || !declared ||
+      ledger.traceability.length !== declared.size || ledger.traceability.some(row => !declared.has(normalizeAcceptanceCriterionId(row?.acceptance_criterion_id)))) {
     throw new TypeError('compact Seed criterion declarations must match the persisted ledger criteria');
   }
   return ledger;

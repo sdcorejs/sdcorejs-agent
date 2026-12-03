@@ -7,6 +7,21 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+## 1.1.4 — 2026-12-02
+
+- Compact Product drafts can be checked with `compact-preview -`. It verifies the observed owner, the four PRD sections and the independently agreed source references before showing a preview.
+
+- Compact preview and save both require distinct, visible acceptance criterion IDs with positive numbers. When reopening an older PRD, Product checks the declared story and reads visible link labels when the story is given in prose.
+
+- Product opens guidance for the requested output and carries confirmed project and source references across a handoff. Task drafts flag criteria that still need Spec acceptance, and child-ticket approval stays specific to the proposed operations.
+
+- A tracker draft now identifies the missing write capability or atomic operation guard for the current connector. A submitted operation stays pending until independent readback verifies it.
+
+- Task-breakdown opens the project-selection section directly in Claude Code and Codex. It asks the agent to confirm the project before requesting a PRD, sprint stories or existing task IDs. The Product guide now includes a read-only check for a proposed project file and explains how to correct an invalid YAML header.
+- In the initial 1.1.4 routing pilot, three OpenAI models handled just the project in the first step on 15 of 18 runs across six task scenarios. [Release verification](https://github.com/sdcorejs/sdcorejs-agent/pull/100)
+
+- Release tests use a smaller Git fixture for tagged install documentation and identify which checks require a checkout when maintainers run them from a source ZIP.
+
 ## 1.1.3 — 2026-12-02
 
 - The shorter README and the Vietnamese and English documentation share installation commands and a first-session check. The docs now include a walkthrough, visual examples and source links for all 25 skills.

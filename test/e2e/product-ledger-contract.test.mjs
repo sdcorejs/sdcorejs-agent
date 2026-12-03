@@ -15,6 +15,13 @@ import {
 import { systemRegistry } from '../../_refs/shared/system-registry.mjs';
 
 const root = path.resolve('.');
+async function readProductModeGuide(name) {
+  const entry = await readFile(path.join(root, 'skills/tracks/product/sdcorejs-product.md'), 'utf8');
+  const ref = '_refs/product/' + name + '.md';
+  assert.ok(entry.includes(ref), 'the Product entry must route to ' + ref);
+  return readFile(path.join(root, ref), 'utf8');
+}
+
 const SHA_A = 'a'.repeat(40);
 const SHA_B = 'b'.repeat(40);
 const APPROVAL_A = `sha256:v1:${'a'.repeat(64)}`;
@@ -715,10 +722,12 @@ test('product artifact context covers every written document plus the ledger', (
 });
 
 test('product prose consumes the registry and does not compete with spec, plan, test, or code owners', async () => {
-  const [skill, contract] = await Promise.all([
+  const [entry, contract, feature] = await Promise.all([
     readFile(path.join(root, 'skills/tracks/product/sdcorejs-product.md'), 'utf8'),
     readFile(path.join(root, '_refs/shared/product-ledger.md'), 'utf8'),
+    readProductModeGuide('feature-sources'),
   ]);
+  const skill = entry + '\n' + feature;
   assert.match(skill, /system-registry\.json/);
   assert.doesNotMatch(skill, /tracks:\s*\[angular, nestjs, nextjs, test, generic\]/);
   assert.match(skill + contract, /AI-agent/i);
@@ -753,7 +762,7 @@ test('product prose consumes the registry and does not compete with spec, plan, 
 test('cross-repository prose matches the runtime acceptance identity contract', async () => {
   const [contract, skill, runtime] = await Promise.all([
     readFile(path.join(root, '_refs/shared/product-ledger.md'), 'utf8'),
-    readFile(path.join(root, 'skills/tracks/product/sdcorejs-product.md'), 'utf8'),
+    readProductModeGuide('feature-sources'),
     readFile(path.join(root, '_refs/shared/product-ledger.mjs'), 'utf8'),
   ]);
   assert.match(runtime, /acceptance_criterion_id: source\.acceptance_criterion_id/u);
@@ -765,7 +774,7 @@ test('cross-repository prose matches the runtime acceptance identity contract', 
       contract.match(/## Cross-Repository View[\s\S]*?(?=\n## |$)/u)?.[0] ?? '',
     ],
     [
-      'skills/tracks/product/sdcorejs-product.md',
+      '_refs/product/feature-sources.md',
       skill.match(/A cross-module Product view[\s\S]*?(?=\n## |$)/u)?.[0] ?? '',
     ],
   ];
@@ -781,7 +790,7 @@ test('cross-repository prose matches the runtime acceptance identity contract', 
 
 // Read the actual published producer table, then feed its identifier to the ledger.
 test('F-008: published acceptance table survives ledger normalization and aggregation', async () => {
-  const source = await readFile(new URL('../../skills/tracks/product/sdcorejs-product.md', import.meta.url), 'utf8');
+  const source = await readProductModeGuide('full-seed');
   const id = source.match(/\| (AC[-0-9]+) \| US1 \|/)?.[1];
   assert.ok(id);
   const ledger = createProductLedger({metadata: ledgerMetadata(), traceability: traceability({acceptance_criterion_id:id}), source_artifacts:[]});
@@ -947,8 +956,8 @@ test('Product closure uses observed Seed and Update writes and reads historical 
 });
 
 test('Product relationship ledger directs edits to the source and preserves historical unique text', async () => {
-  const skill = await readFile(path.join(root, 'skills/tracks/product/sdcorejs-product.md'), 'utf8');
-  const body = skill.split('## Ledger Template')[1].split('## Legacy Layout Compatibility')[0];
+  const skill = await readProductModeGuide('full-seed');
+  const body = skill.split('## Ledger Template')[1];
   assert.doesNotMatch(body, /^## (?:Requirement Contract|UAT Checklist|Business Goal|Users And Scenarios|Decisions)$/mu);
   assert.match(body, /Traceability Map/u);
   assert.match(body, /AC-001/u);
@@ -959,9 +968,9 @@ test('Product relationship ledger directs edits to the source and preserves hist
 });
 
 test('Product mode entry loads one ledger metadata example and refers to the shared closure contract', async () => {
-  const skill = await readFile(path.join(root, 'skills/tracks/product/sdcorejs-product.md'), 'utf8');
+  const skill = await readProductModeGuide('full-seed');
   const contract = await readFile(path.join(root, '_refs/shared/product-ledger.md'), 'utf8');
-  const outputRules = skill.split('## Output Path')[1].split('## Human-Readable Doc Templates')[0];
+  const outputRules = (await readProductModeGuide('feature-sources')).split('## Output Path')[1].split('## Legacy Layout Compatibility')[0];
   assert.equal((skill.match(/^artifact_kind: product-ledger$/gmu) ?? []).length, 1);
   assert.doesNotMatch(outputRules, /^(?:artifact_context:|  required_with_change:)/mu);
   assert.match(outputRules, /_refs\/shared\/product-ledger\.md#lifecycle-metadata/u);
@@ -1727,4 +1736,79 @@ test('grouped Product report retains the selected inputs and omits editable cont
     editable_requirements: false,
     sources: [{ ...orders.pin, acceptance_criterion_ids: ['AC-001', 'AC-002'] }],
   });
+});
+
+test('a compact preview and v1 closure agree on one declared story with references to other stories', async () => {
+  const { checkCompactPreview } = await import('../../_refs/product/compact-preview.mjs');
+  const expected = { change_ref: 'totals', source_spec: '.sdcorejs/specs/product/orders.md', source_plan: 'none' };
+  for (const story of ['US1. Find the visible order. It depends on US2.', '| US1 | Find a visible order; see US2. |']) {
+    const draft = compactPrd().replace(compactSections.user_stories, story);
+    assert.equal(checkCompactPreview({ ...compactOwner, files: [], compact: compactScope, expected, draft }).valid, true);
+    const files = compactFiles();
+    files.set(compactPrdPath, draft);
+    assert.equal(buildProductArtifactContext({ feature: 'orders', change_ref: 'totals', mode: 'seed', compact: compactScope,
+      files, written_documents: ['prd'], ledger_written: true }).required_with_change.length, 2);
+  }
+  const historical = compactFiles();
+  historical.set(compactPrdPath, compactPrd().replace(compactSections.user_stories, 'Background. The approved story US1 finds a visible order.'));
+  assert.equal(buildProductArtifactContext({ feature: 'orders', change_ref: 'totals', mode: 'seed', compact: compactScope,
+    files: historical, written_documents: ['prd'], ledger_written: true }).required_with_change.length, 2);
+});
+
+test('a reference to the selected ticket inside a different declared story cannot close a compact Seed', async () => {
+  const { checkCompactPreview } = await import('../../_refs/product/compact-preview.mjs');
+  const compact = { ...compactScope, story_ids: ['ORD-42'] };
+  const expected = { change_ref: 'totals', source_spec: '.sdcorejs/specs/product/orders.md', source_plan: 'none' };
+  for (const story of [
+    'ORD-43. Record a return from an order referenced by ORD-42.',
+    '- **ORD-43**: See ORD-42.',
+    '| Story | Description |\n|---|---|\n| Returns | Refers to ORD-42 |',
+  ]) {
+    const draft = compactPrd().replace(compactSections.user_stories, story);
+    assert.equal(checkCompactPreview({ ...compactOwner, files: [], compact, expected, draft }).valid, false);
+    const files = compactFiles();
+    files.set(compactPrdPath, draft);
+    assert.throws(() => buildProductArtifactContext({ feature: 'orders', change_ref: 'totals', mode: 'seed',
+      compact, files, written_documents: ['prd'], ledger_written: true }), /story does not match/u, story);
+  }
+});
+
+test('historical compact prose can identify its story in visible link text only', () => {
+  const compact = { ...compactScope, story_ids: ['ORD-42'] };
+  const stored = story => {
+    const files = compactFiles();
+    files.set(compactPrdPath, compactPrd().replace(compactSections.user_stories, story));
+    return buildProductArtifactContext({ feature: 'orders', change_ref: 'totals', mode: 'seed',
+      compact, files, written_documents: ['prd'], ledger_written: true });
+  };
+  for (const hidden of ['[details]: https://example.test/ORD-42', '[ORD-42]:\n  https://example.test/details',
+    '[details](https://example.test/returns "ORD-42")', '[details](/returns\n  "ORD-42")',
+    '[details](\n  /ORD-42\n)', 'See [details][ORD-42].\n[ORD-42]: /returns']) {
+    assert.throws(() => stored(hidden), /compact Seed/u, hidden);
+  }
+  assert.equal(stored('Background. The approved story [ORD-42](/returns) covers refunds.\n[details]: /returns').required_with_change.length, 2);
+});
+
+test('a compact preview and its saved ledger require unique visible criterion declarations', async () => {
+  const { checkCompactPreview } = await import('../../_refs/product/compact-preview.mjs');
+  const expected = { change_ref: 'totals', source_spec: '.sdcorejs/specs/product/orders.md', source_plan: 'none' };
+  const check = text => {
+    const draft = compactPrd().replace(compactSections.acceptance_criteria, text);
+    const files = compactFiles();
+    files.set(compactPrdPath, draft);
+    return {
+      preview: checkCompactPreview({ ...compactOwner, files: [], compact: compactScope, expected, draft }),
+      close: () => buildProductArtifactContext({ feature: 'orders', change_ref: 'totals', mode: 'seed',
+        compact: compactScope, files, written_documents: ['prd'], ledger_written: true }),
+    };
+  };
+  for (const invalid of ['Return a visible order.', '[AC-001]: /criteria', 'AC-001. Match.\nAC-1. Match again.',
+    'AC-000. Match.', 'AC-001. Match.\nAC-0. Keep visibility.']) {
+    const result = check(invalid);
+    assert.equal(result.preview.valid, false, invalid);
+    assert.throws(result.close, /compact Seed/u, invalid);
+  }
+  const valid = check('AC-1. Match the display code, as in AC-2.\nAC-002. Ignore the row ID.\nAC-3. Keep visibility.');
+  assert.equal(valid.preview.valid, true);
+  assert.equal(valid.close().required_with_change.length, 2);
 });

@@ -216,7 +216,11 @@ export function validatePrdCoverage({ requirements = [], tasks = [], exclusions 
 }
 
 function inventoryIds(scope, path, errors) {
-  const requirements = Array.isArray(scope?.requirements) ? scope.requirements.map((entry) => entry?.id) : [];
+  const entries = Array.isArray(scope?.requirements) ? scope.requirements : [];
+  const requirements = entries.map((entry) => entry?.id);
+  entries.forEach((entry, index) => {
+    if (entry?.status === 'proposed' || entry?.authority === 'draft') errors.push(issue('REQUIREMENT_PROPOSED', `${path}.requirements[${index}]`, 'Keep the ticket proposal in confirmations until the owning Spec accepts it.'));
+  });
   const roles = Array.isArray(scope?.roles) ? scope.roles : [];
   const ids = { requirements: new Set(requirements), roles: new Set(roles) };
   if (!requirements.length || ids.requirements.size !== requirements.length || !requirements.every(isText)) {

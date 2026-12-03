@@ -38,7 +38,7 @@ const REQUIRED = Object.freeze({
   skill: [
     'The first reply in this mode covers G0 only and then stops for the user.',
     'G0..G8',
-    'nearest ancestor directory of the skill file that contains `_refs/`',
+    'nearest ancestor directory of the skill file that contains the `_refs` directory',
     'Never treat a menu choice as write-plan approval',
     'Never overwrite a whole ticket description',
     '_refs/product/task-breakdown/check.mjs',

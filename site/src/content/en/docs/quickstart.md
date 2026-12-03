@@ -13,11 +13,11 @@ next:
 
 ## Pick your agent
 
-Claude Code has a plugin. Codex and OpenCode have a native npm installer. Cursor and GitHub Copilot can use an attached repository. For versioned ZIPs, user-wide installs or removal, see the [installation guide](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/docs/INSTALLATION.md).
+Claude Code has a plugin. Codex and OpenCode have a native npm installer. Cursor and GitHub Copilot can use an attached repository. For versioned ZIPs, user-wide installs or removal, see the [installation guide](https://github.com/sdcorejs/sdcorejs-agent/blob/be80059ddf6a09cbe177967283723ec9684e2f55/docs/INSTALLATION.md).
 
 ## Install the skills
 
-Keep `_refs` with the skills. Merge the project guidance you need with your existing `AGENTS.md`, `CLAUDE.md` or rules. For OpenCode, use `--agent opencode` with the npm installer. On Windows use `npx.cmd`. [Commands for each agent](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/README.md#install).
+Keep `_refs` with the skills. Merge the project guidance you need with your existing `AGENTS.md`, `CLAUDE.md` or rules. For OpenCode, use `--agent opencode` with the npm installer. On Windows use `npx.cmd`. [Commands for each agent](https://github.com/sdcorejs/sdcorejs-agent/blob/be80059ddf6a09cbe177967283723ec9684e2f55/README.md#install).
 
 ## Check in a new session
 

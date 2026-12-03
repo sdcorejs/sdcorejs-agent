@@ -7,6 +7,7 @@
 import { lstatSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 
+import { checkCompactPreview } from '../compact-preview.mjs';
 import { checkGuideProcedure } from '../../documentation/guide-procedure.mjs';
 import { isSafeProjectSegment } from '../../shared/artifact-paths.mjs';
 import { selectPresentation, taskPresentationData } from '../../shared/output-presentation.mjs';
@@ -18,7 +19,7 @@ import { isUnassigned, renderReport, renderTask, renderTasksDocument, reportRows
 import { checkIntentPin, nativeCapture, nativeContext, nativeOperation, nativeVerdict } from './tracker-write.mjs';
 import { validateProjectFileText } from './workspace.mjs';
 
-const USAGE = 'node <pack-root>/_refs/product/task-breakdown/check.mjs <command> --root <target-root> [args]';
+const USAGE = 'node <pack-root>/_refs/product/task-breakdown/check.mjs <command> --root <target-root> [args], or compact-preview - on stdin';
 const ROOT = '--root <target-root>';
 // One entry per command, in the order the refs list them; `--help` prints this table.
 const COMMAND_HELP = Object.freeze([
@@ -33,6 +34,7 @@ const COMMAND_HELP = Object.freeze([
   { name: 'drift', synopsis: `drift <tasks-file> --run-id <id> --task-id <id> [--after-write --preimage-proof <approval-session-proof>] ${ROOT}`, stdin: '{format, content} JSON, also preimage (the approved ticket content) for --after-write', summary: 'Detect ticket changes since approval, or verify the read-back against the exact approved merge.' },
   { name: 'merge', synopsis: `merge <tasks-file> --run-id <id> --task-id <id> --format text|rich-json ${ROOT}`, stdin: '{content} JSON', summary: 'Merge the approved task into the owned region of the ticket.' },
   { name: 'report', synopsis: `report <tasks-file> ${ROOT}`, stdin: 'none', summary: 'Render the run report table.' },
+  { name: 'compact-preview', synopsis: 'compact-preview -', stdin: 'JSON with the resolved owner, feature, compact facts, files [{path, content}], expected context and draft.', summary: 'Verify a proposed compact Product PRD in memory.' },
 ]);
 const COMMANDS = Object.freeze(COMMAND_HELP.map(({ name }) => name));
 const HELP_FLAGS = Object.freeze(['--help', '-h', 'help']);
@@ -228,6 +230,13 @@ function mergeApprovedTask(tasks, op, format, current, region = taskRegion(tasks
 }
 
 const handlers = {
+  'compact-preview'(root, { positional, flags }) {
+    if (positional.length !== 1 || positional[0] !== '-' || Object.keys(flags).length) {
+      throw usage('ARGUMENT_INVALID', 'compact-preview expects only - and a JSON request on stdin');
+    }
+    return checkCompactPreview(readJsonStdin());
+  },
+
   project(root, { flags, positional }) {
     const target = positional[0];
     if (!target) throw usage('ARGUMENT_REQUIRED', 'project needs a file or -');
@@ -536,7 +545,7 @@ function main(argv) {
     const parsed = parseArgs(argv);
     command = parsed.command ?? null;
     if (!COMMANDS.includes(command)) throw usage('COMMAND_UNKNOWN', `command must be one of ${COMMANDS.join(', ')}; run check.mjs --help for usage`);
-    root = resolveRoot(parsed.flags);
+    if (command !== 'compact-preview') root = resolveRoot(parsed.flags);
     const outcome = handlers[command](root, parsed);
     return { exitCode: outcome.valid ? 0 : 1, output: { command, root, valid: outcome.valid, errors: outcome.errors, result: outcome.result ?? null } };
   } catch (error) {

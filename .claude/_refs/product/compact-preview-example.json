@@ -1,0 +1,25 @@
+{
+  "feature": "orders",
+  "scope": "repository",
+  "repository": {
+    "repository_id": "github.com/example/orders",
+    "available": true,
+    "writable": true
+  },
+  "execution_host_repository_id": "github.com/example/orders",
+  "compact": {
+    "story_ids": [
+      "US1"
+    ],
+    "scope_confirmed": true,
+    "risk": "low",
+    "conflicts": []
+  },
+  "files": [],
+  "expected": {
+    "change_ref": "orders-search",
+    "source_spec": "none",
+    "source_plan": "none"
+  },
+  "draft": "---\nartifact_id: product-doc:prd:orders\nartifact_kind: product-doc\nchange_ref: orders-search\nsource_spec: none\nsource_plan: none\ncommit_policy: with-change\nowner: sdcorejs-product\n---\n<!-- sdcorejs-product:compact-v1 -->\n# Orders\nSearch visible orders by display code.\n\n## Story <a id=\"product-user-stories\"></a>\nUS1. Find a visible order by its display code.\n\n## Acceptance criteria <a id=\"product-acceptance-criteria\"></a>\nAC-001. Proposed from the ticket. Enter the displayed order code and see the matching visible order.\n\n## UAT <a id=\"product-uat-checklist\"></a>\nUAT-1. Search for the code of an existing visible order and verify the row.\n\n## Decisions <a id=\"product-decisions\"></a>\nNo decisions recorded."
+}

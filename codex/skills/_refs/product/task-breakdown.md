@@ -29,7 +29,7 @@ The skill-pack root is the nearest ancestor directory of the skill file that con
 Run `node <pack-root>/_refs/product/task-breakdown/check.mjs <command> --root <target-root> [args]`.
 `<target-root>` is the repository resolved in G0, never the working directory.
 Commands: `project`, `tasks`, `presentation`, `scan`, `sources`, `balance`, `plan-approve`,
-`plan-verify`, `drift`, `merge`, `report`.
+`plan-verify`, `drift`, `merge`, `report`, `compact-preview`.
 `check.mjs --help` (also `-h` or `help`) prints the synopsis, stdin and purpose of every
 command and needs no `--root`.
 
@@ -41,6 +41,14 @@ command and needs no `--root`.
 - `NOT RUN` is valid only with the attempted command and its error or permission denial.
 - A missing `check.mjs` is a skill-pack defect: stop and report it, never record it as `NOT RUN`.
 - Without the check CLI, tracker writes fall back to copy-paste drafts. Mark each as an unverified manual draft and report the command error or pack defect. Resume checked writes when the official CLI is available.
+
+## Handoff from Intake, Refresh or Seed
+
+For a same-session request, carry the confirmed owner repository, project selection and change reference into G0. Name the project and stop at G0 as usual. Ask for the selection again only if it is missing, ambiguous or the owner changed.
+
+At G1 reopen the pinned sources. For a ticket use `readTicketSnapshot(bytes, path)` and compare its owner, change, content hash and provider revision with the handoff. For a PRD keep its path, section anchor and observed revision; use the agreed in-memory draft only while its exact content is still available. If a source changed or cannot be reopened, identify the affected stories and confirm the current source before using them.
+
+Carry story and criterion IDs with their source references. Ticket criteria remain `proposed` in confirmations until the owning approved Spec supports the same criterion in this contract. Build the G2 inventory from the accepted requirements and currently selected roles after reading existing children. A Delivery comment approval applies only to that comment. At G7 preview the exact child operations and obtain approval bound to their own digest.
 
 ## Inputs
 
@@ -73,7 +81,7 @@ offer the existing projects plus "new project". A new project runs the first-run
 wizard in `_refs/product/project-workspace.md`. Create the run id of this run
 (for example `run-<UTC timestamp>`) and keep it for every later gate.
 
-**Stop:** The first reply in this mode covers G0 only and then stops for the user. Do not inventory stories or draft tasks before the project is resolved or created. Reading tracker metadata to prefill the wizard is allowed.
+**Stop:** The first reply in this mode covers G0 only and then stops for the user. Confirm the selected project or ask which project to use. Wait for the user's G0 response before requesting a missing PRD, sprint stories or existing task IDs. Do not inventory stories or draft tasks before the project is resolved or created. Reading tracker metadata to prefill the wizard is allowed.
 
 **Evidence:** Run `check project - --kind project` or `check project - --kind task-breakdown-config` on the preview bytes, then `check project <file>` on the written file.
 

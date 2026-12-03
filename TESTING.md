@@ -1,6 +1,6 @@
 # Testing the SDCoreJS SDLC Agent
 
-Repository-level tests for the current 24-skill SDCoreJS Agent layout.
+Repository-level tests for the current 25-skill SDCoreJS Agent layout.
 
 The pack is documentation-driven, with deterministic executable contracts for
 capabilities, entry gating, delegation boundaries, summary freshness, and the
@@ -41,10 +41,10 @@ scheduled/manual `Full E2E` workflow runs phase 4 with `SDCOREJS_E2E_FULL=1`.
 
 ## Expected Inventory
 
-- Source skills: 24
-- `.claude/skills`: 24
-- `plugin/skills`: 24
-- `codex/skills`: 24 skill folders plus shared `_refs`
+- Source skills: 25
+- `.claude/skills`: 25
+- `plugin/skills`: 25
+- `codex/skills`: 25 skill folders plus shared `_refs`
 - Adapter harness manifests: 5 generated files with one canonical source hash
 - `_refs/**/*.md`: at least 60 committed markdown refs; Core UI component docs are fetched on demand
 - Internal `authoring/skills/sdcorejs-skill-authoring`: 1, excluded from every
@@ -196,7 +196,17 @@ node --test test/e2e/npm-publication-contract.test.mjs
 Verifies that the private root tooling workspace has no npm publication
 metadata, scripts, lifecycle hooks, workflow credentials, registry commands, or
 dependency-install documentation while preserving npm development commands,
-release-version synchronization, and the 24-skill source/mirror inventories.
+release-version synchronization, and the 25-skill source/mirror inventories.
+
+### Product routes and first actions
+
+Run the Product CLI, ledger and ticket contract suites through `npm run test:e2e`. The [Product routing benchmark](authoring/evals/product-routing/README.md) compares the original entry, the mode guides and a simulated split on 24 English and Vietnamese requests. Its offline replay exercises the existing dispatcher. The optional provider run records instruction reads and the first concrete action. The [six-request task pilot](authoring/evals/product-routing/PILOT.md) checks which project question the agent actually asks. Its offline regressions run with the repository suite and require Python 3.10 or later.
+
+### Release archives and Git fixtures
+
+Run `npm run test:e2e:release` from a Git checkout with its dependencies installed for full release coverage. Two cases need the source Git history: the reproducible full archives and the mirror generator repair. A source ZIP or `git archive` export reports those two as skipped and still runs the tagged documentation fixture, including its stale-input rejection.
+
+The documentation fixture commits 25 tiny skill entrypoints plus its release inputs in a temporary repository. It runs the normal Git hooks. A diagnostic beginning with “Git rejected the documentation fixture commit” identifies a failure before packaging. A “documentation is out of sync” error comes from the packaging check itself.
 
 ### Phase 1: Skill Pack Runner
 

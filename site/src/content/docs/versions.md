@@ -6,12 +6,12 @@ description: Xác định phiên bản đang cài, tra nguồn của từng skil
 
 ## Tài liệu này áp dụng cho bản nào?
 
-Các ví dụ cài đặt dùng **1.1.3**. Có 25 skill công khai. Mỗi trang skill dẫn tới file nguồn tại commit `9f84e63e4825b59a3724d8fce7e27af558cc73a1`. Các công cụ soạn skill nội bộ nằm ngoài danh mục này.
+Các ví dụ cài đặt dùng **1.1.4**. Có 25 skill công khai. Mỗi trang skill dẫn tới file nguồn tại commit `872ab93914ae7772ac1b8967330d2cd3de94e17d`. Các công cụ soạn skill nội bộ nằm ngoài danh mục này.
 
 ## Kiểm tra bản bạn đang dùng
 
 - **npm** — Đối chiếu phiên bản ghi trong lệnh cài với [gói npm](https://www.npmjs.com/package/sdcorejs-agent). Gói công khai được đóng từ tag. Workspace Node ở gốc repo dành cho maintainer.
-- **Claude Code** — Chạy `claude plugin list --json`. Nếu bản cài vẫn ghi `0.8.0`, hãy kiểm tra cache theo [hướng dẫn cài đặt](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/docs/INSTALLATION.md#checking-a-claude-marketplace-installation). Tag nguồn 1.1.2 trước đây khai 0.8.0, còn ZIP phát hành ghi đúng 1.1.2.
+- **Claude Code** — Chạy `claude plugin list --json`. Nếu bản cài vẫn ghi `0.8.0`, hãy kiểm tra cache theo [hướng dẫn cài đặt](https://github.com/sdcorejs/sdcorejs-agent/blob/be80059ddf6a09cbe177967283723ec9684e2f55/docs/INSTALLATION.md#checking-a-claude-marketplace-installation). Tag nguồn 1.1.2 trước đây khai 0.8.0, còn ZIP phát hành ghi đúng 1.1.2.
 - **Repo gắn vào dự án** — Đối chiếu commit trong dự án với tag hoặc commit bạn đã duyệt. Xem ZIP, checksum và ghi chú tại [GitHub Releases](https://github.com/sdcorejs/sdcorejs-agent/releases).
 
 ## Lớp bằng chứng nào đã có?
@@ -27,12 +27,12 @@ Không có claim định lượng về token/cost savings, tốc độ hay succe
 
 ## Nguồn chính
 
-- [README & installation](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/README.md)
-- [AGENTS.md & routing/scope](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/AGENTS.md)
-- [System registry & artifact roots](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/_refs/shared/system-registry.json)
-- [AI-agent engines/capability manifest](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/_refs/ai-agent/manifest.json)
-- [Validation posture](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/VALIDATION.md)
-- [Real-agent evidence format](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/docs/REAL_AGENT_VALIDATION.md)
+- [README & installation](https://github.com/sdcorejs/sdcorejs-agent/blob/be80059ddf6a09cbe177967283723ec9684e2f55/README.md)
+- [AGENTS.md & routing/scope](https://github.com/sdcorejs/sdcorejs-agent/blob/be80059ddf6a09cbe177967283723ec9684e2f55/AGENTS.md)
+- [System registry & artifact roots](https://github.com/sdcorejs/sdcorejs-agent/blob/be80059ddf6a09cbe177967283723ec9684e2f55/_refs/shared/system-registry.json)
+- [AI-agent engines/capability manifest](https://github.com/sdcorejs/sdcorejs-agent/blob/be80059ddf6a09cbe177967283723ec9684e2f55/_refs/ai-agent/manifest.json)
+- [Validation posture](https://github.com/sdcorejs/sdcorejs-agent/blob/be80059ddf6a09cbe177967283723ec9684e2f55/VALIDATION.md)
+- [Real-agent evidence format](https://github.com/sdcorejs/sdcorejs-agent/blob/be80059ddf6a09cbe177967283723ec9684e2f55/docs/REAL_AGENT_VALIDATION.md)
 
 ## Khi cập nhật docs
 

@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+
+const root = new URL('../../', import.meta.url);
+const product = 'skills/tracks/product/sdcorejs-product.md';
+const read = file => readFileSync(new URL(file, root), 'utf8');
+
+test('a task request reaches the G0 heading from the first Product route in every installation', () => {
+  for (const [entryPath, refsRoot] of [
+    [product, '_refs/'],
+    ['.claude/skills/sdcorejs-product/SKILL.md', '.claude/_refs/'],
+    ['plugin/skills/sdcorejs-product/SKILL.md', 'plugin/_refs/'],
+    ['codex/skills/sdcorejs-product/SKILL.md', 'codex/skills/_refs/'],
+  ]) {
+    const entry = read(entryPath);
+    const row = entry.split('\n').find(line => line.startsWith('| Task-breakdown |'));
+    const target = row?.match(/`([^`#]+)#([^`]+)`/u);
+    assert.ok(target, entryPath + ' must identify both the guide and its first gate');
+    const [, file, heading] = target;
+    const entryUrl = new URL(entryPath, root);
+    const guide = new URL(file, entryPath === product ? root : entryUrl);
+    assert.equal(guide.href, new URL(refsRoot + 'product/task-breakdown.md', root).href);
+    assert.equal(heading, 'G0 · Project');
+    assert.ok(readFileSync(guide, 'utf8').split('\n').includes('### ' + heading));
+    assert.ok(entry.includes('contains the `_refs` directory'), 'the directory name must survive mirror generation');
+  }
+});
+
+test('the Product entry maps requested deliverables, including non-Product outcomes, before loading a mode', () => {
+  const entry = read(product);
+  const routes = entry.slice(entry.indexOf('## When to Use'), entry.indexOf('## Ticket intake'));
+  for (const [label, example, outcome] of [
+    ['Intake', /new ticket/iu, /snapshot/iu],
+    ['Refresh', /saved snapshot/iu, /delta/iu],
+    ['Delivery', /evidence comment/iu, /readback/iu],
+    ['Seed', /first PRD/iu, /ledger/iu],
+    ['Update', /existing PRD/iu, /mapping/iu],
+    ['Audit', /AC.*current/iu, /gap/iu],
+    ['Task-breakdown', /child tasks/iu, /role/iu],
+    ['Documentation', /existing TASKID/iu, /write-requirement/u],
+    ['Q&A', /summari[sz]e/iu, /chat/iu],
+  ]) {
+    const row = routes.split('\n').find(line => line.startsWith('| ' + label + ' |'));
+    assert.ok(row, label);
+    assert.match(row, example);
+    assert.match(row, outcome);
+  }
+  assert.match(routes, /refresh.*then.*split[^\n]+Refresh[^\n]+Task-breakdown\/G0/iu);
+  assert.match(routes, /ask[^\n]+which output/iu);
+  const implementationRoute = routes.split('\n').find(line => line.includes('app executor'));
+  assert.match(implementationRoute ?? '', /implementation/iu);
+  assert.match(implementationRoute ?? '', /Product[^\n]+requested traceability/iu,
+    'mixed implementation and traceability requests must name both owners');
+});
+
+test('the Product entry defers full templates, feature migration and the Delivery contract to their own modes', () => {
+  const entry = read(product);
+  assert.ok(Buffer.byteLength(entry) < 7000, 'G0 should not load feature templates or migration instructions');
+  for (const [file, heading] of [
+    ['_refs/product/full-seed.md', '## Ledger Template'],
+    ['_refs/product/feature-sources.md', '## Legacy Layout Compatibility'],
+    ['_refs/product/ticket-delivery.md', 'verifyTicketUpdateReadback'],
+    ['_refs/product/traceability-report.md', '## Audit Rules'],
+  ]) {
+    assert.ok(entry.includes(file), file);
+    assert.ok(read(file).includes(heading), heading);
+  }
+  assert.doesNotMatch(entry, /^artifact_kind: product-ledger$/mu);
+  assert.doesNotMatch(read('_refs/product/ticket-intake.md'), /authorization:\s*\{\s*source:/u);
+});

@@ -1,0 +1,7 @@
+{
+  "productDescription":"Capture or refresh Jira/GitHub ticket snapshots, draft or update feature PRDs, stories and AC/UAT, audit requirement traceability, and prepare verified delivery evidence for an existing ticket. Standalone TASKID records belong to Documentation. Runtime-localized.",
+  "name":"sdcorejs-task-breakdown",
+  "description":"Turn PRDs, stories or sprint backlogs into role-based implementation tasks with source coverage, estimates, capacity and suggested assignees. Preview and verify approved child-ticket creates or updates. Use for dividing work across a team. Runtime-localized.",
+  "body":"# Task breakdown\n\nRead `_refs/product/task-breakdown.md`. Use the existing G0 through G8 gates in order. Start with G0 and stop for its reply. Preserve incoming project, source and task identities. Keep tracker actions in the existing authorized, checked G7 workflow.\n",
+  "forward":"If the user explicitly names this skill for role tasks, forward the request and existing scoped context to `sdcorejs-task-breakdown`. The public task owner uses the same gates and write controls. For a mixed request, preserve the user's requested order."
+}

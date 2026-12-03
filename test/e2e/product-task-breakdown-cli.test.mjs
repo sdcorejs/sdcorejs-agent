@@ -14,7 +14,7 @@ import { TASK_SECTION_KEYS, noneLabel, renderTasksDocument } from '../../_refs/p
 
 const CLI = fileURLToPath(new URL('../../_refs/product/task-breakdown/check.mjs', import.meta.url));
 const SOURCES = fileURLToPath(new URL('../../_refs/product/task-breakdown/sources.mjs', import.meta.url));
-const COMMANDS = ['project', 'tasks', 'presentation', 'scan', 'sources', 'balance', 'plan-approve', 'plan-verify', 'drift', 'merge', 'report'];
+const COMMANDS = ['project', 'tasks', 'presentation', 'scan', 'sources', 'balance', 'plan-approve', 'plan-verify', 'drift', 'merge', 'report', 'compact-preview'];
 const SOURCE_KINDS = ['issue-tracker', 'wiki', 'design-tool', 'api-spec', 'login-gated', 'file', 'unknown'];
 const HEAD = 'b'.repeat(40);
 const JWT = ['eyJhbGciOiJIUzI1NiJ9', 'eyJzdWIiOiIxMjM0NTYifQ', 'c2lnbmF0dXJlLXZhbHVlLWZha2U'].join('.');
@@ -142,6 +142,41 @@ function cli(env, args, input) {
 const codes = ({ output }) => output.errors.map(({ code }) => code);
 const withRoot = (env, ...args) => [args[0], '--root', env.root, ...args.slice(1)];
 const cleanup = (env) => { for (const dir of [env.root, env.outside, env.cwd]) rmSync(dir, { recursive: true, force: true }); };
+
+test('the Product entry example validates project drafts and explains the returned error in every pack', t => {
+  const owner = mkdtempSync(path.join(tmpdir(), 'product owner $audit_label-'));
+  t.after(() => rmSync(owner, { recursive: true, force: true }));
+  writeFileSync(path.join(owner, 'project.md'), PROJECT_MD);
+  const before = snapshot(owner);
+  const repo = fileURLToPath(new URL('../../', import.meta.url));
+  for (const entry of ['skills/tracks/product/sdcorejs-product.md', '.claude/skills/sdcorejs-product/SKILL.md',
+    'plugin/skills/sdcorejs-product/SKILL.md', 'codex/skills/sdcorejs-product/SKILL.md']) {
+    const file = path.join(repo, entry);
+    const text = readFileSync(file, 'utf8');
+    const section = text.split('## Task-breakdown mode')[1]?.split('\n## ')[0];
+    const example = section?.match(/^`{3}sh\r?\n(node [^\r\n]+)\r?\n`{3}/mu);
+    assert.ok(example, 'Missing runnable Product example in ' + entry);
+    const cwd = entry.startsWith('skills/') ? repo : path.dirname(file);
+    const [shell, ...args] = process.platform === 'win32'
+      ? ['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', '$owner_root = $env:owner_root\n' + example[1] + '\nexit $LASTEXITCODE']
+      : ['sh', '-c', example[1]];
+    const run = input => {
+      const result = spawnSync(shell, args, { cwd, input, env: { ...process.env, owner_root: owner }, encoding: 'utf8', windowsHide: true });
+      assert.ifError(result.error);
+      assert.deepEqual(snapshot(owner), before, entry);
+      return { status: result.status, output: JSON.parse(result.stdout) };
+    };
+    const invalid = run('# Project\n');
+    assert.equal(invalid.status, 1, entry);
+    assert.ok(codes(invalid).includes('FRONTMATTER_INVALID'), entry);
+    assert.ok(text.includes('`FRONTMATTER_INVALID`'), entry);
+    const valid = run(PROJECT_MD);
+    assert.equal(valid.status, 0, entry);
+    assert.equal(valid.output.valid, true, entry);
+    assert.equal(valid.output.command, 'project', entry);
+    assert.equal(valid.output.root, realpathSync(owner), entry);
+  }
+});
 
 function approveArgs(env, runId) {
   return withRoot(env, 'plan-approve', env.tasks, '--run-id', runId, '--source-revision', HEAD,
@@ -1590,4 +1625,65 @@ test('case-relative-run-limit: a preferred owner cannot take the whole relative 
     assert.equal(balance.rows[0].assigned_points, 0);
     assert.equal(balance.rows[0].load_percent, 0);
   } finally { cleanup(env); }
+});
+
+test('Product handoff preserves a pinned ticket proposal through G2 and cannot transfer Delivery approval to G7', async () => {
+  const { createTicketSnapshot, readTicketSnapshot, createTicketUpdatePlan } = await import('../../_refs/product/ticket-intake.mjs');
+  const { intake, delivery } = await import('./fixtures/ticket-intake-inputs.mjs');
+  const capture = createTicketSnapshot(intake());
+  const reopened = readTicketSnapshot(capture.files[0].bytes, capture.snapshot.path);
+  const proposal = reopened.requirements[0].proposed_acceptance_criteria[0];
+  assert.equal(proposal.status, 'proposed');
+  const env = fixture();
+  try {
+    const scope = stagedScope();
+    const select = scope.inventory.requirements[0].id;
+    scope.inventory.requirements[0] = proposal;
+    scope.data.coverage.requirements[0] = {id:proposal.id};
+    scope.data.coverage.exclusions.find(row => row.requirement_id === select).requirement_id = proposal.id;
+    scope.data.tasks[0].covers = [proposal.id];
+    const before = snapshot(env.root);
+    const blocked = stagePreview(env, 'draft', scope);
+    assert.equal(blocked.status, 1);
+    assert.ok(codes(blocked).includes('REQUIREMENT_PROPOSED'));
+    assert.equal(proposal.status, 'proposed');
+    const draftRequirement = reopened.requirements[0];
+    assert.equal(draftRequirement.authority, 'draft');
+    scope.inventory.requirements[0] = draftRequirement;
+    scope.data.coverage.requirements[0] = { id: draftRequirement.id };
+    scope.data.coverage.exclusions.find(row => row.requirement_id === proposal.id).requirement_id = draftRequirement.id;
+    scope.data.tasks[0].covers = [draftRequirement.id];
+    assert.ok(codes(stagePreview(env, 'draft', scope)).includes('REQUIREMENT_PROPOSED'));
+    assert.deepEqual(snapshot(env.root), before);
+    const deliveryPlan = createTicketUpdatePlan(delivery()).plan;
+    const preview = nativePreview(env, nativeInput());
+    assert.equal(preview.status, 0);
+    const approval = cli(env, [...approveArgs(env, 'native'), '--stage', 'approve', '--approved-intent', deliveryPlan.plan_hash], nativeInput());
+    assert.equal(approval.status, 1);
+    assert.ok(codes(approval).includes('NATIVE_INTENT_MISMATCH'));
+    assert.equal(approval.output.result?.document, undefined);
+    assert.deepEqual(snapshot(env.root), before);
+  } finally { cleanup(env); }
+});
+
+test('native pre-write names the missing host capability and atomic guard for the selected operation', () => {
+  for (const [op, id, guard] of [['create', CREATE_ID, 'idempotent_create'], ['update', UPDATE_ID, 'conditional_update']]) {
+    const env = fixture();
+    try {
+      const session = nativeSession(env, nativeInput(op));
+      for (const [capabilities, expected] of [
+        [{}, ['issue_tracker_write=unknown', guard + '=unknown']],
+        [{ issue_tracker_write: 'unsupported', [guard]: 'supported' }, ['issue_tracker_write=unsupported']],
+        [{ issue_tracker_write: 'supported', [guard]: 'unexpected-private-value' }, [guard + '=unknown']],
+      ]) {
+        const verdict = session.check('pre-write', id, { capabilities });
+        blocked(verdict, 'draft');
+        const diagnostic = verdict.output.errors.find(error => error.code === 'NATIVE_GUARD_UNKNOWN');
+        assert.ok(diagnostic, JSON.stringify(verdict.output.errors));
+        for (const reason of expected) assert.ok(diagnostic.message.includes(reason), diagnostic.message);
+        assert.ok(!diagnostic.message.includes('unexpected-private-value'));
+        assert.ok(!diagnostic.message.includes(op === 'create' ? 'conditional_update' : 'idempotent_create'));
+      }
+    } finally { cleanup(env); }
+  }
 });
