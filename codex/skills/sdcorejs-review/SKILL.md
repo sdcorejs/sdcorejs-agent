@@ -21,7 +21,7 @@ repair belong to a separately authorized workflow.
 | Bounded code, such as “review this diff” | Inspect every file in the named scope or selected diff, then relevant callers and tests. Use applicable checks in `../_refs/shared/review-code.md` for generic or plain code. Return a compact `quick-table` or `table` report. |
 | Named dimension, full audit or site audit | Keep the requested dimensions. A security review starts with `../_refs/shared/review-security.md`. Use `../_refs/shared/review-workflow.md#profiles-and-dimensions` when classifying a specialized scope. |
 | Scored review | Use `../_refs/angular/review-code.md` for `core-ui-angular` or `legacy-core-ui-angular`. Else use an applicable repository-defined rubric. Without a rubric explain the limit and continue in table mode unless the user asked to stop. |
-| Governed review, including a finish gate or a request to verify approved decisions | Apply the relevant gates in `../_refs/shared/review-workflow.md#governed-evidence` even on a one-line diff. Report missing or stale required evidence as a finding. |
+| Governed review, including a finish gate or a request to verify approved decisions | Open `../_refs/shared/review-workflow.md#governed-evidence` and read the section headed `## Governed evidence`, even on a one-line diff. Report missing or stale required evidence as a finding. |
 
 A governed relationship applies in any presentation mode. Resolve the artifact
 track and `review_profile` from `../_refs/shared/system-registry.json`. Detect
@@ -44,6 +44,7 @@ hardcoded assumptions, data completeness and test adequacy. Security alone
 needs two for protection and test adequacy. Inspect the changed behavior,
 its producers/consumers, comparable peers and assertions needed to prove it.
 Bind each checked row to the owner, revision, diff, source line and rule.
+When several categories share a line and rule, identify what that line proves for each one.
 Record a reason for `not-applicable`, `no-evidence` or `gap`. For row fields
 and finding links see `../_refs/shared/review-code.md#evidence-backed-risk-baseline`.
 

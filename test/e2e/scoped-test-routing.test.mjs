@@ -3,6 +3,7 @@ import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
+import { parse } from 'yaml';
 import { dispatchPrompt, loadSkillPack } from './support/skill-pack-runner.mjs';
 import { projectTestFixture } from './support/test-track-forward-harness.mjs';
 
@@ -157,5 +158,15 @@ test('the selected Test entry distinguishes planning, current coverage and unexe
     assert.deepEqual(result.test_evidence.runs, []);
     assert.equal(result.test_status.execution, 'not-run');
     assert.equal(result.test_status.result, 'unknown');
+  }
+});
+
+test('installed Test identifies its publisher across all generated layouts', async () => {
+  const manifest = JSON.parse(await readFile(new URL('plugin/.claude-plugin/plugin.json', repo), 'utf8'));
+  const author = `${manifest.author.name} <${manifest.author.email}>`;
+  for (const root of ['plugin/skills/', '.claude/skills/', 'codex/skills/']) {
+    const installed = await readFile(new URL(`${root}sdcorejs-test/SKILL.md`, repo), 'utf8');
+    const frontmatter = parse(installed.split('---')[1]);
+    assert.equal(frontmatter.metadata?.author, author, root);
   }
 });

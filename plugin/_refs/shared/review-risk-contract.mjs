@@ -11,6 +11,38 @@ export function requiredRiskCategories(dimensions = []) {
   if (dimensions.includes('performance')) for (const category of ['hardcoded-assumptions', 'data-completeness', 'test-adequacy']) required.add(category);
   return REVIEW_RISK_CATEGORIES.filter(category => required.has(category));
 }
+const categoryLabels = new RegExp('\\b(?:' + REVIEW_RISK_CATEGORIES.map(category => category.replaceAll('-', '[- ]')).join('|') + ')\\b', 'gu');
+
+function sharedLocatorGaps(rows, findings) {
+  const byLocators = new Map();
+  for (const row of rows) {
+    if (row?.status !== 'checked' || !Array.isArray(row.evidence)) continue;
+    const locators = row.evidence.filter(e => safePath(e?.path) && Number.isInteger(e.line) && e.line > 0)
+      .map(e => JSON.stringify([e.path, e.line]));
+    if (!locators.length) continue;
+    // Every locator was checked against the same owner, revision and diff.
+    const key = JSON.stringify([...new Set(locators)].sort());
+    const notes = [row.note, row.verification, row.reason].filter(text).map(note =>
+      note.toLowerCase().replace(/\s+/gu, ' ').trim().replace(categoryLabels, '<category>'));
+    const observation = [...new Set(notes)].sort().join('\n');
+    const linked = Array.isArray(row.finding_refs) && row.finding_refs.some(id => findings.get(id)?.risk?.category === row.category);
+    const group = byLocators.get(key) ?? [];
+    group.push({ category: row.category, observation, linked });
+    byLocators.set(key, group);
+  }
+  const gaps = [];
+  for (const group of byLocators.values()) {
+    if (group.length < 2) continue;
+    for (const entry of group) {
+      if (entry.linked) continue;
+      if (!entry.observation || group.some(other => other.category !== entry.category && other.observation === entry.observation)) {
+        gaps.push({ category: entry.category, reason: 'The shared source locations lack a distinct observation or linked finding for this category.' });
+      }
+    }
+  }
+  return gaps;
+}
+
 export function evaluateRiskAssessment(context = {}) {
   context ??= {};
   const errors = [], gaps = [], assessment = context.risk_assessment;
@@ -68,6 +100,7 @@ export function evaluateRiskAssessment(context = {}) {
       causes.add(key);
     }
   }
+  gaps.push(...sharedLocatorGaps(rows, findings));
   const coverage = errors.length || gaps.length ? 'incomplete' : 'complete';
   if (context.reviewed_complete === true && coverage !== 'complete') errors.push('cannot claim reviewed-complete with missing evidence');
   return { valid: errors.length === 0, coverage, errors, gaps, required_categories: required };

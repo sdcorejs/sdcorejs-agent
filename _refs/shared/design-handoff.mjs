@@ -659,6 +659,7 @@ function validateNewClaims(handoff, options, errors) {
   if (sourceOwner !== undefined && sourceOwner !== metadata.owner_repository_id) {
     errors.push({ code: 'EDITABLE_SOURCE_OWNER_MISMATCH' });
   }
+  validateParentSnapshots(metadata, parents, errors);
   if (status !== 'approved') {
     if (metadata.approval_hash != null || metadata.approval_ref != null) {
       errors.push({ code: 'UNEXPECTED_DESIGN_APPROVAL' });
@@ -669,7 +670,6 @@ function validateNewClaims(handoff, options, errors) {
       revisions[metadata.owner_repository_id] !== metadata.source_revision)) {
     errors.push({ code: 'STALE_DESIGN_SOURCE_REVISION' });
   }
-  validateParentSnapshots(metadata, parents, errors);
   try {
     const current = buildDesignContentManifest(handoff, options);
     if (stableJson(current) !== stableJson(handoff.content_manifest)) throw new Error('The approved bundle manifest is stale or incomplete.');

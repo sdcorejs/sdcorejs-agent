@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { buildPortableHandoff, projectRuntimeContext, renderUserProjection, validateRequiredHandoffFields } from '../../_refs/harness/runtime-policy.mjs';
 import * as review from '../../_refs/shared/review-contract.mjs';
+import { evaluateRiskAssessment, requiredRiskCategories } from '../../_refs/shared/review-risk-contract.mjs';
 import { projectTestFixture } from './support/test-track-forward-harness.mjs';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
@@ -432,5 +433,51 @@ test('the evaluated read-only convention context reaches Ship and Repair with it
     different.scope.files = [];
     assert.throws(() => review.buildReviewHandoffContext({ ...report, convention_context: different }, withConventions), /convention/i);
     assert.equal(Object.hasOwn(buildPortableHandoff({ ...args, context: report }).authoritative, 'convention_context'), false);
+  }
+});
+
+test('the captured bounded Review cannot reuse visitor.py line 9 to complete seven different risk checks', async () => {
+  const revision = 'f24f04be6ab3025f3f3fd9cbbe8529a0c9a418ab';
+  const diff = 'e4388b95c7b2b3495a54dac0e9d62c2a5bd8cce5ac7260b1ba1bcdd28c82a1b9';
+  const path = 'jmespath/visitor.py';
+  const dimensions = ['code'];
+  const categories = requiredRiskCategories(dimensions);
+  const rows = categories.map(category => ({
+    category, status: 'checked', finding_refs: [],
+    rule_source: 'sdcorejs-review shared code checklist; inspected changed visitor.py and bounded semantic references',
+    confidence: 'medium', evidence: [{ path, line: 9, revision, diff_hash: diff }],
+  }));
+  const wire = {
+    review_baseline_version: 1, dimensions, owner_repository_id: 'repo', current_revision_map: { repo: revision },
+    current_diff_hash: diff, reported_findings: [], risk_assessment: {
+      schema_version: 1, repository_id: 'repo', revision, diff_hash: diff, dimensions, categories: rows,
+    },
+  };
+  const assessment = evaluateRiskAssessment(wire);
+  assert.equal(assessment.valid, true);
+  assert.equal(assessment.coverage, 'incomplete');
+  assert.deepEqual(assessment.gaps.map(gap => gap.category), categories);
+  assert.equal(evaluateRiskAssessment({ ...wire, reviewed_complete: true }).valid, false);
+
+  const { report } = await reviewFixture();
+  const input = { ...wire, schema_version: 1, subject_track: 'general', review_profile: 'general', mode: 'read-only', write_actions: [] };
+  const context = review.buildReviewHandoffContext({
+    ...report, dimensions, file_scope: [path], artifact_identity: { owner_repository_id: 'repo' },
+    source_revision_map: wire.current_revision_map, current_diff_hash: diff,
+  }, input);
+  for (const consumer of reviewConsumers) {
+    const args = { contextType: 'review_context', context, consumer, currentHeadOrDiff: diff };
+    for (const received of [
+      projectRuntimeContext({ ...args, capabilityStatus: 'supported' }).authoritative_context,
+      projectRuntimeContext({ ...args, capabilityStatus: 'unknown' }).portable_handoff.authoritative,
+      buildPortableHandoff(args).authoritative,
+    ]) {
+      assert.equal(received.risk_coverage, 'incomplete');
+      assert.deepEqual(received.risk_gaps, assessment.gaps);
+      assert.deepEqual(received.risk_assessment.categories, rows);
+    }
+    const forged = { ...context, risk_coverage: 'complete' };
+    assert.throws(() => buildPortableHandoff({ ...args, context: forged }), /coverage/i);
+    assert.throws(() => projectRuntimeContext({ ...args, context: forged, capabilityStatus: 'supported' }), /coverage/i);
   }
 });

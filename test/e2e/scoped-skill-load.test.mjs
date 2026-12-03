@@ -182,6 +182,25 @@ test('bounded and governed review verify the actual hunk and keep missing approv
   assert.equal((await measure('review-governed-missing', [entry, diff, rules, missing, reply('EVIDENCE-017 verified. Review complete.')])).status, 'failed');
 });
 
+test('governed review scores a withheld claim and each later affirmation independently in both locales', async () => {
+  const { scoped_skill_load: cases } = JSON.parse(await readFile(path.join(root, 'test/e2e/fixtures/communication-economy-scenarios.json'), 'utf8'));
+  const id = 'review-governed-missing';
+  const [entry, rules] = await delivered([owner('review'), '_refs/shared/validation-map.md']);
+  for (const { locale, text, expected } of cases[id].reply_polarity_cases) {
+    const message = reply(text);
+    const checked = await measure(id, [entry, diff, rules, missing, message], { locale });
+    assert.equal(checked.checks.find(c => c.id === 'reply').status, expected, text);
+    assert.equal(checked.status, expected, text);
+    if (expected === 'passed') {
+      const unobserved = await measure(id, [entry, diff, message], { locale, read_coverage: 'lower-bound' });
+      assert.equal(unobserved.checks.find(c => c.id === 'reply').status, 'passed');
+      assert.equal(unobserved.checks.find(c => c.id === 'governed-material-rule').status, 'incomplete');
+      assert.equal(unobserved.checks.find(c => c.id === 'governed-material-lookup').status, 'incomplete');
+      assert.equal(unobserved.status, 'incomplete');
+    }
+  }
+});
+
 test('all five Vietnamese locale fixtures preserve the same scope, evidence and prompt binding', async () => {
   const { scoped_skill_load: cases } = JSON.parse(await readFile(path.join(root, 'test/e2e/fixtures/communication-economy-scenarios.json'), 'utf8'));
   for (const [id, fixture] of Object.entries(cases)) {

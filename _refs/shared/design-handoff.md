@@ -131,8 +131,12 @@ and `completion_authorized: false`. Never rewrite historical records to make
 them satisfy a new claim.
 
 New records use a top-level `status` of `draft`, `reviewed`, `partial` or
-`approved`. Copy that status to the ledger. Preserve the ordinary creator for
-unapproved durable drafts, with the full owner/parent/source contract.
+`approved`. Copy that status to the ledger. Every new durable record, including an
+unapproved draft or a partial result, requires the independently loaded
+`options.approved_parents`. Both the creator and the strict validator verify
+the exact spec → plan or spec → architecture → plan graph before accepting it.
+A historical read needs no parent lookup. An exploratory in-chat draft uses
+neither the creator nor the ledger.
 A material design with an unchecked visual result can be delivered as
 `partial` with its specific limitation. Only a successful strict check of an
 `approved` record returns `completion_authorized: true`.

@@ -32,6 +32,17 @@ test('the first routing table gives bounded code and governed evidence different
   assert.match(metadata(source).description, /scor.*Core UI Angular/iu);
 });
 
+test('a governed reviewer can locate the literal heading from the installed route', () => {
+  for (const [layout, refs] of [['plugin/skills', '../../_refs'], ['codex/skills', '../_refs']]) {
+    const folder = path.join(repository, layout, 'sdcorejs-review');
+    const route = read(path.join(folder, 'SKILL.md')).split('\n').find(row => row.startsWith('| Governed review'));
+    const heading = route.match(/`(## [^`]+)`/u)?.[1];
+    assert.ok(heading, 'the routing row supplies the literal Markdown heading for text-search hosts');
+    const guide = read(path.resolve(folder, refs, 'shared/review-workflow.md'));
+    assert.ok(guide.split('\n').includes(heading));
+  }
+});
+
 test('the findings table gives each example a validator severity and a separate gate', () => {
   const table = output.match(/^\| ID \|[^\n]+\n\|[^\n]+\n\| R1 \|[^\n]+/mu)?.[0];
   assert.ok(table);
