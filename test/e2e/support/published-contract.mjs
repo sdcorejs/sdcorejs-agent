@@ -6,6 +6,7 @@ const root=fileURLToPath(new URL('../../../',import.meta.url));
 // budget tests continue to measure the literal entrypoint, never this expansion.
 const refs={
  'sdcorejs-angular':['_refs/angular/orchestrator-workflow.md','_refs/angular/orchestrator-generation.md'],
+ 'sdcorejs-design':['_refs/design/design-workflow.md'],
  'sdcorejs-plan':['_refs/sdlc/plan-template.md'],
  'sdcorejs-review':['_refs/shared/review-workflow.md','_refs/shared/review-output.md'],
  'sdcorejs-test':['_refs/shared/test-action-workflow.md','_refs/shared/test-downstream-context.md'],
