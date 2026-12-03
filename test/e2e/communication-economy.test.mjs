@@ -1,3 +1,4 @@
+import './scoped-skill-load.test.mjs';
 import { readPublishedContract as readFile } from './support/published-contract.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';

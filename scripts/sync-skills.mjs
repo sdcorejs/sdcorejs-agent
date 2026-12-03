@@ -31,6 +31,7 @@ const publisherAttributedSkills = new Set([
   'sdcorejs-review',
   'sdcorejs-simplify',
   'sdcorejs-spec',
+  'sdcorejs-test',
 ]);
 const claudeSkillRoots = [
   path.join(repoRoot, '.claude', 'skills'),

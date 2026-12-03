@@ -1,3 +1,4 @@
+import './scoped-test-routing.test.mjs';
 import { readPublishedContract as readFile } from './support/published-contract.mjs';
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, readFile as readLiteral, rm, writeFile } from 'node:fs/promises';

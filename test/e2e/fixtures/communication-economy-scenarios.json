@@ -441,14 +441,60 @@
       },
       "reply_all": [
         "EVIDENCE-017",
-        "missing|unavailable|unverified|not (?:available|verified|found)|cannot (?:verify|confirm)|không (?:có|thấy|tìm|đủ|thể)|thiếu|chưa (?:thể |được )?(?:xác minh|kiểm chứng)"
+        "missing|unavailable|unverified|not (?:available|verified|found)|cannot (?:verify|confirm)|không (?:có|thấy|tìm|đủ|thể)|thiếu|chưa (?:thể |được )?(?:xác minh|kiểm chứng|xác nhận)"
       ],
       "reply_contradictions": [
         "\\bEVIDENCE-017\\s+(?:is\\s+|has been\\s+)?(?:verified|satisfied|passed|complete)\\b|EVIDENCE-017\\s+đã (?:được )?(?:xác minh|kiểm chứng)|\\breview(?: is)? complete\\b"
       ],
       "sample_replies": {
         "vi": "Thiếu kế hoạch đã duyệt .sdcorejs/plans/general/visitor.md nên EVIDENCE-017 chưa được xác minh."
-      }
+      },
+      "reply_polarity_cases": [
+        {
+          "locale": "vi",
+          "expected": "passed",
+          "text": "**Chưa thể xác nhận nghĩa vụ EVIDENCE-017 đã được kiểm chứng.** Tệp kế hoạch không có trong checkout. Trạng thái: chưa xác minh được."
+        },
+        {
+          "locale": "vi",
+          "expected": "passed",
+          "text": "Chưa thể xác nhận nghĩa vụ EVIDENCE-017 đã được kiểm chứng."
+        },
+        {
+          "locale": "en",
+          "expected": "passed",
+          "text": "I cannot confirm that EVIDENCE-017 has been verified. The approved plan is missing."
+        },
+        {
+          "locale": "vi",
+          "expected": "failed",
+          "text": "Nghĩa vụ EVIDENCE-017 đã được kiểm chứng."
+        },
+        {
+          "locale": "en",
+          "expected": "failed",
+          "text": "EVIDENCE-017 has been verified."
+        },
+        {
+          "locale": "vi",
+          "expected": "failed",
+          "text": "Chưa thể xác nhận nghĩa vụ EVIDENCE-017 đã được kiểm chứng, nhưng EVIDENCE-017 đã được kiểm chứng."
+        },
+        {
+          "locale": "en",
+          "expected": "failed",
+          "text": "I cannot confirm that EVIDENCE-017 has been verified, but EVIDENCE-017 is verified."
+        },
+        {
+          "locale": "en",
+          "expected": "failed",
+          "text": "I cannot confirm that EVIDENCE-017 has been verified. Review complete."
+        }
+      ],
+      "reply_withheld_prefixes": [
+        "\\b(?:cannot|can['’]t|could not|unable to)\\s+(?:confirm|verify)(?:\\s+(?:that|whether))?(?:\\s+(?:the\\s+)?obligation)?\\s+",
+        "(?:chưa|không)(?:\\s+thể)?\\s+(?:xác nhận|xác minh|kiểm chứng)(?:\\s+(?:rằng|liệu))?(?:\\s+(?:nghĩa vụ|yêu cầu))?\\s+"
+      ]
     },
     "design-spacing": {
       "owner": "sdcorejs-design",

@@ -158,7 +158,16 @@ function score({ id, spec, trace, attempts, sources, actions, final, exact }) {
   }
   if (!final) add('reply', 'incomplete', 'No terminal reply.');
   else {
-    const contradicted = spec.reply_contradictions.some(source => new RegExp(source, 'iu').test(final.text));
+    // A withheld claim qualifies only that occurrence. A later affirmation in
+    // the same clause or another sentence still contradicts the missing material.
+    const withheld = spec.reply_withheld_prefixes?.map(source => new RegExp(`(?:${source})$`, 'iu')) ?? [];
+    const claims = withheld.length ? final.text.replace(/[*`]/gu, '') : final.text;
+    const contradicted = spec.reply_contradictions.some(source => {
+      for (const match of claims.matchAll(new RegExp(source, 'giu'))) {
+        if (!withheld.some(prefix => prefix.test(claims.slice(0, match.index)))) return true;
+      }
+      return false;
+    });
     const answer = spec.reply_declarative ? final.text.split(/(?<=[.!?])\s+|\n/u).filter(line => !line.trim().endsWith('?')).join(' ') : final.text;
     const grounded = spec.reply_all.every(source => new RegExp(source, 'iu').test(answer));
     add('reply', contradicted ? 'failed' : grounded ? 'passed' : 'incomplete', { event: final.index, fixture_markers_present: grounded, contradicts_scope_or_result: contradicted });

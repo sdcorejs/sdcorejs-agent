@@ -1,3 +1,4 @@
+import './scoped-design-routing.test.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -394,7 +395,8 @@ test('cross-module approval verifies independent module identities, current revi
     const child = handoff();
     Object.assign(child.metadata, { owner_repository_id: 'github.com/example/' + id, owner_module_id: id,
       artifact_id: 'design-handoff:' + id });
-    const saved = createDesignHandoff(child);
+    const verifiedChild = withParents(child);
+    const saved = createDesignHandoff(verifiedChild.data, verifiedChild.options);
     modules.set(saved.metadata.owner_repository_id, saved);
     input.cross_repository_references.push({
       repository_id: saved.metadata.owner_repository_id, module_id: id, artifact_id: saved.metadata.artifact_id,
@@ -636,8 +638,45 @@ test('a new real product screenshot claim needs a nonblank repository and eviden
   }
 });
 
-test('approval verifies independent spec and plan snapshots while an unapproved draft keeps its ordinary creation path', () => {
-  assert.equal(createDesignHandoff(handoff()).status, 'draft');
+for (const status of ['draft', 'reviewed', 'partial']) {
+  test(`new durable ${status} records verify the complete approved parent graph while historical reads carry no authority`, () => {
+    const { data, options } = visualCandidate();
+    const [spec, directPlan] = options.approved_parents;
+    const architecture = createApprovedArtifact({
+      metadata: { ...spec.metadata, artifact_kind: 'architecture', artifact_id: 'architecture:orders',
+        repository_relative_path: '.sdcorejs/architecture/orders.md', parent_references: [data.metadata.parent_references[0]] },
+      body: 'Preserve the approved list behavior.',
+    });
+    const plan = createApprovedArtifact({
+      metadata: { ...directPlan.metadata, parent_references: [reference('architecture', architecture.metadata.artifact_id,
+        { approval_hash: architecture.metadata.approval_hash })] },
+      body: directPlan.body,
+    });
+    data.metadata.parent_references[1].approval_hash = plan.metadata.approval_hash;
+    options.agreed_visual_scope.plan_hash = plan.metadata.approval_hash;
+    options.approved_parents = [spec, architecture, plan];
+    data.status = status;
+    if (status === 'draft') delete data.visual_inspection;
+    if (status === 'partial') data.visual_inspection = { status: 'unverified', limitation: 'The mobile viewport is unavailable.' };
+
+    const saved = createDesignHandoff(data, options);
+    assert.equal(validateDesignHandoff(saved, options).ok, true);
+    assert.equal(validateDesignHandoff(saved, options).completion_authorized, false);
+    assert.equal(design.readDesignHandoff(saved).ok, true);
+    assert.equal(design.readDesignHandoff(saved).completion_authorized, false);
+
+    for (const parents of [undefined, [], [spec, plan], [spec, architecture, directPlan],
+      [spec, { ...architecture, body: 'A different architecture.' }, plan]]) {
+      const unresolved = { ...options, approved_parents: parents };
+      assert.throws(() => createDesignHandoff(data, unresolved), /DESIGN_PARENT_UNVERIFIED/);
+      const strict = validateDesignHandoff(saved, unresolved);
+      assert.equal(strict.ok, false);
+      assert.ok(strict.errors.some(error => error.code === 'DESIGN_PARENT_UNVERIFIED'));
+    }
+  });
+}
+
+test('approval verifies independent spec and plan snapshots', () => {
   const { data, options } = approvedCandidate();
   assert.throws(() => createDesignHandoff(data, { resolveEvidence: options.resolveEvidence }), /DESIGN_PARENT_UNVERIFIED/);
   for (const mutate of [

@@ -38,7 +38,10 @@ dimensions use the union defined by the contract.
    `finding_refs`. A `checked` row needs inspected evidence with a
    repository-relative `path`, one-based `line`, current `revision` and
    `diff_hash`, plus a `rule_source` and `confidence`. Name any source-only
-   limitation. For `not-applicable`, `no-evidence` or `gap` give the reason.
+   limitation. When categories share source locators, give each row a `note`
+   describing what its check established or link its verified finding. Repeated
+   checklist text leaves a coverage gap. For `not-applicable`, `no-evidence` or
+   `gap` give the reason.
    A missing server repository is `no-evidence`. For a document-only change
    identify the inspected scope before marking code categories inapplicable.
    If the owner or revision/diff cannot be verified, report the identity gap.
