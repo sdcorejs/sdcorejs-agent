@@ -127,9 +127,9 @@ function snapshot(root) {
   return entries;
 }
 
-function cli(env, args, input) {
+function cli(env, args, input, tool = CLI) {
   const before = snapshot(env.root);
-  const result = spawnSync(process.execPath, [CLI, ...args], { cwd: env.cwd, input: input === undefined ? '' : typeof input === 'string' ? input : JSON.stringify(input), encoding: 'utf8', windowsHide: true });
+  const result = spawnSync(process.execPath, [tool, ...args], { cwd: env.cwd, input: input === undefined ? '' : typeof input === 'string' ? input : JSON.stringify(input), encoding: 'utf8', windowsHide: true });
   assert.deepEqual(snapshot(env.root), before, `check ${args[0]} must not change any file`);
   const stdout = result.stdout.trim();
   let output;
@@ -142,6 +142,32 @@ function cli(env, args, input) {
 const codes = ({ output }) => output.errors.map(({ code }) => code);
 const withRoot = (env, ...args) => [args[0], '--root', env.root, ...args.slice(1)];
 const cleanup = (env) => { for (const dir of [env.root, env.outside, env.cwd]) rmSync(dir, { recursive: true, force: true }); };
+
+test('the Product entry example validates project drafts and explains the returned error in every pack', t => {
+  const env = fixture();
+  t.after(() => cleanup(env));
+  const repo = fileURLToPath(new URL('../../', import.meta.url));
+  for (const entry of ['skills/tracks/product/sdcorejs-product.md', '.claude/skills/sdcorejs-product/SKILL.md',
+    'plugin/skills/sdcorejs-product/SKILL.md', 'codex/skills/sdcorejs-product/SKILL.md']) {
+    const file = path.join(repo, entry);
+    const text = readFileSync(file, 'utf8');
+    const section = text.split('## Task-breakdown mode')[1]?.split('\n## ')[0];
+    const example = section?.match(/^`{3}sh\r?\nnode ([^\r\n]+)\r?\n`{3}/mu);
+    assert.ok(example, 'Missing runnable Product example in ' + entry);
+    const [tool, ...parameters] = example[1].split(' ');
+    const args = parameters.map(token => token === '"<owner-root>"' ? env.root : token);
+    const cwd = entry.startsWith('skills/') ? repo : path.dirname(file);
+    const run = input => cli({ ...env, cwd }, args, input, tool);
+    const invalid = run('# Project\n');
+    assert.equal(invalid.status, 1, entry);
+    assert.ok(codes(invalid).includes('FRONTMATTER_INVALID'), entry);
+    assert.ok(text.includes('`FRONTMATTER_INVALID`'), entry);
+    const valid = run(PROJECT_MD);
+    assert.equal(valid.status, 0, entry);
+    assert.equal(valid.output.valid, true, entry);
+    assert.equal(valid.output.command, 'project', entry);
+  }
+});
 
 function approveArgs(env, runId) {
   return withRoot(env, 'plan-approve', env.tasks, '--run-id', runId, '--source-revision', HEAD,

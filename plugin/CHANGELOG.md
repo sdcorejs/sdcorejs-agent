@@ -17,7 +17,8 @@ Node workspace is not distributed through npm.
 
 - A tracker draft now identifies the missing write capability or atomic operation guard for the current connector. A submitted operation stays pending until independent readback verifies it.
 
-- Task-breakdown opens the project-selection section directly in Claude Code and Codex. It asks the agent to confirm the project before requesting a PRD, sprint stories or existing task IDs. In six task scenarios across three OpenAI models, the agent handled just the project in its first step on 15 of 18 runs. [Release verification](https://github.com/sdcorejs/sdcorejs-agent/pull/100)
+- Task-breakdown opens the project-selection section directly in Claude Code and Codex. It asks the agent to confirm the project before requesting a PRD, sprint stories or existing task IDs. The Product guide now includes a read-only check for a proposed project file and explains how to correct an invalid YAML header.
+- In the initial 1.1.4 routing pilot, three OpenAI models handled just the project in the first step on 15 of 18 runs across six task scenarios. [Release verification](https://github.com/sdcorejs/sdcorejs-agent/pull/100)
 
 - Release tests use a smaller Git fixture for tagged install documentation and identify which checks require a checkout when maintainers run them from a source ZIP.
 
