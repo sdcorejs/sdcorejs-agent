@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { crc32 } from 'node:zlib';
 import { catalog, loadPattern, createPatternPreview, libraryRevision } from '../../_refs/design/visual-library/library.mjs';
 import { renderPatternDocument } from '../../_refs/design/visual-library/render-pattern.mjs';
@@ -123,12 +123,12 @@ test('chat asset lookup rejects malformed screen identities before returning ima
 });
 
 test('standalone rendering imports with the Node 18 zlib export subset',()=>{
-  const directory=mkdtempSync(join(tmpdir(),'sdcorejs-thumbnail-compat-'));
+  const directory=mkdtempSync(join(tmpdir(),'sdcorejs thumbnail #\u03bb-'));
   try{
     const loader=join(directory,'zlib-exports.mjs');
     writeFileSync(loader,`export async function load(url,context,nextLoad){
       if(url==='node:zlib')return {format:'module',shortCircuit:true,source:
-        "import {createRequire} from 'node:module'; const {inflateSync}=createRequire('file:///sdcorejs-compat.cjs')('node:zlib'); export {inflateSync};"};
+        "import {createRequire} from 'node:module'; const {inflateSync}=createRequire(process.execPath)('node:zlib'); export {inflateSync};"};
       return nextLoad(url,context);
     }`);
     const composer=new URL('../../_refs/sdlc/static-visual-composer.mjs',import.meta.url).href;
@@ -136,7 +136,7 @@ test('standalone rendering imports with the Node 18 zlib export subset',()=>{
     const script=`import {renderStaticVisualScreen} from ${JSON.stringify(composer)};
       import {createExampleScreen} from ${JSON.stringify(examples)};
       if(!renderStaticVisualScreen(createExampleScreen('queue-context')).includes('data-pattern-id'))throw new Error('Preview missing');`;
-    const result=spawnSync(process.execPath,['--experimental-loader',loader,'--input-type=module','--eval',script],{encoding:'utf8'});
+    const result=spawnSync(process.execPath,['--experimental-loader',pathToFileURL(loader).href,'--input-type=module','--eval',script],{encoding:'utf8'});
     assert.equal(result.status,0,result.stderr);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });

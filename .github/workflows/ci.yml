@@ -247,6 +247,8 @@ jobs:
           python-version: '3.12'
       - run: npm ci --ignore-scripts
       - run: npm run test:e2e:release
+      - name: Check standalone rendering with native loader paths
+        run: node --test --test-name-pattern="standalone rendering imports" test/e2e/design-thumbnails.test.mjs
       - name: Run the documented Product draft check in each install layout
         run: node --test --test-name-pattern="the Product entry example" test/e2e/product-task-breakdown-cli.test.mjs
       - name: Build and verify non-publishing preview
