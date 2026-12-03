@@ -16,6 +16,45 @@ missing framework dependencies. Do not require a specific package manager,
 script name, source root, monorepo layout, UI library, database, validation
 library, or routing convention without evidence.
 
+## Evidence-backed risk baseline
+
+For every new review, set `review_baseline_version: 1`. Call
+`requiredRiskCategories(dimensions)` from `_refs/shared/review-risk-contract.mjs`.
+Keep the exact requested dimensions and one internal `risk_assessment.categories`
+row for **every** returned category. A one-line code review needs all seven
+rows. A security-only review needs protection and test adequacy. Combined
+dimensions use the union defined by the contract.
+
+1. Inspect the changed surface and its bounded semantic neighbors. Follow
+   data through callers and server contracts. For changed names/routes compare
+   a producer, consumer and current peers. For limits, hardcoded assumptions or
+   complete-data claims consult `_refs/shared/review-data-completeness.md`.
+   For comparable list/detail/form/action flows consult
+   `_refs/shared/review-screen-patterns.md`. Verify that test assertions reach
+   the risk boundary, such as the record beyond a cap.
+2. Bind `risk_assessment` to `schema_version: 1`, `repository_id`, `revision`,
+   `diff_hash` and `dimensions`. Use the owner's `current_revision_map` entry
+   and `current_diff_hash`. Each row carries its `category`, `status` and
+   `finding_refs`. A `checked` row needs inspected evidence with a
+   repository-relative `path`, one-based `line`, current `revision` and
+   `diff_hash`, plus a `rule_source` and `confidence`. Name any source-only
+   limitation. For `not-applicable`, `no-evidence` or `gap` give the reason.
+   A missing server repository is `no-evidence`. For a document-only change
+   identify the inspected scope before marking code categories inapplicable.
+   If the owner or revision/diff cannot be verified, report the identity gap.
+3. A risk finding adds `risk` with `category`, `path`, `semantic_role`,
+   `trigger`, `rule_source`, `confidence`, `test_gap` and `root_cause`.
+   Link its ID from the matching checked row with evidence for that path.
+   Retain severity, dimension and convention classification. Use `related_to`
+   for secondary effects with the same primary cause.
+4. Validate with `evaluateReviewContract`. Keep the assessment, derived
+   `risk_coverage` and `risk_gaps` for the consumer. Unknown or incomplete
+   coverage prevents a reviewed-complete claim. Legacy reviews without a
+   baseline have unknown coverage. Distinguish an evidence gap from a
+   demonstrated defect. A bounded user report can show findings and gaps
+   without printing seven rows. Structural validation proves neither source
+   effectiveness nor rendered behavior.
+
 ## Evidence Rules
 
 - Cite `file:line` for file-level findings.
@@ -76,10 +115,10 @@ library, or routing convention without evidence.
 
 ### Naming And Convention Consistency
 
-- When the resolved consistency scope is not `none`, apply
-  `_refs/shared/review-consistency.md` instead of restating naming rules here.
-- Compare against the project's own accepted conventions loaded through
-  `sdcorejs-explore (conventions-read)`, not against generic taste.
+- Within the resolved consistency scope, use the applicable sections of
+  `_refs/shared/review-consistency.md` for identifiers, routes and comparable
+  peers. Inspect accepted conventions for the categories the change touches
+  through `sdcorejs-explore (conventions-read)`.
 - Report a consistency issue as `consistency`; do not relabel it as code style.
 
 ### Maintainability And Cohesion
@@ -154,42 +193,3 @@ probes_skipped:
 - Treating absent scripts or absent tools as code defects.
 - Printing secrets or full lines containing secrets.
 - Turning preferences into blockers.
-
-## Behavioral consistency baseline
-
-Apply _refs/shared/review-consistency.md to naming/routes and comparable peers.
-Load _refs/shared/review-data-completeness.md for data consumers, limits and
-hardcoded assumptions; load _refs/shared/review-screen-patterns.md for UI flows.
-Follow values through callers and server contracts. Test assertions must prove
-the risk boundary (for example the final record beyond a cap), not merely the
-request shape. Record missing evidence even in a one-line fix review.
-
-
-## Evidence-backed risk baseline
-
-For each review, preserve requested dimensions and emit review_baseline_version: 1.
-Use requiredRiskCategories from _refs/shared/review-risk-contract.mjs. Emit a
-risk_assessment with schema_version: 1, repository_id, current revision/diff_hash,
-exact dimensions, and one row per required category. Rows contain category,
-status (checked | not-applicable | no-evidence | gap), finding_refs, and either
-fresh evidence (repository-relative path, one-based line, revision, diff_hash),
-rule_source and confidence, or a concrete reason. Record source-only limitations.
-Derive applicability from changed surfaces and bounded semantic neighbors;
-never skip the baseline because the diff is small. Document-only scopes can
-mark code categories not-applicable with the inspected scope as the reason.
-
-Read _refs/shared/review-data-completeness.md for hardcoded assumptions and
-complete-data claims; read _refs/shared/review-screen-patterns.md for comparable
-list/detail/form/action flows. Read naming/route guidance in review-consistency.
-Do not let exhaustive checklist reporting bury actionable findings.
-
-Risk findings add risk: { category, path, semantic_role, trigger, rule_source, confidence,
-test_gap, root_cause } to the existing durable finding shape. Link them from
-assessment.finding_refs; retain existing severity, dimension and convention
-classification. related_to may link secondary effects to the primary finding.
-Use current_revision_map and current_diff_hash for freshness. A checked row
-requires inspected source evidence; a missing repository is no-evidence.
-Run evaluateReviewContract. risk_coverage unknown/incomplete prevents a
-reviewed-complete claim; it does not fabricate a product defect. Legacy contexts
-remain readable with unknown coverage. Structural validation never proves
-source-to-finding effectiveness or rendered UI behavior.
