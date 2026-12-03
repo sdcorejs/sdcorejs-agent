@@ -170,3 +170,13 @@ test('installed Test identifies its publisher across all generated layouts', asy
     assert.equal(frontmatter.metadata?.author, author, root);
   }
 });
+
+
+test('discovery alone can route pasted logs when the caller prohibits shell commands', async () => {
+  for (const location of ['plugin/skills/', '.claude/skills/', 'codex/skills/']) {
+    const installed = await readFile(new URL(`${location}sdcorejs-test/SKILL.md`, repo), 'utf8');
+    const { description } = parse(installed.split('---')[1]);
+    assert.match(description, /pasted.{0,15}log/iu);
+    assert.match(description, /chat.{0,100}shell.{0,55}(skill|guide)/iu);
+  }
+});

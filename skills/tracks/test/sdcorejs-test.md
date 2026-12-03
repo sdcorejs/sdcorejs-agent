@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-test
-description: Requirement-driven test executor for planning, authoring, running, TDD, UAT, test coverage analysis, authenticated browser testing, and verified UI evidence across existing project stacks. Use for direct test work; route product requirement/traceability coverage without test work to sdcorejs-product, debugging fixes to sdcorejs-debug, and guide or screenshot documentation to sdcorejs-documentation. Runtime-localized.
+description: For a pasted test log with commands forbidden, answer from chat without using the shell, even to open this skill. Plan, author and run tests, TDD, UAT, coverage analysis, authenticated browser checks and verified UI evidence. Route product traceability to sdcorejs-product, debugging fixes to sdcorejs-debug and guide or screenshot documentation to sdcorejs-documentation. Runtime-localized.
 required-actions: artifact.read, artifact.write, context.pass, verification.run, progress.create, progress.update, user.choose, user.approve
 ---
 
