@@ -53,6 +53,7 @@ rendered contrast, focus movement, clipping and interaction as unverified.
   cell into the page Tab sequence, or removing outlines without an equivalent.
 - Verify: complete the affected flow with keyboard, open/close overlays, restore
   focus, test sticky headers/banners and inspect focus at supported viewport sizes.
+  For a control written for this change, check the indicator against its [painted shape and bounds](../design/uiux/states.md#ux-state-interaction---complete-the-states-of-a-new-control).
 - Standards: 2.1.1, 2.1.2, 2.4.3 (A), 2.4.7 (AA); 2.4.11 is WCAG 2.2 AA.
 
 ### UX-A11Y-CONTRAST - Measure according to the visual role

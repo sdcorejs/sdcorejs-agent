@@ -33,6 +33,26 @@ Append `--timing` to time the six validation inputs in memory. On Node 24.22.1, 
 
 Set `SDCOREJS_PLAYWRIGHT_MODULE` and `SDCOREJS_CHROMIUM_PATH` for the browser command. To check the project installation itself, point `SDCOREJS_UI_SKILL_ROOT` at its installed `.agents/skills` directory and run `node --test test/e2e/ui-self-review-consumer.test.mjs`. That test follows public skill references and executes the packaged validator for direct and approved Angular Core, Next.js and generic/plain Angular work. An independently routed source audit checks the installed Core components and services.
 
+### Keyboard focus on a rounded search field
+
+Run the focused regression with the same browser settings and a fresh output directory.
+
+```sh
+node authoring/evals/ui-self-review/browser.mjs "$focus_evidence" --control-focus
+```
+
+On `/search`, the two 320 × 44 CSS px search pills have identical resting pixels and a leading icon. The runner tabs into Catalog, then Orders. It saves each focused screenshot while the native input still matches `:focus-visible`. The capture records the changed pixel bounds and end curves, the wrapper and input outlines and corner radii, the icon and the available text area.
+
+| Evidence passed to UI self-review | Expected result |
+| --- | --- |
+| Resting screenshot for the Catalog keyboard-focus target | UNVERIFIED |
+| Catalog focused, rounded ring encloses the icon and text area | PASS |
+| Orders focused, native rectangular outline surrounds only the inner input | FAIL |
+
+Open the three PNGs beside `report.json` to inspect the states. Each capture JSON identifies the measured surface, focus owner and paint extent in CSS pixels.
+
+The single-image trial compared 1.1.4 with the initial custom-control guidance. All six fields passed the keyboard ring and filtering checks. Voluntary final-source Tab captures rose from 0/3 to 2/3. Complete state inventories stayed at 0/3 in both groups. The 1.1.5 guide now asks for those states and their sources in the handoff. The trial records the exact package and paint-probe hashes it used. [Method](search-control-method.md) · [Recorded results](search-control-results.json)
+
 ## Coverage
 
 | Area | What the test observes |

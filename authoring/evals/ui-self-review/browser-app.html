@@ -32,6 +32,12 @@
   #error { color: #92252b; line-height: 20px; }
   section[data-group] { padding: 8px; margin-block: 6px; border: 1px solid #a4b3bf; }
   section[data-group] button { margin-left: 8px; }
+  .search #content { display: grid; gap: 20px; }
+  .search-field { display: flex; align-items: center; gap: 10px; width: min(320px, 100%); height: 44px; margin-top: 4px; padding-inline: 14px; border: 1px solid #738399; border-radius: 999px; background: white; }
+  .search-field svg { flex: none; width: 18px; height: 18px; }
+  .search-field input { flex: 1; min-width: 0; border: 0; border-radius: 0; padding: 0; background: transparent; }
+  .search label:first-child .search-field:has(input:focus-visible) { outline: 3px solid #275bc1; outline-offset: 2px; }
+  .search label:first-child input:focus-visible { outline: none; }
   __STYLES__
 </style>
 <aside>Purchasing workspace</aside>
@@ -180,6 +186,13 @@
         owner.focus();
       } else { result.textContent = 'Account saved'; }
     };
+  } else if (page === 'search') {
+    heading.textContent = 'Search records';
+    for (const name of ['Catalog', 'Orders']) {
+      const label = document.createElement('label');
+      label.innerHTML = name + '<span class="search-field"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><input type="search" placeholder="Search records"></span>';
+      body.append(label);
+    }
   } else if (page === 'login') {
     heading.textContent = 'Sign in';
   }

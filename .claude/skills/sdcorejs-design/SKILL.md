@@ -226,7 +226,7 @@ Cover at minimum:
 
 ### 2. Write the design spec
 
-Write `.sdcorejs/design/specs/<feature>.md`:
+Write `.sdcorejs/design/specs/<feature>.md`. Only for a control written for this change, include the [New Component States](../../_refs/design/frontend-design.md#new-component-states) table.
 
 ```markdown
 # Design Spec - <Feature>

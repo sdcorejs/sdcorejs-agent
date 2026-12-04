@@ -153,6 +153,7 @@ checkpoint's `id` and override its `expected` value for that fixture, including
 explicit `null` or an empty string. Add applicable `source_checks`. Test delivers
 `test_evidence.ui_self_review` and Ship independently resolves `current.ui_captures`
 using the [implementation evidence contract](test-ui-evidence.md#implementation-observations).
+When you write a custom control, declare a separate target with `state: keyboard-focus` and a checkpoint describing the indicator's expected shape and extent, including any icon inside the control.
 
 Ship derives `current.ui_self_review` independently from the request,
 `current.changed_paths` or convergence's `changes[].path`, and actual screen

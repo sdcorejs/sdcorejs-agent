@@ -9,7 +9,7 @@
     {
       "name": "sdcorejs-agent",
       "description": "Engineering-focused AI-assisted SDLC for developers and technical teams: clarify, specify, plan, implement through technical tracks, test, review, and ship with explicit approval gates and evidence.",
-      "version": "1.1.4",
+      "version": "1.1.5",
       "source": "./plugin/",
       "author": {
         "name": "SDCoreJS",

@@ -53,6 +53,7 @@ jobs:
         run: |
           set -euo pipefail
           node authoring/evals/ui-self-review/browser.mjs "$RUNNER_TEMP/ui-browser-results"
+          node authoring/evals/ui-self-review/browser.mjs "$RUNNER_TEMP/ui-control-focus-results" --control-focus
           node authoring/evals/ui-self-review/browser-compare.mjs "$RUNNER_TEMP/ui-browser-results" \
             "$RUNNER_TEMP/ui-release/node_modules/sdcorejs-agent" --timing > "$RUNNER_TEMP/ui-browser-results/comparison.json"
           node authoring/evals/ui-self-review/core-browser.mjs "$RUNNER_TEMP/ui-core" "$RUNNER_TEMP/ui-core-results"
@@ -97,6 +98,7 @@ jobs:
           name: ui-self-review-evidence
           path: |
             ${{ runner.temp }}/ui-browser-results
+            ${{ runner.temp }}/ui-control-focus-results
             ${{ runner.temp }}/ui-core-results
             ${{ runner.temp }}/ui-handoff-replay/results.json
             ${{ runner.temp }}/direct-replay-results.json

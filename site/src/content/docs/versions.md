@@ -6,7 +6,7 @@ description: Xác định phiên bản đang cài, tra nguồn của từng skil
 
 ## Tài liệu này áp dụng cho bản nào?
 
-Các ví dụ cài đặt dùng **1.1.4**. Có 25 skill công khai. Mỗi trang skill dẫn tới file nguồn tại commit `872ab93914ae7772ac1b8967330d2cd3de94e17d`. Các công cụ soạn skill nội bộ nằm ngoài danh mục này.
+Các ví dụ cài đặt dùng **1.1.5**. Có 25 skill công khai. Mỗi trang skill dẫn tới file nguồn tại commit `4893aa5ba729d960c61a2da02a93453fd31e3745`. Các công cụ soạn skill nội bộ nằm ngoài danh mục này.
 
 ## Kiểm tra bản bạn đang dùng
 

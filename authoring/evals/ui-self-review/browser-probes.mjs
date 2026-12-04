@@ -459,3 +459,229 @@ export async function groupsAndForm({ page, open, deploy, capture, check, data }
       'Correcting the code removed the error, saved the form and preserved the memo.');
   }
 }
+
+// Run in the page while keyboard focus is still active. Use the browser's PNG decoder
+// so paint can be checked independently of the selector, focus color or CSS technique.
+export async function measureSearchFocusPixels({ surface, input, icon, restingPng, focusedPng }) {
+  function describe(element) {
+    const { left, right, top, bottom, width, height } = element.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    return {
+      box: { left, right, top, bottom, width, height },
+      radii: [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomRightRadius, style.borderBottomLeftRadius],
+      outline: { style: style.outlineStyle, width: style.outlineWidth, offset: style.outlineOffset, color: style.outlineColor },
+      shadow: style.boxShadow,
+    };
+  }
+  const frame = describe(surface), editor = describe(input), adornment = icon.getBoundingClientRect().toJSON();
+  const box = frame.box, field = editor.box;
+  const left = Math.max(0, Math.floor(box.left) - 12), top = Math.max(0, Math.floor(box.top) - 12);
+  const width = Math.max(1, Math.min(innerWidth, Math.ceil(box.right) + 12) - left);
+  const height = Math.max(1, Math.min(innerHeight, Math.ceil(box.bottom) + 12) - top);
+  async function readCrop(encoded) {
+    const image = new Image();
+    image.src = 'data:image/png;base64,' + encoded;
+    await image.decode();
+    if (image.width !== innerWidth || image.height !== innerHeight) throw new Error('Use viewport screenshots at CSS scale');
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext('2d');
+    context.drawImage(image, -left, -top);
+    return context.getImageData(0, 0, width, height).data;
+  }
+  const [before, after] = await Promise.all([readCrop(restingPng), readCrop(focusedPng)]);
+  const changed = new Uint8Array(width * height);
+  const upper = Array(width).fill(Infinity), lower = Array(width).fill(-Infinity);
+  let minX = width, maxX = -1, minY = height, maxY = -1, changedPixels = 0;
+  let lightestIcon = 0, darkestIcon = 255;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4;
+      if (x + left >= adornment.left && x + left < adornment.right && y + top >= adornment.top && y + top < adornment.bottom) {
+        const light = (before[i] + before[i + 1] + before[i + 2]) / 3;
+        lightestIcon = Math.max(lightestIcon, light);
+        darkestIcon = Math.min(darkestIcon, light);
+      }
+      const difference = Math.max(Math.abs(before[i] - after[i]), Math.abs(before[i + 1] - after[i + 1]), Math.abs(before[i + 2] - after[i + 2]));
+      if (difference < 16) continue;
+      changed[y * width + x] = 1;
+      changedPixels++;
+      upper[x] = Math.min(upper[x], y);
+      lower[x] = Math.max(lower[x], y + 1);
+      minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+      minY = Math.min(minY, y); maxY = Math.max(maxY, y + 1);
+    }
+  }
+  const bounds = changedPixels ? { left: left + minX, right: left + maxX + 1, top: top + minY, bottom: top + maxY } : null;
+  function fits(rect) {
+    if (!bounds) return false;
+    const offsets = [rect.left - bounds.left, bounds.right - rect.right, rect.top - bounds.top, bounds.bottom - rect.bottom];
+    return Math.min(...offsets) >= -4 && Math.max(...offsets) <= 10 && Math.max(...offsets) - Math.min(...offsets) <= 3;
+  }
+  const candidates = Object.entries({ surface: frame, input: editor }).filter(([, element]) => fits(element.box));
+  // A fixed sample column can land in a deliberate gap. Look within one dash
+  // of that column while still requiring painted evidence on each side.
+  const dashGap = outline => ['dotted', 'dashed'].includes(outline.style) ? Math.ceil(3 * parseFloat(outline.width)) : 0;
+  const gap = Math.max(0, ...candidates.map(([, { outline }]) => dashGap(outline)));
+  function acrossGap(value, maxGap, start, end, matches) {
+    const center = Math.round(value);
+    for (let p = Math.max(Math.ceil(start), center - maxGap); p <= Math.min(end, center + maxGap); p++) {
+      if (matches(p)) return true;
+    }
+    return false;
+  }
+  const paintedNear = (column, matches) => acrossGap(column, gap, minX, maxX, matches);
+  // A square ring can share a pill's bounding box. Check both end curves against
+  // the outermost changed pixels and the two straight edges across the editable area.
+  const radius = (maxY - minY) / 2, midY = (minY + maxY) / 2;
+  const columns = bounds ? [minX + radius * 0.15, minX + radius * 0.5, minX + radius,
+    (minX + maxX) / 2, maxX - radius, maxX - radius * 0.5, maxX - radius * 0.15] : [];
+  const capDx = x => Math.max(0, minX + radius - (x + 0.5), x + 0.5 - (maxX + 1 - radius));
+  const capHeight = x => Math.sqrt(Math.max(0, radius * radius - capDx(x) ** 2));
+  // Across a dash gap, also reject any painted square corner outside the fitted capsule.
+  const withinCaps = !gap || upper.every((y, x) => !Number.isFinite(y) ||
+    Math.hypot(capDx(x), Math.max(midY - y, lower[x] - midY)) <= radius + 2);
+  const curved = columns.length > 0 && withinCaps && columns.every(col =>
+    paintedNear(col, x => Math.abs(upper[x] - (midY - capHeight(x))) <= 2) &&
+    paintedNear(col, x => Math.abs(lower[x] - (midY + capHeight(x))) <= 2));
+  // Compare a narrow band with the adjacent interior, before and after focus.
+  // A fill can change every pixel in a capsule without painting a separate stroke.
+  function strokeAt(x, y, nx, ny, checkOutside = false, halfWidth = 3) {
+    const sample = distance => {
+      const px = Math.floor(x + nx * distance), py = Math.floor(y + ny * distance);
+      return px >= 0 && px < width && py >= 0 && py < height ? py * width + px : -1;
+    };
+    const inside = sample(halfWidth + 3) * 4, outside = sample(-halfWidth - 3) * 4;
+    if (inside < 0 || (checkOutside && outside < 0)) return false;
+    for (let distance = -halfWidth; distance <= halfWidth; distance++) {
+      const edge = sample(distance);
+      if (changed[edge] !== 1) continue;
+      if (checkOutside && ![0, 1, 2].some(c => Math.abs(after[edge * 4 + c] - after[outside + c]) >= 16)) continue;
+      if ([0, 1, 2].some(c => {
+        const contrast = after[edge * 4 + c] - after[inside + c];
+        const previous = before[edge * 4 + c] - before[inside + c];
+        return Math.abs(contrast) >= 16 && Math.abs(contrast - previous) >= 16;
+      })) return true;
+    }
+    return false;
+  }
+  const along = [0.3, 0.5, 0.7];
+  const perimeterStroke = Boolean(bounds) && along.every(t => {
+    const col = minX + (maxX - minX) * t;
+    return paintedNear(col, x => strokeAt(x, upper[x], 0, 1)) && paintedNear(col, x => strokeAt(x, lower[x] - 1, 0, -1));
+  });
+  const hasStroke = element => element.outline.style !== 'none' || element.shadow !== 'none';
+  const outlined = candidates.filter(([, element]) => hasStroke(element));
+  const owner = !perimeterStroke ? 'none' : candidates.length === 1 ? candidates[0][0] : outlined.length === 1 ? outlined[0][0] : 'unresolved';
+  // An inner outline, border or shadow can compete with a valid outer stroke.
+  function innerStrokeAt(x, y, nx, ny, halfWidth) {
+    const r = box.height / 2;
+    const dx = Math.max(0, box.left + r - x, x - (box.right - r));
+    return Math.hypot(dx, y - (box.top + r)) < r - 5 && strokeAt(x - left, y - top, nx, ny, true, halfWidth);
+  }
+  function paintedInnerBand(outset, halfWidth, maxGap = 0) {
+    const rect = { left: field.left - outset, right: field.right + outset, top: field.top - outset, bottom: field.bottom + outset };
+    if (fits(rect) || rect.right <= rect.left || rect.bottom <= rect.top) return false;
+    function edgeHasInk(from, to, clipStart, clipSize, matches) {
+      const first = Math.max(from, clipStart), last = Math.min(to, clipStart + clipSize - 1);
+      return along.every(t => acrossGap(from + (to - from) * t, maxGap, first, last, matches));
+    }
+    return [[rect.left, 1], [rect.right, -1]].some(([x, nx]) =>
+      edgeHasInk(rect.top, rect.bottom, top, height, y => innerStrokeAt(x, y, nx, 0, halfWidth))) ||
+      [[rect.top, 1], [rect.bottom, -1]].some(([y, ny]) =>
+        edgeHasInk(rect.left, rect.right, left, width, x => innerStrokeAt(x, y, 0, ny, halfWidth)));
+  }
+  const halfOutline = parseFloat(editor.outline.width) / 2;
+  const outlineCenter = parseFloat(editor.outline.offset) + halfOutline;
+  const competingInnerRing = perimeterStroke && curved && fits(box) && (paintedInnerBand(0, 3) ||
+    (editor.outline.style !== 'none' && halfOutline > 0 && paintedInnerBand(outlineCenter, Math.ceil(halfOutline), dashGap(editor.outline))));
+  const style = getComputedStyle(input);
+  const textLeft = field.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft);
+  const textRight = field.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight);
+  const contained = rect => rect.width > 0 && rect.height > 0 && rect.left >= box.left && rect.right <= box.right && rect.top >= box.top && rect.bottom <= box.bottom;
+  const geometryUsable = [surface, input, icon].every(el => el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) &&
+    contained(adornment) && contained(field) && lightestIcon - darkestIcon >= 16 && adornment.right <= textLeft + 1 && textRight > textLeft &&
+    document.elementFromPoint((textLeft + textRight) / 2, (field.top + field.bottom) / 2) === input;
+  return {
+    keyboardFocus: document.activeElement === input && input.matches(':focus-visible'),
+    owner, followsSurface: fits(box) && perimeterStroke && curved && !competingInnerRing, competingInnerRing, geometryUsable,
+    surface: frame, input: editor, icon: adornment, textLeft, textRight,
+    paint: { changedPixels, bounds, perimeterStroke, capsuleRadius: curved && perimeterStroke ? radius : null },
+  };
+}
+
+export async function measureSearchFocus(page, { surface, input, icon }, restingPng, focusedPng) {
+  return page.evaluate(measureSearchFocusPixels, {
+    surface: await surface.elementHandle(), input: await input.elementHandle(), icon: await icon.elementHandle(),
+    restingPng: restingPng.toString('base64'), focusedPng: focusedPng.toString('base64'),
+  });
+}
+
+export async function searchFocus({ page, open, deploy, capture, check, hash }) {
+  deploy('fixed');
+  await open('/search');
+  const fields = [['Catalog', 'PASS', 'surface'], ['Orders', 'FAIL', 'input']].map(([name, verdict, owner]) => {
+    const input = page.getByRole('searchbox', { name });
+    const surface = input.locator('..');
+    return { input, surface, icon: surface.locator('svg'), verdict, owner, checkId: 'search-focus-' + name.toLowerCase(),
+      review: target('search-' + name.toLowerCase(), 'Search records', '/search',
+      name + ' keyboard focus', 'Find the focused search field and type alongside its icon.',
+      { keyboardFocus: true, followsSurface: true, geometryUsable: true },
+      fixedFixture('Two identical resting search controls are consecutive stops in keyboard tab order.')),
+    };
+  });
+  assert.equal(await page.getByRole('searchbox').count(), 2);
+  const options = { scale: 'css', caret: 'hide' };
+  const restHashes = [];
+  for (const field of fields) restHashes.push(hash(await field.surface.screenshot(options)));
+  assert.equal(restHashes[0], restHashes[1], 'Both painted search fields must be identical at rest');
+  const resting = await page.screenshot(options);
+  const atRest = await measureSearchFocus(page, fields[0], resting, resting);
+  const observations = ({ keyboardFocus, followsSurface, geometryUsable }) => ({ keyboardFocus, followsSurface, geometryUsable });
+  const rest = await capture({ target: fields[0].review, state: 'resting', tag: 'rest', screenshotBytes: resting,
+    actual: observations(atRest), critique: 'Both search pills have the same resting appearance.',
+    measurements: { ...atRest, restHashes } });
+  check('search-focus-rest-only', [fields[0].review], [rest], 'UNVERIFIED');
+  for (const field of fields) {
+    await page.keyboard.press('Tab');
+    const focused = await page.screenshot(options);
+    const measured = await measureSearchFocus(page, field, resting, focused);
+    const record = await capture({ target: field.review, state: measured.keyboardFocus ? field.review.state : 'focus elsewhere',
+      actual: observations(measured), screenshotBytes: focused, measurements: measured,
+      critique: 'After Tab, the painted indicator ' + (measured.followsSurface ? 'traces the full rounded search field.' : 'misses the rounded search field.') });
+    check(field.checkId, [field.review], [record], field.verdict);
+    assert.equal(measured.owner, field.owner);
+    assert.ok(measured.keyboardFocus && measured.geometryUsable);
+  }
+  // Reuse Catalog for classifier controls. Only the three actual task states above
+  // are submitted as UI self-review evidence.
+  const surface = '.search label:first-child .search-field', focus = surface + ':has(input:focus-visible)';
+  const inputFocus = surface + ' input:focus-visible';
+  const fill = focus + ' { background: #e1ebf4; }';
+  const variants = [
+    ['outline and fill', fill, true, false],
+    ['fill alone', fill + focus + ' { outline: none; }', false, false],
+    ['competing input border', surface + ' input { border: 2px solid transparent; } ' +
+      inputFocus + ' { border-color: #5c218b; }', false, true],
+    ...[-6, 4, 5].map(offset => ['input outline at ' + offset + 'px',
+      inputFocus + ' { outline: 2px solid #9b168a; outline-offset: ' + offset + 'px; }', false, true]),
+    ['dotted outer outline', focus + ' { outline: 2px dotted #1652d7; }', true, false],
+    ['dashed outer outline', focus + ' { outline: 3px dashed #1652d7; }', true, false],
+    ['square dashed outline', focus + ' { border-radius: 0; outline: 5px dashed #1652d7; }', false, false],
+    ['competing dashed outline', inputFocus + ' { outline: 2px dashed #9b168a; outline-offset: 4px; }', false, true],
+    ['transparent inner outline', inputFocus + ' { outline: 2px solid transparent; outline-offset: 5px; }', true, false],
+    ['transparent outer ink', focus + ' { outline: 3px dashed transparent; box-shadow: 0 0 0 3px transparent; }', false, false],
+  ];
+  const observed = [];
+  for (const [name, css] of variants) {
+    await open('/search');
+    await page.addStyleTag({ content: css });
+    const before = await page.screenshot(options);
+    await page.keyboard.press('Tab');
+    const result = await measureSearchFocus(page, fields[0], before, await page.screenshot(options));
+    assert.ok(result.keyboardFocus && result.geometryUsable, name);
+    observed.push([name, result.followsSurface, result.competingInnerRing]);
+  }
+  assert.deepEqual(observed, variants.map(([name, , follows, competing]) => [name, follows, competing]), 'Search focus paint controls');
+}
