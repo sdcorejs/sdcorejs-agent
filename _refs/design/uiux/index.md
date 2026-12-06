@@ -15,7 +15,7 @@ approved scope, or mandatory accessibility requirements.
    Q&A answers directly; non-UI/backend tasks do not load this knowledge.
 3. Select the surface and only the affected topics below. A sidebar spacing fix
    needs `spacing`; a modal focus fix needs `focus`. A mobile table design needs
-   `table` and `mobile`. A search field drawn from an image when no component fits needs `form` and `custom-control`.
+   `table` and `mobile`. A visual polish review needs `craft`. A search field drawn from an image when no component fits needs `form` and `custom-control`.
    Do not load every reference for every UI change.
 4. Read the selected rule's applicability and exclusions. Record stable rule IDs
    beside decisions/findings when useful. A match is a retrieval result, not a
@@ -23,11 +23,11 @@ approved scope, or mandatory accessibility requirements.
 
 | Surface | New screen starting topics | Targeted work |
 |---|---|---|
-| `enterprise-portal` | navigation, table, form, state, accessibility | Select affected work region only |
-| `dashboard` | chart, state, hierarchy, accessibility | Start with the business question |
-| `public-website`, `landing-page` | public-web, hierarchy, accessibility | Start with audience/content/action |
-| `mobile-web` | mobile, state, accessibility | Add table/form/chart only when present |
-| `mobile-native` | mobile, state, hierarchy | Use actual platform accessibility docs; web WCAG probes are not native API evidence |
+| `enterprise-portal` | navigation, table, form, state, craft, accessibility | Select affected work region only |
+| `dashboard` | chart, state, hierarchy, craft, accessibility | Start with the business question |
+| `public-website`, `landing-page` | public-web, hierarchy, craft, accessibility | Start with audience/content/action |
+| `mobile-web` | mobile, state, craft, accessibility | Add table/form/chart only when present |
+| `mobile-native` | mobile, state, hierarchy, craft | Use actual platform accessibility docs; web WCAG probes are not native API evidence |
 
 The surface defaults are starting points for unspecified new screens, not a
 requirement to create absent tables, forms, dashboards, or features. Explicit
@@ -41,6 +41,7 @@ topics; missing topics return no match rather than expanding the workflow.
 | form, detail, validation, drawer, unsaved-changes | [Forms](forms.md) |
 | state, loading, empty, error, retry, disabled, custom-control, interaction-state, hover, pressed, focus-ring | [States](states.md) |
 | hierarchy, layout, typography, color, icon, spacing, motion | [Visual hierarchy](visual.md) |
+| craft, polish, visual-craft, trope | [Visual craft](craft.md) |
 | chart, metric, dashboard | [Charts](charts.md) |
 | public-web, landing, content, conversion | [Public web](public-web.md) |
 | mobile, navigation on mobile web/native, touch, gesture, safe-area, interruption | [Existing mobile guidance](../mobile-design.md) |

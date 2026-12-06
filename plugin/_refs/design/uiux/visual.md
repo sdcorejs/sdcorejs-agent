@@ -4,6 +4,8 @@ Source/status: SDCoreJS-authored aesthetic/task heuristics informed by upstream'
 topic organization. Every aesthetic choice is conditional on existing design,
 approved scope and the task. Standards checks live in the shared accessibility
 reference; a preferred font, radius, density or animation is not a WCAG rule.
+Measure hierarchy and polish against the project's own scale with
+[Visual craft](craft.md).
 
 ### UX-VISUAL-HIERARCHY - Make priority and grouping visible
 

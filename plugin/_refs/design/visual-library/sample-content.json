@@ -1,25 +1,120 @@
 {
   "op-dashboard": {
     "title": "Operations overview",
-    "subtitle": "A calm overview of the work in motion. Sample figures only.",
-    "primary_action": "Review overview",
+    "subtitle": "Last 7 days to 15 Nov, compared with the week before.",
+    "primary_action": "Assign requests",
     "navigation": [
       "Overview",
       "Requests",
       "Reports"
     ],
+    "metrics": [
+      {
+        "label": "Active requests",
+        "value": "6",
+        "delta": "+2",
+        "delta_tone": "negative",
+        "period": "vs previous 7 days"
+      },
+      {
+        "label": "Median first response",
+        "value": "3.2 h",
+        "delta": "-0.6 h",
+        "delta_tone": "positive",
+        "period": "vs previous 7 days"
+      },
+      {
+        "label": "Resolved",
+        "value": "14",
+        "delta": "+3",
+        "delta_tone": "positive",
+        "period": "vs previous 7 days"
+      }
+    ],
     "sections": [
       {
-        "title": "Queue health",
-        "body": "Compare the headline totals with the supporting records before deciding where to focus."
+        "title": "Due in the next 7 days",
+        "body": "3 requests. Next: REQ-104 Account access on 19 Nov, owned by the Operations lead."
       },
       {
-        "title": "Team handoffs",
-        "body": "Keep the next owner clear when a request moves between teams."
+        "title": "Overdue",
+        "body": "REQ-106 Workspace setup, 2 days past due. Owner: Operations lead."
       },
       {
-        "title": "Review cadence",
-        "body": "Use the same definitions and reporting period for every measure."
+        "title": "In review for over 3 days",
+        "body": "REQ-105 and REQ-108. Owners: Support lead and Finance lead."
+      }
+    ]
+  },
+  "op-detail": {
+    "title": "Request REQ-104",
+    "subtitle": "Due 19 Nov. Opened 12 Nov, owned by the Operations lead.",
+    "primary_action": "Start review",
+    "tabs": [
+      "Overview",
+      "History",
+      "Plan"
+    ],
+    "metrics": [
+      {
+        "label": "First response",
+        "value": "2 h",
+        "delta": "-2 h",
+        "delta_tone": "positive",
+        "period": "vs 4 h target"
+      },
+      {
+        "label": "Time open",
+        "value": "3 days",
+        "period": "Since 12 Nov"
+      },
+      {
+        "label": "Time to due date",
+        "value": "4 days",
+        "period": "Due 19 Nov"
+      }
+    ],
+    "sections": [
+      {
+        "title": "Description",
+        "body": "A new Finance analyst starting on 18 Nov needs read access to the reporting workspace and the shared request inbox."
+      },
+      {
+        "title": "Latest activity",
+        "body": "14 Nov, 16:20. The Finance team lead attached the approved access form."
+      },
+      {
+        "title": "Next step",
+        "body": "The Operations lead reviews the form and grants access by 18 Nov, before the start date."
+      }
+    ]
+  },
+  "op-form": {
+    "title": "Update request REQ-104",
+    "subtitle": "Due 19 Nov. Account access for a new Finance analyst.",
+    "primary_action": "Save changes",
+    "sections": [
+      {
+        "title": "Request details"
+      },
+      {
+        "title": "Assignment",
+        "body": "Moving the request to another team keeps the 19 Nov due date and notifies that team's lead."
+      }
+    ]
+  },
+  "op-wizard": {
+    "title": "Update request REQ-104",
+    "subtitle": "Due 19 Nov. Account access for a new Finance analyst.",
+    "primary_action": "Save changes",
+    "sections": [
+      {
+        "title": "Requested access",
+        "body": "Read access to the reporting workspace and the shared request inbox from 18 Nov."
+      },
+      {
+        "title": "Approval",
+        "body": "The Finance team lead approved the access form on 14 Nov."
       }
     ]
   },

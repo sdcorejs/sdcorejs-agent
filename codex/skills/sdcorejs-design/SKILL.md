@@ -92,6 +92,7 @@ only when preparing that surface or its required consent.
 
 For requested/accepted previews, follow `../_refs/design/visual-library/README.md` for task-based HTML, project tokens, valid alternatives, content-bound feedback and verified Core mappings.
 For accepted UI choices, follow `../_refs/design/visual-library/thumbnails.md`: show 2–3 relevant images in the gallery and natively in chat when supported, label variants and link full previews. Verify exact-content captures, preserve declines/fixed designs, and disclose HTML/text fallback. Images and choices remain illustrative feedback, never approval.
+Craft loop for previews and handoff: render each screen, probe it with `collectCraftRecords`, score it with the [visual craft rubric](../_refs/shared/review-visual-craft.md) against the [craft rules](../_refs/design/uiux/craft.md), then fix the weakest dimension. Stop at 14/16; if 2 rounds do not reach it, record an accepted deviation (dimension, reason, accepted by) in the decision log when a durable handoff exists, otherwise in the preview response; only the user or design owner accepts it, never the agent itself. Without a browser, record the limitation and keep measured probes `NOT RUN`. The score is self-review evidence and never approval.
 
 ## Inputs
 

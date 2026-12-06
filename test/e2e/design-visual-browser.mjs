@@ -8,18 +8,117 @@ import { renderPatternDocument } from '../../_refs/design/visual-library/render-
 import { EXAMPLES, createExampleScreen } from '../../_refs/design/visual-library/compose-preview.mjs';
 import { renderStaticVisualScreen } from '../../_refs/sdlc/static-visual-composer.mjs';
 import { renderLiveDocument } from '../../_refs/sdlc/visual-companion/live-document.mjs';
+import { collectCraftRecords, scoreCraft } from '../../_refs/shared/visual-craft.mjs';
 
+// A missing browser capability is reported as NOT RUN with a non-zero exit, never as a pass.
+const notRun=reason=>new Error('NOT RUN: '+reason+'; missing browser is not a pass.');
 const output=resolve(process.argv[2]??'');
-if(!process.argv[2]||!process.env.SDCOREJS_PLAYWRIGHT_MODULE||!process.env.SDCOREJS_CHROMIUM_PATH)throw new Error('Provide output directory, SDCOREJS_PLAYWRIGHT_MODULE and SDCOREJS_CHROMIUM_PATH; missing browser is not a pass.');
+if(!process.argv[2]||!process.env.SDCOREJS_PLAYWRIGHT_MODULE||!process.env.SDCOREJS_CHROMIUM_PATH)throw notRun('Provide output directory, SDCOREJS_PLAYWRIGHT_MODULE and SDCOREJS_CHROMIUM_PATH');
 await mkdir(output,{recursive:true});
-const {chromium}=await import(pathToFileURL(process.env.SDCOREJS_PLAYWRIGHT_MODULE).href);
-const browser=await chromium.launch({executablePath:process.env.SDCOREJS_CHROMIUM_PATH,headless:true,args:['--no-sandbox']});
+let chromium,browser;
+try{({chromium}=await import(pathToFileURL(process.env.SDCOREJS_PLAYWRIGHT_MODULE).href));}catch(error){throw notRun('Playwright module unavailable ('+error.message+')');}
+try{browser=await chromium.launch({executablePath:process.env.SDCOREJS_CHROMIUM_PATH,headless:true,args:['--no-sandbox']});}catch(error){throw notRun('Chromium did not launch ('+error.message.split('\n')[0]+')');}
 const page=await browser.newPage({viewport:{width:1440,height:1000}});
 const requests=[],errors=[];page.on('request',request=>{if(/^https?:/.test(request.url()))requests.push(request.url());});page.on('pageerror',error=>errors.push(error.message));
 let assertions=0;
 async function check(condition,message){assert.ok(condition,message);assertions++;}
 async function open(name,html){const path=join(output,name+'.html');await writeFile(path,html);await page.goto('about:blank');await page.setContent(html);}
+const craft={};
 try{
+  // AC-004/AC-005: measured craft thresholds on the default operational previews at 1280px.
+  await page.setViewportSize({width:1280,height:1000});
+  for(const id of ['op-list','op-dashboard','op-form','op-detail']){
+    await open(id+'-craft-1280',renderPatternDocument(createPatternPreview({pattern_id:id})));
+    const records=await page.evaluate(collectCraftRecords,{});
+    const scored=scoreCraft(records),metric=name=>scored.metrics.find(item=>item.metric===name);
+    craft[id]={scores:scored.scores,issues:scored.issues};
+    for(const name of ['min_content_font_px','min_data_font_px','font_size_count','spacing_on_step_ratio','primary_actions_per_region'])
+      await check(metric(name).met,`${id}: craft ${name} observed ${JSON.stringify(metric(name).observed)}, expected ${metric(name).expected}`);
+    await check(records.some(record=>record.text_length>0&&record.font_size_px>=12),id+': craft probe measured text');
+    if(id==='op-form')await check(records.filter(record=>record.primary_action).length===1,'op-form: exactly one primary action');
+    if(id==='op-detail')await check(metric('nested_container_count').observed===0,'op-detail: no card inside a card');
+  }
+  // Interaction keeps declared badges, recounts results and keeps one primary action per region.
+  const probeAfter=async name=>{
+    const scored=scoreCraft(await page.evaluate(collectCraftRecords,{}));
+    craft[name]={scores:scored.scores,issues:scored.issues};
+    await check(scored.scores['hierarchy-action']===2,name+': hierarchy-action stays 2 after interaction, '+JSON.stringify(scored.issues));
+  };
+  const enabledPrimaries=()=>page.locator('[data-preview-data] .pp-primary').evaluateAll(nodes=>nodes.filter(node=>!node.disabled&&!node.hidden&&node.getClientRects().length>0).length);
+  const statusBadge=scope=>page.locator(scope+' [data-record-value="3"]').evaluate(dd=>{const badge=dd.firstElementChild;return {children:dd.children.length,tone:badge&&badge.matches('.pp-badge')?badge.dataset.tone:null,dot:Boolean(badge&&badge.querySelector('.pp-badge-dot[aria-hidden=true]')),text:dd.textContent};});
+  await open('op-split-interaction-1280',renderPatternDocument(createPatternPreview({pattern_id:'op-split'})));
+  for(const [index,tone,text] of [[1,'warning','In review'],[2,'neutral','Pending'],[0,'info','Open']]){
+    await page.locator('[data-preview-record]').nth(index).click();
+    const badge=await statusBadge('.pp-split');
+    await check(badge.children===1&&badge.tone===tone&&badge.dot&&badge.text===text,`op-split: selected record keeps its ${tone} badge, got ${JSON.stringify(badge)}`);
+  }
+  const results=()=>page.locator('.pp-results').textContent();
+  await page.locator('[data-preview-search]').fill('Operations');
+  await check(await results()==='Results: 1–2 / 6','op-split: search recounts results, got '+await results());
+  await probeAfter('op-split-after-select-and-search');
+  await page.locator('[data-preview-search]').fill('no matching sample');
+  await check(await results()==='Results: 0 / 6','op-split: no match counts zero, got '+await results());
+  await page.locator('[data-preview-search]').fill('');
+  await check(await results()==='Results: 1–6 / 6','op-split: cleared search restores the count');
+  await open('op-drawer-interaction-1280',renderPatternDocument(createPatternPreview({pattern_id:'op-drawer'})));
+  await page.locator('[data-preview-record]').nth(1).click();
+  const drawerBadge=await statusBadge('[data-preview-drawer]');
+  await check(drawerBadge.tone==='warning'&&drawerBadge.dot&&drawerBadge.text==='In review','op-drawer: selected record keeps its badge, got '+JSON.stringify(drawerBadge));
+  await probeAfter('op-drawer-after-select');
+  await open('op-wizard-interaction-1280',renderPatternDocument(createPatternPreview({pattern_id:'op-wizard'})));
+  const stepCount=await page.locator('[data-preview-step]').count();
+  for(let index=0;index<stepCount;index++){
+    const last=index===stepCount-1;
+    await check(await enabledPrimaries()===1,`op-wizard step ${index+1}: exactly one enabled primary`);
+    await check(await page.locator('[data-step-submit]').evaluate(button=>button.classList.contains('pp-primary'))===last,`op-wizard step ${index+1}: submit is primary only on the last step`);
+    await check(await page.locator('[data-step-next]').isVisible()===!last,`op-wizard step ${index+1}: Next ${last?'hides':'shows'}`);
+    if(!last)await page.locator('[data-step-next]').click();
+  }
+  await check(await page.evaluate(()=>document.activeElement.hasAttribute('data-step-submit')),'op-wizard: focus moves from the hidden Next to the submit action');
+  await probeAfter('op-wizard-last-step');
+  await page.locator('[data-step-back]').click();
+  await check(await enabledPrimaries()===1&&await page.locator('[data-step-next]').evaluate(button=>button.classList.contains('pp-primary')&&!button.disabled),'op-wizard: stepping back restores Next as the single primary');
+  // Long status labels wrap inside record details on narrow screens instead of overflowing.
+  const long='Waiting for third-party vendor confirmation';
+  const longContent={columns:['Reference','Subject','Team','Status'],column_roles:['id','text','text','status'],status_tones:{[long]:'warning',Open:'info'},
+    rows:[['REQ-1','Account access','Operations',long],['REQ-2','Document review','Support',long],['REQ-3','Workspace setup','Operations','Open']]};
+  const badgeFits=()=>page.evaluate(()=>{const dd=[...document.querySelectorAll('[data-record-value="3"]')].find(item=>item.getClientRects().length);const badge=dd&&dd.querySelector('.pp-badge');if(!badge)return null;const range=document.createRange();range.selectNodeContents(badge);const d=dd.getBoundingClientRect(),b=badge.getBoundingClientRect(),t=range.getBoundingClientRect();const first=[...range.getClientRects()].find(line=>line.width>6),dot=badge.querySelector('.pp-badge-dot').getBoundingClientRect();return {fits:Math.max(b.right,t.right)<=d.right+1&&Math.min(b.left,t.left)>=d.left-1,wraps:b.height>24,radius:getComputedStyle(badge).borderTopLeftRadius,dotOnFirstLine:Math.abs((dot.top+dot.height/2)-(first.top+first.height/2))<=1,dd:Math.round(d.right),badge:Math.round(b.right)};});
+  for(const width of [390,420]){
+    await page.setViewportSize({width,height:900});
+    await open('op-detail-long-status-'+width,renderPatternDocument(createPatternPreview({pattern_id:'op-detail',viewport:'mobile',content:longContent})));
+    const detail=await badgeFits();
+    await check(detail&&detail.fits&&detail.wraps&&detail.radius==='12px'&&detail.dotOnFirstLine,`op-detail at ${width}: long status badge wraps inside its value ${JSON.stringify(detail)}`);
+    await open('op-split-long-status-'+width,renderPatternDocument(createPatternPreview({pattern_id:'op-split',viewport:'mobile',content:longContent})));
+    await page.locator('[data-preview-record]').nth(1).click();
+    const split=await badgeFits();
+    await check(split&&split.fits&&split.wraps&&split.radius==='12px'&&split.dotOnFirstLine,`op-split at ${width}: selected long status badge wraps inside its value ${JSON.stringify(split)}`);
+    await check(await page.locator('td .pp-badge').first().evaluate(badge=>getComputedStyle(badge).whiteSpace==='nowrap'),`op-split at ${width}: table badges stay on one line in the scrolling table`);
+  }
+  // New layout CSS uses logical properties, so a right-to-left host mirrors it.
+  await page.setViewportSize({width:1280,height:1000});
+  const sides=()=>page.evaluate(()=>{const box=selector=>document.querySelector(selector).getBoundingClientRect();const icon=box('.pp-search-field .pp-icon'),input=box('.pp-search-field input');const footer=box('.pp-table-footer'),pager=box('.pp-pager');return {pagerAtLeftEnd:Math.abs(pager.left-footer.left)<24,pagerAtRightEnd:Math.abs(pager.right-footer.right)<24,pagerAfterResults:pager.left>box('.pp-results').left,iconAtStart:icon.left+icon.width/2<input.left+input.width/2,pad:[getComputedStyle(document.querySelector('.pp-search-field input')).paddingLeft,getComputedStyle(document.querySelector('.pp-search-field input')).paddingRight]};});
+  const list=renderPatternDocument(createPatternPreview({pattern_id:'op-list'}));
+  await open('op-list-ltr',list);
+  const ltr=await sides();
+  await check(ltr.pagerAfterResults&&ltr.pagerAtRightEnd&&!ltr.pagerAtLeftEnd&&ltr.iconAtStart&&ltr.pad.join()==='36px,12px','LTR: pager after the count and search icon at the start '+JSON.stringify(ltr));
+  await open('op-list-rtl',list.replace('<html ','<html dir="rtl" '));
+  const rtl=await sides();
+  await check(!rtl.pagerAfterResults&&rtl.pagerAtLeftEnd&&!rtl.pagerAtRightEnd&&!rtl.iconAtStart&&rtl.pad.join()==='12px,36px','RTL: pager and search icon mirror to the opposite end '+JSON.stringify(rtl));
+  // Collection states keep the search toolbar above the state panel (UX-CRAFT-10); the data order is unchanged.
+  await open('op-list-summary-states',renderPatternDocument(createPatternPreview({pattern_id:'op-list',variant:'summary'})));
+  const top=selector=>page.locator(selector).first().evaluate(node=>node.getBoundingClientRect().top);
+  await check(await top('.pp-metrics')<await top('[data-preview-toolbar]')&&await top('[data-preview-toolbar]')<await top('.pp-scroll'),'op-list summary: metrics, search, then table');
+  for(const state of ['empty','no-results','loading','error']){
+    await page.selectOption('[data-preview-state]',state);
+    await check(await page.locator('[data-preview-toolbar]').isVisible()&&await top('[data-preview-toolbar]')<await top(`[data-state-panel="${state}"]`),`op-list ${state}: search toolbar stays above the state panel`);
+  }
+  await page.locator('[data-preview-search]').fill('Operations');
+  await page.locator('[data-preview-retry]').click();
+  await check(await results()==='Results: 1–2 / 6'&&await page.locator('[data-search-row]:visible').count()===2,'op-list: a search typed in another state filters and recounts the restored data, got '+await results());
+  await check(await page.locator('[data-preview-subtitle]').isVisible(),'op-list: retry restores the data subtitle');
+  await page.selectOption('[data-preview-state]','permission-denied');
+  await check(!await page.locator('[data-preview-toolbar]').isVisible()&&await page.locator('[data-state-panel="permission-denied"]').isVisible(),'op-list permission-denied: no search toolbar for an unavailable role');
+  await page.setViewportSize({width:1440,height:1000});
   for(const entry of catalog.patterns){
     const pattern=loadPattern(entry.id);
     for(const variant of pattern.variants){
@@ -30,9 +129,17 @@ try{
         await check(await page.locator('[data-pattern-id]').getAttribute('data-viewport')===viewport,'Viewport changes');
         await check(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'No document overflow');
       }
+      const hasToolbar=await page.locator('[data-preview-toolbar]').count()>0,hasSubtitle=await page.locator('[data-preview-subtitle]').count()>0;
+      await check(hasSubtitle===entry.id.startsWith('op-'),entry.id+': operational headings mark their subtitle');
       for(const state of pattern.states){
         await page.selectOption('[data-preview-state]',state);
-        await check(await page.locator(state==='data'?'[data-preview-data]':`[data-state-panel="${state}"]`).isVisible(),entry.id+' state '+state);
+        // A summary list has a data region on each side of its toolbar; every one follows the state.
+        const regions=await page.locator('[data-preview-data]').evaluateAll(nodes=>nodes.map(node=>node.getClientRects().length>0));
+        await check(regions.length>0&&regions.every(shown=>shown===(state==='data')),`${entry.id}/${variant.id} data regions in state ${state}: ${regions}`);
+        if(state!=='data')await check(await page.locator(`[data-state-panel="${state}"]`).isVisible(),entry.id+' state '+state);
+        if(hasToolbar)await check(await page.locator('[data-preview-toolbar]').isVisible()===(state!=='permission-denied'),`${entry.id}/${variant.id}: search toolbar ${state==='permission-denied'?'hidden':'kept'} in state ${state}`);
+        // The subtitle describes the loaded content: only data and no-results keep it true.
+        if(hasSubtitle)await check(await page.locator('[data-preview-subtitle]').isVisible()===['data','no-results'].includes(state),`${entry.id}/${variant.id}: subtitle visibility in state ${state}`);
       }
     }
   }
@@ -155,6 +262,6 @@ try{
     await check(visible,id+'/'+variant.id+': enlarged action stays inside the heading, not clipped by the frame');
   }
   await check(requests.length===0,'No remote requests');await check(errors.length===0,'No page script errors: '+errors.join('; '));
-  const receipt={status:'passed',assertions,library_revision:libraryRevision(),browser:await browser.version(),remote_requests:requests,script_errors:errors,limitations:['Live socket authentication/reconnect is covered by the separate runtime suite; this probe checks the rendered live document.','No claim of full assistive-technology certification.']};
+  const receipt={status:'passed',assertions,library_revision:libraryRevision(),browser:await browser.version(),remote_requests:requests,script_errors:errors,craft_at_1280:craft,limitations:['Live socket authentication/reconnect is covered by the separate runtime suite; this probe checks the rendered live document.','No claim of full assistive-technology certification.']};
   await writeFile(join(output,'receipt.json'),JSON.stringify(receipt,null,2)+'\n');console.log(JSON.stringify(receipt));
 }finally{await browser.close();}

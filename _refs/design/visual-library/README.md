@@ -83,12 +83,60 @@ system-font fallbacks, without added assets or dependencies. Keep the generated
 HTML in the authorized editable wireframe location and its SHA-256 in the handoff.
 
 The shared renderer supplies a restrained portal workbench and separate website
-compositions. Website defaults use product-oriented illustrative copy. Paired
+compositions. It emits the craft fallback scale from `styles.mjs`
+(`CRAFT_RENDER_SCALE`, `CRAFT_RENDER_STATUS_TONES`): rem type on a six-size
+ramp with display sizes only for a website hero title, a 4px spacing step,
+6/8/12px radii, one accent, one primary action per region and flat containers
+(see [craft](../uiux/craft.md)). Website defaults use product-oriented illustrative copy. Paired
 examples expose user-facing criteria; their internal constraints are not prompt
 copy. Pattern comparisons keep the accessible Markdown fallback in an expandable
 section. Inspect the rendered desktop and mobile HTML for hierarchy, spacing,
 readability and meaningful differences before delivery. Contract tests and
 evaluator scores do not establish visual quality.
+
+### Optional semantics, tokens and labels
+
+The input contract grows only through optional fields. Existing previews,
+examples and localized bundles stay valid; the renderer never infers meaning
+from string content.
+
+| Field | Values | Rule |
+|---|---|---|
+| `content.column_roles` | `id`, `text`, `number`, `date`, `status`, `person` | one per entry of `columns` |
+| `content.status_tones` | exact status label → `neutral`, `info`, `success`, `warning`, `danger` | at most 12 labels, 1–1000 characters |
+| `content.navigation_icons` | `inbox`, `overview`, `people`, `reports`, `settings`, `files`, `messages`, `calendar`, `catalog`, `docs` | one per entry of `navigation` |
+| `metrics[].delta` / `delta_tone` / `period` | text ≤ 40; `positive`, `negative`, `neutral`; text ≤ 120 | `delta_tone` only with `delta` |
+| `sections[].body` | text, 1–1000 characters | optional; only `title` is required |
+| `tokens.success` / `warning` / `danger` / `info` | `#rrggbb` | replaces that tone's text and dot color |
+| `labels.cancel` / `previous` / `results` | text | optional; see below |
+
+- Roles drive rendering: `id` cells use the monospace role; `number` and `date`
+  cells and their headers are end-aligned with tabular figures; `status` cells
+  render a badge with tone, dot and label. Without `column_roles` cells render
+  as plain text. A status column without `status_tones`, or a label missing from
+  it, renders the `neutral` tone. A delta renders as a tone chip
+  (`positive` → success, `negative` → danger, otherwise neutral) beside the period.
+- A section without `body` renders its heading alone, never above an empty
+  paragraph. Omit the body when the heading and its fields or values say
+  enough; a subtitle under every work-surface heading is filler (UX-CRAFT-06).
+- Navigation draws one inline stroke icon per item only when
+  `navigation_icons` is supplied; otherwise items carry no icon.
+- Status tones use self-contained text/background pairs (each at least 4.5:1)
+  that do not depend on the theme. A supplied status token must keep at least
+  4.5:1 against its tone background.
+- Defaults are annotated per layer (base, website, the pattern's sample
+  content). `column_roles` and `status_tones` apply only when both `columns`
+  and `rows` come from the same layer; `navigation_icons` only when
+  `navigation` does; and the input overrides none of those arrays. Overriding
+  `columns` or `rows` without `column_roles` drops the inherited roles and
+  tones instead of failing; supply roles for your own columns.
+  Paired examples therefore receive identical annotations.
+- Optional labels are filled in English only when no `labels` bundle is
+  supplied. A supplied bundle without one of them omits the dependent element
+  in every locale: `cancel` the form's secondary action, `previous` the table
+  pager and `results` the result count, rendered as `<results>: 1–8 / 248`.
+- Pricing cards: the second plan card (the first when only one exists) carries
+  the single filled action, chosen by position, never by plan text.
 
 Hierarchy previews require `content.hierarchy`: bounded nodes with unique `id`,
 `label` and `parent_id` (null for roots), columns with unique `id`/`label`, and
@@ -103,7 +151,10 @@ does not infer status from row order and does not implement drag-to-change state
 Non-English boards require localized groups as well as the normal content and
 label bundles. Old non-board payloads may omit groups.
 
-`sample-content.json` provides fictional teaching content for the new families.
+`sample-content.json` provides fictional teaching content for the new families
+and page copy for the form, wizard and detail families: a form or wizard names
+the record it updates, a detail page the record it shows. Paired comparisons across families
+share all record data; only that page copy differs until the brief supplies it.
 Replace it with the approved project brief. Settings use explicit
 `content.field_groups`: one array of zero-based field indices per section,
 covering each field exactly once. Custom fields or sections require their own
@@ -122,8 +173,12 @@ Eight website families: product, service, pricing, editorial, docs, catalog,
 contact and FAQ. Shared blocks cover headers/actions, related records, tabs/steps
 and states. The Portal shell is a wrapper, not another family. Previews expose
 desktop/tablet/mobile widths and data/loading/empty/no-results/error/unavailable
-states. Local interactions do not implement business records, navigation,
-authorization or a backend.
+states. Data regions show only with data; a search toolbar stays in every other
+state and hides only when the role cannot see the records (unavailable). The
+page subtitle describes the loaded content, so it shows only with data and with
+no search results; loading, empty, error and unavailable hide it. Local
+interactions do not implement business records, navigation, authorization or a
+backend.
 
 `pattern.schema.json` describes records; `preview.schema.json` describes closed
 render inputs. Executable validation also resolves IDs, source references, row

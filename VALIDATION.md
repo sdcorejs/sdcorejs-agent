@@ -1167,3 +1167,12 @@ The ten deterministic communication scenarios include the Spec review checklist 
 |---|---:|---:|
 | Aggregate just-in-time scenario bytes | 514,603 | 785,202 |
 | Total measured communication bytes | 577,334 | 835,137 |
+
+## Visual craft communication measurements
+
+The craft rubric link in review, the ui-self-review craft step and the design loop add 436 bytes across the ten scenarios in `npm run report:communication-economy`. The bootstrap and visible projections keep their prior measurements.
+
+| Measure | Baseline | Current working tree |
+|---|---:|---:|
+| Aggregate just-in-time scenario bytes | 514,603 | 785,638 |
+| Total measured communication bytes | 577,334 | 835,573 |

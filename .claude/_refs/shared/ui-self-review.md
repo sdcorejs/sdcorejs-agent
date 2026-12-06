@@ -23,6 +23,7 @@ Start the review as soon as the first changed screen can exercise the primary ta
 1. Reconcile targets with the final diff and its consumers. Use the project's runner or a direct browser to open each route in the current app with the intended persona, fixture and state. Measure content width in CSS pixels after the sidebar or panel. Perform the primary task, including relevant hover, selection or expansion.
 2. Describe what the user sees. With no accepted pattern, follow reading order, grouping, density and primary-action prominence. If the grouping misleads, name the heading or row and the mistaken association. A purely stylistic color or radius preference stays advisory. [Visual hierarchy](../design/uiux/visual.md)
 3. Reuse observations only while they match the final source, targets and fixtures. Recheck a later change on the affected screen within the remaining repair allowance. Name remaining defects and their task impact.
+4. Score the task regions with the [visual craft rubric](review-visual-craft.md). Without a browser, record measured probes as `NOT RUN`; a craft score is evidence, not a pass.
 
 Select probes for the changed surface only.
 

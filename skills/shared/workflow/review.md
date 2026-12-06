@@ -204,6 +204,10 @@ source findings independently within the requested dimensions. Keep review
 read-only and aesthetic preferences advisory. Source alone leaves rendered
 behavior unverified.
 
+When the scope includes rendered UI, also score craft with the
+[visual craft rubric](../../../_refs/shared/review-visual-craft.md) (separate
+from scored review mode); measured probes stay `NOT RUN` without a browser.
+
 Load track-specific refs only when `track_profile` matches the ref scope. Load
 shared refs for shared dimensions when applicable. If a ref is absent or not
 applicable, record it under `refs_skipped` with a reason; do not fabricate a

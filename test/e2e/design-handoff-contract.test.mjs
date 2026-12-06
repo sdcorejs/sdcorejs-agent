@@ -511,3 +511,57 @@ test('design prose preserves handoff discipline without expanding implementation
     assert.doesNotMatch(contract, legacyWrite);
   }
 });
+
+test('design craft loop scores previews and handoff without changing approval gates', async () => {
+  const { CRAFT_THRESHOLDS } = await import('../../_refs/shared/visual-craft.mjs');
+  const skillPath = path.join(root, 'skills/tracks/design/sdcorejs-design.md');
+  const skill = await readFile(skillPath, 'utf8');
+  const flat = skill.replace(/\s+/g, ' ');
+  const loop = flat.match(/Craft loop for previews and handoff:[^#]*/)?.[0] ?? '';
+  assert.ok(loop, 'the design skill documents the craft loop');
+  assert.match(loop, /render each screen, probe it with `collectCraftRecords`, score it with the \[visual craft rubric\]/);
+  assert.match(loop, /then fix the weakest dimension/);
+  const { craft_ready_min: ready } = CRAFT_THRESHOLDS.verdict;
+  assert.ok(loop.includes(`Stop at ${ready}/${CRAFT_THRESHOLDS.max_score}; if ${CRAFT_THRESHOLDS.max_polish_rounds} rounds do not reach it, record an accepted deviation`));
+  assert.equal(`${ready}/${CRAFT_THRESHOLDS.max_score}`, '14/16');
+  assert.equal(CRAFT_THRESHOLDS.max_polish_rounds, 2);
+  assert.match(loop, /accepted deviation \(dimension, reason, accepted by\) in the decision log when a durable handoff exists, otherwise in the preview response; only the user or design owner accepts it, never the agent itself\./);
+  assert.match(loop, /Without a browser, record the limitation and keep measured probes `NOT RUN`/);
+  assert.match(loop, /self-review evidence and never approval/);
+  for (const [link, target] of [
+    ['../../../_refs/shared/review-visual-craft.md', '_refs/shared/review-visual-craft.md'],
+    ['../../../_refs/design/uiux/craft.md', '_refs/design/uiux/craft.md'],
+  ]) {
+    assert.ok(loop.includes(`](${link})`), `the loop links ${target}`);
+    assert.equal(path.resolve(path.dirname(skillPath), link), path.join(root, target));
+    await readFile(path.join(root, target), 'utf8');
+  }
+  for (const gate of [
+    'Requested durable handoffs retain approval, resolver and lifecycle gates.',
+    'Images and choices remain illustrative feedback, never approval.',
+    'Claim a design is approved without explicit user approval.',
+  ]) {
+    assert.ok(skill.includes(gate), `approval gate stays verbatim: ${gate}`);
+  }
+  assert.doesNotMatch(loop, /approv(?:e|es|ed) the design|satisf(?:y|ies) (?:an|the) approval/i);
+
+  const guidePath = path.join(root, '_refs/design/frontend-design.md');
+  const guide = (await readFile(guidePath, 'utf8')).replace(/\r\n?/g, '\n');
+  const pass2 = (guide.split('\n### Pass 2 - Critique And Revise\n')[1] ?? '')
+    .replace(/^```[^\n]*\n[\s\S]*?\n```$/gm, '').split(/\n#{2,3} /)[0].replace(/\s+/g, ' ');
+  assert.ok(pass2, 'frontend-design.md keeps its Pass 2 section');
+  assert.match(pass2, /When a browser is available, render each screen, run the craft probe, score it with the \[visual craft rubric\]/);
+  assert.match(pass2, /and fix the weakest dimension/);
+  assert.ok(pass2.includes(`Stop at ${ready}/${CRAFT_THRESHOLDS.max_score}; if ${CRAFT_THRESHOLDS.max_polish_rounds} rounds do not reach it, record an accepted deviation (dimension, reason, accepted by).`));
+  assert.match(pass2, /Only the user or design owner accepts it, never the agent itself\./);
+  assert.match(pass2, /Without a browser, record the limitation\./);
+  for (const [link, target] of [
+    ['../shared/review-visual-craft.md', '_refs/shared/review-visual-craft.md'],
+    ['uiux/craft.md', '_refs/design/uiux/craft.md'],
+  ]) {
+    assert.ok(pass2.includes(`](${link})`), `Pass 2 links ${target}`);
+    assert.equal(path.resolve(path.dirname(guidePath), link), path.join(root, target));
+    await readFile(path.join(root, target), 'utf8');
+  }
+  assert.ok(guide.replace(/\s+/g, ' ').includes('Derive radius, borders and shadow from the existing system and grouping needs; do not enforce a universal radius limit.'));
+});

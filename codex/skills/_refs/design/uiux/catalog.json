@@ -2,12 +2,12 @@
   "schema_version": 1,
   "tasks": ["design-new", "improve", "fix", "implement", "review", "qa", "non-ui"],
   "surfaces": {
-    "enterprise-portal": ["navigation", "table", "form", "state", "accessibility"],
-    "dashboard": ["chart", "state", "hierarchy", "accessibility"],
-    "public-website": ["public-web", "hierarchy", "accessibility"],
-    "landing-page": ["public-web", "hierarchy", "accessibility"],
-    "mobile-web": ["mobile", "state", "accessibility"],
-    "mobile-native": ["mobile", "state", "hierarchy"]
+    "enterprise-portal": ["navigation", "table", "form", "state", "craft", "accessibility"],
+    "dashboard": ["chart", "state", "hierarchy", "craft", "accessibility"],
+    "public-website": ["public-web", "hierarchy", "craft", "accessibility"],
+    "landing-page": ["public-web", "hierarchy", "craft", "accessibility"],
+    "mobile-web": ["mobile", "state", "craft", "accessibility"],
+    "mobile-native": ["mobile", "state", "hierarchy", "craft"]
   },
   "references": [
     { "id": "navigation", "path": "_refs/design/uiux/navigation.md", "topics": ["navigation", "sidebar", "breadcrumb", "module-switcher"], "surfaces": ["enterprise-portal", "dashboard", "public-website", "landing-page", "mobile-web"], "rule_ids": ["UX-NAV-HIERARCHY", "UX-NAV-COLLAPSE", "UX-NAV-CONTEXT"] },
@@ -16,6 +16,7 @@
     { "id": "states", "path": "_refs/design/uiux/states.md", "topics": ["state", "loading", "empty", "error", "retry", "disabled", "custom-control", "interaction-state", "hover", "pressed", "focus-ring"], "surfaces": ["*"], "rule_ids": ["UX-STATE-DATA", "UX-STATE-RECOVERY", "UX-STATE-FEEDBACK", "UX-STATE-INTERACTION"] },
     { "id": "public-web", "path": "_refs/design/uiux/public-web.md", "topics": ["public-web", "landing", "content", "conversion"], "surfaces": ["public-website", "landing-page", "mobile-web"], "rule_ids": ["UX-WEB-PURPOSE", "UX-WEB-ACTION"] },
     { "id": "visual", "path": "_refs/design/uiux/visual.md", "topics": ["hierarchy", "layout", "typography", "color", "icon", "spacing", "motion"], "surfaces": ["*"], "rule_ids": ["UX-VISUAL-HIERARCHY", "UX-VISUAL-TOKENS", "UX-VISUAL-MOTION"] },
+    { "id": "craft", "path": "_refs/design/uiux/craft.md", "topics": ["craft", "polish", "visual-craft", "trope"], "surfaces": ["*"], "rule_ids": ["UX-CRAFT-01", "UX-CRAFT-02", "UX-CRAFT-03", "UX-CRAFT-04", "UX-CRAFT-05", "UX-CRAFT-06", "UX-CRAFT-07", "UX-CRAFT-08", "UX-CRAFT-09", "UX-CRAFT-10"] },
     { "id": "charts", "path": "_refs/design/uiux/charts.md", "topics": ["chart", "dashboard", "metric"], "surfaces": ["enterprise-portal", "dashboard", "public-website", "mobile-web", "mobile-native"], "rule_ids": ["UX-CHART-QUESTION", "UX-CHART-INTEGRITY"] },
     { "id": "mobile", "path": "_refs/design/mobile-design.md", "topics": ["mobile", "navigation", "touch", "gesture", "safe-area", "interruption"], "surfaces": ["mobile-web", "mobile-native"], "rule_ids": ["UX-MOBILE-NAV", "UX-MOBILE-INPUT", "UX-MOBILE-RESUME"] },
     { "id": "accessibility", "path": "_refs/shared/review-accessibility.md", "topics": ["accessibility", "focus", "keyboard", "accessible-name", "contrast", "responsive", "reflow", "reduced-motion"], "surfaces": ["enterprise-portal", "dashboard", "public-website", "landing-page", "mobile-web"], "rule_ids": ["UX-A11Y-NAME", "UX-A11Y-KEYBOARD", "UX-A11Y-CONTRAST", "UX-A11Y-REFLOW", "UX-A11Y-TARGET", "UX-A11Y-MOTION", "UX-A11Y-ERROR"] }
