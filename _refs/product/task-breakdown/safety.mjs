@@ -7,7 +7,7 @@ import { isSafeProjectSegment } from '../../shared/artifact-paths.mjs';
 export const REDACTED = '[REDACTED]';
 export const WRITE_OPERATIONS = Object.freeze(['create', 'update']);
 export const WRITE_FORMATS = Object.freeze(['text', 'rich-json']);
-export const MARKER_STYLES = Object.freeze(['html-comment', 'text']);
+export const MARKER_STYLES = Object.freeze(['html-comment', 'text', 'readable']);
 export const FORBIDDEN_WRITE_FIELDS = Object.freeze([
   'status',
   'state',
@@ -125,7 +125,10 @@ export function buildWritePlan({ project_slug: projectSlug, scope, run_id: runId
       throw new TypeError(`${path}.marker_style must be one of ${MARKER_STYLES.join(', ')}`);
     }
     if (operation.format === 'rich-json' && operation.marker_style === 'html-comment') {
-      throw new TypeError(`${path}.marker_style must be text for rich-json markers`);
+      throw new TypeError(`${path}.marker_style must be text or readable for rich-json markers`);
+    }
+    if (operation.migrate_markers !== undefined && !(operation.migrate_markers === true && operation.op === 'update' && operation.marker_style === 'readable')) {
+      throw new TypeError(`${path}.migrate_markers requires an update explicitly selecting readable markers`);
     }
     if (operation.op === 'update') {
       const prints = operation.fingerprints;

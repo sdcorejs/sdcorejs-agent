@@ -7,6 +7,8 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+-  Task drafts identify copied scope, missing source ACs and unspecific API or field work. Projects can opt into a work-first layout and readable Jira markers. Changing an existing marker needs a previewed update and matching readback.
+
 -  The shorter Product entry explains artifact context and ownership and labels the project-file examples by command. Jira intake, sizing, assignment and delivery remain discoverable.
 
 -  Test now asks for focus evidence on any newly written control. A browser fixture detects an unwanted inner ring and preserves the neighboring input. In six new GPT sessions, the complete state inventory remained absent from every handoff.

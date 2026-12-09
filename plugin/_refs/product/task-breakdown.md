@@ -125,7 +125,7 @@ For each story, read the relevant PRD sections, API specification, and code when
 available. Produce tasks per role in the fixed format, each with its rubric
 breakdown, concrete work items and testable done criteria. Map each G2
 requirement for each selected role to a task or an exclusion with a reason.
-Leave `suggested_assignee` empty or omit it until G5.
+Use the authoring checks in `_refs/product/task-format.md`. Resolve each source contradiction and review `result.warnings` for each draft. Leave `suggested_assignee` empty or omit it until G5.
 
 **Stop:** fix every error before showing the drafts.
 
@@ -184,8 +184,7 @@ verified read-back from the tracker write gate below. Report each draft or pendi
 
 Print `result.table` from `check report` verbatim. Then list open actions (missing
 backend tasks, missing PRD sections), print `result.table` from `check sources -` for
-the unreadable sources verbatim, and state the reading mode and every `NOT RUN`
-with its cause.
+the unreadable sources verbatim once per run. Name affected tasks and their concrete unresolved decisions. State the reading mode and every `NOT RUN` with its cause.
 
 **Stop:** the run ends here.
 

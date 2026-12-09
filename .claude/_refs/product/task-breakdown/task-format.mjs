@@ -5,6 +5,7 @@ import { isSafeProjectSegment } from '../../shared/artifact-paths.mjs';
 import { BLOCK_IDS, CALLOUT_ORDER, CAPABILITIES, presentationDrift, taskPresentationData } from '../../shared/output-presentation.mjs';
 import { exactDigest } from './identity.mjs';
 import { scanSecrets, verifyWritePlan } from './safety.mjs';
+import { assessTaskContent } from './task-quality.mjs';
 import { effectiveRubricWeights, scoreTask } from './sizing.mjs';
 import { RICH_NODE_TYPES_V1, renderTaskV1, taskHeadingV1 } from './task-render-v1.mjs';
 import { findFencedBlocks, humanTextEnd, machineDataWrapper } from '../../shared/context-block.mjs';
@@ -133,7 +134,7 @@ function validateConfidence(confidence, errors) {
 
 function validTaskPresentation(selection) {
   const knownBlock = (id) => BLOCK_IDS.task.includes(id);
-  return selection?.version === 1 && selection.kind === 'task' && ['compact', 'standard', 'lanes'].includes(selection.layout)
+  return selection?.version === 1 && selection.kind === 'task' && ['compact', 'standard', 'lanes', 'work-first'].includes(selection.layout)
     && Array.isArray(selection.blocks) && selection.blocks.every((block) => knownBlock(block?.id))
     && Array.isArray(selection.callouts) && selection.callouts.every((group) =>
       CALLOUT_ORDER.includes(group?.severity) && Array.isArray(group.blocks) && group.blocks.every(knownBlock))
@@ -406,7 +407,11 @@ export function taskRenderOptions(data, task, rendering = {}) {
     checkbox_supported: rendering.checkbox_supported !== false };
 }
 
-export function taskPresentationInput(data, task, rendering) {
+export function taskPresentationInput(data, task, rendering = {}) {
+  // The stored layout is part of an approval. A newly selected project layout applies to new selections.
+  if (task.presentation) {
+    rendering = { ...rendering, task_layout: task.presentation.layout === 'work-first' ? 'work-first' : undefined };
+  }
   return { kind: 'task', data: taskPresentationData(task, taskRenderOptions(data, task, rendering)), rendering, thresholds: rendering.thresholds };
 }
 
@@ -543,6 +548,7 @@ export function validateTasksDocument(text, { project_slug: projectSlug, scope, 
   rubric_proof: expectedRubric, require_rubric_proof: requireRubricProof = false, rendering } = {}) {
   const parsed = parseTasksDocument(text, { rendering });
   const errors = [...parsed.errors];
+  const warnings = [];
   const { frontmatter, data } = parsed;
   let rubricProof;
   let unitWeights = false;
@@ -612,6 +618,11 @@ export function validateTasksDocument(text, { project_slug: projectSlug, scope, 
       }
     });
     errors.push(...coverageErrors(data.coverage ?? {}, tasks, stage, inventory));
+    if (stage) {
+      const quality = assessTaskContent(tasks, inventory);
+      errors.push(...quality.errors);
+      warnings.push(...quality.warnings);
+    }
     const ticketKeys = new Set();
     for (const [id, mapping] of Object.entries(data.tickets ?? {})) {
       if (!seen.has(id)) errors.push(issue('TICKET_UNKNOWN_TASK', `data.tickets.${id}`, 'ticket mapping must point to a task of this document'));
@@ -664,7 +675,7 @@ export function validateTasksDocument(text, { project_slug: projectSlug, scope, 
   for (const finding of scanSecrets(String(text ?? ''), { source: 'tasks-document' }).findings) {
     errors.push(issue('SECRET_VALUE_FORBIDDEN', `line ${finding.line}`, `a ${finding.kind} value must not be stored`));
   }
-  return { valid: errors.length === 0, errors, frontmatter, data, write_plans: parsed.write_plans, sibling_ticket_keys: [...siblingTicketKeys],
+  return { valid: errors.length === 0, errors, warnings, frontmatter, data, write_plans: parsed.write_plans, sibling_ticket_keys: [...siblingTicketKeys],
     ...(rubricProof === undefined ? {} : { rubric_proof: rubricProof }) };
 }
 

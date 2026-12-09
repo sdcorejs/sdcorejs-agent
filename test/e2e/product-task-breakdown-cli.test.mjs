@@ -1687,3 +1687,198 @@ test('native pre-write names the missing host capability and atomic guard for th
     } finally { cleanup(env); }
   }
 });
+
+test('G7 applies the configured readable ADF marker and distinguishes formatting drift after the write', () => {
+  const env = fixture();
+  try {
+    writeMarkerConfig(env, 'readable');
+    const input = nativeInput('update');
+    const before = input.current[UPDATE_ID];
+    const legacy = kind => ({ type: 'paragraph', content: [{ type: 'text', text: `[sdcorejs:task-breakdown:${kind} id=${UPDATE_ID}]` }] });
+    before.content.content.push(legacy('begin'), { type: 'paragraph', content: [{ type: 'text', text: 'Prior task' }] }, legacy('end'));
+    const original = nativePreview(env, input);
+    assert.equal(original.status, 0);
+    assert.match(JSON.stringify(original.output.result.capture.operations[0].request.payload.content), /sdcorejs:task-breakdown:begin/u);
+    input.ops[0].migrate_markers = true;
+    assert.notEqual(nativePreview(env, input).output.result.digest, original.output.result.digest);
+    const session = nativeSession(env, input);
+    assert.deepEqual(session.capture.operations[0].marker_migration, {from: 'text', to: 'readable'});
+    const tracker = new MemoryTracker();
+    tracker.tickets.set(before.id, structuredClone(before));
+    blocked(session.check('pre-write', UPDATE_ID, {ticket: { ...before, revision: 'new-revision' }}), 'draft');
+    const ack = tracker.apply(session.check('pre-write', UPDATE_ID, { ticket: before }));
+    const ticket = structuredClone(tracker.tickets.get(before.id));
+    const marker = ticket.content.content.find(node => node.content?.[0]?.text?.startsWith('sdcorejs ▸ '));
+    assert.ok(marker);
+    assert.equal(session.check('post-write', UPDATE_ID, {ticket, ack}).output.result.status, 'verified');
+    const changedBody = structuredClone(ticket);
+    const heading = changedBody.content.content.find(node => node.type === 'heading');
+    assert.ok(heading);
+    heading.attrs.level = 6;
+    assert.ok(codes(session.check('post-write', UPDATE_ID, {ticket: changedBody, ack})).includes('RENDER_DRIFT'));
+    delete marker.content[0].marks;
+    const result = session.check('post-write', UPDATE_ID, {ticket, ack});
+    assert.equal(result.output.result.mapping, undefined);
+    assert.ok(codes(result).includes('MARKER_FORMAT_DRIFT'));
+    assert.ok(codes(result).includes('NATIVE_READBACK_MISMATCH'));
+  } finally { cleanup(env); }
+});
+
+test('work-first requires a versioned opt-in and exposes staged quality warnings for file and stdin', () => {
+  const env = fixture();
+  try {
+    const configPath = '.sdcorejs/projects/demo/task-breakdown.config.md';
+    for (const options of [['  task_layout: work-first'], ['  presentation: 1', '  task_layout: future']]) {
+      writePresentationConfig(env, ['rendering:', ...options]);
+      assert.ok(codes(cli(env, withRoot(env, 'project', configPath))).includes('RENDERING_INVALID'));
+    }
+    writePresentationConfig(env, ['rendering:', '  presentation: 1', '  task_layout: work-first']);
+    const historical = readFileSync(path.join(env.root, env.tasks), 'utf8');
+    assert.equal(renderDraft(env, data()).output.result.document, historical);
+    const input = stagedScope();
+    const draft = stagePreview(env, 'draft', input);
+    assert.equal(draft.status, 0, JSON.stringify(draft.output.errors));
+    assert.ok(draft.output.result.data.tasks.every(task => task.presentation.layout === 'work-first'));
+    assert.ok(draft.output.result.warnings.length > 0);
+    writeFileSync(path.join(env.root, env.tasks), draft.output.result.document);
+    const saved = cli(env, withRoot(env, 'tasks', env.tasks, '--stage', 'draft'), { inventory: input.inventory });
+    assert.deepEqual(saved.output.result.warnings, draft.output.result.warnings);
+  } finally { cleanup(env); }
+});
+
+function storyScopeWithCriteria() {
+  const scope = stagedScope();
+  const task = scope.data.tasks[1];
+  scope.data.language = 'en';
+  scope.inventory.requirements[1].criteria = ['AC-001', 'refund-eligible'];
+  scope.data.coverage.requirements = structuredClone(scope.inventory.requirements);
+  task.sections.find(section => section.key === 'done_criteria').content =
+    '- [ ] AC-001: The missing date shows an em dash.\n- [x] refund-eligible: The refund is offered once.';
+  return scope;
+}
+
+test('G4 and native G7 retain only the visible, source-linked child ACs of a covered story on reopen', () => {
+  const env = fixture();
+  try {
+    writePresentationConfig(env, ['rendering:', '  presentation: 1', '  task_layout: work-first', '  checkbox_supported: true']);
+    const input = storyScopeWithCriteria();
+    input.data.tasks[0].sections.find(section => section.key === 'done_criteria').content = 'The drawer stays open.';
+    const g4 = stagePreview(env, 'draft', input);
+    assert.equal(g4.status, 0, JSON.stringify(g4.output.errors));
+    const g6 = stagePreview(env, 'proposal', { data: g4.output.result.data, inventory: input.inventory }, g4.output.result.rubric_proof);
+    assert.equal(g6.status, 0, JSON.stringify(g6.output.errors));
+    const expected = [
+      ['AC', 'Check', 'Status'],
+      ['AC-001', 'The missing date shows an em dash.', 'Open'],
+      ['refund-eligible', 'The refund is offered once.', 'Done'],
+    ];
+    const markdownRow = row => '| ' + row.join(' | ') + ' |';
+    for (const result of [g4, g6]) {
+      const visible = result.output.result.document.split('```json sdcorejs-task-breakdown')[0];
+      for (const row of expected) assert.ok(visible.includes(markdownRow(row)), markdownRow(row));
+      assert.ok(!visible.includes('| US-1 |') && visible.includes('The drawer stays open.'));
+    }
+    const file = path.join(env.root, env.tasks);
+    for (const format of ['text', 'rich-json']) {
+      writeFileSync(file, g6.output.result.document);
+      assert.equal(cli(env, withRoot(env, 'tasks', env.tasks)).status, 0);
+      const create = nativeInput();
+      create.ops[0].format = format;
+      const session = nativeSession(env, create, 'child-' + format, ['--rubric-proof', g4.output.result.rubric_proof]);
+      const result = session.check('pre-write', CREATE_ID, { inventory: new MemoryTracker().inventory() });
+      assert.equal(result.status, 0, JSON.stringify(result.output.errors));
+      const content = result.output.result.request.payload.content;
+      if (format === 'text') {
+        for (const row of expected) assert.ok(content.includes(markdownRow(row)));
+      } else {
+        const table = content.content.find(node => node.type === 'table' && node.content[0].content[0].content[0].content[0].text === 'AC');
+        assert.ok(table);
+        const cells = table.content.map(row => row.content.map(cell => cell.content[0].content.map(node => node.text).join('')));
+        assert.deepEqual(cells, expected);
+      }
+    }
+  } finally { cleanup(env); }
+});
+
+test('G4 uses current G2 evidence for source diagnostics and preserves withheld and narrow assignments', () => {
+  const env = fixture();
+  try {
+    const input = storyScopeWithCriteria();
+    const task = input.data.tasks[1];
+    const field = task.sections.find(section => section.key === 'done_criteria');
+    const source = { source_ref: 'Approved returns specification, revision 3', criteria: ['AC-002'],
+      api_operations: ['GET /unconfirmed'], fields: ['unconfirmedField'] };
+    input.inventory.task_sources = { [CREATE_ID]: source };
+    const rejectedCodes = new Set(['AC_SOURCE_ID', 'API_UNSPECIFIED', 'FIELDS_UNLISTED']);
+    const diagnostic = result => result.output.result.warnings.filter(w => w.path.startsWith('tasks[1].') && rejectedCodes.has(w.code));
+    for (const state of [{status:'proposed'}, {status:'stale'}, {authority:'draft'}]) {
+      input.inventory.task_sources[CREATE_ID] = { ...source, ...state };
+      const checked = stagePreview(env, 'draft', input);
+      assert.equal(checked.status, 0, JSON.stringify(checked.output.errors));
+      assert.deepEqual(diagnostic(checked), []);
+    }
+    field.content = 'An absent date shows an em dash.';
+    assert.ok(diagnostic(stagePreview(env, 'draft', input)).some(w => w.code === 'AC_SOURCE_ID'), 'the accepted parent still supplies its criteria');
+    for (const sourceState of [{}, {status:'verified'}]) {
+      input.inventory.task_sources[CREATE_ID] = { ...source, ...sourceState };
+      const checked = stagePreview(env, 'draft', input);
+      assert.equal(checked.status, 0);
+      assert.deepEqual(new Set(diagnostic(checked).map(w => w.code)), rejectedCodes);
+    }
+    input.inventory.task_sources[CREATE_ID] = { source_ref: source.source_ref, criteria: [] };
+    assert.deepEqual(diagnostic(stagePreview(env, 'draft', input)), [], 'an empty assignment withholds parent ACs');
+    input.inventory.task_sources[CREATE_ID].criteria = ['refund-eligible'];
+    field.content = '- refund-eligible: The refund is offered once.';
+    assert.deepEqual(diagnostic(stagePreview(env, 'draft', input)), [], 'an explicit subset keeps sibling outcomes out');
+  } finally { cleanup(env); }
+});
+
+test('work-first staging preserves mixed prose, extra evidence columns and already approved AC bytes', () => {
+  const env = fixture();
+  try {
+    writePresentationConfig(env, ['rendering:', '  presentation: 1', '  task_layout: work-first', '  checkbox_supported: true']);
+    const input = storyScopeWithCriteria();
+    const done = task => task.sections.find(section => section.key === 'done_criteria');
+    const old = done(input.data.tasks[1]).content;
+    for (const original of [
+      '- [ ] AC-001: Check `createdAt`.\n\nUse the signed-off UTC snapshot.  \n',
+      '| AC | Check | Layer | Evidence |\n|---|---|---|---|\n| AC-001 | Null date | unit | Signed-off snapshot |',
+    ]) {
+      done(input.data.tasks[1]).content = original;
+      const draft = stagePreview(env, 'draft', input);
+      assert.equal(draft.status, 0, JSON.stringify(draft.output.errors));
+      assert.equal(done(draft.output.result.data.tasks[1]).content, original);
+    }
+
+    const marked = '- [x] `AC-001`: Compare `createdAt` with the [example](https://example.test/dates).';
+    done(input.data.tasks[1]).content = marked;
+    const draft = stagePreview(env, 'draft', input).output.result;
+    const normalized = done(draft.data.tasks[1]).content;
+    assert.ok(normalized.includes('| AC-001 | Compare `createdAt` with the [example](https://example.test/dates). | Done |'));
+    const again = stagePreview(env, 'proposal', { data:draft.data, inventory:input.inventory }, draft.rubric_proof);
+    assert.equal(again.status, 0, JSON.stringify(again.output.errors));
+    assert.equal(again.output.result.document, draft.document, 'restaging preserves the reviewed workspace bytes');
+
+    // Approve the earlier checklist without a child assignment. Learning the child labels later cannot rewrite that region.
+    done(input.data.tasks[1]).content = old;
+    const previous = structuredClone(input);
+    delete previous.inventory.requirements[1].criteria;
+    delete previous.data.coverage.requirements[1].criteria;
+    const before = stagePreview(env, 'draft', previous).output.result;
+    assert.equal(done(before.data.tasks[1]).content, old);
+    const file = path.join(env.root, env.tasks);
+    writeFileSync(file, before.document);
+    const operation = nativeInput();
+    const session = nativeSession(env, operation, 'approved-checklist', ['--rubric-proof', before.rubric_proof]);
+    const preflight = () => session.check('pre-write', CREATE_ID, {inventory:new MemoryTracker().inventory()});
+    const approved = preflight();
+    assert.equal(approved.status, 0, JSON.stringify(approved.output.errors));
+    const replay = stagePreview(env, 'proposal', {data:before.data, inventory:input.inventory, write_plans:[session.block]}, before.rubric_proof);
+    assert.equal(replay.status, 0, JSON.stringify(replay.output.errors));
+    assert.equal(done(replay.output.result.data.tasks[1]).content, old);
+    writeFileSync(file, replay.output.result.document);
+    const after = preflight();
+    assert.equal(after.status, 0, JSON.stringify(after.output.errors));
+    assert.deepEqual(after.output.result.request, approved.output.result.request);
+  } finally { cleanup(env); }
+});

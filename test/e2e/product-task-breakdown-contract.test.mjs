@@ -58,6 +58,7 @@ import {
 import {
   allocateSequence,
   buildTaskId,
+  compareMergedTickets,
   detectTicketDrift,
   fingerprint,
   mergeOwnedRegion,
@@ -719,4 +720,33 @@ test('the published Jira adoption recipe is valid and selects the documented dia
   assert.ok(layout.fallbacks.some(b => b.id === 'state-diagram'));
   assert.ok(!layout.fallbacks.some(b => b.capability === 'callouts'));
   assert.match(section, /remove .rendering\.presentation./i);
+});
+
+test('readable task markers preserve old and foreign content and migrate only an explicitly selected pair', () => {
+  const id = 'example/EX-2/fe/01';
+  const fields = { task_id: id, content: 'Fresh scope', style: 'readable', language: 'vi' };
+  const appended = mergeOwnedRegion('Operator note', fields).text;
+  assert.match(appended, /^sdcorejs ▸ example\/EX-2\/fe\/01 · .+$/mu);
+  assert.match(appended, /^sdcorejs ◂ example\/EX-2\/fe\/01$/mu);
+  assert.equal(parseOwnedRegions(appended)[0].content, fields.content);
+  const old = mergeOwnedRegion('Operator note', { ...fields, content: 'Old scope', style: 'text' }).text;
+  assert.match(mergeOwnedRegion(old, fields).text, /\[sdcorejs:task-breakdown:begin/u);
+  assert.equal(mergeOwnedRegion(old, { ...fields, migrate_markers: true }).text, appended);
+  const inline = old.replace('Operator note\n\n[', 'Operator note [') + ' signed by reader';
+  assert.throws(() => mergeOwnedRegion(inline, { ...fields, migrate_markers: true }), /own lines/u);
+  assert.throws(() => parseOwnedRegions(appended.replace('sdcorejs ◂ ' + id, '[sdcorejs:task-breakdown:end id=' + id + ']')));
+  assert.throws(() => parseOwnedRegions(appended.replaceAll(id, 'bad-id')));
+  assert.throws(() => parseOwnedRegions(appended + '\n' + appended));
+  const foreign = mergeOwnedRegion('Keep these notes', { task_id: 'example/EX-3/qa/01', content: 'Foreign work', style: 'html-comment' }).text;
+  assert.equal(mergeOwnedRegion(foreign + '\n' + old, { ...fields, migrate_markers: true }).text, foreign + '\n' + appended);
+  const english = mergeOwnedRegion('', { ...fields, language: 'en' }).text;
+  assert.notEqual(english.split('\n')[0], appended.split('\n')[2]);
+  assert.equal(parseOwnedRegions(english.replace(/ · [^\n]+/u, ' · edited hint'))[0].task_id, id);
+  const rich = mergeTicketContent({ ...fields, format: 'rich-json', content: [], current: null }).current;
+  assert.equal(rich.content[0].content.length, 1);
+  assert.equal(rich.content[0].content[0].text, appended.split('\n')[2]);
+  assert.equal(rich.content[0].content[0].marks[0].type, 'textColor');
+  const different = structuredClone(rich);
+  delete different.content[0].content[0].marks;
+  assert.deepEqual(compareMergedTickets({ format: 'rich-json', expected: rich, current: different, task_id: id, ignore_attrs: ['localId'] }), {changed:true,regions:['inside']});
 });
