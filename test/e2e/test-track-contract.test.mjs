@@ -170,6 +170,74 @@ test('bounded Test requests keep v2 identities and full consumers escalate', asy
   assert.ok(broad.test_context.runner.refs_loaded.includes('_refs/shared/test-context.md'));
 });
 
+test('risk proof lives in the referenced scope step before authoring', async () => {
+  const readSource = (path) => readLiteral(new URL(path, repoRoot), 'utf8');
+  const skill = await readSource('skills/tracks/test/sdcorejs-test.md');
+  const workflow = await readSource('_refs/shared/test-workflow.md');
+  const scope = await readSource('_refs/shared/test-scope-and-coverage.md');
+  assert.doesNotMatch(skill, /## Prove the affected risk|server clamps/iu);
+  assert.match(workflow, /before authoring[^\n]*test-scope-and-coverage\.md#risk-to-test-adequacy/iu);
+  assert.ok(workflow.indexOf('#risk-to-test-adequacy') < workflow.indexOf('Run the narrowest relevant command'));
+  const risk = scope.split('## Risk-to-test adequacy\n')[1];
+  for (const signal of ['N-1', 'N+1', 'last record', 'server clamp', 'later-page', 'unauthenticated',
+    'wrong permission', 'wrong owner', 'cross-tenant', 'mutation', 'assertion', 'formatting-only', 'revision']) {
+    assert.ok(risk.toLowerCase().includes(signal.toLowerCase()), signal);
+  }
+});
+
+test('every public Test action has a distinct natural request at the installed entry', async () => {
+  const entry = await readLiteral(new URL('plugin/skills/sdcorejs-test/SKILL.md', repoRoot), 'utf8');
+  const table = entry.split('## Choose an action\n')[1].split('`ui-evidence-capture`')[0];
+  assert.match(table, /Example request/u);
+  const examples = [...table.slice(table.indexOf('|---')).matchAll(/^\| `([\w-]+)` \| [^|\n]+ \| ([^|\n]+) \|$/gmu)];
+  assert.equal(examples.length, 10);
+  assert.equal(new Set(examples.map(match => match[2])).size, 10);
+  for (const [, action, example] of examples) assert.ok(!example.includes(action), example);
+});
+
+test('blind bilingual Test routing uses the installed catalog and scores observations separately', async () => {
+  const { prepare, score, loadExpected } = await import('../../authoring/evals/test-actions/evaluate.mjs');
+  const packet = await prepare(new URL('plugin/skills/sdcorejs-test/SKILL.md', repoRoot));
+  const expected = await loadExpected();
+  assert.equal(packet.cases.length, 20);
+  assert.equal(new Set(packet.cases.map(row => row.id)).size, 20);
+  assert.match(packet.entry_sha256, /^[a-f0-9]{64}$/u);
+  const pack = await loadSkillPack(repoRoot);
+  const installed = { sourceSkills: pack.pluginMirrorSkills };
+  // This scenario starts at Test. Initial catalog selection and any final
+  // transfer from Test to Debug are different observations.
+  const direct = packet.cases.map(row => ({ ...row, prompt: 'sdcorejs-test ' + row.prompt,
+    expectedSkill: 'sdcorejs-test' }));
+  for (const row of runPromptEval(installed, direct)) assert.equal(row.actualSkill, row.expectedSkill, row.id);
+  const locales = new Map();
+  for (const row of packet.cases) {
+    assert.deepEqual(Object.keys(row).sort(), ['id', 'language', 'prompt']);
+    const action = expected[row.id].action;
+    assert.ok(!row.prompt.toLowerCase().includes(action), row.prompt);
+    const seen = locales.get(action) ?? [];
+    seen.push(row.language);
+    locales.set(action, seen);
+  }
+  assert.equal(locales.size, 10);
+  for (const languages of locales.values()) assert.deepEqual(languages.sort(), ['en', 'vi']);
+  // Synthetic observations exercise scoring only. Never record these as a model run.
+  const ideal = Object.entries(expected).map(([id, value]) => ({ id, ...value }));
+  const makeReceipt = (answers) => ({ entry_sha256: packet.entry_sha256, cases_sha256: packet.cases_sha256, answers });
+  assert.equal(score(packet, expected, makeReceipt(ideal)).exact, 20);
+  const first = ideal[0];
+  const changes = { owner: 'other', action: 'other', output: 'other', run: !first.run,
+    edit_tests: !first.edit_tests, edit_source: !first.edit_source };
+  for (const [field, change] of Object.entries(changes)) {
+    const report = score(packet, expected, makeReceipt([{ ...first, [field]: change }, ...ideal.slice(1)]));
+    assert.equal(report.exact, 19, field);
+    assert.deepEqual(report.mismatches, [{ id: first.id, fields: [field] }]);
+  }
+  assert.throws(() => score(packet, expected, makeReceipt([...ideal, first])), /duplicate/iu);
+  assert.throws(() => score(packet, expected, makeReceipt(ideal.slice(1))), /missing/iu);
+  assert.throws(() => score(packet, expected, makeReceipt([{ ...first, id: 'extra' }, ...ideal.slice(1)])), /unknown/iu);
+  assert.throws(() => score(packet, expected, { entry_sha256: 'stale', answers: ideal }), /hash/iu);
+});
+
 test('test context v2 separates lifecycle status from multi-run evidence', async () => {
   const context = await readRepoFile('_refs/shared/test-context.md');
 

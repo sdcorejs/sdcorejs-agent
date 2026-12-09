@@ -136,8 +136,8 @@ module release check.
    and nearby tests. The existing project command is the source of truth.
 2. Resolve the correct workspace/cwd. Never invent a command, package manager,
    threshold, service, seed, browser install, auth bypass, or database reset.
-3. Map requirements and risks before authoring. Prefer the smallest level that
-   proves behavior; use server/API denial for authorization boundaries. For an
+3. Before authoring, apply `_refs/shared/test-scope-and-coverage.md#risk-to-test-adequacy`.
+   Map the actual trigger to a test that observes its consequence. For an
    approved plan, preserve `plan_context.validation_map` exactly.
 4. For state changes, prove run ownership and idempotent cleanup first. Block
    unsafe staging/production effects and real email, SMS, or payments.

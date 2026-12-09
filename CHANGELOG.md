@@ -7,6 +7,8 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+-  Test distinguishes writing coverage, planning, UAT cases, running tests and diagnosing supplied output. Examples cover the ten actions, with evidence for the affected risk in the coverage guide.
+
 -  Design offers distinct routes for spacing fixes, exploration, full handoff and legacy migration. A rendered inspection and explicit user approval record what was actually seen and accepted.
 
 -  A single local unit run, supplied failure log or small code review opens only its relevant guidance. Test and Review still send complete, freshness-checked evidence to downstream consumers when a handoff is requested.

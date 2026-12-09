@@ -4,6 +4,7 @@
 
 - [Scope inputs](#scope-inputs)
 - [Risk matrix](#risk-matrix)
+- [Risk-to-test adequacy](#risk-to-test-adequacy)
 - [Coverage matrix](#coverage-matrix)
 - [Status rules](#status-rules)
 - [Parallel ownership](#parallel-ownership)
@@ -48,9 +49,27 @@ Choose tests from observable risk rather than a fixed stack checklist.
 | Requirement sign-off | UAT | evidence link or explicit manual result |
 | Guide screenshot | `ui-evidence-capture` | provenance, PII screening, artifact closure |
 
-Test authorization at the server/API boundary when it exists. A hidden or
-disabled control is useful UI behavior evidence, but is not proof that an
-unauthorized request is denied.
+## Risk-to-test adequacy
+
+Trace the finding or changed behavior to its trigger, expected failure, assertion,
+case ID and exact command on the current revision/diff. Use the smallest layer
+that observes the consequence. A formatting-only change with no behavior risk
+needs no new tests.
+
+- **Complete data.** Determine the effective bound `N`, including configured
+  caps and server clamps. Check the exact results, last record and order at
+  N-1, N and N+1. Exercise continuation and later-page errors. A correct
+  page size alone proves only the request shape.
+- **Protection.** Call the real enforcement boundary with unauthenticated,
+  wrong permission, wrong owner and cross-tenant identities. Keep a permitted
+  identity as a control. A hidden control proves only UI visibility.
+- **Sensitivity.** For a targeted mutation that removes continuation or
+  enforcement, confirm that the relevant behavior assertion fails. An import,
+  build or setup failure leaves this check unproved.
+
+Distinguish unit/contract results, executable fixture/integration runs and
+fresh reviewer evidence. Preserve negative controls and current case/run IDs.
+Unknown or stale results remain evidence gaps.
 
 ## Coverage matrix
 
@@ -91,14 +110,3 @@ artifacts. Assign one auth setup writer per persona/environment state.
 The coordinator merges case IDs, coverage rows, run IDs, artifact contexts, and
 shared configuration after deterministic fan-in without dropping prior
 evidence. Global verification and any Git handoff happen only after fan-in.
-
-## Risk-to-test adequacy
-
-A green unrelated suite or assertion on pageSize cannot prove all data arrived.
-Trace finding -> trigger -> expected failure -> assertion -> case -> exact command
-and current source/diff. Use a dataset beyond the bound, verify last record and
-set/order, and exercise server clamps/continuation/error paths. For authorization,
-exercise the server boundary with owner/tenant/permission denial. Confirm a
-mutation removing the relevant behavior is killed by that assertion. Distinguish
-unit/contract, executable fixture/integration and fresh reviewer evidence; their
-results are not interchangeable. Unknown or stale runs remain evidence gaps.

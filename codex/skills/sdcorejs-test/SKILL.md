@@ -16,20 +16,20 @@ Choose the requested test action and scope before loading its references. Locali
 
 ## Choose an action
 
-Pick exactly one public action:
+Choose the requested output and respect any limit on running commands or editing files. If two actions would produce different results and the request leaves that choice open, ask one focused question.
 
-| `test_action` | Boundary |
-|---|---|
-| `run-only` | Discover and run existing commands; no edits. |
-| `write-tests` | Edit scoped tests/fixtures; discovery only, no run. |
-| `write-and-run` | Edit scoped tests, then run focused discovered commands. |
-| `test-plan-readonly` | Read-only risk, case, and command plan. |
-| `coverage-audit` | Read-only current coverage and requirement gaps unless tests are requested. |
-| `uat-cases` | Produce requested UAT cases/checklists; no source implementation. |
-| `tdd-red` | Write the smallest failing test and prove RED; no production code. |
-| `tdd-cycle` | RED, minimal GREEN implementation, then refactor and verify. |
-| `failing-output-triage` | Explain/classify sanitized output without edits. |
-| `debug-handoff` | Stop and transfer fix/root-cause work to `sdcorejs-debug`. |
+| `test_action` | Boundary | Example request |
+|---|---|---|
+| `run-only` | Run existing tests and return the result. | Run the existing invoice unit tests. |
+| `write-tests` | Edit scoped tests or fixtures. Discovery only. | Add invoice tests for zero totals. I’ll run them myself. |
+| `write-and-run` | Edit scoped tests, execute them and report the result. | Add invoice tests for zero totals and run them. |
+| `test-plan-readonly` | Plan future coverage, risks and commands in the response. | Which invoice cases should we test next, and how? |
+| `coverage-audit` | Compare existing tests and evidence with expected behavior. | Which invoice rules do our current tests leave uncovered? |
+| `uat-cases` | Deliver human acceptance steps and expected results. | Give billing staff a UAT checklist they can follow before sign-off. |
+| `tdd-red` | Write a test and prove it fails for the intended behavior. | Show the failing rounding test and stop there. |
+| `tdd-cycle` | Prove RED, implement minimal GREEN, then refactor and verify. | Start with a failing rounding test, make it pass and tidy up. |
+| `failing-output-triage` | Explain the supplied sanitized failure. | Explain the assertion in this invoice test log. |
+| `debug-handoff` | Transfer root-cause investigation or repair to `sdcorejs-debug`. | Investigate why the invoice test fails and fix the cause. |
 
 `ui-evidence-capture` is a direct/internal evidence action for documentation,
 ship, or an explicit capture request. It is not a general routing target.
@@ -59,17 +59,3 @@ For material UI work, verify the running screen against `../_refs/shared/ui-self
 Read `../_refs/shared/test-workflow.md` for all remaining actions, or when promoting a local result for Review, Product, Ship or another consumer. Preserve the exact command, owner, revision, run/case identity, execution status and environment. Open `../_refs/shared/test-context.md` for the typed handoff and pass v2 context, status and evidence through `context.pass`. Reuse observations while current, rerun under existing authority when needed, or report missing proof. Never infer an approved plan/map from a passing local unit or a supplied log. For governed acceptance use `../_refs/shared/validation-map.md` and the existing `convergence_evidence_refs`.
 
 For AI-agent, Simplify or parallel handoffs, load the matching section in `../_refs/shared/test-downstream-context.md`. When creating durable artifacts, apply `../_refs/shared/artifact-lifecycle.md` and emit `artifact_context`. Read-only actions leave the repository untouched. Follow `../_refs/shared/runtime-protocols.md` at the applicable runtime transitions.
-
-## Prove the affected risk
-
-When testing review or a small fix, map the actual failure trigger to the smallest
-layer that observes its consequence. Reuse the approved validation-map and test
-context; do not introduce a parallel coverage enum. For complete-data claims,
-derive the effective cap N and assert exact results/final IDs at N-1, N and N+1,
-including configured caps, server clamps and later-page errors.
-For protection, call the real enforcement boundary with unauthenticated, wrong
-permission, wrong owner and cross-tenant identities. UI visibility is not denial.
-A targeted mutation removing continuation or enforcement must fail the relevant
-assertion, not an import/build/setup step. Preserve negative controls, current
-revision/diff, exact command and test case IDs. Do not require new tests for a
-formatting-only change with no behavior risk.
