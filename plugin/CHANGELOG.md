@@ -7,6 +7,8 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+-  Maintainers can run the startup-hook, tagged-archive and thumbnail-loader regression tests with Windows command paths and a supported Python launcher.
+
 - Review exposes report creation separately from editing code in Claude Code. The report has one gate column and distinguishes the built-in Angular Core UI rubric from a project-defined rubric.
 
 - Design keeps exploratory drafts in the conversation. It writes a handoff only when it can verify the approved Spec, Plan and their canonical paths.
