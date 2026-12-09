@@ -67,9 +67,9 @@ review_context:
 ```
 
 ## Findings
-| ID | Severity/Gate | Dimension | File/Line or Artifact Locator | Repository/Module | Issue | Evidence | Impact | Required fix | Repair tier | Gate |
-|---|---|---|---|---|---|---|---|---|---|
-| R1 | High/REQUIRED | security | src/auth.guard.ts:42 | repo-id / module-id | Missing permission check | redacted/summarized evidence | Unauthorized access | Add resource permission guard | confirm | REQUIRED |
+| ID | Severity | Dimension | File/Line or Artifact Locator | Repository/Module | Issue | Evidence | Impact | Required fix | Repair tier | Gate |
+|---|---|---|---|---|---|---|---|---|---|---|
+| R1 | High | security | src/auth.guard.ts:42 | repo-id / module-id | Missing permission check | redacted/summarized evidence | Unauthorized access | Add resource permission guard | confirm | REQUIRED |
 
 ## Strengths
 | File/Line or Scope | What's good | Reuse where |

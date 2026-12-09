@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { CLAUDE_PLUGIN_DOCUMENTATION } from './release.mjs';
 import {
   CANONICAL_BEHAVIOR_ENTRYPOINTS,
+  nativeToolsForSkill,
   validateCapabilityContract,
   validateProviderNeutralText,
 } from '../_refs/harness/runtime-policy.mjs';
@@ -204,7 +205,7 @@ function toClaudeSkill(skill, adapter) {
   if (!normalized.startsWith('---') || frontmatterEnd === -1) return withTrailingNewline(normalized);
   const body = normalized.slice(frontmatterEnd + '\n---'.length).replace(/^\r?\n/, '');
   const allowedTools = [...new Set(
-    skill.requiredActions.flatMap((action) => adapter.actions[action]?.native ?? [])
+    skill.requiredActions.flatMap(action => nativeToolsForSkill(adapter.actions[action], skill.name))
   )].sort();
   const toolLine = allowedTools.length > 0 ? `\nallowed-tools: ${allowedTools.join(', ')}` : '';
   return withTrailingNewline(
@@ -442,6 +443,16 @@ async function validateSourcePack(skills, capabilityContract) {
 
   for (const skill of skills) {
     diagnostics.push(...validateSourceSkill(skill, seenNames, requiredActions));
+  }
+
+  for (const adapter of Object.values(capabilityContract.adapters)) {
+    for (const [action, mapping] of Object.entries(adapter.actions)) {
+      for (const name of Object.keys(mapping.native_by_skill ?? {})) {
+        if (!skills.some(skill => skill.name === name && skill.requiredActions.includes(action))) {
+          diagnostics.push(`native_by_skill references a missing skill or undeclared action: ${name} / ${action}`);
+        }
+      }
+    }
   }
 
   diagnostics.push(...await validateReferencedRefs(skills));

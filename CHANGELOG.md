@@ -7,6 +7,8 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- Review exposes report creation separately from editing code in Claude Code. The report has one gate column and distinguishes the built-in Angular Core UI rubric from a project-defined rubric.
+
 - Design keeps exploratory drafts in the conversation. It writes a handoff only when it can verify the approved Spec, Plan and their canonical paths.
 
 ## 1.1.5 — 2026-12-03

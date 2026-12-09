@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-review
-description: Read-only review/audit for every central-registry track. Reviews code/artifacts, correctness, security, accessibility, performance, ownership, consistency, evidence and traceability. Checks parallel opportunities for substantial independent review scopes. Returns findings without writing or auto-repair. Runtime-localized.
+description: Read-only review/audit of code and artifacts across registry tracks. Scoring uses a Core UI Angular or repo-defined rubric. Checks correctness, security, accessibility, performance, ownership, consistency and traceability. Assesses parallel opportunities for substantial independent scopes. Returns findings without auto-repair. Runtime-localized.
 required-actions: artifact.read, artifact.write, context.pass, verification.run, progress.create, progress.update, user.choose
 ---
 
@@ -188,12 +188,10 @@ review, do not load this contract and record
 
 - Default mode is `quick-table` or `table`.
 - Angular/NestJS code quick reviews may use table mode.
-- Scored review is currently supported only for `core-ui-angular` and
-  `legacy-core-ui-angular` using `_refs/angular/review-code.md`.
-- For `plain-angular`, `sdcorejs-nestjs`, `plain-nestjs`,
-  `nextjs-build-website`, `plain-nextjs`, and `general`, state that scored mode
-  is unavailable unless a repo-defined rubric exists, then run table mode
-  unless the user asks to stop.
+- For a scored request, use the built-in rubric in `_refs/angular/review-code.md`
+  for `core-ui-angular` and `legacy-core-ui-angular`. For another profile,
+  use a repo-defined rubric when it covers the requested scope. If no rubric
+  applies, explain the gap and run table mode unless the user asks to stop.
 
 ## Step 2 - Load Applicable References
 
@@ -297,7 +295,8 @@ Security redaction is mandatory:
    patterns, exceptions, deprecations, and stale/conflicted rules. Classify
    concept, role, layer, boundary, ownership, tense, and compatibility first.
 6. Assign stable IDs (`R1`, `R2`, `R3`) and repair tier metadata.
-7. Build the complete `review_context` for the exact downstream consumer and
+7. Emit and validate the risk baseline in `_refs/shared/review-code.md#evidence-backed-risk-baseline`, preserving dimensions and evidence limitations.
+8. Build the complete `review_context` for the exact downstream consumer and
    pass it through `context.pass`. Show the user a localized projection with
    every finding, strength, N/A dimension/ref, and verification gap.
 
@@ -347,7 +346,8 @@ Reply with `1`, `2`, or `3`.
 ```
 
 Only option `2` may write a review artifact, and only after the user explicitly
-chooses it. Persist it as a change-scoped durable artifact with
+chooses it. Use a new change-scoped report path and preserve existing files.
+Persist it as a change-scoped durable artifact with
 `commit_policy: with-change` when it belongs to the change, then emit
 `artifact_context.required_with_change`. If relationship metadata is
 insufficient, classify it as `conditional` and do not imply Git inclusion.
@@ -403,7 +403,7 @@ Review remains read-only and does not widen the simplification scope.
   selected approved architecture plan when one exists.
 
 ### MUST NOT
-- Edit files.
+- Edit source or overwrite existing files.
 - Silently write `.sdcorejs` artifacts from direct review.
 - Write under `.sdcorejs/conventions/**`, treat a finding as write authorization,
   promote an observed pattern to an accepted rule, or widen a narrow dimension.
@@ -424,5 +424,3 @@ Review remains read-only and does not widen the simplification scope.
 - Repair loop: `sdcorejs-repair-loop`
 - Single-bug root cause: `sdcorejs-debug`
 - Verification: `sdcorejs-ship (verify-before-done mode)`
-
-Emit and validate the risk baseline in `_refs/shared/review-code.md#evidence-backed-risk-baseline`, preserving dimensions and evidence limitations.

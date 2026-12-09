@@ -2,7 +2,7 @@
   "schema_version": 1,
   "adapter": "copilot",
   "source_path": "_refs/harness/capability-contract.json",
-  "source_hash": "sha256:d56e9766ccbbc98360fd42eea6df5aa6578fde5dec29656d74f4141f601c2bcd",
+  "source_hash": "sha256:7ba920a805054d3455c9d2ddfd2fd65800f24433fa0dc21205f50732fb28aa6a",
   "content_hash": "sha256:d908498b2270f412bf1f07d02dbd471d9f3bade8aa98957201df68baeebe81b3",
   "generated_path": ".github/sdcorejs-harness.json",
   "capabilities": {
