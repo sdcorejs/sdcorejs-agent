@@ -5,9 +5,10 @@ import { isSafeProjectSegment } from '../../shared/artifact-paths.mjs';
 import { BLOCK_IDS, CALLOUT_ORDER, CAPABILITIES, presentationDrift, taskPresentationData } from '../../shared/output-presentation.mjs';
 import { exactDigest } from './identity.mjs';
 import { scanSecrets, verifyWritePlan } from './safety.mjs';
-import { assessTaskContent } from './task-quality.mjs';
+import { assessTaskContent, taskPrerequisiteScope } from './task-quality.mjs';
+import { assessTestPrerequisites, formatTestPrerequisites } from '../test-prerequisites.mjs';
 import { effectiveRubricWeights, scoreTask } from './sizing.mjs';
-import { RICH_NODE_TYPES_V1, renderTaskV1, taskHeadingV1 } from './task-render-v1.mjs';
+import { RICH_NODE_TYPES_V1, renderTaskV1, taskHeadingV1, prerequisiteTable } from './task-render-v1.mjs';
 import { findFencedBlocks, humanTextEnd, machineDataWrapper } from '../../shared/context-block.mjs';
 
 export const TASK_SECTION_KEYS = Object.freeze([
@@ -148,8 +149,8 @@ function validStates(states) {
 }
 
 /** Validate one task: header meta plus twelve keyed sections in fixed order, none left blank. */
-export function validateTask(task, { stage } = {}) {
-  const errors = [];
+export function validateTask(task, { stage, inventory } = {}) {
+  const { errors, warnings } = assessTestPrerequisites(task?.test_prerequisites, taskPrerequisiteScope(task ?? {}, inventory));
   if (task?.presentation !== undefined && !validTaskPresentation(task.presentation)) {
     errors.push(issue('PRESENTATION_INVALID', 'presentation', 'store a version 1 task selection from the presentation selector'));
   }
@@ -197,7 +198,7 @@ export function validateTask(task, { stage } = {}) {
       errors.push(issue('SECTION_DETAIL_REQUIRED', `sections.${section.key}`, 'describe the work to perform or a testable outcome for this task'));
     } else if (!isText(section?.content)) errors.push(issue('SECTION_EMPTY', `sections.${String(section?.key)}`, 'write the None label instead of leaving a section blank'));
   }
-  return { valid: errors.length === 0, errors };
+  return { valid: errors.length === 0, errors, ...(warnings.length ? { warnings } : {}) };
 }
 
 /**
@@ -381,24 +382,36 @@ function contentNodes(markdown) {
  */
 export function renderTask(task, { language = 'en', format = 'text', siblings = [], ticket_key: ticketKey = null, checkbox_supported: checkboxSupported = true } = {}) {
   if (task?.presentation?.version === 1) return renderTaskV1(task, { language, format, siblings, ticket_key: ticketKey, checkbox_supported: checkboxSupported });
-  const sections = Array.isArray(task?.sections) ? task.sections : [];
+  const prerequisites = formatTestPrerequisites(task?.test_prerequisites, language);
+  const sections = (Array.isArray(task?.sections) ? task.sections : []).flatMap((section, index) => {
+    const heading = String(index + 1) + '. ' + (sectionLabel(section?.key, language) ?? section?.key);
+    let content = section?.content;
+    if (section?.key === 'sources' && prerequisites?.checked_none) {
+      content = [content, prerequisites.checked_none].filter(Boolean).join('\n\n');
+    }
+    const blocks = [{ heading, content }];
+    if (section?.key === 'confirmations' && prerequisites?.markdown) {
+      blocks.push({ heading: prerequisites.title, content: prerequisites.markdown, cells: prerequisites.cells });
+    }
+    return blocks;
+  });
   if (format === 'rich-json') {
     const nodes = [
       { type: 'heading', attrs: { level: 2 }, content: [textNode(taskHeading(task))] },
       { type: 'bulletList', content: metaLines(task, language).map((line) => ({ type: 'listItem', content: [paragraph(line)] })) },
     ];
-    sections.forEach((section, index) => {
-      nodes.push({ type: 'heading', attrs: { level: 3 }, content: [textNode(`${index + 1}. ${sectionLabel(section?.key, language) ?? section?.key}`)] });
-      nodes.push(...contentNodes(section?.content));
-    });
+    for (const { heading, content, cells } of sections) {
+      nodes.push({ type: 'heading', attrs: { level: 3 }, content: [textNode(heading)] });
+      if (cells) nodes.push(prerequisiteTable(cells));
+      else nodes.push(...contentNodes(content));
+    }
     return nodes;
   }
   if (format !== 'text') throw new TypeError('format must be text or rich-json');
   const parts = [`## ${taskHeading(task)}`, metaLines(task, language).map((line) => `- ${line}`).join('\n')];
-  sections.forEach((section, index) => {
-    parts.push(`### ${index + 1}. ${sectionLabel(section?.key, language) ?? section?.key}`);
-    parts.push(String(section?.content ?? '').replace(/\r\n?/gu, '\n').trim());
-  });
+  for (const { heading, content } of sections) {
+    parts.push('### ' + heading, String(content ?? '').replace(/\r\n?/gu, '\n').trim());
+  }
   return parts.join('\n\n');
 }
 
@@ -590,8 +603,9 @@ export function validateTasksDocument(text, { project_slug: projectSlug, scope, 
     const seen = new Set();
     const retired = new Set((Array.isArray(data.tombstones) ? data.tombstones : []).map((entry) => entry?.task_id));
     tasks.forEach((task, index) => {
-      const taskErrors = validateTask(task, { stage }).errors;
+      const { errors: taskErrors, warnings: taskWarnings = [] } = validateTask(task, { stage, inventory });
       for (const error of taskErrors) errors.push({ ...error, path: `tasks[${index}].${error.path}` });
+      for (const warning of taskWarnings) warnings.push({ ...warning, path: `tasks[${index}].${warning.path}` });
       if (rendering !== undefined && task?.presentation !== undefined && !taskErrors.some(({ code }) => code === 'PRESENTATION_INVALID')) {
         const at = `tasks[${index}].presentation`;
         if (rendering.presentation !== 1) {

@@ -60,3 +60,20 @@ Use the same delivery ID when retrying one exact handoff. Use a separate ID
 for a later final acceptance comment so the append-only marker and readback
 identify each intended operation. Historical plain or presentation-1 plans
 and receipts retain their original bytes, marker, hashes and readback rules.
+
+## Test prerequisites
+
+Supply observed preparations through `validation_evidence.test_prerequisites`.
+Reopen the permission, configuration, data or deployment source for the ticket
+and target environment at preflight and readback. Bind `owner_repository_id`,
+`change_ref`, `source_revision`, `associated_HEAD_or_diff`, `config_fingerprint`,
+`environment_fingerprint`, `environment`, `observed_at` and `rows` to the
+latest verified ticket revision and current test context. Use a UTC ISO
+timestamp for the observation.
+
+Omit the field if preparation has not been checked. Supply an empty `rows`
+list only after checking that nothing is needed. The localized table follows
+the environment link. A checked-empty note goes in the build references.
+An unfinished blocking row keeps its linked criteria pending. A ready blocking
+row needs an identified owner. A changed observation invalidates the frozen
+payload. Task proposals and report prose cannot establish readiness.

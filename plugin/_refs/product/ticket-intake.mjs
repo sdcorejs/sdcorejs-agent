@@ -699,12 +699,14 @@ function behaviorPolicy(policy, evidence, { classifyLevelsPerCriterion = false }
   return { blockers: [...new Set(blockers)], policy: blockers.length ? null : { behaviors: normalized } };
 }
 
-function evidenceHash(evidence) {
+function evidenceHash(evidence, includePrerequisites = false) {
   // Hash only canonical inputs: unrelated convenience fields cannot weaken proof.
   const { validation_map, coverage_matrix, test_evidence, current, decision_coverage } = evidence;
   const verifiedCurrent = current.ui_captures === undefined ? current :
     { ...current, ui_captures: projectUiCaptureManifest(current.ui_captures) };
-  return fingerprint({ validation_map, coverage_matrix, test_evidence, current: verifiedCurrent, decision_coverage });
+  const input = { validation_map, coverage_matrix, test_evidence, current: verifiedCurrent, decision_coverage };
+  if (includePrerequisites && Object.hasOwn(evidence, 'test_prerequisites')) input.test_prerequisites = evidence.test_prerequisites;
+  return fingerprint(input);
 }
 
 function evidenceScopeBlockers(scope, evidence) {
@@ -930,7 +932,7 @@ export function createTicketUpdatePlan(input) {
     artifact_kind: 'ticket-delivery', record_type: 'plan', identity: identity.value, delivery_id: deliveryId, marker,
     owner: 'sdcorejs-product', owner_repository_id: input.snapshot.owner_repository_id, change_ref: input.snapshot.change_ref, commit_policy: 'with-change', redaction_applied: true,
     source: { revision: input.snapshot.revision, source_hash: input.snapshot.source_hash, snapshot_hash: input.snapshot.content_hash, snapshot_path: input.snapshot.path, owner_repository_id: input.snapshot.owner_repository_id, change_ref: input.snapshot.change_ref },
-    evidence_hash: evidenceHash(input.validation_evidence), e2e_policy: policy.policy,
+    evidence_hash: evidenceHash(input.validation_evidence, scoped), e2e_policy: policy.policy,
     payload, payload_hash: fingerprint(payload), implementation_status: implementationStatus,
   };
   const plan = { ...body, plan_hash: fingerprint(body) };

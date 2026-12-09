@@ -55,6 +55,16 @@ Supply optional G2 evidence on the staged command's independent `inventory`, out
 
 Review `result.warnings` by task and section. They flag an echoed section or title, a generic action, siblings claiming the same work and boundary in one role, and a scope or work sentence of eight or more words repeated on three tasks. Confirmed shared checks can be reused. Missing sourced AC IDs, fields and operations prompt a check. An explicit AC row that contradicts the source assignment is an error. Resolve warnings or explain a justified exception at G4.
 
+## Test prerequisites
+
+A task may have a top-level `test_prerequisites` array alongside its twelve sections. Use the shared `_refs/product/test-prerequisites.mjs` contract. Each row records `type` (permission, config, data, job, version, migration or other), `content`, `env`, `owner`, `status` (ready, pending or unknown), `blocks_test` and `ac_refs`. Include only safe identifiers and instructions suitable for the tracker. Identify the test role or fixture without including credentials.
+
+Use the current diff, route or guard, PRD, project configuration and pinned ticket context to identify preparation. For a new menu, route, action or API, record a confirmed permission impact as `permission_required: true` on the independent G2 `task_sources[task_id]` record with its `source_ref`. If an existing grant suffices, keep the observed reason as `permission_exemption`. Use the assigned `criteria` list, or the accepted criteria of covered requirements when no task-specific list exists. Ticket proposals do not become approved criteria here.
+
+A pending job might name the sandbox, its owner and the exact AC it blocks. For unverified preparation leave the relevant status or owner unconfirmed and add a concrete question to the localized `confirmations` section. Review `PREREQ_MISSING` and `PREREQ_UNOWNED` at G4 and G6. `PREREQ_INVALID` or `PREREQ_SECRET` stops the preview.
+
+Present populated rows immediately after confirmations, in the project language, for both text and rich task bodies. When a check establishes that no preparation is needed, store `[]` and show the checked-none note in references. Preserve an absent field on historical tasks.
+
 ## API status in `dependencies`
 
 For each API the task needs, record the method and path (and operation id when

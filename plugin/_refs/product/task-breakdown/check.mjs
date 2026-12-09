@@ -144,7 +144,7 @@ function siblingsOf(root, slug, scope) {
 }
 
 function hasSecretError(errors) {
-  return errors.some(({ code }) => code === 'SECRET_VALUE_FORBIDDEN');
+  return errors.some(({ code }) => code === 'SECRET_VALUE_FORBIDDEN' || code === 'PREREQ_SECRET');
 }
 
 function loadTasks(root, target, stageOptions = {}) {
@@ -296,6 +296,11 @@ const handlers = {
         const pinned = new Set(savedOperations.map(op => op?.task_id));
         for (const [index, task] of parsed.data.tasks.entries()) {
           if (!task || typeof task !== 'object') continue;
+          if (Object.hasOwn(task, 'test_prerequisites')) {
+            const problems = validateTask(task).errors;
+            const issue = problems.find(item => item.code === 'PREREQ_SECRET') ?? problems.find(item => item.code === 'PREREQ_INVALID');
+            if (issue) throw invalid(issue.code, issue.message, 'tasks[' + index + '].' + issue.path);
+          }
           if (rendering.presentation !== 1) {
             delete task.presentation;
             continue;

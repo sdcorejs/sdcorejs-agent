@@ -17,6 +17,42 @@ const dataOf = (tasks) => ({
 });
 const expectedRendered = (tasks) => tasks.map((task) => renderTask(task, { language: 'vi', siblings: tasks })).join('\n\n');
 
+
+test('task prerequisites appear after confirmations in flat and all v1 task payloads', () => {
+  const base = { ...TASKS.small, sections: TASKS.small.sections.map(section =>
+    section.key === 'confirmations' ? { ...section, content: 'Confirm which sandbox to use.' } : section) };
+  const row = { type: 'permission', content: 'Grant the demo-reader role', env: 'sandbox',
+    owner: 'QA team', status: 'pending', blocks_test: true, ac_refs: ['AC-001'] };
+  for (const layout of [null, 'compact', 'standard', 'lanes', 'work-first']) {
+    const [selected] = withPresentation([base]);
+    const task = layout ? { ...selected, presentation: { ...selected.presentation, layout } } : base;
+    for (const [language, title, checked] of [['en', 'Test prerequisites', /checked.+no test prerequisites|checked.+none required/iu],
+      ['vi', 'Chuẩn bị trước khi test', /đã kiểm.+không cần chuẩn bị/iu]]) {
+      for (const format of ['text', 'rich-json']) {
+        const render = extra => renderTask({ ...task, ...extra }, { language, format });
+        const historical = JSON.stringify(render({}));
+        const populated = render({ test_prerequisites: [row] });
+        const output = JSON.stringify(populated);
+        assert.ok(!historical.includes(title), layout);
+        assert.ok(output.indexOf(title) > output.indexOf('Confirm which sandbox to use.'), String(layout) + ' ' + format);
+        for (const value of [row.content, row.env, row.owner, 'AC-001']) assert.ok(output.includes(value), value);
+        if (format === 'rich-json') {
+          const visit = (nodes) => nodes.flatMap(node => [node, ...visit(node.content ?? [])]);
+          const table = visit(populated).find(node => node.type === 'table' && JSON.stringify(node).includes(row.content));
+          assert.ok(table && table.content.every(line => line.content.length === 7), layout);
+          const literal = 'DEMO_READER | [mock](https://example.test)';
+          const native = render({ test_prerequisites: [{ ...row, content: literal }] });
+          const literalCell = visit(native).find(node => node.text === literal);
+          assert.ok(literalCell && !literalCell.marks, 'Jira displays inert plain text in each prerequisite cell');
+        }
+        const empty = JSON.stringify(render({ test_prerequisites: [] }));
+        assert.match(empty, checked);
+        assert.doesNotMatch(historical, checked);
+      }
+    }
+  }
+});
+
 test('tasks without presentation keep the current renderer', () => {
   const md = renderTask(TASKS.blocked, { language: 'vi' });
   assert.match(md, /^## contracts\/CTR-433\/fe\/01 · \[FE\] Lọc danh sách/u);

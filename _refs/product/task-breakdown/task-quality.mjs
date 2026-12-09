@@ -35,6 +35,14 @@ export function taskProseKey(content) {
 
 const genericWork = /^(?:(?:implement|update) (?:the )?(?:screen|feature)(?: as (?:specified|designed))?|check (?:the )?(?:display|screen) and interactions? on desktop\s*[/&]\s*mobile(?: on the changed screen)?|kiểm tra hiển thị và thao tác trên desktop\s*\/\s*mobile(?: ở màn(?: hình)? (?:được )?thay đổi)?|triển khai (?:màn hình|tính năng) theo (?:thiết kế|đặc tả))$/iu;
 
+// Draft diagnostics and test preparation draw on the same independent, current G2 source.
+export function taskPrerequisiteScope(task, inventory) {
+  if (!inventory) return {};
+  const { source, criterionIds } = acceptedTaskCriteria(task, inventory);
+  return { criterionIds, permissionRequired: source?.permission_required === true,
+    permissionExemption: source?.permission_exemption };
+}
+
 // Only explicit row labels make a contradictory ownership claim. A reference inside an explanation does not.
 function claimedIds(markdown) {
   const lines = String(markdown ?? '').split(/\r?\n/u);

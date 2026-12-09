@@ -125,7 +125,7 @@ For each story, read the relevant PRD sections, API specification, and code when
 available. Produce tasks per role in the fixed format, each with its rubric
 breakdown, concrete work items and testable done criteria. Map each G2
 requirement for each selected role to a task or an exclusion with a reason.
-Use the authoring checks in `_refs/product/task-format.md`. Resolve each source contradiction and review `result.warnings` for each draft. Leave `suggested_assignee` empty or omit it until G5.
+Apply the authoring checks and Test prerequisites section of `_refs/product/task-format.md`. Check the diff, accepted criteria, project config and pinned ticket comments for setup QC will need. Record unresolved ownership or permission in confirmations. Resolve each source contradiction and review `result.warnings` for each draft. Leave `suggested_assignee` empty or omit it until G5.
 
 **Stop:** fix every error before showing the drafts.
 
@@ -173,7 +173,11 @@ weights needs the host's G4 proof or an existing write plan that binds that rubr
 ### G7 · Tracker write
 
 Run only when the user asked for tracker writes, and follow the tracker write
-gate below. Omit tracker assignee fields for a task approved as unassigned.
+gate below. Preview preparation in the exact rendered task body, including any
+outstanding owner, blocking status and scoped ACs. If a row changes after
+approval, regenerate the native preview and use its approved digest. Verify the
+same body on read-back before recording a mapping. Omit tracker assignee
+fields for a task approved as unassigned.
 
 **Stop:** no tracker write before the write plan is approved in its own answer.
 

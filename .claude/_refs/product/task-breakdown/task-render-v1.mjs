@@ -4,6 +4,7 @@
 
 import { downstreamTasks, isBlockingConfirmation, sourcedStates, taskMarkdownBlocks, taskStartImpact, taskTableRows } from '../../shared/output-presentation.mjs';
 import { taskProseKey } from './task-quality.mjs';
+import { formatTestPrerequisites } from '../test-prerequisites.mjs';
 import { markdownInlineLinks } from '../../shared/documentation-layout.mjs';
 
 export const RICH_NODE_TYPES_V1 = Object.freeze([
@@ -190,11 +191,12 @@ function checklist(markdown, checkbox) {
   return lines.join('\n');
 }
 
-function referenceFooter(task, S, L, names, has) {
+function referenceFooter(task, S, L, names, has, prerequisites) {
   const sources = new Set(Array.isArray(task.meta?.source_refs) ? task.meta.source_refs : []);
   if (present(S.sources)) sources.add(inline(S.sources));
   const empty = Object.entries(S).filter(([key, value]) => isNone(value) && !(key === 'sources' && sources.size)).map(([key]) => names[key] ?? key);
   return [
+    prerequisites?.checked_none,
     present(S.estimate) && `**${L.estimate}:** ${inline(S.estimate)}`,
     task.meta?.suggested_assignee && `**${L.assignee}:** ${task.meta.suggested_assignee}${task.meta.suggested_assignee === 'Unassigned' && present(task.meta.unassigned_reason) ? ` — ${task.meta.unassigned_reason}` : ''}`,
     confidenceLine(task.meta?.confidence, L) && `**${L.confidence}:** ${confidenceLine(task.meta.confidence, L)}`,
@@ -251,7 +253,7 @@ function splitScope(markdown) {
 }
 
 function workFirstIR(task, options, S, L, names, has, fallback) {
-  const { language, siblings, ticketKey, checkbox, presentation } = options;
+  const { language, siblings, ticketKey, checkbox, presentation, prerequisites } = options;
   const layout = WORK_FIRST[language] ?? WORK_FIRST.en;
   const ir = [];
   const heading = title => ({ t: 'h', level: 3, text: title });
@@ -292,6 +294,7 @@ function workFirstIR(task, options, S, L, names, has, fallback) {
     }).map(readableProse);
     if (lines.length) ir.push({ t: 'callout', severity: group.severity, lines, plain: group.blocks.some(id => fallback.has(id)) });
   }
+  if (prerequisites?.markdown) ir.push(heading(prerequisites.title), { t: 'prerequisites', ...prerequisites });
   const scope = splitScope(S.scope);
   if (distinct(scope.outside)) section(layout.outside, scope.outside);
   const refs = [];
@@ -309,7 +312,7 @@ function workFirstIR(task, options, S, L, names, has, fallback) {
     if (!fallback.has('dependency-graph')) refs.push({ t: 'code', lang: 'mermaid', body: dependencyGraph(task, S, downstream, L) });
     else if (downstream.length) reference(L.downstream, downstream.map(taskHeadingV1).join(' · '));
   }
-  const footer = referenceFooter(task, S, L, names, has);
+  const footer = referenceFooter(task, S, L, names, has, prerequisites);
   if (footer) refs.push(body(footer));
   if (refs.length) {
     if (fallback.has('collapse-reference')) ir.push(heading(L.reference), ...refs);
@@ -324,8 +327,9 @@ function buildIR(task, { language, presentation, siblings, ticketKey, checkbox }
   const S = Object.fromEntries((task.sections ?? []).map((s) => [s?.key, s?.content ?? '']));
   const has = new Set(presentation.blocks.map(({ id }) => id));
   const fallback = new Set(presentation.fallbacks.map(({ id }) => id));
+  const prerequisites = formatTestPrerequisites(task.test_prerequisites, language);
   if (presentation.layout === 'work-first') {
-    return workFirstIR(task, { language, presentation, siblings, ticketKey, checkbox }, S, L, names, has, fallback);
+    return workFirstIR(task, { language, presentation, siblings, ticketKey, checkbox, prerequisites }, S, L, names, has, fallback);
   }
   const lanes = presentation.layout === 'lanes';
   const compact = presentation.layout === 'compact';
@@ -408,8 +412,12 @@ function buildIR(task, { language, presentation, siblings, ticketKey, checkbox }
   }
   if (present(S.risks) && !has.has('risk-alert')) { h(sub, L.risk); md(S.risks); }
   if (!lanes) openQuestion();
+  if (prerequisites?.markdown) {
+    h(sub, prerequisites.title);
+    ir.push({ t: 'prerequisites', ...prerequisites });
+  }
 
-  const footer = referenceFooter(task, S, L, names, has);
+  const footer = referenceFooter(task, S, L, names, has, prerequisites);
   if (footer) {
     if (has.has('collapse-reference') && !fallback.has('collapse-reference')) ir.push({ t: 'details', title: L.reference, children: [{ t: 'md', md: footer }] });
     else if (has.has('collapse-reference')) { h(4, L.reference); ir.push({ t: 'md', md: footer }); }
@@ -422,6 +430,7 @@ function toText(ir) {
   return ir.map((node) => {
     if (node.t === 'h') return `${'#'.repeat(node.level)} ${node.text}`;
     if (node.t === 'md') return node.md;
+    if (node.t === 'prerequisites') return node.markdown;
     if (node.t === 'code') return `\`\`\`${node.lang}\n${node.body}\n\`\`\``;
     if (node.t === 'hr') return '---';
     if (node.t === 'callout') return node.plain ? node.lines.join('\n\n') : `> [!${node.severity}]\n${node.lines.map((line) => `> ${line}`).join('\n>\n')}`;
@@ -524,10 +533,18 @@ function markdownNodes(markdown, checkbox, nextId) {
   return nodes;
 }
 
+// Every prerequisite cell is inert even when its literal text looks like Markdown.
+export function prerequisiteTable(cells) {
+  return { type: 'table', content: cells.map(row => ({ type: 'tableRow', content: row.map(value => ({
+    type: 'tableCell', content: [{ type: 'paragraph', content: [textNode(value)] }],
+  })) })) };
+}
+
 function toRich(ir, checkbox, nextId) {
   return ir.flatMap((node) => {
     if (node.t === 'h') return [{ type: 'heading', attrs: { level: node.level }, content: inlineNodes(node.text) }];
     if (node.t === 'md') return markdownNodes(node.md, checkbox, nextId);
+    if (node.t === 'prerequisites') return [prerequisiteTable(node.cells)];
     if (node.t === 'code') return [{ type: 'codeBlock', attrs: { language: node.lang }, content: [textNode(node.body)] }];
     if (node.t === 'hr') return [{ type: 'rule' }];
     if (node.t === 'callout') {

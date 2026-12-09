@@ -229,3 +229,100 @@ test('QC can report a mapped missing case or current failed case while final and
   evidence.test_evidence.status.result = 'pass';
   assert.ok(buildDeliveryReportV2(request).blockers.length, 'envelope cannot claim pass over a recorded failure');
 });
+
+function preparation(request, rows) {
+  const current = request.validation_evidence.current;
+  return { owner_repository_id: request.snapshot.owner_repository_id, change_ref: request.snapshot.change_ref,
+    source_revision: request.snapshot.revision, associated_HEAD_or_diff: current.associated_HEAD_or_diff,
+    config_fingerprint: current.config_fingerprint, environment_fingerprint: current.environment_fingerprint,
+    environment: request.report.environment, observed_at: '2026-12-09T08:00:00.000Z', rows };
+}
+const grant = { type: 'permission', content: 'Grant order view to the sample role.', env: 'QC',
+  owner: 'Identity team', status: 'pending', blocks_test: true, ac_refs: ['AC-001'] };
+
+test('only linked AC wait for an unfinished prerequisite and a current ready row restores its original result', async () => {
+  const { buildDeliveryReportV2, renderDeliveryReportV2 } = await api();
+  const request = input();
+  request.validation_evidence = twoCriteriaValidation();
+  delete request.report.checks[0].evidence_url;
+  request.report.checks.push({ id: 'AC-002', steps: 'Compare the second total.', observed: 'The two records match.' });
+  request.validation_evidence.test_prerequisites = preparation(request, [structuredClone(grant)]);
+  const render = report => renderDeliveryReportV2({ marker, purpose: request.purpose, report, link_policy: policy });
+  for (const language of ['en', 'vi']) {
+    request.language = language;
+    const pending = buildDeliveryReportV2(request);
+    assert.deepEqual(pending.blockers, []);
+    assert.deepEqual(pending.report.criteria.map(row => row.result), ['pending', 'passed']);
+    const body = render(pending.report);
+    const section = language === 'en' ? 'Test prerequisites' : 'Chuẩn bị trước khi test';
+    const criteria = language === 'en' ? 'Approved acceptance criteria' : 'Tiêu chí nghiệm thu đã chốt';
+    assert.ok(body.indexOf(request.report.route) < body.indexOf(section));
+    assert.ok(body.indexOf(section) < body.indexOf(criteria));
+    assert.ok(body.includes(grant.owner) && body.includes('2026-12-09T08:00:00.000Z'));
+    assert.ok(body.includes('The two records match.'), 'the independent AC retains its observation');
+    pending.report.criteria[0].result = 'passed';
+    pending.report.implementation_status = 'PASS';
+    assert.throws(() => render(pending.report), 'an optimistic stored grade cannot override blocking preparation');
+  }
+  assert.ok(buildDeliveryReportV2({ ...request, purpose: 'final-acceptance' }).blockers.length);
+  const unknownOwner = structuredClone(request);
+  delete unknownOwner.validation_evidence.test_prerequisites.rows[0].owner;
+  unknownOwner.validation_evidence.test_prerequisites.rows[0].status = 'ready';
+  assert.equal(buildDeliveryReportV2(unknownOwner).report.criteria[0].result, 'pending');
+  assert.equal(buildDeliveryReportV2(unknownOwner).report.test_prerequisites.rows[0].status, 'unknown');
+  unknownOwner.validation_evidence.test_prerequisites.rows[0].blocks_test = false;
+  assert.deepEqual(buildDeliveryReportV2(unknownOwner).report.criteria.map(row => row.result), ['passed', 'passed']);
+  request.validation_evidence.test_prerequisites.rows[0].status = 'ready';
+  const ready = buildDeliveryReportV2({ ...request, purpose: 'final-acceptance' });
+  assert.deepEqual(ready.blockers, []);
+  assert.deepEqual(ready.report.criteria.map(row => row.result), ['passed', 'passed']);
+});
+
+test('explicitly checked empty preparations receive only a reference note and absent inputs retain v1 and v2 bytes', async () => {
+  const { createHash } = await import('node:crypto');
+  const { createTicketUpdatePlan } = await import('../../_refs/product/ticket-intake.mjs');
+  const { buildDeliveryReportV2, renderDeliveryReportV2 } = await api();
+  const base = delivery();
+  const scope = { origins: ['https://qa.example.com'], route_query: [] };
+  const request = { ...base, language: 'en', purpose: 'qc-handoff', link_policy: scope, report: {
+    environment: 'QC', date: '2026-12-09', changes: ['Normalize submitted totals.', 'Keep decimal places stable.'],
+    route: 'https://qa.example.com/orders', checks: [{ id: 'AC-001', steps: 'Submit twice.', observed: 'The totals matched.' }], limitations: [] } };
+  const digest = value => createHash('sha256').update(value).digest('hex');
+  const render = () => renderDeliveryReportV2({ marker: '<!-- sdcorejs-delivery:' + 'e'.repeat(64) + ' -->',
+    purpose: request.purpose, report: buildDeliveryReportV2(request).report, link_policy: scope });
+  assert.equal(digest(createTicketUpdatePlan({ ...base, presentation: 1 }).plan.payload.body), '68439193847c77cd94cca139ba29c6514c26a52cf5f79c87dbb4e23a4a72065c');
+  assert.equal(digest(render()), '139908cbd3ebc6ba105566faec19a762c2ce869f315365ab3204c0c5a84a9740');
+  assert.equal(Object.hasOwn(buildDeliveryReportV2(request).report, 'test_prerequisites'), false);
+  request.validation_evidence.test_prerequisites = preparation(request, []);
+  assert.doesNotMatch(render(), /#### Test prerequisites/u);
+  assert.match(render(), /<details>[\s\S]*Checked: no test prerequisites\.[\s\S]*<\/details>/u);
+});
+
+test('prerequisites require independent fresh scoped observations and never echo unsafe evidence on refusal', async () => {
+  const { buildDeliveryReportV2 } = await api();
+  for (const corrupt of [
+    packet => { packet.owner_repository_id = 'github.com/example/other'; },
+    packet => { packet.change_ref = 'elsewhere'; },
+    packet => { packet.source_revision = 'stale-ticket'; },
+    packet => { packet.associated_HEAD_or_diff = 'stale-diff'; },
+    packet => { packet.config_fingerprint = 'stale-config'; },
+    packet => { packet.environment_fingerprint = 'stale-environment'; },
+    packet => { packet.environment = 'production'; },
+    packet => { packet.observed_at = '2026-02-31T10:00:00Z'; },
+    packet => { packet.rows[0].ac_refs = ['AC-999']; },
+    packet => { packet.rows[0].content = 'password=sample-credential'; },
+    packet => { packet.rows[0].env = 'other'; },
+  ]) {
+    const request = input();
+    const packet = preparation(request, [structuredClone(grant)]);
+    corrupt(packet);
+    request.validation_evidence.test_prerequisites = packet;
+    const built = buildDeliveryReportV2(request);
+    assert.ok(built.blockers.length, String(corrupt));
+    assert.equal(built.report, null);
+    assert.ok(!JSON.stringify(built).includes('sample-credential'));
+  }
+  const request = input();
+  request.report.test_prerequisites = preparation(request, [{ ...grant, status: 'ready' }]);
+  assert.ok(buildDeliveryReportV2(request).blockers.length);
+});

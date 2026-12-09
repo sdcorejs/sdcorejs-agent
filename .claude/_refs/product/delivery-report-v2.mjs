@@ -3,6 +3,7 @@
 import { isIP } from 'node:net';
 import { evaluateValidationEvidence, VALIDATION_EVIDENCE_CLASSES, VALIDATION_LEVELS } from '../shared/validation-map.mjs';
 import { uiFreshnessFields, uiSurfaceFields } from '../shared/ui-self-review.mjs';
+import { assessTestPrerequisites, formatTestPrerequisites, prerequisiteStatus } from './test-prerequisites.mjs';
 import { scanSecrets } from './task-breakdown/safety.mjs';
 
 const PURPOSES = ['qc-handoff', 'final-acceptance'];
@@ -257,6 +258,37 @@ function criterionReport(record, check, context) {
     proof_refs: unique(runs.map(run => { requireValue(DIGEST.test(run.output_digest)); return run.output_digest; })),
     reason: notes.length ? safeText(notes.join(' · ')) : null };
 }
+function checkPrerequisiteProjection(preparation, ids, environment) {
+  object(preparation, ['observed_at', 'environment', 'rows']);
+  const { observed_at: observed, rows } = preparation;
+  requireValue(typeof observed === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/u.test(observed),
+    'PREREQ_EVIDENCE_INVALID');
+  const iso = observed.includes('.') ? observed : observed.replace(/Z$/u, '.000Z');
+  requireValue(Number.isFinite(Date.parse(observed)) && new Date(observed).toISOString() === iso, 'PREREQ_EVIDENCE_INVALID');
+  requireValue(safeText(preparation.environment) === environment && Array.isArray(rows), 'PREREQ_EVIDENCE_INVALID');
+  const assessment = assessTestPrerequisites(rows, { criterionIds: ids });
+  if (assessment.errors.length) throw new TypeError(assessment.errors.find(error => error.code === 'PREREQ_SECRET')?.code ?? assessment.errors[0].code);
+  for (const row of rows) {
+    safeText(row.content);
+    if (row.env !== undefined) requireValue(safeText(row.env) === environment, 'PREREQ_SCOPE_MISMATCH');
+    if (row.owner !== undefined) safeText(row.owner);
+  }
+  return new Set(assessment.blocked_criteria);
+}
+
+function currentPrerequisites(packet, snapshot, current, ids, environment) {
+  const scope = { owner_repository_id: snapshot.owner_repository_id, change_ref: snapshot.change_ref,
+    source_revision: snapshot.revision, associated_HEAD_or_diff: current.associated_HEAD_or_diff,
+    config_fingerprint: current.config_fingerprint, environment_fingerprint: current.environment_fingerprint };
+  object(packet, [...Object.keys(scope), 'observed_at', 'environment', 'rows']);
+  requireValue(Object.entries(scope).every(([key, expected]) => typeof expected === 'string' && expected.length > 0 &&
+    packet[key] === expected), 'PREREQ_SCOPE_MISMATCH');
+  const preparation = { observed_at: packet.observed_at, environment: packet.environment, rows: structuredClone(packet.rows) };
+  const blocked = checkPrerequisiteProjection(preparation, ids, environment);
+  for (const row of preparation.rows) if (row.status === 'ready') row.status = prerequisiteStatus(row);
+  return { preparation, blocked };
+}
+
 function reportStatus(criteria) {
   return criteria.some(row => row.result === 'pending') ? 'QC_PENDING' : 'PASS';
 }
@@ -275,6 +307,9 @@ export function buildDeliveryReportV2({ purpose, report: input, link_policy, val
     requireValue(ids.length > 0 && source.checks.every(row => ids.includes(row.id)));
     const behaviors = requiredBehaviors(e2e_policy, ids, records);
     const criteria = accepted.map(record => criterionReport(record, source.checks.find(check => check.id === record.id), { evidence, evaluated, behaviors, language }));
+    const observed = own(evidence, 'test_prerequisites') ?
+      currentPrerequisites(evidence.test_prerequisites, snapshot, evidence.current, ids, source.environment) : null;
+    if (observed) for (const row of criteria) if (observed.blocked.has(row.id)) row.result = 'pending';
     const status = reportStatus(criteria);
     if (purpose === 'final-acceptance' && status === 'QC_PENDING') throw new TypeError('QC_ACCEPTANCE_INCOMPLETE');
     const proposals = snapshot.requirements.flatMap(requirement => requirement.proposed_acceptance_criteria.map(proposal => {
@@ -285,10 +320,12 @@ export function buildDeliveryReportV2({ purpose, report: input, link_policy, val
       date: source.date, changes: source.changes, route: source.route, criteria,
       proposals: [...proposals, ...source.edge_cases.map(statement => ({ id: null, statement }))],
       limitations: source.limitations, revision: safeText(evidence.current.associated_HEAD_or_diff), build: source.build,
-      visual_rows: projectVisual(visual_rows, differences, evaluated, evidence, linkPolicy(link_policy)) };
+      visual_rows: projectVisual(visual_rows, differences, evaluated, evidence, linkPolicy(link_policy)),
+      ...(observed ? { test_prerequisites: observed.preparation } : {}) };
     return { report, implementation_status: status, blockers: [] };
   } catch (error) {
-    const known = ['QC_ACCEPTANCE_INCOMPLETE', 'QC_EVIDENCE_LINK_UNBOUND', 'QC_CAPTURE_REDACTION_UNVERIFIED'];
+    const known = ['QC_ACCEPTANCE_INCOMPLETE', 'QC_EVIDENCE_LINK_UNBOUND', 'QC_CAPTURE_REDACTION_UNVERIFIED',
+      'PREREQ_SECRET', 'PREREQ_INVALID', 'PREREQ_EVIDENCE_INVALID', 'PREREQ_SCOPE_MISMATCH'];
     return { report: null, implementation_status: 'QC_PENDING', blockers: [known.includes(error.message) ? error.message : 'QC_REPORT_INVALID'] };
   }
 }
@@ -352,8 +389,9 @@ function projectVisual(rows, differences, evaluated, evidence, policy) {
 }
 
 function validateStoredReport(report, purpose, policy) {
-  object(report, ['purpose', 'implementation_status', 'language', 'ticket_id', 'environment', 'date', 'changes', 'route',
-    'criteria', 'proposals', 'limitations', 'revision', 'build', 'visual_rows']);
+  const keys = ['purpose', 'implementation_status', 'language', 'ticket_id', 'environment', 'date', 'changes', 'route',
+    'criteria', 'proposals', 'limitations', 'revision', 'build', 'visual_rows'];
+  object(report, [...keys, 'test_prerequisites'], keys);
   requireValue(PURPOSES.includes(purpose) && report.purpose === purpose && own(labels, report.language));
   safeText(report.ticket_id);
   safeText(report.environment);
@@ -390,6 +428,11 @@ function validateStoredReport(report, purpose, policy) {
       row.test_refs.length && row.run_refs.length && row.proof_refs.length);
     if (row.result === 'not-applicable') requireValue(row.reason && !row.levels.length && !row.run_refs.length);
   }, 1);
+  if (own(report, 'test_prerequisites')) {
+    const blocked = checkPrerequisiteProjection(report.test_prerequisites, report.criteria.map(row => row.id), report.environment);
+    requireValue(report.criteria.every(row => !blocked.has(row.id) || row.result === 'pending'));
+    requireValue(report.test_prerequisites.rows.every(row => row.status !== 'ready' || prerequisiteStatus(row) === 'ready'));
+  }
   requireValue(unique(report.criteria.map(row => row.id)).length === report.criteria.length &&
     report.implementation_status === reportStatus(report.criteria) &&
     (purpose !== 'final-acceptance' || report.implementation_status === 'PASS'));
@@ -419,6 +462,11 @@ export function renderDeliveryReportV2({ marker, report, purpose, link_policy })
     escape(report.environment) + ' · ' + report.date + ' · ' + totals,
     '#### ' + l.changes, report.changes.map(change => '- ' + escape(change)).join('\n'),
     '#### ' + l.route, reference(report.route)];
+  const preparation = report.test_prerequisites;
+  const formatted = formatTestPrerequisites(preparation?.rows, report.language);
+  if (formatted?.markdown) {
+    output.push('#### ' + formatted.title, escape(preparation.environment) + ' · ' + preparation.observed_at, formatted.markdown);
+  }
   const headings = ['AC', l.criterion, l.steps, l.data, l.observed, l.proof, l.result];
   const rows = report.criteria.map(row => {
     const proof = [...row.levels, ...row.classes, ...row.run_refs].map(literal);
@@ -451,6 +499,7 @@ export function renderDeliveryReportV2({ marker, report, purpose, link_policy })
       .map(([label, values]) => '- ' + label + ' · ' + values.map(literal).join(', ')),
     ...[[l.mr, report.build.merge_request], [l.deploy, report.build.deploy_job]].filter(([, url]) => url)
       .map(([label, url]) => '- ' + label + ' · ' + reference(url))];
+  if (formatted?.checked_none) build.push('- ' + formatted.checked_none + ' ' + preparation.observed_at);
   output.push('<details>\n<summary>' + l.build + '</summary>\n\n' + build.join('\n') + '\n\n</details>',
     'sdcorejs ◂ ' + escape(report.ticket_id) + ' · ' + l.close, marker);
   return output.join('\n\n');

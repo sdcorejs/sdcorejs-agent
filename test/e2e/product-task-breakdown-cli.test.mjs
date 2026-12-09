@@ -490,6 +490,126 @@ test('case-task-breakdown-cli-stage-draft: G4 permits missing assignees before G
   } finally { cleanup(env); }
 });
 
+
+test('G4 checks task prerequisites against independent ACs and verified permission signals', () => {
+  const env = fixture();
+  try {
+    const input = stagedScope();
+    const source = { source_ref: 'spec/refunds#access', criteria: ['AC-001'], permission_required: true };
+    input.inventory.task_sources = { [UPDATE_ID]: source };
+    const task = input.data.tasks[0];
+    task.title = 'Introduce a route';
+    const warnings = result => result.output.result?.warnings ?? [];
+    const has = (result, code) => warnings(result).some(item => item.code === code && item.path.startsWith('tasks[0].'));
+    const missing = stagePreview(env, 'draft', input);
+    assert.equal(missing.status, 0, JSON.stringify(missing.output.errors));
+    assert.ok(has(missing, 'PREREQ_MISSING'));
+    const row = { type: 'permission', content: 'Grant demo-reader', env: 'sandbox',
+      owner: 'QA team', status: 'pending', blocks_test: true, ac_refs: ['AC-001'] };
+    task.test_prerequisites = [row];
+    let result = stagePreview(env, 'draft', input);
+    assert.equal(result.status, 0, JSON.stringify(result.output.errors));
+    assert.ok(!has(result, 'PREREQ_MISSING'));
+    assert.ok(result.output.result.document.includes('Chuẩn bị trước khi test'));
+    const unknown = { ...row };
+    delete unknown.owner;
+    delete unknown.status;
+    task.test_prerequisites = [unknown];
+    result = stagePreview(env, 'draft', input);
+    assert.ok(has(result, 'PREREQ_UNOWNED'));
+    // Candidate-only source assertions and a neighbouring requirement cannot authorize AC-002 here.
+    input.data.coverage.task_sources = { [UPDATE_ID]: { ...source, criteria: ['AC-002'] } };
+    input.inventory.requirements[1].criteria = ['AC-002'];
+    task.test_prerequisites = [{ ...row, ac_refs: ['AC-002'] }];
+    result = stagePreview(env, 'draft', input);
+    assert.equal(result.status, 1);
+    assert.ok(result.output.errors.some(error => error.path.includes('test_prerequisites') && error.path.includes('ac_refs')));
+    delete source.criteria;
+    input.inventory.requirements[0].criteria = ['AC-001'];
+    task.test_prerequisites = [row];
+    assert.equal(stagePreview(env, 'draft', input).status, 0, 'the covered accepted requirement supplies its own ACs');
+    source.criteria = [];
+    assert.equal(stagePreview(env, 'draft', input).status, 1, 'an exact empty assignment supersedes the broader story');
+    delete task.test_prerequisites;
+    source.permission_exemption = '[cần xác nhận]';
+    assert.ok(has(stagePreview(env, 'draft', input), 'PREREQ_MISSING'), 'pending confirmation is not a permission exemption');
+    source.permission_exemption = 'Existing sandbox reader already covers this route (reviewed access matrix section 2).';
+    assert.ok(!has(stagePreview(env, 'draft', input), 'PREREQ_MISSING'));
+    delete source.source_ref;
+    delete source.permission_exemption;
+    assert.ok(!has(stagePreview(env, 'draft', input), 'PREREQ_MISSING'), 'title or unsourced flag alone has no authority');
+  } finally { cleanup(env); }
+});
+
+test('G4 preparation and task diagnostics use the same current source scope and parent fallback', () => {
+  const env = fixture();
+  try {
+    const input = stagedScope();
+    input.inventory.requirements[0].criteria = ['AC-001'];
+    input.data.tasks[0].sections.find(s => s.key === 'done_criteria').content = '- AC-001: The return is offered once.';
+    const row = {type:'data', content:'Create one eligible sample with a missing date.', env:'sandbox',
+      owner:'QA', status:'ready', blocks_test:false, ac_refs:['AC-001']};
+    input.data.tasks[0].test_prerequisites = [row];
+    const source = {source_ref:'Returns specification, revision 4', criteria:['AC-002'], fields:['pendingField'], permission_required:true};
+    const warnings = result => result.output.result?.warnings?.filter(w => w.path.startsWith('tasks[0].')) ?? [];
+    const relevant = new Set(['AC_SOURCE_ID', 'FIELDS_UNLISTED', 'PREREQ_MISSING']);
+    for (const state of [{status:'stale'}, {authority:'proposed'}, {status:'withheld'}, {verified:false}]) {
+      input.inventory.task_sources = { [UPDATE_ID]: {...source, ...state} };
+      const result = stagePreview(env, 'draft', input);
+      assert.equal(result.status, 0, JSON.stringify(result.output.errors));
+      assert.deepEqual(warnings(result).filter(w => relevant.has(w.code)), []);
+    }
+    input.inventory.task_sources[UPDATE_ID] = {...source, status:'verified', criteria:[]};
+    const empty = stagePreview(env, 'draft', input);
+    assert.ok(empty.output.errors.some(error => error.path.endsWith('ac_refs')), 'a confirmed empty assignment withholds parent ACs for preparation');
+    input.inventory.task_sources[UPDATE_ID].criteria = ['AC-001'];
+    const accepted = stagePreview(env, 'draft', input);
+    assert.equal(accepted.status, 0, JSON.stringify(accepted.output.errors));
+    assert.deepEqual(new Set(warnings(accepted).filter(w => relevant.has(w.code)).map(w => w.code)), new Set(['FIELDS_UNLISTED', 'PREREQ_MISSING']));
+  } finally { cleanup(env); }
+});
+
+test('a task prerequisite secret is blocked without returning the candidate or raw value', () => {
+  const env = fixture();
+  try {
+    const candidate = data();
+    candidate.tasks[0].test_prerequisites = [{ type: 'config', content: 'password=' + JWT,
+      env: 'sandbox', owner: 'QA team', status: 'ready', blocks_test: false, ac_refs: [] }];
+    const draft = renderDraft(env, candidate);
+    assert.equal(draft.status, 1);
+    assert.ok(codes(draft).includes('PREREQ_SECRET'));
+    assert.ok(!draft.stdout.includes(JWT));
+    assert.ok(!draft.output.result?.document && !draft.output.result?.data);
+  } finally { cleanup(env); }
+});
+
+test('G7 freezes the rendered prerequisite and rejects changes before a write', () => {
+  const env = fixture();
+  try {
+    const candidate = data();
+    const row = { type: 'job', content: 'Refresh the synthetic totals', env: 'sandbox',
+      owner: 'QA team', status: 'pending', blocks_test: true, ac_refs: ['AC-001'] };
+    candidate.tasks[0].test_prerequisites = [row];
+    writeFileSync(path.join(env.root, env.tasks), renderTasksDocument({ data: candidate }));
+    const { capture, check, block } = nativeSession(env, nativeInput('update'));
+    assert.ok(JSON.stringify(capture).includes('Refresh the synthetic totals'));
+    const pre = check('pre-write', UPDATE_ID, { ticket: existingTicket() });
+    assert.equal(pre.status, 0);
+    assert.ok(JSON.stringify(pre.output.result.request.payload).includes('Refresh the synthetic totals'));
+    const tracker = new MemoryTracker();
+    tracker.tickets.set('item-8', existingTicket());
+    const ack = tracker.apply(pre);
+    const ticket = tracker.tickets.get(ack.id);
+    const verified = check('post-write', UPDATE_ID, { ticket, ack });
+    assert.equal(verified.status, 0, JSON.stringify(verified.output.errors));
+    const edited = JSON.parse(JSON.stringify(ticket).replace('Refresh the synthetic totals', 'Use different sample totals'));
+    blocked(check('post-write', UPDATE_ID, { ticket: edited, ack }));
+    row.status = 'ready';
+    writeFileSync(path.join(env.root, env.tasks), renderTasksDocument({ data: candidate, write_plans: [block] }));
+    blocked(check('pre-write', UPDATE_ID, { ticket: existingTicket() }));
+  } finally { cleanup(env); }
+});
+
 test('case-task-breakdown-cli-stage-inventory: G4 and G6 require accepted requirements and roles independently of candidate coverage', () => {
   const env = fixture();
   try {
