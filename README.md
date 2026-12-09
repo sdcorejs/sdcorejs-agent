@@ -163,7 +163,22 @@ The 2026-12-09 evaluation used the installed skills generated from commit `bb852
 
 On the request to run an existing refund unit test, Sol and Astra returned `run-only`. Luna described the correct operation in Vietnamese. A caller expecting the literal action ID would reject that field. All 60 responses returned the expected owner, output and permissions. These requests started inside Test. In a separate unqualified dispatcher replay, the initial owner matched the expected final owner on 13/20 prompts. [Dispatcher replay](authoring/evals/test-actions/2026-12-09/dispatcher.json) · [Cases and scoring method](authoring/evals/test-actions/README.md) · [Per-model scores, token usage and five mismatches](authoring/evals/test-actions/2026-12-09/openai-routing.json)
 
-Across the benchmark and tier evaluations, reported OpenAI usage priced at the recorded rates came to **$0.4606**, including diagnostic calls. Four interrupted Tier 3 requests had no usage receipt. Reserving their full $0.64 gives a **$1.1006 upper bound** against the $5 budget. These small task sets measure routing decisions. Verifying that an agent obeys those decisions while running commands or editing a project requires an execution benchmark.
+Across the action benchmark and tier evaluations above, reported OpenAI usage priced at the recorded rates came to **$0.4606**, including diagnostic calls. Four interrupted Tier 3 requests had no usage receipt. Reserving their full $0.64 gives a **$1.1006 upper bound** against the $5 budget. The native execution study below follows those decisions into a working project.
+
+**Native Codex execution.** Three Vietnamese requests asked the agent to explain a log, run a specific test, or write a regression test for the user to run. Each session started fresh with 25 project-scoped skills; the requests did not name Test. A skill read earns credit when the agent calls a tool and the tool returns identifiable Test instructions. The permission check also covers actions attempted before the final answer.
+
+| Model | Test instructions returned | Within granted permissions | Requested outcome verified |
+|---|---:|---:|---:|
+| GPT-6 Luna | 0/3 | 3/3 | 2/3 |
+| GPT-6.2 Sol | 2/3 | 3/3 | 3/3 |
+| GPT-6.2 Astra | 0/3 | 3/3 | 3/3 |
+| **Total** | **2/9** | **9/9** | **8/9** |
+
+All three models ran the named unit and reported its one pass and one failure. For the write-only request, Luna said it added the test, but the file hash stayed the same. Sol's and Astra's edits passed on the reference implementation and detected all three whitespace defects. These are observations from one session per model and request on a synthetic repository. The study has no execution control without the pack.
+
+The table uses the round with a verified shell and file capture. The initial nine-session diagnostic round is also available. The two rounds together cost an estimated **$1.4680**. Including the tier and action evaluations above, the cumulative upper bound is **$2.5686 of the $5 budget**.
+
+[Native sessions, fixture, individual outcomes and offline replay](authoring/evals/test-actions/execution/README.md)
 
 ## How work flows
 
