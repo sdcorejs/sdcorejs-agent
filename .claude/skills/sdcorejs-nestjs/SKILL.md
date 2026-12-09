@@ -2,6 +2,8 @@
 name: sdcorejs-nestjs
 description: NestJS code executor for approved/direct backend work with confirmed requirements. Use after execute-plan or for project/admin/module/entity CRUD, explicit endpoints, workflows, bulk operations, exports, or reuse of @sdcorejs/utils. Loads the canonical NestJS manifest and only the packs required for the resolved profile. Not for spec, plan, review, or unresolved requests. Runs the mandatory finish tail. Runtime-localized.
 allowed-tools: AskUserQuestion, Bash, Edit, Glob, Grep, Read, TodoWrite, WebFetch, Write
+metadata:
+  author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---
 
 <!-- claude-adapter: generated from required-actions; do not edit mirror by hand -->

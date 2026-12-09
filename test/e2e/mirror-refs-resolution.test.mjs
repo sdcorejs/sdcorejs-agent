@@ -198,15 +198,7 @@ test('startup and resumed coding sessions receive a usable decision before openi
   assert.doesNotMatch(ordinary, /\]\(\.\.\//u, 'ordinary coding decisions work when only this skill is staged');
 });
 
-for (const skillName of [
-  'sdcorejs-design',
-  'sdcorejs-documentation',
-  'sdcorejs-execute-plan',
-  'sdcorejs-plan',
-  'sdcorejs-product',
-  'sdcorejs-review',
-  'sdcorejs-spec',
-]) {
+for (const skillName of skillNames()) {
   test(`installed ${skillName} declares the plugin publisher as its author`, () => {
     const { author } = JSON.parse(read('plugin/.claude-plugin/plugin.json'));
     for (const layout of [...CLAUDE_LAYOUTS, 'codex/skills']) {

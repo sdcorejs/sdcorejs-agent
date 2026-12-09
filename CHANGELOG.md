@@ -7,6 +7,8 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- All 25 installed skills now identify the plugin publisher in their author metadata across Claude Code and Codex.
+
 -  Subtasks and QC handoffs show test prerequisites in the project language. An unfinished blocking preparation holds only its linked ACs. A checked-empty list is recorded separately from an unexamined ticket, and changed observations invalidate the approved update.
 
 -  Ticket delivery can prepare a signed QC handoff with environment, test steps, observations and proof for each AC. Fixture-only UI checks and honest failures stay pending. Proposed ACs stay outside totals, and final acceptance still requires current proof.

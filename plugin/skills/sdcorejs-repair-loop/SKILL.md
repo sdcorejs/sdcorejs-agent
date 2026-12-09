@@ -2,6 +2,8 @@
 name: sdcorejs-repair-loop
 description: Bounded owner-scoped repair workflow for selected findings from sdcorejs-review, external human/PR/agent feedback, sdcorejs-ship, supported implementation tracks, simplify output, and product/design/test/documentation/workflow artifacts. Verifies claims, authority, and evidence, repairs within registry-supported scope, re-runs source-specific validation, and escalates at the attempt cap. Runtime-localized.
 allowed-tools: Agent, AskUserQuestion, Bash, Edit, Glob, Grep, Read, TodoWrite, Write
+metadata:
+  author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---
 
 <!-- claude-adapter: generated from required-actions; do not edit mirror by hand -->

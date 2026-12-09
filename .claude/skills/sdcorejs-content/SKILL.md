@@ -2,6 +2,8 @@
 name: sdcorejs-content
 description: Create, edit, research, repurpose or editorially review social content for personal brands and product marketing. Use for captions, posts, short-video scripts, carousels, content strategy and learning from actual feedback on Facebook, TikTok or other channels. Not technical documentation, PRDs, code implementation or Git delivery. Drafting does not authorize posting, scheduling or messaging. Runtime-localized.
 allowed-tools: AskUserQuestion, Edit, Glob, Grep, Read, WebFetch, Write
+metadata:
+  author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---
 
 <!-- claude-adapter: generated from required-actions; do not edit mirror by hand -->

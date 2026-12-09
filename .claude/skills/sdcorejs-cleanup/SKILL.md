@@ -2,6 +2,8 @@
 name: sdcorejs-cleanup
 description: Use for disk pressure, workspace size/age inventories, scoped delete batches, cache/node_modules or machine/Docker/WSL storage audits, legacy worktree audits, post-merge worktree/branch/Docker cleanup, or output/asset/doc hygiene. Portable analyze/plan are read-only; exact mutation authority required. Windows local-drive apply/restore; Linux ext4/macOS APFS need trusted CPython and approved maintenance. Source refinement, test teardown and quality review keep their owners. Runtime-localized.
 allowed-tools: AskUserQuestion, Bash, Edit, Glob, Grep, Read, TodoWrite, Write
+metadata:
+  author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---
 
 <!-- claude-adapter: generated from required-actions; do not edit mirror by hand -->
