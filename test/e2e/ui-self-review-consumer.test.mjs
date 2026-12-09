@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { editorSelfReview } from './fixtures/ui-self-review-inputs.mjs';
+import { bindUiCapture, editorSelfReview } from './fixtures/ui-self-review-inputs.mjs';
 
 // Override with the public installer's project skills directory to exercise a packed consumer.
 const root = process.env.SDCOREJS_UI_SKILL_ROOT ?? fileURLToPath(new URL('../../codex/skills', import.meta.url));
@@ -49,6 +49,33 @@ test('direct UI completion checks the final editor evidence at the installed com
   assert.doesNotMatch(malformed.stdout + malformed.stderr, /private-diagnostic/);
   const unknown = spawnSync(process.execPath, [command], { input: '{}', encoding: 'utf8' });
   assert.notEqual(unknown.status, 0);
+});
+
+test('a newly written segmented switch needs its own observed keyboard focus', async () => {
+  const instructions = await readFile(resolve(root, '_refs/shared/test-ui-evidence.md'), 'utf8');
+  const focus = instructions.split('\n').find(line => line.includes('state: keyboard-focus'));
+  assert.match(focus, /(?:newly written|new|custom) control[^.]*keyboard-focus/i);
+  assert.match(focus, /Tab/);
+  assert.match(focus, /search.*icon|icon.*search/i);
+
+  const { current, target, review } = editorSelfReview({ associated_HEAD_or_diff: 'diff:segment' });
+  target.task = 'Tab to the switch that filters incomplete records.';
+  target.state = 'keyboard-focus';
+  target.checkpoints = [{ id: 'whole-switch-ring', expected: true }];
+  current.ui_self_review.targets = [target];
+  current.changed_paths = ['src/app/editor/page.tsx'];
+  const evaluate = () => runtime.evaluateChangeUiSelfReview({
+    current, validation_map: [{ ui_self_review: [target] }], test_evidence: { ui_self_review: [review] },
+  }).status;
+  assert.equal(evaluate(), 'UNVERIFIED', 'an existing default-state capture cannot prove keyboard focus');
+  for (const [observed, expected] of [[false, 'FAIL'], [true, 'PASS']]) {
+    const capture = bindUiCapture({ ...current.ui_captures[0], state: target.state },
+      [{ id: 'whole-switch-ring', observed }]);
+    current.ui_captures = [capture];
+    Object.assign(review, { state: target.state, observations: capture.observations, evidence_hash: capture.evidence_hash,
+      critique: observed ? 'Tab outlines the switch and its icon.' : 'Tab outlines only the label.' });
+    assert.equal(evaluate(), expected);
+  }
 });
 
 test('a linked skill command still rejects missing proof', { skip: process.platform === 'win32' && 'Creating symlinks can require elevated privileges' }, async t => {

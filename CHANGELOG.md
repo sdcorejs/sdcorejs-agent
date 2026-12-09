@@ -7,6 +7,8 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+-  Test now asks for focus evidence on any newly written control. A browser fixture detects an unwanted inner ring and preserves the neighboring input. In six new GPT sessions, the complete state inventory remained absent from every handoff.
+
 -  Test distinguishes writing coverage, planning, UAT cases, running tests and diagnosing supplied output. Examples cover the ten actions, with evidence for the affected risk in the coverage guide.
 
 -  Design offers distinct routes for spacing fixes, exploration, full handoff and legacy migration. A rendered inspection and explicit user approval record what was actually seen and accepted.

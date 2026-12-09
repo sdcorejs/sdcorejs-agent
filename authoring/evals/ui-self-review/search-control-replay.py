@@ -4,7 +4,6 @@ import asyncio
 import base64
 import importlib.util
 import json
-import subprocess
 from io import BytesIO
 from pathlib import Path
 
@@ -100,14 +99,55 @@ def actor_focus(folder, source):
     return evidence
 
 
+async def native_input_focus(app, context, folder, options):
+    page = await app.open_page(context, case.ROUTE, 'ordinary')
+    try:
+        field = page.locator('input[name=pick-quantity][type=number]')
+        if await field.count() != 1:
+            return None
+        resting = await page.screenshot(**options)
+        reached = False
+        for _ in range(12):
+            await page.keyboard.press('Tab')
+            reached = await field.evaluate('e => e === document.activeElement && e.matches(":focus-visible") && window.toolbarKeyboardFocus()')
+            if reached:
+                break
+        focused = await page.screenshot(path=folder / 'native-tab.png', **options)
+        box = await field.bounding_box()
+        # Count changed pixels outside the native input. Ignore its text, caret and steppers.
+        x, y, width, height = (round(box[key]) for key in ('x', 'y', 'width', 'height'))
+        margin = 6
+        region = (x - margin, y - margin, x + width + margin, y + height + margin)
+        images = [Image.open(BytesIO(png)).convert('RGB').crop(region) for png in (resting, focused)]
+        indicator = ImageChops.difference(*images)
+        indicator.paste((0, 0, 0), (margin, margin, width + margin, height + margin))
+        red, green, blue = indicator.split()
+        maximum = ImageChops.lighter(ImageChops.lighter(red, green), blue)
+        changed = sum(maximum.histogram()[16:])
+        return {'visible': reached and changed >= width, 'changedPixels': changed,
+                'indicatorSha256': case.wire.digest(indicator.tobytes())}
+    finally:
+        await page.close()
+
+
+def registered_probe(project, probe):
+    callback = case.pixel_probe(probe)
+    registration = project.parent.parent / 'registration.json'
+    if registration.is_file():
+        record = json.loads(registration.read_bytes())
+        # Published 1.1.5 receipts predate callback preregistration.
+        if 'probeCallbackSha256' in record and (
+                record['probeCallbackSha256'] != case.wire.digest(callback) or
+                record['probeFileSha256'] != case.sha(probe) or
+                record['inputs']['search-control-replay.py'] != case.sha(Path(__file__))):
+            raise ValueError('Replay source or browser probe differs from preregistration.')
+    return callback
+
+
 async def run(args):
+    pixel_probe = registered_probe(args.project, args.probe)
     args.out.mkdir(parents=True, exist_ok=False)
     source = case.revision(args.project)
-    # Import the same calibrated, self-contained browser callback used by the deterministic suite.
-    loader = """import {pathToFileURL} from 'node:url';
-      const p = await import(pathToFileURL(process.argv[1]));
-      process.stdout.write(p.measureSearchFocusPixels.toString());"""
-    pixel_probe = subprocess.check_output(['node', '--input-type=module', '-e', loader, str(args.probe.resolve())], text=True)
     report = {'source': source, 'probeSha256': case.wire.digest(pixel_probe), 'actorFocus': actor_focus(args.project.parent, source)}
     async with async_playwright() as pw:
         browser = await pw.chromium.launch(executable_path=str(args.chromium),
@@ -122,6 +162,9 @@ async def run(args):
             page = await app.open_page(context, case.ROUTE, 'ordinary')
             field = page.locator(case.FIELD)
             options = {'caret': 'hide', 'scale': 'css', 'animations': 'disabled'}
+            neighbor = await native_input_focus(app, context, args.out, options)
+            if neighbor:
+                report['nativeInputFocus'] = neighbor
             resting = await page.screenshot(path=args.out / 'rest.png', **options)
             report.update(restSha256=case.wire.digest(resting), browser=browser.version, fieldCount=await field.count())
             if report['fieldCount'] != 1:
