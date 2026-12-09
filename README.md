@@ -140,6 +140,31 @@ You can name a skill directly or describe the task in your own language.
 `sdcorejs-content` also supports personal and product editorial work. Drafting
 content does not authorize posting, scheduling or messaging.
 
+## Measured skill quality
+
+The 2026-12-09 evaluation used the installed skills generated from commit `bb852c4`. All 25 public skills identify their publisher in the Codex and Claude Code distributions. The 17 newly attributed entries each grew by 76 bytes. Their instructions stayed byte-identical. The live tests below measure the Test skill on synthetic English and Vietnamese tasks.
+
+| SkillEvaluator 0.9.0 | Scope | Observed result |
+|---|---|---|
+| Tier 1 · whole pack | All 25 Codex skills | 22/25 passed. Mean quality score 89.75/100. Cleanup, Explore and Repair Loop each triggered a High scanner finding. SkillSpector reported partial reference coverage on 22 skills. |
+| Tier 1 · publisher change | Test on Codex and Claude Code | Both passed. Adding the publisher cleared the missing-author finding and raised the quality score from 86.8 to 88.5/100 on each distribution. |
+| Tier 2 · semantic overlap | Test on each distribution, seven instruction chunks and 24 other skill descriptions | Both passed. Zero duplicate clusters at 0.80. Each distribution flagged overlap with Debug (cosine 0.8341 at a 0.75 threshold). |
+| Tier 3 · paired live agent | Codex CLI and GPT-6 Luna, four task types in English and Vietnamese | 8/8 exact with the Test entry and 8/8 without it. Observed lift: 0 percentage points. Both arms received the action vocabulary and could access shared references. The traces recorded zero tool calls, so actual reads of the Test entry are unverified. |
+
+[Per-skill Tier 1 scores and flagged passages](authoring/evals/test-actions/2026-12-09/pack-tier1.json) · [Tier 1 before/after and Tier 2 measurements](authoring/evals/test-actions/2026-12-09/tier1-tier2.json) · [Tier 3 prompts, answers and paired scores](authoring/evals/test-actions/2026-12-09/tier3.json)
+
+**OpenAI action benchmark.** Each model saw the same 20 prompts, ten in each language, with one fresh request per prompt. An exact match requires the action identifier, owning skill, requested output and three permissions (run, edit tests, edit source).
+
+| Model | English | Vietnamese | Exact matches | Median / p95 latency | Estimated API cost |
+|---|---:|---:|---:|---:|---:|
+| GPT-6 Luna | 7/10 | 8/10 | 15/20 | 1.6 / 3.7 s | $0.0051 |
+| GPT-6.2 Sol | 10/10 | 10/10 | 20/20 | 2.3 / 4.1 s | $0.0869 |
+| GPT-6.2 Astra | 10/10 | 10/10 | 20/20 | 3.3 / 5.3 s | $0.3413 |
+
+On the request to run an existing refund unit test, Sol and Astra returned `run-only`. Luna described the correct operation in Vietnamese. A caller expecting the literal action ID would reject that field. All 60 responses returned the expected owner, output and permissions. These requests started inside Test. In a separate unqualified dispatcher replay, the initial owner matched the expected final owner on 13/20 prompts. [Dispatcher replay](authoring/evals/test-actions/2026-12-09/dispatcher.json) · [Cases and scoring method](authoring/evals/test-actions/README.md) · [Per-model scores, token usage and five mismatches](authoring/evals/test-actions/2026-12-09/openai-routing.json)
+
+Across the benchmark and tier evaluations, reported OpenAI usage priced at the recorded rates came to **$0.4606**, including diagnostic calls. Four interrupted Tier 3 requests had no usage receipt. Reserving their full $0.64 gives a **$1.1006 upper bound** against the $5 budget. These small task sets measure routing decisions. Verifying that an agent obeys those decisions while running commands or editing a project requires an execution benchmark.
+
 ## How work flows
 
 ```mermaid
