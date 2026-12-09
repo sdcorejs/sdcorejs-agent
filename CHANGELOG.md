@@ -7,6 +7,8 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+-  The shorter Product entry explains artifact context and ownership and labels the project-file examples by command. Jira intake, sizing, assignment and delivery remain discoverable.
+
 -  Test now asks for focus evidence on any newly written control. A browser fixture detects an unwanted inner ring and preserves the neighboring input. In six new GPT sessions, the complete state inventory remained absent from every handoff.
 
 -  Test distinguishes writing coverage, planning, UAT cases, running tests and diagnosing supplied output. Examples cover the ten actions, with evidence for the affected risk in the coverage guide.

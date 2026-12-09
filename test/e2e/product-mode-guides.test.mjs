@@ -69,3 +69,16 @@ test('the Product entry defers full templates, feature migration and the Deliver
   assert.doesNotMatch(entry, /^artifact_kind: product-ledger$/mu);
   assert.doesNotMatch(read('_refs/product/ticket-intake.md'), /authorization:\s*\{\s*source:/u);
 });
+
+test('readers can identify Product, the owner of a document and the task-specific CLI example at first use', () => {
+  const entry = read(product);
+  const catalog = entry.match(/^description: (.+)$/mu)[1];
+  assert.ok(Buffer.byteLength(catalog) <= 270, 'keep the catalog lookup short');
+  for (const signal of ['Jira', 'GitHub', 'tasks', 'assignees', 'Documentation']) assert.ok(catalog.includes(signal));
+  const lines = entry.split('\n');
+  assert.match(lines.find(line => line.includes('`artifact_context`')), /paths.*(written|changed)|(?:written|changed).*paths/iu);
+  assert.match(lines.find(line => line.includes('semantic owner')), /repository.*responsible|responsible.*repository/iu);
+  const command = entry.indexOf('check.mjs project -');
+  const context = entry.slice(entry.indexOf('## Task-breakdown mode'), command);
+  assert.match(context, /^### .*project\.md/mu, 'scanning headings must identify the example as project-specific');
+});

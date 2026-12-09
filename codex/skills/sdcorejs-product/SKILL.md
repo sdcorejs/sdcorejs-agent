@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-product
-description: Product executor for Jira/GitHub ticket snapshots, source refresh, local images, proposed AC/conflicts, delivery evidence and tracker sync; PRDs, stories, AC/UAT, traceability, requirement consistency and fixed-format task breakdown with sizing and assignees. Writes Product, ticket and project artifacts; no app code. Standalone lightweight TASKID notes belong to Documentation. Runtime-localized.
+description: Use for Jira/GitHub ticket intake, refresh and delivery, PRDs, stories, AC/UAT traceability, and child tasks with sizing and assignees. Writes Product artifacts, never app code. Standalone TASKID notes belong to Documentation. Runtime-localized.
 metadata:
   author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---
@@ -14,7 +14,7 @@ metadata:
 
 ## Shared Protocols
 
-Read `../_refs/shared/runtime-protocols.md`. For a missing or stale project summary, use targeted reads within scope. An in-chat preview works in memory. Before writing or verifying stored artifacts, staging, committing or pushing, read `../_refs/shared/artifact-lifecycle.md`. Emit `artifact_context` for observed writes. Resolve track/profile in `../_refs/shared/system-registry.json`, paths in `../_refs/shared/artifact-paths.mjs` and owners in `../_refs/shared/repository-contract.mjs`.
+Read `../_refs/shared/runtime-protocols.md`. For a missing or stale project summary, use targeted reads within scope. An in-chat preview works in memory. Before writing or verifying stored artifacts, staging, committing or pushing, read `../_refs/shared/artifact-lifecycle.md`. List the paths actually written and their commit policy in `artifact_context`. Resolve track/profile in `../_refs/shared/system-registry.json`, paths in `../_refs/shared/artifact-paths.mjs` and owners in `../_refs/shared/repository-contract.mjs`.
 
 ## Purpose
 
@@ -51,11 +51,11 @@ Choose the requested output first. Resolve `_refs` from the pack root and `..` f
 
 Follow G0..G8. Carry the confirmed project and pinned sources across handoffs. The first reply in this mode covers G0 only and then stops for the user. The pack root is the nearest ancestor directory of the skill file that contains the `_refs` directory. Keep proposal, local write and tracker write permissions separate.
 
-### Prerequisites
+### Prerequisites for checking `project.md`
 
 Set `owner_root` to the confirmed owner's absolute path. Run Node.js from the installed skill directory (pack root for canonical source).
 
-### Examples
+### Examples for `project.md`
 
 After project selection, validate `project.md` on stdin before saving.
 
@@ -63,7 +63,7 @@ After project selection, validate `project.md` on stdin before saving.
 node ../_refs/product/task-breakdown/check.mjs project - --kind project --root "$owner_root"
 ```
 
-### Troubleshooting
+### Troubleshooting the project check
 
 Read the error code and path. For `FRONTMATTER_INVALID`, fix the YAML header and retry. If Node.js fails, record the command and error. Report a missing helper as a pack defect.
 
@@ -79,7 +79,7 @@ For Audit, closure and readiness, use `../_refs/product/traceability-report.md`.
 
 ## Rules
 
-- Use the semantic owner and observed paths. Preserve stable IDs, exact revisions, the user's language and English identifiers. Distinguish approved behavior from proposals and record evidence or gaps.
+- Use the semantic owner (the repository responsible for the artifact) and observed paths. Preserve stable IDs, exact revisions, the user's language and English identifiers. Distinguish approved behavior from proposals and record evidence or gaps.
 - Never treat a menu choice as write-plan approval. Never overwrite a whole ticket description. Never delete a ticket, change its status, store secrets or perform tracker writes outside the current scoped plan.
 
 ## Limitations
