@@ -1,6 +1,7 @@
 import { readPublishedContract as readFile } from './support/published-contract.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { copyFile, mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -2539,3 +2540,153 @@ async function listRelativeFiles(directory) {
   }
   return output.sort();
 }
+
+test('a Review baseline reaches Repair and Ship with the same checked risks and freshness on either channel', async () => {
+  const { requiredRiskCategories, evaluateRiskAssessment } = await import('../../_refs/shared/review-risk-contract.mjs');
+  for (const consumer of ['sdcorejs-repair-loop', 'sdcorejs-ship']) {
+    const context = contextFor('review_context', consumer);
+    const revision = 'c'.repeat(40), diff = 'diff-123';
+    Object.assign(context, {
+      dimensions: ['code'], owner_repository_id: 'project', current_revision_map: { project: revision },
+      current_diff_hash: diff, review_baseline_version: 1, reviewed_complete: true,
+      reported_findings: [], risk_assessment: {
+        schema_version: 1, repository_id: 'project', revision, diff_hash: diff, dimensions: ['code'],
+        categories: requiredRiskCategories(['code']).map(category => ({
+          category, status: 'checked', rule_source: 'existing tests', confidence: 'high', finding_refs: [],
+          evidence: [{ path: 'src/count.mjs', line: 6, revision, diff_hash: diff }],
+        })),
+      },
+    });
+    for (const capabilityStatus of ['supported', 'unsupported']) {
+      const project = (input, currentHeadOrDiff = diff) => runtimePolicy.projectRuntimeContext({
+        contextType: 'review_context', context: input, consumer, capabilityStatus, currentHeadOrDiff,
+      });
+      const result = project(context);
+      const received = result.portable_handoff?.authoritative ?? result.authoritative_context;
+      assert.equal(evaluateRiskAssessment(received).coverage, 'complete');
+      for (const key of ['risk_assessment', 'owner_repository_id', 'current_revision_map', 'current_diff_hash',
+        'review_baseline_version', 'reviewed_complete', 'reported_findings']) assert.deepEqual(received[key], context[key], key);
+      assert.deepEqual(result.user_projection, {});
+      assert.throws(() => project({ ...context, current_revision_map: { project: 'superseded' } }), /stale/iu);
+      assert.throws(() => project(context, 'another-diff'), /stale|freshness/iu);
+      assert.throws(() => project({ ...context, risk_assessment: undefined }), /risk_assessment/u);
+      const historical = project(contextFor('review_context', consumer));
+      assert.equal(evaluateRiskAssessment(historical.portable_handoff?.authoritative ?? historical.authoritative_context).coverage, 'unknown');
+    }
+  }
+});
+
+test('both channels carry a local ungoverned unit result without inventing plan authority', async t => {
+  const { projectTestFixture } = await import('./support/test-track-forward-harness.mjs');
+  const fixture = await mkdtemp(path.join(tmpdir(), 'sdcorejs-unit-handoff-'));
+  t.after(() => rm(fixture, { recursive: true, force: true }));
+  const file = 'test/count.test.mjs';
+  await writeFile(path.join(fixture, 'package-lock.json'), JSON.stringify({ lockfileVersion: 3 }));
+  await mkdir(path.join(fixture, 'test'));
+  await writeFile(path.join(fixture, file), "import test from 'node:test'; import assert from 'node:assert/strict'; test('zero', () => assert.equal(0 + 0, 0));");
+  await writeFile(path.join(fixture, 'package.json'), JSON.stringify({ scripts: { test: 'node --test ' + file } }));
+  for (const action of ['run-only', 'failing-output-triage']) {
+    const output = await projectTestFixture(fixture, { action, level: 'unit', targetPaths: [file] });
+    if (action === 'run-only') {
+      const command = output.test_context.execution.commands_planned[0];
+      assert.ok(command, 'the fixture must discover a project command');
+      const env = { ...process.env };
+      delete env.NODE_TEST_CONTEXT;
+      const log = execFileSync(process.execPath, ['--test', '--test-reporter=tap', file], { cwd: fixture, env, encoding: 'utf8' });
+      assert.match(log, /pass 1/u);
+      Object.assign(output.test_status, { execution: 'executed', result: 'pass', evidence: 'current' });
+      Object.assign(output.test_evidence.status, output.test_status);
+      output.test_context.execution.commands_run.push('node --test ' + file);
+      output.test_evidence.runs.push({ run_id: 'count', command: 'node --test ' + file, cwd: fixture,
+        exit_code: 0, output_digest: createHash('sha256').update(log).digest('hex'),
+        redactions_applied: true, stale: false, interrupted: false });
+    }
+    for (const consumer of ['sdcorejs-review', 'sdcorejs-ship', 'sdcorejs-documentation']) {
+      for (const capabilityStatus of ['supported', 'unknown']) {
+        const deliver = (contextType, context, currentHeadOrDiff = 'fixture-diff') => runtimePolicy.projectRuntimeContext({
+          contextType, consumer, capabilityStatus, context, currentHeadOrDiff,
+        });
+        const delivered = deliver('test_context', output.test_context);
+        const received = delivered.portable_handoff?.authoritative ?? delivered.authoritative_context;
+        assert.deepEqual(runtimePolicy.validateRequiredHandoffFields({ contextType: 'test_context', consumer, context: received }), []);
+        assert.equal(received.change.source_plan, null);
+        assert.equal(received.decision_coverage, undefined);
+        const status = deliver('test_status', output.test_status);
+        assert.equal((status.portable_handoff?.authoritative ?? status.authoritative_context).result, output.test_status.result);
+        const evidence = deliver('test_evidence', output.test_evidence);
+        const observed = evidence.portable_handoff?.authoritative ?? evidence.authoritative_context;
+        assert.equal(observed.status.result, output.test_status.result);
+        assert.deepEqual(observed.runs, output.test_evidence.runs);
+        assert.deepEqual(observed.acknowledgements, []);
+        assert.deepEqual(observed.convergence_evidence_refs, []);
+        for (const mutate of [
+          c => { c.change.source_plan = '.sdcorejs/plans/missing.md'; },
+          c => { delete c.change.source_spec; }, c => { c.change.plan_expected = true; },
+          c => { c.scope.requirement_refs = ['AC-001']; }, c => { c.architecture_context = null; },
+          c => { c.environment.class = 'production'; }, c => { c.auth.required = true; },
+          c => { c.environment.external_effects = ['webhook']; }, c => { c.classification.repository_kind = 'multi-project'; },
+        ]) {
+          const candidate = structuredClone(output.test_context); mutate(candidate);
+          assert.throws(() => deliver('test_context', candidate), /decision_coverage/iu);
+        }
+        assert.throws(() => deliver('test_context', output.test_context, 'different-diff'), /stale|freshness/iu);
+        const incomplete = structuredClone(output.test_evidence); delete incomplete.convergence_evidence_refs;
+        assert.throws(() => deliver('test_evidence', incomplete), /convergence_evidence_refs/u);
+      }
+    }
+  }
+});
+
+test('local no-plan transport and its producer agree on single-unit scope and read-only effects', async t => {
+  const { projectTestFixture } = await import('./support/test-track-forward-harness.mjs');
+  const root = await mkdtemp(path.join(tmpdir(), 'sdcorejs-unit-effects-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const file = 'invoice.test.mjs';
+  const request = { action: 'run-only', level: 'unit', targetPaths: [file] };
+  await writeFile(path.join(root, 'package-lock.json'), JSON.stringify({ lockfileVersion: 3 }));
+  await writeFile(path.join(root, 'package.json'), JSON.stringify({ scripts: { test: 'node --test ' + file } }));
+  await writeFile(path.join(root, file), "import test from 'node:test'; test('round a subtotal', () => {});");
+  const { test_context: clean } = await projectTestFixture(root, request);
+  const scenarios = [
+    ['level', { testLevels: ['browser-e2e'] }, c => { c.classification.test_levels = ['browser-e2e']; }],
+    ['environment', { environmentClass: 'production' }, c => { c.classification.environment_class = 'production'; }],
+    ['target projects', { targetProjects: ['first', 'second'] }, c => { c.scope.target_projects = ['first', 'second']; }],
+    ['workspaces', { workspaces: ['first', 'second'] }, c => { c.scope.workspaces = ['first', 'second']; }],
+    ['planned writes', { writePathsPlanned: ['src/order.mjs'] }, c => { c.execution.write_paths_planned = ['src/order.mjs']; }],
+    ['service', { requiredServices: ['database'] }, c => { c.environment.required_services = ['database']; }],
+  ];
+  for (const [dimension, observation, change] of scenarios) {
+    await t.test(dimension, async () => {
+      const direct = structuredClone(clean);
+      change(direct);
+      const { test_context: produced } = await projectTestFixture(root, { ...request, ...observation });
+      for (const capabilityStatus of ['supported', 'unknown']) {
+        const send = context => runtimePolicy.projectRuntimeContext({ contextType: 'test_context', consumer: 'sdcorejs-ship',
+          context, capabilityStatus, currentHeadOrDiff: 'fixture-diff' });
+        assert.throws(() => send(direct), /decision_coverage/u, capabilityStatus + ' direct');
+        assert.throws(() => send(produced), /decision_coverage/u, capabilityStatus + ' producer');
+      }
+      assert.ok(produced.runner.refs_loaded.includes('_refs/shared/test-context.md'), 'full workflow');
+    });
+  }
+  await t.test('a test directory is not one existing unit file', async () => {
+    await mkdir(path.join(root, 'totals'));
+    await writeFile(path.join(root, 'totals', file), "import 'node:test';");
+    await writeFile(path.join(root, 'package.json'), JSON.stringify({ scripts: { test: 'node --test totals' } }));
+    const { test_context } = await projectTestFixture(root, { ...request, targetPaths: ['totals'] });
+    assert.ok(test_context.runner.refs_loaded.includes('_refs/shared/test-context.md'));
+    for (const capabilityStatus of ['supported', 'unknown']) {
+      assert.throws(() => runtimePolicy.projectRuntimeContext({ contextType: 'test_context', consumer: 'sdcorejs-ship',
+        context: test_context, capabilityStatus, currentHeadOrDiff: 'fixture-diff' }), /decision_coverage/u);
+    }
+  });
+  await t.test('an unfocused suite cannot stand in for an identified unit', async () => {
+    await writeFile(path.join(root, 'package.json'), JSON.stringify({ scripts: { test: 'node --test' } }));
+    const { test_context: broad } = await projectTestFixture(root, request);
+    assert.ok(broad.runner.refs_loaded.includes('_refs/shared/test-context.md'));
+    for (const capabilityStatus of ['supported', 'unknown']) {
+      assert.throws(() => runtimePolicy.projectRuntimeContext({ contextType: 'test_context', consumer: 'sdcorejs-ship',
+        context: broad, capabilityStatus, currentHeadOrDiff: 'fixture-diff' }), /decision_coverage/u);
+    }
+  });
+});

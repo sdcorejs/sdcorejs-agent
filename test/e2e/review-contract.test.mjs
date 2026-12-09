@@ -197,3 +197,32 @@ test('the catalog distinguishes general review availability from scoring rubrics
   assert.match(skill, /legacy-core-ui-angular/u);
   assert.match(skill, /(?:table mode|quick-table)/u);
 });
+
+test('a bounded code review selects its actual reading path before loading governed or broad contracts', async () => {
+  const skill = await readReview();
+  const bounded = skill.match(/^## Bounded code review\n([\s\S]+?)(?=^## )/mu)?.[1] ?? '';
+  assert.match(bounded, /decision-coverage\.md[\s\S]*validation-map\.md/u);
+  assert.match(bounded, /expected[\s\S]{0,90}missing[\s\S]{0,100}gap/iu);
+  assert.match(bounded, /review-code\.md[\s\S]*risk/iu);
+  assert.match(bounded, /findings[\s\S]{0,80}gaps/iu);
+  assert.match(bounded, /review-workflow\.md/u);
+  assert.ok(Buffer.byteLength(skill, 'utf8') < 12000, 'the direct reviewer should not load the full procedure on entry');
+});
+
+
+test('the bounded entrypoint and its required code baseline select one peer-first consistency route', async () => {
+  const skill = await readReview();
+  const refs = new URL('../../_refs/shared/', import.meta.url);
+  const code = await readFile(new URL('review-code.md', refs), 'utf8');
+  const workflow = await readFile(new URL('review-workflow.md', refs), 'utf8');
+  const direct = skill.split('## Bounded code review')[1].split('## Select scope')[0];
+  assert.match(direct, /_refs\/shared\/review-code\.md/u);
+  assert.match(direct, /_refs\/shared\/review-workflow\.md/u);
+  const named = code.split('### Naming And Convention Consistency')[1].split('### ')[0];
+  assert.match(named, /bounded[\s\S]{0,100}peer/iu);
+  const trigger = named.split('\n\n').find(paragraph => paragraph.includes('review-consistency.md')) ?? '';
+  for (const signal of [/unclear|ambiguous/iu, /conflict/iu, /governed/iu, /explicit/iu]) assert.match(trigger, signal);
+  assert.equal((code.match(/review-consistency(?:\.md)?/gu) ?? []).length, 1, 'an unconditional later reference would reopen the full guide');
+  assert.match(code.split('## Evidence-backed risk baseline')[1], /#naming-and-convention-consistency/u);
+  assert.match(workflow, /review-consistency\.md.*resolved consistency/u);
+});

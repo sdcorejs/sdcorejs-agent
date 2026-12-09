@@ -7,6 +7,8 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+-  A single local unit run, supplied failure log or small code review opens only its relevant guidance. Test and Review still send complete, freshness-checked evidence to downstream consumers when a handoff is requested.
+
 -  Maintainers can run the startup-hook, tagged-archive and thumbnail-loader regression tests with Windows command paths and a supported Python launcher.
 
 - Review exposes report creation separately from editing code in Claude Code. The report has one gate column and distinguishes the built-in Angular Core UI rubric from a project-defined rubric.

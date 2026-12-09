@@ -234,6 +234,12 @@ test_evidence:
   redactions_applied: true
 ```
 
+Emit empty `acknowledgements` and `convergence_evidence_refs` arrays when there are
+no observed acknowledgements or approved evidence IDs. Missing arrays in an
+incoming record mean unknown. A supplied failure log is attributed to its
+source; reading it never adds an executed run. A later delivery handoff reuses
+observations only for the same owner, scope, command, environment and revision.
+
 Each executed command gets one run. Do not fabricate counts. Interrupted runs,
 skipped commands, and cleanup failures cannot pass. Retain only a digest and
 the first useful redacted error; discard verbose console streams that may
