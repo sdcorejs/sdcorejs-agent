@@ -1,6 +1,6 @@
 # Product Traceability Report
 
-Use `assessProductLedger` with observed repository revisions for the verdict. For ticket-derived delivery, supply the reopened `approved_spec` and the host YAML decoder for embedded Spec records as described in `_refs/shared/product-ledger.md`. Report each affected AC and the reason for any missing or stale proof.
+Use `assessProductLedger` with observed repository revisions for the verdict. For ticket-derived delivery, supply the reopened `approved_spec` and the host YAML decoder for embedded Spec records as described in `_refs/shared/product-ledger.md`. Report each affected AC and the reason for any missing or stale proof. A v2 ticket receipt with `purpose: qc-handoff` records the delivered comment. Keep its pending ACs open in the audit. Read current canonical AC evidence for a verified status.
 
 ```markdown
 Product traceability - <feature>

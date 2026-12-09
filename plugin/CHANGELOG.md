@@ -7,6 +7,8 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+-  Ticket delivery can prepare a signed QC handoff with environment, test steps, observations and proof for each AC. Fixture-only UI checks and honest failures stay pending. Proposed ACs stay outside totals, and final acceptance still requires current proof.
+
 -  Task drafts identify copied scope, missing source ACs and unspecific API or field work. Projects can opt into a work-first layout and readable Jira markers. Changing an existing marker needs a previewed update and matching readback.
 
 -  The shorter Product entry explains artifact context and ownership and labels the project-file examples by command. Jira intake, sizing, assignment and delivery remain discoverable.

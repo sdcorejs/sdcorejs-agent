@@ -82,3 +82,17 @@ test('readers can identify Product, the owner of a document and the task-specifi
   const context = entry.slice(entry.indexOf('## Task-breakdown mode'), command);
   assert.match(context, /^### .*project\.md/mu, 'scanning headings must identify the example as project-specific');
 });
+
+test('only the opt-in QC or final report opens the v2 example and connection policy', () => {
+  for (const refs of ['_refs/', '.claude/_refs/', 'plugin/_refs/', 'codex/skills/_refs/']) {
+    const common = read(refs + 'product/ticket-delivery.md');
+    const pointer = common.match(/\[([^\]]+)\]\((ticket-delivery-qc\.md)\)/u);
+    assert.ok(pointer, refs + ' must link the optional purpose guide');
+    assert.match(pointer[1], /QC/);
+    assert.doesNotMatch(common, /route_query: \['tab'\]/);
+    const guide = read(refs + 'product/' + pointer[2]);
+    for (const term of ['qc-handoff', 'final-acceptance', 'link_policy', 'source_snapshot', 'pending']) {
+      assert.ok(guide.includes(term), term);
+    }
+  }
+});

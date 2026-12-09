@@ -750,3 +750,15 @@ test('readable task markers preserve old and foreign content and migrate only an
   delete different.content[0].content[0].marks;
   assert.deepEqual(compareMergedTickets({ format: 'rich-json', expected: rich, current: different, task_id: id, ignore_attrs: ['localId'] }), {changed:true,regions:['inside']});
 });
+
+test('public English and Vietnamese credential assignments are redacted before preview', () => {
+  const value = 'synthetic' + '-private-value';
+  for (const label of ['password', 'Mật khẩu', 'Mật khẩu'.normalize('NFD'), 'mat khau', 'Mã truy cập', 'Khoá API']) {
+    const report = scanSecrets(label + ': ' + value, { publicOutput: true });
+    assert.ok(report.findings.length, 'missing redaction');
+    assert.ok(!report.redacted.includes(value));
+    assert.ok(!JSON.stringify(report.findings).includes(value));
+    assert.deepEqual(scanSecrets(label + ': [REDACTED]', { publicOutput: true }).findings, []);
+  }
+  assert.deepEqual(scanSecrets('Đổi mật khẩu trong trang hồ sơ.', { publicOutput: true }).findings, []);
+});
