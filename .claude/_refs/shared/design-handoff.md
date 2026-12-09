@@ -111,14 +111,19 @@ approval_hash: <sha256:v1 identity when applicable | null>
 artifact_hash: sha256:v1:<64 lowercase hex>
 ```
 
-The handoff must verify an approved spec and approved plan. It reads those
-artifacts; it must not mutate approved inputs or silently expand their scope.
+Reopen the approved Spec, Plan and their referenced parents. Use
+`verifyApprovedArtifactGraph(plan, parents)` from `approved-artifact.mjs` with
+the actual Spec snapshot and any other parent artifacts. Check the handoff's
+spec/plan IDs, revisions and approval hashes against those snapshots. A
+missing or stale parent blocks durable output. Shape checks in
+`createDesignHandoff` and `validateDesignHandoff` do not establish approval.
+Design must not mutate approved inputs or silently expand their scope.
 
 ## Editable Source And Visual Provenance
 
-Produce editable source before PNG. Valid editable formats are HTML, SVG,
-Figma, or FigJam and carry a durable artifact hash. Editable source lives under
-`.sdcorejs/design/wireframes/`. Every generated static PNG lives under
+Produce editable source before PNG. Hash the durable HTML or SVG rendition under
+`.sdcorejs/design/wireframes/<feature>/`, including when the originating editor
+is Figma or FigJam. Every generated static PNG lives under
 `.sdcorejs/design/exports/png/`, links that hash, and is explicitly classified as
 `generated-mockup` or `illustration`.
 

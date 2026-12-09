@@ -107,9 +107,15 @@ Load what exists, in this order:
     compatibility fallback when no canonical `.sdcorejs` equivalent exists. See
     [Legacy Layout Compatibility](#legacy-layout-compatibility).
 
-Resolve Product inputs with `resolveProductDocumentSources` in `_refs/shared/product-ledger.mjs`. Open its physical path and any verified section anchor. For a compact PRD or a downstream tool that needs split files, use `_refs/product/compact-seed.md` before handoff. Resolve Design artifacts with `resolveDesignArtifactSources` in `_refs/shared/design-handoff.mjs` for canonical-first reads and explicit legacy fallback.
+Resolve Product inputs with `resolveProductDocumentSources` in `_refs/shared/product-ledger.mjs`. Open the physical path and, for a compact PRD, the verified story and AC section anchors. A missing split file alone does not mean a story or AC is missing. Use `_refs/product/compact-seed.md` only if expansion is needed. Treat ticket criteria as proposed until approved. Resolve Design reads with `resolveDesignArtifactSources` in `_refs/shared/design-handoff.mjs`.
 
-If product stories or acceptance criteria are missing, write only an exploratory design draft and mark requirements as `inferred - needs confirmation`.
+### Exploratory draft
+
+If either the story or its acceptance criteria are missing, keep the draft in the current conversation. Mark tentative requirements `inferred - needs confirmation` and list the missing inputs. Create no files or ledger. Do not invent IDs, revisions, parents or hashes. Stop before constructing a handoff, emitting artifact context or routing to implementation. If a durable handoff was requested, explain what must be supplied.
+
+## Durable handoff
+
+Continue only with resolved stories and criteria. Reopen the approved Spec and Plan snapshots and verify their actual parent graph as described in `_refs/shared/design-handoff.md`. Missing or stale authority blocks durable output.
 
 ## Output Paths
 
@@ -430,22 +436,11 @@ returns `not-required`, `migration-required`, or `blocked` plus the exact
 
 ### Must Do
 
+For a durable handoff:
+
 - Preserve the user's language for user-facing labels and copy.
 - Keep identifiers, route paths, permission codes, and component names in English.
 - Link every screen to user story and acceptance criterion IDs when available.
-- Read and apply `_refs/design/frontend-design.md` before producing UI
-  handoff artifacts from PRDs or user stories.
-- Read and apply `_refs/shared/frontend-architecture.md` for frontend handoff;
-  include the implementation component map and data/interaction map without
-  overstating unsupported code-level details.
-- Read and apply `_refs/design/mobile-design.md` before producing mobile app,
-  PWA, responsive mobile web, or mobile-first handoff artifacts.
-- Record the frontend design plan, token source references, justified deviations, and critique
-  in `.sdcorejs/design/decisions/<feature>.md`.
-- Record the mobile design plan, target surface, ergonomics, mobile state
-  coverage, platform notes, and implementation-governance constraints in
-  `.sdcorejs/design/decisions/<feature>.md` when mobile applies.
-- Produce editable design source before PNG export.
 - Validate editable source, static visual classification, real screenshot
   provenance, responsive coverage, evidence-aware component mapping, existing
   design-system reuse, and cross-repository references through

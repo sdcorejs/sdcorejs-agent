@@ -7,6 +7,8 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- Design keeps exploratory drafts in the conversation. It writes a handoff only when it can verify the approved Spec, Plan and their canonical paths.
+
 ## 1.1.5 — 2026-12-03
 
 - When a control must be written from a single-state design, the UI guide asks for its interaction states and their sources in the handoff. It calls for a keyboard-focus capture in the running app so reviewers can check the ring around the whole control, including its icon.

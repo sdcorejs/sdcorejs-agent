@@ -38,8 +38,9 @@ Before designing, identify:
 - Source clues: product wording, domain artifacts, existing app conventions,
   target industry, and any known stakeholder preference.
 
-If the brief leaves any of these vague, infer a conservative candidate and mark
-it `inferred - needs confirmation` in the design spec or decision log.
+Mark conservative inferences `inferred - needs confirmation`. Keep exploratory
+observations in the conversation. In a durable handoff, record them in the spec
+or decision log.
 
 Use the subject's real materials, terms, objects, and workflow pressure to shape
 the design. Do not decorate with arbitrary numbers, badges, gradients, or

@@ -1,10 +1,6 @@
 import { createHash } from 'node:crypto';
 import { createVisualSelection } from '../design/visual-library/selection.mjs';
 import {
-  CANONICAL_DESIGN_HANDOFF_PREFIX,
-  CANONICAL_DESIGN_PNG_EXPORT_PREFIX,
-  CANONICAL_DESIGN_REFERENCE_PREFIX,
-  CANONICAL_DESIGN_WIREFRAME_PREFIX,
   DESIGN_ARTIFACT_ROOT,
   DESIGN_LEDGER_ROOT,
   isLegacyDesignArtifactPath,
@@ -75,6 +71,12 @@ function isRelativePath(value) {
     !/^[A-Za-z]:[\\/]/u.test(value) &&
     !value.split(/[\\/]/u).includes('..')
   );
+}
+
+function isCanonicalDesignPath(value, category) {
+  if (typeof value !== 'string') return false;
+  const result = validateCanonicalArtifactMetadataPath(value, { track: 'design', category });
+  return result.ok && result.path === value;
 }
 
 function validateReference(reference, field, errors, {
@@ -155,11 +157,7 @@ function validateMetadata(metadata, errors) {
   if (!EXPERIENCE_SCOPES.has(metadata.experience_scope)) {
     errors.push({ code: 'UNKNOWN_DESIGN_EXPERIENCE_SCOPE' });
   }
-  if (
-    !isRelativePath(metadata.repository_relative_path) ||
-    !metadata.repository_relative_path.startsWith(CANONICAL_DESIGN_HANDOFF_PREFIX) ||
-    !metadata.repository_relative_path.endsWith('.md')
-  ) {
+  if (!isCanonicalDesignPath(metadata.repository_relative_path, 'spec')) {
     errors.push({
       code: 'INVALID_DESIGN_HANDOFF_PATH',
       path: metadata.repository_relative_path,
@@ -245,10 +243,7 @@ function validateEditableSource(source, errors) {
     errors.push({ code: 'INVALID_EDITABLE_SOURCE_STATUS' });
     return;
   }
-  if (
-    !isRelativePath(source.path) ||
-    !source.path.startsWith(CANONICAL_DESIGN_WIREFRAME_PREFIX)
-  ) {
+  if (!isCanonicalDesignPath(source.path, 'wireframe')) {
     errors.push({ code: 'INVALID_EDITABLE_SOURCE_PATH', path: source.path });
     rejectLegacyDesignPath(source.path, 'editable_source.path', errors);
   }
@@ -266,8 +261,7 @@ function validateVisuals(handoff, errors) {
   } else {
     for (const [index, output] of handoff.static_exports.entries()) {
       if (
-        !isRelativePath(output?.path) ||
-        !output.path.startsWith(CANONICAL_DESIGN_PNG_EXPORT_PREFIX) ||
+        !isCanonicalDesignPath(output?.path, 'png_export') ||
         !['generated-mockup', 'illustration'].includes(output.classification) ||
         !CONTENT_HASH.test(output.sha256 ?? '') ||
         !HASH_IDENTITY.test(output.source_editable_artifact_hash ?? '')
@@ -289,8 +283,7 @@ function validateVisuals(handoff, errors) {
   } else {
     for (const [index, screenshot] of handoff.product_screenshots.entries()) {
       if (
-        !isRelativePath(screenshot?.path) ||
-        !screenshot.path.startsWith(CANONICAL_DESIGN_REFERENCE_PREFIX) ||
+        !isCanonicalDesignPath(screenshot?.path, 'reference') ||
         screenshot.classification !== 'real-product-screenshot' ||
         typeof screenshot.repository_id !== 'string' ||
         !GIT_REVISION.test(screenshot.source_revision ?? '') ||
@@ -385,8 +378,7 @@ function validateCrossRepositoryReferences(
     );
     if (
       reference?.artifact_kind !== 'design-handoff' ||
-      !isRelativePath(reference.repository_relative_path) ||
-      !reference.repository_relative_path.startsWith(CANONICAL_DESIGN_HANDOFF_PREFIX) ||
+      !isCanonicalDesignPath(reference.repository_relative_path, 'spec') ||
       !HASH_IDENTITY.test(reference.artifact_hash ?? '') ||
       reference.editable !== false
     ) {
