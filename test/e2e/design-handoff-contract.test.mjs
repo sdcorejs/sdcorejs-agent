@@ -187,6 +187,54 @@ test('design handoff rejects wrong depth and extension before durable artifact c
   }
 });
 
+test('Design offers a bounded spacing or focus answer without loading the durable workflow', async () => {
+  const guide = await readFile(path.join(root, 'skills/tracks/design/sdcorejs-design.md'), 'utf8');
+  const route = guide.split('\n').find(line => /\| Bounded advice \|/u.test(line));
+  assert.ok(route, 'a direct Design request must be able to stop at advice');
+  assert.match(route, /spacing/iu);
+  assert.match(route, /focus/iu);
+  assert.doesNotMatch(route, /artifact-lifecycle|mobile-design|design-handoff|legacy-layout/u);
+  const advice = guide.match(/^## Bounded advice\n([\s\S]*?)(?=^## )/mu)?.[1] ?? '';
+  assert.match(advice, /token/iu);
+  assert.match(advice, /(?:no|without) (?:Design )?(?:artifact|ledger|files)/iu);
+  assert.match(advice, /implementation executor/iu);
+  assert.match(advice, /sdcorejs-review/u);
+  assert.ok(Buffer.byteLength(guide) < 8192, 'the Design router fits within 8 KiB');
+  for (const mode of ['Exploratory draft', 'Durable handoff', 'Legacy migration']) {
+    assert.ok(guide.includes('| ' + mode + ' |'), mode);
+  }
+});
+
+test('Design distinguishes an inspected render from authored bytes, generated PNGs and running application evidence', async () => {
+  const reference = await readFile(path.join(root, '_refs/shared/design-handoff.md'), 'utf8');
+  const inspection = reference.match(/^## Inspect the rendered handoff\n([\s\S]*?)(?=^## )/mu)?.[1] ?? '';
+  for (const requirement of [
+    /available renderer/iu, /open and inspect/iu, /editable.source hash/iu,
+    /state/iu, /content width/iu, /observation/iu, /NOT RUN/u, /partial/u,
+    /running application/iu,
+  ]) assert.match(inspection, requirement);
+  const statuses = reference.match(/^## Ledger status\n([\s\S]*?)(?=^## )/mu)?.[1] ?? '';
+  for (const name of ['draft', 'partial', 'reviewed', 'approved']) {
+    assert.ok(statuses.includes('| `' + name + '` |'), name);
+  }
+  assert.match(statuses, /explicit[^\n]*owner/iu);
+  assert.match(statuses, /(?:hash|revision)/iu);
+  assert.match(statuses, /(?:stale|invalidate)/iu);
+  assert.match(statuses, /(?:do not|without) (?:request|ask|add)[^\n]*approval/iu);
+});
+
+test('legacy migration is reachable on demand and current web handoffs need no mobile or legacy playbook', async () => {
+  const guide = await readFile(path.join(root, 'skills/tracks/design/sdcorejs-design.md'), 'utf8');
+  const row = label => guide.split('\n').find(line => line.includes('| ' + label + ' |')) ?? '';
+  assert.match(row('Durable handoff'), /design-handoff\.md/u);
+  assert.doesNotMatch(row('Durable handoff'), /mobile-design|legacy-layout/u);
+  assert.match(row('Legacy migration'), /legacy-layout\.md/u);
+  const legacy = await readFile(path.join(root, '_refs/design/legacy-layout.md'), 'utf8');
+  assert.match(legacy, /CANONICAL_LEGACY_CONFLICT/u);
+  assert.match(legacy, /planDesignArtifactMigration/u);
+  assert.match(guide, /(?:only (?:for|when)|if)[^\n]*mobile[^\n]*mobile-design\.md/iu);
+});
+
 test('module design handoff routes to its module repository', () => {
   const result = resolveDesignHandoffTarget({
     experience_scope: 'module',
