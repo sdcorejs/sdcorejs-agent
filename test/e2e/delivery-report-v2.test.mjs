@@ -251,6 +251,24 @@ test('QC preserves a named pass and a named failure in the same current run', as
   assert.match(pending.reason, /case-second/);
   assert.equal(createTicketUpdatePlan({ ...request, purpose: 'final-acceptance' }).status, 'blocked');
 
+  // An out-of-scope case cannot prove a pass. It can contradict the exact test
+  // result that this QC handoff attributes to the same run.
+  for (const result of ['fail', 'skipped', 'blocked', 'not-run']) {
+    const disputed = structuredClone(request);
+    const evidence = disputed.validation_evidence.test_evidence;
+    evidence.cases.push({ ...evidence.cases[0], case_id: 'case-unmapped-alias', result });
+    if (result === 'fail') evidence.runs[0].failed++;
+    if (result === 'skipped') evidence.runs[0].skipped++;
+    assert.equal(createTicketUpdatePlan(disputed).status, 'blocked', result);
+  }
+  const unrelated = structuredClone(request);
+  const evidence = unrelated.validation_evidence.test_evidence;
+  evidence.runs[0].failed++;
+  evidence.cases.push({ ...evidence.cases[0], case_id: 'case-unmapped-ref', result: 'fail', test_ref: 'totals.test.mjs#other' });
+  evidence.runs.push({ ...evidence.runs[0], run_id: 'run-other', passed: 0, failed: 1 });
+  evidence.cases.push({ ...evidence.cases[0], case_id: 'case-unmapped-run', result: 'fail', evidence_run_id: 'run-other' });
+  assert.equal(createTicketUpdatePlan(unrelated).plan.presentation.report.criteria[0].result, 'passed');
+
   for (const change of [
     p => { p.cases.push(null); },
     p => { p.runs[0].passed = null; },

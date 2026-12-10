@@ -164,14 +164,20 @@ function failedCase(evidence, id) {
 function mixedRunPasses(evidence) {
   const mapped = new Set(evidence.validation_map.filter(row => row.automation === 'automated').flatMap(row => row.case_ids));
   const { runs, cases } = evidence.test_evidence;
-  const mixed = new Set(runs.filter(run => run.exit_code !== 0 && run.passed > 0 && run.failed > 0 &&
+  const mixed = new Map(runs.filter(run => run.exit_code !== 0 && run.passed > 0 && run.failed > 0 &&
     run.stale === false && run.interrupted === false && run.redactions_applied === true &&
-    run.associated_HEAD_or_diff === evidence.current.associated_HEAD_or_diff).map(run => run.run_id));
-  const failures = cases.filter(item => mixed.has(item.evidence_run_id) && mapped.has(item.case_id) && item.result === 'fail');
-  return new Set(cases.filter(item => item.result === 'pass' && mapped.has(item.case_id) &&
-    failures.some(failure => failure.evidence_run_id === item.evidence_run_id) &&
-    !failures.some(failure => failure.evidence_run_id === item.evidence_run_id && failure.test_ref === item.test_ref))
-    .map(item => item.case_id));
+    run.associated_HEAD_or_diff === evidence.current.associated_HEAD_or_diff)
+    .map(run => [run.run_id, { mappedFailure: false, nonPassingRefs: new Set() }]));
+  for (const claim of cases) {
+    const run = mixed.get(claim.evidence_run_id);
+    if (!run || claim.result === 'pass') continue;
+    run.nonPassingRefs.add(claim.test_ref);
+    if (claim.result === 'fail' && mapped.has(claim.case_id)) run.mappedFailure = true;
+  }
+  return new Set(cases.filter(claim => {
+    const run = mixed.get(claim.evidence_run_id);
+    return claim.result === 'pass' && mapped.has(claim.case_id) && run?.mappedFailure && !run.nonPassingRefs.has(claim.test_ref);
+  }).map(claim => claim.case_id));
 }
 
 function contradictsObservedRunCounts(evidence) {
