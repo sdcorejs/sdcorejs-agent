@@ -1106,6 +1106,15 @@ test('generated NestJS production auth uses OIDC/JWKS instead of a deny-all prod
   assert.doesNotMatch(authTest, /overrideProvider\(TOKEN_VERIFIER\)/u);
 });
 
+test('routed Angular templates pass the canonical executable reference checks', async () => {
+  const { validateExecutableReferenceSource } = await importRepoModule('scripts/check-executable-references.mjs');
+  for (const template of ['entity-routed-list.md', 'entity-drawer.md', 'entity-full-page.md']) {
+    const file = '_refs/angular/templates/' + template;
+    const source = await readFile(path.join(repoRoot, file), 'utf8');
+    assert.deepEqual(await validateExecutableReferenceSource(source, file, { angularTemplates: true }), [], file);
+  }
+});
+
 test('executable-reference validator covers marked fences and localization context', async () => {
   const {
     validateCanonicalExecutableReferences,

@@ -426,21 +426,12 @@ Before writing formatter, validator, mapper, pipe helper, mock-data helper, pagi
 
 All `.ts` code templates this reference emits live in template files — this file stays slim by linking out:
 
-- **Component + service + routes templates** — `_refs/angular/templates/entity-skeleton.md`
-  - Preconditions, layout-variant decisions, anchor heuristic
-  - Permission keyed route template (route/page containers + URL states)
-  - Permission directive template
-  - Test coverage selection
-  - Detail UI mode + pattern selection
-  - Workflow extension points
-  - Side-drawer vs full-page project structure tables
-  - `[entity].model.ts`, `[entity].service.ts`
-  - `components/[entity]-select/[entity]-select.component.ts`
-  - `list.component.ts` (page variant) and `list.component.ts` (side-drawer variant)
-  - `routes.ts` (side-drawer variant)
-  - `detail.component.ts` (UnifiedCompact) and `detail.component.ts` (AdaptiveSplitDetail variant)
-  - `[entity].routes.spec.ts` (permission validation)
-  - `index.ts` (intentional public API only)
+- **Common entity contracts** — `_refs/angular/templates/entity-skeleton.md`.
+  Apply its field, service, permission, test and layout rules first. For a list
+  with embedded drawer, use [drawer and single route](../templates/entity-drawer.md).
+  For separate pages, load the [routed list](../templates/entity-routed-list.md)
+  when writing the list and [full-page detail](../templates/entity-full-page.md)
+  when writing the detail page.
 
 - **Architecture-driven feature boundary templates** —
   `_refs/angular/templates/feature-component-boundaries.md`
