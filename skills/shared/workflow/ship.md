@@ -61,7 +61,7 @@ Read `_refs/shared/validation-map.md` for approved evidence and `_refs/shared/co
 |---|---|---|
 | `verify-before-done` | "verify", "verify acceptance", "is this done", "final gate" | verification report plus `ship_context` |
 | `branch-ready` | "ready to merge", "branch ready", "check before PR", "ready to ship" | final read-only hygiene report plus `ship_context` |
-| `ship` | "ship", "push it", "ready to merge", "create PR", "release" | write-producing tail steps, verification, final branch-ready, optional git handoff |
+| `ship` | "ship", "push it", "create PR", "release" | write-producing tail steps, verification, final branch-ready, optional git handoff |
 | `dependency-update` | "update dependencies", "update package", "bump <pkg>", "outdated", "audit fix" | protected-branch-safe dependency workflow plus regression evidence |
 | `release-ready` | "release readiness", "prepare tag", "publish", "next tag" | release ledger, risk notes, final readiness verdict |
 
@@ -69,7 +69,7 @@ If the user asks only for an artifact-only commit, PR, tag, changelog, or releas
 notes action, route to `sdcorejs-git`; that skill still rejects missing or stale
 ship evidence before creating delivery artifacts. If the prompt asks whether
 work is ready, should be pushed, can be merged, can be released, or is safe to
-ship, stay in `sdcorejs-ship`.
+ship, stay in `sdcorejs-ship`. A bare "ready to merge" selects only read-only `branch-ready`.
 ## Verification Mode Classification
 
 Classify `verification_mode` before selecting commands or criteria:
@@ -236,7 +236,7 @@ Rules:
 
 ## Mode: ship
 
-Use for "done, ship it", "push it", "ready to merge", "create PR", or release
+Use for "done, ship it", "push it", "create PR", or release
 requests.
 
 Preferred order:

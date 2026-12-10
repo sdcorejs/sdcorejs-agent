@@ -1,11 +1,11 @@
 import { isDeepStrictEqual } from 'node:util';
 import { verifyApprovedArtifactGraph } from './approved-artifact.mjs';
 import { evaluateConvergenceHandoff, projectUiSelfReviewContext } from './convergence-contract.mjs';
+import { blockingReviewReason } from './review-contract.mjs';
 import { evaluateCleanupLifecycle } from '../cleanup/offer-policy.mjs';
 
 const REVISION = /^[a-f0-9]{40}$/u;
 const PASS = 'PASSED';
-const BLOCKING_SEVERITIES = new Set(['CRITICAL', 'HIGH']);
 const REQUIRED_EVIDENCE = Object.freeze({
   'angular-golden': 'golden-build',
   'nextjs-production-build': 'production-build',
@@ -307,14 +307,15 @@ export function evaluateShipReadiness(contract) {
 
   const findings = Array.isArray(contract.findings) ? contract.findings : [];
   for (const finding of findings) {
+    const reason = blockingReviewReason(finding);
     if (
-      BLOCKING_SEVERITIES.has(String(finding.severity).toUpperCase()) &&
+      reason !== null &&
       !['RESOLVED', 'CLOSED', 'VERIFIED'].includes(
         String(finding.status).toUpperCase(),
       )
     ) {
       productionBlockers.push(
-        `unresolved ${String(finding.severity).toUpperCase()} finding: ${finding.id}`,
+        `unresolved ${reason} finding: ${finding.id}`,
       );
     }
   }

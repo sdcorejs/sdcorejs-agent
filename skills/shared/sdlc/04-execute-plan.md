@@ -57,20 +57,19 @@ concrete not-applicable gate). `prepareExecution` accepts
 `approved_architecture` when required and validates their exact
 identity, strict execution-stage readiness, task/path/evidence coverage, and
 critique result plus the spec -> architecture -> plan graph before any write
-authorization. Schema v1 without these fields
-remains input-only compatibility; a malformed or incomplete schema-v2 context
-must never fall back to that legacy path.
+authorization. A malformed schema-v2 context must never fall back to schema v1.
 
-`plan_context` is required: an omitted or null value blocks execution. Only an
-explicit `plan_context` with `schema_version: 1` selects legacy compatibility.
+`plan_context` is required. An omitted or null handoff blocks execution. Only a verified
+plan body containing one matching schema-v1 context selects legacy compatibility.
+The approval frontmatter version is independent. Return a missing, duplicate,
+malformed or mismatched block to the plan owner for a newly authorized snapshot.
 
-If the plan is missing or unapproved, route back to `sdcorejs-plan`.
-Before every write, `prepareExecution` MUST verify the approved spec,
-`approved_architecture` when required, approved plan, exact conditional parent
-graph, schema, hash, track, profile, artifact owner, and `source_revision`
-against `repository_revision_map`. Reject missing/stale/mutated architecture,
-unknown schema/track, owner mismatch, or path/hash/reference mismatch. Do not mutate approved
-artifacts to make execution pass.
+Return missing or unapproved plans to `sdcorejs-plan`. Before every write, `prepareExecution` verifies
+the spec, required architecture and plan, their exact parent graph, schemas, hashes, tracks, profiles and owners.
+Supply each participating Git root's HEAD in `repository_revision_map`. Its alias `owner_revisions` must agree if supplied together.
+Every protected `repository_revision_baseline` pin must match, including spec, architecture, plan, task, step and integration owners.
+Single-owner plans without pins use their protected `source_revision`. Missing cross-owner pins require a superseding approved plan.
+Parent references retain their historical revisions. Do not mutate approved artifacts to make execution pass.
 
 For each mutable plan step, resolve the current Git root and call
 `authorizePlanWrite`. The current repository must be the step's sole Git root
@@ -323,6 +322,7 @@ Dispatch by detected track:
 - nextjs -> `sdcorejs-nextjs`
 - product -> `sdcorejs-product`
 - design -> `sdcorejs-design`
+- documentation -> `sdcorejs-documentation` with the approved owner, paths and plan hash. Collect the artifact and verification evidence.
 - test -> `sdcorejs-test`
 - ai-agent -> `sdcorejs-ai-agent`
 - generic or `plain-angular` -> run the harness fallback below
@@ -438,9 +438,8 @@ execution_context:
 - Consume `plan_context` and preserve `contract_id`, `approved_spec_hash`,
   `approved_plan_hash`, `target_root_kind`, `track`, `stack_profile`,
   validation map, write-scope boundaries, package-manager evidence, and verification strategy.
-- Preserve approved `execution_policy`; prefer sequential fresh workers over
-  parent fallback when delegation is supported but safe parallel execution is
-  unavailable.
+- Preserve approved `execution_policy`. Use sequential fresh workers when delegation
+  is supported and safe parallel execution is unavailable.
 - Use `sdcorejs-product` as the executor for product-track ledgers and traceability audits.
 - Use `sdcorejs-design` as the executor for design-track FE handoff artifacts.
 - Use `sdcorejs-test` as the executor for test-track plans.
@@ -488,6 +487,6 @@ execution_context:
 - `sdcorejs-plan` - approved execution contract
 - `sdcorejs-subagent-driven-development` - fresh-worker lifecycle; `sdcorejs-parallel-dispatch` - safe-wave scheduler and fan-in
 - `_refs/orchestration/workspace-isolation.md` - provider-neutral workspace ownership
-- `sdcorejs-ai-agent`, `sdcorejs-angular`, `sdcorejs-nestjs`, `sdcorejs-nextjs`, `sdcorejs-product`, `sdcorejs-design`, `sdcorejs-test` - track executors
+- `sdcorejs-ai-agent`, `sdcorejs-angular`, `sdcorejs-nestjs`, `sdcorejs-nextjs`, `sdcorejs-product`, `sdcorejs-design`, `sdcorejs-test`, `sdcorejs-documentation` - track executors
 - `sdcorejs-ship (verify-before-done mode)` - acceptance verification gate
 - `_refs/shared/frontend-architecture.md` - mandatory non-trivial frontend architecture preflight and execution contract

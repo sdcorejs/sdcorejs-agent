@@ -1,3 +1,4 @@
+import { contextBlock } from './support/approved-plan-body.mjs';
 import { readPublishedContract as readFile } from './support/published-contract.mjs';
 import assert from 'node:assert/strict';
 import { readdir } from 'node:fs/promises';
@@ -370,8 +371,16 @@ function goalBackwardReview() {
 
 function executionInput(graph, gate, architectureContext = null) {
   const review = goalBackwardReview();
+  const planContext = {
+    schema_version: 2,
+    decision_coverage: review.decision_coverage,
+    goal_backward_review: review,
+    architecture_gate: gate,
+    architecture_context: architectureContext,
+    ...frontendPlanContext(),
+  };
   return {
-    approved_plan: graph.plan,
+    approved_plan: createApprovedArtifact({ metadata: graph.plan.metadata, body: contextBlock(planContext) }),
     approved_spec: graph.spec,
     approved_architecture: graph.architecture ?? null,
     repository_plan: {
@@ -392,14 +401,7 @@ function executionInput(graph, gate, architectureContext = null) {
       }],
     },
     owner_revisions: { 'repo-module': graph.plan.metadata.source_revision },
-    plan_context: {
-      schema_version: 2,
-      decision_coverage: review.decision_coverage,
-      goal_backward_review: review,
-      architecture_gate: gate,
-      architecture_context: architectureContext,
-      ...frontendPlanContext(),
-    },
+    plan_context: planContext,
   };
 }
 
@@ -1428,4 +1430,139 @@ test('the focused alias is part of the repository partition', async () => {
   const packageJson = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.equal(packageJson.scripts['test:e2e:architecture'], 'node --test test/e2e/architecture-contract.test.mjs');
   assert.match(packageJson.scripts['test:e2e:repository'], /architecture-contract\.test\.mjs/u);
+});
+
+test('architecture authority requires approval of the reviewed draft or an architecture-scoped instruction', async () => {
+  const { resolveArchitectureApproval } = await import('../../_refs/shared/architecture-contract.mjs');
+  const scope = { owner_repository_id: 'orders', scope_reference: 'order-model' };
+  const draft = { ...scope, draft_reference: 'draft#r2' };
+  const review = { ...draft, status: 'passed', mode: 'independent-read-only' };
+  const input = { ...draft, review, revision_round: 1 };
+  const delegation = { ...scope, scope: ['spec', 'plan'], instruction_reference: 'message-4' };
+  assert.equal(resolveArchitectureApproval(input).action, 'ask');
+  assert.equal(resolveArchitectureApproval({ ...input, delegation }).action, 'ask');
+  const delegated = { ...input, delegation: { ...delegation, scope: ['architecture'] } };
+  assert.deepEqual(resolveArchitectureApproval(delegated), {
+    action: 'persist', approval_source: 'delegated-session-scope', instruction_reference: 'message-4', document_review_performed: false,
+  });
+  for (const choice of ['change', 'cancel']) {
+    assert.equal(resolveArchitectureApproval({ ...delegated, choice }).action, choice);
+  }
+  assert.equal(resolveArchitectureApproval({ ...delegated, choice: 'change', revision_round: 3 }).action, 'pause');
+  assert.equal(resolveArchitectureApproval({ ...delegated, review: { ...review, draft_reference: 'draft#r1' } }).action, 'review');
+  const approval = { ...draft, instruction_reference: 'message-8' };
+  for (const mismatch of [{ owner_repository_id: 'billing' }, { scope_reference: 'refunds' }, { scope_reference: '' }]) {
+    assert.equal(resolveArchitectureApproval({ ...delegated, delegation: { ...delegated.delegation, ...mismatch } }).action, 'ask');
+  }
+  for (const mismatch of [{ owner_repository_id: 'billing' }, { scope_reference: 'refunds' }, { draft_reference: 'draft#r1' }]) {
+    assert.equal(resolveArchitectureApproval({ ...input, choice: 'approve', approval: { ...approval, ...mismatch } }).action, 'ask');
+    assert.equal(resolveArchitectureApproval({ ...input, review: { ...review, ...mismatch } }).action, 'review');
+  }
+  assert.equal(resolveArchitectureApproval({ ...input, choice: 'approve', approval }).approval_source, 'explicit-user-choice');
+  assert.equal(resolveArchitectureApproval({ ...delegated, choice: 'maybe' }).action, 'ask');
+  assert.equal(resolveArchitectureApproval({ ...delegated, choice: 'approve', instruction_reference: 'message-8' }).action, 'ask');
+  assert.equal(resolveArchitectureApproval({ ...delegated, owner_repository_id: undefined }).action, 'review');
+});
+
+test('the approved plan dispatch table hands documentation work to the registered executor', async () => {
+  const source = await readFile(new URL('../../skills/shared/sdlc/04-execute-plan.md', import.meta.url));
+  const section = source.split('Dispatch by detected track:')[1].split('### 6.')[0];
+  const docs = systemRegistry.tracks.find(track => track.id === 'documentation');
+  assert.ok(section.includes('- documentation -> `' + docs.executor + '`'));
+  const executor = await readFile(new URL('../../skills/orchestration/documentation.md', import.meta.url));
+  assert.match(executor, /approved documentation task/i);
+  assert.doesNotMatch(executor.split('\n')[2], /or approved-plan execution/);
+});
+
+function crossRepositoryExecution() {
+  const graph = approvedGraph();
+  const spec = createApprovedArtifact({
+    ...graph.spec,
+    metadata: { ...graph.spec.metadata, owner_repository_id: 'repo-spec' },
+  });
+  const architecture = createApprovedArtifact({
+    ...graph.architecture,
+    metadata: {
+      ...graph.architecture.metadata,
+      owner_repository_id: 'repo-design',
+      parent_references: [parentReference(spec)],
+    },
+  });
+  // Both upstream owners have advanced since their artifact snapshots.
+  const heads = {
+    'repo-spec': '4'.repeat(40),
+    'repo-design': '5'.repeat(40),
+    'repo-module': '7'.repeat(40),
+    'repo-plan': graph.plan.metadata.source_revision,
+    'repo-test': '6'.repeat(40),
+  };
+  const plan = createApprovedArtifact({
+    ...graph.plan,
+    metadata: {
+      ...graph.plan.metadata,
+      owner_repository_id: 'repo-plan',
+      parent_references: [parentReference(architecture)],
+      repository_revision_baseline: Object.entries(heads).map(([repository_id, revision]) => ({ repository_id, revision })),
+    },
+  });
+  const context = {
+    ...graph.context,
+    owner_repository_id: 'repo-design',
+    trigger: { ...graph.context.trigger, signals: ['security-trust-boundary'] },
+    approved_spec_reference: parentReference(spec),
+    approved_architecture_hash: architecture.metadata.approval_hash,
+  };
+  const gate = classifyArchitectureGate(context.trigger);
+  const input = executionInput({ spec, architecture, plan }, gate, context);
+  input.repository_plan.repositories.push(...['repo-plan', 'repo-spec', 'repo-design', 'repo-test'].map(repository_id => ({ repository_id, role: 'standalone' })));
+  input.repository_plan.steps.push({ id: 'integration-test', action: 'VERIFY', owner_repository_id: 'repo-test', depends_on: ['module-write'] });
+  input.owner_revisions = heads;
+  return input;
+}
+
+test('execution checks pinned revisions for each participating repository owner', async (t) => {
+  const input = crossRepositoryExecution();
+  assert.equal(prepareExecution(input).valid, true);
+  for (const owner of Object.keys(input.owner_revisions)) {
+    await t.test(`stale or missing HEAD of ${owner}`, () => {
+      const changed = { ...input.owner_revisions, [owner]: 'f'.repeat(40) };
+      assert.throws(() => prepareExecution({ ...input, owner_revisions: changed }), new RegExp(`stale source for ${owner}`));
+      delete changed[owner];
+      assert.throws(() => prepareExecution({ ...input, owner_revisions: changed }), new RegExp(`stale source for ${owner}`));
+    });
+  }
+});
+
+test('execution compares the canonical revision map and rejects conflicting aliases', () => {
+  const { owner_revisions, ...input } = crossRepositoryExecution();
+  assert.deepEqual(prepareExecution({ ...input, repository_revision_map: owner_revisions }).repository_revision_map, owner_revisions);
+  assert.equal(prepareExecution({ ...input, repository_revision_map: owner_revisions, owner_revisions }).valid, true);
+  assert.throws(() => prepareExecution({
+    ...input, owner_revisions, repository_revision_map: { ...owner_revisions, 'repo-spec': 'a'.repeat(40) },
+  }), /conflict/iu);
+});
+
+test('execution requires approval-protected pins and rejects ambiguous or incomplete baselines', async (t) => {
+  const input = crossRepositoryExecution();
+  const plan = input.approved_plan;
+  const baseline = plan.metadata.repository_revision_baseline;
+  for (const [name, replacement] of [
+    ['missing multi-owner baseline', undefined],
+    ...Object.keys(input.owner_revisions).map(owner => [
+      `missing ${owner} pin`, baseline.filter(row => row.repository_id !== owner),
+    ]),
+    ['duplicate owner', [...baseline, baseline[0]]],
+    ['malformed pin', baseline.map(row => ({ ...row, revision: 'HEAD' }))],
+    ['conflicting plan owner', baseline.map(row => row.repository_id === 'repo-plan' ? { ...row, revision: 'f'.repeat(40) } : row)],
+  ]) {
+    await t.test(name, () => {
+      const metadata = { ...plan.metadata, repository_revision_baseline: replacement };
+      if (replacement === undefined) delete metadata.repository_revision_baseline;
+      const revised = createApprovedArtifact({ metadata, body: plan.body });
+      assert.throws(() => prepareExecution({ ...input, approved_plan: revised }), /repository_revision_baseline/u);
+    });
+  }
+  const tampered = structuredClone(plan);
+  tampered.metadata.repository_revision_baseline[0].revision = 'e'.repeat(40);
+  assert.throws(() => prepareExecution({ ...input, approved_plan: tampered }), /approval hash mismatch/u);
 });

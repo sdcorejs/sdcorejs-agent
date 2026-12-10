@@ -799,7 +799,7 @@ import { ChangeDetectionStrategy, Component, OnInit, ViewChild, computed, inject
 import { FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
 
-import { SdButton, SdSection, SdTabComponent, SdTabelCellDefDirective, SdTable, SdTableOption } from '<CORE_UI_PACKAGE_NAME>/components';
+import { SdButton, SdSection, SdTabComponent, SdTableCellDefDirective, SdTable, SdTableOption } from '<CORE_UI_PACKAGE_NAME>/components';
 import { SdSideDrawer } from '<CORE_UI_PACKAGE_NAME>/components/side-drawer';
 import { SdInput, SdInputNumber, SdSelect, SdSwitch, SdTextarea } from '<CORE_UI_PACKAGE_NAME>/forms';
 import { SdPageComponent, SdPermissionDirective } from '<CORE_UI_PACKAGE_NAME>/modules';
@@ -811,7 +811,7 @@ import { [Entity]Service } from '../../services/[entity].service';
 @Component({
   selector: '[entity]-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdButton, SdSection, SdSideDrawer, SdTable, SdTabelCellDefDirective,
+  imports: [SdButton, SdSection, SdSideDrawer, SdTable, SdTableCellDefDirective,
             SdPermissionDirective, SdInput, SdInputNumber, SdSelect, SdSwitch, SdTextarea, SdPageComponent],
   template: `
     <sd-page title="[Entity Display Name]">

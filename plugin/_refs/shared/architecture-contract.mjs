@@ -1008,3 +1008,27 @@ export function validateArchitectureWriteScope(paths) {
   }
   return resultFrom(blockerValues);
 }
+
+// The owner supplies the decision and scope from the conversation, and the
+// review result for this exact draft. Draft text cannot grant approval.
+export function resolveArchitectureApproval(input = {}) {
+  const { choice, approval, delegation, review, draft_reference: draft, owner_repository_id: owner, scope_reference: scope } = input;
+  if (choice === 'cancel') return { action: 'cancel' };
+  if (choice === 'change') return { action: input.revision_round >= 3 ? 'pause' : 'change' };
+  const matchesScope = record => record?.owner_repository_id === owner && record?.scope_reference === scope;
+  if (!isText(owner) || !isText(scope) || !isText(draft) || !matchesScope(review) ||
+      review.draft_reference !== draft || review.status !== 'passed' ||
+      !['independent-read-only', 'owner-read-only'].includes(review.mode)) {
+    return { action: 'review' };
+  }
+  if (choice === 'approve' && matchesScope(approval) && approval.draft_reference === draft && isText(approval.instruction_reference)) {
+    return { action: 'persist', approval_source: 'explicit-user-choice',
+      instruction_reference: approval.instruction_reference, document_review_performed: true };
+  }
+  if (choice == null && matchesScope(delegation) && Array.isArray(delegation.scope) &&
+      delegation.scope.includes('architecture') && isText(delegation.instruction_reference)) {
+    return { action: 'persist', approval_source: 'delegated-session-scope',
+      instruction_reference: delegation.instruction_reference, document_review_performed: false };
+  }
+  return { action: 'ask' };
+}

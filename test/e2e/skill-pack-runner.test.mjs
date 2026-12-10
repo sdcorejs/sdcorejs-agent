@@ -2,7 +2,7 @@ import { readPublishedContract as readFile } from './support/published-contract.
 import { publishedContract } from './support/published-contract.mjs';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtemp, readdir, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -92,7 +92,39 @@ test('phase 1: deterministic runner loads source skills, mirrors, and refs witho
   // dropped from ~150 to ~69. Floor still catches accidental mass-deletion of refs.
   assert.ok(pack.referenceDocs.length >= 60, `referenceDocs=${pack.referenceDocs.length}`);
   assert.equal(pack.codexReferenceDocs.length, pack.referenceDocs.length);
-  assert.equal(pack.diagnostics.length, 0);
+  assert.deepEqual(pack.diagnostics, []);
+});
+
+test('Codex mirror loader distinguishes repository scopes from package resource paths', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'sdcorejs-mirror-paths-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const name = 'sdcorejs-path-fixture';
+  const base = '---\nname: ' + name + '\ndescription: Check resource resolution.\n---\n';
+  for (const layout of ['skills', '.claude/skills', 'plugin/skills', 'codex/skills']) {
+    const dir = join(root, layout, name);
+    await mkdir(dir, { recursive: true });
+    await writeFile(join(dir, 'SKILL.md'), base);
+  }
+  const resources = join(root, 'codex/skills/_refs/shared');
+  await mkdir(resources, { recursive: true });
+  await writeFile(join(resources, 'resource.md'), 'Fixture resource.');
+  const codexSkill = join(root, 'codex/skills', name, 'SKILL.md');
+  const valid = [
+    'Source `skills/**`, `_refs/**`.',
+    '- `_refs/orchestration/` -> `orchestration`',
+    'Read `../_refs/shared/resource.md`.',
+  ].join('\n');
+  for (const [example, expectedDiagnostics] of [
+    [valid, 0],
+    ['Read `_refs/shared/resource.md`.', 1],
+    ['`_refs/shared/resource.md` -> `resource`', 1],
+    ['Read `_refs/**/resource.md`.', 1],
+    ['Source `../_refs/**`.', 1],
+  ]) {
+    await writeFile(codexSkill, base + example);
+    const pack = await loadSkillPack(root);
+    assert.equal(pack.diagnostics.length, expectedDiagnostics, example);
+  }
 });
 
 test('phase 1: retired standalone skills and exclusive refs stay absent from active surfaces', async () => {
@@ -196,7 +228,7 @@ test('phase 1: mandatory workflow invariants are encoded in source skills and re
     assert.match(text, /sdcorejs-ship \(branch-ready mode\)/, `${name} runs branch-ready`);
     assert.match(text, /_refs\/orchestration\/tail\/auto-docs\.md/, `${name} writes auto-docs`);
     assert.match(text, /_refs\/orchestration\/tail\/auto-task-tracker\.md/, `${name} updates task tracker`);
-    assert.match(text, /memories(?: mode|-readonly)/, `${name} hands off durable memories when needed`);
+    assert.match(text, /sdcorejs-explore \(memories-read\)/, `${name} hands off durable memories when needed`);
   }
 
   const angularSkill = sourceByName.get('sdcorejs-angular');
@@ -1727,7 +1759,8 @@ test('phase 1: SDLC harness encodes contract-driven profile-aware execution inva
   assert.match(spec, /stack_profile/);
   assert.match(spec, /acceptance_criteria_count/);
   assert.match(spec, /manual_criteria_count/);
-  assert.match(spec, /approval_source:\s*explicit-user-choice\s*\|\s*delegated-session-scope\s*\|\s*imported-approved-spec\s*\|\s*equivalent-complete-input/);
+  assert.match(spec, /^approval_source: explicit-user-choice \| delegated-session-scope$/mu);
+  assert.doesNotMatch(spec, /imported-approved-spec|equivalent-complete-input/u);
   assert.match(spec, /change_control:[\s\S]*supersedes[\s\S]*change_reason/);
   assert.match(spec, /immutable/i);
   assert.match(spec, /approved contract body excluding frontmatter and (?:the |this )?hash field/i);

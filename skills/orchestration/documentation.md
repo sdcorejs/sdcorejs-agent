@@ -1,10 +1,12 @@
 ---
 name: sdcorejs-documentation
-description: Documentation executor/gate for documentation artifacts. Use for code comments/docstrings/JSDoc/TSDoc, user guides/manuals with verified UI evidence, TASKID or requirement records, technical/API docs, doc rewrite/improve/structure/summarize/convert. Do not use for project summary/code maps/env setup/recovery, product PRDs/stories/AC/UAT/traceability, design handoff, code implementation, tests, review, or approved-plan execution. Runtime-localized.
+description: Documentation executor/gate for documentation artifacts. Use for code comments/docstrings/JSDoc/TSDoc, user guides/manuals with verified UI evidence, TASKID or requirement records, technical/API docs, doc rewrite/improve/structure/summarize/convert. Do not use for project summary/code maps/env setup/recovery, product PRDs/stories/AC/UAT/traceability, design handoff, code implementation, tests, or review. Executes an approved documentation task handed off by sdcorejs-execute-plan. Runtime-localized.
 required-actions: artifact.read, artifact.write, context.pass, verification.run, user.choose, user.approve
 ---
 
 # Documentation
+
+For an approved plan handoff, consume the assigned documentation task, owner, approved paths and plan hash. Return artifact identity and verification to the coordinating executor.
 
 ## Shared Protocols
 
@@ -213,6 +215,8 @@ actual requested action; a ticket identifier is context, never write authority:
 4. If the request asks for code comments, implementation comments, docstrings, doc comments, JSDoc, TSDoc, documentation comments, or public API documentation comments, load `_refs/documentation/code-documentation.md`, preserve executable behavior, and stop unless the user also explicitly asked for standalone technical docs.
 5. For a user guide, select `draft-user-guide` for a reply in chat or `write-user-guide` for a requested artifact. Load `_refs/documentation/write-user-guide.md`. For an irreversible or unresolved procedure, follow its render and final readback before returning or saving the guide.
 6. For a technical document, resolve an ambiguous file destination using existing conventions or ask for its path. Load `_refs/documentation/write-technical-doc.md`.
+For document-operation, pass the requested operation and `delivery: file` only when the request authorizes a file write. Default to chat and retain the operation for the selected reference.
+
 7. Preserve source meaning; do not invent requirements, APIs, constraints, or acceptance criteria.
 
 ## Artifact Output
