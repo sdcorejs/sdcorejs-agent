@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-product
-description: Use for Jira/GitHub ticket intake, refresh and delivery, PRDs, stories, AC/UAT traceability, and child tasks with sizing and assignees. Writes Product artifacts, never app code. Standalone TASKID notes belong to Documentation. Runtime-localized.
+description: Use when the user asks for Jira/GitHub ticket intake, refresh or delivery, PRDs, stories, AC/UAT traceability, or child tasks with sizing and assignees. Writes Product artifacts, never app code. Standalone TASKID notes belong to Documentation. Runtime-localized.
 allowed-tools: AskUserQuestion, Bash, Edit, Glob, Grep, Read, TodoWrite, WebFetch, Write
 metadata:
   author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
@@ -15,6 +15,8 @@ metadata:
 
 ## Shared Protocols
 
+In a skill-library lookup, copy the reference link exactly as printed, including the heading. The library accepts that resource name directly. On disk, resolve a link starting with the `_refs` directory from the pack root and a link starting with `..` from this skill file. If a lookup fails, check the printed link before retrying.
+
 Read `../../_refs/shared/runtime-protocols.md`. For a missing or stale project summary, use targeted reads within scope. An in-chat preview works in memory. Before writing or verifying stored artifacts, staging, committing or pushing, read `../../_refs/shared/artifact-lifecycle.md`. List the paths actually written and their commit policy in `artifact_context`. Resolve track/profile in `../../_refs/shared/system-registry.json`, paths in `../../_refs/shared/artifact-paths.mjs` and owners in `../../_refs/shared/repository-contract.mjs`.
 
 ## Purpose
@@ -23,23 +25,22 @@ Product maintains requirements, traceability and delivery evidence. It does not 
 
 ## When to Use
 
-Choose the requested output first. Resolve `_refs` from the pack root and `..` from this skill file. A `#` suffix names the heading. Ticket keys identify sources without granting write permission.
+A ticket key identifies a source. A deadline tells you when it is needed. If the deliverable is unclear, the first action is a direct clarification: ask the user which output they need and stop. Leave the Product mode unset in the route as well as in the reply. Once the user names the deliverable, follow the matching row’s first operation. An explicit request goes straight to that row. Ticket keys identify sources without granting write permission.
 
 | Mode | Example request | First outcome |
 |---|---|---|
 | Intake | Capture the new ticket and its proposed criteria | Immutable sanitized snapshot, local assets and conflicts |
-| Refresh | Compare the saved snapshot with today's ticket | New snapshot and source delta when the source changed |
+| Refresh | Compare the saved snapshot with today's ticket | Open `../../_refs/product/ticket-intake.md#Refresh and conflicts` to compare revisions and report the source delta. |
 | Delivery | Prepare a ticket evidence comment | Exact update plan, evidence and readback after an authorized write |
 | Seed | Draft the first PRD for this approved story | PO documents and ledger or a chosen compact preview |
 | Update | Revise the existing PRD after a plan change | Updated documents and implementation/test mapping |
 | Audit | Which AC lack current implementation or test evidence? | Per-AC gap report |
-| Task-breakdown | Split this story into child tasks for FE and QA | Open `../../_refs/product/task-breakdown.md#G0 · Project` for project selection before drafting role tasks. |
+| Task-breakdown | Split this story into child tasks for FE and QA | Open `../../_refs/product/task-breakdown.md#G0 · Project`. First confirm the owning project or ask which project to use. Stop for the reply before sizing role tasks. |
 | Documentation | Record one requirement for an existing TASKID | `sdcorejs-documentation` / `write-requirement` |
 | Q&A | Summarize the pasted ticket | Answer in chat |
 
 ## Instructions
 
-- For “handle this ticket”, ask which output the user needs.
 - For “refresh the story, then split it”, follow Refresh → Task-breakdown/G0 in that order.
 - Use the app executor for implementation and Product for requested traceability.
 
@@ -50,7 +51,7 @@ Choose the requested output first. Resolve `_refs` from the pack root and `..` f
 
 ## Task-breakdown mode
 
-Follow G0..G8. Carry the confirmed project and pinned sources across handoffs. The first reply in this mode covers G0 only and then stops for the user. The pack root is the nearest ancestor directory of the skill file that contains the `_refs` directory. Keep proposal, local write and tracker write permissions separate.
+Follow G0..G8. Carry the confirmed project and pinned sources across handoffs. For an unresolved project, the first operation is a project-metadata lookup or one question about the project. A sprint number, role list or urgent sizing request still starts at G0. Defer backlog, roster, availability and estimation questions until after project confirmation. The first reply in this mode covers G0 only and then stops for the user. The pack root is the nearest ancestor directory of the skill file that contains the `_refs` directory. Keep proposal, local write and tracker write permissions separate.
 
 ### Prerequisites for checking `project.md`
 

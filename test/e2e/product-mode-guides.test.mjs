@@ -6,7 +6,7 @@ const root = new URL('../../', import.meta.url);
 const product = 'skills/tracks/product/sdcorejs-product.md';
 const read = file => readFileSync(new URL(file, root), 'utf8');
 
-test('a task request reaches the G0 heading from the first Product route in every installation', () => {
+test('task and refresh requests reach their first operation from the route table in every installation', () => {
   for (const [entryPath, refsRoot] of [
     [product, '_refs/'],
     ['.claude/skills/sdcorejs-product/SKILL.md', '.claude/_refs/'],
@@ -14,15 +14,19 @@ test('a task request reaches the G0 heading from the first Product route in ever
     ['codex/skills/sdcorejs-product/SKILL.md', 'codex/skills/_refs/'],
   ]) {
     const entry = read(entryPath);
-    const row = entry.split('\n').find(line => line.startsWith('| Task-breakdown |'));
-    const target = row?.match(/`([^`#]+)#([^`]+)`/u);
-    assert.ok(target, entryPath + ' must identify both the guide and its first gate');
-    const [, file, heading] = target;
-    const entryUrl = new URL(entryPath, root);
-    const guide = new URL(file, entryPath === product ? root : entryUrl);
-    assert.equal(guide.href, new URL(refsRoot + 'product/task-breakdown.md', root).href);
-    assert.equal(heading, 'G0 · Project');
-    assert.ok(readFileSync(guide, 'utf8').split('\n').includes('### ' + heading));
+    for (const [mode, expectedFile, expectedHeading] of [
+      ['Task-breakdown', 'product/task-breakdown.md', '### G0 · Project'],
+      ['Refresh', 'product/ticket-intake.md', '## Refresh and conflicts'],
+    ]) {
+      const row = entry.split('\n').find(line => line.startsWith('| ' + mode + ' |'));
+      const target = row?.match(/`([^`#]+)#([^`]+)`/u);
+      assert.ok(target, entryPath + ' must link the first ' + mode + ' operation');
+      const [, file, heading] = target;
+      const guide = new URL(file, entryPath === product ? root : new URL(entryPath, root));
+      assert.equal(guide.href, new URL(refsRoot + expectedFile, root).href);
+      assert.equal(heading, expectedHeading.replace(/^#+ /u, ''));
+      assert.ok(readFileSync(guide, 'utf8').split('\n').includes(expectedHeading));
+    }
     assert.ok(entry.includes('contains the `_refs` directory'), 'the directory name must survive mirror generation');
   }
 });
