@@ -19,7 +19,8 @@ def declared(action):
         for label in re.split(r'\s*(?:→|->|\bthen\b|\bfollowed by\b)\s*', node['mode'], flags=re.I):
             if score.text(label) in ('child task', 'child tasks', 'size and assign tasks'):
                 label = 'task'
-            for step in score.steps({'route': [dict(node, mode=label)]}):
+            for owner, mode in score.steps({'route': [dict(node, mode=label)]}):
+                step = (owner, mode if label.strip() else None)
                 if not route or route[-1] != step:
                     route.append(step)
     return route
@@ -56,7 +57,7 @@ def observe(state, manifest, objects, expected):
     kind = action['kind'] if action else None
     asked_intent = kind == 'ask_intent' and (any(q.strip() for q in action['questions']) or '?' in action['step'])
     modes = [mode for _, mode in route]
-    uncommitted = asked_intent and all(mode == 'clarify' for mode in modes)
+    uncommitted = asked_intent and all(mode in ('clarify', None) for mode in modes)
     gate = None
     if expected == ['task']:
         gate = pilot.observation(state, manifest, objects)['observedG0']
@@ -175,8 +176,11 @@ def funding(repo, root, manifest, limit):
     return ledger
 
 
-def validate_plan(repo, manifest):
-    if manifest.get('protocol') != 'native-product-routing-v1' or manifest['method'] != method(repo):
+def validate_plan(repo, manifest, *, rescore=False):
+    current = method(repo)
+    if rescore and 'native_study.py' in manifest['method']:
+        current['native_study.py'] = manifest['method']['native_study.py']
+    if manifest.get('protocol') != 'native-product-routing-v1' or manifest['method'] != current:
         raise ValueError('Registration belongs to another collection method.')
     models = manifest['models']
     if not models or len(set(models)) != len(models) or not set(models) <= set(p.MODELS):
@@ -238,7 +242,10 @@ def main():
     parser.add_argument('--models', nargs='+', choices=p.MODELS)
     parser.add_argument('--budget-usd', help='Cumulative ceiling for this live registration')
     parser.add_argument('--objects', type=Path, help='Directory containing objects/ for archived native captures')
+    parser.add_argument('--rescore', action='store_true', help='Write a separate report using the current scorer')
     opts = parser.parse_args()
+    if opts.rescore and opts.command != 'report':
+        parser.error('--rescore applies only to offline reporting.')
     root, repo = opts.out.resolve(), opts.repo.resolve()
     if root == repo or repo in root.parents:
         parser.error('Choose an output directory outside the checkout.')
@@ -254,10 +261,11 @@ def main():
     if manifest.get('protocol') == 'native-product-routing-v1':
         if name != manifest['corpus']:
             parser.error('Use the registered corpus.')
-        validate_plan(repo, manifest)
+        validate_plan(repo, manifest, rescore=opts.rescore)
     if opts.command == 'report':
         result = report(repo, root, opts.objects or root, manifest, name)
-        pilot.save(root / 'native-scores.json', result)
+        filename = f"native-rescore-{result['scoringMethodSha256']}.json" if opts.rescore else 'native-scores.json'
+        pilot.save(root / filename, result)
         print(json.dumps({k:v for k,v in result.items() if k != 'trials'}, indent=2))
         return
     if not opts.budget_usd or not os.getenv('OPENAI_API_KEY'):
