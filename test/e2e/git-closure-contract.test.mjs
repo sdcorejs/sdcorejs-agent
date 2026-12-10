@@ -476,3 +476,35 @@ test('legacy singleton session artifacts and missing plan paths are rejected', (
     /active plan path is missing/iu,
   );
 });
+
+test('Git secret gate binds the staged blob, screens names and returns only categories', async t => {
+  const { execFileSync } = await import('node:child_process');
+  const { mkdtemp, writeFile, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const path = await import('node:path');
+  const root = await mkdtemp(path.join(tmpdir(), 'staged-screen-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', args, { cwd: root, stdio: 'pipe' });
+  git('init', '-q');
+  const cli = new URL('../../_refs/shared/git-secret-screening.mjs', import.meta.url);
+  const { screenStagedChanges } = await import(cli);
+  const fakeValue = ['fixture', 'value'].join('-');
+  const file = path.join(root, 'picture.png');
+  await writeFile(file, 'token=' + fakeValue);
+  git('add', 'picture.png');
+  await writeFile(file, 'clean working copy');
+  const blocked = screenStagedChanges(root);
+  assert.equal(blocked.status, 'blocked');
+  assert.deepEqual(blocked.findings, [{ path: 'picture.png', categories: ['secret-like-assignment'] }]);
+  assert.ok(!JSON.stringify(blocked).includes(fakeValue));
+  git('add', 'picture.png');
+  const clean = screenStagedChanges(root);
+  assert.equal(clean.status, 'clear');
+  assert.notEqual(clean.snapshot, blocked.snapshot);
+  git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'clean');
+  git('mv', 'picture.png', '.env');
+  assert.equal(screenStagedChanges(root).findings[0].categories[0], 'environment-secret-file');
+  git('rm', '-qf', '.env');
+  assert.equal(screenStagedChanges(root).status, 'clear');
+  assert.equal(screenStagedChanges(path.join(root, 'absent')).status, 'blocked');
+});

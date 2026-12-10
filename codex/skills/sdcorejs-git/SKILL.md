@@ -136,6 +136,8 @@ protected branch.
 Run secret screening before printing diff details, commit messages, PR bodies,
 or changelog excerpts.
 
+After staging the exact approved paths, run `node <pack-root>/_refs/shared/git-secret-screening.mjs` from each repository root. The helper scans staged blob contents, including renamed destinations. Record the returned snapshot with the closure ledger. Repeat immediately before commit and after any index change. Stop if the status is blocked, the snapshot changes, or the staged path set differs from the approved selection. For a PR with a clean index/worktree, pass the verified merge-base commit SHA as the argument to scan the proposed tree against its base. Scan each changed submodule in its own root.
+
 Rules:
 
 - Never echo secret values from `.env`, local config, CI files, shell output, source files, Git diffs, or grep output.
