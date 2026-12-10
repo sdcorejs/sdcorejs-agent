@@ -135,10 +135,8 @@ protected branch.
 
 ## Secret Redaction Protocol
 
-Run secret screening before printing diff details, commit messages, PR bodies,
-or changelog excerpts.
-
-After staging the exact approved paths, run `node <pack-root>/_refs/shared/git-secret-screening.mjs` from each repository root. The helper scans staged blob contents, including renamed destinations. Record the returned snapshot with the closure ledger. Repeat immediately before commit and after any index change. Stop if the status is blocked, the snapshot changes, or the staged path set differs from the approved selection. For a PR with a clean index/worktree, pass the verified merge-base commit SHA as the argument to scan the proposed tree against its base. Scan each changed submodule in its own root.
+Before showing Git output, screen the selected paths. From each repository root, run `node <pack-root>/_refs/shared/git-secret-screening.mjs` after staging and immediately before commit. Record its index snapshot with the closure ledger. Rescreen after index changes and stop for findings, an unexpected snapshot or a mismatched path set.
+For PRs run the same helper with `<merge-base-SHA> <verified-head-SHA>` to scan the committed difference, including renamed destinations. Recheck both endpoints before handoff. Screen each changed submodule in its own root.
 
 Rules:
 
