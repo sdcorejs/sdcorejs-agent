@@ -88,7 +88,7 @@ function artifact() {
       owner_repository_id: PORTAL,
       owner_repository_role: 'portal',
       owner_module_id: 'portal',
-      approval_source: 'explicit-user-approval',
+      approval_source: 'explicit-user-choice',
       approved_at: '2026-07-31T00:00:00.000Z',
       approved_by: 'release-owner',
       repository_relative_path: '.sdcorejs/plans/release.md',

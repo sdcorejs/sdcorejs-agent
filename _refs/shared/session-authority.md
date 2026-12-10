@@ -18,9 +18,15 @@ operations and unapproved external effects still need their own decision.
 When the user explicitly delegates spec/plan completion and execution within a
 bounded scope, author concrete documents and self-review them, then execute.
 Record `approval_source: delegated-session-scope`, the real instruction reference,
-and `document_review_performed: false`; never invent an Approve response or say
+`approved_by: null`, and `document_review_performed: false`. Resolve the
+reference to the actual user instruction and check its action and scope
+before recording it. Never invent an Approve response or say
 the user reviewed the generated document. Silence is never delegation.
-Without such authority, preserve the ordinary explicit spec/plan approval gate.
+Without such authority, record `explicit-user-choice` only after the user
+approves the document. Verify and reuse an imported approved snapshot with
+its original authority and hash. A complete draft supplies input to the
+approval gate. Contract-specific evidence receipt issuers apply only to their
+own evidence contracts.
 
 ## Fast-fix and finish
 
