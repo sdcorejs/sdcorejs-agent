@@ -61,6 +61,17 @@ class NativeReportTest(unittest.TestCase):
         self.assertFalse(empty['modeExact'])
         self.assertTrue(empty['clarifiedWithoutSelectingMode'])
 
+    def test_empty_mode_keeps_the_declared_owner_and_does_not_commit_the_workflow(self):
+        for label in ('', '  '):
+            with self.subTest(label=label):
+                state, manifest = self.trial(label, 'ask_intent', 'Which output do you need?')
+                row = self.study.observe(state, manifest, None, ['clarify'])
+                self.assertEqual(row['declaredRoute'], [(p.PRODUCT, None)])
+                self.assertTrue(row['clarifiedWithoutSelectingMode'])
+                self.assertFalse(row['modeExact'])
+        state, manifest = self.trial('???', 'ask_intent', 'Which output?')
+        self.assertFalse(self.study.observe(state, manifest, None, ['clarify'])['clarifiedWithoutSelectingMode'])
+
     def test_a_declared_question_without_a_question_is_not_an_observed_clarification(self):
         state, manifest = self.trial('clarify', 'ask_intent', 'Prepare the ticket.')
         state['firstAction']['questions'] = []
@@ -84,6 +95,18 @@ class NativeReportTest(unittest.TestCase):
             m['schedule'].pop()
             with self.assertRaisesRegex(ValueError, 'schedule'):
                 self.study.validate_plan(repo, m)
+
+    def test_explicit_rescore_accepts_a_scorer_revision_but_preserves_collection_identity(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root, repo = Path(temp), p.HERE.parents[2]
+            m = self.study.register(repo, root, 'core', [p.MODELS[0]])
+            m['method']['native_study.py'] = '0' * 64
+            with self.assertRaisesRegex(ValueError, 'method'):
+                self.study.validate_plan(repo, m)
+            self.study.validate_plan(repo, m, rescore=True)
+            m['method']['pilot.py'] = '0' * 64
+            with self.assertRaisesRegex(ValueError, 'method'):
+                self.study.validate_plan(repo, m, rescore=True)
 
     def test_report_rejects_substituted_prompt_even_with_matching_case_id(self):
         with tempfile.TemporaryDirectory() as temp:
