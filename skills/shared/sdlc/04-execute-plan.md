@@ -64,13 +64,12 @@ plan body containing one matching schema-v1 context selects legacy compatibility
 The approval frontmatter version is independent. Return a missing, duplicate,
 malformed or mismatched block to the plan owner for a newly authorized snapshot.
 
-If the plan is missing or unapproved, route back to `sdcorejs-plan`.
-Before every write, `prepareExecution` MUST verify the approved spec,
-`approved_architecture` when required, approved plan, exact conditional parent
-graph, schema, hash, track, profile, artifact owner, and `source_revision`
-against `repository_revision_map`. Reject missing/stale/mutated architecture,
-unknown schema/track, owner mismatch, or path/hash/reference mismatch. Do not mutate approved
-artifacts to make execution pass.
+Return missing or unapproved plans to `sdcorejs-plan`. Before every write, `prepareExecution` verifies
+the spec, required architecture and plan, their exact parent graph, schemas, hashes, tracks, profiles and owners.
+Supply each participating Git root's HEAD in `repository_revision_map`. Its alias `owner_revisions` must agree if supplied together.
+Every protected `repository_revision_baseline` pin must match, including spec, architecture, plan, task, step and integration owners.
+Single-owner plans without pins use their protected `source_revision`. Missing cross-owner pins require a superseding approved plan.
+Parent references retain their historical revisions. Do not mutate approved artifacts to make execution pass.
 
 For each mutable plan step, resolve the current Git root and call
 `authorizePlanWrite`. The current repository must be the step's sole Git root
