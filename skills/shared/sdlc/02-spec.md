@@ -34,6 +34,8 @@ persist runtime permission in approved artifacts, or reopen a settled visual
 choice. An unresolved choice returns to its owner under
 `_refs/sdlc/visual-offer-policy.md`; normal approval/change-control gates remain.
 
+Run `node _refs/harness/check.mjs decision-coverage --input spec-coverage.json` with the current workflow input. Use `decision-coverage --help` on the same CLI for its JSON shape.
+
 ## Purpose
 Turn the confirmed requirement contract into a durable spec, resolve scoped authority, and persist the approved spec corpus inside the same skill.
 

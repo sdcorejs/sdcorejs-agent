@@ -17,6 +17,8 @@ ownership, path, lifecycle-handoff, revision, and write-scope authority. Reuse
 `_refs/shared/approved-artifact.mjs` for approval identity; never create a
 second hash implementation.
 
+Run `node _refs/harness/check.mjs architecture-contract --input architecture-context.json` with the current workflow input. Use `architecture-contract --help` on the same CLI for its JSON shape.
+
 ## Purpose and boundary
 
 This skill converts a verified approved spec into the smallest durable set of
