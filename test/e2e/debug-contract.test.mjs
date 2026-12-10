@@ -159,3 +159,16 @@ test('debug redaction removes secrets, bearer tokens, and email PII', () => {
   assert.match(redacted, /\[REDACTED\]/u);
   assert.match(redacted, /\[PII_REDACTED\]/u);
 });
+
+test('documented planned fix verifies in both phases and remains read-only for diagnosis', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { parse } = await import('yaml');
+  const guide = await readFile(new URL('../../_refs/shared/debug-context.md', import.meta.url), 'utf8');
+  const block = guide.match(/\x60{3}yaml\n([\s\S]*?)\n\x60{3}/u)[1];
+  const { debug_context: example } = parse(block);
+  for (const phase of ['attempt', 'completion']) {
+    const result = evaluateDebugArtifact(example, { phase });
+    assert.deepEqual(result.blockers, []);
+  }
+  assert.equal(evaluateDebugArtifact({ ...example, intent: 'diagnose-only', approved_plan_step: null }).write_authorized, false);
+});
