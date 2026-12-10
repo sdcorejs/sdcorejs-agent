@@ -12,6 +12,13 @@ const REVIEW_DIMENSIONS = new Map(
   systemRegistry.review_dimensions.map((dimension) => [dimension.id, dimension]),
 );
 
+export function blockingReviewReason(finding) {
+  const severity = String(finding?.severity).toUpperCase();
+  if (['CRITICAL', 'HIGH', 'IMPORTANT'].includes(severity)) return severity;
+  const gate = finding?.gate;
+  return ['BLOCKER', 'REQUIRED'].includes(gate) ? gate : null;
+}
+
 /**
  * How much of the consistency dimension a requested review actually runs.
  *
@@ -312,7 +319,7 @@ export function evaluateReviewContract(context) {
         ? null
         : conventionContext.mode === 'read-only' &&
           (conventionContext.write_actions ?? []).length === 0,
-    findings,
+    findings: findings.map((item) => ({ ...item, blocking: blockingReviewReason(item) !== null })),
     blockers,
   };
 }

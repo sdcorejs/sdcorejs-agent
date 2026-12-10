@@ -67,7 +67,7 @@ review_context:
   findings:
     - <id, severity/gate, dimension, locator, issue, evidence, risk, action, repair tier>
   repair_gate_mapping:
-    blocking: Critical/Important or BLOCKER/REQUIRED
+    blocking: Critical/High/Important severity or BLOCKER/REQUIRED gate
     confirm: semantic/non-mechanical fixes
     user_decision: product/contract/security-policy decisions
   convention_context: <read-only block from _refs/shared/convention-context.md>

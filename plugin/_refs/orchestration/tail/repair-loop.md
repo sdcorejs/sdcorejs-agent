@@ -22,7 +22,7 @@ skill triggers.
 
 ## Purpose
 
-Turn structured review, verification, lint, typecheck, test, or manual findings
+Turn structured review, verification, simplify, lint, typecheck, test, or manual findings
 into a deterministic repair loop. The loop validates each finding, applies only
 safe fixes, re-runs the source-specific verification, and returns to the caller
 tail chain instead of jumping directly to a commit.
@@ -54,10 +54,10 @@ categorized as `user-decision` by default.
 
 Accepted finding shapes:
 
-- Default review format: `severity` (`Critical`, `Important`, `Minor`),
+- Default review format: `severity` (`Critical`, `High`, `Important`, `Medium`, `Minor`, `Low`, `Info`),
   `file:line`, `what`, `why`, `suggested fix`.
 - Angular/NestJS code-review table format: `Severity`, `Gate`
-  (`BLOCKER`, `REQUIRED`, `RECOMMENDED`, `OPTIONAL`, `PASS`, `INFO`),
+  (`BLOCKER`, `REQUIRED`, `ADVISORY`, `N/A`, `RECOMMENDED`, `OPTIONAL`, `PASS`, `INFO`),
   `File/Line`, `Issue`, `Risk`, `Suggested fix`.
 - Verification, lint, typecheck, or test output with command, exit code, file
   scope, and failure text.
@@ -65,12 +65,20 @@ Accepted finding shapes:
 - A redacted `debug_context` from `sdcorejs-debug` when one repair item became a
   single-bug investigation.
 
+A Critical, High, or Important severity or an explicit BLOCKER or REQUIRED gate
+makes a finding blocking. Selection and write authority are checked separately.
+Set `subject_track` to the repair-supported registry track of the affected work,
+such as product, design, test, documentation, or workflow. Record the producer in
+`repair_source.kind`. For example, a simplify finding in documentation has source
+`simplify` and subject track `documentation`. The contract also accepts the
+existing top-level `source` field. When both fields are present they must agree.
+
 Preserve the original source context before any edits:
 
 ```yaml
+subject_track: <repair-supported track id from _refs/shared/system-registry.json>
 repair_source:
-  kind: review-code | external-review-feedback | verify-before-done | linter | typecheck | test | manual
-  track: <repair-supported track id from _refs/shared/system-registry.json>
+  kind: review-code | external-review-feedback | verify-before-done | simplify | linter | typecheck | test | manual
   track_profile: core-ui-angular | legacy-core-ui-angular | plain-angular | sdcorejs-nestjs | plain-nestjs | nextjs-build-website | plain-nextjs | general | n/a
   dimension: code | architecture | consistency | security | performance | accessibility | site-audit | ALL
   file_scope:
@@ -143,7 +151,7 @@ Rules:
 - A review finding is not writable merely because it exists. Record explicit
   selection plus matching owner/path write authority before the first repair.
 - All supported artifact tracks, including AI-agent, product, design, test,
-  documentation, workflow, and simplify output, use their registry identity
+  documentation, and workflow, use their registry identity
   and semantic repository owner. Never repair a module finding in the portal
   execution host.
 - If the source is `manual`, there may be no source-specific automated
@@ -452,6 +460,7 @@ After each pass:
 | `linter` | Re-run the original lint command or discovered lint script. |
 | `typecheck` | Re-run the original typecheck command or discovered typecheck/build script. |
 | `test` | Re-run the original test command or the smallest matching existing test script. |
+| `simplify` | Re-run the affected baseline commands recorded in `simplify_context` for its original file and hunk scope. |
 | `manual` | Run discovered build/lint/test commands where available, then ask the user to confirm behavioral correctness. |
 
 Look for:
