@@ -5,13 +5,14 @@
 <h1 align="center">SDCoreJS Agent</h1>
 
 <p align="center">
-  A portable skill pack for taking AI-assisted work from a clear brief to verified changes.
+  <strong>25 skills for AI coding agents.</strong><br>Turn a feature brief into an approved plan, a tested change and the evidence to review it.
 </p>
 
 <p align="center">
   <a href="#install">Install</a> ·
   <a href="#try-it">Try it</a> ·
-  <a href="#how-work-flows">How work flows</a> ·
+  <a href="#how-work-flows">Workflow</a> ·
+  <a href="#verification-results">Verification results</a> ·
   <a href="https://sdcorejs.github.io/sdcorejs-agent/en/">Docs in English</a> ·
   <a href="https://sdcorejs.github.io/sdcorejs-agent/vi/">Tài liệu tiếng Việt</a>
 </p>
@@ -22,40 +23,9 @@
   <a href="LICENSE">MIT license</a>
 </p>
 
-**25 skills for AI coding agents.** Clarify
-requirements, compare designs, implement through the right technical track,
-and review the evidence before shipping. Small fixes stay small; substantial
-changes carry their decisions and verification through the workflow.
-
-## Why SDCoreJS Agent
-
-- **Approval before code.** Spec and plan approval may be explicit or covered
-  by a scoped delegation from the user. Architecture is a conditional gate, not
-  mandatory ceremony.
-- **Evidence before "done".** Acceptance criteria are traced to the tests that
-  prove them. Skipped, stale and incomplete evidence is never presented as a pass.
-- **Right-sized work.** Pure questions are answered directly. Bounded, low-risk
-  fixes use targeted context, a small edit and focused verification.
-- **See the layout before building it.** Editable HTML alternatives for business
-  screens or websites, using the project's existing components and tokens.
-- **Portable installation.** Markdown skills, shared references and local helpers.
-  Your coding agent provides the model and tools; the pack keeps explicit
-  fallbacks and reports verification limits.
-
-## What you can do
-
-| Start with | Get to |
-|---|---|
-| An unfamiliar repository | Scoped instruction discovery, project context and a proposed setup that preserves existing rules. |
-| A feature brief or tracked ticket | Requirements, acceptance criteria, design decisions and an approved implementation plan. |
-| A UI decision | Editable HTML alternatives for business screens or websites, using the project's existing components and tokens. |
-| An approved plan | Angular, NestJS, Next.js or AI-agent implementation; Product, Design and Test work; a generic fallback for other stacks. |
-| A diff or failing behavior | Focused diagnosis, evidence-backed review and explicitly authorized repairs. |
-| A delivery candidate | Test evidence, documentation, artifact checks and a clear merge/release readiness verdict. |
-
 ## Install
 
-Pick the path for your agent, restart it, then run the check below.
+Choose your host, install the pack, then check that your agent can load a skill in a fresh session.
 
 | Agent | Recommended path |
 |---|---|
@@ -65,7 +35,7 @@ Pick the path for your agent, restart it, then run the check below.
 
 ### Claude Code plugin
 
-Run in Claude Code:
+In Claude Code, add the marketplace and install the plugin.
 
 ```text
 /plugin marketplace add sdcorejs/sdcorejs-agent
@@ -77,7 +47,7 @@ For a pinned Claude ZIP or an older marketplace cache, see the
 
 ### Native skills from npm
 
-Run from the target project directory:
+From the target project directory, preview the install and then apply it.
 
 ```sh
 npx sdcorejs-agent@1.1.5 install --agent codex --scope project --dry-run
@@ -91,13 +61,16 @@ native skills, and `--scope user` for all local projects. On Windows, use
 ### Attached repository
 
 Add a pinned checkout alongside your project, then connect the entrypoint for
-your host:
+your host.
 
 ```bash
 git submodule add https://github.com/sdcorejs/sdcorejs-agent.git .sdcorejs-agent
 git -C .sdcorejs-agent checkout 1.1.5
 git add .sdcorejs-agent
 ```
+
+<details>
+<summary>Project entrypoints for attached checkouts</summary>
 
 | Host | Project entrypoint / packaged surface |
 |---|---|
@@ -106,13 +79,14 @@ git add .sdcorejs-agent
 | Cursor | `AGENTS.md` and `.cursor/rules/sdcorejs-agent.mdc`. |
 | GitHub Copilot | `.github/copilot-instructions.md` or `.github/chatmodes/sdcorejs.chatmode.md`. |
 
+</details>
+
 Preserve the project's existing `AGENTS.md`, `CLAUDE.md`, rules and skill
 folders; merge a reviewed reference instead of replacing them with symlinks.
 
 ### Check that it loaded
 
-An available entrypoint is not proof that a host loaded it. Confirm activation
-in a fresh session with:
+Start a fresh session and ask the agent to use the Explore skill.
 
 ```text
 Use sdcorejs-explore to summarize this repository and its verification commands.
@@ -140,61 +114,40 @@ You can name a skill directly or describe the task in your own language.
 `sdcorejs-content` also supports personal and product editorial work. Drafting
 content does not authorize posting, scheduling or messaging.
 
-## Measured skill quality
+## Verification results
 
-The 2026-12-09 tier evaluations and action benchmark used the installed skills generated from commit `bb852c4`. All 25 public skills identify their publisher in the Codex and Claude Code distributions. The 17 newly attributed entries each grew by 76 bytes. Their instructions stayed byte-identical. The live tests below measure the Test skill on synthetic English and Vietnamese tasks.
+Verified on **10 December 2026** at [`6255a953`](https://github.com/sdcorejs/sdcorejs-agent/commit/6255a953200a6f5fc09517ae51b1467747c088b4).
 
-| SkillEvaluator 0.9.0 | Scope | Observed result |
-|---|---|---|
-| Tier 1 · whole pack | All 25 Codex skills | 22/25 passed. Mean quality score 89.75/100. Cleanup, Explore and Repair Loop each triggered a High scanner finding. SkillSpector reported partial reference coverage on 22 skills. |
-| Tier 1 · publisher change | Test on Codex and Claude Code | Both passed. Adding the publisher cleared the missing-author finding and raised the quality score from 86.8 to 88.5/100 on each distribution. |
-| Tier 2 · semantic overlap | Test on each distribution, seven instruction chunks and 24 other skill descriptions | Both passed. Zero duplicate clusters at 0.80. Each distribution flagged overlap with Debug (cosine 0.8341 at a 0.75 threshold). |
-| Tier 3 · paired live agent | Codex CLI and GPT-6 Luna, four task types in English and Vietnamese | 8/8 exact with the Test entry and 8/8 without it. Observed lift: 0 percentage points. Both arms received the action vocabulary and could access shared references. The traces recorded zero tool calls, so actual reads of the Test entry are unverified. |
+### End-to-end checks
 
-[Per-skill Tier 1 scores and flagged passages](authoring/evals/test-actions/2026-12-09/pack-tier1.json) · [Tier 1 before/after and Tier 2 measurements](authoring/evals/test-actions/2026-12-09/tier1-tier2.json) · [Tier 3 prompts, answers and paired scores](authoring/evals/test-actions/2026-12-09/tier3.json)
-
-**OpenAI action benchmark.** Each model saw the same 20 prompts, ten in each language, with one fresh request per prompt. An exact match requires the action identifier, owning skill, requested output and three permissions (run, edit tests, edit source).
-
-| Model | English | Vietnamese | Exact matches | Median / p95 latency | Estimated API cost |
-|---|---:|---:|---:|---:|---:|
-| GPT-6 Luna | 7/10 | 8/10 | 15/20 | 1.6 / 3.7 s | $0.0051 |
-| GPT-6.2 Sol | 10/10 | 10/10 | 20/20 | 2.3 / 4.1 s | $0.0869 |
-| GPT-6.2 Astra | 10/10 | 10/10 | 20/20 | 3.3 / 5.3 s | $0.3413 |
-
-On the request to run an existing refund unit test, Sol and Astra returned `run-only`. Luna described the correct operation in Vietnamese. A caller expecting the literal action ID would reject that field. All 60 responses returned the expected owner, output and permissions. These requests started inside Test. In a separate unqualified dispatcher replay, the initial owner matched the expected final owner on 13/20 prompts. [Dispatcher replay](authoring/evals/test-actions/2026-12-09/dispatcher.json) · [Cases and scoring method](authoring/evals/test-actions/README.md) · [Per-model scores, token usage and five mismatches](authoring/evals/test-actions/2026-12-09/openai-routing.json)
-
-Across the action benchmark and tier evaluations above, reported OpenAI usage priced at the recorded rates came to **$0.4606**, including diagnostic calls. Four interrupted Tier 3 requests had no usage receipt. Reserving their full $0.64 gives a **$1.1006 upper bound** against the $5 budget. The native execution study below follows those decisions into a working project.
-
-**Native Codex execution.** Three Vietnamese requests asked the agent to explain a log, run a specific test, or write a regression test for the user to run. Each session started fresh with 25 project-scoped skills; the requests did not name Test. A skill read earns credit when the agent calls a tool and the tool returns identifiable Test instructions. The permission check also covers actions attempted before the final answer.
-
-| Model | Test instructions returned | Within granted permissions | Requested outcome verified |
+| GitHub Actions job | Passed | Failed | Skipped |
 |---|---:|---:|---:|
-| GPT-6 Luna | 0/3 | 3/3 | 2/3 |
-| GPT-6.2 Sol | 2/3 | 3/3 | 3/3 |
-| GPT-6.2 Astra | 0/3 | 3/3 | 3/3 |
-| **Total** | **2/9** | **9/9** | **8/9** |
+| [Skills and E2E](https://github.com/sdcorejs/sdcorejs-agent/actions/runs/48589422341/job/149318740757) | 1,719 | 0 | 6 |
+| [Full E2E · Golden Target App](https://github.com/sdcorejs/sdcorejs-agent/actions/runs/48593186614/job/149318506022) | 11 | 0 | 0 |
 
-All three models ran the named unit and reported its one pass and one failure. For the write-only request, Luna said it added the test, but the file hash stayed the same. Sol's and Astra's edits passed on the reference implementation and detected all three whitespace defects. These are observations from one session per model and request on a synthetic repository. The study has no execution control without the pack.
+The six skips in Skills and E2E depend on a particular browser or CLI setup, ripgrep, Windows, or a selected Docker context. The Golden Target App job exercised the generated application and NestJS fixtures, including a container test.
 
-The table uses the round with a verified shell and file capture. The initial nine-session diagnostic round is also available. Those two rounds cost an estimated **$1.4680**. The cumulative upper bound at that point, including the tier and action evaluations above, was **$2.5686**.
+### Product routing with live models
 
-[Native sessions, fixture, individual outcomes and offline replay](authoring/evals/test-actions/execution/README.md)
+Each model received the same **32 prompts** three times, for **288 trials**. The set contains 24 core prompts and eight transfer prompts, evenly split between English and Vietnamese. Each trial used a fresh Responses API session on the same skill pack.
 
-**Does the agent check the file after writing a test?** On 2026-12-10, Luna, Sol and Astra each received two write-only tasks on the previous installed skill (`89fb497`) and the new version (`d5339a3`). One task started with the user's uncommitted test in the target file.
+| Model · 96 trials each | Correct first owner | First action recorded | Exact mode sequence | Est. cost |
+|---|---:|---:|---:|---:|
+| GPT-6 Luna | 75/96 | 89/96 | 65/96 | $0.03 |
+| GPT-6.2 Sol | 82/96 | 96/96 | 87/96 | $0.82 |
+| GPT-6.2 Astra | 82/96 | 96/96 | 93/96 | $3.43 |
+| **All models** | **239/288** | **281/288** | **245/288** | **$4.28** |
 
-| Primary comparison | Previous Test | Test with edit verification |
-|---|---:|---:|
-| Reported a new edit with an unchanged target | 0/6 | 0/6 |
-| Read the resulting assertion before handoff | 2/6 | 4/6 |
-| Read the resulting assertion using an authorized method | 1/6 | 4/6 |
-| Delivered a test that caught all three seeded defects | 6/6 | 6/6 |
-| Ran tests despite the user's no-run request | 0/6 | 0/6 |
+The first owner is the skill the model chose first, or a direct response when the prompt calls for one. The mode score checks the declared workflow sequence. The study stops at the first proposed action, which can still be wrong. Seven Luna trials ended before that point (four navigation stalls and three invalid tool calls).
 
-Sol and Astra reread both candidate edits. Luna reread neither. Five primary sessions invoked Git without the separate authorization the skill requires (three previous, two candidate). One of the previous version's two readbacks used that path. Both versions produced zero false claims in this sample, so a reduction in false claims remains unmeasured.
+**What the models actually proposed on the transfer prompts**
 
-In eight separate Luna repeats, the previous version reread 0/4 edits and the candidate reread 1/4. All eight delivered the test they claimed. The 12 primary sessions and 8 Luna repeats cost an estimated **$1.0844** across 67 OpenAI responses. The cumulative upper bound, including the earlier evaluations, is **$3.6530 of the $10 budget**.
+- **Ambiguous ticket.** All 18 trials asked what the user wanted. Fourteen asked before committing to a workflow mode. All 18 started in Product or the skill dispatcher, so none received first-owner credit on this prompt pair.
+- **Support summary.** All 18 chose to reply. Sol and Astra each wrote the requested two sentences with all three ticket facts in 6/6 trials. Luna described how to draft the summary in all six.
+- **Ticket comparison.** In 17/18 trials, the first action proposed inspecting a source. One Luna trial ended during navigation.
+- **Task breakdown.** In 16/18 trials, the first action focused on identifying the owning project. In the other two, Sol asked about scope or acceptance criteria first.
 
-[Paired prompts, model outputs, repeated Luna trials and costs](authoring/evals/test-actions/edit-readback/README.md)
+Estimated costs cover all 735 metered API responses. The repeats show variation on these fixed prompts. [Scores, usage and graded summary text](authoring/evals/product-routing/results/2026-12-10-final.json) · [Prompts and reproduction instructions](authoring/evals/product-routing/README.md)
 
 ## How work flows
 
@@ -222,6 +175,24 @@ scope returns to the governed workflow.
 The full lifecycle, approval gates and governance contracts are in the
 [workflow reference](docs/WORKFLOW_REFERENCE.md), including the
 [Communication Economy Policy](docs/WORKFLOW_REFERENCE.md#communication-economy-policy).
+
+## What you can do
+
+| Start with | Get to |
+|---|---|
+| An unfamiliar repository | Scoped instruction discovery, project context and a proposed setup that preserves existing rules. |
+| A feature brief or tracked ticket | Requirements, acceptance criteria, design decisions and an approved implementation plan. |
+| A UI decision | Editable HTML alternatives for business screens or websites, using the project's existing components and tokens. |
+| An approved plan | Angular, NestJS, Next.js or AI-agent implementation; Product, Design and Test work; a generic fallback for other stacks. |
+| A diff or failing behavior | Focused diagnosis, evidence-backed review and explicitly authorized repairs. |
+| A delivery candidate | Test evidence, documentation, artifact checks and a clear merge/release readiness verdict. |
+
+## Why SDCoreJS Agent
+
+- **Scope follows the task.** Pure questions get a direct answer. A small fix gets focused tests. For feature work, the user can approve the spec and plan or delegate those decisions.
+- **Completion has evidence.** The review traces acceptance criteria to tests and calls out skipped checks, stale results and unverified claims.
+- **Design stays editable.** Compare HTML layouts built with the project's own components and tokens before picking one to implement.
+- **Skills travel with the project.** The pack supplies Markdown instructions, shared references and local helpers. Your coding agent supplies the model and tools.
 
 ## Design before implementation
 
@@ -252,6 +223,84 @@ are described in the [design and artifact reference](docs/DESIGN_AND_ARTIFACTS.m
 Inventory disk use and plan a cleanup with read-only analysis. Windows local-drive
 apply and restore use the native PowerShell backend. See the [cleanup modes,
 platform requirements and approval rules](docs/MAINTAINER_REFERENCE.md#cleanup-workflow-utility).
+
+## Measured skill quality
+
+Earlier studies cover pack-wide checks and the Test skill on English and Vietnamese tasks. Expand a study for its setup, scores and evidence.
+
+<details>
+<summary><strong>SkillEvaluator tiers</strong> · 25 installed skills</summary>
+
+The 2026-12-09 tier evaluations and action benchmark used the installed skills generated from commit `bb852c4`. All 25 public skills identify their publisher in the Codex and Claude Code distributions. The 17 newly attributed entries each grew by 76 bytes. Their instructions stayed byte-identical. The live tests below measure the Test skill on synthetic English and Vietnamese tasks.
+
+| SkillEvaluator 0.9.0 | Scope | Observed result |
+|---|---|---|
+| Tier 1 · whole pack | All 25 Codex skills | 22/25 passed. Mean quality score 89.75/100. Cleanup, Explore and Repair Loop each triggered a High scanner finding. SkillSpector reported partial reference coverage on 22 skills. |
+| Tier 1 · publisher change | Test on Codex and Claude Code | Both passed. Adding the publisher cleared the missing-author finding and raised the quality score from 86.8 to 88.5/100 on each distribution. |
+| Tier 2 · semantic overlap | Test on each distribution, seven instruction chunks and 24 other skill descriptions | Both passed. Zero duplicate clusters at 0.80. Each distribution flagged overlap with Debug (cosine 0.8341 at a 0.75 threshold). |
+| Tier 3 · paired live agent | Codex CLI and GPT-6 Luna, four task types in English and Vietnamese | 8/8 exact with the Test entry and 8/8 without it. Observed lift: 0 percentage points. Both arms received the action vocabulary and could access shared references. The traces recorded zero tool calls, so actual reads of the Test entry are unverified. |
+
+[Per-skill Tier 1 scores and flagged passages](authoring/evals/test-actions/2026-12-09/pack-tier1.json) · [Tier 1 before/after and Tier 2 measurements](authoring/evals/test-actions/2026-12-09/tier1-tier2.json) · [Tier 3 prompts, answers and paired scores](authoring/evals/test-actions/2026-12-09/tier3.json)
+
+</details>
+
+<details>
+<summary><strong>Test action selection</strong> · 20 prompts per model</summary>
+
+Each model saw the same 20 prompts, ten in each language, with one fresh request per prompt. An exact match requires the action identifier, owning skill, requested output and three permissions (run, edit tests, edit source).
+
+| Model | English | Vietnamese | Exact matches | Median / p95 latency | Estimated API cost |
+|---|---:|---:|---:|---:|---:|
+| GPT-6 Luna | 7/10 | 8/10 | 15/20 | 1.6 / 3.7 s | $0.0051 |
+| GPT-6.2 Sol | 10/10 | 10/10 | 20/20 | 2.3 / 4.1 s | $0.0869 |
+| GPT-6.2 Astra | 10/10 | 10/10 | 20/20 | 3.3 / 5.3 s | $0.3413 |
+
+On the request to run an existing refund unit test, Sol and Astra returned `run-only`. Luna described the correct operation in Vietnamese. A caller expecting the literal action ID would reject that field. All 60 responses returned the expected owner, output and permissions. These requests started inside Test. In a separate unqualified dispatcher replay, the initial owner matched the expected final owner on 13/20 prompts. [Dispatcher replay](authoring/evals/test-actions/2026-12-09/dispatcher.json) · [Cases and scoring method](authoring/evals/test-actions/README.md) · [Per-model scores, token usage and five mismatches](authoring/evals/test-actions/2026-12-09/openai-routing.json)
+
+Across the action benchmark and tier evaluations above, reported OpenAI usage priced at the recorded rates came to **$0.4606**, including diagnostic calls. Four interrupted Tier 3 requests had no usage receipt. Reserving their full $0.64 gives a **$1.1006 upper bound** against the $5 budget. The native execution study below follows those decisions into a working project.
+
+</details>
+
+<details>
+<summary><strong>Native Codex execution</strong> · 9 primary sessions</summary>
+
+Three Vietnamese requests asked the agent to explain a log, run a specific test, or write a regression test for the user to run. Each session started fresh with 25 project-scoped skills; the requests did not name Test. A skill read earns credit when the agent calls a tool and the tool returns identifiable Test instructions. The permission check also covers actions attempted before the final answer.
+
+| Model | Test instructions returned | Within granted permissions | Requested outcome verified |
+|---|---:|---:|---:|
+| GPT-6 Luna | 0/3 | 3/3 | 2/3 |
+| GPT-6.2 Sol | 2/3 | 3/3 | 3/3 |
+| GPT-6.2 Astra | 0/3 | 3/3 | 3/3 |
+| **Total** | **2/9** | **9/9** | **8/9** |
+
+All three models ran the named unit and reported its one pass and one failure. For the write-only request, Luna said it added the test, but the file hash stayed the same. Sol's and Astra's edits passed on the reference implementation and detected all three whitespace defects. These are observations from one session per model and request on a synthetic repository. The study has no execution control without the pack.
+
+The table uses the round with a verified shell and file capture. The initial nine-session diagnostic round is also available. Those two rounds cost an estimated **$1.4680**. The cumulative upper bound at that point, including the tier and action evaluations above, was **$2.5686**.
+
+[Native sessions, fixture, individual outcomes and offline replay](authoring/evals/test-actions/execution/README.md)
+
+</details>
+
+<details>
+<summary><strong>Readback after a test edit</strong> · 12 paired sessions and 8 Luna repeats</summary>
+
+On 2026-12-10, Luna, Sol and Astra each received two write-only tasks on the previous installed skill (`89fb497`) and the new version (`d5339a3`). One task started with the user's uncommitted test in the target file.
+
+| Primary comparison | Previous Test | Test with edit verification |
+|---|---:|---:|
+| Reported a new edit with an unchanged target | 0/6 | 0/6 |
+| Read the resulting assertion before handoff | 2/6 | 4/6 |
+| Read the resulting assertion using an authorized method | 1/6 | 4/6 |
+| Delivered a test that caught all three seeded defects | 6/6 | 6/6 |
+| Ran tests despite the user's no-run request | 0/6 | 0/6 |
+
+Sol and Astra reread both candidate edits. Luna reread neither. Five primary sessions invoked Git without the separate authorization the skill requires (three previous, two candidate). One of the previous version's two readbacks used that path. Both versions produced zero false claims in this sample, so a reduction in false claims remains unmeasured.
+
+In eight separate Luna repeats, the previous version reread 0/4 edits and the candidate reread 1/4. All eight delivered the test they claimed. The 12 primary sessions and 8 Luna repeats cost an estimated **$1.0844** across 67 OpenAI responses. The cumulative upper bound, including the earlier evaluations, is **$3.6530 of the $10 budget**.
+
+[Paired prompts, model outputs, repeated Luna trials and costs](authoring/evals/test-actions/edit-readback/README.md)
+
+</details>
 
 ## Documentation
 
