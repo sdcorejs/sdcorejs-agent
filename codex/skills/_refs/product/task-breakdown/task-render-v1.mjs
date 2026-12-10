@@ -2,7 +2,7 @@
 // Pure: renders one stored task with its stored `presentation` (selectPresentation result).
 // A block listed in presentation.fallbacks renders in its plain-Markdown form.
 
-import { downstreamTasks, isBlockingConfirmation, sourcedStates, taskMarkdownBlocks, taskStartImpact, taskTableRows } from '../../shared/output-presentation.mjs';
+import { downstreamTasks, isBlockingConfirmation, isStartBlockingDependency, sourcedStates, taskMarkdownBlocks, taskStartImpact, taskTableRows } from '../../shared/output-presentation.mjs';
 import { taskProseKey } from './task-quality.mjs';
 import { formatTestPrerequisites } from '../test-prerequisites.mjs';
 import { markdownInlineLinks } from '../../shared/documentation-layout.mjs';
@@ -289,7 +289,7 @@ function workFirstIR(task, options, S, L, names, has, fallback) {
     if (!group.blocks.some(id => id === 'blocking-question' || id === 'waiting-alert')) continue;
     const lines = group.blocks.flatMap(id => {
       if (id !== 'waiting-alert') return alertLines(id, task, S, L);
-      const blockers = taskTableRows(S.dependencies).filter(row => WAITING_VALUES.has(word(row[2]))).map(row => row[0]);
+      const blockers = taskTableRows(S.dependencies).filter(isStartBlockingDependency).map(row => row[0]);
       return ['**' + L.blocked + ':** ' + blockers.join(' · ')];
     }).map(readableProse);
     if (lines.length) ir.push({ t: 'callout', severity: group.severity, lines, plain: group.blocks.some(id => fallback.has(id)) });

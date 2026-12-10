@@ -301,16 +301,21 @@ export function deriveTaskSignals(task, { siblings = [], ticket_key: ticketKey =
   };
 }
 
+export function isStartBlockingDependency(row) {
+  if (!WAITING_VALUES.has(normalizedWord(row[2]))) return false;
+  const answer = normalizedWord(row[4]);
+  return NONE_VALUES.has(answer) || /^(?:no|nothing|blocked|(?:no work|nothing) can start|cannot start|can['’]t start|(?:chưa|không) thể bắt đầu)(?:$|[.!]| until\b| trước\b| cho đến\b)/u.test(answer);
+}
+
 // A missing answer about parallel work has a different meaning from an explicit "none".
 export function taskStartImpact(task) {
   const dependencies = task.sections?.find(section => section?.key === 'dependencies');
   const waiting = taskTableRows(dependencies?.content).filter(row => WAITING_VALUES.has(normalizedWord(row[2])));
   if (!waiting.length) return task.waiting_on ? 'unknown' : 'ready';
   const answers = waiting.map(row => normalizedWord(row[4]));
-  const blocked = answer => NONE_VALUES.has(answer) || /^(?:no|nothing|blocked|(?:no work|nothing) can start|cannot start|can['’]t start|(?:chưa|không) thể bắt đầu)(?:$|[.!]| until\b| trước\b| cho đến\b)/u.test(answer);
-  if (answers.every(blocked)) return 'blocked';
+  if (waiting.some(isStartBlockingDependency)) return 'blocked';
   const unknown = new Set(['', '—', '-', '?', 'unknown', 'tbd', 'tbc', 'n/a', 'chưa rõ']);
-  return answers.some(answer => !blocked(answer) && !unknown.has(answer) && !/^(?:waiting\b|đang chờ)/u.test(answer)) ? 'partial' : 'unknown';
+  return answers.some(answer => !unknown.has(answer) && !/^(?:waiting\b|đang chờ)/u.test(answer)) ? 'partial' : 'unknown';
 }
 
 /** Selector input for a stored task: structured meta plus signals derived from its sections. */

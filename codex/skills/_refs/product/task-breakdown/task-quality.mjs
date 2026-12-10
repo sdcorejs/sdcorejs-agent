@@ -44,22 +44,25 @@ export function taskPrerequisiteScope(task, inventory) {
 }
 
 // Only explicit row labels make a contradictory ownership claim. A reference inside an explanation does not.
-function claimedIds(markdown) {
+function claimedIds(markdown, knownIds) {
   const lines = String(markdown ?? '').split(/\r?\n/u);
   const { tables, items, fences } = taskMarkdownBlocks(lines);
   const labels = [];
-  const prefix = /^\s*(?:`|\*\*)?([\p{L}][\p{L}\p{N}_.-]*\d+)(?:`|\*\*)?(?:\s*[:·—]|\s+-\s+|\s*$)/u;
+  const prefix = /^\s*(?:`|\*\*)?([\p{L}][\p{L}\p{N}_./-]*)(?:`|\*\*)?(?:\s*[:·—]|\s+-\s+|\s*$)/u;
+  const numberedFamilies = new Set(knownIds.filter(id => /\d$/u.test(id)).map(id => id.replace(/\d+$/u, '')));
   for (let i = 0; i < lines.length; i++) {
     if (fences.has(i)) { i = fences.get(i).close; continue; }
     const table = tables.get(i);
     if (table) {
-      if (/^(?:ac|criterion|acceptance criterion|tiêu chí|mã ac)$/iu.test(table.header[0].trim())) {
-        for (const row of table.rows) { const id = prefix.exec(row[0])?.[1]; if (id) labels.push(id); }
+      const column = table.header.findIndex(header => /^(?:ac(?: id)?|criterion|acceptance criterion|tiêu chí|mã ac)$/iu.test(header.trim()));
+      if (column >= 0) {
+        for (const row of table.rows) { const id = prefix.exec(row[column] ?? '')?.[1]; if (id) labels.push(id); }
       }
       i = table.end - 1;
     } else {
       const id = prefix.exec(items.get(i)?.content ?? lines[i])?.[1];
-      if (id) labels.push(id);
+      if (id && (knownIds.includes(id) || /^AC-\d+$/iu.test(id) ||
+          (/\d$/u.test(id) && numberedFamilies.has(id.replace(/\d+$/u, ''))))) labels.push(id);
     }
   }
   return labels;
@@ -121,10 +124,12 @@ export function assessTaskContent(tasks, inventory) {
     if (ids.some(id => !containsExact(criteria, id))) {
       report('AC_SOURCE_ID', index, 'done_criteria', 'Attach each assigned source AC ID to the outcome it verifies.');
     }
-    const confirmed = list(source?.criteria);
-    const families = new Set(confirmed.map(id => id.replace(/\d+$/u, '')));
-    if (claimedIds(criteria).some(id => !confirmed.includes(id) && families.has(id.replace(/\d+$/u, '')))) {
-      report('AC_SOURCE_ID', index, 'done_criteria', 'An outcome claims an AC outside the confirmed source assignment. Reconcile its ID with the source.', errors);
+    if (Array.isArray(source?.criteria)) {
+      const coveredIds = acceptedTaskCriteria(task, { requirements: inventory.requirements }).criterionIds;
+      const claims = claimedIds(criteria, [...ids, ...coveredIds]);
+      if (claims.some(id => !ids.includes(id))) {
+        report('AC_SOURCE_ID', index, 'done_criteria', 'An outcome claims an AC outside the confirmed source assignment. Reconcile its ID with the source.', errors);
+      }
     }
     const implementation = [sections.work_items, sections.rules_data, sections.dependencies, criteria].join('\n').replace(/`/gu, '');
     if (list(source?.api_operations).some(operation => !containsExact(implementation, operation, '\\p{L}\\p{N}_./{}:-'))) {

@@ -1953,6 +1953,30 @@ test('G4 uses current G2 evidence for source diagnostics and preserves withheld 
   } finally { cleanup(env); }
 });
 
+test('G4 rejects explicit AC claims outside an exact task assignment, including an empty one', t => {
+  const env = fixture();
+  t.after(() => cleanup(env));
+  const input = storyScopeWithCriteria();
+  const done = input.data.tasks[1].sections.find(section => section.key === 'done_criteria');
+  const source = { source_ref: 'Approved returns specification', criteria: [] };
+  input.inventory.task_sources = { [CREATE_ID]: source };
+  const check = text => {
+    done.content = text;
+    return stagePreview(env, 'draft', input);
+  };
+  const table = id => '| AC | Outcome |\n|---|---|\n| ' + id + ' | Shows the expected date. |';
+  for (const text of [table('AC-001'), '- refund-eligible: The refund is offered once.',
+    '| Outcome | AC ID |\n|---|---|\n| Handles refunds. | refund-eligible |']) {
+    assert.ok(codes(check(text)).includes('AC_SOURCE_ID'), text);
+  }
+  source.criteria = ['refund-eligible'];
+  assert.ok(codes(check(table('return-date'))).includes('AC_SOURCE_ID'), 'AC column explicitly claims an unassigned custom ID');
+  assert.equal(check('- refund-eligible: Verify the refund. See AC-001 for dependent work.').status, 0);
+  assert.equal(check('Context: AC-001 supplies the upstream date.').status, 0);
+  delete source.criteria;
+  assert.equal(check(table('AC-001')).status, 0, 'missing task assignment inherits the covered story');
+});
+
 test('work-first staging preserves mixed prose, extra evidence columns and already approved AC bytes', () => {
   const env = fixture();
   try {

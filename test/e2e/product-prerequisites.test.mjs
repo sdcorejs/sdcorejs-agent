@@ -79,6 +79,14 @@ test('rich clients receive the original inert cells, including literal Markdown 
   assert.doesNotMatch(result.markdown, /DEMO_READER \| sandbox/u);
 });
 
+test('Markdown prerequisites keep owner mentions and issue references inert', () => {
+  const result = formatTestPrerequisites([row({ content: 'Confirm #42 with @quality', owner: '@release' })]);
+  assert.ok(result.markdown.includes('Confirm &#35;42 with &#64;quality'));
+  assert.ok(result.markdown.includes('&#64;release'));
+  assert.equal(result.cells[1][1], 'Confirm #42 with @quality');
+  assert.equal(result.cells[1][3], '@release');
+});
+
 test('unassigned English and Vietnamese owners keep a ready blocker open without matching real team names', () => {
   const check = owner => assessTestPrerequisites([row({ owner, status: 'ready' })], { criterionIds: ['AC-2'] });
   for (const owner of ['[cần xác nhận]', 'Unassigned', ' Needs confirmation ', 'CHƯA PHÂN CÔNG',

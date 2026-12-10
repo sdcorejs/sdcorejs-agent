@@ -106,7 +106,7 @@ export function assessTestPrerequisites(rows, {criterionIds, permissionRequired 
 
 // Values in a preparation table are inert text. Links belong in verified delivery evidence.
 function tableText(value) {
-  return value.replace(/[&<>|\\`*_[\]:~]/gu, char => '&#' + char.codePointAt(0) + ';');
+  return value.replace(/[&<>|@#\\`*_[\]:~]/gu, char => '&#' + char.codePointAt(0) + ';');
 }
 
 export function formatTestPrerequisites(rows, language = 'en') {

@@ -7,6 +7,8 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- Jira task previews flag ACs outside a confirmed assignment, including an explicitly empty assignment. A dependency that prevents work from starting stays visible alongside partial dependencies. Prerequisite tables display mention and issue-reference text literally.
+
 - Test checks the requested assertion against the actual file before reporting an edit. Write-only requests leave test execution to the user.
 
 - All 25 installed skills now identify the plugin publisher in their author metadata across Claude Code and Codex.

@@ -269,6 +269,24 @@ test('work-first separates blocked, partial and unknown progress and limits code
   }
 });
 
+test('work-first names the dependency that prevents starting even when another dependency permits some work', () => {
+  for (const other of ['Prepare the UI', '—']) {
+    const task = assignedTask('01', { dependencies: [
+      '| Item | Type | Status | Ticket | Can start |',
+      '|---|---|---|---|---|',
+      '| Sample CSV | Data | no owner | EX-2 | ' + other + ' |',
+      '| Signed schema | API | waiting | EX-1 | None |',
+      '| Ready config | Config | available | EX-3 | None |',
+    ].join('\n') });
+    const data = taskPresentationData(task);
+    assert.equal(data.start_impact, 'blocked');
+    task.presentation = selectPresentation({ kind: 'task', data, rendering: workFirst });
+    const md = renderTask(task);
+    assert.ok(md.includes('[!WARNING]'));
+    assert.equal(md.split('\n').find(line => line.includes('**Blocked:**'))?.trim(), '> **Blocked:** Signed schema');
+  }
+});
+
 test('legacy and saved v1 Markdown and ADF keep the tag 1.1.5 bytes', () => {
   const historical = TASKS.blocked;
   const selected = { ...historical, presentation: selectPresentation({
