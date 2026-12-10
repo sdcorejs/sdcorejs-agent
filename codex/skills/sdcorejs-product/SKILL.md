@@ -22,7 +22,7 @@ Product maintains requirements, traceability and delivery evidence. It does not 
 
 ## When to Use
 
-A ticket key or deadline identifies the source only. If the deliverable is unclear, leave the workflow unselected and ask one question: “What outcome do you need for this ticket?” Wait for the answer before reading the ticket or starting intake. If the user names the deliverable, use the matching row directly. Resolve `_refs` from the pack root and `..` from this skill file. A `#` suffix names the heading. Ticket keys identify sources without granting write permission.
+A ticket key identifies a source. A deadline tells you when it is needed. If the deliverable is unclear, the first action is a direct clarification: ask the user which output they need and stop. Leave the Product mode unset in the route as well as in the reply. Choose a mode and read the ticket once the user names the deliverable. For an explicit request, use the matching row directly. Resolve `_refs` from the pack root and `..` from this skill file. A `#` suffix names the heading. Ticket keys identify sources without granting write permission.
 
 | Mode | Example request | First outcome |
 |---|---|---|
@@ -32,7 +32,7 @@ A ticket key or deadline identifies the source only. If the deliverable is uncle
 | Seed | Draft the first PRD for this approved story | PO documents and ledger or a chosen compact preview |
 | Update | Revise the existing PRD after a plan change | Updated documents and implementation/test mapping |
 | Audit | Which AC lack current implementation or test evidence? | Per-AC gap report |
-| Task-breakdown | Split this story into child tasks for FE and QA | Open `../_refs/product/task-breakdown.md#G0 · Project`. First confirm the owning project or ask which project to use. Stop for the reply. |
+| Task-breakdown | Split this story into child tasks for FE and QA | Open `../_refs/product/task-breakdown.md#G0 · Project`. First confirm the owning project or ask which project to use. Stop for the reply before sizing role tasks. |
 | Documentation | Record one requirement for an existing TASKID | `sdcorejs-documentation` / `write-requirement` |
 | Q&A | Summarize the pasted ticket | Answer in chat |
 
