@@ -57,12 +57,12 @@ concrete not-applicable gate). `prepareExecution` accepts
 `approved_architecture` when required and validates their exact
 identity, strict execution-stage readiness, task/path/evidence coverage, and
 critique result plus the spec -> architecture -> plan graph before any write
-authorization. Schema v1 without these fields
-remains input-only compatibility; a malformed or incomplete schema-v2 context
-must never fall back to that legacy path.
+authorization. A malformed schema-v2 context must never fall back to schema v1.
 
-`plan_context` is required: an omitted or null value blocks execution. Only an
-explicit `plan_context` with `schema_version: 1` selects legacy compatibility.
+`plan_context` is required. An omitted or null handoff blocks execution. Only a verified
+plan body containing one matching schema-v1 context selects legacy compatibility.
+The approval frontmatter version is independent. Return a missing, duplicate,
+malformed or mismatched block to the plan owner for a newly authorized snapshot.
 
 If the plan is missing or unapproved, route back to `sdcorejs-plan`.
 Before every write, `prepareExecution` MUST verify the approved spec,

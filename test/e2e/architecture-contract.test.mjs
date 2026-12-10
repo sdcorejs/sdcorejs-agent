@@ -1,3 +1,4 @@
+import { contextBlock } from './support/approved-plan-body.mjs';
 import { readPublishedContract as readFile } from './support/published-contract.mjs';
 import assert from 'node:assert/strict';
 import { readdir } from 'node:fs/promises';
@@ -370,8 +371,16 @@ function goalBackwardReview() {
 
 function executionInput(graph, gate, architectureContext = null) {
   const review = goalBackwardReview();
+  const planContext = {
+    schema_version: 2,
+    decision_coverage: review.decision_coverage,
+    goal_backward_review: review,
+    architecture_gate: gate,
+    architecture_context: architectureContext,
+    ...frontendPlanContext(),
+  };
   return {
-    approved_plan: graph.plan,
+    approved_plan: createApprovedArtifact({ metadata: graph.plan.metadata, body: contextBlock(planContext) }),
     approved_spec: graph.spec,
     approved_architecture: graph.architecture ?? null,
     repository_plan: {
@@ -392,14 +401,7 @@ function executionInput(graph, gate, architectureContext = null) {
       }],
     },
     owner_revisions: { 'repo-module': graph.plan.metadata.source_revision },
-    plan_context: {
-      schema_version: 2,
-      decision_coverage: review.decision_coverage,
-      goal_backward_review: review,
-      architecture_gate: gate,
-      architecture_context: architectureContext,
-      ...frontendPlanContext(),
-    },
+    plan_context: planContext,
   };
 }
 
