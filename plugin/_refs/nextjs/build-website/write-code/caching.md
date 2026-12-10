@@ -21,28 +21,17 @@ For a landing site, **ISR 30 min** is the standard recommendation because:
 - **Standard everywhere**: Aligns with Vercel's official recommendation for landing pages and matches industry baselines.
 - **One knob**: Same number on every page = predictable, easy to reason about, easy to scale up/down later.
 
-Pages get this:
+When `caching` is approved, pass it to `renderNextConfig(profile, approvedFeatures)`. On Next.js 16 this emits `cacheComponents: true`, which enables the `'use cache'` directive and stable `cacheLife` API. Both the basic and i18n profiles can opt into caching. Use [the public page template](_refs/nextjs/build-website/templates/cached-page.tsx) for a cacheable page and replace its content with the approved page composition. A page with mixed data can instead apply this directive inside its public content loader.
 
-```typescript
-// src/app/[locale]/page.tsx (and every other page.tsx)
-import { unstable_cacheLife as cacheLife } from 'next/cache';
+The template uses 1800 seconds for both the revalidation interval and the client stale time. Choose the policy for each approved cached scope. Keep request-specific work outside that scope. See the [Next.js cache directive contract](https://nextjs.org/docs/app/api-reference/directives/use-cache).
 
-export default async function Page() {
-  'use cache';
-  cacheLife({ revalidate: 1800, stale: 1800 });
-  // ... return JSX
-}
-```
-
-`1800` seconds = 30 minutes. `revalidate` is the freshness window; `stale` is how long the stale page can be served while regenerating. Setting them equal = simple, no overlap surprises.
-
-(For Next.js < 16 syntax, use `export const revalidate = 1800;` at the top of the file instead.)
+For an existing App Router project on a version before Next.js 16, keep its supported ISR convention, such as `export const revalidate = 1800` on a route. Verify the installed version before selecting the caching APIs.
 
 ## Decision tree — when to deviate from 30 min
 
 ```
 Is the page truly static (no data fetch, never changes without a deploy)?
-  ├─ Yes → SSG (omit `revalidate`, or set to `false`). Examples: privacy policy, ToS, /about with hand-written copy.
+  ├─ Yes → SSG (use ordinary prerendered content). Examples: privacy policy, ToS, /about with hand-written copy.
   └─ No → ISR
       ├─ Content changes >1x/day (news, promotions, event countdowns)?  → revalidate: 300 (5 min)
       ├─ Content changes a few times per week (default landing page)?    → revalidate: 1800 (30 min) ← DEFAULT
@@ -52,10 +41,10 @@ Is the page truly static (no data fetch, never changes without a deploy)?
                                                                             revalidation via webhook (see below)
 
 Is the page user-specific (auth, personalization, real-time data)?
-  └─ Yes → SSR (`export const dynamic = 'force-dynamic'`). Rare on landing sites — usually only `/account` or `/dashboard`.
+  └─ Yes → render the request-specific subtree inside a React Suspense boundary. Rare on landing sites — usually only `/account` or `/dashboard`.
 ```
 
-Rule of thumb: **default 30 min on every page**. Override only with an explicit reason. Mixing many different values is harder to reason about than one number.
+Start with 30 minutes for approved cached content. Override only with an explicit reason. Mixing many different values is harder to reason about than one number.
 
 ## On-demand revalidation
 
@@ -79,7 +68,7 @@ export async function POST(req: NextRequest) {
   const { path, tag } = body as { path?: string; tag?: string };
 
   if (path) revalidatePath(path);
-  if (tag) revalidateTag(tag);
+  if (tag) revalidateTag(tag, 'max');
 
   return NextResponse.json({ ok: true, revalidated: { path, tag } });
 }
@@ -117,26 +106,7 @@ If user picked Cloudflare in `sdcorejs-brainstorming` → confirm 30-min ISR is 
 
 ## Caching what NOT to cache
 
-Some routes MUST opt out of caching:
-
-```typescript
-// API routes that mutate (POST contact form, etc.)
-// src/app/api/contact/route.ts
-export const dynamic = 'force-dynamic';  // never cache; always run handler
-```
-
-```typescript
-// Auth-required pages (rare on a landing site)
-// src/app/admin/page.tsx
-export const dynamic = 'force-dynamic';
-```
-
-```typescript
-// Pages with personalized content (location-based pricing, A/B test)
-export const dynamic = 'force-dynamic';
-```
-
-Never put `'use cache'` on an API route handler — it'll cache the response and serve stale to every caller.
+Leave POST handlers and personalized reads uncached. Cache Components handles request-time rendering through Suspense. Omit legacy route segment `dynamic`, `revalidate`, or Edge runtime declarations when Cache Components is enabled.
 
 ## Headers / CDN behavior
 
@@ -157,7 +127,7 @@ npm run build
 # ● (SSG)       prerendered with revalidate
 ```
 
-For a landing site with 30-min ISR, expect every page.tsx to show `<localized text>` with the revalidate interval listed.
+Verify the build output for each selected cache owner and confirm uncached routes still execute per request.
 
 Smoke test:
 ```bash
@@ -170,7 +140,7 @@ npm run start
 ## Rules
 
 ### MUST DO
-- Apply 30-min ISR to every `page.tsx` by default
+- Apply the approved lifetime to public cache owners only
 - Use the same `revalidate` value across pages unless there's a documented reason to differ
 - Wire `/api/revalidate` with a secret header for on-demand revalidation (always — even if no CMS yet)
 - Tag fetches that may need targeted revalidation (`{ next: { tags: ['products'] } }`)
@@ -179,7 +149,7 @@ npm run start
 
 ### MUST NOT
 - Mix many different `revalidate` values across pages without a reason — adds reasoning load
-- Cache API routes that handle mutations (`force-dynamic` instead)
+- Cache API routes that handle mutations (POST handlers execute per request)
 - Default to `force-dynamic` everywhere "just in case" — kills perf
 - Use `output: 'export'` for sites that need ISR
 - Add an on-demand endpoint merely because a CMS might be added later
