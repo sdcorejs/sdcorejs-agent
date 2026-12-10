@@ -230,6 +230,41 @@ test('QC can report a mapped missing case or current failed case while final and
   assert.ok(buildDeliveryReportV2(request).blockers.length, 'envelope cannot claim pass over a recorded failure');
 });
 
+test('QC preserves a named pass and a named failure in the same current run', async () => {
+  const { createTicketUpdatePlan } = await import('../../_refs/product/ticket-intake.mjs');
+  const request = { ...input(), presentation: 2, validation_evidence: twoCriteriaValidation() };
+  delete request.report.checks[0].evidence_url;
+  request.report.checks.push({ id: 'AC-002', steps: 'Check the refund.' });
+  const packet = request.validation_evidence.test_evidence;
+  packet.runs.pop();
+  Object.assign(packet.runs[0], { exit_code: 1, passed: 1, failed: 1 });
+  Object.assign(packet.cases[1], { result: 'fail', evidence_run_id: packet.runs[0].run_id, test_ref: 'totals.test.mjs#refund' });
+  packet.status.result = 'fail';
+
+  const qc = createTicketUpdatePlan(request);
+  assert.deepEqual(qc.blockers, []);
+  const [passed, pending] = qc.plan.presentation.report.criteria;
+  assert.deepEqual([passed.result, pending.result], ['passed', 'pending']);
+  assert.deepEqual(passed.test_refs, ['totals.test.mjs#determinism']);
+  assert.deepEqual(pending.test_refs, ['totals.test.mjs#refund']);
+  assert.deepEqual(passed.run_refs, [packet.runs[0].run_id]);
+  assert.match(pending.reason, /case-second/);
+  assert.equal(createTicketUpdatePlan({ ...request, purpose: 'final-acceptance' }).status, 'blocked');
+
+  for (const change of [
+    p => { p.cases.push(null); },
+    p => { p.runs[0].passed = null; },
+    p => { p.runs[0].passed = 0; },
+    p => { p.cases[1].test_ref = p.cases[0].test_ref; },
+    p => { p.runs[0].interrupted = true; },
+    p => { p.runs[0].config_fingerprint = 'sha256:v1:' + '0'.repeat(64); },
+  ]) {
+    const changed = structuredClone(request);
+    change(changed.validation_evidence.test_evidence);
+    assert.equal(createTicketUpdatePlan(changed).status, 'blocked', String(change));
+  }
+});
+
 function preparation(request, rows) {
   const current = request.validation_evidence.current;
   return { owner_repository_id: request.snapshot.owner_repository_id, change_ref: request.snapshot.change_ref,

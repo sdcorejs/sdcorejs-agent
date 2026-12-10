@@ -159,6 +159,21 @@ function failedCase(evidence, id) {
     run.failed > 0 && run.associated_HEAD_or_diff === evidence.current.associated_HEAD_or_diff);
 }
 
+// A failing suite cannot satisfy final acceptance. For QC, its named pass is
+// attributable only when this same run also records a distinct, mapped failure.
+function mixedRunPasses(evidence) {
+  const mapped = new Set(evidence.validation_map.filter(row => row.automation === 'automated').flatMap(row => row.case_ids));
+  const { runs, cases } = evidence.test_evidence;
+  const mixed = new Set(runs.filter(run => run.exit_code !== 0 && run.passed > 0 && run.failed > 0 &&
+    run.stale === false && run.interrupted === false && run.redactions_applied === true &&
+    run.associated_HEAD_or_diff === evidence.current.associated_HEAD_or_diff).map(run => run.run_id));
+  const failures = cases.filter(item => mixed.has(item.evidence_run_id) && mapped.has(item.case_id) && item.result === 'fail');
+  return new Set(cases.filter(item => item.result === 'pass' && mapped.has(item.case_id) &&
+    failures.some(failure => failure.evidence_run_id === item.evidence_run_id) &&
+    !failures.some(failure => failure.evidence_run_id === item.evidence_run_id && failure.test_ref === item.test_ref))
+    .map(item => item.case_id));
+}
+
 function contradictsObservedRunCounts(evidence) {
   const packet = evidence?.test_evidence;
   if (!Array.isArray(evidence?.validation_map) || !Array.isArray(packet?.runs) || !Array.isArray(packet?.cases)) return false;
@@ -180,22 +195,29 @@ function contradictsObservedRunCounts(evidence) {
   return false;
 }
 
-/** Only a named unexecuted case or an honestly recorded failed case can become a QC item. */
+/** QC can report missing cases and attributable outcomes inside an honestly recorded failed run. */
 export function deliveryEvidenceBlockersV2(purpose, evidence, evaluated) {
   const issues = evaluated?.blockers;
   if (!Array.isArray(issues)) return ['VALIDATION_EVIDENCE_INVALID'];
   if (contradictsObservedRunCounts(evidence)) return unique([...issues.map(issue => issue.code), 'RUN_CASE_COUNT_MISMATCH']);
-  if (purpose !== 'qc-handoff') return unique(issues.map(issue => issue.code));
+  const qcIssues = ['AC_EVIDENCE_MISSING', 'TEST_STATUS_NOT_READY', 'EXECUTION_NOT_PASSED'];
+  if (purpose !== 'qc-handoff' || issues.some(issue => !qcIssues.includes(issue.code))) {
+    return unique(issues.map(issue => issue.code));
+  }
   const status = evidence?.test_evidence?.status ?? {};
   const failedEnvelope = ['planned', 'approved'].includes(status.planning) && status.evidence === 'current' &&
     ['written', 'updated', 'existing'].includes(status.authoring) && status.executability === 'ready' &&
     status.execution === 'executed' && status.result === 'fail' && status.documentation !== 'blocked';
-  const reportedFailure = issue => {
+  const mappedCaseId = issue => {
     const id = /^validation_evidence\.(case-[a-z0-9-]+)$/u.exec(issue.path)?.[1];
-    return id && evidence?.validation_map?.some(row => row.automation === 'automated' && row.case_ids?.includes(id)) &&
-      failedCase(evidence, id);
+    return id && evidence?.validation_map?.some(row => row.automation === 'automated' && row.case_ids?.includes(id)) ? id : null;
+  };
+  const reportedFailure = issue => {
+    const id = mappedCaseId(issue);
+    return id && failedCase(evidence, id);
   };
   const hasFailure = issues.some(issue => issue.code === 'EXECUTION_NOT_PASSED' && reportedFailure(issue));
+  const mixedPasses = failedEnvelope && hasFailure ? mixedRunPasses(evidence) : new Set();
   const hasCurrentCase = hasFailure || evaluated.lifecycle?.some(item => item.state === 'passed' &&
     evidence.test_evidence.cases.some(claim => claim.case_id === item.case_id &&
       evidence.test_evidence.runs.some(run => run.run_id === claim.evidence_run_id && run.stale === false &&
@@ -206,17 +228,16 @@ export function deliveryEvidenceBlockersV2(purpose, evidence, evaluated) {
       return !id || !hasCurrentCase || !evidence.validation_map.some(row => row.automation === 'automated' && row.case_ids?.includes(id));
     }
     if (issue.code === 'TEST_STATUS_NOT_READY') return !failedEnvelope || !hasFailure;
-    if (issue.code === 'EXECUTION_NOT_PASSED') return !failedEnvelope || !reportedFailure(issue);
+    if (issue.code === 'EXECUTION_NOT_PASSED') return !failedEnvelope || !(reportedFailure(issue) || mixedPasses.has(mappedCaseId(issue)));
     return true;
   }).map(issue => issue.code));
 }
 
 function criterionReport(record, check, context) {
-  const { evidence, evaluated, behaviors, language } = context;
+  const { evidence, evaluated, behaviors, language, passed } = context;
   const rows = evidence.validation_map.filter(row => row.acceptance_criterion_id === record.id);
   requireValue(rows.length > 0);
   const active = rows.filter(row => row.automation !== 'not-applicable');
-  const passed = new Set(evaluated.lifecycle.filter(item => item.state === 'passed').map(item => item.case_id));
   const ids = unique(active.filter(row => row.automation === 'automated').flatMap(row => row.case_ids));
   const failed = ids.filter(id => failedCase(evidence, id));
   const missing = ids.filter(id => !evidence.test_evidence.cases.some(item => item.case_id === id));
@@ -306,7 +327,9 @@ export function buildDeliveryReportV2({ purpose, report: input, link_policy, val
     const ids = accepted.map(record => criterionId(record.id));
     requireValue(ids.length > 0 && source.checks.every(row => ids.includes(row.id)));
     const behaviors = requiredBehaviors(e2e_policy, ids, records);
-    const criteria = accepted.map(record => criterionReport(record, source.checks.find(check => check.id === record.id), { evidence, evaluated, behaviors, language }));
+    const passed = new Set(evaluated.lifecycle.filter(item => item.state === 'passed').map(item => item.case_id));
+    if (purpose === 'qc-handoff') for (const id of mixedRunPasses(evidence)) passed.add(id);
+    const criteria = accepted.map(record => criterionReport(record, source.checks.find(check => check.id === record.id), { evidence, evaluated, behaviors, language, passed }));
     const observed = own(evidence, 'test_prerequisites') ?
       currentPrerequisites(evidence.test_prerequisites, snapshot, evidence.current, ids, source.environment) : null;
     if (observed) for (const row of criteria) if (observed.blocked.has(row.id)) row.result = 'pending';
