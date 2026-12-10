@@ -189,6 +189,14 @@ test('review probes accept both directive quotes and check only selected pages',
   }
 });
 
+test('CMS webhook guidance matches the stale-while-revalidate tag profile', async () => {
+  const recipe = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/caching.md'), 'utf8');
+  const webhook = recipe.split('### Case 1 — CMS webhook')[1].split('### Case 2')[0];
+  assert.match(webhook, /revalidateTag\(tag, ['"]max['"]\)/u);
+  assert.doesNotMatch(webhook, /next (?:visitor|request) (?:gets|receives) fresh content/iu);
+  assert.match(webhook, /stale-while-revalidate|stale[^.]+background/iu);
+});
+
 test('cache components and the cache directive follow approved caching independently of i18n', async () => {
   const { renderNextConfig } = await importRepoModule('_refs/nextjs/generator/next-config.mjs');
   for (const profile of ['basic', 'standard', 'full', 'i18n']) {
