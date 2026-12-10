@@ -330,6 +330,7 @@ Dispatch by detected track:
 - nextjs -> `sdcorejs-nextjs`
 - product -> `sdcorejs-product`
 - design -> `sdcorejs-design`
+- documentation -> `sdcorejs-documentation` with the approved owner, paths and plan hash. Collect the artifact and verification evidence.
 - test -> `sdcorejs-test`
 - ai-agent -> `sdcorejs-ai-agent`
 - generic or `plain-angular` -> run the harness fallback below
@@ -445,9 +446,8 @@ execution_context:
 - Consume `plan_context` and preserve `contract_id`, `approved_spec_hash`,
   `approved_plan_hash`, `target_root_kind`, `track`, `stack_profile`,
   validation map, write-scope boundaries, package-manager evidence, and verification strategy.
-- Preserve approved `execution_policy`; prefer sequential fresh workers over
-  parent fallback when delegation is supported but safe parallel execution is
-  unavailable.
+- Preserve approved `execution_policy`. Use sequential fresh workers when delegation
+  is supported and safe parallel execution is unavailable.
 - Use `sdcorejs-product` as the executor for product-track ledgers and traceability audits.
 - Use `sdcorejs-design` as the executor for design-track FE handoff artifacts.
 - Use `sdcorejs-test` as the executor for test-track plans.
@@ -495,6 +495,6 @@ execution_context:
 - `sdcorejs-plan` - approved execution contract
 - `sdcorejs-subagent-driven-development` - fresh-worker lifecycle; `sdcorejs-parallel-dispatch` - safe-wave scheduler and fan-in
 - `../../_refs/orchestration/workspace-isolation.md` - provider-neutral workspace ownership
-- `sdcorejs-ai-agent`, `sdcorejs-angular`, `sdcorejs-nestjs`, `sdcorejs-nextjs`, `sdcorejs-product`, `sdcorejs-design`, `sdcorejs-test` - track executors
+- `sdcorejs-ai-agent`, `sdcorejs-angular`, `sdcorejs-nestjs`, `sdcorejs-nextjs`, `sdcorejs-product`, `sdcorejs-design`, `sdcorejs-test`, `sdcorejs-documentation` - track executors
 - `sdcorejs-ship (verify-before-done mode)` - acceptance verification gate
 - `../../_refs/shared/frontend-architecture.md` - mandatory non-trivial frontend architecture preflight and execution contract
