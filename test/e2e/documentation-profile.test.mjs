@@ -633,3 +633,12 @@ test('guide coverage instructions keep approval authority, stable AC IDs and mis
   assert.match(reference, /trusted host/);
   assert.match(reference, /not a new\s+approval authority/);
 });
+
+test('document operations carry the requested edit and the user-selected delivery', () => {
+  for (const action of ['write', 'rewrite', 'improve', 'structure', 'convert', 'standardize']) {
+    for (const delivery of [undefined, 'chat', 'file']) {
+      const result = resolveDocumentationAction({ requested_action: action, ticket_id: 'DOC-17', delivery });
+      assert.deepEqual(result, { mode: 'document-operation', operation: action, writes: delivery === 'file', ticket_id: 'DOC-17' });
+    }
+  }
+});
