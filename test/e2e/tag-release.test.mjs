@@ -481,7 +481,7 @@ test('Claude install documentation and startup hook drift are found and repaired
   const repo = temporary();
   t.after(() => rmSync(repo, { recursive: true, force: true }));
   git(repo, 'clone', '--quiet', '--shared', root, '.');
-  for (const file of ['scripts/sync-skills.mjs', 'scripts/release.mjs', 'scripts/release-claude-readme.md', '_refs/harness/session-start.mjs.tpl', 'CHANGELOG.md']) {
+  for (const file of ['scripts/sync-skills.mjs', 'scripts/release.mjs', 'scripts/release-claude-readme.md', '_refs/harness/session-start.mjs.tpl', '_refs/harness/skill-resource-paths.mjs', 'CHANGELOG.md']) {
     cpSync(path.join(root, file), path.join(repo, file));
   }
   const sync = (...args) => spawnSync(process.execPath, ['scripts/sync-skills.mjs', ...args], { cwd: repo, encoding: 'utf8' });
