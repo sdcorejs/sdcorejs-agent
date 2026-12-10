@@ -38,7 +38,7 @@ Priority when several skills match:
 6. Open-ended, ambiguous, or under-specified change:
    `sdcorejs-brainstorming`.
 
-Before coding, including fast fixes, apply `../_refs/simplify/before-writing-code.md`.
+Before editing production code, trace callers and tests. For coding decisions, including fast fixes, apply `../_refs/simplify/before-writing-code.md`.
 
 ## Entry Gate
 

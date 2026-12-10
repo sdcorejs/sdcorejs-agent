@@ -337,7 +337,7 @@ Scope hints:
 - `skills/shared/workflow/review.md` -> `review`
 - `skills/shared/` -> `shared`
 - `skills/orchestration/` -> `orchestration`
-- `../../_refs/orchestration/` -> `orchestration`
+- `_refs/orchestration/` -> `orchestration`
 - `.github/` -> `github`
 - `.claude/` -> `claude`
 - mixed concerns -> omit scope or use the smallest honest shared parent
