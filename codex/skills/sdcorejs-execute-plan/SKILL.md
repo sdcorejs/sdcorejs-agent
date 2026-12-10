@@ -73,9 +73,14 @@ malformed or mismatched block to the plan owner for a newly authorized snapshot.
 If the plan is missing or unapproved, route back to `sdcorejs-plan`.
 Before every write, `prepareExecution` MUST verify the approved spec,
 `approved_architecture` when required, approved plan, exact conditional parent
-graph, schema, hash, track, profile, artifact owner, and `source_revision`
-against `repository_revision_map`. Reject missing/stale/mutated architecture,
-unknown schema/track, owner mismatch, or path/hash/reference mismatch. Do not mutate approved
+graph, schema, hash, track, profile and artifact owner. Supply current HEADs
+from each participating Git root as `repository_revision_map`. `prepareExecution`
+checks every protected `repository_revision_baseline` row from plan approval,
+including spec, required architecture, plan, task/step and integration owners.
+`owner_revisions` is a compatible input alias. Supplying both requires equal
+maps. A single-owner snapshot without baseline rows uses the plan's protected
+`source_revision`. Missing pins for other owners require a superseding approved
+plan. Parent references retain each artifact's historical revision. Do not mutate approved
 artifacts to make execution pass.
 
 For each mutable plan step, resolve the current Git root and call

@@ -496,6 +496,10 @@ test('execute-plan verifies artifacts, source freshness, owner root, and path sc
     }),
     body: '# Approved spec\n',
   });
+  const heads = {
+    'github.com/sdcorejs/module-a': 'c'.repeat(40),
+    'github.com/sdcorejs/portal': 'e'.repeat(40),
+  };
   const planArtifact = createApprovedArtifact({
     metadata: baseArtifact({
       artifact_id: 'plan-contract-a-r1',
@@ -503,7 +507,8 @@ test('execute-plan verifies artifacts, source freshness, owner root, and path sc
       track: 'angular',
       stack_profile: 'plain-angular',
       repository_relative_path: '.sdcorejs/plans/angular/contract-a.md',
-      source_revision: 'c'.repeat(40),
+      source_revision: heads['github.com/sdcorejs/module-a'],
+      repository_revision_baseline: Object.entries(heads).map(([repository_id, revision]) => ({ repository_id, revision })),
       allowed_paths: ['src/orders/**'],
       prohibited_paths: ['src/orders/generated/**', '.env'],
       parent_references: [
@@ -555,9 +560,7 @@ test('execute-plan verifies artifacts, source freshness, owner root, and path sc
     approved_spec: spec,
     plan_context: { schema_version: 1 },
     repository_plan: repositoryPlan,
-    owner_revisions: {
-      [planArtifact.metadata.owner_repository_id]: planArtifact.metadata.source_revision,
-    },
+    repository_revision_map: heads,
   });
   assert.equal(prepared.valid, true);
   assert.equal(prepared.track.id, 'angular');
@@ -682,9 +685,7 @@ test('execute-plan verifies artifacts, source freshness, owner root, and path sc
             },
           ],
         },
-        owner_revisions: {
-          [planArtifact.metadata.owner_repository_id]: planArtifact.metadata.source_revision,
-        },
+        repository_revision_map: heads,
       }),
     /approved plan.*scope|scope.*approved plan/iu,
   );
@@ -695,9 +696,7 @@ test('execute-plan verifies artifacts, source freshness, owner root, and path sc
         approved_spec: spec,
         plan_context: { schema_version: 1 },
         repository_plan: repositoryPlan,
-        owner_revisions: {
-          [planArtifact.metadata.owner_repository_id]: 'd'.repeat(40),
-        },
+        repository_revision_map: { ...heads, [planArtifact.metadata.owner_repository_id]: 'd'.repeat(40) },
       }),
     /stale source/iu,
   );
