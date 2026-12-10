@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { contextBlock } from './support/approved-plan-body.mjs';
 
 import { prepareExecution } from '../../_refs/orchestration/execution-contract.mjs';
 import * as communicationPolicy from '../../_refs/harness/communication-economy.mjs';
-import { createApprovedArtifact } from '../../_refs/shared/approved-artifact.mjs';
+import { createApprovedArtifact, verifyApprovedArtifact } from '../../_refs/shared/approved-artifact.mjs';
 import { classifyArchitectureGate } from '../../_refs/shared/architecture-contract.mjs';
 import {
   assertDecisionCoverage,
@@ -218,7 +219,7 @@ function executionFixture() {
         },
       ],
     }),
-    body: '# Approved plan\n',
+    body: contextBlock({ schema_version: 1 }),
   });
   return {
     approved_plan: approvedPlan,
@@ -890,10 +891,17 @@ test('goal-backward blocker ordering is deterministic across repeated validation
   assert.deepEqual(first.blocker_messages, [...first.blocker_messages].sort());
 });
 
+// Test the gate inside a verified snapshot, including when that snapshot
+// contains a malformed decision or goal. Handoff substitution is tested separately.
+function executeStoredFixture(input) {
+  const plan = storedPlan(input, contextBlock(input.plan_context));
+  return prepareExecution({ ...input, approved_plan: plan });
+}
+
 test('prepareExecution validates schema-v2 decision coverage before write authorization', () => {
   const fixture = executionFixture();
   const goalBackwardReview = validGoalBackwardReview();
-  const prepared = prepareExecution({
+  const prepared = executeStoredFixture({
     ...fixture,
     plan_context: {
       schema_version: 2,
@@ -909,7 +917,7 @@ test('prepareExecution validates schema-v2 decision coverage before write author
   malformed.tasks[0].owner_repository_id = '';
   assert.throws(
     () =>
-      prepareExecution({
+      executeStoredFixture({
         ...fixture,
         plan_context: {
           schema_version: 2,
@@ -931,7 +939,7 @@ test('prepareExecution validates schema-v2 decision coverage before write author
 
   assert.throws(
     () =>
-      prepareExecution({
+      executeStoredFixture({
         ...fixture,
         plan_context: {
           schema_version: 2,
@@ -952,7 +960,7 @@ test('prepareExecution reports malformed decision downstream collections determi
         malformedValue,
       );
       try {
-        prepareExecution({
+        executeStoredFixture({
           ...executionFixture(),
           plan_context: {
             schema_version: 2,
@@ -983,7 +991,7 @@ test('prepareExecution compares equivalent decision coverage structurally', () =
     schema_version: decisionCoverage.schema_version,
   };
 
-  const prepared = prepareExecution({
+  const prepared = executeStoredFixture({
     ...fixture,
     plan_context: {
       schema_version: 2,
@@ -1455,4 +1463,115 @@ test('the focused npm alias is part of the repository partition', async () => {
     packageJson.scripts['test:e2e:repository'],
     /(?:^|\s)test\/e2e\/decision-coverage-contract\.test\.mjs(?:\s|$)/u,
   );
+});
+
+function storedPlan(fixture, body) {
+  return createApprovedArtifact({ metadata: fixture.approved_plan.metadata, body });
+}
+
+for (const kind of ['spec', 'plan', 'architecture']) {
+  test(`B1 ${kind} snapshots require an authorized source and delegated provenance`, () => {
+    const metadata = approvedMetadata({ artifact_kind: kind });
+    for (const source of ['i-approved-myself', 'imported-approved-' + kind,
+      'equivalent-complete-input', 'trusted-command-runner', 'user-approved-decision-coverage']) {
+      assert.throws(() => createApprovedArtifact({ metadata: { ...metadata, approval_source: source }, body: 'scope' }), /approval_source/u);
+    }
+    const delegated = { ...metadata, approval_source: 'delegated-session-scope', approved_by: null,
+      instruction_reference: 'session/message/42', document_review_performed: false };
+    const artifact = createApprovedArtifact({ metadata: delegated, body: 'scope' });
+    assert.equal(verifyApprovedArtifact(artifact).valid, true);
+    for (const invalid of [{ instruction_reference: null }, { instruction_reference: '  ' },
+      { document_review_performed: undefined }, { document_review_performed: true }, { approved_by: 'invented reviewer' }]) {
+      assert.throws(() => createApprovedArtifact({ metadata: { ...delegated, ...invalid }, body: 'scope' }),
+        /instruction_reference|document_review_performed|approved_by/u);
+    }
+  });
+}
+
+test('B2 execution selects the stored plan schema and binds all plan context fields', () => {
+  const fixture = executionFixture();
+  const review = validGoalBackwardReview();
+  const stored = { schema_version: 2, ...architectureBypassContext(),
+    decision_coverage: review.decision_coverage, goal_backward_review: review,
+    verification_strategy: { commands_planned: ['npm test'] } };
+  const approved_plan = storedPlan(fixture, contextBlock(stored));
+  assert.equal(prepareExecution({ ...fixture, approved_plan, plan_context: stored }).decision_coverage_mode, 'strict-v2');
+  for (const changed of [{ schema_version: 1 },
+    { ...stored, verification_strategy: { commands_planned: ['other command'] } },
+    { ...stored, architecture_gate: { ...stored.architecture_gate, rationale: 'Different rationale' } },
+    { ...stored, extra_authority: 'new scope' }]) {
+    assert.throws(() => prepareExecution({ ...fixture, approved_plan, plan_context: changed }), /plan_context.*match/u);
+  }
+});
+
+test('B2 execution rejects missing, duplicate and malformed protected context even with a v1 handoff', () => {
+  const fixture = executionFixture();
+  const legacy = { schema_version: 1 };
+  const block = contextBlock(legacy);
+  for (const body of ['# Receipt only', block + '\n' + block, block.replace('schema_version: 1', 'schema_version: 1\n  schema_version: 1')]) {
+    assert.throws(() => prepareExecution({ ...fixture, approved_plan: storedPlan(fixture, body), plan_context: legacy }),
+      /CONTEXT_BLOCK_|duplicate key|plan_context/u);
+  }
+});
+
+test('B2 execution resolves only deferred plan self identity and approval from verified metadata', () => {
+  const fixture = executionFixture();
+  const draft = { schema_version: 1, approved_plan_path: null, approved_plan_hash: '',
+    approval: { approved: false, approved_at: null } };
+  const approved_plan = storedPlan(fixture, contextBlock(draft));
+  const { repository_relative_path, approval_hash, approved_at } = approved_plan.metadata;
+  const handoff = { ...draft, approved_plan_path: repository_relative_path, approved_plan_hash: approval_hash,
+    approval: { approved: true, approved_at } };
+  assert.equal(prepareExecution({ ...fixture, approved_plan, plan_context: handoff }).valid, true);
+  for (const changed of [{ ...handoff, approved_plan_hash: 'wrong' }, { ...handoff, approved_plan_path: 'wrong' },
+    { ...handoff, approval: draft.approval }, { ...handoff, approval: { approved: true, approved_at: 'wrong' } }]) {
+    assert.throws(() => prepareExecution({ ...fixture, approved_plan, plan_context: changed }), /plan_context.*match/u);
+  }
+  const contradictory = storedPlan(fixture, contextBlock({ ...draft, approved_plan_path: 'wrong' }));
+  assert.throws(() => prepareExecution({ ...fixture, approved_plan: contradictory, plan_context: { ...handoff,
+    approved_plan_hash: contradictory.metadata.approval_hash } }), /plan_context.*match/u);
+});
+
+test('B2 a repository_plan already in the snapshot controls execution routing', () => {
+  const fixture = executionFixture();
+  const plan_context = { schema_version: 1, repository_plan: fixture.repository_plan };
+  const approved_plan = storedPlan(fixture, contextBlock(plan_context));
+  assert.equal(prepareExecution({ ...fixture, approved_plan, plan_context }).valid, true);
+  const altered = structuredClone(fixture.repository_plan);
+  altered.steps[0].id = 'unapproved-step';
+  assert.throws(() => prepareExecution({ ...fixture, approved_plan, plan_context, repository_plan: altered }),
+    /repository_plan.*match/u);
+});
+
+test('B1 delegated document approval rejects placeholder instructions and fabricated reviewers', () => {
+  const metadata = approvedMetadata({ approval_source: 'delegated-session-scope',
+    approved_by: null, instruction_reference: 'session/message/42', document_review_performed: false });
+  for (const changes of [{ instruction_reference: '<real scoped instruction reference or null>' },
+    { instruction_reference: 'none' }, { document_review_performed: true }, { approved_by: 'invented reviewer' }]) {
+    assert.throws(() => createApprovedArtifact({ metadata: { ...metadata, ...changes }, body: 'scope' }),
+      /instruction_reference|document_review_performed|approved_by/u);
+  }
+});
+
+test('B2 the plan producer publishes executable repository_plan fields before approval', async () => {
+  const template = await readFile(new URL('../../_refs/sdlc/plan-template.md', import.meta.url), 'utf8');
+  const mapping = template.match(/^  repository_plan:\n((?:    .*\n)+)/mu)?.[1];
+  assert.ok(mapping);
+  for (const field of ['repositories', 'steps', 'gitlink_updates_in_scope']) {
+    assert.match(mapping, new RegExp('^    ' + field + ':', 'mu'));
+  }
+});
+
+test('B2 approval projections in the stored context must agree with protected metadata', () => {
+  const fixture = executionFixture();
+  for (const changed of [
+    { track: 'nextjs' }, { owner_repository_id: 'another-repo' },
+    { approved_spec_hash: 'sha256:v1:' + 'f'.repeat(64) },
+    { approval: { approved: true, approved_at: fixture.approved_plan.metadata.approved_at,
+      approval_source: 'invented-choice' } },
+  ]) {
+    const plan_context = { schema_version: 1, ...changed };
+    assert.throws(() => prepareExecution({ ...fixture, plan_context, approved_plan: storedPlan(fixture, contextBlock(plan_context)) }),
+      /plan_context.*match/u);
+  }
 });

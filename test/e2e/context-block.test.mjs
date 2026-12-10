@@ -13,10 +13,10 @@ const block = (body, info = 'yaml') => `\`\`\`${info}\n${body}\n\`\`\``;
 
 test('published spec and plan draft templates keep their review sections and exactly one unchanged context at the end', async () => {
   const sources = [
-    { file: 'skills/shared/sdlc/02-spec.md', key: 'spec_context', sha: '754c6fd05dcc987db84776d31d386c836f66c6dd7b55cc618cd4e138ce3a763b',
+    { file: 'skills/shared/sdlc/02-spec.md', key: 'spec_context', sha: 'ff7f57086b50e68aa6af3e7d2fd910bf79f81a94feab292495e404913a1fec81',
       headings: ['Problem & Goals', 'Requirements', 'Decisions', 'Assumptions', 'Architecture gate classification', 'Non-goals',
         'Architecture', 'Stack profile and technology assumptions', 'File structure', 'Acceptance criteria', 'Risks & mitigations', 'Out of scope (deferred)'] },
-    { file: '_refs/sdlc/plan-template.md', key: 'plan_context', sha: '526b649ed5a1209280eef53bc2ebfb315a16db5a719101c838d032d99e74a520',
+    { file: '_refs/sdlc/plan-template.md', key: 'plan_context', sha: '1950cddfb7443e2cbdb410ee03573a60d7c6dfc7b7f8fef8c5beb0bd8b41b74e',
       headings: ['Scope', 'Execution context', 'Tasks', 'Acceptance mapping', 'Verification'] },
   ];
   for (const { file, key, sha, headings } of sources) {
