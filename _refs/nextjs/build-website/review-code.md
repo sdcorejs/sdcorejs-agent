@@ -214,7 +214,7 @@ Probe:
 ```bash
 find src/app/api -name 'route.ts' | while read f; do
   echo "=== $f ==="
-  grep -cE "rateLimit|RATE_LIMIT|x-forwarded-for" "$f" || echo "  no rate-limit reference"
+  grep -cE "rateLimit|RATE_LIMIT" "$f" || echo "  no rate-limit reference"
   grep -cE "z\.object|z\.string|zod" "$f" || echo "  no zod"
 done
 ```
