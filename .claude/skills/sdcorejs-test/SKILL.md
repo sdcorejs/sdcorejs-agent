@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-test
-description: Requirement-driven test executor for planning, authoring, running, TDD, UAT, test coverage analysis, authenticated browser testing, and verified UI evidence across existing project stacks. Use for direct test work; route product requirement/traceability coverage without test work to sdcorejs-product, debugging fixes to sdcorejs-debug, and guide or screenshot documentation to sdcorejs-documentation. Runtime-localized.
+description: Requirement-driven test executor for planning, authoring, running, TDD, UAT, test coverage analysis, authenticated browser testing, and verified UI evidence across existing project stacks. Use for direct test work, including requests to add a test and confirm the file change without running it; route product requirement/traceability coverage without test work to sdcorejs-product, debugging fixes to sdcorejs-debug, and guide or screenshot documentation to sdcorejs-documentation. Runtime-localized.
 allowed-tools: AskUserQuestion, Bash, Edit, Glob, Grep, Read, TodoWrite, Write
 metadata:
   author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
@@ -24,7 +24,7 @@ Choose the requested output and respect any limit on running commands or editing
 | `test_action` | Boundary | Example request |
 |---|---|---|
 | `run-only` | Run existing tests and return the result. | Run the existing invoice unit tests. |
-| `write-tests` | Edit scoped tests or fixtures. Discovery only. | Add invoice tests for zero totals. I’ll run them myself. |
+| `write-tests` | Edit scoped tests or fixtures, confirm the edit, and leave execution to the user. | Add invoice tests for zero totals. I’ll run them myself. |
 | `write-and-run` | Edit scoped tests, execute them and report the result. | Add invoice tests for zero totals and run them. |
 | `test-plan-readonly` | Plan future coverage, risks and commands in the response. | Which invoice cases should we test next, and how? |
 | `coverage-audit` | Compare existing tests and evidence with expected behavior. | Which invoice rules do our current tests leave uncovered? |
@@ -40,6 +40,12 @@ ship, or an explicit capture request. It is not a general routing target.
 Requests to debug, fix, repair, investigate, or root-cause a failing test select
 `debug-handoff`. Pass the smallest reproduction plus current `test_context`,
 `test_status`, and `test_evidence`.
+
+### Confirm test edits
+
+Before editing, read each authorized target's starting contents or absence, including any existing user changes. After the last write, read back that path and compare it with its starting state. Locate the requested assertion or fixture change in the actual file. This works for new, untracked and non-Git files. With scoped Git authority, a path-limited diff can help identify the change.
+
+If coverage was already present, identify it and report that no new edit was needed. If the intended edit is missing, finish it within scope and check again. If the change cannot be confirmed, report it as unverified. For `write-tests`, keep execution `not-run` even after verifying the file.
 
 ## Choose the workflow
 

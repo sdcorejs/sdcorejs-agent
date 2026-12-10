@@ -7,6 +7,8 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- Test checks the requested assertion against the actual file before reporting an edit. Write-only requests leave test execution to the user.
+
 - All 25 installed skills now identify the plugin publisher in their author metadata across Claude Code and Codex.
 
 -  Subtasks and QC handoffs show test prerequisites in the project language. An unfinished blocking preparation holds only its linked ACs. A checked-empty list is recorded separately from an unexamined ticket, and changed observations invalidate the approved update.

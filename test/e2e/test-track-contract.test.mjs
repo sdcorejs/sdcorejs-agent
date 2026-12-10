@@ -24,6 +24,20 @@ async function writeFixture(root, files) {
   }
 }
 
+test('installed Test requires evidence of the requested edit before a write-only handoff', async () => {
+  for (const root of ['plugin/skills', 'codex/skills']) {
+    const entry = await readLiteral(new URL(`${root}/sdcorejs-test/SKILL.md`, repoRoot), 'utf8');
+    const handoff = entry.split('### Confirm test edits')[1]?.split(/^##+ /m)[0];
+    assert.ok(handoff, root);
+    assert.match(handoff, /starting contents or absence/i);
+    assert.match(handoff, /after the last write.*read back/is);
+    assert.match(handoff, /requested assertion or fixture/i);
+    assert.match(handoff, /already present/i);
+    assert.match(handoff, /unverified/i);
+    assert.match(handoff, /write-tests.*not-run/is);
+  }
+});
+
 test('test track keeps public actions and profiles while delegating detailed contracts', async () => {
   const skill = await readRepoFile('skills/tracks/test/sdcorejs-test.md');
   const actions = [
