@@ -6,6 +6,16 @@
 
 ## Required Runtime Context
 
+The example shows the identity and evidence for a planned fix. For a direct fix, set
+`approved_plan_step: null` and supply the host-derived `direct_authorization`
+(source `explicit-user-request`, request ID, owner repository ID, allowed paths,
+source revision and fingerprint, and `bounded_low_risk: true`). At completion
+pass the exact `attempt_context` returned for that request plus the observed
+`post_fix_changed_paths` and current passing evidence. For a flaky fix,
+`retry_evidence.consecutive_post_fix_passes` must be at least three. For
+diagnosis use `intent: diagnose-only` and keep writes disabled.
+
+
 Every debug session builds a redacted `debug_context` for its exact consumer.
 Pass it through `context.pass`; do not echo the full block in the user-facing
 result by default. The projection keeps outcome, root cause, touched paths,
@@ -17,38 +27,40 @@ portable handoff from `_refs/harness/communication-economy.md`.
 debug_context:
   source: sdcorejs-debug
   schema_version: 1
-  registry_version:
-  subject_track:
-  intent: diagnose-only | fix
-  artifact_identity:
-    owner_repository_id:
-    owner_module_id:
-    execution_host_repository_id:
+  registry_version: "1.2.0"
+  subject_track: nestjs
+  intent: fix
+  owner_repository_id: repo-orders
+  owner_module_id: orders
+  execution_host_repository_id: repo-portal
   failing_implementation:
-    repository_id:
-    path:
-    source_revision:
-  source_fingerprint:
-  source_revision_map: {}
-  environment_fingerprint:
+    repository_id: repo-orders
+    path: src/orders.ts
+    source_revision: &revision "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  source_fingerprint: &fingerprint "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  source_revision_map: {repo-orders: *revision}
+  environment_fingerprint: "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
   approved_plan_step:
-    step_id:
-    approval_hash:
-    owner_repository_id:
-    allowed_paths: []
+    step_id: fix-orders
+    approval_hash: "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    owner_repository_id: repo-orders
+    allowed_paths: [src/orders.ts]
+  hypotheses:
+    - {id: H1, status: root, verified: true}
   test_evidence:
-    repository_id:
-    source_revision:
-    source_fingerprint:
-    status: current | stale
-  debug_mode: runtime-error | failing-test | wrong-behavior | flaky | ci-only | prod-only | performance-anomaly | environment-config | dependency-regression | security-sensitive | data-integrity | build-compile | browser-device-specific | unknown
+    repository_id: repo-orders
+    source_revision: *revision
+    source_fingerprint: *fingerprint
+    status: current
+    result: PASSED
+  debug_mode: failing-test
   bug_class: null-or-undefined | async-race | state-lifecycle | validation | permission-authz | authentication | routing | database-query | transaction-consistency | serialization-deserialization | caching-staleness | timezone-locale | dependency-version | configuration | environment | network-third-party | type-contract | test-contract | performance-regression | memory-leak | unknown
   stack_profile: core-ui-angular | legacy-core-ui-angular | plain-angular | sdcorejs-nestjs | plain-nestjs | nextjs-build-website | plain-nextjs | react-vite | react-cra | react-next-generic | node-general | general
   repro_status: local-confirmed | evidence-confirmed | flaky-confirmed | blocked
   observed:
   expected:
   root_cause:
-  root_hypothesis_id:
+  root_hypothesis_id: H1
   confidence: high | medium | low
   files_touched:
     - path
