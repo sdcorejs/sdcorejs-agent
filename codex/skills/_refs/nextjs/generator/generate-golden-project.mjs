@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { renderNextConfig } from './next-config.mjs';
 
@@ -213,15 +213,12 @@ test('approved locale message keys remain symmetric', async () => {
   };
 }
 
-function contactFiles() {
+async function contactFiles() {
   return {
-    'src/lib/contact-core.mjs': `/**
- * @param {Headers} headers
- */
-export function clientIp(headers) {
-  const forwarded = headers.get('x-forwarded-for');
-  return forwarded?.split(',')[0]?.trim() || headers.get('x-real-ip')?.trim() || 'unknown';
-}
+    'src/lib/contact-client-ip.mjs': await readFile(
+      new URL('../build-website/contact-client-ip.mjs', import.meta.url), 'utf8',
+    ),
+    'src/lib/contact-core.mjs': `export { clientIp } from './contact-client-ip.mjs';
 
 /**
  * @param {Headers} headers
@@ -259,7 +256,7 @@ export async function POST(request: Request) {
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
       ...parsed.data,
-      clientIp: clientIp(request.headers),
+      clientIp: clientIp(request.headers, process.env.CONTACT_TRUSTED_PROXY),
       locale: requestLocale(request.headers),
     }),
   });
@@ -273,12 +270,13 @@ export async function POST(request: Request) {
 import test from 'node:test';
 import { clientIp, requestLocale } from '../src/lib/contact-core.mjs';
 
-test('contact boundary normalizes forwarded IP and locale headers', () => {
+test('contact boundary uses only verified proxy identity and normalizes locale', () => {
   const headers = new Headers({
-    'x-forwarded-for': ' 203.0.113.7, 10.0.0.2 ',
+    'x-contact-client-ip': ' 203.0.113.7 ',
     'accept-language': 'vi-VN,vi;q=0.9,en;q=0.8',
   });
-  assert.equal(clientIp(headers), '203.0.113.7');
+  assert.equal(clientIp(headers), 'unknown');
+  assert.equal(clientIp(headers, '1'), '203.0.113.7');
   assert.equal(requestLocale(headers), 'vi');
 });
 
@@ -309,7 +307,7 @@ export async function generateNextjsGoldenProject({ output, outputRoot, profile 
   const files = {
     ...baseFiles(profile),
     ...(profile === 'i18n' ? i18nFiles() : {}),
-    ...(profile === 'contact' ? contactFiles() : {}),
+    ...(profile === 'contact' ? await contactFiles() : {}),
   };
   try {
     await mkdir(resolvedOutput, { recursive: false });

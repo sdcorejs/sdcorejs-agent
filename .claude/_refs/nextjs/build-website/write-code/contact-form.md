@@ -28,6 +28,7 @@ Prerequisites:
 | File | Purpose |
 |---|---|
 | `src/lib/email.ts` | Resend wrapper + email templates |
+| `src/lib/contact-client-ip.mjs` | Server-only client identity for the rate limiter |
 | `src/lib/rate-limit.ts` | Simple in-memory rate limiter (or Upstash for prod) |
 | `src/lib/contact-schema.ts` | Zod schema (shared client + server) |
 | `src/app/api/contact/route.ts` | API route — POST handler |
@@ -157,6 +158,8 @@ function escapeHtml(s: string): string {
 
 Create `src/lib/rate-limit.ts` — a simple in-memory IP bucket. The full implementation lives in `_refs/nextjs/build-website/contact-form-refs.md` ("Rate limiter") — copy it from there. For production with multiple instances, swap for Upstash Redis (`@upstash/ratelimit`).
 
+Copy [the client identity helper](_refs/nextjs/build-website/contact-client-ip.mjs) to `src/lib/contact-client-ip.mjs`. By default all submissions share one `unknown` bucket. Set the server-side `CONTACT_TRUSTED_PROXY=1` only when the origin accepts traffic exclusively from the trusted ingress and that ingress strips incoming `X-Contact-Client-IP` and overwrites it with one IP derived from trusted platform metadata or the connection it accepted. Keep the setting unset for direct or mixed ingress. Missing, malformed and multi-value identities share the fallback bucket.
+
 ### Step 5 — API route
 
 ```typescript
@@ -165,19 +168,15 @@ import { NextRequest, NextResponse } from 'next/server';
 import { contactSchema } from '@/lib/contact-schema';
 import { sendContactEmail } from '@/lib/email';
 import { rateLimit } from '@/lib/rate-limit';
+import { clientIp } from '@/lib/contact-client-ip.mjs';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';  // Resend SDK needs Node runtime (not edge)
 
 export async function POST(req: NextRequest) {
-  // Identify caller — prefer X-Forwarded-For (set by Vercel / most proxies)
-  const forwardedFor = req.headers.get('x-forwarded-for');
-  const ip =
-    forwardedFor?.split(',')[0]?.trim() ||
-    req.headers.get('x-real-ip')?.trim() ||
-    'unknown';
+  const ip = clientIp(req.headers, process.env.CONTACT_TRUSTED_PROXY);
 
-  // Rate limit: 5 submissions per 15 minutes per IP
+  // Five submissions per 15 minutes for each verified IP or the shared fallback.
   const limit = rateLimit(`contact:${ip}`, { windowMs: 15 * 60 * 1000, max: 5 });
   if (!limit.allowed) {
     const minutes = Math.ceil(limit.remainingMs / 60_000);
@@ -417,7 +416,7 @@ if (slackWebhook) {
 - Reuse `@sdcorejs/utils` for covered string/format/normalization/query/browser helpers before adding local helper code
 - Validate on BOTH client (UX) and server (security)
 - Keep submit payload, API route response, email provider response, and client UI state as separate typed contracts
-- Rate-limit by IP (5 / 15 min default, tune if abuse seen)
+- Rate-limit by verified ingress IP or the shared fallback (5 per 15 minutes by default)
 - Use Resend (or SendGrid) — never SMTP from edge runtime
 - Reply-to set to user's email (so team can reply directly)
 - Bilingual error messages via i18n
