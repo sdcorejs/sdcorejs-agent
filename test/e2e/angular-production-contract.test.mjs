@@ -1,7 +1,8 @@
 import { readPublishedContract as readFile } from './support/published-contract.mjs';
 import assert from 'node:assert/strict';
+import { readdir } from 'node:fs/promises';
 import test from 'node:test';
-import { } from 'node:fs/promises';
+import ts from 'typescript';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -124,4 +125,82 @@ test('Angular policy keeps meaningful verification mandatory and admin/prototype
   assert.match(prototypeReference, /explicit opt-in/iu);
   assert.match(adminReference, /approved requirement|approved.*profile/iu);
   assert.doesNotMatch(adminReference.slice(0, 300), /\bALWAYS\b/u);
+});
+
+test('portal samples require explicit feature scope independently of seed data', async () => {
+  const { resolveAngularExecution } = await importRepoModule('_refs/angular/execution-contract.mjs');
+  const base = {
+    project_profile: 'core-ui-angular', execution_profile: 'developer', scope: 'application',
+    application: { repository_id: 'github.com/acme/portal' }, execution_host_repository_id: 'github.com/acme/portal',
+  };
+  assert.deepEqual(resolveAngularExecution(base).approved_optional_features, []);
+  assert.equal(resolveAngularExecution({ ...base, requested_optional_features: ['sample-entities'] }).status, 'blocked');
+  const sample = { ...base, requested_optional_features: ['sample-entities'], approved_optional_features: ['sample-entities'] };
+  assert.deepEqual(resolveAngularExecution(sample).approved_optional_features, ['sample-entities']);
+  assert.equal(resolveAngularExecution({ ...sample, requested_optional_features: ['sample-entities', 'seed-data'] }).status, 'blocked');
+});
+
+test('default portal shell has no sample dependency, route or menu entry', async () => {
+  const source = await readFile(path.join(repoRoot, '_refs/angular/templates/init-portal-templates.md'), 'utf8');
+  for (const heading of ['app.routes.ts', 'main.ts', 'layout.configuration.ts']) {
+    const example = starterSnippet(source, heading);
+    const baseline = example.replace(/^[ \t]*\/\/ \{\{#SAMPLE_ENTITIES\}\}[\s\S]*?\/\/ \{\{\/SAMPLE_ENTITIES\}\}[^\n]*/gmu, '');
+    assert.doesNotMatch(baseline, /@sample|SampleModule|['"](?:\/?sample(?:\/|['"])|\.\.\/libs\/sample)/u, heading);
+    assert.match(example, /SAMPLE_ENTITIES/u, heading);
+  }
+});
+
+test('greenfield detail templates use the feature root', async () => {
+  for (const file of ['templates/screen-detail-component.md', 'write-code/screen-detail.md']) {
+    const source = await readFile(path.join(repoRoot, '_refs/angular', file), 'utf8');
+    assert.ok(source.includes('src/libs/<module>/features/<entity>/pages/detail/detail.component.ts'), file);
+  }
+});
+
+test('Core UI templates use the published directive name and the project-selected import prefix', async () => {
+  const templates = path.join(repoRoot, '_refs/angular/templates');
+  const names = (await readdir(templates)).filter((name) => name.endsWith('.md'));
+  for (const name of names) {
+    const source = await readFile(path.join(templates, name), 'utf8');
+    assert.doesNotMatch(source, /from ['"]@sdcorejs\/angular\/|SdTabelCellDefDirective/u, name);
+  }
+});
+
+function starterSnippet(markdown, heading) {
+  const section = markdown.split(/^(?=## )/mu).find((part) => part.startsWith(`## ${heading}`));
+  assert.ok(section, `Missing template for ${heading}`);
+  return section.match(/```typescript\n([\s\S]*?)```/u)[1];
+}
+
+for (const starter of ['portal', 'module']) {
+  test(`${starter} permission configuration starts enabled with no grants`, async () => {
+    const template = await readFile(path.join(repoRoot, `_refs/angular/templates/init-${starter}-templates.md`));
+    const source = starterSnippet(template, 'permission.configuration.ts');
+    const { outputText } = ts.transpileModule(source, {
+      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, experimentalDecorators: true },
+    });
+    const configExports = {};
+    Function('exports', 'require', outputText)(configExports, () => ({ Injectable: () => (ctor) => ctor }));
+    const config = new configExports.PermissionConfiguration();
+    assert.equal(config.disabled, false);
+    assert.deepEqual(await config.loadPermissions(), []);
+  });
+}
+
+test('starter boots on the layout home and protects the sample and standalone module routes', async () => {
+  const [portal, module] = await Promise.all(['portal', 'module'].map((name) =>
+    readFile(path.join(repoRoot, `_refs/angular/templates/init-${name}-templates.md`))));
+  const routes = starterSnippet(portal, 'app.routes.ts');
+  assert.match(routes, /redirectTo: 'layout\/home'/u);
+  assert.match(routes, /canActivateChild: \[SdPermissionGuard\]/u);
+  const layout = starterSnippet(portal, 'layout.configuration.ts');
+  assert.doesNotMatch(layout, /^\s*homeUrl\s*=/mu, 'Core UI renders its home when no redirect is configured');
+  const sample = starterSnippet(portal, 'sample/routes.ts');
+  for (const entity of ['order', 'customer']) {
+    const permission = `SAMPLE_${entity.toUpperCase()}_LIST`;
+    assert.ok(sample.includes(`permission: '${permission}'`), `deep links to ${entity} require its grant`);
+    assert.ok(layout.includes(`permission: '${permission}'`), `menu entry for ${entity} requires its grant`);
+  }
+  assert.match(starterSnippet(module, 'guards/[module].guard.ts'), /SdPermissionGuard as \[module\]Guard/u);
+  assert.match(starterSnippet(module, 'routes.ts'), /canActivateChild: \[\[module\]Guard\]/u);
 });

@@ -22,7 +22,7 @@ skill triggers.
 
 ## Purpose
 
-Turn structured review, verification, lint, typecheck, test, or manual findings
+Turn structured review, verification, simplify, lint, typecheck, test, or manual findings
 into a deterministic repair loop. The loop validates each finding, applies only
 safe fixes, re-runs the source-specific verification, and returns to the caller
 tail chain instead of jumping directly to a commit.
@@ -54,10 +54,10 @@ categorized as `user-decision` by default.
 
 Accepted finding shapes:
 
-- Default review format: `severity` (`Critical`, `Important`, `Minor`),
+- Default review format: `severity` (`Critical`, `High`, `Important`, `Medium`, `Minor`, `Low`, `Info`),
   `file:line`, `what`, `why`, `suggested fix`.
 - Angular/NestJS code-review table format: `Severity`, `Gate`
-  (`BLOCKER`, `REQUIRED`, `RECOMMENDED`, `OPTIONAL`, `PASS`, `INFO`),
+  (`BLOCKER`, `REQUIRED`, `ADVISORY`, `N/A`, `RECOMMENDED`, `OPTIONAL`, `PASS`, `INFO`),
   `File/Line`, `Issue`, `Risk`, `Suggested fix`.
 - Verification, lint, typecheck, or test output with command, exit code, file
   scope, and failure text.
@@ -65,12 +65,20 @@ Accepted finding shapes:
 - A redacted `debug_context` from `sdcorejs-debug` when one repair item became a
   single-bug investigation.
 
+A Critical, High, or Important severity or an explicit BLOCKER or REQUIRED gate
+makes a finding blocking. Selection and write authority are checked separately.
+Set `subject_track` to the repair-supported registry track of the affected work,
+such as product, design, test, documentation, or workflow. Record the producer in
+`repair_source.kind`. For example, a simplify finding in documentation has source
+`simplify` and subject track `documentation`. The contract also accepts the
+existing top-level `source` field. When both fields are present they must agree.
+
 Preserve the original source context before any edits:
 
 ```yaml
+subject_track: <repair-supported track id from _refs/shared/system-registry.json>
 repair_source:
-  kind: review-code | external-review-feedback | verify-before-done | linter | typecheck | test | manual
-  track: <repair-supported track id from _refs/shared/system-registry.json>
+  kind: review-code | external-review-feedback | verify-before-done | simplify | linter | typecheck | test | manual
   track_profile: core-ui-angular | legacy-core-ui-angular | plain-angular | sdcorejs-nestjs | plain-nestjs | nextjs-build-website | plain-nextjs | general | n/a
   dimension: code | architecture | consistency | security | performance | accessibility | site-audit | ALL
   file_scope:
@@ -143,7 +151,7 @@ Rules:
 - A review finding is not writable merely because it exists. Record explicit
   selection plus matching owner/path write authority before the first repair.
 - All supported artifact tracks, including AI-agent, product, design, test,
-  documentation, workflow, and simplify output, use their registry identity
+  documentation, and workflow, use their registry identity
   and semantic repository owner. Never repair a module finding in the portal
   execution host.
 - If the source is `manual`, there may be no source-specific automated
@@ -199,9 +207,8 @@ evidence:
 Before a write, the finding declares `repair_scope_paths`; every changed path
 must be canonical and fall inside the intersection of those paths,
 `repair_source.file_scope`, and owner `allowed_paths`. Approval references are
-`{artifact_ref, approval_hash}` entries resolved only from the trusted
-`approval_artifacts` loader and verified with the canonical approved-artifact
-hash contract. Owner approval binds actor, finding, base revision, repository,
+`{artifact_ref, approval_hash}` entries resolved from the supplied
+`approval_artifacts` collection and checked against the canonical hash. Owner approval binds actor, finding, base revision, repository,
 and scope. A `confirm` tier also requires `explicit-confirmation`; a
 `user-decision` tier requires an `owner-decision`. Public-contract migration
 approval must resolve to an approved `path#D-###` artifact whose decision ID and
@@ -214,19 +221,37 @@ repaired evidence bound to result revision/path/locator/hash. `test_integrity`
 uses pre/post contract hashes and stable assertion IDs; changed test paths must
 match it exactly, and removing any prior assertion blocks the repair.
 
-All revisions, paths, locators, and file hashes resolve through a canonical
-`repair-repository-snapshot:v1` artifact from the trusted evidence loader. Each
-external classification also resolves `repair-review-assessment:v1`; caller
-booleans cannot replace the independent verifier's finding, revision, evidence,
-normalized conflicts, proposed-change kind, migration-decision identity, or
-re-verification binding. Conflict reordering is normalized, while conflict
-removal, kind relabeling, or decision substitution invalidates the assessment.
-Each
-attempt also resolves a canonical `repair-command-receipt:v1` artifact from the
-trusted command runner. Its exit code derives `PASSED` or `FAILED` and it binds
-the exact command, change manifest, repaired evidence, contract hashes, test
-paths, and assertion IDs. The attempt projection cannot override either
-receipt.
+The contract checks revisions, paths, locators and file hashes against a
+`repair-repository-snapshot:v1` artifact. A `repair-review-assessment:v1`
+artifact binds the finding, revision, evidence, normalized conflicts, proposed
+change kind, migration decision and re-verification command. An attempt's
+`repair-command-receipt:v1` binds the command, reported exit code, change
+manifest, repaired evidence, contract hashes, test paths and assertion IDs.
+Changing a bound value without updating its receipt fails validation.
+
+### Runtime source checks
+
+The caller supplies the artifact arrays. Anyone who can construct an artifact
+can set its producer label and calculate a matching SHA-256 hash.
+`trusted-repository-snapshot`, `independent-review-verifier` and
+`trusted-command-runner` are self-declared labels. Both evaluators return
+`artifact_provenance: not-checked`. Treat `write_eligible`, `repair_authorized`
+and `resolved` as results of the contract checks over the supplied inputs.
+
+Before relying on those results, the caller must verify the runtime source:
+
+- Confirm owner and tier approvals against the actual scoped approval in the
+  session or the owner's approval system.
+- Obtain the snapshot from the owner repository at the cited revision and
+  compare the file bytes and locators.
+- Obtain the assessment through the independent reviewer's session or repeat
+  the review against the cited evidence.
+- Observe the command, working directory, revision and exit code in the
+  execution tool or its authenticated run record. If needed, rerun the exact
+  command on the repaired revision.
+
+When a required source cannot be verified, record the missing evidence and
+keep the affected write or resolution pending.
 
 Compatibility mapping:
 
@@ -452,6 +477,7 @@ After each pass:
 | `linter` | Re-run the original lint command or discovered lint script. |
 | `typecheck` | Re-run the original typecheck command or discovered typecheck/build script. |
 | `test` | Re-run the original test command or the smallest matching existing test script. |
+| `simplify` | Re-run the affected baseline commands recorded in `simplify_context` for its original file and hunk scope. |
 | `manual` | Run discovered build/lint/test commands where available, then ask the user to confirm behavioral correctness. |
 
 Look for:
@@ -537,7 +563,7 @@ those gates with any verification deferral recorded.
 - Use package-manager and script discovery instead of hardcoded commands.
 - Keep passes small and reversible.
 - Require typed, scoped approval artifacts for confirm and user-decision fixes.
-- Prove test integrity from pre/post contract hashes and assertion identities.
+- Compare pre/post contract hashes and assertion identities against the observed test changes.
 
 ### MUST NOT
 

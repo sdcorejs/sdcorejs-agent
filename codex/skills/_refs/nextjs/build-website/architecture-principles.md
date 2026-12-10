@@ -83,7 +83,8 @@ Components import the locale-appropriate JSON via the i18n loader:
 ```tsx
 import { getContent } from '@/lib/content';
 
-export default async function HomePage({ params: { locale } }) {
+export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
   const content = await getContent(locale, 'home');
   return <Hero title={content.hero.title} cta={content.hero.cta} />;
 }
@@ -144,30 +145,11 @@ Every public route MUST emit:
 
 ---
 
-## 6. Caching — 30-minute ISR by default
+## 6. Caching for approved public content
 
-```tsx
-// app/[locale]/san-pham/page.tsx
-export const revalidate = 1800; // 30 minutes — DEFAULT for landing sites
-```
+When the execution contract selects caching on Next.js 16, set `cacheComponents: true` in the site configuration. Apply `'use cache'` and the stable `cacheLife` API to the public content selected for reuse. Use the freshness window approved for that content. Read route parameters or request context outside a cached loader and pass the needed scalar arguments to it.
 
-Decision tree:
-- Truly static (about-us): `export const dynamic = 'force-static'` + no revalidate (build-time only)
-- Standard landing page: **`revalidate = 1800`** (30 min)
-- Time-sensitive (event countdown, daily deal): `revalidate = 300` (5 min)
-- CMS-driven: `revalidate = 0` (dynamic) + on-demand revalidation via webhook
-- Per-user / authenticated: `dynamic = 'force-dynamic'` (rare for landing sites)
-
-**On-demand revalidation** for content updates:
-```ts
-// app/api/revalidate/route.ts
-import { revalidatePath } from 'next/cache';
-// triggered by CMS webhook OR contact-form submission OR admin action
-```
-
-**Why 30 min default**: content updates from marketing team appear within half an hour (good UX for them) while CDN cache hit rate stays >95% (low cost, fast). Shorter = more compute. Longer = stale content frustrates updates.
-
-**Reviewer**: missing `revalidate` on a route that isn't `force-static` = **Important**.
+Keep request-specific data and mutation handlers outside cache boundaries. The basic profile uses the framework defaults. Review only approved cache owners. See `write-code/caching.md` for configuration and invalidation examples.
 
 ---
 

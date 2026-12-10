@@ -131,7 +131,7 @@ Apply field-role analysis from [`./init-entity.md`](./init-entity.md) before ren
 
 ## Shared shell — code templates
 
-Fallback file path: `src/libs/<module>/<entity>/pages/detail/detail.component.ts`.
+Fallback file path: `src/libs/<module>/features/<entity>/pages/detail/detail.component.ts`.
 Use the detected project path when it differs.
 
 All literal code lives in [`_refs/angular/templates/screen-detail-component.md`](_refs/angular/templates/screen-detail-component.md), sectioned by state. This reference owns the rules; the templates ref owns the code:

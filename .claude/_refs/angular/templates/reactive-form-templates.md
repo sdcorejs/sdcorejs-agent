@@ -101,8 +101,8 @@ import {
   SdDatetime,
   SdUploadFile,
   SdSection,
-} from '@sdcorejs/angular/components';
-import { SdFormsModule } from '@sdcorejs/angular/forms';
+} from '<CORE_UI_PACKAGE_NAME>/components';
+import { SdFormsModule } from '<CORE_UI_PACKAGE_NAME>/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { [Entity]Service } from '../services/[entity].service';
 import { [Entity]SaveReq } from '../services/[entity].model';
@@ -256,8 +256,8 @@ Use this shape only when the screen has repeating sub-records (line items, attac
 ```typescript
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { SdButton, SdSection } from '@sdcorejs/angular/components';
-import { SdInput, SdInputNumber } from '@sdcorejs/angular/forms';
+import { SdButton, SdSection } from '<CORE_UI_PACKAGE_NAME>/components';
+import { SdInput, SdInputNumber } from '<CORE_UI_PACKAGE_NAME>/forms';
 
 @Component({
   selector: '[entity]-detail-advanced',
@@ -518,7 +518,7 @@ import {
   SdSelect,
   SdSwitch,
   SdTextarea,
-} from '@sdcorejs/angular/components';
+} from '<CORE_UI_PACKAGE_NAME>/components';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ProductService } from '../../services/product.service';
 import { ProductDTO, ProductSaveReq, PRODUCT_CATEGORIES } from '../../services/product.model';

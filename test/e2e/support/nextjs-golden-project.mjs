@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -115,7 +115,14 @@ export async function runNextjsGoldenProject(profile) {
       application: { repository_id: 'github.com/sdcorejs/application' },
       portal: { repository_id: 'github.com/sdcorejs/portal' },
     });
-    return { projectRoot, generation, commands, ownerRouting };
+    const contactPages = {};
+    if (commands.length === commandPlan.length && commands.every(command => command.exitCode === 0)) {
+      const routes = profile === 'contact' ? ['contact'] : profile === 'contact-i18n' ? ['en/contact', 'vi/contact'] : [];
+      for (const route of routes) {
+        contactPages[route] = await readFile(path.join(projectRoot, '.next/server/app', route + '.html'), 'utf8');
+      }
+    }
+    return { projectRoot, generation, commands, ownerRouting, contactPages };
   } finally {
     if (process.env.SDCOREJS_KEEP_NEXTJS_GOLDEN !== '1') {
       await rm(tempRoot, { recursive: true, force: true });

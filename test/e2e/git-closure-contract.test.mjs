@@ -100,7 +100,7 @@ function approvedPlan(repositoryId, path, artifactId) {
       owner_repository_id: repositoryId,
       owner_repository_role: repositoryId === PORTAL ? 'portal' : 'module',
       owner_module_id: repositoryId === PORTAL ? 'portal' : 'module-a',
-      approval_source: 'explicit-user-approval',
+      approval_source: 'explicit-user-choice',
       approved_at: '2026-07-31T00:00:00.000Z',
       approved_by: 'repository-owner',
       repository_relative_path: path,
@@ -475,4 +475,74 @@ test('legacy singleton session artifacts and missing plan paths are rejected', (
     missingResult.closures[0].blockers.join(' '),
     /active plan path is missing/iu,
   );
+});
+
+test('Git secret gate binds the staged blob, screens names and returns only categories', async t => {
+  const { execFileSync } = await import('node:child_process');
+  const { mkdtemp, writeFile, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const path = await import('node:path');
+  const root = await mkdtemp(path.join(tmpdir(), 'staged-screen-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', args, { cwd: root, stdio: 'pipe' });
+  git('init', '-q');
+  const cli = new URL('../../_refs/shared/git-secret-screening.mjs', import.meta.url);
+  const { screenStagedChanges } = await import(cli);
+  const fakeValue = ['fixture', 'value'].join('-');
+  const file = path.join(root, 'picture.png');
+  await writeFile(file, 'token=' + fakeValue);
+  git('add', 'picture.png');
+  await writeFile(file, 'clean working copy');
+  const blocked = screenStagedChanges(root);
+  assert.equal(blocked.status, 'blocked');
+  assert.deepEqual(blocked.findings, [{ path: 'picture.png', categories: ['secret-like-assignment'] }]);
+  assert.ok(!JSON.stringify(blocked).includes(fakeValue));
+  git('add', 'picture.png');
+  const clean = screenStagedChanges(root);
+  assert.equal(clean.status, 'clear');
+  assert.notEqual(clean.snapshot, blocked.snapshot);
+  git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'clean');
+  git('mv', 'picture.png', '.env');
+  assert.equal(screenStagedChanges(root).findings[0].categories[0], 'environment-secret-file');
+  git('rm', '-qf', '.env');
+  assert.equal(screenStagedChanges(root).status, 'clear');
+  assert.equal(screenStagedChanges(path.join(root, 'absent')).status, 'blocked');
+});
+
+test('PR screening reads the exact base and committed head independently of the index', async t => {
+  const { execFileSync } = await import('node:child_process');
+  const { mkdtemp, writeFile, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const cli = new URL('../../_refs/shared/git-secret-screening.mjs', import.meta.url);
+  const { screenStagedChanges } = await import(cli);
+  const root = await mkdtemp(join(tmpdir(), 'pr-screen-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', ...args], { cwd: root, encoding: 'utf8' }).trim();
+  git('init', '-q');
+  git('commit', '-qm', 'base', '--allow-empty');
+  const base = git('rev-parse', 'HEAD');
+  await writeFile(join(root, 'guide.md'), 'Guide\n');
+  git('add', 'guide.md');
+  git('commit', '-qm', 'guide');
+  const cleanHead = git('rev-parse', 'HEAD');
+  const cleanRange = screenStagedChanges(root, base, cleanHead);
+  assert.equal(cleanRange.status, 'clear');
+  await writeFile(join(root, '.env'), 'EXAMPLE=demo\n');
+  git('add', '.env');
+  assert.equal(screenStagedChanges(root).status, 'blocked');
+  assert.deepEqual(screenStagedChanges(root, base, cleanHead), cleanRange);
+  git('commit', '-qm', 'environment file fixture');
+  const head = git('rev-parse', 'HEAD');
+  git('rm', '-q', '.env');
+  assert.equal(screenStagedChanges(root).status, 'clear');
+  assert.equal(screenStagedChanges(root, base).status, 'blocked');
+  assert.equal(screenStagedChanges(root, base, head).status, 'blocked');
+  assert.deepEqual(screenStagedChanges(root, base, cleanHead), cleanRange);
+  assert.equal(screenStagedChanges(root, base, 'missing').status, 'blocked');
+  const { spawnSync } = await import('node:child_process');
+  const { fileURLToPath } = await import('node:url');
+  const output = spawnSync(process.execPath, [fileURLToPath(cli), base, head], { cwd: root, encoding: 'utf8' });
+  assert.equal(output.status, 1);
+  assert.deepEqual(JSON.parse(output.stdout).findings, [{ path: '.env', categories: ['environment-secret-file'] }]);
 });

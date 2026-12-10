@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -66,6 +67,36 @@ test('feature packs require approved requirements or an explicit approved profil
   assert.deepEqual(approved.approved_features, ['contact-form']);
 });
 
+test('an existing site can run only the features approved by its requirement without selecting a profile', async () => {
+  const { resolveNextjsExecution } = await importRepoModule('_refs/nextjs/execution-contract.mjs');
+  const request = {
+    project_profile: 'nextjs-build-website',
+    execution_profile: 'developer',
+    scope: 'site',
+    site: { repository_id: 'github.com/acme/site' },
+    execution_host_repository_id: 'github.com/acme/tooling',
+    requested_features: ['contact-form'],
+    approved_requirement_features: ['contact-form'],
+  };
+  for (const profile of [{}, { website_profile: 'basic', explicit_profile_approval: false }]) {
+    const resolved = resolveNextjsExecution({ ...request, ...profile });
+    assert.equal(resolved.status, 'resolved');
+    assert.equal(resolved.website_profile, null);
+    assert.deepEqual(resolved.approved_features, ['contact-form']);
+    assert.equal(resolved.write_target, 'github.com/acme/site');
+    const extra = resolveNextjsExecution({ ...request, ...profile, requested_features: ['contact-form', 'theme'] });
+    assert.equal(extra.status, 'blocked');
+  }
+  for (const overrides of [
+    { approved_requirement_features: [] },
+    { requested_features: [] },
+    { requested_features: ['not-a-feature'], approved_requirement_features: ['not-a-feature'] },
+    { website_profile: 'constructor', explicit_profile_approval: true },
+    { explicit_profile_approval: true },
+    { site: {} },
+  ]) assert.equal(resolveNextjsExecution({ ...request, ...overrides }).status, 'blocked');
+});
+
 test('Next.js module artifacts route to module owner and never default to portal', async () => {
   const { resolveNextjsExecution } = await importRepoModule(
     '_refs/nextjs/execution-contract.mjs',
@@ -122,3 +153,120 @@ test('Next.js skill dispatches only approved features and executable references 
   );
   assert.deepEqual(await validateNextjsExecutableReferences(), []);
 });
+
+test('contact recipe and golden use the same proxy identity contract', async (t) => {
+  const root = await mkdtemp(path.join(tmpdir(), 'nextjs-contact-identity-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const output = path.join(root, 'contact');
+  const { generateNextjsGoldenProject } = await importRepoModule('_refs/nextjs/generator/generate-golden-project.mjs');
+  await generateNextjsGoldenProject({ output, outputRoot: root, profile: 'contact' });
+  const { clientIp } = await import(pathToFileURL(path.join(output, 'src/lib/contact-core.mjs')));
+  const headers = new Headers({
+    'x-forwarded-for': '192.0.2.1',
+    'x-real-ip': '192.0.2.2',
+    'x-contact-client-ip': '2001:db8::5',
+  });
+
+  assert.equal(clientIp(headers), 'unknown', 'the default origin shares one fallback identity');
+  assert.equal(clientIp(headers, '1'), '2001:db8::5', 'the configured ingress supplies one IP');
+  headers.delete('x-contact-client-ip');
+  assert.equal(clientIp(headers, '1'), 'unknown');
+  for (const invalid of ['malformed', '192.0.2.1, 192.0.2.2']) {
+    headers.set('x-contact-client-ip', invalid);
+    assert.equal(clientIp(headers, '1'), 'unknown');
+  }
+  const helperPath = '_refs/nextjs/build-website/contact-client-ip.mjs';
+  const recipePath = path.join(repoRoot, '_refs/nextjs/build-website/write-code/contact-form.md');
+  const recipe = await readFile(recipePath, 'utf8');
+  const route = await readFile(path.join(output, 'src/app/api/contact/route.ts'), 'utf8');
+  const link = recipe.match(/\[the client identity helper\]\(([^)]+)\)/u);
+  assert.ok(link, 'recipe links to the shared identity helper');
+  assert.equal(path.resolve(path.dirname(recipePath), link[1]), path.join(repoRoot, helperPath),
+    'the link must open the shared helper from the recipe directory');
+  assert.equal(await readFile(path.join(output, 'src/lib/contact-client-ip.mjs'), 'utf8'),
+    await readFile(path.join(repoRoot, helperPath), 'utf8'));
+  for (const source of [recipe, route]) {
+    assert.match(source, /clientIp\(\w+\.headers, process\.env\.CONTACT_TRUSTED_PROXY\)/u);
+  }
+  assert.match(recipe, /rateLimit\(`contact:\$\{ip\}`/u);
+});
+
+test('Next 16 route recipes await dynamic params before reading locale or slug', async () => {
+  for (const name of ['architecture-principles', ...['i18n', 'seo', 'init-site', 'pages-and-blocks', 'og-preview'].map(n => 'write-code/' + n)]) {
+    const source = await readFile(path.join(repoRoot, '_refs/nextjs/build-website', name + '.md'), 'utf8');
+    assert.doesNotMatch(source, /params:\s*\{|params\.(?:locale|slug)\b/u, name);
+    assert.match(source, /await params/u, name);
+  }
+});
+
+test('review probes accept both directive quotes and check only selected pages', async (t) => {
+  const root = await mkdtemp(path.join(tmpdir(), 'next-cache-probe-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const { writeFile } = await import('node:fs/promises');
+  const { spawnSync } = await import('node:child_process');
+  const pages = ['single', 'double', 'plain'].map(name => path.join(root, name + '.tsx'));
+  await Promise.all(["'use cache';", '"use cache";', '// "use cache"'].map((line, i) =>
+    writeFile(pages[i], `export default async function Page() {\n  ${line}\n  return null;\n}\n`)));
+  for (const name of ['review-code', 'review-performance']) {
+    const review = await readFile(path.join(repoRoot, '_refs/nextjs/build-website', name + '.md'), 'utf8');
+    const command = review.match(/node ([\w./-]*probe-page-cache\.mjs) "\$@"/u);
+    assert.ok(command, name + ' invokes the selected-page cache probe');
+    const run = (...files) => spawnSync(process.execPath, [path.join(repoRoot, command[1]), ...files], { encoding: 'utf8' });
+    assert.equal(run().stdout, '');
+    const result = run(...pages);
+    assert.equal(result.status, 0, result.stderr);
+    const lines = result.stdout.trimEnd().split(/\r?\n/u);
+    assert.equal(lines.length, pages.length);
+    for (const [i, file] of pages.entries()) {
+      assert.ok(lines[i].startsWith((i === 2 ? 'MISSING-CACHE: ' : 'CACHE: ') + file + ' ('), result.stdout);
+    }
+  }
+});
+
+test('CMS webhook guidance matches the stale-while-revalidate tag profile', async () => {
+  const recipe = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/caching.md'), 'utf8');
+  const webhook = recipe.split('### Case 1 — CMS webhook')[1].split('### Case 2')[0];
+  assert.match(webhook, /revalidateTag\(tag, ['"]max['"]\)/u);
+  assert.doesNotMatch(webhook, /next (?:visitor|request) (?:gets|receives) fresh content/iu);
+  assert.match(webhook, /stale-while-revalidate|stale[^.]+background/iu);
+});
+
+test('cache components and the cache directive follow approved caching independently of i18n', async () => {
+  const { renderNextConfig } = await importRepoModule('_refs/nextjs/generator/next-config.mjs');
+  for (const profile of ['basic', 'standard', 'full', 'i18n']) {
+    assert.doesNotMatch(renderNextConfig(profile), /cacheComponents/u);
+    assert.match(renderNextConfig(profile, ['caching']), /cacheComponents: true/u);
+  }
+  const pageRecipe = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/pages-and-blocks.md'), 'utf8');
+  assert.doesNotMatch(pageRecipe, /^\s*['"]use cache['"]/mu);
+});
+
+for (const profile of ['contact', 'contact-i18n', 'caching']) {
+  test(`golden ${profile} renders the maintained Next.js recipe`, async (t) => {
+    const root = await mkdtemp(path.join(tmpdir(), 'next-recipe-'));
+    t.after(() => rm(root, { recursive: true, force: true }));
+    const output = path.join(root, 'site');
+    const { generateNextjsGoldenProject } = await importRepoModule('_refs/nextjs/generator/generate-golden-project.mjs');
+    await generateNextjsGoldenProject({ output, outputRoot: root, profile });
+    const file = (p) => readFile(path.join(output, p), 'utf8');
+    if (profile === 'caching') {
+      assert.match(await file('next.config.ts'), /cacheComponents: true/u);
+      assert.match(await file('src/app/page.tsx'), /'use cache';/u);
+      return;
+    }
+    const recipe = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/contact-form.md'), 'utf8');
+    const canonical = '_refs/nextjs/generator/contact-form-files.mjs';
+    assert.ok(recipe.includes(canonical), 'recipe and golden use the same renderer');
+    const { renderContactFormFiles } = await importRepoModule(canonical);
+    const localized = profile === 'contact-i18n';
+    for (const [name, expected] of Object.entries(await renderContactFormFiles({ i18n: localized }))) {
+      assert.equal(await file(name), expected, name);
+    }
+    const route = await file(localized ? 'src/app/[locale]/contact/page.tsx' : 'src/app/contact/page.tsx');
+    assert.match(route, /<ContactForm\b/u);
+    assert.match(await file('src/components/sections/contact-form.tsx'), /<form onSubmit=/u);
+    const adapter = await file('src/lib/contact-text.ts');
+    assert.equal(adapter.includes("from 'next-intl'"), localized);
+    assert.equal(Boolean(JSON.parse(await file('package.json')).dependencies['next-intl']), localized);
+  });
+}

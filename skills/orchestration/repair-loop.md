@@ -21,12 +21,15 @@ Resolve supported tracks from `_refs/shared/system-registry.json`; do not keep a
 framework-only enum. Validate every repair with
 `_refs/orchestration/repair-contract.mjs`, which binds the original evidence,
 artifact/implementation owner, execution host, approved write scope, bounded
-attempts, and repaired evidence linkage.
+attempts, and repaired evidence linkage. Its hash and field checks establish
+integrity only. The caller must verify the origin of approvals, snapshots,
+assessments, and command receipts before writing or reporting resolution.
+See the runtime source checks in the detailed loop.
 
 Run `node _refs/harness/check.mjs repair-contract --input repair-contract.json` with the current workflow input. Use `repair-contract --help` on the same CLI for its JSON shape.
 
 ## Workflow
-1. Determine and preserve the source of findings: `review-code`, `external-review-feedback`, `verify-before-done`, `linter`, `typecheck`, `test`, or `manual`.
+1. Determine and preserve the source of findings: `review-code`, `external-review-feedback`, `verify-before-done`, `simplify`, `linter`, `typecheck`, `test`, or `manual`. Record this producer as `repair_source.kind` and the registry track of the affected work as `subject_track`.
 2. Read `_refs/orchestration/tail/repair-loop.md` completely.
 3. If the source is `sdcorejs-review`, preserve the original `review_context` exactly, including `track`, `track_profile`, dimensions, mode, `file_scope`, refs loaded/skipped, probes run/skipped, and package manager.
    Preserve any `test_context`, `test_status`, `test_evidence`,
@@ -39,18 +42,18 @@ Run `node _refs/harness/check.mjs repair-contract --input repair-contract.json` 
    For external feedback, preserve review ID/reviewer/base revision/file scope and
    sanitized original feedback, re-read current evidence, then use
    `evaluateExternalReviewFeedback`; evidence must bind repository, current
-   revision, safe path, locator, and content hash through the trusted snapshot.
+   revision, safe path, locator, and content hash through the supplied snapshot.
    Classification fields, normalized conflicts, proposed-change kind, and any
    migration-decision identity must match a canonical
-   `repair-review-assessment:v1` artifact from the independent verifier. Caller
+   `repair-review-assessment:v1` artifact. Caller
    relabeling or decision substitution invalidates write eligibility. An
    incorrect claim receives cited technical pushback and no write.
 6. Categorize valid findings into `auto`, `confirm`, or `user-decision` tiers.
    A review finding must also be explicitly selected for repair and carry
    matching artifact-backed write authority; `confirm` and `user-decision`
    tiers require their own actor-, finding-, revision-, kind-, and scope-bound
-   approval. Resolve `{artifact_ref, approval_hash}` only from the trusted
-   `approval_artifacts` loader and verify its canonical artifact hash; a
+   approval. Load `approval_artifacts` from the authorized approval source and
+   verify each `{artifact_ref, approval_hash}` binding. A
    nonexistent reference, inline body, review output, or boolean is not
    authorization.
 7. For a single `VALID` finding that becomes a concrete bug investigation, call
@@ -59,13 +62,13 @@ Run `node _refs/harness/check.mjs repair-contract --input repair-contract.json` 
    its redacted `debug_context` before continuing.
 8. Apply only inside the intersection of feedback, finding, and owner-approved
    scopes. Resolve current and repaired paths, locators, revisions, and hashes
-   from a canonical trusted repository-snapshot artifact. Record a nonempty
+   from a canonical repository-snapshot artifact. Record a nonempty
    pre/post hash manifest and independently compared test-contract hashes/
-   assertion IDs, then derive validation status from a canonical trusted
+   assertion IDs, then derive validation status from a canonical
    command receipt for the exact source-specific command.
    Use the smallest relevant discovered command first and associate new
    evidence with the repaired diff.
-9. Iterate until blocking findings are fixed, explicitly deferred, or the reference's 3-pass convergence cap is reached. Blocking means `Critical`/`Important` in the default review format, or `BLOCKER`/`REQUIRED` in Angular/NestJS code-review table mode.
+9. Iterate until blocking findings are fixed, explicitly deferred, or the reference's 3-pass convergence cap is reached. A `Critical`, `High`, or `Important` severity or an explicit `BLOCKER` or `REQUIRED` gate makes the finding blocking.
 
 ## Handoff
 - After convergence, return to the caller's tail chain.
