@@ -48,7 +48,7 @@ function approvedArtifacts() {
     source_revision: SHA_A,
     parent_repository_id: 'github.com/sdcorejs/portal',
     supersedes: null,
-    approval_source: 'user-approval',
+    approval_source: 'explicit-user-choice',
     approved_at: '2026-07-31T00:00:00.000Z',
     approved_by: 'product-owner',
   };

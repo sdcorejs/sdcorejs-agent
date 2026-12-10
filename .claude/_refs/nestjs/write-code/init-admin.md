@@ -3,6 +3,10 @@
 Run after `init-project` for both profiles. The admin module is the authority for
 actors, roles, permissions, and external identity mapping.
 
+Use the resolved profile's `shared.authenticationAdapter` for `authMode`.
+Both profiles use `oidc-jwks`. If an explicit `authMode` input is supplied,
+validate it against this adapter before writing any files.
+
 ## Startup and provisioning
 
 Normal startup creates no automatic privileged user or demo administrator.

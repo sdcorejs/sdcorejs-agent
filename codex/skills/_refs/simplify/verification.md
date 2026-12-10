@@ -26,9 +26,7 @@ Do not invent a command, install a runner, mix package managers, use
 `npx --yes`, read ambient credentials, call a live model, or run a paid
 evaluation.
 
-If no suitable runnable oracle exists, default to analyze-only. Apply requires
-a separate explicit override after warning and must record
-`behavior_verification: limited`.
+If no runnable behavior oracle exists, stay in analyze-only mode and record the missing verification. Resume apply only after establishing a green baseline and a repeatable behavior check.
 
 ### Capturing evidence for a scoped write
 
@@ -120,7 +118,7 @@ edits, not Git.
 ## Runtime `simplify_context`
 
 Build this runtime-only evidence for every analyze, apply, blocked, unchanged,
-partial, or reverted run. Pass it to the exact consumer without echoing the
+blocked, or reverted run. Pass it to the exact consumer without echoing the
 full block to the user by default. The user projection preserves changed paths,
 pass/revert outcome, verification, skipped checks, blockers, and risks.
 
@@ -210,7 +208,7 @@ simplify_context:
       verification_result: passed | failed | limited | not-run
 
   result:
-    status: analyzed | simplified | unchanged | blocked | reverted | partial
+    status: analyzed | verified | unchanged | blocked | reverted | planning-handoff
     files_changed: []
     significant_changes: []
     deferred_opportunities: []
@@ -274,7 +272,7 @@ Use:
 
 - "covered by current focused tests" when the selected case passed before and after;
 - the entry point, input and observed result for a direct caller probe;
-- "limited" when an explicit override lacks a complete behavior oracle;
+- "limited" for observations from analyze-only inspection without a complete oracle;
 - "not verified" when required commands did not run.
 
 Do not say "proved identical", "semantically equivalent for arbitrary code",

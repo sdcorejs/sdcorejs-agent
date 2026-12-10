@@ -8,7 +8,7 @@ Code templates referenced from the init-portal reference pack [`init-portal.md`]
 - [package.json](#packagejson)
 - [app.routes.ts](#approutests)
 - [main.ts](#maints) — most rationale-heavy template; explains each provider
-- [permission.configuration.ts (starter default — disabled)](#permissionconfigurationts-starter-default--disabled)
+- [permission.configuration.ts (starter default)](#permissionconfigurationts-starter-default)
 - [layout.configuration.ts](#layoutconfigurationts) — sidebar branding, wires `/logo.png`
 - [sample/routes.ts](#sampleroutests)
 
@@ -65,7 +65,7 @@ import { MainComponent } from './components/main/main.component';
 export const routes: Routes = [
   {
     path: '',
-    redirectTo: 'sample/order',
+    redirectTo: 'layout/home',
     pathMatch: 'full',
   },
   {
@@ -189,7 +189,7 @@ bootstrapApplication(AppComponent, {
 }).catch(err => console.error(err));
 ```
 
-## permission.configuration.ts (starter default — disabled)
+## permission.configuration.ts (starter default)
 
 ```typescript
 import { Injectable } from '@angular/core';
@@ -197,16 +197,11 @@ import { ISdPermissionConfiguration } from '<CORE_UI_PACKAGE_NAME>/modules';
 
 @Injectable()
 export class PermissionConfiguration implements ISdPermissionConfiguration {
-  // Starter ships with permissions disabled so the portal boots without a
-  // permission backend. Flip to `false` (and implement `loadPermissions`)
-  // once the backend endpoint is wired up.
-  disabled = true;
+  // The layout home needs no business grant. Protected routes require grants
+  // returned for the signed-in user once the permission backend is connected.
+  disabled = false;
 
   loadPermissions = async () => [];
-
-  onForbiden = () => {
-    // noop in starter skeleton
-  };
 }
 ```
 
@@ -222,7 +217,7 @@ import { ISdLayoutConfiguration, SdAuthService } from '<CORE_UI_PACKAGE_NAME>/mo
 export class LayoutConfiguration implements ISdLayoutConfiguration {
   private readonly auth = inject(SdAuthService, { optional: true });
 
-  homeUrl = '/sample/order';
+  // Leave homeUrl unset so Core UI renders its built-in /layout/home.
 
   sidebar = {
     version: 1 as const,
@@ -232,8 +227,8 @@ export class LayoutConfiguration implements ISdLayoutConfiguration {
   };
 
   menu = [
-    { path: '/sample/order', icon: 'shopping-cart', title: 'Order', permission: true },
-    { path: '/sample/customer', icon: 'user', title: 'Customer', permission: true },
+    { path: '/sample/order', icon: 'shopping-cart', title: 'Order', permission: 'SAMPLE_ORDER_LIST', permissionKey: 'sample' },
+    { path: '/sample/customer', icon: 'user', title: 'Customer', permission: 'SAMPLE_CUSTOMER_LIST', permissionKey: 'sample' },
   ];
 
   userInfo = () => {
@@ -263,10 +258,12 @@ export const routes: Routes = [
   },
   {
     path: 'order',
+    data: { permission: 'SAMPLE_ORDER_LIST', permissionKey: 'sample' },
     loadChildren: () => import('./features/order/routes').then(m => m.routes),
   },
   {
     path: 'customer',
+    data: { permission: 'SAMPLE_CUSTOMER_LIST', permissionKey: 'sample' },
     loadChildren: () => import('./features/customer/routes').then(m => m.routes),
   },
 ];

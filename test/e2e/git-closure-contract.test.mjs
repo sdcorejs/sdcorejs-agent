@@ -100,7 +100,7 @@ function approvedPlan(repositoryId, path, artifactId) {
       owner_repository_id: repositoryId,
       owner_repository_role: repositoryId === PORTAL ? 'portal' : 'module',
       owner_module_id: repositoryId === PORTAL ? 'portal' : 'module-a',
-      approval_source: 'explicit-user-approval',
+      approval_source: 'explicit-user-choice',
       approved_at: '2026-07-31T00:00:00.000Z',
       approved_by: 'repository-owner',
       repository_relative_path: path,

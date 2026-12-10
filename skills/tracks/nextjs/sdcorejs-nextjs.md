@@ -60,8 +60,9 @@ missing contract. Stop and return to `sdcorejs-plan` through
 current code evidence.
 
 Before dispatch, call `_refs/nextjs/execution-contract.mjs` with the central
-registry identity, semantic site/module/portal-composition owner, explicit
-website profile, approved requirement features, and requested features. Stop on
+registry identity, semantic site/module/portal-composition owner, requested
+features, approved requirement features, and any explicitly approved website
+profile. An existing site can use a requirement's feature approvals on their own. Stop on
 an unresolved owner or unapproved feature. A module/site artifact never falls
 back to the portal repository; portal ownership exists only for explicit
 portal-composition scope.

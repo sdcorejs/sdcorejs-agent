@@ -92,7 +92,19 @@ test('stale source/pinned evidence is a High finding', () => {
   );
   const stale = result.findings.find(({ kind }) => kind === 'stale-evidence');
   assert.equal(stale.severity, 'High');
+  assert.equal(stale.blocking, true);
   assert.equal(stale.repository_id, 'github.com/acme/module-a');
+});
+
+test('review passes blocking gates to repair even with a lower severity', () => {
+  const finding = {
+    id: 'R-1', severity: 'Low', evidence: 'src/a.ts:3', locator: 'src/a.ts:3',
+    repository_id: 'module-a', impact: 'Release criterion is unmet', required_fix: 'Meet the criterion',
+  };
+  for (const [gate, blocking] of [['REQUIRED', true], ['BLOCKER', true], ['ADVISORY', false]]) {
+    const result = evaluateReviewContract(context({ reported_findings: [{ ...finding, gate, blocking: !blocking }] }));
+    assert.equal(result.findings[0].blocking, blocking, gate);
+  }
 });
 
 test('fake provider remains Critical even when CI is green', () => {

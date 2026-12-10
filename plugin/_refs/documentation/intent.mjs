@@ -1,6 +1,9 @@
 // The host resolves the user's requested action from the conversation. Ticket
 // identifiers are context, never an action selector or file-write authority.
-export function resolveDocumentationAction({ requested_action, ticket_id = null } = {}) {
+export function resolveDocumentationAction({ requested_action, ticket_id = null, delivery } = {}) {
+  if (['write', 'rewrite', 'improve', 'structure', 'convert', 'standardize'].includes(requested_action)) {
+    return { mode: 'document-operation', operation: requested_action, writes: delivery === 'file', ticket_id };
+  }
   const actions = {
     summarize: { mode: 'summarize', writes: false },
     comments: { mode: 'code-documentation', writes: true },
