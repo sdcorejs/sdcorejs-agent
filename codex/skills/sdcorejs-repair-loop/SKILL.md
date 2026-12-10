@@ -32,6 +32,8 @@ integrity only. The caller must verify the origin of approvals, snapshots,
 assessments, and command receipts before writing or reporting resolution.
 See the runtime source checks in the detailed loop.
 
+Run `node ../_refs/harness/check.mjs repair-contract --input repair-contract.json` with the current workflow input. Use `repair-contract --help` on the same CLI for its JSON shape.
+
 ## Workflow
 1. Determine and preserve the source of findings: `review-code`, `external-review-feedback`, `verify-before-done`, `simplify`, `linter`, `typecheck`, `test`, or `manual`. Record this producer as `repair_source.kind` and the registry track of the affected work as `subject_track`.
 2. Read `../_refs/orchestration/tail/repair-loop.md` completely.

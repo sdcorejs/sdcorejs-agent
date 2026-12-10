@@ -25,6 +25,8 @@ shared artifact. Verify plan identity with
 `../_refs/harness/delegation-policy.json` and
 `../_refs/harness/task-brief.md` only after dispatch is feasible.
 
+Run `node ../_refs/harness/check.mjs parallel-protocol --input dispatch-context.json` with the current workflow input. Use `parallel-protocol --help` on the same CLI for its JSON shape.
+
 ## Purpose
 
 This skill is the low-level fail-closed scheduler for parallel work. It validates
