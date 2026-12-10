@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-ship
-description: Final delivery and dependency-update gate. Use for verify-before-done, branch readiness, ready-to-merge, ship/push/release/tag, update dependencies, update package, bump package, npm outdated, audit fix, or consistency checks before handoff. Owns verify-before-done, branch-ready, ship, dependency-update, and release-ready modes; delegates git artifacts to sdcorejs-git. Applies to all tracks and this repo. Runtime-localized.
+description: Final delivery and dependency-update gate. Use for verify-before-done, branch readiness, ready-to-merge, ship/push, release or tag readiness, update dependencies, update package, bump package, npm outdated, audit fix, or consistency checks before handoff. Owns verify-before-done, branch-ready, ship, dependency-update, and release-ready modes; delegates git artifacts to sdcorejs-git. Applies to all tracks and this repo. Runtime-localized.
 allowed-tools: AskUserQuestion, Bash, Edit, Glob, Grep, Read, Write
 metadata:
   author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
@@ -72,7 +72,7 @@ Read `../../_refs/shared/validation-map.md` for approved evidence and `../../_re
 | `dependency-update` | "update dependencies", "update package", "bump <pkg>", "outdated", "audit fix" | protected-branch-safe dependency workflow plus regression evidence |
 | `release-ready` | "release readiness", "prepare tag", "publish", "next tag" | release ledger, risk notes, final readiness verdict |
 
-If the user asks only for an artifact-only commit, PR, changelog, or release
+If the user asks only for an artifact-only commit, PR, tag, changelog, or release
 notes action, route to `sdcorejs-git`; that skill still rejects missing or stale
 ship evidence before creating delivery artifacts. If the prompt asks whether
 work is ready, should be pushed, can be merged, can be released, or is safe to
@@ -332,7 +332,7 @@ Rules:
 
 ## Mode: release-ready
 
-Use for release, tag, publish, version, or "next tag" requests.
+Use for release, tag or publication readiness, version preparation, or "next tag" requests. Git owns creating and pushing a tag.
 
 Collect the complete `release_evidence` schema from
 `../../_refs/orchestration/tail/ship-context.md`. Evaluate `ready_to_ship`,
@@ -453,8 +453,8 @@ Rules:
 - `dependency-update` mode may edit package manifests and lockfiles only after
   branch/protected-branch safety and explicit update scope are clear.
 - `release-ready` mode may prepare changelog or release notes only when
-  selected/approved, but must not tag, push, publish, or bump versions without
-  explicit approval.
+  selected/approved. Hand explicitly requested tag creation or tag push to
+  `sdcorejs-git (tag mode)` after current release and branch-ready checks.
 - Do not commit or create PRs from `sdcorejs-ship`.
 
 ## ship_context Output

@@ -2364,3 +2364,16 @@ test('case-task-breakdown-routing: task-breakdown prompts dispatch to sdcorejs-p
     ],
   );
 });
+
+test('Git owns explicit tag creation and publication while Ship owns tag readiness', async () => {
+  const pack = await loadSkillPack(new URL('../..', import.meta.url));
+  for (const [request, owner] of [
+    ['Create an annotated tag v1.4.0 at this SHA', 'sdcorejs-git'],
+    ['Push tag v1.4.0 to origin', 'sdcorejs-git'],
+    ['Are we ready to create a tag?', 'sdcorejs-ship'],
+    ['Prepare tag and release checklist', 'sdcorejs-ship'],
+  ]) assert.equal(dispatchPrompt(pack, request)?.name, owner, request);
+  const git = pack.sourceSkills.find(skill => skill.name === 'sdcorejs-git');
+  assert.match(git.description, /create[^.]*tag/iu);
+  assert.match(git.text, /^\| `tag` \|/mu);
+});

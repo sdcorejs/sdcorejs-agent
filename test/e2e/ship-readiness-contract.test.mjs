@@ -10,6 +10,7 @@ import {
   evaluateConvergence,
 } from '../../_refs/shared/convergence-contract.mjs';
 import {
+  evaluateGitArtifactDisposition,
   evaluateShipReadiness,
 } from '../../_refs/shared/ship-readiness-contract.mjs';
 import { convergenceFixture } from '../../authoring/evals/run-deterministic.mjs';
@@ -408,4 +409,76 @@ test('published is asserted only when immutable tag and release really exist', (
   result = evaluateShipReadiness(published);
   assert.equal(result.stages.actually_published.status, 'PUBLISHED');
   assert.ok(result.prohibited_automatic_actions.includes('publish'));
+});
+
+function tagInput(action) {
+  const scope = {
+    repository_id: PORTAL,
+    name: 'v1.4.0',
+    kind: 'annotated',
+    target_sha: SHA,
+    remote: action === 'push-tag' ? 'https://example.test/acme/portal.git' : null,
+  };
+  const release = evaluateShipReadiness(validContract());
+  return {
+    action, authorized_actions: [action], current_identity: SHA,
+    hygiene: { status: 'READY', associated_identity: SHA, artifact_closure: 'complete', writes_after_check: false, blockers: [] },
+    acceptance: { status: 'PASS', associated_identity: SHA },
+    tag: scope, tag_approval: { ...scope, action },
+    tag_state: {
+      repository_id: PORTAL, checked_ref: 'refs/tags/v1.4.0', clean_tree: true,
+      release_readiness: { repository_id: PORTAL, source_revision: release.source_identity.source_revision, stages: release.stages },
+      local: action === 'local-tag' ? null : { kind: scope.kind, target_sha: SHA, object_id: 'c'.repeat(40) },
+      remote: action === 'local-tag' ? null : { destination: scope.remote, object_id: null },
+    },
+  };
+}
+
+test('tag creation and publication require exact, separate grants and current release evidence', () => {
+  for (const action of ['local-tag', 'push-tag']) {
+    const input = tagInput(action);
+    const assess = (patch) => evaluateGitArtifactDisposition({ ...input, ...patch }).allowed;
+    assert.equal(assess({}), true, action);
+    for (const field of ['action', 'repository_id', 'name', 'kind', 'target_sha', 'remote']) {
+      assert.equal(assess({ tag_approval: { ...input.tag_approval, [field]: 'different' } }), false, field);
+    }
+    for (const patch of [
+      { authorized_actions: ['push'] }, { tag_approval: null }, { current_identity: 'd'.repeat(40) },
+      { hygiene: { ...input.hygiene, writes_after_check: true } },
+      { tag_state: { ...input.tag_state, checked_ref: 'refs/tags/other' } },
+      { tag_state: { ...input.tag_state, repository_id: 'another-repository' } },
+      { tag_state: { ...input.tag_state, release_readiness: null } },
+      { tag_state: { ...input.tag_state, release_readiness: { ...input.tag_state.release_readiness, source_revision: 'old' } } },
+      { tag_state: { ...input.tag_state, release_readiness: { source_revision: SHA, stages: { release_ready: { status: 'BLOCKED' } } } } },
+    ]) assert.equal(assess(patch), false);
+  }
+});
+
+test('local tag refuses existing or unknown refs and publication requires the exact immutable local tag and absent remote ref', () => {
+  const local = tagInput('local-tag');
+  for (const existing of [{ target_sha: SHA }, undefined]) {
+    assert.equal(evaluateGitArtifactDisposition({ ...local, tag_state: { ...local.tag_state, local: existing } }).allowed, false);
+  }
+  const input = tagInput('push-tag');
+  assert.equal(evaluateGitArtifactDisposition(input).allowed, true);
+  for (const state of [
+    { local: null }, { local: { ...input.tag_state.local, kind: 'lightweight' } },
+    { local: { ...input.tag_state.local, target_sha: 'b'.repeat(40) } },
+    { local: { ...input.tag_state.local, object_id: 'HEAD' } },
+    { remote: null }, { remote: { destination: input.tag.remote } },
+    { remote: { destination: 'elsewhere', object_id: null } },
+    { remote: { destination: input.tag.remote, object_id: input.tag_state.local.object_id } },
+  ]) assert.equal(evaluateGitArtifactDisposition({ ...input, tag_state: { ...input.tag_state, ...state } }).allowed, false);
+  const lightweight = { ...input.tag, kind: 'lightweight' };
+  const lightweightInput = { ...input, tag: lightweight, tag_approval: { ...lightweight, action: input.action } };
+  assert.equal(evaluateGitArtifactDisposition({ ...lightweightInput, tag_state: { ...input.tag_state, local: { kind: 'lightweight', target_sha: SHA, object_id: SHA } } }).allowed, true);
+});
+
+
+test('tag freshness requires a clean target and release evidence from the same repository', () => {
+  const input = tagInput('local-tag');
+  for (const changed of [
+    { clean_tree: false }, { clean_tree: undefined },
+    { release_readiness: { ...input.tag_state.release_readiness, repository_id: MODULE } },
+  ]) assert.equal(evaluateGitArtifactDisposition({ ...input, tag_state: { ...input.tag_state, ...changed } }).allowed, false);
 });
