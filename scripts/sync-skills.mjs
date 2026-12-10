@@ -5,6 +5,7 @@ import { access, cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'no
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { rewritePackageRefs } from '../_refs/harness/skill-resource-paths.mjs';
 import { CLAUDE_PLUGIN_DOCUMENTATION } from './release.mjs';
 import {
   CANONICAL_BEHAVIOR_ENTRYPOINTS,
@@ -217,16 +218,6 @@ function toClaudeSkill(skill, adapter) {
 // mention of the directory keeps its meaning.
 const CLAUDE_PATH_RESOLUTION =
   '**Path resolution:** Resolve `../../_refs/...` relative to this `SKILL.md`. Resolve another SDCoreJS skill by opening the sibling folder `../<skill-name>/SKILL.md`.';
-
-function rewritePackageRefs(text, prefix) {
-  // Repository ownership globs and Git scope mappings describe the user's checkout.
-  // Concrete or templated resource links resolve relative to the installed skill.
-  return text.replace(/(^|[^./\w])(?:\.\.\/)*_refs\/(?=[A-Za-z0-9<{*])/gm, (match, boundary, offset) => {
-    const tail = text.slice(offset + match.length);
-    if (tail.startsWith('**') || /^[^\s`]+`\s*->/.test(tail)) return match;
-    return boundary + prefix + '_refs/';
-  });
-}
 
 async function mirrorCodexSkill(sourceText, name, root) {
   await writeSkill(root, name, toCodexSkill(sourceText));

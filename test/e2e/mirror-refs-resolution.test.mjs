@@ -30,7 +30,9 @@ function mirrorRefProblems(text, skillDir) {
     if (!/^[A-Za-z0-9<{*]/u.test(match[1])) continue; // a mention such as "contains `_refs/`" is not a path
     const prefix = text.slice(Math.max(0, match.index - 9), match.index);
     if (prefix.endsWith('>/')) continue; // anchored by an explicit placeholder root such as <skill-pack-root>/_refs/
-    const scopeExample = ref === '**' || text.slice(match.index + match[0].length).startsWith('` ->');
+    const tail = text.slice(match.index + match[0].length);
+    const scopeExample = (ref === '**' && tail.startsWith('`')) ||
+      (ref === 'orchestration/' && /^`[ \t]*->[ \t]*`orchestration`/u.test(tail));
     if (scopeExample) {
       if (prefix.endsWith('../')) problems.push(`Repository scope was rewritten: ${ref}`);
       continue;
@@ -57,13 +59,15 @@ test('case-mirror-refs-rewritten: plugin and .claude mirrors write every _refs p
 
 test('case-mirror-refs-resolve: concrete references resolve from the SKILL.md directory and templated ones keep the prefix', () => {
   let concrete = 0; let templated = 0;
-  for (const file of mirrorFiles()) {
-    for (const match of read(file).matchAll(/\.\.\/\.\.\/_refs\/([A-Za-z0-9_./<>{}*-]+)/gu)) {
+  const codexFiles = skillNames().map(name => `codex/skills/${name}/SKILL.md`);
+  for (const file of [...mirrorFiles(), ...codexFiles]) {
+    const refsRoot = file.startsWith('codex/') ? '../_refs' : '../../_refs';
+    for (const match of read(file).matchAll(/(?:\.\.\/)+_refs\/([A-Za-z0-9_./<>{}*-]+)/gu)) {
       const ref = match[1].replace(/[.:,;]+$/u, '');
       if (ref === '') continue;
       if (TEMPLATED.test(ref)) { templated += 1; continue; }
       concrete += 1;
-      assert.ok(existsSync(path.resolve(ROOT, path.dirname(file), '../../_refs', ref)), `${file}: ../../_refs/${ref}`);
+      assert.ok(existsSync(path.resolve(ROOT, path.dirname(file), refsRoot, ref)), `${file}: ${refsRoot}/${ref}`);
     }
   }
   assert.ok(concrete > 400, `concrete references checked: ${concrete}`);
