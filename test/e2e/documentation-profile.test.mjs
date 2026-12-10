@@ -633,3 +633,28 @@ test('guide coverage instructions keep approval authority, stable AC IDs and mis
   assert.match(reference, /trusted host/);
   assert.match(reference, /not a new\s+approval authority/);
 });
+
+test('framework completion hands off a declared, read-only memory action', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const read = name => readFile(new URL('../../' + name, import.meta.url), 'utf8');
+  const explore = await read('skills/shared/workflow/explore.md');
+  const actions = new Set([...explore.matchAll(/^\| `(memories-[^`]+)`/gm)].map(match => match[1]));
+  for (const file of ['_refs/angular/orchestrator-workflow.md', 'skills/tracks/nestjs/sdcorejs-nestjs.md', 'skills/tracks/nextjs/sdcorejs-nextjs.md']) {
+    const mode = (await read(file)).match(/sdcorejs-explore \((memories-[^)]+)\)/)[1];
+    assert.ok(actions.has(mode) && mode === 'memories-read', file + ': ' + mode);
+  }
+});
+
+test('documented route and action harvest commands retain line numbers and source text', async t => {
+  const { spawnSync } = await import('node:child_process');
+  const { readFile } = await import('node:fs/promises');
+  if (spawnSync('rg', ['--version']).error?.code === 'ENOENT') return t.skip('ripgrep is required for handbook command examples');
+  const guide = await readFile(new URL('../../_refs/documentation/write-user-guide.md', import.meta.url), 'utf8');
+  for (const [start, input] of [['path:', "path: 'orders'"], ['RouterModule', 'RouterModule.register([])'], ['openWorkflow', 'openBulk()']]) {
+    const line = guide.split('\n').find(row => row.startsWith('rg ') && row.includes('"' + start));
+    const [, flags, pattern] = line.match(/^rg (\S+) "([^"]+)"/);
+    const result = spawnSync('rg', [flags, pattern], { input: input + '\n', encoding: 'utf8' });
+    assert.equal(result.status, 0, line);
+    assert.equal(result.stdout.trim(), '1:' + input, line);
+  }
+});
