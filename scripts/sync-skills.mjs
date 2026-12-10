@@ -36,6 +36,10 @@ const claudeRefRoots = [
 const codexSkillsRoot = path.join(repoRoot, 'codex', 'skills');
 const codexRefsRoot = path.join(codexSkillsRoot, '_refs');
 const cursorRuleFile = path.join(repoRoot, '.cursor', 'rules', 'sdcorejs-agent.mdc');
+const pluginMirrors = {
+  ...CLAUDE_PLUGIN_DOCUMENTATION,
+  'plugin/hooks/session-start.mjs': '_refs/harness/session-start.mjs.tpl',
+};
 const manifestSpecs = [
   { adapter: 'claude-code', relativePath: '.claude/sdcorejs-harness.json' },
   { adapter: 'claude-code', relativePath: 'plugin/sdcorejs-harness.json' },
@@ -73,7 +77,7 @@ async function main() {
 
     await mirrorRefs(targets);
     if (mode !== 'check') {
-      for (const [mirror, source] of Object.entries(CLAUDE_PLUGIN_DOCUMENTATION)) {
+      for (const [mirror, source] of Object.entries(pluginMirrors)) {
         await cp(path.join(repoRoot, source), path.join(repoRoot, mirror));
       }
     }
@@ -343,7 +347,7 @@ async function checkMirrors(targets, count) {
   }
   drift = (await checkTree(targets.codexSkillsRoot, codexSkillsRoot, `${relative(codexSkillsRoot)}/`, `${count} source files + shared _refs`)) || drift;
   drift = (await checkFile(targets.cursorRuleFile, cursorRuleFile, relative(cursorRuleFile))) || drift;
-  for (const [mirror, source] of Object.entries(CLAUDE_PLUGIN_DOCUMENTATION)) {
+  for (const [mirror, source] of Object.entries(pluginMirrors)) {
     drift = (await checkFile(path.join(repoRoot, source), path.join(repoRoot, mirror), mirror)) || drift;
   }
   for (const manifest of targets.manifestFiles) {
