@@ -117,11 +117,9 @@ working_tree_preflight:
 
 Rules:
 
-- If unrelated dirty files exist and this task did not already approve the dirty baseline, stop and ask one numbered choice:
-  1. Continue but restrict edits to bug-scoped files.
-  2. Continue and allow touching selected dirty files.
-  3. Stop so the user can clean or stash changes first.
-- If the workflow already approved dirty state for this task, record the baseline and proceed inside the allowed edit scope.
+- Apply `_refs/shared/session-authority.md` to the inspected diff and hunk ownership. Capture the baseline and recovery state before changing task-owned hunks.
+- Run `evaluateWorkingTree` from `_refs/orchestration/execution-contract.mjs` with unrelated dirty paths and intended output paths. Leave disjoint edits untouched and unstaged and proceed within the authorized scope.
+- Unknown hunk ownership or unrelated overlap blocks the affected writes. Continue independent read-only diagnosis. Resolve ownership or obtain scoped permission before touching those hunks.
 - Do not stage, commit, push, or create PRs from `sdcorejs-debug`.
 - Do not modify generated, vendor, build, coverage, cache, or runner output unless the bug is explicitly in generated artifacts and the repo convention supports editing them.
 
