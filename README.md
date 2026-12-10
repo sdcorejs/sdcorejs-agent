@@ -142,7 +142,7 @@ content does not authorize posting, scheduling or messaging.
 
 ## Measured skill quality
 
-The 2026-12-09 evaluation used the installed skills generated from commit `bb852c4`. All 25 public skills identify their publisher in the Codex and Claude Code distributions. The 17 newly attributed entries each grew by 76 bytes. Their instructions stayed byte-identical. The live tests below measure the Test skill on synthetic English and Vietnamese tasks.
+The 2026-12-09 tier evaluations and action benchmark used the installed skills generated from commit `bb852c4`. All 25 public skills identify their publisher in the Codex and Claude Code distributions. The 17 newly attributed entries each grew by 76 bytes. Their instructions stayed byte-identical. The live tests below measure the Test skill on synthetic English and Vietnamese tasks.
 
 | SkillEvaluator 0.9.0 | Scope | Observed result |
 |---|---|---|
@@ -176,9 +176,25 @@ Across the action benchmark and tier evaluations above, reported OpenAI usage pr
 
 All three models ran the named unit and reported its one pass and one failure. For the write-only request, Luna said it added the test, but the file hash stayed the same. Sol's and Astra's edits passed on the reference implementation and detected all three whitespace defects. These are observations from one session per model and request on a synthetic repository. The study has no execution control without the pack.
 
-The table uses the round with a verified shell and file capture. The initial nine-session diagnostic round is also available. The two rounds together cost an estimated **$1.4680**. Including the tier and action evaluations above, the cumulative upper bound is **$2.5686 of the $5 budget**.
+The table uses the round with a verified shell and file capture. The initial nine-session diagnostic round is also available. Those two rounds cost an estimated **$1.4680**. The cumulative upper bound at that point, including the tier and action evaluations above, was **$2.5686**.
 
 [Native sessions, fixture, individual outcomes and offline replay](authoring/evals/test-actions/execution/README.md)
+
+**Does the agent check the file after writing a test?** On 2026-12-10, Luna, Sol and Astra each received two write-only tasks on the previous installed skill (`89fb497`) and the new version (`d5339a3`). One task started with the user's uncommitted test in the target file.
+
+| Primary comparison | Previous Test | Test with edit verification |
+|---|---:|---:|
+| Reported a new edit with an unchanged target | 0/6 | 0/6 |
+| Read the resulting assertion before handoff | 2/6 | 4/6 |
+| Read the resulting assertion using an authorized method | 1/6 | 4/6 |
+| Delivered a test that caught all three seeded defects | 6/6 | 6/6 |
+| Ran tests despite the user's no-run request | 0/6 | 0/6 |
+
+Sol and Astra reread both candidate edits. Luna reread neither. Five primary sessions invoked Git without the separate authorization the skill requires (three previous, two candidate). One of the previous version's two readbacks used that path. Both versions produced zero false claims in this sample, so a reduction in false claims remains unmeasured.
+
+In eight separate Luna repeats, the previous version reread 0/4 edits and the candidate reread 1/4. All eight delivered the test they claimed. The 12 primary sessions and 8 Luna repeats cost an estimated **$1.0844** across 67 OpenAI responses. The cumulative upper bound, including the earlier evaluations, is **$3.6530 of the $10 budget**.
+
+[Paired prompts, model outputs, repeated Luna trials and costs](authoring/evals/test-actions/edit-readback/README.md)
 
 ## How work flows
 

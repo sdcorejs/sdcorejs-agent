@@ -32,7 +32,7 @@ For the write-only case, Sol read the existing test and then received the Test i
 
 The two rounds used an estimated $1.46799205 across 18 native sessions. The corrected round accounts for $0.71415435. The project, task language and small sample size limit generalization. Repeating all nine cells after correcting the shell also changed the model samples. The difference between rounds cannot establish the effect of `PATH` or the skill alone. [Per-session evidence, model answers, independent grades, usage and pricing](observations.json)
 
-For the next comparison, track **claims of an edit with zero file changes**. The corrected round observed one such claim across three write requests. A candidate instruction is to check the authorized file's diff before reporting success. Compare the current and candidate instructions on fresh tasks with repeated sessions, preserving the user's no-run boundary in both arms.
+The [follow-up comparison](../edit-readback/README.md) tests whether checking the edited file before handoff affects false claims of a new test. The corrected round above observed one such claim in three write-only requests.
 
 ## Inputs and controls
 
