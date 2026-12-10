@@ -2,13 +2,16 @@ import { isDeepStrictEqual } from 'node:util';
 import path from 'node:path';
 
 import {
+  parseApprovedFrontmatter,
   validateApprovedWriteScope,
+  verifyApprovedArtifact,
   verifyApprovedArtifactGraph,
 } from '../shared/approved-artifact.mjs';
 import {
   assertDecisionCoverage,
   assertGoalBackwardPlan,
 } from '../shared/decision-coverage.mjs';
+import { extractContextBlock } from '../shared/context-block.mjs';
 import { validateArchitecturePlanHandoff } from '../shared/architecture-contract.mjs';
 import { validateRepositoryPlan } from '../shared/repository-contract.mjs';
 import { resolveTrack } from '../shared/system-registry.mjs';
@@ -71,15 +74,109 @@ function assertArtifactKind(artifact, expectedKind) {
   }
 }
 
+function verifyRepositoryRevisions(plan, owners, current, legacy) {
+  if (current !== undefined && legacy !== undefined && !isDeepStrictEqual(current, legacy)) {
+    throw new Error('repository_revision_map and owner_revisions conflict');
+  }
+  const observed = current === undefined ? legacy : current;
+  if (!observed || typeof observed !== 'object' || Array.isArray(observed)) {
+    throw new TypeError('repository_revision_map must map repository identities to current Git revisions');
+  }
+
+  // Older snapshots pin the plan owner's HEAD via source_revision. This also
+  // covers upstream artifacts in that same repository at earlier revisions.
+  const rows = Object.hasOwn(plan, 'repository_revision_baseline')
+    ? plan.repository_revision_baseline
+    : [{ repository_id: plan.owner_repository_id, revision: plan.source_revision }];
+  if (!Array.isArray(rows)) throw new TypeError('repository_revision_baseline must be an array');
+  const approved = new Map();
+  for (const row of rows) {
+    requiredString(row?.repository_id, 'repository_revision_baseline repository_id');
+    if (typeof row.revision !== 'string' || !/^[a-f0-9]{40}$/u.test(row.revision)) {
+      throw new TypeError(`repository_revision_baseline needs a Git revision for ${row.repository_id}`);
+    }
+    if (approved.has(row.repository_id)) {
+      throw new Error(`repository_revision_baseline duplicates owner ${row.repository_id}`);
+    }
+    approved.set(row.repository_id, row.revision);
+  }
+  if (approved.get(plan.owner_repository_id) !== plan.source_revision) {
+    throw new Error('repository_revision_baseline must pin the plan owner at source_revision');
+  }
+  for (const owner of owners) {
+    if (!approved.has(owner)) throw new Error(`repository_revision_baseline missing owner ${owner}`);
+  }
+  for (const [owner, revision] of approved) {
+    const head = Object.hasOwn(observed, owner) ? observed[owner] : undefined;
+    if (revision !== head) {
+      throw new Error(`stale source for ${owner}: approved ${revision}, current ${head ?? '<missing>'}`);
+    }
+  }
+  return Object.fromEntries(approved);
+}
+
+function resolveApprovedPlanContext(plan, handoff, specHash) {
+  const { metadata, approval_hash: hash } = verifyApprovedArtifact(plan);
+  assertArtifactKind(plan, 'plan');
+  const extracted = extractContextBlock(plan.body, 'plan_context');
+  if (!extracted.ok) throw new Error(`approved plan_context: ${extracted.code}`);
+  const document = parseApprovedFrontmatter(extracted.block.raw);
+  const context = document.plan_context;
+  if (Object.keys(document).length !== 1 || !context || typeof context !== 'object' || Array.isArray(context)) {
+    throw new TypeError('approved plan_context must be the sole mapping in its document');
+  }
+
+  const sharedFields = ['track', 'stack_profile', 'contract_id', 'requirement_id', 'owner_repository_id',
+    'owner_repository_role', 'owner_module_id', 'allowed_paths', 'prohibited_paths', 'source_revision'];
+  for (const field of sharedFields) {
+    if (Object.hasOwn(context, field) && !isDeepStrictEqual(context[field], metadata[field])) {
+      throw new Error(`approved plan_context ${field} does not match protected metadata`);
+    }
+  }
+  if (Object.hasOwn(context, 'approved_spec_hash') && context.approved_spec_hash !== specHash) {
+    throw new Error('approved plan_context approved_spec_hash does not match verified spec');
+  }
+
+  // The draft is hashed before the final path, self hash and approval are
+  // projected into the handoff. Only present draft slots can be resolved.
+  for (const [field, value] of [['approved_plan_path', metadata.repository_relative_path], ['approved_plan_hash', hash]]) {
+    if (!Object.hasOwn(context, field)) continue;
+    if (context[field] !== null && context[field] !== '' && context[field] !== value) {
+      throw new Error(`approved plan_context ${field} does not match verified plan identity`);
+    }
+    context[field] = value;
+  }
+  if (Object.hasOwn(context, 'approval')) {
+    const approval = context.approval;
+    const draft = approval?.approved === false && approval.approved_at === null;
+    const final = approval?.approved === true && approval.approved_at === metadata.approved_at;
+    if (!draft && !final) {
+      throw new Error('approved plan_context approval does not match verified plan metadata');
+    }
+    for (const field of ['approval_source', 'approved_by', 'instruction_reference', 'document_review_performed']) {
+      if (Object.hasOwn(approval, field) && approval[field] !== metadata[field]) {
+        throw new Error(`approved plan_context approval.${field} does not match verified metadata`);
+      }
+    }
+    approval.approved = true;
+    approval.approved_at = metadata.approved_at;
+  }
+  if (!isDeepStrictEqual(context, handoff)) {
+    throw new Error('handoff plan_context does not match the verified approved plan_context');
+  }
+  return context;
+}
+
 export function prepareExecution({
   approved_plan: approvedPlan,
   approved_spec: approvedSpec,
   approved_architecture: approvedArchitecture = null,
   repository_plan: repositoryPlan,
+  repository_revision_map: repositoryRevisionMap,
   owner_revisions: ownerRevisions,
-  plan_context: planContext,
+  plan_context: handoff,
 }) {
-  if (planContext === undefined || planContext === null) {
+  if (handoff === undefined || handoff === null) {
     throw new TypeError('plan_context is required and cannot be omitted or null');
   }
   const specVerification = verifyApprovedArtifactGraph(approvedSpec);
@@ -91,8 +188,12 @@ export function prepareExecution({
   let architectureMode = 'legacy-schema-v1';
   let architectureResult = null;
   let planVerification;
-  if (typeof planContext !== 'object' || Array.isArray(planContext)) {
+  if (typeof handoff !== 'object' || Array.isArray(handoff)) {
     throw new TypeError('plan_context must be an object');
+  }
+  const planContext = resolveApprovedPlanContext(approvedPlan, handoff, specVerification.approval_hash);
+  if (Object.hasOwn(planContext, 'repository_plan') && !isDeepStrictEqual(planContext.repository_plan, repositoryPlan)) {
+    throw new Error('repository_plan does not match the verified approved plan_context');
   }
   const hasDecisionCoverage = Object.hasOwn(planContext, 'decision_coverage');
   const hasGoalBackwardReview = Object.hasOwn(planContext, 'goal_backward_review');
@@ -168,18 +269,7 @@ export function prepareExecution({
   } else {
     throw new TypeError(`unsupported plan_context schema version: ${planContext.schema_version}`);
   }
-  assertArtifactKind(approvedPlan, 'plan');
-
   const planOwner = planVerification.metadata.owner_repository_id;
-  if (!ownerRevisions || typeof ownerRevisions !== 'object') {
-    throw new TypeError('owner_revisions must map repository identities to current revisions');
-  }
-  if (ownerRevisions[planOwner] !== planVerification.metadata.source_revision) {
-    throw new Error(
-      `stale source for ${planOwner}: approved ${planVerification.metadata.source_revision}, current ${ownerRevisions[planOwner] ?? '<missing>'}`,
-    );
-  }
-
   const repositoryErrors = validateRepositoryPlan(repositoryPlan);
   if (repositoryErrors.length > 0) {
     throw new Error(
@@ -193,6 +283,21 @@ export function prepareExecution({
   ) {
     throw new Error(`owner mismatch: approved plan owner ${planOwner} is not in repository plan`);
   }
+  const owners = [
+    specVerification.metadata.owner_repository_id,
+    repositoryPlan.integration_owner_repository_id,
+    ...repositoryPlan.steps.map((step) => step.owner_repository_id),
+    ...(goalBackwardResult?.coverage.tasks ?? []).map((task) => task.owner_repository_id),
+  ];
+  if (planVerification.metadata.integration_owner_repository_id) {
+    owners.push(planVerification.metadata.integration_owner_repository_id);
+  }
+  if (architectureMode === 'required-approved') {
+    owners.push(approvedArchitecture.metadata.owner_repository_id);
+  }
+  const verifiedRevisions = verifyRepositoryRevisions(
+    planVerification.metadata, owners, repositoryRevisionMap, ownerRevisions,
+  );
   for (const step of repositoryPlan.steps.filter(({ action }) => MUTABLE_ACTIONS.has(action))) {
     validateApprovedWriteScope(planVerification.metadata, step);
   }
@@ -212,6 +317,7 @@ export function prepareExecution({
     architecture_handoff: architectureResult,
     approved_architecture_hash:
       architectureMode === 'required-approved' ? approvedArchitecture.metadata.approval_hash : null,
+    repository_revision_map: verifiedRevisions,
     repository_plan: structuredClone(repositoryPlan),
   };
 }

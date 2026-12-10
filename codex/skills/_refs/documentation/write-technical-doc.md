@@ -100,7 +100,7 @@ handlers or exported API units, route to `_refs/documentation/code-documentation
 instead.
 
 Discovery boundary: first-run setup diagnosis, missing env files, port conflicts,
-and "<localized text>" belong to `sdcorejs-explore (env-setup mode)`.
+and requests to diagnose local startup failures belong to `sdcorejs-explore (env-setup mode)`.
 Use this reference only when the user explicitly asks to write a persistent
 setup/maintenance doc, or when env-setup/source evidence already exists and
 should be converted into documentation.

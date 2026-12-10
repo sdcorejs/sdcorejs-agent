@@ -1,3 +1,4 @@
+import { sourceHistorySkip } from './support/host-prerequisites.mjs';
 import { readPublishedContract as readFile } from './support/published-contract.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -5,14 +6,14 @@ import { createHash } from 'node:crypto';
 import { copyFile, mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { isMap, isScalar, isSeq, parseDocument } from 'yaml';
 import * as runtimePolicy from '../../_refs/harness/runtime-policy.mjs';
 import * as communication from '../../_refs/harness/communication-economy.mjs';
 import { editorSelfReview } from './fixtures/ui-self-review-inputs.mjs';
 
-const root = path.resolve(new URL('../..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+const root = fileURLToPath(new URL('../..', import.meta.url));
 const baselineUrl = new URL('./fixtures/communication-economy-baseline.json', import.meta.url);
 const scenarioFixtureUrl = new URL(
   './fixtures/communication-economy-scenarios.json',
@@ -2006,7 +2007,7 @@ test('public documentation and site describe the communication contract without 
   );
 });
 
-test('deterministic report compares ten scenarios without invented token counts', async () => {
+test('deterministic report compares ten scenarios without invented token counts', { skip: sourceHistorySkip(root) }, async () => {
   const reportModule = await import(reportModuleUrl).catch(() => ({}));
   assert.equal(typeof reportModule.buildCommunicationEconomyReport, 'function');
   const report = await reportModule.buildCommunicationEconomyReport({ root });
@@ -2135,7 +2136,7 @@ test('deterministic report compares ten scenarios without invented token counts'
   assert.ok(!Object.hasOwn(report, 'generated_at'));
 });
 
-test('optional live report validates sanitized A/B evidence without changing the deterministic default', async (t) => {
+test('optional live report validates sanitized A/B evidence without changing the deterministic default', { skip: sourceHistorySkip(root) }, async (t) => {
   const reportModule = await import(reportModuleUrl);
   const defaultReport = await reportModule.buildCommunicationEconomyReport({ root });
   assert.equal(defaultReport.live_ab_eval.status, 'skipped');
@@ -2294,7 +2295,7 @@ test('baseline snapshot matches the audited commit when history is available', a
   }
 });
 
-test('deterministic report does not require audited commit history', async () => {
+test('deterministic report does not require audited commit history', { skip: sourceHistorySkip(root) }, async () => {
   const checkout = await createShallowReportCheckout();
 
   try {

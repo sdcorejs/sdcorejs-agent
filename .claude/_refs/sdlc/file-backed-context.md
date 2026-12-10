@@ -2,8 +2,9 @@
 
 Load this reference when a file supplies `spec_context` or `plan_context`.
 A verified `context.pass` handoff or its validated portable equivalent can
-supply the context directly. A legacy snapshot used only to verify such a
-handoff can be a receipt without an embedded context block.
+supply the handoff directly. Execution always compares it with the sole
+`plan_context` in the verified plan body. A legacy spec used only to verify
+a handoff can be a receipt without an embedded context block.
 
 1. Call `extractContextBlock(markdown, 'plan_context')` or
    `extractContextBlock(markdown, 'spec_context')` from

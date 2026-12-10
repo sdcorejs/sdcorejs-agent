@@ -27,6 +27,11 @@ export function assessContentClaim(claim={}) {
     ? {decision:'retain-with-scope',reason:'Use only the supplied experience; do not embellish'}
     : {decision:'rewrite-without-first-person',reason:'No author experience supplied'};
   const evidence=claim.evidence;
+  if (claim.kind === 'fact' && evidence?.review_status === 'user-supplied' &&
+      evidence.scope_matches === true && evidence.stale !== true &&
+      [evidence.source, evidence.supporting_excerpt].every(value => typeof value === 'string' && value.trim())) {
+    return { decision: 'retain-as-attributed', reason: 'Attribute this fact to the supplied source and preserve its scope' };
+  }
   const reviewed=evidence?.review_status==='verified' && typeof evidence.source==='string' && evidence.source.trim() &&
     typeof evidence.supporting_excerpt==='string' && evidence.supporting_excerpt.trim() &&
     typeof evidence.checked_on==='string' && !Number.isNaN(Date.parse(evidence.checked_on)) &&

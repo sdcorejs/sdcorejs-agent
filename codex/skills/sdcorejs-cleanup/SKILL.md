@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-cleanup
-description: Use for disk pressure, workspace size/age inventories, scoped delete batches, cache/node_modules or machine/Docker/WSL storage audits, legacy worktree audits, post-merge worktree/branch/Docker cleanup, or output/asset/doc hygiene. Portable analyze/plan are read-only; exact mutation authority required. Windows local-drive apply/restore; Linux ext4/macOS APFS need trusted CPython and approved maintenance. Source refinement, test teardown and quality review keep their owners. Runtime-localized.
+description: Use for disk pressure, workspace size/age, scoped delete batches, cache/node_modules or machine/Docker/WSL storage audits, legacy worktree audits, post-merge worktree/branch/Docker cleanup and output/asset/doc hygiene. Storage-audit needs CPython on every platform. Portable analysis/planning is read-only. Writes need exact authority. Windows local-drive apply/restore; Linux ext4/macOS APFS need trusted CPython and approved maintenance. Refinement, test teardown and review keep their owners. Runtime-localized.
 metadata:
   author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---
@@ -159,7 +159,7 @@ quarantine bytes and actually reclaimed bytes separately. Same-filesystem
 quarantine does not reclaim space; archive is durable history, not quarantine.
 Restore never silently overwrites an occupied destination.
 
-Analysis is portable. Windows mutation uses the existing PowerShell helper
+Storage-audit requires an existing absolute CPython 3.11-3.14 executable on every platform. If unavailable, use native read-only metadata tools and report missing coverage. Windows mutation uses the existing PowerShell helper
 with pinned native file handles. Linux/macOS mutation requires an explicitly
 selected existing trusted CPython 3.11-3.14 executable, a frozen native
 capability profile and separately approved cooperative maintenance. Initial

@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { createFixtureSymlink, sourceHistorySkip } from './support/host-prerequisites.mjs';
 import test from 'node:test';
 import { parse } from 'yaml';
 
@@ -381,4 +386,49 @@ test('CI rejects weakened Visual Companion execution-policy mutations', async ()
     () => assertCiToolchains(mutateTestStep('if: always()'), fullE2e, deploySite),
     /test step must be unconditional/u,
   );
+});
+
+// Keep prerequisites narrower than the assertions they protect.
+test('history checks isolate nested archives and skip only absent history in a shallow clone', async t => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'sdcorejs-history-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const source = path.join(directory, 'source checkout');
+  const shallow = path.join(directory, 'shallow');
+  const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', windowsHide: true }).trim();
+  await mkdir(source);
+  git(source, 'init', '--quiet');
+  await writeFile(path.join(source, 'fixture'), 'first');
+  git(source, 'add', 'fixture');
+  const commit = message => git(source, '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '--quiet', '-m', message);
+  commit('first');
+  const first = git(source, 'rev-parse', 'HEAD');
+  await writeFile(path.join(source, 'fixture'), 'second');
+  git(source, 'add', 'fixture');
+  commit('second');
+  const head = git(source, 'rev-parse', 'HEAD');
+  git(directory, 'clone', '--quiet', '--depth', '1', pathToFileURL(source).href, shallow);
+  const archive = path.join(source, 'archive');
+  await mkdir(archive);
+  assert.match(sourceHistorySkip(archive), /source Git checkout/u);
+  assert.equal(sourceHistorySkip(source, [first]), false);
+  assert.equal(sourceHistorySkip(shallow, [head]), false);
+  assert.match(sourceHistorySkip(shallow, [first]), new RegExp(first));
+  await t.test('malformed history inputs are errors', () => {
+    assert.throws(() => sourceHistorySkip(shallow, ['HEAD~9']), /commit SHA/u);
+  });
+  await t.test('a blob cannot stand in for a required commit', () => {
+    const blob = git(shallow, 'rev-parse', 'HEAD:fixture');
+    assert.throws(() => sourceHistorySkip(shallow, [blob]), /commit/u);
+  });
+  await t.test('damaged objects report the Git failure', async () => {
+    const damaged = 'f'.repeat(40);
+    const store = path.join(shallow, '.git', 'objects', damaged.slice(0, 2));
+    await mkdir(store, { recursive: true });
+    await writeFile(path.join(store, damaged.slice(2)), 'corrupt loose object');
+    assert.throws(() => sourceHistorySkip(shallow, [damaged]), /git|corrupt|inflate/iu);
+  });
+});
+
+test('symlink setup reports fixture mistakes instead of skipping a check', async t => {
+  await assert.rejects(createFixtureSymlink(t, null, 'link', 'dir'), { code: 'ERR_INVALID_ARG_TYPE' });
 });

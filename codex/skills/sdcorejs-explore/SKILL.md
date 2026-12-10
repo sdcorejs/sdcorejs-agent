@@ -154,7 +154,7 @@ Detection signals:
 - `sdcorejs-agent-authoring-repo`: root contains `AGENTS.md`,
   `MIRROR_POLICY.md`, `skills/shared/workflow/explore.md`,
   `scripts/sync-skills.mjs`, and package name `sdcorejs-agent`.
-- `skill-pack-authoring-repo`: root contains source `skills/**`, `../_refs/**`,
+- `skill-pack-authoring-repo`: root contains source `skills/**`, `_refs/**`,
   generated mirrors, or mirror policy for an agent skill pack.
 - `target-project`: root is the user's app/site/system target and not an
   authoring repo.

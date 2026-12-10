@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-git
-description: Git artifact workflow. Use for commit/save changes, create PR, push verified branch, changelog, release notes, diff since tag, or PR text. An explicit worktree request is a compatibility handoff to the orchestration workspace-isolation contract, not a Git artifact mode. Do not use for readiness/ship gates; use sdcorejs-ship first. Runtime-localized.
+description: Git artifact workflow. Use for commit/save changes, create PR, push verified branch, create or push a Git tag, changelog, release notes, diff since tag, or PR text. An explicit worktree request is a compatibility handoff to the orchestration workspace-isolation contract, not a Git artifact mode. Do not use for readiness/ship gates; use sdcorejs-ship first. Runtime-localized.
 metadata:
   author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---
@@ -24,6 +24,7 @@ One skill for Git artifacts:
 - push a verified branch
 - open or update a pull request
 - write release notes or CHANGELOG entries
+- create a local tag or publish one explicitly selected tag
 
 Readiness and final delivery gates live in `sdcorejs-ship`.
 
@@ -44,10 +45,11 @@ submodules, load `../_refs/shared/git-closure-contract.mjs`; it verifies approve
 |---|---|---|
 | `commit` | "commit", "commit changes", "save changes" | one scoped Conventional Commit |
 | `pr` | "create PR", "open PR", "gh pr create", "PR text" | pushed current branch plus PR URL or local PR draft |
+| `tag` | "create a tag", "tag this commit", "push tag v1.4.0 to origin" | requested local ref or one verified remote tag |
 | `changelog` | "write changelog", "update CHANGELOG", "release notes", "what changed since vX.Y.Z" | Keep a Changelog entry plus semver recommendation |
 
 If multiple modes match, choose the narrowest explicit artifact request:
-`commit`, `pr`, and `changelog` are artifact modes; readiness,
+`commit`, `pr`, `changelog`, and `tag` are artifact modes; readiness,
 delivery, dependency updates, release readiness, and "is this ready" belong to
 `sdcorejs-ship`.
 
@@ -55,7 +57,7 @@ An explicit worktree/isolation request is not an artifact mode. Forward it to
 the canonical `workspace.isolate` owner in
 `../_refs/orchestration/workspace-isolation.md`, then return the resulting
 workspace identity to the execution caller. Do not perform commit, PR, push, or
-changelog work during that handoff.
+changelog or tag work during that handoff.
 
 ## Mode Precedence Guard
 
@@ -133,8 +135,8 @@ protected branch.
 
 ## Secret Redaction Protocol
 
-Run secret screening before printing diff details, commit messages, PR bodies,
-or changelog excerpts.
+Before showing Git output, screen the selected paths. From each repository root, run `node <pack-root>/_refs/shared/git-secret-screening.mjs` after staging and immediately before commit. Record its index snapshot with the closure ledger. Rescreen after index changes and stop for findings, an unexpected snapshot or a mismatched path set.
+For PRs run the same helper with `<merge-base-SHA> <verified-head-SHA>` to scan the committed difference, including renamed destinations. Recheck both endpoints before handoff. Screen each changed submodule in its own root.
 
 Rules:
 
@@ -336,7 +338,7 @@ Scope hints:
 - `skills/shared/workflow/review.md` -> `review`
 - `skills/shared/` -> `shared`
 - `skills/orchestration/` -> `orchestration`
-- `../_refs/orchestration/` -> `orchestration`
+- `_refs/orchestration/` -> `orchestration`
 - `.github/` -> `github`
 - `.claude/` -> `claude`
 - mixed concerns -> omit scope or use the smallest honest shared parent
@@ -456,19 +458,12 @@ update release notes:
 - surface untyped commits, breaking changes, and security-adjacent fixes for human review.
 
 Do not tag, push tags, bump versions, create GitHub releases, or create release
-artifacts beyond changelog/release-note files unless the user
-explicitly requested and approved that release operation after verification.
+artifacts beyond changelog/release-note files in changelog mode. Handle an
+explicit tag request in tag mode after verification.
 
-## Release/Tag Safety
+## Mode: tag
 
-If release or tag behavior is mentioned:
-
-- Do not create tags by default.
-- Do not push tags by default.
-- Do not bump versions by default.
-- Do not create GitHub releases by default.
-- Delegate release readiness to `sdcorejs-ship` or a dedicated release workflow when present.
-- Only create release/tag artifacts after explicit user approval and clean verification evidence.
+Follow the tag workflow in `../_refs/shared/git-disposition.md`. Use separate `local-tag` and `push-tag` approvals for the exact commit, tag name, kind and applicable push destination. Use `sdcorejs-ship (release-ready mode)` for missing or stale readiness evidence. Version bumps, GitHub releases and package publication need their own authority.
 
 ## Rules
 
