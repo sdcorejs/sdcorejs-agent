@@ -42,7 +42,9 @@
         "_refs/simplify/before-writing-code.md",
         "_refs/shared/project-context.md",
         "_refs/shared/tasklist.md",
-        "_refs/shared/finish-gate.md"
+        "_refs/shared/finish-gate.md",
+        "_refs/harness/communication-handoff.md",
+        "_refs/harness/implementation-completion.md"
       ],
       "context_contracts": [
         {
@@ -74,7 +76,8 @@
         "_refs/shared/artifact-lifecycle.md",
         "skills/shared/sdlc/02-spec.md",
         "_refs/sdlc/spec-review-and-approval.md",
-        "_refs/harness/communication-economy.md"
+        "_refs/harness/communication-economy.md",
+        "_refs/harness/communication-handoff.md"
       ],
       "context_contracts": [
         {
@@ -115,7 +118,9 @@
         "_refs/shared/artifact-lifecycle.md",
         "skills/shared/sdlc/04-execute-plan.md",
         "_refs/shared/finish-gate.md",
-        "_refs/harness/communication-economy.md"
+        "_refs/harness/communication-economy.md",
+        "_refs/harness/communication-handoff.md",
+        "_refs/harness/implementation-completion.md"
       ],
       "context_contracts": [
         {
@@ -151,7 +156,8 @@
         "_refs/shared/tasklist.md",
         "skills/shared/workflow/review.md",
         "_refs/shared/review-code.md",
-        "_refs/harness/communication-economy.md"
+        "_refs/harness/communication-economy.md",
+        "_refs/harness/communication-handoff.md"
       ],
       "context_contracts": [
         {
@@ -194,7 +200,10 @@
         "_refs/orchestration/tail/branch-ready.md",
         "_refs/orchestration/tail/ship-context.md",
         "_refs/shared/test-context.md",
-        "_refs/harness/communication-economy.md"
+        "_refs/harness/communication-economy.md",
+        "_refs/harness/communication-handoff.md",
+        "_refs/shared/artifact-closure.md",
+        "_refs/shared/convergence-contract.md"
       ],
       "context_contracts": [
         {
@@ -255,7 +264,9 @@
         "_refs/shared/review-security.md",
         "skills/shared/workflow/ship.md",
         "skills/shared/workflow/git.md",
-        "_refs/harness/communication-economy.md"
+        "_refs/harness/communication-economy.md",
+        "_refs/harness/communication-handoff.md",
+        "_refs/shared/artifact-closure.md"
       ],
       "context_contracts": [
         {
@@ -303,7 +314,8 @@
         "_refs/shared/test-context.md",
         "_refs/shared/artifact-lifecycle.md",
         "_refs/shared/documentation-layout.md",
-        "_refs/harness/communication-economy.md"
+        "_refs/harness/communication-economy.md",
+        "_refs/harness/communication-handoff.md"
       ],
       "context_contracts": [
         {
@@ -353,7 +365,8 @@
       "capability_status": "unknown",
       "current_jit_paths": [
         "_refs/harness/capability-contract.json",
-        "_refs/harness/communication-economy.md"
+        "_refs/harness/communication-economy.md",
+        "_refs/harness/communication-handoff.md"
       ],
       "context_contracts": [
         {

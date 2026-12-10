@@ -122,3 +122,35 @@ test('help names each operation and gives its JSON input shape', () => {
     assert.ok(operation.stdout.includes(name));
   }
 });
+
+test('Ship runs the same convergence and handoff checks as the direct APIs', async () => {
+  const { convergenceFixture } = await import('../../authoring/evals/run-deterministic.mjs');
+  const { evaluateConvergence, evaluateConvergenceHandoff } = await import('../../_refs/shared/convergence-contract.mjs');
+  const inputs = [convergenceFixture(), {}];
+  for (const input of inputs) {
+    const expected = evaluateConvergence(input);
+    const result = cli(['convergence', '--input', '-'], JSON.stringify(input));
+    assert.equal(result.status, expected.status === 'CONVERGED' && expected.fresh ? 0 : 1);
+    assert.deepEqual(JSON.parse(result.stdout), expected);
+  }
+  const handoff = cli(['convergence-handoff', '--input', '-'], '{}');
+  assert.equal(handoff.status, 1);
+  assert.deepEqual(JSON.parse(handoff.stdout), evaluateConvergenceHandoff({}));
+});
+
+test('a fresh convergence receipt passes branch-ready and a stale checkout fails', async () => {
+  const { convergenceFixture } = await import('../../authoring/evals/run-deterministic.mjs');
+  const { createConvergenceReceiptArtifact, evaluateConvergence } = await import('../../_refs/shared/convergence-contract.mjs');
+  const input = convergenceFixture();
+  const result = evaluateConvergence(input);
+  const emitted = cli(['convergence-receipt', '--input', '-'], JSON.stringify(input));
+  assert.equal(emitted.status, 0, emitted.stderr);
+  const receipt = JSON.parse(emitted.stdout);
+  assert.deepEqual(receipt, createConvergenceReceiptArtifact(input));
+  const current = { ...result.source_identity, mode: input.mode, change_ref: input.change_ref };
+  const check = () => cli(['convergence-handoff', '--input', '-'], JSON.stringify({ result, receipt, current }));
+  assert.equal(check().status, 0);
+  current.revision = 'd'.repeat(40);
+  assert.equal(check().status, 1);
+  assert.equal(cli(['convergence-receipt', '--input', '-'], '{}').status, 1);
+});
