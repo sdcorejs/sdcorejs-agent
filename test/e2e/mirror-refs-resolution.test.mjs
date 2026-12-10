@@ -80,13 +80,15 @@ function bootstrapContext(env, plugin = path.join(ROOT, 'plugin')) {
 }
 
 function assertBootstrapRefs(context, plugin) {
-  const pluginPath = `${realpathSync(plugin).replaceAll('\\', '/')}/`;
+  // Windows TEMP may contain an 8.3 alias; the hook emits the native long path.
+  const pluginPath = `${realpathSync.native(plugin).replaceAll('\\', '/')}/`;
   assert.match(context, /sdcorejs-using-skills/u);
   assert.ok(!context.includes('../../_refs/'), 'bootstrap still has relative refs');
   const refs = [...context.matchAll(/_refs\/([A-Za-z0-9_][A-Za-z0-9_./-]*)/gu)];
   assert.ok(refs.length > 0, 'the bootstrap must expose concrete references');
   for (const match of refs) {
-    assert.equal(context.slice(match.index - pluginPath.length, match.index), pluginPath, match[0]);
+    const pathStart = context.lastIndexOf('`', match.index) + 1;
+    assert.equal(context.slice(pathStart, match.index), pluginPath, match[0]);
     const ref = match[1].replace(/\.+$/u, '');
     assert.ok(existsSync(path.join(plugin, '_refs', ref)), ref);
   }
@@ -106,6 +108,8 @@ test('bootstrap validates concrete references when the installed plugin path con
   cpSync(path.join(ROOT, 'plugin'), install, { recursive: true });
   const context = bootstrapContext(process.env, install);
   assertBootstrapRefs(context, install);
+  const wrongRoot = context.replace(/`([^`\n]+\/_refs\/shared\/session-authority\.md)`/u, '`/unrelated$1`');
+  assert.throws(() => assertBootstrapRefs(wrongRoot, install), /session-authority\.md/u);
   assert.throws(() => assertBootstrapRefs(context.replaceAll('/_refs/shared/session-authority.md', '/_refs/shared/missing-fixture.md'), install), /missing-fixture\.md/);
 });
 
