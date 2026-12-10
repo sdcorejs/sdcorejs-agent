@@ -6,7 +6,7 @@
 
 ## Required Runtime Context
 
-The example shows the identity and evidence for a planned fix. For a direct fix, set
+This example illustrates a planned fix in a fictional orders service. For a direct fix, set
 `approved_plan_step: null` and supply the host-derived `direct_authorization`
 (source `explicit-user-request`, request ID, owner repository ID, allowed paths,
 source revision and fingerprint, and `bounded_low_risk: true`). At completion
@@ -14,7 +14,6 @@ pass the exact `attempt_context` returned for that request plus the observed
 `post_fix_changed_paths` and current passing evidence. For a flaky fix,
 `retry_evidence.consecutive_post_fix_passes` must be at least three. For
 diagnosis use `intent: diagnose-only` and keep writes disabled.
-
 
 Every debug session builds a redacted `debug_context` for its exact consumer.
 Pass it through `context.pass`; do not echo the full block in the user-facing
@@ -54,49 +53,53 @@ debug_context:
     status: current
     result: PASSED
   debug_mode: failing-test
-  bug_class: null-or-undefined | async-race | state-lifecycle | validation | permission-authz | authentication | routing | database-query | transaction-consistency | serialization-deserialization | caching-staleness | timezone-locale | dependency-version | configuration | environment | network-third-party | type-contract | test-contract | performance-regression | memory-leak | unknown
-  stack_profile: core-ui-angular | legacy-core-ui-angular | plain-angular | sdcorejs-nestjs | plain-nestjs | nextjs-build-website | plain-nextjs | react-vite | react-cra | react-next-generic | node-general | general
-  repro_status: local-confirmed | evidence-confirmed | flaky-confirmed | blocked
-  observed:
-  expected:
-  root_cause:
+  bug_class: null-or-undefined
+  stack_profile: plain-nestjs
+  repro_status: local-confirmed
+  observed: Listing orders for a new account raised a TypeError.
+  expected: An account with no orders returns an empty list.
+  root_cause: The service mapped an undefined repository result before applying the empty-list default.
   root_hypothesis_id: H1
-  confidence: high | medium | low
-  files_touched:
-    - path
+  confidence: high
+  files_touched: [src/orders.ts]
   diagnostic_instrumentation:
-    added:
-    removed:
-    remaining:
+    added: []
+    removed: []
+    remaining: []
   regression_tests:
-    added:
-    updated:
-    delegated_to_sdcorejs_test:
+    added: []
+    updated: []
+    delegated_to_sdcorejs_test: false
   commands_run:
-    - command:
-      result:
-      exit:
-      notes:
+    - command: npm test -- --runInBand test/orders.spec.ts
+      result: FAILED
+      exit: 1
+      notes: The existing new-account regression reproduced the TypeError before the fix.
+    - command: npm test -- --runInBand test/orders.spec.ts
+      result: PASSED
+      exit: 0
+      notes: The same case returned an empty list after the fix.
   commands_skipped:
-    - command_or_probe:
-      reason:
-  package_manager:
-  environment:
+    - command_or_probe: npm run test:e2e
+      reason: The integration database was unavailable locally.
+  package_manager: npm
+  environment: Local Node.js 22 on Linux with a stubbed orders repository.
   secret_redaction:
-    applied: true | false
-    notes:
+    applied: false
+    notes: The fixture used synthetic account and order data.
   verification:
-    original_repro:
-    focused_regression:
-    broader_checks:
-    flaky_retry_summary:
+    original_repro: The new-account case now returns an empty list.
+    focused_regression: The existing orders service suite passed.
+    broader_checks: Integration suite skipped pending database access.
+    flaky_retry_summary: Not applicable to this deterministic failure.
   ship_handoff:
-    needed: true | false
-    reason:
+    needed: true
+    reason: Review the integration-suite gap before claiming delivery readiness.
 ```
 
 ## Rules
 
+- Use the classification values in Step 1 of `sdcorejs-debug` for `debug_mode`, `bug_class`, `stack_profile` and `repro_status`. Record `confidence` as `high`, `medium` or `low`.
 - Do not include secrets, PII, raw production payloads, or full secret-bearing
   lines.
 - `commands_run` must contain only commands that actually ran.
