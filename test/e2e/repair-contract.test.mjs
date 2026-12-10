@@ -640,7 +640,7 @@ test('correct external feedback is verified before tier selection and exact re-v
   assert.equal(integrated.repair_authorized, true, integrated.blockers.join('\n'));
 });
 
-test('signed review assessment binds conflicts, change kind, and migration decision identity', () => {
+test('hash-bound review assessment binds conflicts, change kind, and migration decision identity', () => {
   const conflictMutation = structuredClone(externalFeedback());
   conflictMutation.verification.conflicts = [{
     kind: 'approved-architecture',
@@ -779,7 +779,7 @@ test('incorrect feedback returns evidence-backed technical pushback without edit
   assert.deepEqual(result.pushback.evidence_refs, ['test/approval.test.ts#L88']);
 });
 
-test('external feedback rejects fabricated repository evidence and malformed top-level input', () => {
+test('external feedback rejects evidence absent from its snapshot and malformed top-level input', () => {
   assert.doesNotThrow(() => evaluateExternalReviewFeedback(null));
   assert.equal(evaluateExternalReviewFeedback(null).valid, false);
 
@@ -1085,7 +1085,7 @@ test('migration and write authority resolve verified artifacts instead of inline
   assert.equal(resolved.status, 'resolved', resolved.blockers.join('\n'));
 });
 
-test('repair evidence is revision-bound, changes are nonempty, and test integrity is independently compared', () => {
+test('repair evidence is revision-bound, changes are nonempty, and test integrity checks assertion identities', () => {
   const feedback = externalFeedback({
     verification: {
       ...externalFeedback().verification,
@@ -1133,7 +1133,24 @@ test('repair evidence is revision-bound, changes are nonempty, and test integrit
   assert.match(weakened.blockers.join(' '), /assertion.*removed|weaken/iu);
 });
 
-test('repository snapshots and command receipts defeat co-mutated repair projections', () => {
+test('a caller-created command receipt can match every binding without proving execution', () => {
+  const input = contract({
+    artifact_provenance: 'verified',
+    attempts: [repairAttempt({ verification_command: 'fixture-command-never-executed' })],
+  });
+  const result = evaluateRepairContract(input);
+  assert.equal(result.status, 'resolved', result.blockers.join(' '));
+  assert.equal(result.artifact_provenance, 'not-checked');
+});
+
+test('a caller-created review assessment cannot authenticate its verifier', () => {
+  const input = externalFeedback({ artifact_provenance: 'verified' });
+  const result = evaluateExternalReviewFeedback(input);
+  assert.equal(result.valid, true, result.blockers.join(' '));
+  assert.equal(result.artifact_provenance, 'not-checked');
+});
+
+test('repair rejects inconsistent projections and modified command receipt bytes', () => {
   const statusMutation = contract();
   statusMutation.attempts[0].validation_result = 'FAILED';
   const statusResult = evaluateRepairContract(statusMutation);

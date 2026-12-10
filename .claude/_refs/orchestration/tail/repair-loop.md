@@ -207,9 +207,8 @@ evidence:
 Before a write, the finding declares `repair_scope_paths`; every changed path
 must be canonical and fall inside the intersection of those paths,
 `repair_source.file_scope`, and owner `allowed_paths`. Approval references are
-`{artifact_ref, approval_hash}` entries resolved only from the trusted
-`approval_artifacts` loader and verified with the canonical approved-artifact
-hash contract. Owner approval binds actor, finding, base revision, repository,
+`{artifact_ref, approval_hash}` entries resolved from the supplied
+`approval_artifacts` collection and checked against the canonical hash. Owner approval binds actor, finding, base revision, repository,
 and scope. A `confirm` tier also requires `explicit-confirmation`; a
 `user-decision` tier requires an `owner-decision`. Public-contract migration
 approval must resolve to an approved `path#D-###` artifact whose decision ID and
@@ -222,19 +221,37 @@ repaired evidence bound to result revision/path/locator/hash. `test_integrity`
 uses pre/post contract hashes and stable assertion IDs; changed test paths must
 match it exactly, and removing any prior assertion blocks the repair.
 
-All revisions, paths, locators, and file hashes resolve through a canonical
-`repair-repository-snapshot:v1` artifact from the trusted evidence loader. Each
-external classification also resolves `repair-review-assessment:v1`; caller
-booleans cannot replace the independent verifier's finding, revision, evidence,
-normalized conflicts, proposed-change kind, migration-decision identity, or
-re-verification binding. Conflict reordering is normalized, while conflict
-removal, kind relabeling, or decision substitution invalidates the assessment.
-Each
-attempt also resolves a canonical `repair-command-receipt:v1` artifact from the
-trusted command runner. Its exit code derives `PASSED` or `FAILED` and it binds
-the exact command, change manifest, repaired evidence, contract hashes, test
-paths, and assertion IDs. The attempt projection cannot override either
-receipt.
+The contract checks revisions, paths, locators and file hashes against a
+`repair-repository-snapshot:v1` artifact. A `repair-review-assessment:v1`
+artifact binds the finding, revision, evidence, normalized conflicts, proposed
+change kind, migration decision and re-verification command. An attempt's
+`repair-command-receipt:v1` binds the command, reported exit code, change
+manifest, repaired evidence, contract hashes, test paths and assertion IDs.
+Changing a bound value without updating its receipt fails validation.
+
+### Runtime source checks
+
+The caller supplies the artifact arrays. Anyone who can construct an artifact
+can set its producer label and calculate a matching SHA-256 hash.
+`trusted-repository-snapshot`, `independent-review-verifier` and
+`trusted-command-runner` are self-declared labels. Both evaluators return
+`artifact_provenance: not-checked`. Treat `write_eligible`, `repair_authorized`
+and `resolved` as results of the contract checks over the supplied inputs.
+
+Before relying on those results, the caller must verify the runtime source:
+
+- Confirm owner and tier approvals against the actual scoped approval in the
+  session or the owner's approval system.
+- Obtain the snapshot from the owner repository at the cited revision and
+  compare the file bytes and locators.
+- Obtain the assessment through the independent reviewer's session or repeat
+  the review against the cited evidence.
+- Observe the command, working directory, revision and exit code in the
+  execution tool or its authenticated run record. If needed, rerun the exact
+  command on the repaired revision.
+
+When a required source cannot be verified, record the missing evidence and
+keep the affected write or resolution pending.
 
 Compatibility mapping:
 
@@ -546,7 +563,7 @@ those gates with any verification deferral recorded.
 - Use package-manager and script discovery instead of hardcoded commands.
 - Keep passes small and reversible.
 - Require typed, scoped approval artifacts for confirm and user-decision fixes.
-- Prove test integrity from pre/post contract hashes and assertion identities.
+- Compare pre/post contract hashes and assertion identities against the observed test changes.
 
 ### MUST NOT
 
