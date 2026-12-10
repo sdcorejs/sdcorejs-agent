@@ -1,8 +1,9 @@
 ---
 name: sdcorejs-simplify
 description: >-
+  Use to simplify, refine or clean up changed code in a scoped refactor.
   Before editing production code, trace callers and tests. Keep and rerun existing
-  tests. Reuse compatible behavior in the narrowest owner. Use for scoped refactors.
+  tests. Reuse compatible behavior in the narrowest owner.
 required-actions: artifact.read, artifact.write, context.pass, verification.run, progress.create, progress.update, user.choose
 ---
 

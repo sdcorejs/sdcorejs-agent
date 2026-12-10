@@ -30,6 +30,11 @@ function mirrorRefProblems(text, skillDir) {
     if (!/^[A-Za-z0-9<{*]/u.test(match[1])) continue; // a mention such as "contains `_refs/`" is not a path
     const prefix = text.slice(Math.max(0, match.index - 9), match.index);
     if (prefix.endsWith('>/')) continue; // anchored by an explicit placeholder root such as <skill-pack-root>/_refs/
+    const scopeExample = ref === '**' || text.slice(match.index + match[0].length).startsWith('` ->');
+    if (scopeExample) {
+      if (prefix.endsWith('../')) problems.push(`Repository scope was rewritten: ${ref}`);
+      continue;
+    }
     if (!prefix.endsWith('../../') || prefix.endsWith('../../../')) {
       problems.push(`\`_refs/${ref}\` is not written as ../../_refs/ (found "${prefix.slice(-6)}")`);
       continue;
@@ -78,6 +83,29 @@ function bootstrapContext(env, plugin = path.join(ROOT, 'plugin')) {
   const output = JSON.parse(result.stdout);
   return output.additional_context ?? output.hookSpecificOutput?.additionalContext ?? output.additionalContext;
 }
+
+test('installed repo scope examples remain rooted while package references resolve', () => {
+  for (const layout of [...CLAUDE_LAYOUTS, 'codex/skills']) {
+    const explore = read(`${layout}/sdcorejs-explore/SKILL.md`);
+    const git = read(`${layout}/sdcorejs-git/SKILL.md`);
+    assert.ok(explore.includes('source `skills/**`, `_refs/**`'), layout);
+    assert.ok(git.includes('`_refs/orchestration/` -> `orchestration`'), layout);
+    const prefix = layout === 'codex/skills' ? '../' : '../../';
+    assert.ok(explore.includes(prefix + '_refs/shared/runtime-protocols.md'), layout);
+  }
+});
+
+test('simplify advertises refactoring intent and bootstrap supplies its own before-code rule', t => {
+  for (const layout of [...CLAUDE_LAYOUTS, 'codex/skills']) {
+    const desc = parseYaml(read(`${layout}/sdcorejs-simplify/SKILL.md`).split('---')[1]).description;
+    assert.match(desc, /^Use.{0,25}simplify.*refine.*clean up.*changed code/i);
+  }
+  const isolated = mkdtempSync(path.join(tmpdir(), 'sdcorejs bootstrap '));
+  t.after(() => rmSync(isolated, { recursive: true, force: true }));
+  cpSync(path.join(ROOT, 'plugin/hooks'), path.join(isolated, 'hooks'), { recursive: true });
+  cpSync(path.join(ROOT, 'plugin/skills/sdcorejs-using-skills'), path.join(isolated, 'skills/sdcorejs-using-skills'), { recursive: true });
+  assert.match(bootstrapContext(process.env, isolated), /Before editing production code, trace callers and tests/);
+});
 
 function assertBootstrapRefs(context, plugin) {
   // Windows TEMP may contain an 8.3 alias; the hook emits the native long path.
