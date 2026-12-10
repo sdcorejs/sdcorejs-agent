@@ -22,6 +22,8 @@ export const ITEM_ROUTES: readonly RouteAuditRecord[] = [
 {{/MUTATIONS}}
 ];
 
+const readOnlyMethods = new Set<RouteAuditRecord['method']>(['GET', 'HEAD', 'OPTIONS']);
+
 export function auditItemControllerRoutes(): RouteAuditRecord[] {
   const prototype = ItemController.prototype as unknown as Record<string, unknown>;
   return Object.getOwnPropertyNames(prototype).flatMap((name) => {
@@ -46,7 +48,7 @@ export function auditItemControllerRoutes(): RouteAuditRecord[] {
       permission: Reflect.getMetadata(PERMISSION, handler) ?? '',
       validators: Object.values(args).flatMap((argument) => argument.pipes ?? [])
         .map((pipe) => (pipe as { constructor?: { name?: string } }).constructor?.name ?? 'unknown'),
-      mutation: method !== 'GET',
+      mutation: !readOnlyMethods.has(method),
     }];
   });
 }

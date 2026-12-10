@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
-import { Delete, Patch, RequestMapping, RequestMethod, SetMetadata } from '@nestjs/common';
+import { All, Delete, Head, Options, Patch, RequestMapping, RequestMethod, SetMetadata } from '@nestjs/common';
 import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 import { Protected } from '../../src/auth/policy';
 import { ItemController } from '../../src/items/item.controller';
@@ -32,7 +32,9 @@ function addAuditFixture(t: TestContext, handler: () => void) {
   t.after(() => { Reflect.deleteProperty(ItemController.prototype, 'auditFixture'); });
 }
 
-for (const [method, decorate] of [['DELETE', Delete], ['PATCH', Patch]] as const) {
+for (const [method, decorate] of [
+  ['DELETE', Delete], ['PATCH', Patch], ['ALL', All], ['HEAD', Head], ['OPTIONS', Options],
+] as const) {
   test(`route audit rejects an unprotected ${method} handler`, (t) => {
     class Fixture {
       @decorate('audit-fixture')
@@ -58,7 +60,11 @@ for (const [method, value] of Object.entries(RequestMethod)) {
     assert.equal(route.method, method);
     assert.equal(route.protected, true);
     assert.equal(route.permission, 'items:read');
-    assert.equal(route.mutation, method !== 'GET');
+    assert.equal(route.mutation, !['GET', 'HEAD', 'OPTIONS'].includes(method));
+    assert.throws(assertDeclaredRoutes, {
+      code: 'ERR_ASSERTION',
+      message: new RegExp(`${method} /items/audit-fixture`),
+    });
   });
 }
 
