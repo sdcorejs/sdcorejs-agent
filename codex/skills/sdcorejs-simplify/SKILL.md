@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-simplify
-description: Before editing production code, trace callers and tests. Keep and rerun existing tests. Reuse compatible behavior in the narrowest owner. Use for scoped refactors.
+description: Use to simplify, refine or clean up changed code in a scoped refactor. Before editing production code, trace callers and tests. Keep and rerun existing tests. Reuse compatible behavior in the narrowest owner.
 metadata:
   author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
   tags: refactoring
