@@ -1,6 +1,7 @@
+import { createFixtureSymlink } from './support/host-prerequisites.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { access, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { access, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -234,7 +235,7 @@ test('dirty, locked and unmerged registered worktrees are retained', async t => 
 test('measurement is bounded and never follows a dependency symlink', async t => {
   const { root, tree } = await fixture(t);
   const elsewhere = path.join(root, 'private'); await mkdir(elsewhere); await writeFile(path.join(elsewhere, 'secret'), 'private');
-  await symlink(elsewhere, path.join(tree, 'node_modules', 'external'), 'dir');
+  if (!await createFixtureSymlink(t, elsewhere, path.join(tree, 'node_modules', 'external'), 'dir')) return;
   const result = await auditResources({ root, target_ref: 'refs/heads/main', measure: true, max_entries: 1 });
   assert.equal(result.coverage, 'partial');
   const finding = result.findings.find(f => f.identity === tree);
@@ -296,8 +297,12 @@ test('worktree and branch count budgets disclose incomplete coverage', async t =
 });
 
 test('linked roots and malformed/duplicate CLI switches cannot widen audit scope', async t => {
-  const { root, base } = await fixture(t); const alias = path.join(base, 'alias'); await symlink(root, alias, 'dir');
-  await assert.rejects(auditResources({ root: alias, target_ref: 'refs/heads/main' }), /EXACT_PHYSICAL_GIT_ROOT_REQUIRED/u);
+  const { root, base } = await fixture(t);
+  await t.test('linked roots cannot widen audit scope', async linkTest => {
+    const alias = path.join(base, 'alias');
+    if (!await createFixtureSymlink(linkTest, root, alias, 'dir')) return;
+    await assert.rejects(auditResources({ root: alias, target_ref: 'refs/heads/main' }), /EXACT_PHYSICAL_GIT_ROOT_REQUIRED/u);
+  });
   for (const extra of [['--root', root], ['--measure', 'yes'], ['--max-entries', '-1'], ['--scope', '..'], ['--out', root]]) {
     await assert.rejects(runCleanupCli(['resource-audit', '--root', root, '--target', 'refs/heads/main', ...extra]));
   }

@@ -1,7 +1,8 @@
+import { createFixtureSymlink } from './support/host-prerequisites.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
-import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -74,10 +75,14 @@ test('native instruction target normalization preserves unsafe-path rejection', 
 
 test('instruction discovery changes fingerprints and never reads sibling or symlinked secrets', async t => {
   const root = await fixture(t, { 'AGENTS.md': 'Initial rule.', 'src/a.ts': '', '.env': 'SECRET=fixture-only-do-not-read' });
-  await symlink(path.join(root, '.env'), path.join(root, 'CLAUDE.md'));
+  await t.test('symlinked secrets stay outside instruction discovery', async linkTest => {
+    if (!await createFixtureSymlink(linkTest, path.join(root, '.env'), path.join(root, 'CLAUDE.md'))) return;
+    const linked = (await assembleProjectContext({ root, explicitFiles: ['src/a.ts'] })).project_context.instructions;
+    assert.ok(linked.findings.some(item => item.code === 'INSTRUCTION_SYMLINK_SKIPPED'));
+    assert.ok(!JSON.stringify(linked).includes('fixture-only-do-not-read'));
+  });
   const before = (await assembleProjectContext({ root, explicitFiles: ['src/a.ts'] })).project_context.instructions;
   assert.ok(before, 'instruction discovery is required');
-  assert.ok(before.findings.some(item => item.code === 'INSTRUCTION_SYMLINK_SKIPPED'));
   assert.ok(!JSON.stringify(before).includes('fixture-only-do-not-read'));
   await writeFile(path.join(root, 'AGENTS.md'), 'Changed rule.');
   const after = (await assembleProjectContext({ root, explicitFiles: ['src/a.ts'] })).project_context.instructions;
@@ -103,14 +108,18 @@ test('nested host rules are scoped to target ancestors and linked directories ar
     '.claude/rules/base.md': 'Base rule.',
     'linked-rule-target/secret.md': 'Never read this through a symlink.',
   });
-  await symlink(path.join(root, 'linked-rule-target'), path.join(root, '.claude/rules/linked'), 'dir');
+  await t.test('linked rule directories are reported', async linkTest => {
+    if (!await createFixtureSymlink(linkTest, path.join(root, 'linked-rule-target'), path.join(root, '.claude/rules/linked'), 'dir')) return;
+    const linked = await collectProjectInstructions(root, { targetPaths: ['apps/web/src/new.ts'] });
+    assert.ok(linked.findings.some(item => item.code === 'INSTRUCTION_SYMLINK_SKIPPED' && item.path === '.claude/rules/linked'));
+    assert.ok(!linked.sources.some(item => item.path.includes('secret.md')));
+  });
   const result = await collectProjectInstructions(root, { targetPaths: ['apps/web/src/new.ts'] });
   const paths = result.sources.map(item => item.path);
   assert.ok(paths.includes('apps/web/.claude/CLAUDE.md'));
   assert.ok(paths.includes('apps/web/.claude/rules/ui.md'));
   assert.ok(paths.includes('apps/web/.cursor/rules/ui.mdc'));
   assert.ok(!paths.includes('apps/api/.claude/rules/api.md'));
-  assert.ok(result.findings.some(item => item.code === 'INSTRUCTION_SYMLINK_SKIPPED' && item.path === '.claude/rules/linked'));
   assert.ok(!paths.some(item => item.includes('secret.md')));
 });
 
@@ -164,11 +173,15 @@ test('Claude-only onboarding proposes AGENTS without treating discovery as migra
 
 test('onboarding does not propose Claude consolidation for other providers or symlinked instructions', async t => {
   const root = await fixture(t, { 'AGENTS.md': 'Human rules.\n', 'GEMINI.md': 'Other host.\n', '.env': 'SECRET=fixture-only' });
-  await symlink(path.join(root, '.env'), path.join(root, 'CLAUDE.md'));
-  const result = await collectProjectInstructions(root);
-  assert.deepEqual(result.consolidation_candidates, []);
-  assert.ok(result.findings.some(item => item.code === 'INSTRUCTION_SYMLINK_SKIPPED'));
-  assert.ok(!JSON.stringify(result).includes('fixture-only'));
+  const unlinked = await collectProjectInstructions(root);
+  assert.deepEqual(unlinked.consolidation_candidates, []);
+  await t.test('a linked provider file remains ineligible', async linkTest => {
+    if (!await createFixtureSymlink(linkTest, path.join(root, '.env'), path.join(root, 'CLAUDE.md'))) return;
+    const result = await collectProjectInstructions(root);
+    assert.deepEqual(result.consolidation_candidates, []);
+    assert.ok(result.findings.some(item => item.code === 'INSTRUCTION_SYMLINK_SKIPPED'));
+    assert.ok(!JSON.stringify(result).includes('fixture-only'));
+  });
 });
 
 async function runtimeDecision(input) {

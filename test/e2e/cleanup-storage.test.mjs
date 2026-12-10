@@ -52,6 +52,16 @@ test('storage inspection routes to cleanup while security review and teardown ke
   ]) assert.notEqual(dispatchPrompt(pack, prompt)?.name, 'sdcorejs-cleanup', prompt);
 });
 
+test('storage audit publishes its Windows runtime prerequisite and read-only fallback', async () => {
+  const source = await readFile(path.join(root, 'skills/shared/workflow/cleanup.md'), 'utf8');
+  const description = source.split('required-actions:')[0];
+  assert.match(description, /storage.audit.{0,80}CPython.{0,80}(?:every|all) platform/isu);
+  const guide = await readFile(path.join(root, '_refs/cleanup/storage-audit.md'), 'utf8');
+  assert.match(guide, /Windows.{0,100}CPython|CPython.{0,100}Windows/isu);
+  assert.match(guide, /native metadata tools.+missing coverage/isu);
+  await assert.rejects(runCleanupCli(['storage-audit', '--root', root]), /ABSOLUTE_PYTHON_REQUIRED/u);
+});
+
 test('storage CLI requires an explicitly selected absolute Python runtime', async () => {
   await assert.rejects(runCleanupCli(['storage-audit', '--root', root, '--python', 'python']), /ABSOLUTE_PYTHON_REQUIRED/u);
 });

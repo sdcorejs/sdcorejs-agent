@@ -1,3 +1,4 @@
+import { sourceHistorySkip } from './support/host-prerequisites.mjs';
 import assert from 'node:assert/strict';
 import { readFile, mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -265,8 +266,10 @@ test('routing preserves design, implementation, independent review and direct an
   assert.deepEqual(results.filter(({ pass }) => !pass), []);
 });
 
-test('UI/UX preserves the recorded inventory with the approved cleanup and Content deltas', async () => {
-  const baseline = execFileSync('git', ['ls-tree', '-r', '--name-only', '4fa58c66bc8b96c3ddcad887403d1eb9cfb5c8f4', 'skills'], { encoding: 'utf8', windowsHide: true });
+const baselineRevision = '4fa58c66bc8b96c3ddcad887403d1eb9cfb5c8f4';
+
+test('UI/UX preserves the recorded inventory with the approved cleanup and Content deltas', { skip: sourceHistorySkip(root, [baselineRevision]) }, async () => {
+  const baseline = execFileSync('git', ['ls-tree', '-r', '--name-only', baselineRevision, 'skills'], { cwd: root, encoding: 'utf8', windowsHide: true });
   const paths = baseline.trim().split('\n').filter((file) => file.endsWith('.md'));
   assert.equal(paths.length, 23, 'the historical UI/UX upgrade added no public skill');
   const currentPaths = pack.sourceSkills.map(({ path: skillPath }) => path.relative(fileURLToPath(root), skillPath).replaceAll('\\', '/'));

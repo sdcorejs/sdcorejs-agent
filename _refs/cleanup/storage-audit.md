@@ -31,7 +31,7 @@ paths, since short aliases are rejected rather than silently ignored.
 optional traversal budget; zero scans to completion. Output parents must exist;
 the CLI refuses an output inside the analyzed root, redirected parents or an
 existing report. It never accepts `--input` approvals for storage inspection.
-Use an existing trusted CPython 3.11-3.14; no runtime installation is implied.
+On Windows, Linux and macOS, use an existing trusted CPython 3.11-3.14; no runtime installation is implied.
 If unavailable, use supported native metadata tools and state missing coverage.
 Call scripts by paths resolved relative to this skill distribution, not CWD.
 

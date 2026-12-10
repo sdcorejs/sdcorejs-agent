@@ -1,3 +1,4 @@
+import { sourceHistorySkip } from './support/host-prerequisites.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync } from 'node:fs';
@@ -166,7 +167,7 @@ function pathStyleProblems(files) {
   return problems;
 }
 
-test('case-mirror-refs-unchanged: sources, codex mirrors and AGENTS.md outputs keep their own path style', () => {
+test('case-mirror-refs-unchanged: sources, codex mirrors and AGENTS.md outputs keep their own path style', { skip: sourceHistorySkip(ROOT) }, () => {
   const tracked = execFileSync('git', ['ls-files', '--', 'skills', 'codex/skills'], { cwd: ROOT, encoding: 'utf8', windowsHide: true })
     .split(/\r?\n/u).filter((file) => file.endsWith('.md'));
   assert.ok(tracked.length > 40);
