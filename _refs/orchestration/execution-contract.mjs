@@ -74,6 +74,47 @@ function assertArtifactKind(artifact, expectedKind) {
   }
 }
 
+function verifyRepositoryRevisions(plan, owners, current, legacy) {
+  if (current !== undefined && legacy !== undefined && !isDeepStrictEqual(current, legacy)) {
+    throw new Error('repository_revision_map and owner_revisions conflict');
+  }
+  const observed = current === undefined ? legacy : current;
+  if (!observed || typeof observed !== 'object' || Array.isArray(observed)) {
+    throw new TypeError('repository_revision_map must map repository identities to current Git revisions');
+  }
+
+  // Older snapshots pin the plan owner's HEAD via source_revision. This also
+  // covers upstream artifacts in that same repository at earlier revisions.
+  const rows = Object.hasOwn(plan, 'repository_revision_baseline')
+    ? plan.repository_revision_baseline
+    : [{ repository_id: plan.owner_repository_id, revision: plan.source_revision }];
+  if (!Array.isArray(rows)) throw new TypeError('repository_revision_baseline must be an array');
+  const approved = new Map();
+  for (const row of rows) {
+    requiredString(row?.repository_id, 'repository_revision_baseline repository_id');
+    if (typeof row.revision !== 'string' || !/^[a-f0-9]{40}$/u.test(row.revision)) {
+      throw new TypeError(`repository_revision_baseline needs a Git revision for ${row.repository_id}`);
+    }
+    if (approved.has(row.repository_id)) {
+      throw new Error(`repository_revision_baseline duplicates owner ${row.repository_id}`);
+    }
+    approved.set(row.repository_id, row.revision);
+  }
+  if (approved.get(plan.owner_repository_id) !== plan.source_revision) {
+    throw new Error('repository_revision_baseline must pin the plan owner at source_revision');
+  }
+  for (const owner of owners) {
+    if (!approved.has(owner)) throw new Error(`repository_revision_baseline missing owner ${owner}`);
+  }
+  for (const [owner, revision] of approved) {
+    const head = Object.hasOwn(observed, owner) ? observed[owner] : undefined;
+    if (revision !== head) {
+      throw new Error(`stale source for ${owner}: approved ${revision}, current ${head ?? '<missing>'}`);
+    }
+  }
+  return Object.fromEntries(approved);
+}
+
 function resolveApprovedPlanContext(plan, handoff, specHash) {
   const { metadata, approval_hash: hash } = verifyApprovedArtifact(plan);
   assertArtifactKind(plan, 'plan');
@@ -124,47 +165,6 @@ function resolveApprovedPlanContext(plan, handoff, specHash) {
     throw new Error('handoff plan_context does not match the verified approved plan_context');
   }
   return context;
-}
-
-function verifyRepositoryRevisions(plan, owners, current, legacy) {
-  if (current !== undefined && legacy !== undefined && !isDeepStrictEqual(current, legacy)) {
-    throw new Error('repository_revision_map and owner_revisions conflict');
-  }
-  const observed = current === undefined ? legacy : current;
-  if (!observed || typeof observed !== 'object' || Array.isArray(observed)) {
-    throw new TypeError('repository_revision_map must map repository identities to current Git revisions');
-  }
-
-  // Older snapshots pin the plan owner's HEAD via source_revision. This also
-  // covers upstream artifacts in that same repository at earlier revisions.
-  const rows = Object.hasOwn(plan, 'repository_revision_baseline')
-    ? plan.repository_revision_baseline
-    : [{ repository_id: plan.owner_repository_id, revision: plan.source_revision }];
-  if (!Array.isArray(rows)) throw new TypeError('repository_revision_baseline must be an array');
-  const approved = new Map();
-  for (const row of rows) {
-    requiredString(row?.repository_id, 'repository_revision_baseline repository_id');
-    if (typeof row.revision !== 'string' || !/^[a-f0-9]{40}$/u.test(row.revision)) {
-      throw new TypeError(`repository_revision_baseline needs a Git revision for ${row.repository_id}`);
-    }
-    if (approved.has(row.repository_id)) {
-      throw new Error(`repository_revision_baseline duplicates owner ${row.repository_id}`);
-    }
-    approved.set(row.repository_id, row.revision);
-  }
-  if (approved.get(plan.owner_repository_id) !== plan.source_revision) {
-    throw new Error('repository_revision_baseline must pin the plan owner at source_revision');
-  }
-  for (const owner of owners) {
-    if (!approved.has(owner)) throw new Error(`repository_revision_baseline missing owner ${owner}`);
-  }
-  for (const [owner, revision] of approved) {
-    const head = Object.hasOwn(observed, owner) ? observed[owner] : undefined;
-    if (revision !== head) {
-      throw new Error(`stale source for ${owner}: approved ${revision}, current ${head ?? '<missing>'}`);
-    }
-  }
-  return Object.fromEntries(approved);
 }
 
 export function prepareExecution({

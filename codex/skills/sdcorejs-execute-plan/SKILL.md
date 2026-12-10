@@ -70,18 +70,12 @@ plan body containing one matching schema-v1 context selects legacy compatibility
 The approval frontmatter version is independent. Return a missing, duplicate,
 malformed or mismatched block to the plan owner for a newly authorized snapshot.
 
-If the plan is missing or unapproved, route back to `sdcorejs-plan`.
-Before every write, `prepareExecution` MUST verify the approved spec,
-`approved_architecture` when required, approved plan, exact conditional parent
-graph, schema, hash, track, profile and artifact owner. Supply current HEADs
-from each participating Git root as `repository_revision_map`. `prepareExecution`
-checks every protected `repository_revision_baseline` row from plan approval,
-including spec, required architecture, plan, task/step and integration owners.
-`owner_revisions` is a compatible input alias. Supplying both requires equal
-maps. A single-owner snapshot without baseline rows uses the plan's protected
-`source_revision`. Missing pins for other owners require a superseding approved
-plan. Parent references retain each artifact's historical revision. Do not mutate approved
-artifacts to make execution pass.
+Return missing or unapproved plans to `sdcorejs-plan`. Before every write, `prepareExecution` verifies
+the spec, required architecture and plan, their exact parent graph, schemas, hashes, tracks, profiles and owners.
+Supply each participating Git root's HEAD in `repository_revision_map`. Its alias `owner_revisions` must agree if supplied together.
+Every protected `repository_revision_baseline` pin must match, including spec, architecture, plan, task, step and integration owners.
+Single-owner plans without pins use their protected `source_revision`. Missing cross-owner pins require a superseding approved plan.
+Parent references retain their historical revisions. Do not mutate approved artifacts to make execution pass.
 
 For each mutable plan step, resolve the current Git root and call
 `authorizePlanWrite`. The current repository must be the step's sole Git root
