@@ -165,8 +165,14 @@ Use an independent reviewer when available. Otherwise perform a separate owner
 read-only pass and record that limitation. Record the draft reference, mode,
 findings and disposition. Resolve blockers and repeat review after any edit.
 
-Call `resolveArchitectureApproval` with that review and decisions from the
-conversation. For `ask`, use the shared `_refs/shared/user-choice-prompt.md`
+Call `resolveArchitectureApproval` with the current `owner_repository_id`, bounded
+`scope_reference` and revision-specific `draft_reference`. Record those identities
+on the review. For an explicit Approve, supply an `approval` record from the user's
+response to that draft with the same three identities and its `instruction_reference`.
+For a delegation, supply the owner and scope from the original instruction, its
+`instruction_reference`, and the authorized decisions in `delegation.scope`.
+Source these records from the conversation, independently of the draft.
+For `ask`, use the shared `_refs/shared/user-choice-prompt.md`
 Approve / Change / Cancel template. For Change, revise the draft and review it
 again. After three revision rounds pause for scope direction. Cancel ends the
 handoff. Only `persist` permits creating the snapshot. Copy its

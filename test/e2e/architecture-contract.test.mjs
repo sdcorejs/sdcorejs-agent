@@ -1432,9 +1432,11 @@ test('the focused alias is part of the repository partition', async () => {
 
 test('architecture authority requires approval of the reviewed draft or an architecture-scoped instruction', async () => {
   const { resolveArchitectureApproval } = await import('../../_refs/shared/architecture-contract.mjs');
-  const review = { status: 'passed', draft_reference: 'draft#r2', mode: 'independent-read-only' };
-  const input = { draft_reference: 'draft#r2', review, revision_round: 1 };
-  const delegation = { scope: ['spec', 'plan'], instruction_reference: 'message-4' };
+  const scope = { owner_repository_id: 'orders', scope_reference: 'order-model' };
+  const draft = { ...scope, draft_reference: 'draft#r2' };
+  const review = { ...draft, status: 'passed', mode: 'independent-read-only' };
+  const input = { ...draft, review, revision_round: 1 };
+  const delegation = { ...scope, scope: ['spec', 'plan'], instruction_reference: 'message-4' };
   assert.equal(resolveArchitectureApproval(input).action, 'ask');
   assert.equal(resolveArchitectureApproval({ ...input, delegation }).action, 'ask');
   const delegated = { ...input, delegation: { ...delegation, scope: ['architecture'] } };
@@ -1446,8 +1448,18 @@ test('architecture authority requires approval of the reviewed draft or an archi
   }
   assert.equal(resolveArchitectureApproval({ ...delegated, choice: 'change', revision_round: 3 }).action, 'pause');
   assert.equal(resolveArchitectureApproval({ ...delegated, review: { ...review, draft_reference: 'draft#r1' } }).action, 'review');
-  assert.equal(resolveArchitectureApproval({ ...input, choice: 'approve', instruction_reference: 'message-8' }).approval_source, 'explicit-user-choice');
+  const approval = { ...draft, instruction_reference: 'message-8' };
+  for (const mismatch of [{ owner_repository_id: 'billing' }, { scope_reference: 'refunds' }, { scope_reference: '' }]) {
+    assert.equal(resolveArchitectureApproval({ ...delegated, delegation: { ...delegated.delegation, ...mismatch } }).action, 'ask');
+  }
+  for (const mismatch of [{ owner_repository_id: 'billing' }, { scope_reference: 'refunds' }, { draft_reference: 'draft#r1' }]) {
+    assert.equal(resolveArchitectureApproval({ ...input, choice: 'approve', approval: { ...approval, ...mismatch } }).action, 'ask');
+    assert.equal(resolveArchitectureApproval({ ...input, review: { ...review, ...mismatch } }).action, 'review');
+  }
+  assert.equal(resolveArchitectureApproval({ ...input, choice: 'approve', approval }).approval_source, 'explicit-user-choice');
   assert.equal(resolveArchitectureApproval({ ...delegated, choice: 'maybe' }).action, 'ask');
+  assert.equal(resolveArchitectureApproval({ ...delegated, choice: 'approve', instruction_reference: 'message-8' }).action, 'ask');
+  assert.equal(resolveArchitectureApproval({ ...delegated, owner_repository_id: undefined }).action, 'review');
 });
 
 test('the approved plan dispatch table hands documentation work to the registered executor', async () => {
