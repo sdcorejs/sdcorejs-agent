@@ -59,7 +59,7 @@ transition. Reuse scoped session authority; preserve unresolved risk decisions.
 4. Apply `../_refs/shared/artifact-lifecycle.md` only when an explicitly requested
    durable report is necessary. Never create a mutable session/checkpoint.
 5. Read `../_refs/shared/user-choice-prompt.md` before any user-facing choice or
-   write-mode override.
+   write-mode selection.
 6. Localize runtime prose. Keep identifiers, commands, paths, and reusable
    source English.
 
@@ -187,9 +187,7 @@ If a test run collects zero tests, check the working directory and filter
 against the project's test script. If a compiler or assertion fails, record
 the failing case and exit status. Compare with the same command on the
 baseline to distinguish an existing failure from a regression in the edit.
-If no runnable behavior oracle exists, downgrade to analyze-only. Write mode
-requires a separate explicit override after warning and must report
-`behavior_verification: limited`; never call it verified behavior preservation.
+If no runnable behavior oracle exists, stay in analyze-only mode and record the missing verification. Resume apply only after establishing a green baseline and a repeatable behavior check.
 
 ## Step 5 - Apply bounded passes
 
