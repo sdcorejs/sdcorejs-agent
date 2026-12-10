@@ -58,6 +58,8 @@ offline/live evidence classification.
 Use the live `Tasks` section for progress. Preserve unrelated working-tree
 changes and fail closed on overlapping paths.
 
+Run `node _refs/harness/check.mjs execution-identity --input agent-execution.json` with the current workflow input. Use `execution-identity --help` on the same CLI for its JSON shape.
+
 ## Execution Contract
 
 1. Record branch, HEAD, status, diff summary, approved artifact paths, and

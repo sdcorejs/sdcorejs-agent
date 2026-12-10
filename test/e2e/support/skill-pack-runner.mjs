@@ -1144,6 +1144,7 @@ function hasShipVerificationIntent(prompt, tokens) {
 function hasGitArtifactIntent(prompt, tokens) {
   return (
     hasAny(tokens, ['commit', 'worktree', 'changelog']) ||
+    /^(?:please\s+)?(?:(?:create|push|publish) (?:an? |the )?(?:(?:local|annotated|lightweight|git) )*tag\b|tag (?:this|the) commit\b)/u.test(prompt) ||
     (hasAny(tokens, ['create', 'prepare', 'open', 'write', 'submit']) && (tokens.has('pr') || (tokens.has('pull') && tokens.has('request')))) ||
     /\b(create|prepare|open|write|submit)\b.*\b(pr|pull request)\b/.test(prompt) ||
     /\brelease notes\b/.test(prompt)

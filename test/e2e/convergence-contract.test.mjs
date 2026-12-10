@@ -1286,7 +1286,7 @@ test('execute, test, review, verify, branch-ready, ship, and Git preserve conver
   assert.match(files['_refs/orchestration/tail/verify-before-done.md'], /evaluateConvergence/iu);
   assert.match(files['_refs/orchestration/tail/branch-ready.md'], /evaluateConvergenceHandoff/iu);
   assert.match(files['_refs/orchestration/tail/ship-context.md'], /convergence_result:/u);
-  assert.match(files['skills/shared/workflow/ship.md'], /convergence-contract\.mjs/iu);
+  assert.match(files['skills/shared/workflow/ship.md'], /convergence-contract\.md/iu);
   assert.match(files['skills/shared/workflow/git.md'], /missing, blocked, deferred, or stale convergence/iu);
 });
 

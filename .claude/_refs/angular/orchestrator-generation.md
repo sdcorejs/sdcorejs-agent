@@ -130,7 +130,7 @@ Once the EntitySchema exists, generate each file by following the reference pack
 | Feature-local list/detail children, optional facade/form builder/mapper, and their contract tests | `screen-list.md` / `screen-detail.md` (+ `_refs/angular/templates/feature-component-boundaries.md`) |
 | Action buttons (workflow / bulk / custom) | `actions.md` |
 
-For a full new entity, read `init-entity.md` end-to-end (it covers model → service → routes → list → detail in one pass). For a single-file refinement on an existing entity, read just the screen-list / screen-detail / actions reference.
+For a full new entity, read `init-entity.md` and select its template for the approved layout. For a single-file refinement on an existing entity, read just the screen-list / screen-detail / actions reference.
 
 ## Cross-Cutting Generation Rules
 
@@ -170,7 +170,6 @@ the dispatched per-file reference and the approved frontend architecture.
 - Enforce the approved dependency order (application baseline → module → entity → screens → actions), inserting optional packs only where the approved plan names them.
 - Generate every component with `changeDetection: ChangeDetectionStrategy.OnPush`; treat a missing OnPush decorator entry or missing import as a generation defect to fix before review.
 - Precompute all values displayed or bound in templates with `signal()`, `computed()`, pure pipes, or view-model fields. Do not bind to component methods/getters for display, visibility, title/color, disabled/loading, permission, or list-derived values.
-- Keep Service models as Service-owned contracts. Do not force them to equal the raw backend API when the Service maps the payload, and do not add UI-only fields to `SaveReq`/`DTO` unless the Service actually accepts/returns/derives those fields.
 - For an approved technical prototype, stay mock-first within its assumptions unless a runnable backend endpoint, base URL/configuration, auth expectation, and project service convention are explicitly approved for live integration.
 - For UI-affecting changes, perform the mandatory UI check from `_refs/angular/write-code/input-analysis.md` before final response. Prefer an actual browser/preview check when available; otherwise perform a code-level UI review and state that limitation honestly.
 - Run the full tail chain after the last step.
@@ -192,14 +191,9 @@ the dispatched per-file reference and the approved frontend architecture.
 - Skip required verification, hide failing checks, or silently change the agreed TDD/post-hoc strategy; author tests when meaningful for the affected behavior.
 - Generate portal code that requires end users to open the Keycloak console to manage accounts or roles.
 - Run `admin-screens` merely because a portal or domain entity is being created.
-- Create duplicate model/service/type/store/repository/API-client files for a related entity that already has a usable contract in the project.
-- Inline a full related entity object inside another model when an imported related model or summary type exists.
 - Navigate from a parent DETAIL child collection to independent child routes such as `/child/create`, `/child/:id/edit`, or `/child/:id`; use a modal/drawer scoped to the parent DETAIL screen.
-- Show independent child create/edit/delete actions in parent CREATE or UPDATE states.
-- Use inline `FormArray` for independently persisted child CRUD; reserve `FormArray` for child rows saved together with the parent payload.
 - Recreate helper behavior already covered by `@sdcorejs/utils` (`DateUtilities`, `NumberUtilities`, `StringUtilities`, `ValidationUtilities`, `ArrayUtilities`, `FilterUtilities`, `Utilities`, `ObjectUtilities`, `ColorUtilities`, `BrowserUtilities`) or deep-import from `@sdcorejs/utils/dist/*`.
 
-- Omit `ChangeDetectionStrategy.OnPush` from generated components.
 - Call component methods/getters from HTML to compute displayed/bound values, including `{{ getLabel(...) }}`, `[title]="buildTitle()"`, `[disabled]="isDisabled()"`, `@if (canEdit())`, or `[class.foo]="hasFoo()"`. Use `computed()`/signals/pure pipes/view models instead. Event handlers remain valid.
 - Treat Service DTOs as scratch objects for UI-only state (`checked`, `selected`, `expanded`, `children`, `displayName`, etc.). Use a component-local ViewModel or a documented Service mapper output instead.
 

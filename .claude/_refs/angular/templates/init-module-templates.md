@@ -14,7 +14,7 @@ to the module root; `features` is a greenfield fallback only), and
 - [\[module\].configuration.ts](#moduleconfigurationts) — InjectionToken + interface
 - [configurations/api.configuration.ts](#configurationsapiconfigurationts) — interceptor with notify on error
 - [configurations/upload-file.configuration.ts](#configurationsupload-fileconfigurationts) (optional)
-- [guards/\[module\].guard.ts](#guardsmoduleguardts) — starter no-op + activation patterns
+- [guards/\[module\].guard.ts](#guardsmoduleguardts) — Core UI route permission guard
 - [\[module\].module.ts (canonical — exposes the lib)](#modulemodulets-canonical--exposes-the-lib) — primary public API
 - [routes.ts (lib root — guards + lazy children only)](#routests-lib-root--guards--lazy-children-only)
 - [main.ts (standalone bootstrap)](#maints-standalone-bootstrap)
@@ -109,21 +109,9 @@ export class UploadFileConfiguration implements ISdUploadFileConfiguration {
 ## guards/[module].guard.ts
 
 ```typescript
-import { CanActivateFn } from '@angular/router';
-
-// Starter module guard ships as a no-op so the module boots without a
-// permission backend. Replace the body with project-specific logic once
-// permissions are wired up — common patterns:
-//
-//   import { inject } from '@angular/core';
-//   import { SdPermissionService } from '<CORE_UI_PACKAGE_NAME>/modules';
-//   export const [module]Guard: CanActivateFn = () => {
-//     const permissionService = inject(SdPermissionService);
-//     // Use the project's chosen convention (e.g. '[MODULE]_VIEW' or
-//     // '[MODULE]_C_VIEW' or '[MODULE]_VIEW:ALL' — pick one and stay consistent).
-//     return permissionService.hasPermission('[MODULE]_VIEW');
-//   };
-export const [module]Guard: CanActivateFn = () => true;
+// Core UI preloads the registered configuration on entry and enforces the
+// permission and permissionKey of each protected child during navigation.
+export { SdPermissionGuard as [module]Guard } from '<CORE_UI_PACKAGE_NAME>/modules';
 ```
 
 ## [module].module.ts (canonical — exposes the lib)
@@ -201,6 +189,7 @@ export const [module]Routes: Routes = [
   {
     path: '',
     canActivate: [[module]Guard],
+    canActivateChild: [[module]Guard],
     children: [
       {
         path: '[entity-a]',
@@ -270,6 +259,8 @@ bootstrapApplication(AppComponent, {
 export class AppModule {}
 ```
 
+Register the chosen permission configuration with `SD_PERMISSION_CONFIGURATION` in the app root providers for both bootstraps. Use the portal default when the module shares its permission domain.
+
 The same `[Module]Module` works for both flows — that's the point of `ModuleWithProviders`.
 
 ## permission.configuration.ts (keyed)
@@ -282,28 +273,10 @@ import { ISdPermissionConfiguration } from '<CORE_UI_PACKAGE_NAME>/modules';
 export class PermissionConfiguration implements ISdPermissionConfiguration {
   key = '[module]';
 
-  // Starter default: disabled = true so the portal boots without a permission backend.
-  // Flip to false once `loadPermissions` returns real data.
-  disabled = true;
+  disabled = false;
 
-  loadPermissions = async () => {
-    // Permission code convention is FLEXIBLE per project, but MUST be consistent
-    // within a project. Acceptable shapes (pick ONE per project):
-    //   - <MODULE>_<ENTITY>_<ACTION>      e.g. '[MODULE]_[ENTITY]_LIST'
-    //   - <MODULE>_C_<ENTITY>_<ACTION>    e.g. '[MODULE]_C_[ENTITY]_LIST'
-    //   - <MODULE>_<ENTITY>:<ACTION>      e.g. '[MODULE]_[ENTITY]:LIST'
-    // Order is always large → small (Module, Entity, Action). Never mix two
-    // conventions in the same project.
-    return [
-      '[MODULE]_[ENTITY]_LIST',
-      '[MODULE]_[ENTITY]_DETAIL',
-      '[MODULE]_[ENTITY]_CREATE',
-    ];
-  };
-
-  onForbiden = () => {
-    // redirect forbidden page
-  };
+  // Replace with the signed-in user's grants when this domain is connected.
+  loadPermissions = async () => [];
 }
 ```
 

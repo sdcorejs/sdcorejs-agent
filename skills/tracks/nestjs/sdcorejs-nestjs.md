@@ -91,7 +91,7 @@ After the selected test/review/documentation work, apply
 `_refs/orchestration/tail/auto-task-tracker.md` only when the sequential
 workflow or integration owner is authorized to update the durable backlog.
 Hand durable project knowledge to
-`sdcorejs-explore (memories-readonly)` when relevant; persistence needs action
+`sdcorejs-explore (memories-read)` when relevant; persistence needs action
 authority. Honor Defer by stopping the remaining tail without completion claims.
 Review-only never authorizes repair. Otherwise finish with
 `sdcorejs-ship (verify-before-done mode)` followed by

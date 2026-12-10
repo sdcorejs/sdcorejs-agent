@@ -13,7 +13,7 @@ server-side validation, POST route, rate limiting, accessible UX, and
 localized messages only when `i18n` is also approved.
 
 ## When invoked
-- The resolved execution contract includes the `contact` feature
+- The resolved execution contract includes the `contact-form` feature
 - User says "contact form", "<localized text>", "<localized text>", "fix fake form"
 - Adding a new form (newsletter signup uses a similar pattern)
 
@@ -28,11 +28,13 @@ Prerequisites:
 | File | Purpose |
 |---|---|
 | `src/lib/email.ts` | Resend wrapper + email templates |
+| `src/lib/contact-client-ip.mjs` | Server-only client identity for the rate limiter |
 | `src/lib/rate-limit.ts` | Simple in-memory rate limiter (or Upstash for prod) |
 | `src/lib/contact-schema.ts` | Zod schema (shared client + server) |
 | `src/app/api/contact/route.ts` | API route — POST handler |
 | `src/components/sections/contact-form.tsx` | Client-side form component |
-| `src/i18n/messages/<locale>.json` | `contact.*` keys for labels + errors |
+| `src/lib/contact-text.ts` | Text adapter selected by the approved features |
+| `src/content/contact.json` or existing locale message files | Single-language content or approved i18n messages |
 
 ## Workflow
 
@@ -40,27 +42,8 @@ Prerequisites:
 
 Before adding custom validation helpers, string helpers, regex constants, phone/email helpers, query-param helpers, or normalization utilities, read `_refs/shared/sdcorejs-utils.md`. Keep zod as the runtime request contract, but reuse `@sdcorejs/utils` constants/helpers such as `ValidationUtilities` and `VALIDATION_PATTERNS` when they fit. Custom helpers such as HTML escaping are allowed only when the package does not provide the required behavior.
 
-```typescript
-// src/lib/contact-schema.ts
-import { z } from 'zod';
+Render `src/lib/contact-schema.ts` with the contact form renderer in Step 6. Its canonical [Zod schema](_refs/nextjs/build-website/templates/contact-schema.ts) defines field limits, error codes and the shared `ContactPayload` type.
 
-export const contactSchema = z.object({
-  name: z.string().trim().min(2, 'name_short').max(100, 'name_long'),
-  email: z.string().trim().email('email_invalid').max(254),
-  phone: z
-    .string()
-    .trim()
-    .regex(/^\+?[0-9\s\-().]{8,20}$/, 'phone_invalid')
-    .optional()
-    .or(z.literal('')),
-  company: z.string().trim().max(200).optional().or(z.literal('')),
-  message: z.string().trim().min(10, 'message_short').max(2000, 'message_long'),
-  // Honeypot — should be empty; if filled, treat as spam
-  website: z.string().max(0).optional(),
-});
-
-export type ContactPayload = z.infer<typeof contactSchema>;
-```
 
 Error codes (`name_short`, `email_invalid`, …) map to i18n message keys — never embed user-facing strings in the schema.
 
@@ -70,9 +53,9 @@ Contract boundary:
 - Client-only fields (`status`, `errors`, `rateLimitMinutes`, `isSubmitting`, `displayName`, etc.) are component state/ViewModel fields and must not be added to `ContactPayload`.
 - If the API route returns extra fields (`code`, `minutes`, `errors`), define a response type for that route and keep it separate from the submit payload.
 
-### Step 2 — i18n messages
+### Step 2 — Contact text
 
-Add the `contact.form.*` keys (labels, status messages, per-field error strings) to `src/i18n/messages/vi.json` and mirror in `en.json`. The full bilingual message block lives in `_refs/nextjs/build-website/contact-form-refs.md` ("i18n messages") — copy it from there. Error keys map 1:1 to the zod error codes from Step 1.
+For approved i18n only, add the `contact.form.*` keys (labels, status messages, per-field error strings) to `src/i18n/messages/vi.json` and mirror in `en.json`. The full bilingual message block lives in `_refs/nextjs/build-website/contact-form-refs.md` ("i18n messages") — copy it from there. Error keys map 1:1 to the zod error codes from Step 1.
 
 ### Step 3 — Email helper
 
@@ -157,6 +140,8 @@ function escapeHtml(s: string): string {
 
 Create `src/lib/rate-limit.ts` — a simple in-memory IP bucket. The full implementation lives in `_refs/nextjs/build-website/contact-form-refs.md` ("Rate limiter") — copy it from there. For production with multiple instances, swap for Upstash Redis (`@upstash/ratelimit`).
 
+Copy [the client identity helper](_refs/nextjs/build-website/contact-client-ip.mjs) to `src/lib/contact-client-ip.mjs`. By default all submissions share one `unknown` bucket. Set the server-side `CONTACT_TRUSTED_PROXY=1` only when the origin accepts traffic exclusively from the trusted ingress and that ingress strips incoming `X-Contact-Client-IP` and overwrites it with one IP derived from trusted platform metadata or the connection it accepted. Keep the setting unset for direct or mixed ingress. Missing, malformed and multi-value identities share the fallback bucket.
+
 ### Step 5 — API route
 
 ```typescript
@@ -165,19 +150,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import { contactSchema } from '@/lib/contact-schema';
 import { sendContactEmail } from '@/lib/email';
 import { rateLimit } from '@/lib/rate-limit';
+import { clientIp } from '@/lib/contact-client-ip.mjs';
 
-export const dynamic = 'force-dynamic';
-export const runtime = 'nodejs';  // Resend SDK needs Node runtime (not edge)
+// POST handlers use the default Node.js runtime and execute per request.
 
 export async function POST(req: NextRequest) {
-  // Identify caller — prefer X-Forwarded-For (set by Vercel / most proxies)
-  const forwardedFor = req.headers.get('x-forwarded-for');
-  const ip =
-    forwardedFor?.split(',')[0]?.trim() ||
-    req.headers.get('x-real-ip')?.trim() ||
-    'unknown';
+  const ip = clientIp(req.headers, process.env.CONTACT_TRUSTED_PROXY);
 
-  // Rate limit: 5 submissions per 15 minutes per IP
+  // Five submissions per 15 minutes for each verified IP or the shared fallback.
   const limit = rateLimit(`contact:${ip}`, { windowMs: 15 * 60 * 1000, max: 5 });
   if (!limit.allowed) {
     const minutes = Math.ceil(limit.remainingMs / 60_000);
@@ -225,151 +205,10 @@ export async function POST(req: NextRequest) {
 
 Uses native React state + form for simplicity (no `react-hook-form` dep). For complex forms (multi-step, dynamic fields), consider `react-hook-form`.
 
-```tsx
-// src/components/sections/contact-form.tsx
-'use client';
+Use `renderContactFormFiles({ i18n })` from `_refs/nextjs/generator/contact-form-files.mjs` to render the form and its matching text adapter. Set `i18n` from the resolved approved features. The renderer returns project-relative file paths and their source. Place the same `<ContactForm />` on the approved single-language or localized page. It uses the schema from Step 1 and the project's public `company.phone` contact number.
 
-import { useState, useTransition } from 'react';
-import { useTranslations, useLocale } from 'next-intl';
-import { contactSchema, type ContactPayload } from '@/lib/contact-schema';
-import { company } from '@/config/company';
+For a single language, localize `src/content/contact.json` including its locale, labels, validation errors and status messages. This variant uses the project's content directly. For i18n, supply `contact.form` messages for every approved locale. Its adapter reads the current locale and formats status messages through next-intl.
 
-type Status = 'idle' | 'submitting' | 'success' | 'error' | 'rate_limited';
-
-export function ContactForm() {
-  const t = useTranslations('contact.form');
-  const locale = useLocale();
-  const [status, setStatus] = useState<Status>('idle');
-  const [errors, setErrors] = useState<Record<string, string[]>>({});
-  const [rateLimitMinutes, setRateLimitMinutes] = useState(0);
-  const [, startTransition] = useTransition();
-
-  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setStatus('submitting');
-    setErrors({});
-
-    const formData = new FormData(event.currentTarget);
-    const payload: Record<string, string> = Object.fromEntries(
-      Array.from(formData.entries()).map(([k, v]) => [k, String(v)]),
-    );
-
-    // Client-side validate (instant feedback; server validates again)
-    const parsed = contactSchema.safeParse(payload);
-    if (!parsed.success) {
-      setErrors(parsed.error.flatten().fieldErrors);
-      setStatus('idle');
-      return;
-    }
-
-    try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Locale': locale },
-        body: JSON.stringify(parsed.data),
-      });
-      const data = await res.json();
-
-      if (res.status === 429) {
-        setRateLimitMinutes(data.minutes ?? 15);
-        setStatus('rate_limited');
-        return;
-      }
-      if (!res.ok || !data.ok) {
-        if (data.errors) setErrors(data.errors);
-        setStatus('error');
-        return;
-      }
-
-      setStatus('success');
-      startTransition(() => {
-        (event.target as HTMLFormElement).reset?.();
-      });
-    } catch {
-      setStatus('error');
-    }
-  }
-
-  if (status === 'success') {
-    return (
-      <div role="status" className="rounded-lg bg-success/10 border border-success p-6 text-success">
-        {t('success')}
-      </div>
-    );
-  }
-
-  return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-4">
-      <Field name="name" label={t('name')} required errors={errors.name} t={t} />
-      <Field name="email" type="email" label={t('email')} required errors={errors.email} t={t} />
-      <Field name="phone" type="tel" label={t('phone')} errors={errors.phone} t={t} />
-      <Field name="company" label={t('company')} errors={errors.company} t={t} />
-      <Field name="message" label={t('message')} required textarea errors={errors.message} t={t} />
-
-      {/* Honeypot — hidden from real users, bots fill it */}
-      <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
-
-      {status === 'rate_limited' && (
-        <p role="alert" className="text-warning">
-          {t('rateLimited', { minutes: rateLimitMinutes })}
-        </p>
-      )}
-      {status === 'error' && (
-        <p role="alert" className="text-danger">
-          {t('error', { phone: company.phone })}
-        </p>
-      )}
-
-      <button
-        type="submit"
-        disabled={status === 'submitting'}
-        className="min-h-11 bg-brand text-white px-6 rounded-md font-semibold disabled:opacity-60"
-      >
-        {status === 'submitting' ? t('submitting') : t('submit')}
-      </button>
-    </form>
-  );
-}
-
-interface FieldProps {
-  name: string;
-  label: string;
-  type?: string;
-  required?: boolean;
-  textarea?: boolean;
-  errors?: string[];
-  t: ReturnType<typeof useTranslations>;
-}
-
-function Field({ name, label, type = 'text', required, textarea, errors, t }: FieldProps) {
-  const errorKey = errors?.[0];
-  const errorMsg = errorKey ? t(`errors.${errorKey}` as never) : undefined;
-
-  return (
-    <div className="grid gap-1">
-      <label htmlFor={name} className="font-medium">
-        {label}{required && <span className="text-danger ml-1">*</span>}
-      </label>
-      {textarea ? (
-        <textarea
-          id={name} name={name} required={required} rows={5}
-          aria-invalid={!!errorMsg}
-          aria-describedby={errorMsg ? `${name}-error` : undefined}
-          className="rounded-md border border-neutral-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand min-h-11"
-        />
-      ) : (
-        <input
-          id={name} name={name} type={type} required={required}
-          aria-invalid={!!errorMsg}
-          aria-describedby={errorMsg ? `${name}-error` : undefined}
-          className="rounded-md border border-neutral-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand min-h-11"
-        />
-      )}
-      {errorMsg && <p id={`${name}-error`} className="text-sm text-danger">{errorMsg}</p>}
-    </div>
-  );
-}
-```
 
 ### Step 7 — Verify end-to-end
 
@@ -417,10 +256,10 @@ if (slackWebhook) {
 - Reuse `@sdcorejs/utils` for covered string/format/normalization/query/browser helpers before adding local helper code
 - Validate on BOTH client (UX) and server (security)
 - Keep submit payload, API route response, email provider response, and client UI state as separate typed contracts
-- Rate-limit by IP (5 / 15 min default, tune if abuse seen)
+- Rate-limit by verified ingress IP or the shared fallback (5 per 15 minutes by default)
 - Use Resend (or SendGrid) — never SMTP from edge runtime
 - Reply-to set to user's email (so team can reply directly)
-- Bilingual error messages via i18n
+- Localize error and status messages through the selected text adapter
 - Honeypot field (`website`) — silent block on spam
 - HTML + plain text email versions
 - `aria-invalid` + `aria-describedby` for accessibility
@@ -429,7 +268,7 @@ if (slackWebhook) {
 - Ship `setTimeout` fake submit — the form pretends to work but leads silently disappear
 - Trust client-side validation alone — server MUST re-validate
 - Log full message bodies to console (PII)
-- Cache the API route (`force-dynamic` required)
+- Cache the mutating POST handler
 - Use edge runtime with Resend SDK (Node runtime only)
 - Send email synchronously without try/catch — Resend failures shouldn't 500 silently
 - Expose API key in client component
@@ -459,5 +298,5 @@ if (slackWebhook) {
 - i18n messages: `i18n.md`
 - Theme tokens (button color, success/danger): `theme.md`
 - Section composition: `pages-and-blocks.md` (`<ContactForm />` rendered inside contact page or as section)
-- Caching: API route is `force-dynamic` (not cached)
+- Caching: the POST handler executes per request
 - Verification: `sdcorejs-ship (verify-before-done mode)` includes "send-test-email succeeds end-to-end" as acceptance criterion

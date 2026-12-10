@@ -262,8 +262,11 @@ Assemble the canonical mode input from approved intent/spec/architecture/plan,
 `execution_context.convergence_trace`, the validation map, current
 `test_evidence.convergence_evidence_refs`, review architecture/convention
 findings, required ledgers, source/module/pin identity, lifecycle writes, and
-artifact closure. Call `evaluateConvergence`; do not reconstruct its rules.
-Preserve its compact result as `ship_context.convergence_result`. `BLOCKED`,
+artifact closure. Run `node _refs/harness/check.mjs convergence --input convergence.json`
+with that evidence to call `evaluateConvergence`.
+Preserve its compact result as `ship_context.convergence_result`. After a fresh
+`CONVERGED` result, run the `convergence-receipt` operation on the same input and
+pass its JSON output as `ship_context.convergence_receipt`. `BLOCKED`,
 `DEFERRED`, `fresh: false`, missing input, or a later write blocks readiness.
 
 ## Step 6 - Failure Handoff

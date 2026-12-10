@@ -54,7 +54,6 @@ import { ImageResponse } from 'next/og';
 import { company } from '@/config/company';
 import { theme } from '@/config/theme';
 
-export const runtime = 'edge';
 export const alt = `<localized text>`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
@@ -101,13 +100,13 @@ For dynamic content (e.g. product detail page `/san-pham/[slug]`):
 // src/app/[locale]/san-pham/[slug]/opengraph-image.tsx
 import { ImageResponse } from 'next/og';
 
-export const runtime = 'edge';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-export default async function OpengraphImage({ params }: { params: { slug: string } }) {
+export default async function OpengraphImage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
   // Fetch product
-  const product = await getProductBySlug(params.slug);
+  const product = await getProductBySlug(slug);
   return new ImageResponse(
     (
       <div style={{ /* same shell, but with product.name + product.image as background */ }}>
@@ -200,7 +199,7 @@ Both follow OG spec. Test by sharing the URL in a chat.
 | Old image still showing | Platform cache | Use the platform's debugger to refresh, OR append `<localized text>` |
 | Image upscaled / pixelated | Wrong dimensions | Stick to 1200×630 |
 | Extended Latin chars as boxes | Missing diacritic-capable font | Load font binary (Step 3) |
-| Image renders locally but 500s in prod | `runtime: 'edge'` mismatch with hosting | Cloudflare requires edge; Vercel works with either; remove `runtime` line to fall back to Node runtime |
+| Image renders locally but 500s in prod | `runtime: 'edge'` mismatch with hosting | Use the host-supported runtime and keep Node.js when Cache Components is enabled |
 | Different image on Twitter | Twitter pulls `twitter:image` if set | Confirm `seo.md`'s `buildMetadata` includes Twitter card |
 | OG image is HTML page instead of PNG | `opengraph-image.tsx` exported wrong type | Must export default function returning `ImageResponse`, plus `size` + `contentType` exports |
 

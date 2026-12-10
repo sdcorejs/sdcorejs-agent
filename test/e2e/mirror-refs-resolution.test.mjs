@@ -31,6 +31,11 @@ function mirrorRefProblems(text, skillDir) {
     if (!/^[A-Za-z0-9<{*]/u.test(match[1])) continue; // a mention such as "contains `_refs/`" is not a path
     const prefix = text.slice(Math.max(0, match.index - 9), match.index);
     if (prefix.endsWith('>/')) continue; // anchored by an explicit placeholder root such as <skill-pack-root>/_refs/
+    const scopeExample = ref === '**' || text.slice(match.index + match[0].length).startsWith('` ->');
+    if (scopeExample) {
+      if (prefix.endsWith('../')) problems.push(`Repository scope was rewritten: ${ref}`);
+      continue;
+    }
     if (!prefix.endsWith('../../') || prefix.endsWith('../../../')) {
       problems.push(`\`_refs/${ref}\` is not written as ../../_refs/ (found "${prefix.slice(-6)}")`);
       continue;
@@ -79,6 +84,35 @@ function bootstrapContext(env, plugin = path.join(ROOT, 'plugin')) {
   const output = JSON.parse(result.stdout);
   return output.additional_context ?? output.hookSpecificOutput?.additionalContext ?? output.additionalContext;
 }
+
+test('installed repo scope examples remain rooted while package references resolve', () => {
+  for (const layout of [...CLAUDE_LAYOUTS, 'codex/skills']) {
+    const explore = read(`${layout}/sdcorejs-explore/SKILL.md`);
+    const git = read(`${layout}/sdcorejs-git/SKILL.md`);
+    assert.ok(explore.includes('source `skills/**`, `_refs/**`'), layout);
+    assert.ok(git.includes('`_refs/orchestration/` -> `orchestration`'), layout);
+    const prefix = layout === 'codex/skills' ? '../' : '../../';
+    assert.ok(explore.includes(prefix + '_refs/shared/runtime-protocols.md'), layout);
+  }
+});
+
+test('simplify advertises refactoring intent and bootstrap supplies its own before-code rule', t => {
+  for (const layout of [...CLAUDE_LAYOUTS, 'codex/skills']) {
+    const desc = parseYaml(read(`${layout}/sdcorejs-simplify/SKILL.md`).split('---')[1]).description;
+    assert.match(desc, /^Use.{0,25}simplify.*refine.*clean up.*changed code/i);
+  }
+  const isolated = mkdtempSync(path.join(tmpdir(), 'sdcorejs bootstrap '));
+  t.after(() => rmSync(isolated, { recursive: true, force: true }));
+  cpSync(path.join(ROOT, 'plugin/hooks'), path.join(isolated, 'hooks'), { recursive: true });
+  cpSync(path.join(ROOT, 'plugin/skills/sdcorejs-using-skills'), path.join(isolated, 'skills/sdcorejs-using-skills'), { recursive: true });
+  const completeCatalogEntry = parseYaml(read('plugin/skills/sdcorejs-simplify/SKILL.md').split('---')[1]).description;
+  for (const context of [bootstrapContext(process.env), bootstrapContext(process.env, isolated)]) {
+    assert.equal(context.includes(completeCatalogEntry), false, 'discovery description was injected at startup');
+    assert.equal(context.match(/Before editing production code, trace callers and tests/gu)?.length, 1);
+    assert.match(context, /Keep and rerun existing tests/u);
+    assert.match(context, /Reuse compatible behavior in the narrowest owner/u);
+  }
+});
 
 function assertBootstrapRefs(context, plugin) {
   // Windows TEMP may contain an 8.3 alias; the hook emits the native long path.
@@ -256,4 +290,59 @@ test('the installed Simplify example demonstrates why two callers need different
   const actual = run(example);
   assert.equal(actual.status, 0, actual.stderr);
   assert.notEqual(run(example.replace('.getAll(', '.get(')).status, 0, 'Losing repeated values must fail the example.');
+});
+
+test('Ship selects convergence prose and invokes the checker for the requested mode', () => {
+  for (const [path, operation] of [
+    ['_refs/orchestration/tail/verify-before-done.md', 'convergence'],
+    ['_refs/orchestration/tail/branch-ready.md', 'convergence-handoff'],
+  ]) {
+    const ship = read('skills/shared/workflow/ship.md');
+    const tail = read(path);
+    assert.match(ship, /_refs\/shared\/convergence-contract\.md/u);
+    assert.doesNotMatch(ship + tail, /read[^.\n]*convergence-contract\.mjs/iu);
+    assert.ok(tail.includes('check.mjs ' + operation + ' --input'));
+  }
+});
+
+test('the lifecycle and communication entry points route specialized rules', () => {
+  for (const [entry, routed] of [
+    ['_refs/shared/artifact-lifecycle.md', [
+      ['artifact-closure.md', 'Stage only an explicit validated path list'],
+      ['ticket-artifact-lifecycle.md', 'Available attachments require actual local'],
+    ]],
+    ['_refs/harness/communication-economy.md', [
+      ['communication-handoff.md', 'reference, delta'],
+      ['communication-ui-evidence.md', 'runUiReviewLoop'],
+      ['implementation-completion.md', 'verify-ui --current'],
+    ]],
+  ]) {
+    const base = read(entry);
+    for (const [detail, rule] of routed) {
+      assert.ok(base.includes(detail), detail);
+      const file = entry.slice(0, entry.lastIndexOf('/') + 1) + detail;
+      assert.ok(read(file).includes(rule), rule);
+      assert.ok(!base.includes(rule), detail + ' should be loaded by mode');
+    }
+  }
+});
+
+test('Angular selects routed-list, drawer, and full-page templates independently', () => {
+  const root = '_refs/angular/templates/';
+  const common = read(root + 'entity-skeleton.md');
+  const packs = [
+    ['entity-routed-list.md', '### list.component.ts\n'],
+    ['entity-drawer.md', '### routes.ts (Side-drawer variant'],
+    ['entity-full-page.md', '### detail.component.ts (AdaptiveSplitDetail variant)'],
+  ];
+  for (const [name, section] of packs) {
+    assert.ok(common.includes(name), name);
+    assert.ok(!common.includes(section), name);
+    const code = read(root + name);
+    assert.ok(code.includes(section));
+    for (const [other, otherSection] of packs) {
+      if (other !== name) assert.ok(!code.includes(otherSection), other);
+    }
+  }
+  for (const field of ['### [entity].model.ts', '### [entity].service.ts']) assert.ok(common.includes(field));
 });

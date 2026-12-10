@@ -32,12 +32,13 @@ Placeholders used throughout: `{{ module }}`, `{{ entity }}` (kebab), `{{ entity
 ```typescript
 import { ChangeDetectionStrategy, Component, OnInit, ViewChild, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { SdPageComponent } from '@sdcorejs/angular/modules';
+import { SdPageComponent } from '<CORE_UI_PACKAGE_NAME>/modules';
 import { BaseService } from '@{{ module }}/services';
-import { SdButton, SdTabComponent, SdTabelCellDefDirective, SdTable, SdTableOption, SdTableColumnConfig } from '@sdcorejs/angular/components';
-import { SdPermissionDirective } from '@sdcorejs/angular/modules';
-import { SdConfirmService, SdLoadingService, SdNotifyService } from '@sdcorejs/angular/services';
-import { SdSwitch } from '@sdcorejs/angular/forms';
+import { SdButton, SdTabComponent, SdTable, SdTableOption, SdTableColumnConfig } from '<CORE_UI_PACKAGE_NAME>/components';
+import { SdPermissionDirective } from '<CORE_UI_PACKAGE_NAME>/modules';
+import { SdConfirmService, SdLoadingService, SdNotifyService } from '<CORE_UI_PACKAGE_NAME>/services';
+import { SdTableCellDefDirective } from '<CORE_UI_PACKAGE_NAME>/components/table';
+import { SdSwitch } from '<CORE_UI_PACKAGE_NAME>/forms/switch';
 import { {{ entityPascal }}DTO } from '../../services/{{ entityKebab }}.model';
 import { {{ entityPascal }}Service } from '../../services/{{ entityKebab }}.service';
 
@@ -47,7 +48,7 @@ import { {{ entityPascal }}Service } from '../../services/{{ entityKebab }}.serv
   imports: [
     SdButton,
     SdTable,
-    SdTabelCellDefDirective,
+    SdTableCellDefDirective,
     SdPermissionDirective,
     SdSwitch,
     SdPageComponent

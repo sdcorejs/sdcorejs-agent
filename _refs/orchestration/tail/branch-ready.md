@@ -42,7 +42,8 @@ cleanup and affected verification before this gate; read
 `evaluateCleanupLifecycle` against exact receipts, an independently captured
 current cleanup snapshot and current mapped command/path evidence. Partial
 apply, errors or `affected_checks: NOT RUN` block.
-For governed-plan delivery, read `_refs/shared/convergence-contract.mjs` and call
+For governed-plan delivery, use `_refs/shared/convergence-contract.md` and run
+`node _refs/harness/check.mjs convergence-handoff --input handoff.json`. This calls
 `evaluateConvergenceHandoff` with the compact result, verified receipt, current
 source/module/pin/owner-thread identity, and approved change/mode. Missing,
 blocked, deferred, stale, vacuous, unreceipted, or mismatched convergence is a

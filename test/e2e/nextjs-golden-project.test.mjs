@@ -32,10 +32,10 @@ test('golden generator requires a strict child output and never overwrites exist
 });
 
 test(
-  'generated basic, i18n, and contact Next.js projects typecheck, test, build, and route to module owner',
+  'generated basic, i18n, contact, localized contact and caching Next.js projects typecheck, test, build, and route to module owner',
   { timeout: 900_000 },
   async () => {
-    for (const profile of ['basic', 'i18n', 'contact']) {
+    for (const profile of ['basic', 'i18n', 'contact', 'contact-i18n', 'caching']) {
       const evidence = await runNextjsGoldenProject(profile);
       assert.equal(evidence.generation.fixture_kind, 'generated-real-nextjs');
       assert.equal(evidence.generation.next_version, '16.2.12');
@@ -51,6 +51,11 @@ test(
           0,
           `${profile}: ${result.command}\n${result.stdout}\n${result.stderr}`,
         );
+      }
+      for (const [route, html] of Object.entries(evidence.contactPages)) {
+        assert.match(html, /<form[ >]/u, route);
+        assert.match(html, /name="email"/u, route);
+        assert.match(html, route === 'vi/contact' ? />Send \(vi fixture\)</u : />Send message</u, route);
       }
       assert.equal(evidence.ownerRouting.status, 'resolved');
       assert.equal(

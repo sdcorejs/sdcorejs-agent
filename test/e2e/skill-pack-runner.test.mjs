@@ -196,7 +196,7 @@ test('phase 1: mandatory workflow invariants are encoded in source skills and re
     assert.match(text, /sdcorejs-ship \(branch-ready mode\)/, `${name} runs branch-ready`);
     assert.match(text, /_refs\/orchestration\/tail\/auto-docs\.md/, `${name} writes auto-docs`);
     assert.match(text, /_refs\/orchestration\/tail\/auto-task-tracker\.md/, `${name} updates task tracker`);
-    assert.match(text, /memories(?: mode|-readonly)/, `${name} hands off durable memories when needed`);
+    assert.match(text, /sdcorejs-explore \(memories-read\)/, `${name} hands off durable memories when needed`);
   }
 
   const angularSkill = sourceByName.get('sdcorejs-angular');
@@ -1148,9 +1148,10 @@ test('phase 1: Angular architecture templates keep selectors, providers, routes,
 
   assert.match(boundaryTemplates, /import \{ ActivatedRoute, Router \} from '@angular\/router';/);
   assert.match(boundaryTemplates, /navigate\(\[action\.kind, action\.id\], \{ relativeTo: this\.#route \}\)/);
-  assert.match(entitySkeleton, /navigate\(\['create'\], \{ relativeTo: this\.#activatedRoute \}\)/);
-  assert.match(entitySkeleton, /navigate\(\['detail', id\], \{ relativeTo: this\.#activatedRoute \}\)/);
-  assert.doesNotMatch(entitySkeleton, /navigate\(\[(?:'create'|'detail', id)\]\);/);
+  const routedList = await readFile(new URL('../../_refs/angular/templates/entity-routed-list.md', import.meta.url), 'utf8');
+  assert.match(routedList, /navigate\(\['create'\], \{ relativeTo: this\.#activatedRoute \}\)/);
+  assert.match(routedList, /navigate\(\['detail', id\], \{ relativeTo: this\.#activatedRoute \}\)/);
+  assert.doesNotMatch(routedList, /navigate\(\[(?:'create'|'detail', id)\]\);/);
   assert.match(boundaryTemplates, /readonly rows = signal<readonly \[Entity\]DTO\[\]>/);
   assert.match(boundaryTemplates, /export interface \[Entity\]RowVM/);
 
@@ -1727,7 +1728,8 @@ test('phase 1: SDLC harness encodes contract-driven profile-aware execution inva
   assert.match(spec, /stack_profile/);
   assert.match(spec, /acceptance_criteria_count/);
   assert.match(spec, /manual_criteria_count/);
-  assert.match(spec, /approval_source:\s*explicit-user-choice\s*\|\s*delegated-session-scope\s*\|\s*imported-approved-spec\s*\|\s*equivalent-complete-input/);
+  assert.match(spec, /^approval_source: explicit-user-choice \| delegated-session-scope$/mu);
+  assert.doesNotMatch(spec, /imported-approved-spec|equivalent-complete-input/u);
   assert.match(spec, /change_control:[\s\S]*supersedes[\s\S]*change_reason/);
   assert.match(spec, /immutable/i);
   assert.match(spec, /approved contract body excluding frontmatter and (?:the |this )?hash field/i);
@@ -2363,4 +2365,17 @@ test('case-task-breakdown-routing: task-breakdown prompts dispatch to sdcorejs-p
       ['product-task-breakdown-localized', 'sdcorejs-product', true],
     ],
   );
+});
+
+test('Git owns explicit tag creation and publication while Ship owns tag readiness', async () => {
+  const pack = await loadSkillPack(new URL('../..', import.meta.url));
+  for (const [request, owner] of [
+    ['Create an annotated tag v1.4.0 at this SHA', 'sdcorejs-git'],
+    ['Push tag v1.4.0 to origin', 'sdcorejs-git'],
+    ['Are we ready to create a tag?', 'sdcorejs-ship'],
+    ['Prepare tag and release checklist', 'sdcorejs-ship'],
+  ]) assert.equal(dispatchPrompt(pack, request)?.name, owner, request);
+  const git = pack.sourceSkills.find(skill => skill.name === 'sdcorejs-git');
+  assert.match(git.description, /create[^.]*tag/iu);
+  assert.match(git.text, /^\| `tag` \|/mu);
 });
