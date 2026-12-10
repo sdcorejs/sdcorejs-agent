@@ -30,6 +30,11 @@ task line and omit the matrix section. When collapsing is unavailable,
 replace the final details wrapper with `## Machine data` and keep the same
 YAML fence. Keep a blank line on each side of the fence inside details.
 
+In the concrete machine block, expand inline collection placeholders into
+block YAML accepted by `parseApprovedFrontmatter`. Use double-quoted strings
+for YAML punctuation and compare the decoded value with the producer context
+before presenting the draft. Populate the full repository plan used at execution.
+
 ````markdown
 # Plan - <title>
 
@@ -190,7 +195,9 @@ plan_context:
     schema_version: 1
     integration_owner_repository_id: <stable repository id>
     dependency_order: [<module/integration unit id>]
-    contract: <repositories and one-root mutable steps from repository contract>
+    gitlink_updates_in_scope: true | false
+    repositories: [<repository identities, roles and module IDs>]
+    steps: [<ordered actions, owners, Git roots, dependencies and write scopes>]
   finish_tail:
     contract: <docs_before_final_branch_ready, verify_before_done, branch_ready_final_gate, no_writes_after_branch_ready>
   approval:

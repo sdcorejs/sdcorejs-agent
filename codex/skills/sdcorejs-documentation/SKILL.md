@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-documentation
-description: Documentation executor/gate for documentation artifacts. Use for code comments/docstrings/JSDoc/TSDoc, user guides/manuals with verified UI evidence, TASKID or requirement records, technical/API docs, doc rewrite/improve/structure/summarize/convert. Do not use for project summary/code maps/env setup/recovery, product PRDs/stories/AC/UAT/traceability, design handoff, code implementation, tests, review, or approved-plan execution. Runtime-localized.
+description: Documentation executor/gate for documentation artifacts. Use for code comments/docstrings/JSDoc/TSDoc, user guides/manuals with verified UI evidence, TASKID or requirement records, technical/API docs, doc rewrite/improve/structure/summarize/convert. Do not use for project summary/code maps/env setup/recovery, product PRDs/stories/AC/UAT/traceability, design handoff, code implementation, tests, or review. Executes an approved documentation task handed off by sdcorejs-execute-plan. Runtime-localized.
 metadata:
   author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---
@@ -11,6 +11,8 @@ metadata:
 
 
 # Documentation
+
+For an approved plan handoff, consume the assigned documentation task, owner, approved paths and plan hash. Return artifact identity and verification to the coordinating executor.
 
 ## Shared Protocols
 

@@ -88,7 +88,7 @@ function artifact() {
       owner_repository_id: PORTAL,
       owner_repository_role: 'portal',
       owner_module_id: 'portal',
-      approval_source: 'explicit-user-approval',
+      approval_source: 'explicit-user-choice',
       approved_at: '2026-07-31T00:00:00.000Z',
       approved_by: 'release-owner',
       repository_relative_path: '.sdcorejs/plans/release.md',
@@ -313,6 +313,19 @@ test('mutated approved artifact and unresolved Critical or High findings block',
     result.stages.ready_to_ship.blockers.join(' '),
     /unresolved HIGH/iu,
   );
+});
+
+test('ship honors unresolved Important findings and explicit blocking gates', () => {
+  const cases = [
+    { id: 'I1', severity: 'Important', status: 'OPEN' },
+    { id: 'G1', severity: 'Minor', gate: 'BLOCKER', status: 'DEFERRED' },
+    { id: 'G2', severity: 'Low', gate: 'REQUIRED', status: 'OPEN' },
+  ];
+  for (const finding of cases) {
+    const stage = (row) => evaluateShipReadiness(validContract({ findings: [row] })).stages.ready_to_ship;
+    assert.ok(stage(finding).blockers.some((reason) => reason.includes(finding.id)), finding.id);
+    assert.deepEqual(stage({ ...finding, status: 'VERIFIED' }).blockers, []);
+  }
 });
 
 test('required module NOT RUN and fake production auth evidence are rejected', () => {

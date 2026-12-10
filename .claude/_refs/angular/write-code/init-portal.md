@@ -99,8 +99,8 @@ When this reference is used from an explicitly approved `technical-prototype`:
   requirements unless the user explicitly requests them.
 - Generate/keep admin screens only when `admin-screens` is an approved optional
   feature. Keep only approved sample/demo routes reachable for review.
-- Report that permission is bypassed for prototype review and can be re-enabled
-  when the real permission backend exists.
+- Record any explicitly approved bypass as demo-only and scope it to the
+  approved mock routes and data. Keep permission checks enabled otherwise.
 
 ---
 
@@ -213,7 +213,7 @@ Report pass/fail summary and failing spec names. If E2E missing, report blocker.
   - Acceptable variants: `<MODULE>_C_<ENTITY>_<ACTION>` (e.g. `SAMPLE_C_ORDER_LIST`), `<MODULE>_<ENTITY>:<ACTION>`, etc.
   - REQUIREMENT: Module → Entity → Action order, large-to-small, AND a single convention across the whole portal. Never mix two conventions in one project.
   - When applying to an existing project, detect the established convention and follow it
-- Permission Configuration in starter MUST default to `disabled = true` so the portal boots without a permission backend
+- Set `disabled = false` with an empty grant list until the backend supplies the current user’s permissions. Boot into the layout home, which needs no business grant. Deny protected routes, actions, and data access without matching grants. Enforce data authorization on the API as well.
 - Add a final double-check report covering: routes, provider wiring, environment scripts, unresolved imports
 
 ### MUST NOT ❌
@@ -229,7 +229,7 @@ Report pass/fail summary and failing spec names. If E2E missing, report blocker.
   instead of rendering the Core UI starter template
 - Do not hard-code environment names different from the developer request
 - Do not place `SD_PERMISSION_CONFIGURATION` / `SD_UPLOAD_FILE_CONFIGURATION` in module or route providers with `multi: true` and expect root services to consume them
-- Do not enable permission checks by default (`disabled = true`) when permission backend/data source is not ready
+- Do not grant access to sample business routes or actions just because the permission backend is unavailable
 - Do not mix two permission-code conventions in the same project
 - Do not generate external scaffold-generator files, package scripts, or dependencies beyond the standard template dependencies. This skill renders files directly from refs/templates.
 
@@ -338,7 +338,7 @@ All file-content templates referenced by the Generation Steps above live in [`_r
 | `package.json` | [`#packagejson`](_refs/angular/templates/init-portal-templates.md#packagejson) |
 | `src/app/app.routes.ts` | [`#approutests`](_refs/angular/templates/init-portal-templates.md#approutests) |
 | `src/main.ts` | [`#maints`](_refs/angular/templates/init-portal-templates.md#maints) — most rationale-heavy; preserve the inline `// Why ...` comments verbatim |
-| `src/app/configurations/permission.configuration.ts` | [`#permissionconfigurationts-starter-default--disabled`](_refs/angular/templates/init-portal-templates.md#permissionconfigurationts-starter-default--disabled) |
+| `src/app/configurations/permission.configuration.ts` | [`#permissionconfigurationts-starter-default`](_refs/angular/templates/init-portal-templates.md#permissionconfigurationts-starter-default) |
 | `src/app/configurations/layout.configuration.ts` | [`#layoutconfigurationts`](_refs/angular/templates/init-portal-templates.md#layoutconfigurationts) — wires `sidebar.logoUrl: '/logo.png'` |
 | `public/logo.png` | copy raw bytes from [`_refs/angular/assets/logo.png`](_refs/angular/assets/logo.png) (no substitution) |
 | `src/libs/sample/routes.ts` | [`#sampleroutests`](_refs/angular/templates/init-portal-templates.md#sampleroutests) |
@@ -354,8 +354,8 @@ After generation:
 4. Confirm `tsconfig.json` has no unnecessary `compilerOptions.baseUrl` (or document why it is needed)
 5. Run npm install
 6. Run npm start
-7. Open /sample/order and /sample/customer routes — verify the sidebar renders the logo from `/logo.png`
-8. Open Order detail and verify the approved customer-selection decision: reused selector, feature-local selector, or cohesive inline selection
+7. Open / without grants. Confirm the layout home and sidebar logo render, protected menu entries are hidden, and direct /sample/order and /sample/customer navigation is denied without loading data.
+8. With the matching test grants, open Order detail and verify the approved customer-selection decision: reused selector, feature-local selector, or cohesive inline selection
 9. If build config exists, run npm run build-dev
 10. Run starter unit tests (at minimum route/bootstrap smoke specs)
 ```
@@ -434,7 +434,7 @@ Generate src/libs/sample scaffold with:
   - features/order (uses the approved reused, feature-local, or inline customer-selection boundary)
   - features/customer
 Pin <CORE_UI_PACKAGE_NAME> to npm version <CORE_VERSION> via _refs/angular/core-version.md (no local tgz).
-Ship PermissionConfiguration with disabled=true so the portal boots without a permission backend.
+Ship PermissionConfiguration with checks enabled and empty grants. The layout home boots locally. Sample data requires the matching grants.
 Then run npm install and npm start to verify the starter boots.
 ```
 
