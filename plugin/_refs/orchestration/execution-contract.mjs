@@ -71,11 +71,53 @@ function assertArtifactKind(artifact, expectedKind) {
   }
 }
 
+function verifyRepositoryRevisions(plan, owners, current, legacy) {
+  if (current !== undefined && legacy !== undefined && !isDeepStrictEqual(current, legacy)) {
+    throw new Error('repository_revision_map and owner_revisions conflict');
+  }
+  const observed = current === undefined ? legacy : current;
+  if (!observed || typeof observed !== 'object' || Array.isArray(observed)) {
+    throw new TypeError('repository_revision_map must map repository identities to current Git revisions');
+  }
+
+  // Older snapshots pin the plan owner's HEAD via source_revision. This also
+  // covers upstream artifacts in that same repository at earlier revisions.
+  const rows = Object.hasOwn(plan, 'repository_revision_baseline')
+    ? plan.repository_revision_baseline
+    : [{ repository_id: plan.owner_repository_id, revision: plan.source_revision }];
+  if (!Array.isArray(rows)) throw new TypeError('repository_revision_baseline must be an array');
+  const approved = new Map();
+  for (const row of rows) {
+    requiredString(row?.repository_id, 'repository_revision_baseline repository_id');
+    if (typeof row.revision !== 'string' || !/^[a-f0-9]{40}$/u.test(row.revision)) {
+      throw new TypeError(`repository_revision_baseline needs a Git revision for ${row.repository_id}`);
+    }
+    if (approved.has(row.repository_id)) {
+      throw new Error(`repository_revision_baseline duplicates owner ${row.repository_id}`);
+    }
+    approved.set(row.repository_id, row.revision);
+  }
+  if (approved.get(plan.owner_repository_id) !== plan.source_revision) {
+    throw new Error('repository_revision_baseline must pin the plan owner at source_revision');
+  }
+  for (const owner of owners) {
+    if (!approved.has(owner)) throw new Error(`repository_revision_baseline missing owner ${owner}`);
+  }
+  for (const [owner, revision] of approved) {
+    const head = Object.hasOwn(observed, owner) ? observed[owner] : undefined;
+    if (revision !== head) {
+      throw new Error(`stale source for ${owner}: approved ${revision}, current ${head ?? '<missing>'}`);
+    }
+  }
+  return Object.fromEntries(approved);
+}
+
 export function prepareExecution({
   approved_plan: approvedPlan,
   approved_spec: approvedSpec,
   approved_architecture: approvedArchitecture = null,
   repository_plan: repositoryPlan,
+  repository_revision_map: repositoryRevisionMap,
   owner_revisions: ownerRevisions,
   plan_context: planContext,
 }) {
@@ -171,15 +213,6 @@ export function prepareExecution({
   assertArtifactKind(approvedPlan, 'plan');
 
   const planOwner = planVerification.metadata.owner_repository_id;
-  if (!ownerRevisions || typeof ownerRevisions !== 'object') {
-    throw new TypeError('owner_revisions must map repository identities to current revisions');
-  }
-  if (ownerRevisions[planOwner] !== planVerification.metadata.source_revision) {
-    throw new Error(
-      `stale source for ${planOwner}: approved ${planVerification.metadata.source_revision}, current ${ownerRevisions[planOwner] ?? '<missing>'}`,
-    );
-  }
-
   const repositoryErrors = validateRepositoryPlan(repositoryPlan);
   if (repositoryErrors.length > 0) {
     throw new Error(
@@ -193,6 +226,21 @@ export function prepareExecution({
   ) {
     throw new Error(`owner mismatch: approved plan owner ${planOwner} is not in repository plan`);
   }
+  const owners = [
+    specVerification.metadata.owner_repository_id,
+    repositoryPlan.integration_owner_repository_id,
+    ...repositoryPlan.steps.map((step) => step.owner_repository_id),
+    ...(goalBackwardResult?.coverage.tasks ?? []).map((task) => task.owner_repository_id),
+  ];
+  if (planVerification.metadata.integration_owner_repository_id) {
+    owners.push(planVerification.metadata.integration_owner_repository_id);
+  }
+  if (architectureMode === 'required-approved') {
+    owners.push(approvedArchitecture.metadata.owner_repository_id);
+  }
+  const verifiedRevisions = verifyRepositoryRevisions(
+    planVerification.metadata, owners, repositoryRevisionMap, ownerRevisions,
+  );
   for (const step of repositoryPlan.steps.filter(({ action }) => MUTABLE_ACTIONS.has(action))) {
     validateApprovedWriteScope(planVerification.metadata, step);
   }
@@ -212,6 +260,7 @@ export function prepareExecution({
     architecture_handoff: architectureResult,
     approved_architecture_hash:
       architectureMode === 'required-approved' ? approvedArchitecture.metadata.approval_hash : null,
+    repository_revision_map: verifiedRevisions,
     repository_plan: structuredClone(repositoryPlan),
   };
 }

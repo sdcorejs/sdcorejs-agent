@@ -37,6 +37,13 @@ plan is never written to the portal. Multi-repository work uses exact
 parent/child references and one Git root per mutable step; the parent contains
 integration order and references, not editable copies of child plans.
 
+At plan approval, read `git rev-parse HEAD` in each participating repository.
+Record one `repository_revision_baseline` row per spec, required architecture,
+plan, task/step and integration owner in the protected plan metadata. Keep the
+plan owner's row equal to its `source_revision`. Earlier artifact revisions
+stay in their immutable parent references. If an owner baseline changes,
+review the change and create a superseding approved plan.
+
 ## Conditional Parent Graph
 
 Use one exact immutable parent for each plan snapshot:
@@ -95,6 +102,9 @@ execution_host_repository_id: <stable execution host repository id>
 integration_owner_repository_id: <stable integration owner repository id>
 repository_relative_path: .sdcorejs/plans/<track>/<timestamp>-<topic>.md
 source_revision: <40-character owner-repository revision>
+repository_revision_baseline:
+  - repository_id: <stable participating repository id>
+    revision: <quoted 40-character Git revision at plan approval>
 dependency_order:
   - <repository-local unit id>
 gitlink_updates_in_scope: true | false

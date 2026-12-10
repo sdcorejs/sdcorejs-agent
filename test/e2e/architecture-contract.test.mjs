@@ -1429,3 +1429,96 @@ test('the focused alias is part of the repository partition', async () => {
   assert.equal(packageJson.scripts['test:e2e:architecture'], 'node --test test/e2e/architecture-contract.test.mjs');
   assert.match(packageJson.scripts['test:e2e:repository'], /architecture-contract\.test\.mjs/u);
 });
+
+function crossRepositoryExecution() {
+  const graph = approvedGraph();
+  const spec = createApprovedArtifact({
+    ...graph.spec,
+    metadata: { ...graph.spec.metadata, owner_repository_id: 'repo-spec' },
+  });
+  const architecture = createApprovedArtifact({
+    ...graph.architecture,
+    metadata: {
+      ...graph.architecture.metadata,
+      owner_repository_id: 'repo-design',
+      parent_references: [parentReference(spec)],
+    },
+  });
+  // Both upstream owners have advanced since their artifact snapshots.
+  const heads = {
+    'repo-spec': '4'.repeat(40),
+    'repo-design': '5'.repeat(40),
+    'repo-module': '7'.repeat(40),
+    'repo-plan': graph.plan.metadata.source_revision,
+    'repo-test': '6'.repeat(40),
+  };
+  const plan = createApprovedArtifact({
+    ...graph.plan,
+    metadata: {
+      ...graph.plan.metadata,
+      owner_repository_id: 'repo-plan',
+      parent_references: [parentReference(architecture)],
+      repository_revision_baseline: Object.entries(heads).map(([repository_id, revision]) => ({ repository_id, revision })),
+    },
+  });
+  const context = {
+    ...graph.context,
+    owner_repository_id: 'repo-design',
+    trigger: { ...graph.context.trigger, signals: ['security-trust-boundary'] },
+    approved_spec_reference: parentReference(spec),
+    approved_architecture_hash: architecture.metadata.approval_hash,
+  };
+  const gate = classifyArchitectureGate(context.trigger);
+  const input = executionInput({ spec, architecture, plan }, gate, context);
+  input.repository_plan.repositories.push(...['repo-plan', 'repo-spec', 'repo-design', 'repo-test'].map(repository_id => ({ repository_id, role: 'standalone' })));
+  input.repository_plan.steps.push({ id: 'integration-test', action: 'VERIFY', owner_repository_id: 'repo-test', depends_on: ['module-write'] });
+  input.owner_revisions = heads;
+  return input;
+}
+
+test('execution checks pinned revisions for each participating repository owner', async (t) => {
+  const input = crossRepositoryExecution();
+  assert.equal(prepareExecution(input).valid, true);
+  for (const owner of Object.keys(input.owner_revisions)) {
+    await t.test(`stale or missing HEAD of ${owner}`, () => {
+      const changed = { ...input.owner_revisions, [owner]: 'f'.repeat(40) };
+      assert.throws(() => prepareExecution({ ...input, owner_revisions: changed }), new RegExp(`stale source for ${owner}`));
+      delete changed[owner];
+      assert.throws(() => prepareExecution({ ...input, owner_revisions: changed }), new RegExp(`stale source for ${owner}`));
+    });
+  }
+});
+
+test('execution compares the canonical revision map and rejects conflicting aliases', () => {
+  const { owner_revisions, ...input } = crossRepositoryExecution();
+  assert.deepEqual(prepareExecution({ ...input, repository_revision_map: owner_revisions }).repository_revision_map, owner_revisions);
+  assert.equal(prepareExecution({ ...input, repository_revision_map: owner_revisions, owner_revisions }).valid, true);
+  assert.throws(() => prepareExecution({
+    ...input, owner_revisions, repository_revision_map: { ...owner_revisions, 'repo-spec': 'a'.repeat(40) },
+  }), /conflict/iu);
+});
+
+test('execution requires approval-protected pins and rejects ambiguous or incomplete baselines', async (t) => {
+  const input = crossRepositoryExecution();
+  const plan = input.approved_plan;
+  const baseline = plan.metadata.repository_revision_baseline;
+  for (const [name, replacement] of [
+    ['missing multi-owner baseline', undefined],
+    ...Object.keys(input.owner_revisions).map(owner => [
+      `missing ${owner} pin`, baseline.filter(row => row.repository_id !== owner),
+    ]),
+    ['duplicate owner', [...baseline, baseline[0]]],
+    ['malformed pin', baseline.map(row => ({ ...row, revision: 'HEAD' }))],
+    ['conflicting plan owner', baseline.map(row => row.repository_id === 'repo-plan' ? { ...row, revision: 'f'.repeat(40) } : row)],
+  ]) {
+    await t.test(name, () => {
+      const metadata = { ...plan.metadata, repository_revision_baseline: replacement };
+      if (replacement === undefined) delete metadata.repository_revision_baseline;
+      const revised = createApprovedArtifact({ metadata, body: plan.body });
+      assert.throws(() => prepareExecution({ ...input, approved_plan: revised }), /repository_revision_baseline/u);
+    });
+  }
+  const tampered = structuredClone(plan);
+  tampered.metadata.repository_revision_baseline[0].revision = 'e'.repeat(40);
+  assert.throws(() => prepareExecution({ ...input, approved_plan: tampered }), /approval hash mismatch/u);
+});
