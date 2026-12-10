@@ -1,6 +1,7 @@
+import { createFixtureSymlink } from './support/host-prerequisites.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
@@ -78,11 +79,11 @@ test('a newly written segmented switch needs its own observed keyboard focus', a
   }
 });
 
-test('a linked skill command still rejects missing proof', { skip: process.platform === 'win32' && 'Creating symlinks can require elevated privileges' }, async t => {
+test('a linked skill command still rejects missing proof', async t => {
   const directory = await mkdtemp(resolve(tmpdir(), 'sdcorejs-direct-ui-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
   const linked = resolve(directory, 'verify-ui.mjs');
-  await symlink(resolve(root, '_refs/harness/verify-ui.mjs'), linked);
+  if (!await createFixtureSymlink(t, resolve(root, '_refs/harness/verify-ui.mjs'), linked)) return;
   const result = spawnSync(process.execPath, [linked], { input: '{}', encoding: 'utf8' });
   assert.equal(result.status, 1, result.stderr);
   assert.equal(JSON.parse(result.stdout).status, 'partial');

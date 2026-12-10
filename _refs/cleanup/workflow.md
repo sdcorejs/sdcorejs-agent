@@ -51,7 +51,7 @@ independent scope and one explicit approval over the combined batch identity.
 Retain stale units without widening any other action. A shared unsafe writer
 boundary stops further effects on that root.
 
-Analysis and planning are portable. Windows mutation uses the supported
+Analysis and planning are read-only. The storage-audit CLI requires a selected absolute CPython 3.11-3.14 executable on every platform, including Windows. Windows mutation uses the supported
 local-drive native handle boundary. Linux/macOS use the explicit POSIX
 maintenance boundary below. Unsupported platforms, volumes or physical
 identity checks fail closed. Revalidation and the admitted native boundary
