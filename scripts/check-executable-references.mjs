@@ -19,9 +19,6 @@ const EXECUTABLE_FENCE =
 
 export const CANONICAL_EXECUTABLE_REFERENCE_FILES = Object.freeze([
   '_refs/angular/templates/entity-skeleton.md',
-  '_refs/angular/templates/entity-routed-list.md',
-  '_refs/angular/templates/entity-drawer.md',
-  '_refs/angular/templates/entity-full-page.md',
   '_refs/angular/templates/example-product.md',
   '_refs/angular/templates/reactive-form-templates.md',
   '_refs/angular/templates/screen-detail-component.md',
