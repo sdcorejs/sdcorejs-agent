@@ -176,9 +176,13 @@ test('contact recipe and golden use the same proxy identity contract', async (t)
     assert.equal(clientIp(headers, '1'), 'unknown');
   }
   const helperPath = '_refs/nextjs/build-website/contact-client-ip.mjs';
-  const recipe = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/contact-form.md'), 'utf8');
+  const recipePath = path.join(repoRoot, '_refs/nextjs/build-website/write-code/contact-form.md');
+  const recipe = await readFile(recipePath, 'utf8');
   const route = await readFile(path.join(output, 'src/app/api/contact/route.ts'), 'utf8');
-  assert.ok(recipe.includes(helperPath), 'recipe renders the shared helper');
+  const link = recipe.match(/\[the client identity helper\]\(([^)]+)\)/u);
+  assert.ok(link, 'recipe links to the shared identity helper');
+  assert.equal(path.resolve(path.dirname(recipePath), link[1]), path.join(repoRoot, helperPath),
+    'the link must open the shared helper from the recipe directory');
   assert.equal(await readFile(path.join(output, 'src/lib/contact-client-ip.mjs'), 'utf8'),
     await readFile(path.join(repoRoot, helperPath), 'utf8'));
   for (const source of [recipe, route]) {
@@ -217,6 +221,14 @@ test('review probes accept both directive quotes and check only selected pages',
       assert.ok(lines[i].startsWith((i === 2 ? 'MISSING-CACHE: ' : 'CACHE: ') + file + ' ('), result.stdout);
     }
   }
+});
+
+test('CMS webhook guidance matches the stale-while-revalidate tag profile', async () => {
+  const recipe = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/caching.md'), 'utf8');
+  const webhook = recipe.split('### Case 1 — CMS webhook')[1].split('### Case 2')[0];
+  assert.match(webhook, /revalidateTag\(tag, ['"]max['"]\)/u);
+  assert.doesNotMatch(webhook, /next (?:visitor|request) (?:gets|receives) fresh content/iu);
+  assert.match(webhook, /stale-while-revalidate|stale[^.]+background/iu);
 });
 
 test('cache components and the cache directive follow approved caching independently of i18n', async () => {

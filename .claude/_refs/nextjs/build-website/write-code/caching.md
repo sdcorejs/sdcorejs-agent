@@ -51,7 +51,7 @@ Start with 30 minutes for approved cached content. Override only with an explici
 Two cases need it on a landing site:
 
 ### Case 1 — CMS webhook (Standard / Full tier)
-When marketing edits a page in Sanity/Contentful/Strapi and clicks publish, the CMS POSTs to a Next.js endpoint to mark the page stale immediately. The next visitor gets fresh content; everyone else continues to get cached until then.
+When an editor publishes a change, the CMS sends the affected tag or path to the webhook. For a tag, `revalidateTag(tag, 'max')` marks the tagged data stale. The next request for that data can serve stale content while the background refresh runs. Later requests receive the updated data after the refresh succeeds. For a path, the route handler schedules revalidation for its next visit.
 
 **`src/app/api/revalidate/route.ts`**:
 ```typescript
