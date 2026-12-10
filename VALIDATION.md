@@ -1183,3 +1183,12 @@ These ten deterministic scenarios measure UTF-8 source loads, rendered output an
 | Supported runtime context channel bytes | 0 | 1,819 |
 | Repeated-block bytes | 2,319 | 0 |
 | Total measured communication bytes | 577,334 | 790,568 |
+
+## Documentation plan handoff measurements
+
+The ten deterministic scenarios include the approved documentation task handoff in Execute Plan.
+
+| Measure | Baseline | Current working tree |
+|---|---:|---:|
+| Aggregate just-in-time scenario bytes | 514,603 | 741,004 |
+| Total measured communication bytes | 577,334 | 790,939 |
