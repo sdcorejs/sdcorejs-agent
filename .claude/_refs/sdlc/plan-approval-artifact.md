@@ -76,7 +76,7 @@ contract_id: <contract id>
 requirement_id: <requirement id>
 approved_at: <ISO-8601 UTC timestamp>
 approved_by: <safe session identity or null>
-approval_source: explicit-user-choice | delegated-session-scope | imported-approved-plan
+approval_source: explicit-user-choice | delegated-session-scope
 instruction_reference: <real scoped instruction reference or null>
 document_review_performed: true | false
 track: <canonical track from _refs/shared/system-registry.json>
@@ -142,10 +142,20 @@ change_control:
 ```
 
 For `delegated-session-scope`, retain the real instruction reference and set
-`document_review_performed: false`. Explicit/imported approval records only
-review that actually occurred; self-review never implies user document review.
+`document_review_performed: false` and `approved_by: null`. For an existing
+approved snapshot, verify and reuse its original source and hash. A complete
+external draft still requires explicit approval or scoped delegation.
 
 ## Body
+
+Keep exactly one machine-readable `plan_context` in the reviewed body.
+Serialize its concrete values using the block YAML subset accepted by
+`parseApprovedFrontmatter` from `_refs/shared/approved-artifact.mjs`.
+Use block mappings and sequences, plain identifier keys, and double quotes
+for strings containing YAML punctuation. Expand template shorthand and
+verify that the parsed data equals the prepared context before approval.
+The final handoff fills the draft's empty self path/hash and approval slots
+from the verified snapshot. Keep every other field identical.
 
 ```markdown
 # <Title> - Approved Plan

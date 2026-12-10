@@ -521,7 +521,7 @@ test('execute-plan verifies artifacts, source freshness, owner root, and path sc
         },
       ],
     }),
-    body: '# Approved plan\n',
+    body: '# Approved plan\n\n```yaml\nplan_context:\n  schema_version: 1\n```\n',
   });
   const repositoryPlan = {
     schema_version: 1,

@@ -2,13 +2,16 @@ import { isDeepStrictEqual } from 'node:util';
 import path from 'node:path';
 
 import {
+  parseApprovedFrontmatter,
   validateApprovedWriteScope,
+  verifyApprovedArtifact,
   verifyApprovedArtifactGraph,
 } from '../shared/approved-artifact.mjs';
 import {
   assertDecisionCoverage,
   assertGoalBackwardPlan,
 } from '../shared/decision-coverage.mjs';
+import { extractContextBlock } from '../shared/context-block.mjs';
 import { validateArchitecturePlanHandoff } from '../shared/architecture-contract.mjs';
 import { validateRepositoryPlan } from '../shared/repository-contract.mjs';
 import { resolveTrack } from '../shared/system-registry.mjs';
@@ -112,6 +115,58 @@ function verifyRepositoryRevisions(plan, owners, current, legacy) {
   return Object.fromEntries(approved);
 }
 
+function resolveApprovedPlanContext(plan, handoff, specHash) {
+  const { metadata, approval_hash: hash } = verifyApprovedArtifact(plan);
+  assertArtifactKind(plan, 'plan');
+  const extracted = extractContextBlock(plan.body, 'plan_context');
+  if (!extracted.ok) throw new Error(`approved plan_context: ${extracted.code}`);
+  const document = parseApprovedFrontmatter(extracted.block.raw);
+  const context = document.plan_context;
+  if (Object.keys(document).length !== 1 || !context || typeof context !== 'object' || Array.isArray(context)) {
+    throw new TypeError('approved plan_context must be the sole mapping in its document');
+  }
+
+  const sharedFields = ['track', 'stack_profile', 'contract_id', 'requirement_id', 'owner_repository_id',
+    'owner_repository_role', 'owner_module_id', 'allowed_paths', 'prohibited_paths', 'source_revision'];
+  for (const field of sharedFields) {
+    if (Object.hasOwn(context, field) && !isDeepStrictEqual(context[field], metadata[field])) {
+      throw new Error(`approved plan_context ${field} does not match protected metadata`);
+    }
+  }
+  if (Object.hasOwn(context, 'approved_spec_hash') && context.approved_spec_hash !== specHash) {
+    throw new Error('approved plan_context approved_spec_hash does not match verified spec');
+  }
+
+  // The draft is hashed before the final path, self hash and approval are
+  // projected into the handoff. Only present draft slots can be resolved.
+  for (const [field, value] of [['approved_plan_path', metadata.repository_relative_path], ['approved_plan_hash', hash]]) {
+    if (!Object.hasOwn(context, field)) continue;
+    if (context[field] !== null && context[field] !== '' && context[field] !== value) {
+      throw new Error(`approved plan_context ${field} does not match verified plan identity`);
+    }
+    context[field] = value;
+  }
+  if (Object.hasOwn(context, 'approval')) {
+    const approval = context.approval;
+    const draft = approval?.approved === false && approval.approved_at === null;
+    const final = approval?.approved === true && approval.approved_at === metadata.approved_at;
+    if (!draft && !final) {
+      throw new Error('approved plan_context approval does not match verified plan metadata');
+    }
+    for (const field of ['approval_source', 'approved_by', 'instruction_reference', 'document_review_performed']) {
+      if (Object.hasOwn(approval, field) && approval[field] !== metadata[field]) {
+        throw new Error(`approved plan_context approval.${field} does not match verified metadata`);
+      }
+    }
+    approval.approved = true;
+    approval.approved_at = metadata.approved_at;
+  }
+  if (!isDeepStrictEqual(context, handoff)) {
+    throw new Error('handoff plan_context does not match the verified approved plan_context');
+  }
+  return context;
+}
+
 export function prepareExecution({
   approved_plan: approvedPlan,
   approved_spec: approvedSpec,
@@ -119,9 +174,9 @@ export function prepareExecution({
   repository_plan: repositoryPlan,
   repository_revision_map: repositoryRevisionMap,
   owner_revisions: ownerRevisions,
-  plan_context: planContext,
+  plan_context: handoff,
 }) {
-  if (planContext === undefined || planContext === null) {
+  if (handoff === undefined || handoff === null) {
     throw new TypeError('plan_context is required and cannot be omitted or null');
   }
   const specVerification = verifyApprovedArtifactGraph(approvedSpec);
@@ -133,8 +188,12 @@ export function prepareExecution({
   let architectureMode = 'legacy-schema-v1';
   let architectureResult = null;
   let planVerification;
-  if (typeof planContext !== 'object' || Array.isArray(planContext)) {
+  if (typeof handoff !== 'object' || Array.isArray(handoff)) {
     throw new TypeError('plan_context must be an object');
+  }
+  const planContext = resolveApprovedPlanContext(approvedPlan, handoff, specVerification.approval_hash);
+  if (Object.hasOwn(planContext, 'repository_plan') && !isDeepStrictEqual(planContext.repository_plan, repositoryPlan)) {
+    throw new Error('repository_plan does not match the verified approved plan_context');
   }
   const hasDecisionCoverage = Object.hasOwn(planContext, 'decision_coverage');
   const hasGoalBackwardReview = Object.hasOwn(planContext, 'goal_backward_review');
@@ -210,8 +269,6 @@ export function prepareExecution({
   } else {
     throw new TypeError(`unsupported plan_context schema version: ${planContext.schema_version}`);
   }
-  assertArtifactKind(approvedPlan, 'plan');
-
   const planOwner = planVerification.metadata.owner_repository_id;
   const repositoryErrors = validateRepositoryPlan(repositoryPlan);
   if (repositoryErrors.length > 0) {
