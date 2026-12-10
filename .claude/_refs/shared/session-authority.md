@@ -24,7 +24,10 @@ Without such authority, preserve the ordinary explicit spec/plan approval gate.
 
 ## Fast-fix and finish
 
-Classify before requiring artifacts. Include `destructive` in `changed_surfaces` when inspecting the operation or diff establishes destructive behavior, such as a migration that drops a table. A migration filename alone does not establish this risk. A confirmed, owned, low-risk bounded fix
+Classify before requiring artifacts. Include `destructive` in `changed_surfaces`
+when the operation or inspected diff establishes destructive behavior. SQL
+embedded in an ORM migration can drop a table or truncate its contents.
+A migration filename alone does not establish this risk. A confirmed, owned, low-risk bounded fix
 uses targeted reads, minimal edits, focused verification and concise review;
 it needs no artificial spec/architecture/plan. Keep existing tests when they
 prove the risk; add meaningful regression where needed, not tests mirroring

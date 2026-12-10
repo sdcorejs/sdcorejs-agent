@@ -227,6 +227,8 @@ export function validateCapabilityContract(contract) {
 const destructiveIntent = [
   /\bdrop\s+(?:table|schema|database|column|index)\b|\bdrop\s+(?:the\s+)?(?:"[^"]+"|`[^`]+`|\[[^\]]+\]|[\w.-]+)\s+(?:table|schema|database|column|index)\b/u,
   /\b(?:delete|remove|purge|wipe)\s+(?:all|every)\b|\btruncate\s+table\b/u,
+  // SQL can be embedded in application code. Match a relation and a SQL boundary.
+  /\btruncate\s+(?:only\s+)?(?:"[^"]+"|[a-z_][\w$.]*)(?:\."[^"]+")?(?=\s*(?:[;,`]|$)|\s+(?:restart identity|continue identity|cascade|restrict)\b)/u,
   /\bxoa\s+(?:toan bo|tat ca|het|bang|co so du lieu)\b/u,
   /\brm\s+-(?:rf|fr)\b|\bforce[- ]push\b|\bgit\s+push\b[^\n]*?\s(?:--force(?:-with-lease)?|-f)\b/u,
 ];
@@ -234,7 +236,7 @@ const destructiveIntent = [
 // Lexical signals are conservative routing candidates; source review resolves them.
 // The caller supplies changed surfaces after inspecting the diff, not line count.
 export function assessChangeBaseline(task = {}) {
-  const request = String(task.request ?? task.objective ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replaceAll('đ', 'd');
+  const request = String(task.request ?? task.objective ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replaceAll('đ', 'd');
   const surfaces = new Set(task.changed_surfaces ?? []);
   const question = task.kind === 'question' || (/^(?:what|why|how|explain|describe)\b/u.test(request) && task.writes !== true && !(task.owned_paths?.length));
   if (question || task.read_only === true || task.writes === false) return { required: false, risks: [], checks: [], reason: 'read-only request or pure question' };

@@ -711,3 +711,16 @@ test('destructive database routing preserves quoted identifiers and presentation
   assert.equal(classifyTask({ ...confirmed, request: 'Drop the "orders" table', owned_paths: ['db/migrate.sql'] }).action, 'full-workflow');
   assert.equal(classifyTask({ ...confirmed, request: 'Truncate the long title to 72 characters on cards', owned_paths: ['src/ui/card.ts'] }).action, 'fast-fix');
 });
+
+test('an explicit bare TRUNCATE statement routes through the database workflow in an ORM migration', () => {
+  const task = {
+    owned_paths: ['db/migrations/update.ts'],
+    behavior_confirmed: true, acceptance_criteria_confirmed: true, verification_confirmed: true,
+  };
+  for (const request of ['Run SQL: TRUNCATE orders;', 'TRUNCATE ONLY public.orders RESTART IDENTITY;', 'Run `TRUNCATE "Orders"` in the migration']) {
+    const result = classifyTask({ ...task, request });
+    assert.equal(result.action, 'full-workflow', request);
+    assert.ok(result.review_baseline.risks.includes('destructive'), request);
+  }
+  assert.equal(classifyTask({ ...task, request: 'Truncate the long title to 72 characters on cards' }).action, 'fast-fix');
+});
