@@ -185,12 +185,14 @@ function contradictsObservedRunCounts(evidence) {
   if (!Array.isArray(evidence?.validation_map) || !Array.isArray(packet?.runs) || !Array.isArray(packet?.cases)) return false;
   const mapped = new Set(evidence.validation_map.flatMap(row =>
     row?.automation === 'automated' && Array.isArray(row.case_ids) ? row.case_ids : []));
-  const runs = new Map(packet.runs.filter(run => run?.run_id).map(run => [
+  const mappedRuns = new Set(packet.cases.flatMap(claim =>
+    claim?.evidence_run_id && mapped.has(claim.case_id) ? [claim.evidence_run_id] : []));
+  const runs = new Map(packet.runs.filter(run => run?.run_id && mappedRuns.has(run.run_id)).map(run => [
     run.run_id, { run, passed: new Set(), failed: new Set(), skipped: new Set() },
   ]));
   const countFields = new Map([['pass', 'passed'], ['fail', 'failed'], ['skipped', 'skipped']]);
   for (const claim of packet.cases) {
-    if (!claim?.case_id || !mapped.has(claim.case_id) || typeof claim.test_ref !== 'string' || !claim.test_ref.trim()) continue;
+    if (!claim?.case_id || typeof claim.test_ref !== 'string' || !claim.test_ref.trim()) continue;
     const entry = runs.get(claim.evidence_run_id);
     const field = countFields.get(claim.result);
     if (!entry || !field || !Number.isInteger(entry.run[field])) continue;

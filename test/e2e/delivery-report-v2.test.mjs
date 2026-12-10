@@ -261,12 +261,23 @@ test('QC preserves a named pass and a named failure in the same current run', as
     if (result === 'skipped') evidence.runs[0].skipped++;
     assert.equal(createTicketUpdatePlan(disputed).status, 'blocked', result);
   }
+  for (const [result, countField] of [['pass', 'passed'], ['fail', 'failed'], ['skipped', 'skipped']]) {
+    const overcount = structuredClone(request);
+    const evidence = overcount.validation_evidence.test_evidence;
+    const other = { ...evidence.cases[0], case_id: 'case-extra-outcome', test_ref: 'totals.test.mjs#other', result };
+    evidence.cases.push(other);
+    assert.ok(createTicketUpdatePlan(overcount).blockers.includes('RUN_CASE_COUNT_MISMATCH'), result);
+    evidence.runs[0][countField]++;
+    evidence.cases.push({ ...other, case_id: 'case-extra-mapping' });
+    assert.equal(createTicketUpdatePlan(overcount).status, 'ready', 'several mappings can reference the same outcome');
+  }
   const unrelated = structuredClone(request);
   const evidence = unrelated.validation_evidence.test_evidence;
   evidence.runs[0].failed++;
   evidence.cases.push({ ...evidence.cases[0], case_id: 'case-unmapped-ref', result: 'fail', test_ref: 'totals.test.mjs#other' });
   evidence.runs.push({ ...evidence.runs[0], run_id: 'run-other', passed: 0, failed: 1 });
   evidence.cases.push({ ...evidence.cases[0], case_id: 'case-unmapped-run', result: 'fail', evidence_run_id: 'run-other' });
+  evidence.cases.push({ ...evidence.cases[1], case_id: 'case-unmapped-run-other', evidence_run_id: 'run-other' });
   assert.equal(createTicketUpdatePlan(unrelated).plan.presentation.report.criteria[0].result, 'passed');
 
   for (const change of [
