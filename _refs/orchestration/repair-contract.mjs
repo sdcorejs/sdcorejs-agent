@@ -97,7 +97,7 @@ function resolveEvidenceArtifact(reference, artifacts, contractId, blockers, lab
     return null;
   }
   if (!Array.isArray(artifacts)) {
-    blockers.push(`${label} requires a trusted loaded evidence artifact collection`);
+    blockers.push(`${label} requires a loaded evidence artifact collection`);
     return null;
   }
   const matches = artifacts.filter((artifact) =>
@@ -142,7 +142,7 @@ function resolveRepositorySnapshot(reference, artifacts, repositoryId, blockers)
     metadata.approved_by !== 'trusted-repository-snapshot' ||
     metadata.source_revision !== body.snapshot_revision
   ) {
-    blockers.push('repository snapshot identity, revision, or trusted source is invalid');
+    blockers.push('repository snapshot identity, revision, or declared source label is invalid');
     return null;
   }
   if (!Array.isArray(body.revisions) || body.revisions.length === 0) {
@@ -175,7 +175,7 @@ function resolveSnapshotFile(snapshot, { revision, path: filePath, locator, sha2
   const revisionEntry = snapshot.revisions?.find((candidate) => candidate?.revision === revision);
   const file = revisionEntry?.files?.find((candidate) => candidate?.path === filePath);
   if (!file || file.sha256 !== sha256 || !Array.isArray(file.locators) || !file.locators.includes(locator)) {
-    blockers.push(`${label} does not resolve in the trusted repository snapshot`);
+    blockers.push(`${label} does not resolve in the supplied repository snapshot`);
     return false;
   }
   return true;
@@ -210,7 +210,7 @@ function resolveApprovalArtifact(reference, artifacts, blockers, label) {
     return null;
   }
   if (!Array.isArray(artifacts)) {
-    blockers.push(`${label} requires a trusted loaded approval artifact collection`);
+    blockers.push(`${label} requires a loaded approval artifact collection`);
     return null;
   }
   const matches = artifacts.filter((artifact) =>
@@ -257,7 +257,7 @@ function validateResolvedApproval(
   const expectedApprovalSource = kind === 'approved-migration-decision'
     ? 'user-approved-migration-decision'
     : 'user-approved-repair-authority';
-  if (metadata.approval_source !== expectedApprovalSource) blockers.push(`${label} approval source is not trusted for ${kind}`);
+  if (metadata.approval_source !== expectedApprovalSource) blockers.push(`${label} approval source label does not match ${kind}`);
   if (!uniqueSafePaths(body.scope_paths) || !paths.every((candidate) => within(candidate, body.scope_paths))) {
     blockers.push(`${label} approval must cover the exact write scope`);
   }
@@ -343,7 +343,7 @@ function validateReviewAssessment(reference, artifacts, {
     metadata.approved_by !== body.verifier ||
     !singleLine(body.verifier)
   ) {
-    blockers.push('review assessment identity, revision, or trusted verifier is invalid');
+    blockers.push('review assessment identity, revision, or declared verifier is invalid');
     return false;
   }
   if (!exactSet(body.evidence_refs, evidenceRefs)) blockers.push('review assessment does not bind the exact current evidence set');
@@ -388,7 +388,7 @@ export function evaluateExternalReviewFeedback(input = {}) {
   if (!REVISION.test(input.current_revision ?? '')) blockers.push('external review current_revision must be a 40-character revision');
   if (!singleLine(input.owner_repository_id)) blockers.push('external review owner_repository_id is required');
   const evidenceArtifacts = Array.isArray(input.evidence_artifacts) ? input.evidence_artifacts : [];
-  if (!Array.isArray(input.evidence_artifacts)) blockers.push('external feedback evidence_artifacts must be a trusted loaded artifact array');
+  if (!Array.isArray(input.evidence_artifacts)) blockers.push('external feedback evidence_artifacts must be a loaded artifact array');
   const snapshot = resolveRepositorySnapshot(
     input.repository_snapshot,
     evidenceArtifacts,
@@ -496,6 +496,7 @@ export function evaluateExternalReviewFeedback(input = {}) {
   }
   if (feedbackVerdict === 'correct' && !singleLine(verification?.reverify_command)) blockers.push('correct external feedback requires an exact source-specific reverify command');
   return {
+    artifact_provenance: 'not-checked',
     valid: blockers.length === 0,
     feedback_verdict: feedbackVerdict,
     repair_status: repairStatus,
@@ -533,7 +534,7 @@ function validateCommandReceipt(reference, artifacts, attempt, { finding, identi
     metadata.approval_source !== 'trusted-command-runner' ||
     metadata.approved_by !== 'trusted-command-runner'
   ) {
-    blockers.push('repair command receipt identity, revisions, or trusted runner is invalid');
+    blockers.push('repair command receipt identity, revisions, or declared runner is invalid');
     return null;
   }
   if (!Number.isInteger(body.exit_code) || !['PASSED', 'FAILED'].includes(body.result)) {
@@ -547,7 +548,7 @@ function validateCommandReceipt(reference, artifacts, attempt, { finding, identi
   if (!sameProjection(body.change_manifest, attempt.change_manifest)) blockers.push('repair command receipt does not bind the exact change manifest');
   if (!sameProjection(body.repaired_evidence, attempt.repaired_evidence)) blockers.push('repair command receipt does not bind repaired evidence');
   if (!sameProjection(body.test_integrity, attempt.test_integrity)) blockers.push('repair command receipt does not bind test integrity evidence');
-  if (attempt.validation_result !== derived) blockers.push('repair validation_result contradicts the trusted command receipt');
+  if (attempt.validation_result !== derived) blockers.push('repair validation_result contradicts the supplied command receipt');
   return derived;
 }
 
@@ -625,7 +626,7 @@ function validateAttemptIntegrity(attempt, {
     typeof candidate === 'string' &&
     /(^|\/)(?:test|tests|__tests__)(\/|$)|\.(?:spec|test)\.[cm]?[jt]sx?$/u.test(candidate));
   if (!isObject(integrity) || integrity.verifier !== 'contract-hash-v1') {
-    blockers.push('repair attempt requires independent contract-hash test integrity evidence');
+    blockers.push('repair attempt requires contract-hash test integrity evidence');
   } else {
     if (integrity.tests_changed !== (changedTestPaths.length > 0)) blockers.push('test integrity tests_changed does not match the changed path manifest');
     if (!exactSet(integrity.test_paths, changedTestPaths)) blockers.push('test integrity paths must exactly match changed tests');
@@ -665,8 +666,8 @@ export function evaluateRepairContract(contract = {}) {
     : [];
   const authorityPaths = Array.isArray(authority.allowed_paths) ? authority.allowed_paths : [];
   const findingPaths = Array.isArray(finding.repair_scope_paths) ? finding.repair_scope_paths : [];
-  if (!Array.isArray(contract?.approval_artifacts)) blockers.push('repair approval_artifacts must be a trusted loaded artifact array');
-  if (!Array.isArray(contract?.evidence_artifacts)) blockers.push('repair evidence_artifacts must be a trusted loaded artifact array');
+  if (!Array.isArray(contract?.approval_artifacts)) blockers.push('repair approval_artifacts must be a loaded artifact array');
+  if (!Array.isArray(contract?.evidence_artifacts)) blockers.push('repair evidence_artifacts must be a loaded artifact array');
   const sourceKind = contract.repair_source === undefined ? contract.source : contract.repair_source?.kind;
   if (!SOURCE_KINDS.has(sourceKind)) blockers.push('repair requires a supported source kind');
   if (contract.source !== undefined && contract.source !== sourceKind) blockers.push('repair source must match repair_source.kind');
@@ -703,7 +704,7 @@ export function evaluateRepairContract(contract = {}) {
   if (finding.owner_repository_id !== identity.owner_repository_id) blockers.push('finding evidence belongs to a different repository owner');
   if (['external-review-feedback', 'review-code'].includes(sourceKind) && finding.selected_for_repair !== true) blockers.push('review finding was not selected for repair');
   if (externalFeedback) {
-    if (finding.status !== externalFeedback.repair_status || finding.feedback_verdict !== externalFeedback.feedback_verdict) blockers.push('external feedback classification does not match current verified evidence');
+    if (finding.status !== externalFeedback.repair_status || finding.feedback_verdict !== externalFeedback.feedback_verdict) blockers.push('external feedback classification does not match the supplied evidence');
     if (finding.write_tier !== externalFeedback.write_tier) blockers.push('external feedback write tier must be selected after classification');
     if (!externalFeedback.write_eligible) blockers.push(`external feedback verdict cannot authorize repair: ${externalFeedback.feedback_verdict}`);
   }
@@ -776,6 +777,7 @@ export function evaluateRepairContract(contract = {}) {
     source_kind: sourceKind ?? null,
     finding_blocking: blockingReviewReason(finding) !== null,
     status: blockers.length > 0 ? 'blocked' : unresolved ? 'repairing' : 'resolved',
+    artifact_provenance: 'not-checked',
     repair_authorized: blockers.length === 0,
     owner_repository_id: identity.owner_repository_id ?? null,
     execution_host_repository_id: identity.execution_host_repository_id ?? null,

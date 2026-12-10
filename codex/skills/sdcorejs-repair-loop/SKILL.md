@@ -27,7 +27,10 @@ Resolve supported tracks from `../_refs/shared/system-registry.json`; do not kee
 framework-only enum. Validate every repair with
 `../_refs/orchestration/repair-contract.mjs`, which binds the original evidence,
 artifact/implementation owner, execution host, approved write scope, bounded
-attempts, and repaired evidence linkage.
+attempts, and repaired evidence linkage. Its hash and field checks establish
+integrity only. The caller must verify the origin of approvals, snapshots,
+assessments, and command receipts before writing or reporting resolution.
+See the runtime source checks in the detailed loop.
 
 ## Workflow
 1. Determine and preserve the source of findings: `review-code`, `external-review-feedback`, `verify-before-done`, `simplify`, `linter`, `typecheck`, `test`, or `manual`. Record this producer as `repair_source.kind` and the registry track of the affected work as `subject_track`.
@@ -43,18 +46,18 @@ attempts, and repaired evidence linkage.
    For external feedback, preserve review ID/reviewer/base revision/file scope and
    sanitized original feedback, re-read current evidence, then use
    `evaluateExternalReviewFeedback`; evidence must bind repository, current
-   revision, safe path, locator, and content hash through the trusted snapshot.
+   revision, safe path, locator, and content hash through the supplied snapshot.
    Classification fields, normalized conflicts, proposed-change kind, and any
    migration-decision identity must match a canonical
-   `repair-review-assessment:v1` artifact from the independent verifier. Caller
+   `repair-review-assessment:v1` artifact. Caller
    relabeling or decision substitution invalidates write eligibility. An
    incorrect claim receives cited technical pushback and no write.
 6. Categorize valid findings into `auto`, `confirm`, or `user-decision` tiers.
    A review finding must also be explicitly selected for repair and carry
    matching artifact-backed write authority; `confirm` and `user-decision`
    tiers require their own actor-, finding-, revision-, kind-, and scope-bound
-   approval. Resolve `{artifact_ref, approval_hash}` only from the trusted
-   `approval_artifacts` loader and verify its canonical artifact hash; a
+   approval. Load `approval_artifacts` from the authorized approval source and
+   verify each `{artifact_ref, approval_hash}` binding. A
    nonexistent reference, inline body, review output, or boolean is not
    authorization.
 7. For a single `VALID` finding that becomes a concrete bug investigation, call
@@ -63,9 +66,9 @@ attempts, and repaired evidence linkage.
    its redacted `debug_context` before continuing.
 8. Apply only inside the intersection of feedback, finding, and owner-approved
    scopes. Resolve current and repaired paths, locators, revisions, and hashes
-   from a canonical trusted repository-snapshot artifact. Record a nonempty
+   from a canonical repository-snapshot artifact. Record a nonempty
    pre/post hash manifest and independently compared test-contract hashes/
-   assertion IDs, then derive validation status from a canonical trusted
+   assertion IDs, then derive validation status from a canonical
    command receipt for the exact source-specific command.
    Use the smallest relevant discovered command first and associate new
    evidence with the repaired diff.
