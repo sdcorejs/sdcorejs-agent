@@ -14,6 +14,8 @@ metadata:
 
 ## Shared Protocols
 
+In a skill-library lookup, copy the reference link exactly as printed, including the heading. The library accepts that resource name directly. On disk, resolve a link starting with the `_refs` directory from the pack root and a link starting with `..` from this skill file. If a lookup fails, check the printed link before retrying.
+
 Read `../_refs/shared/runtime-protocols.md`. For a missing or stale project summary, use targeted reads within scope. An in-chat preview works in memory. Before writing or verifying stored artifacts, staging, committing or pushing, read `../_refs/shared/artifact-lifecycle.md`. List the paths actually written and their commit policy in `artifact_context`. Resolve track/profile in `../_refs/shared/system-registry.json`, paths in `../_refs/shared/artifact-paths.mjs` and owners in `../_refs/shared/repository-contract.mjs`.
 
 ## Purpose
@@ -22,7 +24,7 @@ Product maintains requirements, traceability and delivery evidence. It does not 
 
 ## When to Use
 
-A ticket key identifies a source. A deadline tells you when it is needed. If the deliverable is unclear, the first action is a direct clarification: ask the user which output they need and stop. Leave the Product mode unset in the route as well as in the reply. Once the user names the deliverable, follow the matching row’s first operation. An explicit request goes straight to that row. Resolve `_refs` from the pack root and `..` from this skill file. A `#` suffix names the heading. Ticket keys identify sources without granting write permission.
+A ticket key identifies a source. A deadline tells you when it is needed. If the deliverable is unclear, the first action is a direct clarification: ask the user which output they need and stop. Leave the Product mode unset in the route as well as in the reply. Once the user names the deliverable, follow the matching row’s first operation. An explicit request goes straight to that row. Ticket keys identify sources without granting write permission.
 
 | Mode | Example request | First outcome |
 |---|---|---|
