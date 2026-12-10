@@ -196,7 +196,7 @@ test('phase 1: mandatory workflow invariants are encoded in source skills and re
     assert.match(text, /sdcorejs-ship \(branch-ready mode\)/, `${name} runs branch-ready`);
     assert.match(text, /_refs\/orchestration\/tail\/auto-docs\.md/, `${name} writes auto-docs`);
     assert.match(text, /_refs\/orchestration\/tail\/auto-task-tracker\.md/, `${name} updates task tracker`);
-    assert.match(text, /memories(?: mode|-readonly)/, `${name} hands off durable memories when needed`);
+    assert.match(text, /sdcorejs-explore \(memories-read\)/, `${name} hands off durable memories when needed`);
   }
 
   const angularSkill = sourceByName.get('sdcorejs-angular');
