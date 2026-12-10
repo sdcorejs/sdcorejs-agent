@@ -4,6 +4,13 @@ Code templates referenced from the init-portal reference pack [`init-portal.md`]
 
 `<CORE_UI_PACKAGE_NAME>` and `<CORE_VERSION>` placeholders are resolved from [`../core-version.md`](../core-version.md) **before** writing any file (see skill body §"<localized text>").
 
+Render the shell without sample entities by default. Include code between the
+`// {{#SAMPLE_ENTITIES}}` and `// {{/SAMPLE_ENTITIES}}` lines only when
+`sample-entities` is approved. Remove the marker lines in either case.
+The sample routes file belongs to the same opt-in. Render links and routes only
+for the approved entity names. Order and Customer illustrate a two-entity
+request. Seed records require separate `seed-data` approval.
+
 ## Table of contents
 - [package.json](#packagejson)
 - [app.routes.ts](#approutests)
@@ -85,12 +92,14 @@ export const routes: Routes = [
             path: 'layout',
             loadChildren: () => import('<CORE_UI_PACKAGE_NAME>/modules/layout').then(m => m.SdLayoutModule),
           },
+          // {{#SAMPLE_ENTITIES}}
           {
             // Sample lib — providers are wired at root via SampleModule.useValue(...)
             // in main.ts, so the route itself carries no providers array.
             path: 'sample',
             loadChildren: () => import('../libs/sample/routes').then(m => m.routes),
           },
+          // {{/SAMPLE_ENTITIES}}
         ],
       },
     ],
@@ -135,8 +144,10 @@ import { SdApiModule } from '<CORE_UI_PACKAGE_NAME>/services';
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
 import { AuthConfiguration, LayoutConfiguration, PermissionConfiguration } from './app/configurations';
+// {{#SAMPLE_ENTITIES}}
 import { SampleModule } from '@sample';
 import { environment } from './environments/environment';
+// {{/SAMPLE_ENTITIES}}
 
 bootstrapApplication(AppComponent, {
   providers: [
@@ -155,7 +166,9 @@ bootstrapApplication(AppComponent, {
     // environment.*.ts whether they share or split URLs).
     importProvidersFrom(
       SdApiModule,
+      // {{#SAMPLE_ENTITIES}}
       SampleModule.useValue({ host: environment.sampleBackendUrl }),
+      // {{/SAMPLE_ENTITIES}}
     ),
 
     // SD_CORE_CONFIGURATION — license key for licensed Core UI features
@@ -227,8 +240,10 @@ export class LayoutConfiguration implements ISdLayoutConfiguration {
   };
 
   menu = [
+    // {{#SAMPLE_ENTITIES}}
     { path: '/sample/order', icon: 'shopping-cart', title: 'Order', permission: 'SAMPLE_ORDER_LIST', permissionKey: 'sample' },
     { path: '/sample/customer', icon: 'user', title: 'Customer', permission: 'SAMPLE_CUSTOMER_LIST', permissionKey: 'sample' },
+    // {{/SAMPLE_ENTITIES}}
   ];
 
   userInfo = () => {
@@ -246,6 +261,8 @@ export class LayoutConfiguration implements ISdLayoutConfiguration {
 ```
 
 ## sample/routes.ts
+
+Render this file for approved sample entities only.
 
 ```typescript
 import { Routes } from '@angular/router';
