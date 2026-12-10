@@ -66,6 +66,36 @@ test('feature packs require approved requirements or an explicit approved profil
   assert.deepEqual(approved.approved_features, ['contact-form']);
 });
 
+test('an existing site can run only the features approved by its requirement without selecting a profile', async () => {
+  const { resolveNextjsExecution } = await importRepoModule('_refs/nextjs/execution-contract.mjs');
+  const request = {
+    project_profile: 'nextjs-build-website',
+    execution_profile: 'developer',
+    scope: 'site',
+    site: { repository_id: 'github.com/acme/site' },
+    execution_host_repository_id: 'github.com/acme/tooling',
+    requested_features: ['contact-form'],
+    approved_requirement_features: ['contact-form'],
+  };
+  for (const profile of [{}, { website_profile: 'basic', explicit_profile_approval: false }]) {
+    const resolved = resolveNextjsExecution({ ...request, ...profile });
+    assert.equal(resolved.status, 'resolved');
+    assert.equal(resolved.website_profile, null);
+    assert.deepEqual(resolved.approved_features, ['contact-form']);
+    assert.equal(resolved.write_target, 'github.com/acme/site');
+    const extra = resolveNextjsExecution({ ...request, ...profile, requested_features: ['contact-form', 'theme'] });
+    assert.equal(extra.status, 'blocked');
+  }
+  for (const overrides of [
+    { approved_requirement_features: [] },
+    { requested_features: [] },
+    { requested_features: ['not-a-feature'], approved_requirement_features: ['not-a-feature'] },
+    { website_profile: 'constructor', explicit_profile_approval: true },
+    { explicit_profile_approval: true },
+    { site: {} },
+  ]) assert.equal(resolveNextjsExecution({ ...request, ...overrides }).status, 'blocked');
+});
+
 test('Next.js module artifacts route to module owner and never default to portal', async () => {
   const { resolveNextjsExecution } = await importRepoModule(
     '_refs/nextjs/execution-contract.mjs',
