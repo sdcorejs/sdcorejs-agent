@@ -71,7 +71,7 @@ Write a draft under:
 <owner-root>/.sdcorejs/docs/architecture/<timestamp>-<topic>-architecture.md
 ```
 
-After explicit approval, create the immutable snapshot under:
+After explicit approval of the reviewed draft or session delegation covering the architecture decision, use `resolveArchitectureApproval` and its provenance fields to create the immutable snapshot under:
 
 ```text
 <owner-root>/.sdcorejs/architecture/<track>/<timestamp>-<topic>.md

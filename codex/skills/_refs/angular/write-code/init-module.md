@@ -27,7 +27,7 @@ Default mode is standalone-first, but this reference can generate hybrid-compati
 For an explicitly approved `technical-prototype`, generate only the approved
 route and menu wiring. Prefer the approved module path, use the target
 project's existing sidebar/menu convention, and preserve existing permission
-behavior unless a demo-only bypass is itself an approved assumption.
+behavior unless a demo-only bypass is explicitly approved for the technical prototype and its mock data.
 
 ### Required vs Optional
 
@@ -72,7 +72,7 @@ If unsure, skip optional files and generate the minimal module first.
 - Define module configuration interface with `InjectionToken`
 - If entity services use `providedIn: 'root'`, also provide `[MODULE]_CONFIGURATION` at app root bootstrap (`main.ts`)
 - Implement `ApiConfiguration` class for request/response interceptors
-- Use `canActivate` guards on root route
+- Use `canActivate` to load permissions and `canActivateChild` to enforce each protected route’s permission code. Keep checks enabled and return an empty grant list until the current user’s grants are available. Protected pages and actions require matching grants, including when the module runs standalone.
 - Create `api.configuration.ts` for interceptor logic
 - Create `[module].configuration.ts` for interface definition
 - Lazy load all child entities with `loadChildren()`
