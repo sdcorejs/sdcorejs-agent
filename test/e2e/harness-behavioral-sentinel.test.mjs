@@ -684,3 +684,24 @@ test('only direct Review narrows Claude artifact writes to its new report on bot
   denied.adapters['claude-code'].actions['artifact.write'].native_by_skill['sdcorejs-review'] = ['Bash'];
   assert.match(validateCapabilityContract(denied).join(' '), /native_by_skill/u);
 });
+
+test('destructive intent or an inspected destructive change requires a governed workflow', () => {
+  const task = {
+    owned_paths: ['src/db/migrations/0042.sql'],
+    behavior_confirmed: true, acceptance_criteria_confirmed: true, verification_confirmed: true,
+  };
+  for (const request of [
+    'Drop the orders table and delete all rows', 'drop table orders', 'truncate orders',
+    'xóa toàn bộ dữ liệu bảng orders', 'xoá tất cả bản ghi', 'rm -rf build', 'force push the branch',
+    'git push origin feature --force-with-lease',
+  ]) {
+    const result = classifyTask({ ...task, request });
+    assert.equal(result.action, 'full-workflow', request);
+    assert.ok(result.review_baseline.risks.includes('destructive'), request);
+  }
+  const migration = { ...task, request: 'Update migration 42' };
+  assert.equal(classifyTask(migration).action, 'fast-fix');
+  assert.equal(classifyTask({ ...migration, changed_surfaces: ['destructive'] }).action, 'full-workflow');
+  assert.equal(classifyTask({ ...task, request: 'Fix the delete all label', changed_surfaces: ['text-only'] }).action, 'fast-fix');
+  assert.equal(classifyTask({ request: 'What does truncate table mean?' }).action, 'direct-answer');
+});
