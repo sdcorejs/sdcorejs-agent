@@ -330,6 +330,7 @@ Dispatch by detected track:
 - nextjs -> `sdcorejs-nextjs`
 - product -> `sdcorejs-product`
 - design -> `sdcorejs-design`
+- documentation -> `sdcorejs-documentation` for the approved documentation task
 - test -> `sdcorejs-test`
 - ai-agent -> `sdcorejs-ai-agent`
 - generic or `plain-angular` -> run the harness fallback below
@@ -450,6 +451,7 @@ execution_context:
   unavailable.
 - Use `sdcorejs-product` as the executor for product-track ledgers and traceability audits.
 - Use `sdcorejs-design` as the executor for design-track FE handoff artifacts.
+- Use `sdcorejs-documentation` for documentation-track work. Pass the approved owner, paths and plan hash, and collect the documentation artifact evidence.
 - Use `sdcorejs-test` as the executor for test-track plans.
   Preserve its public action/profile classification and consume v2
   `test_context`, independent `test_status`, append-oriented `test_evidence`,
@@ -495,6 +497,6 @@ execution_context:
 - `sdcorejs-plan` - approved execution contract
 - `sdcorejs-subagent-driven-development` - fresh-worker lifecycle; `sdcorejs-parallel-dispatch` - safe-wave scheduler and fan-in
 - `../../_refs/orchestration/workspace-isolation.md` - provider-neutral workspace ownership
-- `sdcorejs-ai-agent`, `sdcorejs-angular`, `sdcorejs-nestjs`, `sdcorejs-nextjs`, `sdcorejs-product`, `sdcorejs-design`, `sdcorejs-test` - track executors
+- `sdcorejs-ai-agent`, `sdcorejs-angular`, `sdcorejs-nestjs`, `sdcorejs-nextjs`, `sdcorejs-product`, `sdcorejs-design`, `sdcorejs-test`, `sdcorejs-documentation` - track executors
 - `sdcorejs-ship (verify-before-done mode)` - acceptance verification gate
 - `../../_refs/shared/frontend-architecture.md` - mandatory non-trivial frontend architecture preflight and execution contract

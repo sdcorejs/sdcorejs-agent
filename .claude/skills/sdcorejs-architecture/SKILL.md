@@ -15,7 +15,7 @@ metadata:
 
 ## Shared protocols
 
-Read `../../_refs/shared/runtime-protocols.md`, `../../_refs/shared/project-context.md`,
+Read `../../_refs/shared/session-authority.md`, `../../_refs/shared/runtime-protocols.md`, `../../_refs/shared/project-context.md`,
 `../../_refs/shared/artifact-lifecycle.md`, `../../_refs/shared/decision-coverage.md`, and
 `../../_refs/sdlc/architecture.md`. Resolve tracks, artifact roots/kinds, repository
 roles, and ownership from `../../_refs/shared/system-registry.json`. Use
@@ -167,9 +167,18 @@ Profile sections reference those blocks and prove conformance to relevant
 
 ## 4. Review and approval
 
-Run a separated read-only architecture review. Resolve deterministic contract
-blockers before presentation. Present the lean draft and ask for explicit user
-approval; the validator never auto-approves.
+Run a separated read-only architecture review against the exact draft revision.
+Use an independent reviewer when available. Otherwise perform a separate owner
+read-only pass and record that limitation. Record the draft reference, mode,
+findings and disposition. Resolve blockers and repeat review after any edit.
+
+Call `resolveArchitectureApproval` with that review and decisions from the
+conversation. For `ask`, use the shared `../../_refs/shared/user-choice-prompt.md`
+Approve / Change / Cancel template. For Change, revise the draft and review it
+again. After three revision rounds pause for scope direction. Cancel ends the
+handoff. Only `persist` permits creating the snapshot. Copy its
+`approval_source`, `instruction_reference` and `document_review_performed`
+into the metadata. Delegation must explicitly cover architecture for this scope.
 
 After approval:
 

@@ -1429,3 +1429,33 @@ test('the focused alias is part of the repository partition', async () => {
   assert.equal(packageJson.scripts['test:e2e:architecture'], 'node --test test/e2e/architecture-contract.test.mjs');
   assert.match(packageJson.scripts['test:e2e:repository'], /architecture-contract\.test\.mjs/u);
 });
+
+test('architecture authority requires approval of the reviewed draft or an architecture-scoped instruction', async () => {
+  const { resolveArchitectureApproval } = await import('../../_refs/shared/architecture-contract.mjs');
+  const review = { status: 'passed', draft_reference: 'draft#r2', mode: 'independent-read-only' };
+  const input = { draft_reference: 'draft#r2', review, revision_round: 1 };
+  const delegation = { scope: ['spec', 'plan'], instruction_reference: 'message-4' };
+  assert.equal(resolveArchitectureApproval(input).action, 'ask');
+  assert.equal(resolveArchitectureApproval({ ...input, delegation }).action, 'ask');
+  const delegated = { ...input, delegation: { ...delegation, scope: ['architecture'] } };
+  assert.deepEqual(resolveArchitectureApproval(delegated), {
+    action: 'persist', approval_source: 'delegated-session-scope', instruction_reference: 'message-4', document_review_performed: false,
+  });
+  for (const choice of ['change', 'cancel']) {
+    assert.equal(resolveArchitectureApproval({ ...delegated, choice }).action, choice);
+  }
+  assert.equal(resolveArchitectureApproval({ ...delegated, choice: 'change', revision_round: 3 }).action, 'pause');
+  assert.equal(resolveArchitectureApproval({ ...delegated, review: { ...review, draft_reference: 'draft#r1' } }).action, 'review');
+  assert.equal(resolveArchitectureApproval({ ...input, choice: 'approve', instruction_reference: 'message-8' }).approval_source, 'explicit-user-choice');
+  assert.equal(resolveArchitectureApproval({ ...delegated, choice: 'maybe' }).action, 'ask');
+});
+
+test('the approved plan dispatch table hands documentation work to the registered executor', async () => {
+  const source = await readFile(new URL('../../skills/shared/sdlc/04-execute-plan.md', import.meta.url));
+  const section = source.split('Dispatch by detected track:')[1].split('### 6.')[0];
+  const docs = systemRegistry.tracks.find(track => track.id === 'documentation');
+  assert.ok(section.includes('- documentation -> `' + docs.executor + '`'));
+  const executor = await readFile(new URL('../../skills/orchestration/documentation.md', import.meta.url));
+  assert.match(executor, /approved documentation task/i);
+  assert.doesNotMatch(executor.split('\n')[2], /or approved-plan execution/);
+});

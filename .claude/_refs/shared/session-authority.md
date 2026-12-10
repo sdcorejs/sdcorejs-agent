@@ -20,6 +20,7 @@ bounded scope, author concrete documents and self-review them, then execute.
 Record `approval_source: delegated-session-scope`, the real instruction reference,
 and `document_review_performed: false`; never invent an Approve response or say
 the user reviewed the generated document. Silence is never delegation.
+Architecture needs scope that includes the architecture decision itself. Bind its review and approval to the current draft.
 Without such authority, preserve the ordinary explicit spec/plan approval gate.
 
 ## Fast-fix and finish
