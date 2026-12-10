@@ -22,6 +22,8 @@ Record `approval_source: delegated-session-scope`, the real instruction referenc
 reference to the actual user instruction and check its action and scope
 before recording it. Never invent an Approve response or say
 the user reviewed the generated document. Silence is never delegation.
+Architecture delegation must cover the decision, owner and bounded scope.
+Bind an explicit approval and its review to that owner, scope and exact draft revision.
 Without such authority, record `explicit-user-choice` only after the user
 approves the document. Verify and reuse an imported approved snapshot with
 its original authority and hash. A complete draft supplies input to the
@@ -30,7 +32,10 @@ own evidence contracts.
 
 ## Fast-fix and finish
 
-Classify before requiring artifacts. A confirmed, owned, low-risk bounded fix
+Classify before requiring artifacts. Include `destructive` in `changed_surfaces`
+when the operation or inspected diff establishes destructive behavior. SQL
+embedded in an ORM migration can drop a table or truncate its contents.
+A migration filename alone does not establish this risk. A confirmed, owned, low-risk bounded fix
 uses targeted reads, minimal edits, focused verification and concise review;
 it needs no artificial spec/architecture/plan. Keep existing tests when they
 prove the risk; add meaningful regression where needed, not tests mirroring

@@ -1,7 +1,7 @@
 import { readPublishedContract as readFile } from './support/published-contract.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { } from 'node:fs/promises';
+import ts from 'typescript';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -124,4 +124,43 @@ test('Angular policy keeps meaningful verification mandatory and admin/prototype
   assert.match(prototypeReference, /explicit opt-in/iu);
   assert.match(adminReference, /approved requirement|approved.*profile/iu);
   assert.doesNotMatch(adminReference.slice(0, 300), /\bALWAYS\b/u);
+});
+
+function starterSnippet(markdown, heading) {
+  const section = markdown.split(/^(?=## )/mu).find((part) => part.startsWith(`## ${heading}`));
+  assert.ok(section, `Missing template for ${heading}`);
+  return section.match(/```typescript\n([\s\S]*?)```/u)[1];
+}
+
+for (const starter of ['portal', 'module']) {
+  test(`${starter} permission configuration starts enabled with no grants`, async () => {
+    const template = await readFile(path.join(repoRoot, `_refs/angular/templates/init-${starter}-templates.md`));
+    const source = starterSnippet(template, 'permission.configuration.ts');
+    const { outputText } = ts.transpileModule(source, {
+      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, experimentalDecorators: true },
+    });
+    const configExports = {};
+    Function('exports', 'require', outputText)(configExports, () => ({ Injectable: () => (ctor) => ctor }));
+    const config = new configExports.PermissionConfiguration();
+    assert.equal(config.disabled, false);
+    assert.deepEqual(await config.loadPermissions(), []);
+  });
+}
+
+test('starter boots on the layout home and protects the sample and standalone module routes', async () => {
+  const [portal, module] = await Promise.all(['portal', 'module'].map((name) =>
+    readFile(path.join(repoRoot, `_refs/angular/templates/init-${name}-templates.md`))));
+  const routes = starterSnippet(portal, 'app.routes.ts');
+  assert.match(routes, /redirectTo: 'layout\/home'/u);
+  assert.match(routes, /canActivateChild: \[SdPermissionGuard\]/u);
+  const layout = starterSnippet(portal, 'layout.configuration.ts');
+  assert.doesNotMatch(layout, /^\s*homeUrl\s*=/mu, 'Core UI renders its home when no redirect is configured');
+  const sample = starterSnippet(portal, 'sample/routes.ts');
+  for (const entity of ['order', 'customer']) {
+    const permission = `SAMPLE_${entity.toUpperCase()}_LIST`;
+    assert.ok(sample.includes(`permission: '${permission}'`), `deep links to ${entity} require its grant`);
+    assert.ok(layout.includes(`permission: '${permission}'`), `menu entry for ${entity} requires its grant`);
+  }
+  assert.match(starterSnippet(module, 'guards/[module].guard.ts'), /SdPermissionGuard as \[module\]Guard/u);
+  assert.match(starterSnippet(module, 'routes.ts'), /canActivateChild: \[\[module\]Guard\]/u);
 });
