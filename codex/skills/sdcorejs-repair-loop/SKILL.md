@@ -30,7 +30,7 @@ artifact/implementation owner, execution host, approved write scope, bounded
 attempts, and repaired evidence linkage.
 
 ## Workflow
-1. Determine and preserve the source of findings: `review-code`, `external-review-feedback`, `verify-before-done`, `linter`, `typecheck`, `test`, or `manual`.
+1. Determine and preserve the source of findings: `review-code`, `external-review-feedback`, `verify-before-done`, `simplify`, `linter`, `typecheck`, `test`, or `manual`. Record this producer as `repair_source.kind` and the registry track of the affected work as `subject_track`.
 2. Read `../_refs/orchestration/tail/repair-loop.md` completely.
 3. If the source is `sdcorejs-review`, preserve the original `review_context` exactly, including `track`, `track_profile`, dimensions, mode, `file_scope`, refs loaded/skipped, probes run/skipped, and package manager.
    Preserve any `test_context`, `test_status`, `test_evidence`,
@@ -69,7 +69,7 @@ attempts, and repaired evidence linkage.
    command receipt for the exact source-specific command.
    Use the smallest relevant discovered command first and associate new
    evidence with the repaired diff.
-9. Iterate until blocking findings are fixed, explicitly deferred, or the reference's 3-pass convergence cap is reached. Blocking means `Critical`/`Important` in the default review format, or `BLOCKER`/`REQUIRED` in Angular/NestJS code-review table mode.
+9. Iterate until blocking findings are fixed, explicitly deferred, or the reference's 3-pass convergence cap is reached. A `Critical`, `High`, or `Important` severity or an explicit `BLOCKER` or `REQUIRED` gate makes the finding blocking.
 
 ## Handoff
 - After convergence, return to the caller's tail chain.

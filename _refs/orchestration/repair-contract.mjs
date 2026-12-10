@@ -1,7 +1,11 @@
 import { systemRegistry } from '../shared/system-registry.mjs';
+import { blockingReviewReason } from '../shared/review-contract.mjs';
 import { verifyApprovedArtifact } from '../shared/approved-artifact.mjs';
 
 const MAX_ATTEMPTS = 3;
+const SOURCE_KINDS = new Set([
+  'review-code', 'external-review-feedback', 'verify-before-done', 'simplify', 'linter', 'typecheck', 'test', 'manual',
+]);
 const PROTECTED_ARTIFACT = /(^|\/)\.sdcorejs\/(?:architecture|plans|specs)\//u;
 const REVISION = /^[a-f0-9]{40}$/u;
 const SHA256 = /^sha256:[a-f0-9]{64}$/u;
@@ -663,10 +667,13 @@ export function evaluateRepairContract(contract = {}) {
   const findingPaths = Array.isArray(finding.repair_scope_paths) ? finding.repair_scope_paths : [];
   if (!Array.isArray(contract?.approval_artifacts)) blockers.push('repair approval_artifacts must be a trusted loaded artifact array');
   if (!Array.isArray(contract?.evidence_artifacts)) blockers.push('repair evidence_artifacts must be a trusted loaded artifact array');
-  const currentRevision = contract?.source === 'external-review-feedback'
+  const sourceKind = contract.repair_source === undefined ? contract.source : contract.repair_source?.kind;
+  if (!SOURCE_KINDS.has(sourceKind)) blockers.push('repair requires a supported source kind');
+  if (contract.source !== undefined && contract.source !== sourceKind) blockers.push('repair source must match repair_source.kind');
+  const currentRevision = sourceKind === 'external-review-feedback'
     ? contract?.feedback_review?.current_revision
     : contract?.current_revision;
-  const externalFeedback = contract?.source === 'external-review-feedback'
+  const externalFeedback = sourceKind === 'external-review-feedback'
     ? evaluateExternalReviewFeedback({
       repair_source: contract?.repair_source,
       current_revision: currentRevision,
@@ -694,7 +701,7 @@ export function evaluateRepairContract(contract = {}) {
   if (!uniqueSafePaths(finding.repair_scope_paths)) blockers.push('repair finding requires unique safe repair_scope_paths');
   if (!identity.owner_repository_id || !identity.execution_host_repository_id) blockers.push('repair artifact owner and execution host are required');
   if (finding.owner_repository_id !== identity.owner_repository_id) blockers.push('finding evidence belongs to a different repository owner');
-  if (['external-review-feedback', 'review-code'].includes(contract?.source) && finding.selected_for_repair !== true) blockers.push('review finding was not selected for repair');
+  if (['external-review-feedback', 'review-code'].includes(sourceKind) && finding.selected_for_repair !== true) blockers.push('review finding was not selected for repair');
   if (externalFeedback) {
     if (finding.status !== externalFeedback.repair_status || finding.feedback_verdict !== externalFeedback.feedback_verdict) blockers.push('external feedback classification does not match current verified evidence');
     if (finding.write_tier !== externalFeedback.write_tier) blockers.push('external feedback write tier must be selected after classification');
@@ -766,6 +773,8 @@ export function evaluateRepairContract(contract = {}) {
     schema_version: 1,
     registry_version: systemRegistry.registry_version,
     subject_track: contract?.subject_track ?? null,
+    source_kind: sourceKind ?? null,
+    finding_blocking: blockingReviewReason(finding) !== null,
     status: blockers.length > 0 ? 'blocked' : unresolved ? 'repairing' : 'resolved',
     repair_authorized: blockers.length === 0,
     owner_repository_id: identity.owner_repository_id ?? null,
