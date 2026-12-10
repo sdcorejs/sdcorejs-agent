@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
+import { evaluateRiskAssessment } from '../shared/review-risk-contract.mjs';
 import { isCoreUiProfile, isUiFingerprint, isUiText, preservesUiReviewScope, projectUiCaptureManifest } from '../shared/ui-self-review.mjs';
 import { evaluateChangeUiSelfReview, evaluateUiHandoffEvidence } from '../shared/validation-map.mjs';
 import {
@@ -16,6 +17,11 @@ const OPTIONAL_SHARED_RUNTIME_FIELDS = Object.freeze({
 function optionalRuntimeFields(contextType) {
   if (contextType === 'test_evidence') return { ...OPTIONAL_SHARED_RUNTIME_FIELDS, ui_handoff: 'array', ui_self_review: 'array' };
   if (contextType === 'execution_context' || contextType === 'test_context') return { ...OPTIONAL_SHARED_RUNTIME_FIELDS, ui_self_review: 'object', ui_captures: 'array' };
+  if (contextType === 'review_context') return {
+    ...OPTIONAL_SHARED_RUNTIME_FIELDS, review_baseline_version: 'number', reviewed_complete: 'boolean',
+    owner_repository_id: 'string', current_revision_map: 'object', current_diff_hash: 'string',
+    risk_assessment: 'object', reported_findings: 'array',
+  };
   if (contextType === 'simplify_context') return {
     ...OPTIONAL_SHARED_RUNTIME_FIELDS, source_revision: 'string', final_diff_scope_hash: 'string',
     behavior_evidence: 'nullable-object',
@@ -1225,8 +1231,54 @@ export function shouldEmitProgress({
   };
 }
 
-export function validateRequiredHandoffFields({ contextType, consumer, context } = {}) {
+const GOVERNED_TEST_FIELDS = ['decision_coverage', 'goal_backward_review', 'architecture_gate', 'architecture_context', 'validation_map'];
+
+export function isLocalUnitWithoutPlan(context) {
+  if (!isPlainObject(context) || context.schema_version !== 2 || context.source !== 'sdcorejs-test') return false;
+  const { change, classification, scope, runner, environment, auth, data, execution } = context;
+  if (![change, classification, scope, runner, environment, auth, data, execution].every(isPlainObject)) return false;
+  if (change.source_plan !== null || change.source_spec !== null || !isNonEmptyString(change.associated_HEAD_or_diff)) return false;
+  if (classification.repository_kind !== 'single-app' || !['run-only', 'failing-output-triage'].includes(classification.test_action)) return false;
+
+  // Both locations occur in v2 producers. Every observed classification must agree.
+  const levels = [classification.test_levels, scope.test_levels].filter(value => value !== undefined);
+  if (!levels.length || levels.some(list => !Array.isArray(list) || list.length !== 1 || list[0] !== 'unit')) return false;
+  if (environment.class !== 'local' || (classification.environment_class !== undefined && classification.environment_class !== 'local')) return false;
+  if (!isNonEmptyString(scope.owner) || !isNonEmptyString(execution.working_directory)) return false;
+  const atMostOne = list => Array.isArray(list) && list.length <= 1 && list.every(isNonEmptyString);
+  if ([scope.target_projects, scope.target_modules, scope.workspaces].some(list => list !== undefined && !atMostOne(list))) return false;
+  if (scope.owner_repository_id && scope.execution_host_repository_id && scope.owner_repository_id !== scope.execution_host_repository_id) return false;
+  if (auth.required !== false || data.strategy !== 'read-only' || (data.cleanup_required !== undefined && data.cleanup_required !== false)) return false;
+  const empty = value => Array.isArray(value) && value.length === 0;
+  if (!empty(execution.write_paths_planned)) return false;
+  if ([environment.external_effects, environment.required_services, data.records_owned_by_run, auth.persona_ids, auth.storage_states,
+    runner.assumptions].some(value => value !== undefined && !empty(value))) return false;
+
+  if (classification.test_action === 'run-only') {
+    if (!Array.isArray(scope.target_paths) || scope.target_paths.length !== 1 || !isNonEmptyString(scope.target_paths[0])) return false;
+    if (!isNonEmptyString(runner.runner_name) || runner.runner_name === 'unknown' || !Array.isArray(runner.command_sources) ||
+        !runner.command_sources.some(isNonEmptyString)) return false;
+    if (![execution.commands_planned, execution.commands_run].some(commands => Array.isArray(commands) && commands.some(isNonEmptyString))) return false;
+  } else if (!empty(execution.commands_planned) || !empty(execution.commands_run) ||
+      (scope.target_paths !== undefined && !atMostOne(scope.target_paths))) return false;
+  if (GOVERNED_TEST_FIELDS.some(field => Object.hasOwn(context, field))) return false;
+  const governance = ['plan_expected', 'spec_expected', 'approved_plan_ref', 'approved_plan_path', 'approved_plan_hash',
+    'approved_spec_ref', 'approved_spec_path', 'approved_spec_hash', 'plan_context', 'spec_context'];
+  if (governance.some(field => context[field] || change[field])) return false;
+  if (['requirement_refs', 'acceptance_criteria', 'traceability_ids', 'risk_dimensions', 'routes_or_endpoints']
+    .some(field => scope[field] !== undefined && !empty(scope[field]))) return false;
+  return Array.isArray(context.coverage_matrix) && context.coverage_matrix.length === 0;
+}
+
+function requiredHandoffFields(contextType, consumer, context) {
   const fields = CONSUMER_REQUIRED_FIELDS[contextType]?.[consumer];
+  if (!fields || contextType !== 'test_context' || !isLocalUnitWithoutPlan(context)) return fields;
+  // Keep the evidence that chose this path so the recipient can validate it independently.
+  return [...new Set([...fields.filter(field => !GOVERNED_TEST_FIELDS.includes(field)), 'source', 'change', 'data', 'coverage_matrix'])];
+}
+
+export function validateRequiredHandoffFields({ contextType, consumer, context, currentHeadOrDiff } = {}) {
+  const fields = requiredHandoffFields(contextType, consumer, context);
   if (!fields) return [`no consumer field contract for ${contextType ?? '<unknown>'} -> ${consumer ?? '<unknown>'}`];
   if (!isPlainObject(context)) return [`${contextType} must be an object`];
 
@@ -1241,7 +1293,8 @@ export function validateRequiredHandoffFields({ contextType, consumer, context }
     const valid = kind === 'string' ? isNonEmptyString(value)
       : kind === 'array' ? Array.isArray(value)
       : kind === 'nullable-object' ? value === null || isPlainObject(value)
-        : isPlainObject(value);
+      : kind === 'object' ? isPlainObject(value)
+      : !validateFieldKind(kind, value);
     if (!valid) errors.push(`${contextType} invalid optional runtime field: ${field} must be ${kind}`);
   }
   for (const field of fields) {
@@ -1257,6 +1310,17 @@ export function validateRequiredHandoffFields({ contextType, consumer, context }
     if (valueError) {
       errors.push(`${contextType} invalid required field for ${consumer}: ${field} ${valueError}`);
     }
+  }
+  if (contextType === 'review_context' && (normalizedContext.reported_findings === undefined || Array.isArray(normalizedContext.reported_findings))) {
+    errors.push(...evaluateRiskAssessment(normalizedContext).errors);
+    if (normalizedContext.risk_assessment && currentHeadOrDiff &&
+      ![normalizedContext.current_diff_hash, normalizedContext.current_revision_map?.[normalizedContext.owner_repository_id]].includes(currentHeadOrDiff)) {
+      errors.push('review_context risk assessment is stale for the current HEAD or diff');
+    }
+  }
+  if (contextType === 'test_context' && isLocalUnitWithoutPlan(normalizedContext) && currentHeadOrDiff &&
+    normalizedContext.change.associated_HEAD_or_diff !== currentHeadOrDiff) {
+    errors.push('test_context is stale for the current HEAD or diff');
   }
   errors.push(...validateContextSemantics(contextType, consumer, normalizedContext));
   return errors;
@@ -1377,7 +1441,7 @@ function buildCheckedPortableHandoff({
   stateDelta = {},
   redactionApplied,
 }, checked) {
-  const errors = validateRequiredHandoffFields({ contextType, consumer, context });
+  const errors = validateRequiredHandoffFields({ contextType, consumer, context, currentHeadOrDiff });
   if (errors.length > 0) {
     const error = new Error(`portable handoff blocked: ${errors.join('; ')}`);
     error.code = 'ERR_INCOMPLETE_PORTABLE_HANDOFF';
@@ -1458,7 +1522,7 @@ function buildCheckedPortableHandoff({
     throw error;
   }
 
-  const requiredFields = CONSUMER_REQUIRED_FIELDS[contextType][consumer];
+  const requiredFields = requiredHandoffFields(contextType, consumer, normalizedContext);
   const sharedFields = Object.keys(optionalRuntimeFields(contextType))
     .filter((field) => Object.hasOwn(normalizedContext, field));
   const authoritative = pickPaths(normalizedContext, [...new Set([...requiredFields, ...sharedFields])]);
@@ -1503,7 +1567,7 @@ export function projectRuntimeContext({
   redactionApplied,
   completion,
 } = {}) {
-  const errors = validateRequiredHandoffFields({ contextType, consumer, context });
+  const errors = validateRequiredHandoffFields({ contextType, consumer, context, currentHeadOrDiff });
   if (errors.length > 0) {
     const error = new Error(`runtime context projection blocked: ${errors.join('; ')}`);
     error.code = 'ERR_INCOMPLETE_RUNTIME_CONTEXT';
@@ -2594,6 +2658,7 @@ function hasLineBreak(value) {
 function inferFreshness(context) {
   for (const path of [
     'current_HEAD_or_diff',
+    'current_diff_hash',
     'associated_HEAD_or_diff',
     'change.associated_HEAD_or_diff',
     'working_tree_preflight.current_HEAD',

@@ -14,6 +14,8 @@ The generated `sdcorejs-harness.json` beside each adapter entrypoint contains
 the exact capability/action mapping and a hash of
 `_refs/harness/capability-contract.json`.
 
+Claude Code grants Review `Write` for an explicitly requested new report and `Bash` for verification. Its generated skill grant omits `Edit`. The host still lets `Write` overwrite paths and `Bash` run mutating commands. The direct-review policy restricts both to their authorized purposes. Hosts resolving native actions for a skill pass its `skill` name to `resolveAction`.
+
 Concurrency, worker-CWD binding, native/manual worktree support, cancellation,
 and result-reference support remain `unknown` in static adapter defaults unless
 the adapter can guarantee them. Immediately before delegated execution, use

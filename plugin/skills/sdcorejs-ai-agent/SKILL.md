@@ -2,6 +2,8 @@
 name: sdcorejs-ai-agent
 description: Approved-plan executor for first-class AI-agent contracts using one declared engine profile and one independent capability profile. Use for confirmed implementation of Responses API or Agents SDK agent architecture, tools, guardrails, approvals, state, evidence, tracing, offline evals, and tests. Under-specified agent ideas return to brainstorming; test, review, and debug remain owned by their dedicated skills.
 allowed-tools: AskUserQuestion, Bash, Edit, Glob, Grep, Read, TodoWrite, WebFetch, Write
+metadata:
+  author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---
 
 <!-- claude-adapter: generated from required-actions; do not edit mirror by hand -->

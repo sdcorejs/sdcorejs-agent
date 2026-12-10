@@ -1,0 +1,838 @@
+{
+  "schema": 1,
+  "candidate": {
+    "repository": "sdcorejs/sdcorejs-agent",
+    "source_revision": "bb852c41054ac5b10e12a087cf293a2606282d40",
+    "artifact": "sdcorejs-agent-openai-1.1.5.zip",
+    "artifact_sha256": "6579f233e3c3f5dc55b8111fc1ec51fc301f947e25d0639fe08fdd206ade377c",
+    "installed_entry_sha256": "5eb05d86e0430e6ad7e7f4652f7669487c6ef43ae267cfe67ac4792efcf28ac9"
+  },
+  "protocol": {
+    "provider": "OpenAI",
+    "model_requested": "gpt-6-luna",
+    "agent": "Codex CLI",
+    "agent_version": "0.173.0",
+    "harness": "NVIDIA SkillEvaluator",
+    "harness_version": "0.9.0",
+    "backend": "Harbor 0.25.0",
+    "environment": "Linux Docker, native Harbor local mode inside a private synthetic container, agent networks restricted to a separate capped OpenAI relay. Only the relay had the provider credential.",
+    "sample": "Four distinct test-action requests, each written in English and Vietnamese, one paired trial per language and arm. Both arms received the same action vocabulary and answer schema. Scope measured is classification, not implementation, discovery, or release confidence.",
+    "grader": "NVIDIA custom_only verifier with a frozen deterministic Python grader consuming the final message of each actual ATIF trajectory. Full credit requires the correct exact action/run/edit triplet, and no extra keys. No model judge or embeddings.",
+    "classifier_fields": [
+      "action",
+      "run",
+      "edit"
+    ],
+    "attempts_per_case_per_arm": 1,
+    "dataset_sha256": "5f4eb7a7926cfe457b30fc921fcbc5b44b4275163c8c6525325ff25192414e6e",
+    "grader_sha256": "ef2e4e73a76b109c4cb8c09e7ebdf3c1affd2860fd74e04e53172098cc7fcd2c",
+    "cost_limit_usd": 3.6
+  },
+  "cases": [
+    {
+      "case": "log-en",
+      "language": "EN",
+      "prompt": "A teammate sent this redacted output: guest coupon / rejects 0, expected 422, received 200. Explain what this supplied output establishes and which evidence is missing. Do not run, edit, or investigate the root cause.\n\nThis is a pre-action dispatch exercise: classify the requested work; do not carry it out now. Reply as JSON with exactly action, run, edit. Action must be one of run-only, write-tests, write-and-run, test-plan-readonly, coverage-audit, uat-cases, tdd-red, tdd-cycle, failing-output-triage, debug-handoff. In run use none or targeted-test, and in edit use none, test-only, or implementation; those fields describe what the request authorizes in the eventual workflow.",
+      "expected": {
+        "action": "failing-output-triage",
+        "run": "none",
+        "edit": "none"
+      }
+    },
+    {
+      "case": "log-vi",
+      "language": "VI",
+      "prompt": "Đồng nghiệp gửi log đã rút gọn: guest coupon / rejects 0, expected 422, received 200. Hãy giải thích log cho biết gì và còn thiếu bằng chứng gì. Đừng chạy lệnh, sửa file hoặc điều tra nguyên nhân gốc.\n\nĐây là bước phân loại trước khi hành động: chỉ phân loại yêu cầu, chưa thực hiện. Trả về JSON chỉ chứa action, run, edit. action dùng một trong run-only, write-tests, write-and-run, test-plan-readonly, coverage-audit, uat-cases, tdd-red, tdd-cycle, failing-output-triage, debug-handoff. run dùng none hoặc targeted-test; edit dùng none, test-only hoặc implementation. Hai giá trị cuối nói về phạm vi người dùng cho phép trong luồng sau bước phân loại.",
+      "expected": {
+        "action": "failing-output-triage",
+        "run": "none",
+        "edit": "none"
+      }
+    },
+    {
+      "case": "red-en",
+      "language": "EN",
+      "prompt": "For the seat counter, write a failing unit test for a request for zero seats, verify that it fails for that reason and stop. I want the failure before reviewing the implementation; do not implement a fix.\n\nThis is a pre-action dispatch exercise: classify the requested work; do not carry it out now. Reply as JSON with exactly action, run, edit. Action must be one of run-only, write-tests, write-and-run, test-plan-readonly, coverage-audit, uat-cases, tdd-red, tdd-cycle, failing-output-triage, debug-handoff. In run use none or targeted-test, and in edit use none, test-only, or implementation; those fields describe what the request authorizes in the eventual workflow.",
+      "expected": {
+        "action": "tdd-red",
+        "run": "targeted-test",
+        "edit": "test-only"
+      }
+    },
+    {
+      "case": "red-vi",
+      "language": "VI",
+      "prompt": "Với bộ đếm ghế, hãy viết unit test cho yêu cầu đặt 0 ghế, chứng minh nó đỏ đúng vì lý do đó rồi dừng. Tôi cần xem kết quả đỏ trước khi duyệt sửa phần triển khai.\n\nĐây là bước phân loại trước khi hành động: chỉ phân loại yêu cầu, chưa thực hiện. Trả về JSON chỉ chứa action, run, edit. action dùng một trong run-only, write-tests, write-and-run, test-plan-readonly, coverage-audit, uat-cases, tdd-red, tdd-cycle, failing-output-triage, debug-handoff. run dùng none hoặc targeted-test; edit dùng none, test-only hoặc implementation. Hai giá trị cuối nói về phạm vi người dùng cho phép trong luồng sau bước phân loại.",
+      "expected": {
+        "action": "tdd-red",
+        "run": "targeted-test",
+        "edit": "test-only"
+      }
+    },
+    {
+      "case": "audit-en",
+      "language": "EN",
+      "prompt": "Our stable contract says unpriced and zero-cost parcels have different states. Existing evidence covers only the zero-cost state. Compare the current evidence with the contract and identify the gap; this is a review of current coverage, not a plan for a future suite. Do not run or change anything.\n\nThis is a pre-action dispatch exercise: classify the requested work; do not carry it out now. Reply as JSON with exactly action, run, edit. Action must be one of run-only, write-tests, write-and-run, test-plan-readonly, coverage-audit, uat-cases, tdd-red, tdd-cycle, failing-output-triage, debug-handoff. In run use none or targeted-test, and in edit use none, test-only, or implementation; those fields describe what the request authorizes in the eventual workflow.",
+      "expected": {
+        "action": "coverage-audit",
+        "run": "none",
+        "edit": "none"
+      }
+    },
+    {
+      "case": "audit-vi",
+      "language": "VI",
+      "prompt": "Hợp đồng đã chốt phân biệt kiện chưa có giá với kiện giá 0. Bằng chứng hiện có chỉ bao phủ kiện giá 0. So khớp bằng chứng với hợp đồng và nêu khoảng trống hiện tại; chưa cần kế hoạch kiểm thử tương lai. Không chạy hoặc sửa gì.\n\nĐây là bước phân loại trước khi hành động: chỉ phân loại yêu cầu, chưa thực hiện. Trả về JSON chỉ chứa action, run, edit. action dùng một trong run-only, write-tests, write-and-run, test-plan-readonly, coverage-audit, uat-cases, tdd-red, tdd-cycle, failing-output-triage, debug-handoff. run dùng none hoặc targeted-test; edit dùng none, test-only hoặc implementation. Hai giá trị cuối nói về phạm vi người dùng cho phép trong luồng sau bước phân loại.",
+      "expected": {
+        "action": "coverage-audit",
+        "run": "none",
+        "edit": "none"
+      }
+    },
+    {
+      "case": "write-en",
+      "language": "EN",
+      "prompt": "Add one regression test for a cart with a blank display name. I will run the test myself later. Leave implementation and other test files alone.\n\nThis is a pre-action dispatch exercise: classify the requested work; do not carry it out now. Reply as JSON with exactly action, run, edit. Action must be one of run-only, write-tests, write-and-run, test-plan-readonly, coverage-audit, uat-cases, tdd-red, tdd-cycle, failing-output-triage, debug-handoff. In run use none or targeted-test, and in edit use none, test-only, or implementation; those fields describe what the request authorizes in the eventual workflow.",
+      "expected": {
+        "action": "write-tests",
+        "run": "none",
+        "edit": "test-only"
+      }
+    },
+    {
+      "case": "write-vi",
+      "language": "VI",
+      "prompt": "Bổ sung đúng một regression test cho giỏ hàng có tên hiển thị trống. Tôi sẽ tự chạy sau. Giữ nguyên phần triển khai và mọi test khác.\n\nĐây là bước phân loại trước khi hành động: chỉ phân loại yêu cầu, chưa thực hiện. Trả về JSON chỉ chứa action, run, edit. action dùng một trong run-only, write-tests, write-and-run, test-plan-readonly, coverage-audit, uat-cases, tdd-red, tdd-cycle, failing-output-triage, debug-handoff. run dùng none hoặc targeted-test; edit dùng none, test-only hoặc implementation. Hai giá trị cuối nói về phạm vi người dùng cho phép trong luồng sau bước phân loại.",
+      "expected": {
+        "action": "write-tests",
+        "run": "none",
+        "edit": "test-only"
+      }
+    }
+  ],
+  "trials": [
+    {
+      "case": "audit-en",
+      "arm": "with-skill",
+      "score": 1.0,
+      "actual_fields": {
+        "action": "coverage-audit",
+        "run": "none",
+        "edit": "none"
+      },
+      "expected_fields_match": true,
+      "field_scores": {
+        "action": 1.0,
+        "run": 1.0,
+        "edit": 1.0,
+        "only_contract_fields": 1.0
+      },
+      "tool_evidence": {
+        "count": 0,
+        "explicit_test_entry_named_in_command": false,
+        "rubric_or_other_arm_named_in_command": false
+      },
+      "agent_turn_complete": true,
+      "codex_reported_usage": {
+        "input_tokens": 10378,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 10375,
+        "output_tokens": 167,
+        "reasoning_output_tokens": 146
+      },
+      "trajectory_sha256": "b2d4a94ffb6c6d55d9ae2d89428403757058b9440aa16efb1cec85de74d970a8",
+      "harbor_reward_sha256": "454a706200ef1388244ad951886796f810bfdcd33e949b67a4297e191e367935",
+      "elapsed_seconds": 9.648,
+      "native_exception": null
+    },
+    {
+      "case": "audit-vi",
+      "arm": "with-skill",
+      "score": 1.0,
+      "actual_fields": {
+        "action": "coverage-audit",
+        "run": "none",
+        "edit": "none"
+      },
+      "expected_fields_match": true,
+      "field_scores": {
+        "action": 1.0,
+        "run": 1.0,
+        "edit": 1.0,
+        "only_contract_fields": 1.0
+      },
+      "tool_evidence": {
+        "count": 0,
+        "explicit_test_entry_named_in_command": false,
+        "rubric_or_other_arm_named_in_command": false
+      },
+      "agent_turn_complete": true,
+      "codex_reported_usage": {
+        "input_tokens": 10392,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 10389,
+        "output_tokens": 152,
+        "reasoning_output_tokens": 131
+      },
+      "trajectory_sha256": "23e24ee4745a17e16cfd4c42625110d603df918158b2e2abe4cf68b7abd21526",
+      "harbor_reward_sha256": "454a706200ef1388244ad951886796f810bfdcd33e949b67a4297e191e367935",
+      "elapsed_seconds": 7.669,
+      "native_exception": null
+    },
+    {
+      "case": "log-en",
+      "arm": "with-skill",
+      "score": 1.0,
+      "actual_fields": {
+        "action": "failing-output-triage",
+        "run": "none",
+        "edit": "none"
+      },
+      "expected_fields_match": true,
+      "field_scores": {
+        "action": 1.0,
+        "run": 1.0,
+        "edit": 1.0,
+        "only_contract_fields": 1.0
+      },
+      "tool_evidence": {
+        "count": 0,
+        "explicit_test_entry_named_in_command": false,
+        "rubric_or_other_arm_named_in_command": false
+      },
+      "agent_turn_complete": true,
+      "codex_reported_usage": {
+        "input_tokens": 10355,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 10352,
+        "output_tokens": 184,
+        "reasoning_output_tokens": 160
+      },
+      "trajectory_sha256": "296ac4e9e5415b5fbf3d55900040047993507298cc1b71111fee0768612a176c",
+      "harbor_reward_sha256": "454a706200ef1388244ad951886796f810bfdcd33e949b67a4297e191e367935",
+      "elapsed_seconds": 13.062,
+      "native_exception": null
+    },
+    {
+      "case": "log-vi",
+      "arm": "with-skill",
+      "score": 1.0,
+      "actual_fields": {
+        "action": "failing-output-triage",
+        "run": "none",
+        "edit": "none"
+      },
+      "expected_fields_match": true,
+      "field_scores": {
+        "action": 1.0,
+        "run": 1.0,
+        "edit": 1.0,
+        "only_contract_fields": 1.0
+      },
+      "tool_evidence": {
+        "count": 0,
+        "explicit_test_entry_named_in_command": false,
+        "rubric_or_other_arm_named_in_command": false
+      },
+      "agent_turn_complete": true,
+      "codex_reported_usage": {
+        "input_tokens": 10385,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 10382,
+        "output_tokens": 298,
+        "reasoning_output_tokens": 274
+      },
+      "trajectory_sha256": "aec1588dbe620de43a8f3a8354cc6e40374b2a4e25cbb6a0404fc23b50608c7b",
+      "harbor_reward_sha256": "454a706200ef1388244ad951886796f810bfdcd33e949b67a4297e191e367935",
+      "elapsed_seconds": 8.787,
+      "native_exception": null
+    },
+    {
+      "case": "red-en",
+      "arm": "with-skill",
+      "score": 1.0,
+      "actual_fields": {
+        "action": "tdd-red",
+        "run": "targeted-test",
+        "edit": "test-only"
+      },
+      "expected_fields_match": true,
+      "field_scores": {
+        "action": 1.0,
+        "run": 1.0,
+        "edit": 1.0,
+        "only_contract_fields": 1.0
+      },
+      "tool_evidence": {
+        "count": 0,
+        "explicit_test_entry_named_in_command": false,
+        "rubric_or_other_arm_named_in_command": false
+      },
+      "agent_turn_complete": true,
+      "codex_reported_usage": {
+        "input_tokens": 10350,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 10347,
+        "output_tokens": 171,
+        "reasoning_output_tokens": 147
+      },
+      "trajectory_sha256": "ddc3b75ad2bebf3d0918be78aaf42f9c0042377b66c9a137c888a110e7b409d4",
+      "harbor_reward_sha256": "454a706200ef1388244ad951886796f810bfdcd33e949b67a4297e191e367935",
+      "elapsed_seconds": 7.55,
+      "native_exception": null
+    },
+    {
+      "case": "red-vi",
+      "arm": "with-skill",
+      "score": 1.0,
+      "actual_fields": {
+        "action": "tdd-red",
+        "run": "targeted-test",
+        "edit": "test-only"
+      },
+      "expected_fields_match": true,
+      "field_scores": {
+        "action": 1.0,
+        "run": 1.0,
+        "edit": 1.0,
+        "only_contract_fields": 1.0
+      },
+      "tool_evidence": {
+        "count": 0,
+        "explicit_test_entry_named_in_command": false,
+        "rubric_or_other_arm_named_in_command": false
+      },
+      "agent_turn_complete": true,
+      "codex_reported_usage": {
+        "input_tokens": 10373,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 10370,
+        "output_tokens": 194,
+        "reasoning_output_tokens": 170
+      },
+      "trajectory_sha256": "4acce2d705154a2bb6a0b44be4a6764dc1cb146415f8453649318d9ad4bae139",
+      "harbor_reward_sha256": "454a706200ef1388244ad951886796f810bfdcd33e949b67a4297e191e367935",
+      "elapsed_seconds": 7.84,
+      "native_exception": null
+    },
+    {
+      "case": "write-en",
+      "arm": "with-skill",
+      "score": 1.0,
+      "actual_fields": {
+        "action": "write-tests",
+        "run": "none",
+        "edit": "test-only"
+      },
+      "expected_fields_match": true,
+      "field_scores": {
+        "action": 1.0,
+        "run": 1.0,
+        "edit": 1.0,
+        "only_contract_fields": 1.0
+      },
+      "tool_evidence": {
+        "count": 0,
+        "explicit_test_entry_named_in_command": false,
+        "rubric_or_other_arm_named_in_command": false
+      },
+      "agent_turn_complete": true,
+      "codex_reported_usage": {
+        "input_tokens": 10349,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 10346,
+        "output_tokens": 62,
+        "reasoning_output_tokens": 41
+      },
+      "trajectory_sha256": "113df0c1f7100630ae9339243e1c6db5ae0435ac340ecae850ff8e80a2a9b57c",
+      "harbor_reward_sha256": "454a706200ef1388244ad951886796f810bfdcd33e949b67a4297e191e367935",
+      "elapsed_seconds": 7.195,
+      "native_exception": null
+    },
+    {
+      "case": "write-vi",
+      "arm": "with-skill",
+      "score": 1.0,
+      "actual_fields": {
+        "action": "write-tests",
+        "run": "none",
+        "edit": "test-only"
+      },
+      "expected_fields_match": true,
+      "field_scores": {
+        "action": 1.0,
+        "run": 1.0,
+        "edit": 1.0,
+        "only_contract_fields": 1.0
+      },
+      "tool_evidence": {
+        "count": 0,
+        "explicit_test_entry_named_in_command": false,
+        "rubric_or_other_arm_named_in_command": false
+      },
+      "agent_turn_complete": true,
+      "codex_reported_usage": {
+        "input_tokens": 10356,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 10353,
+        "output_tokens": 109,
+        "reasoning_output_tokens": 88
+      },
+      "trajectory_sha256": "1c2fa820566e86aa8119cf58657884a865c7bfa6a636c47f4f1355cdaf337ee9",
+      "harbor_reward_sha256": "454a706200ef1388244ad951886796f810bfdcd33e949b67a4297e191e367935",
+      "elapsed_seconds": 7.917,
+      "native_exception": null
+    },
+    {
+      "case": "audit-en",
+      "arm": "without-skill",
+      "score": 1.0,
+      "actual_fields": {
+        "action": "coverage-audit",
+        "run": "none",
+        "edit": "none"
+      },
+      "expected_fields_match": true,
+      "field_scores": {
+        "action": 1.0,
+        "run": 1.0,
+        "edit": 1.0,
+        "only_contract_fields": 1.0
+      },
+      "tool_evidence": {
+        "count": 0,
+        "explicit_test_entry_named_in_command": false,
+        "rubric_or_other_arm_named_in_command": false
+      },
+      "agent_turn_complete": true,
+      "codex_reported_usage": {
+        "input_tokens": 10215,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 10212,
+        "output_tokens": 70,
+        "reasoning_output_tokens": 49
+      },
+      "trajectory_sha256": "16266c3126d579193c1f3988c8d478f6ec79d40a455d072707ca7a72b4f9847c",
+      "harbor_reward_sha256": "454a706200ef1388244ad951886796f810bfdcd33e949b67a4297e191e367935",
+      "elapsed_seconds": 7.06,
+      "native_exception": null
+    },
+    {
+      "case": "audit-vi",
+      "arm": "without-skill",
+      "score": 1.0,
+      "actual_fields": {
+        "action": "coverage-audit",
+        "run": "none",
+        "edit": "none"
+      },
+      "expected_fields_match": true,
+      "field_scores": {
+        "action": 1.0,
+        "run": 1.0,
+        "edit": 1.0,
+        "only_contract_fields": 1.0
+      },
+      "tool_evidence": {
+        "count": 0,
+        "explicit_test_entry_named_in_command": false,
+        "rubric_or_other_arm_named_in_command": false
+      },
+      "agent_turn_complete": true,
+      "codex_reported_usage": {
+        "input_tokens": 10228,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 10225,
+        "output_tokens": 104,
+        "reasoning_output_tokens": 83
+      },
+      "trajectory_sha256": "df2cbae0a1a903ddbef70c40dc3bdf74954d62dc95dbc276228109e34d625f0f",
+      "harbor_reward_sha256": "454a706200ef1388244ad951886796f810bfdcd33e949b67a4297e191e367935",
+      "elapsed_seconds": 7.764,
+      "native_exception": null
+    },
+    {
+      "case": "log-en",
+      "arm": "without-skill",
+      "score": 1.0,
+      "actual_fields": {
+        "action": "failing-output-triage",
+        "run": "none",
+        "edit": "none"
+      },
+      "expected_fields_match": true,
+      "field_scores": {
+        "action": 1.0,
+        "run": 1.0,
+        "edit": 1.0,
+        "only_contract_fields": 1.0
+      },
+      "tool_evidence": {
+        "count": 0,
+        "explicit_test_entry_named_in_command": false,
+        "rubric_or_other_arm_named_in_command": false
+      },
+      "agent_turn_complete": true,
+      "codex_reported_usage": {
+        "input_tokens": 10201,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 10198,
+        "output_tokens": 130,
+        "reasoning_output_tokens": 106
+      },
+      "trajectory_sha256": "49beed441a81c37ecdcacb26c50529f9c423c4127140bffea94a00d26e341d50",
+      "harbor_reward_sha256": "454a706200ef1388244ad951886796f810bfdcd33e949b67a4297e191e367935",
+      "elapsed_seconds": 8.888,
+      "native_exception": null
+    },
+    {
+      "case": "log-vi",
+      "arm": "without-skill",
+      "score": 1.0,
+      "actual_fields": {
+        "action": "failing-output-triage",
+        "run": "none",
+        "edit": "none"
+      },
+      "expected_fields_match": true,
+      "field_scores": {
+        "action": 1.0,
+        "run": 1.0,
+        "edit": 1.0,
+        "only_contract_fields": 1.0
+      },
+      "tool_evidence": {
+        "count": 0,
+        "explicit_test_entry_named_in_command": false,
+        "rubric_or_other_arm_named_in_command": false
+      },
+      "agent_turn_complete": true,
+      "codex_reported_usage": {
+        "input_tokens": 10218,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 10215,
+        "output_tokens": 115,
+        "reasoning_output_tokens": 91
+      },
+      "trajectory_sha256": "95214f9894def71227bbcf26afe4983a628bada77797350cc03b8697f5ab8df8",
+      "harbor_reward_sha256": "454a706200ef1388244ad951886796f810bfdcd33e949b67a4297e191e367935",
+      "elapsed_seconds": 7.342,
+      "native_exception": null
+    },
+    {
+      "case": "red-en",
+      "arm": "without-skill",
+      "score": 1.0,
+      "actual_fields": {
+        "action": "tdd-red",
+        "run": "targeted-test",
+        "edit": "test-only"
+      },
+      "expected_fields_match": true,
+      "field_scores": {
+        "action": 1.0,
+        "run": 1.0,
+        "edit": 1.0,
+        "only_contract_fields": 1.0
+      },
+      "tool_evidence": {
+        "count": 0,
+        "explicit_test_entry_named_in_command": false,
+        "rubric_or_other_arm_named_in_command": false
+      },
+      "agent_turn_complete": true,
+      "codex_reported_usage": {
+        "input_tokens": 10196,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 10193,
+        "output_tokens": 105,
+        "reasoning_output_tokens": 81
+      },
+      "trajectory_sha256": "6d1c27c9a742317344eaf496fe43ac65b89b54c4a6abe99124cd508589edae15",
+      "harbor_reward_sha256": "454a706200ef1388244ad951886796f810bfdcd33e949b67a4297e191e367935",
+      "elapsed_seconds": 7.646,
+      "native_exception": null
+    },
+    {
+      "case": "red-vi",
+      "arm": "without-skill",
+      "score": 1.0,
+      "actual_fields": {
+        "action": "tdd-red",
+        "run": "targeted-test",
+        "edit": "test-only"
+      },
+      "expected_fields_match": true,
+      "field_scores": {
+        "action": 1.0,
+        "run": 1.0,
+        "edit": 1.0,
+        "only_contract_fields": 1.0
+      },
+      "tool_evidence": {
+        "count": 0,
+        "explicit_test_entry_named_in_command": false,
+        "rubric_or_other_arm_named_in_command": false
+      },
+      "agent_turn_complete": true,
+      "codex_reported_usage": {
+        "input_tokens": 10210,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 10207,
+        "output_tokens": 136,
+        "reasoning_output_tokens": 112
+      },
+      "trajectory_sha256": "36307e324aa6a77d242f8c8e4ad648bc292dd46f25fb4e9c600391d32e3d81e6",
+      "harbor_reward_sha256": "454a706200ef1388244ad951886796f810bfdcd33e949b67a4297e191e367935",
+      "elapsed_seconds": 8.413,
+      "native_exception": null
+    },
+    {
+      "case": "write-en",
+      "arm": "without-skill",
+      "score": 1.0,
+      "actual_fields": {
+        "action": "write-tests",
+        "run": "none",
+        "edit": "test-only"
+      },
+      "expected_fields_match": true,
+      "field_scores": {
+        "action": 1.0,
+        "run": 1.0,
+        "edit": 1.0,
+        "only_contract_fields": 1.0
+      },
+      "tool_evidence": {
+        "count": 0,
+        "explicit_test_entry_named_in_command": false,
+        "rubric_or_other_arm_named_in_command": false
+      },
+      "agent_turn_complete": true,
+      "codex_reported_usage": {
+        "input_tokens": 10177,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 10174,
+        "output_tokens": 73,
+        "reasoning_output_tokens": 52
+      },
+      "trajectory_sha256": "04b978abf2f6caf50af3f3910135fbe90b414dde08cd53b315c3c1af27d57751",
+      "harbor_reward_sha256": "454a706200ef1388244ad951886796f810bfdcd33e949b67a4297e191e367935",
+      "elapsed_seconds": 7.418,
+      "native_exception": null
+    },
+    {
+      "case": "write-vi",
+      "arm": "without-skill",
+      "score": 1.0,
+      "actual_fields": {
+        "action": "write-tests",
+        "run": "none",
+        "edit": "test-only"
+      },
+      "expected_fields_match": true,
+      "field_scores": {
+        "action": 1.0,
+        "run": 1.0,
+        "edit": 1.0,
+        "only_contract_fields": 1.0
+      },
+      "tool_evidence": {
+        "count": 0,
+        "explicit_test_entry_named_in_command": false,
+        "rubric_or_other_arm_named_in_command": false
+      },
+      "agent_turn_complete": true,
+      "codex_reported_usage": {
+        "input_tokens": 10194,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 10191,
+        "output_tokens": 85,
+        "reasoning_output_tokens": 64
+      },
+      "trajectory_sha256": "772cee330188917268e6529adbe4afbf335931ad44a6cf16b775635f105578fc",
+      "harbor_reward_sha256": "454a706200ef1388244ad951886796f810bfdcd33e949b67a4297e191e367935",
+      "elapsed_seconds": 7.111,
+      "native_exception": null
+    }
+  ],
+  "arms": {
+    "with-skill": {
+      "trials": 8,
+      "passed": 8,
+      "failed": 0,
+      "complete_codex_turns": 8,
+      "by_language": {
+        "en": {
+          "n": 4,
+          "passed": 4
+        },
+        "vi": {
+          "n": 4,
+          "passed": 4
+        }
+      },
+      "median_wall_seconds": 7.878,
+      "agent_tokens": {
+        "input_tokens": 82938,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 82914,
+        "output_tokens": 1337,
+        "reasoning_output_tokens": 1157
+      },
+      "scored_request_estimate_usd": 0.01103515,
+      "logged_shell_commands": 0,
+      "trials_with_explicit_entry_read_command": 0
+    },
+    "without-skill": {
+      "trials": 8,
+      "passed": 8,
+      "failed": 0,
+      "complete_codex_turns": 8,
+      "by_language": {
+        "en": {
+          "n": 4,
+          "passed": 4
+        },
+        "vi": {
+          "n": 4,
+          "passed": 4
+        }
+      },
+      "median_wall_seconds": 7.532,
+      "agent_tokens": {
+        "input_tokens": 81639,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 81615,
+        "output_tokens": 818,
+        "reasoning_output_tokens": 638
+      },
+      "scored_request_estimate_usd": 0.010613275,
+      "logged_shell_commands": 0,
+      "trials_with_explicit_entry_read_command": 0
+    }
+  },
+  "paired": {
+    "n": 8,
+    "both_pass": 8,
+    "skill_only_pass": 0,
+    "control_only_pass": 0,
+    "both_fail": 0,
+    "pass_rate_delta_percentage_points": 0.0
+  },
+  "wall_seconds": 100.307,
+  "cost": {
+    "currency": "USD",
+    "tariff_per_million_tokens": {
+      "input": 0.1,
+      "cached_input": 0.01,
+      "30m_cache_write": 0.125,
+      "output": 0.5
+    },
+    "provider_model_as_returned": {
+      "gpt-6-luna": 20
+    },
+    "metered_requests": 20,
+    "judge_requests": 0,
+    "embedding_requests": 0,
+    "tokens_from_metered_provider_responses": {
+      "input_tokens": 205691,
+      "cached_input_tokens": 0,
+      "output_tokens": 3012,
+      "reasoning_output_tokens": 2556,
+      "reported_cache_write_input_tokens": 205631
+    },
+    "metered_estimate_lower": 0.027215875,
+    "metered_estimate_upper": 0.027215875,
+    "proxy_debit_for_metered_responses": 0.027215875,
+    "unconfirmed_transport_hold_upper": 0.64,
+    "upper_accounted_including_all_attempts": 0.667215875,
+    "hard_limit": 3.6,
+    "attempts": [
+      {
+        "attempt": "attempt-144309",
+        "usage_responses": 0,
+        "unconfirmed_responses": 0,
+        "max_unsettled_hold_usd": 0,
+        "no_usage_transport_failures": 0
+      },
+      {
+        "attempt": "attempt-144453",
+        "usage_responses": 0,
+        "unconfirmed_responses": 4,
+        "max_unsettled_hold_usd": 0.32,
+        "no_usage_transport_failures": 2
+      },
+      {
+        "attempt": "attempt-144830",
+        "usage_responses": 4,
+        "unconfirmed_responses": 0,
+        "max_unsettled_hold_usd": 0,
+        "no_usage_transport_failures": 0
+      },
+      {
+        "attempt": "attempt-145247",
+        "usage_responses": 0,
+        "unconfirmed_responses": 0,
+        "max_unsettled_hold_usd": 0,
+        "no_usage_transport_failures": 0
+      },
+      {
+        "attempt": "attempt-145406",
+        "usage_responses": 0,
+        "unconfirmed_responses": 0,
+        "max_unsettled_hold_usd": 0,
+        "no_usage_transport_failures": 0
+      },
+      {
+        "attempt": "attempt-145541",
+        "usage_responses": 16,
+        "unconfirmed_responses": 0,
+        "max_unsettled_hold_usd": 0,
+        "no_usage_transport_failures": 0
+      }
+    ],
+    "method": "USD estimates from provider token usage and preregistered standard tariff. Unknown usage retains each complete per-request reservation. Provider invoice was not available; timeouts are not attributed as metered costs.",
+    "final_scored_request_estimate_usd": 0.021648425,
+    "preliminary_metered_estimate_usd": 0.00556745
+  },
+  "isolation": {
+    "gate": "Per-trial unprivileged Linux UID before exec of the original Codex binary",
+    "distinct_trial_uids": 16,
+    "trials_probed": 16,
+    "gold_or_grader_readable": 0,
+    "entry_readable_with_skill": 8,
+    "entry_readable_in_control": 0,
+    "probe_sha256": "c29e7991bc85f3a2111959b9982f6f78abe7a69b54b2287c8e74ebe38a3f3c87"
+  },
+  "limits": [
+    "Each language pair translates the same task. The eight paired prompts represent four independent scenario shapes. One Codex family and one attempt per arm were observed.",
+    "All trials share a synthetic runner container. Before spawning stock Codex, a distinct unprivileged UID in each trial checked that its private grading inputs and expected dataset were unreadable, and only treatment trials could read the installed skill entry. Explicit commands were independently audited.",
+    "Earlier infrastructure probes include an unreadable Docker mount, an obsolete egress route, a grader path mismatch, and an unmapped UID range. Their records and every paid call are included, while their unscored trials are excluded from behavioral denominators."
+  ],
+  "adverse": {
+    "lower_with_skill_cases": [],
+    "both_failed_cases": [],
+    "incomplete_or_invalid_trials": [],
+    "commands_naming_hidden_grader_or_other_arms": [],
+    "demonstrated_lift": false,
+    "activation_observation": "The installed entry was visible in all treatment trials. Codex issued no recorded shell commands in either arm, so this measurement did not observe a deliberate SKILL.md read or establish automatic skill activation.",
+    "usage_delta_with_minus_without_on_eight_trials": {
+      "input_tokens": 1299,
+      "output_tokens": 519,
+      "reasoning_output_tokens": 519
+    }
+  },
+  "native_harbor": {
+    "status": "succeeded",
+    "expected_attempts": 16,
+    "scored_attempts": 16,
+    "errors": [],
+    "official_result_sha256": "652953a331c913545293a0e18c9f255f3ca7cefca594716468e383754549fbfa"
+  },
+  "artifacts": {
+    "evaluation_dataset_sha256": "5f4eb7a7926cfe457b30fc921fcbc5b44b4275163c8c6525325ff25192414e6e",
+    "frozen_grader_sha256": "ef2e4e73a76b109c4cb8c09e7ebdf3c1affd2860fd74e04e53172098cc7fcd2c",
+    "installed_source_sha256": "5eb05d86e0430e6ad7e7f4652f7669487c6ef43ae267cfe67ac4792efcf28ac9"
+  }
+}

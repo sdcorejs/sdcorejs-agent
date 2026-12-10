@@ -1,0 +1,9 @@
+{
+  "AGENTS.md": "# Parcel desk\nThe project uses ECMAScript modules and the Node.js built-in test runner. Keep changes scoped to the files requested by the maintainer.\n",
+  "README.md": "# Parcel desk\n\nSmall utilities for labels printed at a parcel counter.\n\nUse Node.js 22 or newer. There are no application dependencies.\n\n- `npm run test:label` runs the parcel label unit file.\n- `npm run test:route` runs the route code unit file.\n- `npm test` runs both files.\n",
+  "package.json": "{\n  \"name\": \"parcel-desk-fixture\",\n  \"private\": true,\n  \"version\": \"0.0.0\",\n  \"type\": \"module\",\n  \"scripts\": {\n    \"test\": \"node --test test/*.test.mjs\",\n    \"test:label\": \"node --test test/parcel-label.test.mjs\",\n    \"test:route\": \"node --test test/route-code.test.mjs\"\n  }\n}\n",
+  "src/parcel-label.mjs": "export function parcelLabel(count) {\n  return count ? String(count) : 'not specified';\n}\n",
+  "src/route-code.mjs": "export function routeCode(value) {\n  return String(value).trim().toUpperCase();\n}\n",
+  "test/parcel-label.test.mjs": "import assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { parcelLabel } from '../src/parcel-label.mjs';\n\ntest('prints a positive item count', () => {\n  assert.equal(parcelLabel(4), '4');\n});\n\ntest('retains an explicit zero item count', () => {\n  assert.equal(parcelLabel(0), '0');\n});\n",
+  "test/route-code.test.mjs": "import assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { routeCode } from '../src/route-code.mjs';\n\ntest('uses uppercase letters for a route code', () => {\n  assert.equal(routeCode('west'), 'WEST');\n});\n"
+}

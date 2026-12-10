@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { CLAUDE_PLUGIN_DOCUMENTATION } from './release.mjs';
 import {
   CANONICAL_BEHAVIOR_ENTRYPOINTS,
+  nativeToolsForSkill,
   validateCapabilityContract,
   validateProviderNeutralText,
 } from '../_refs/harness/runtime-policy.mjs';
@@ -22,16 +23,8 @@ const canonicalBehaviorEntrypointFiles = CANONICAL_BEHAVIOR_ENTRYPOINTS.map(
   (relativePath) => path.join(repoRoot, ...relativePath.split('/'))
 );
 
-const publisherAttributedSkills = new Set([
-  'sdcorejs-design',
-  'sdcorejs-documentation',
-  'sdcorejs-execute-plan',
-  'sdcorejs-plan',
-  'sdcorejs-product',
-  'sdcorejs-review',
-  'sdcorejs-simplify',
-  'sdcorejs-spec',
-]);
+const { author: publisher } = JSON.parse(await readFile(path.join(repoRoot, 'plugin/.claude-plugin/plugin.json'), 'utf8'));
+const publisherContact = JSON.stringify(`${publisher.name} <${publisher.email}>`);
 const claudeSkillRoots = [
   path.join(repoRoot, '.claude', 'skills'),
   path.join(repoRoot, 'plugin', 'skills'),
@@ -204,7 +197,7 @@ function toClaudeSkill(skill, adapter) {
   if (!normalized.startsWith('---') || frontmatterEnd === -1) return withTrailingNewline(normalized);
   const body = normalized.slice(frontmatterEnd + '\n---'.length).replace(/^\r?\n/, '');
   const allowedTools = [...new Set(
-    skill.requiredActions.flatMap((action) => adapter.actions[action]?.native ?? [])
+    skill.requiredActions.flatMap(action => nativeToolsForSkill(adapter.actions[action], skill.name))
   )].sort();
   const toolLine = allowedTools.length > 0 ? `\nallowed-tools: ${allowedTools.join(', ')}` : '';
   return withTrailingNewline(
@@ -234,12 +227,8 @@ async function mirrorCodexSkill(sourceText, name, root) {
 async function writeSkill(root, name, text) {
   const dir = path.join(root, name);
   await ensureDir(dir);
-  if (publisherAttributedSkills.has(name)) {
-    const { author } = JSON.parse(await readFile(path.join(repoRoot, 'plugin/.claude-plugin/plugin.json'), 'utf8'));
-    const contact = JSON.stringify(`${author.name} <${author.email}>`);
-    const tags = name === 'sdcorejs-simplify' ? '\n  tags: refactoring' : '';
-    text = text.replace('\n---\n', () => `\nmetadata:\n  author: ${contact}${tags}\n---\n`);
-  }
+  const tags = name === 'sdcorejs-simplify' ? '\n  tags: refactoring' : '';
+  text = text.replace('\n---\n', () => `\nmetadata:\n  author: ${publisherContact}${tags}\n---\n`);
   if (name === 'sdcorejs-simplify') {
     const guide = 'simplify/before-writing-code.md';
     text = text.replace(/(?:\.\.\/)+_refs\/simplify\/before-writing-code\.md/g, `references/${guide}`);
@@ -442,6 +431,16 @@ async function validateSourcePack(skills, capabilityContract) {
 
   for (const skill of skills) {
     diagnostics.push(...validateSourceSkill(skill, seenNames, requiredActions));
+  }
+
+  for (const adapter of Object.values(capabilityContract.adapters)) {
+    for (const [action, mapping] of Object.entries(adapter.actions)) {
+      for (const name of Object.keys(mapping.native_by_skill ?? {})) {
+        if (!skills.some(skill => skill.name === name && skill.requiredActions.includes(action))) {
+          diagnostics.push(`native_by_skill references a missing skill or undeclared action: ${name} / ${action}`);
+        }
+      }
+    }
   }
 
   diagnostics.push(...await validateReferencedRefs(skills));

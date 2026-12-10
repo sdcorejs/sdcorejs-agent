@@ -11,6 +11,7 @@ import { assertOwnerWriteTarget } from '../shared/repository-contract.mjs';
 import { evaluateValidationEvidence } from '../shared/validation-map.mjs';
 import { projectUiCaptureManifest, uiFreshnessFields, uiSurfaceFields } from '../shared/ui-self-review.mjs';
 import { matchesDeliveryVisualEvidence, renderDeliveryComment } from './delivery-render.mjs';
+import { buildDeliveryReportV2, deliveryEvidenceBlockersV2, renderDeliveryReportV2, validateDeliveryReportInputV2 } from './delivery-report-v2.mjs';
 import { REDACTED, redactValue, scanSecrets, stableJson } from './task-breakdown/safety.mjs';
 import { validateRendering } from './task-breakdown/workspace.mjs';
 
@@ -38,7 +39,8 @@ function sanitized(value, field, options) {
 }
 
 function artifactMetadata(value, kind) {
-  if (value.schema_version !== 1 || value.artifact_kind !== kind || value.owner !== 'sdcorejs-product' || value.commit_policy !== 'with-change' || value.redaction_applied !== true) throw new TypeError('artifact metadata is invalid');
+  const supported = value.schema_version === 1 || (kind === 'ticket-delivery' && value.schema_version === 2);
+  if (!supported || value.artifact_kind !== kind || value.owner !== 'sdcorejs-product' || value.commit_policy !== 'with-change' || value.redaction_applied !== true) throw new TypeError('artifact metadata is invalid');
   exact(value.owner_repository_id, 'owner_repository_id');
   exact(value.change_ref, 'change_ref');
 }
@@ -654,7 +656,7 @@ function evaluation(input) {
   }
 }
 
-function behaviorPolicy(policy, evidence) {
+function behaviorPolicy(policy, evidence, { classifyLevelsPerCriterion = false } = {}) {
   const failure = (code) => ({ blockers: [code], policy: null });
   if (!object(policy)) return failure('BEHAVIOR_POLICY_REQUIRED');
   const additive = Object.hasOwn(policy, 'behaviors');
@@ -684,7 +686,7 @@ function behaviorPolicy(policy, evidence) {
     for (const ref of refs) covered.add(ref);
     const value = { behavior: entry.behavior, acceptance_criterion_refs: [...refs] };
     if (Object.hasOwn(levels, entry.behavior)) {
-      if (refs.some((ref) => !rows.some((row) => object(row) && row.acceptance_criterion_id === ref && Array.isArray(row.levels) && row.levels.includes(levels[entry.behavior]) && row.evidence_class === 'FULL_E2E' && row.automation === 'automated'))) blockers.push('BEHAVIOR_E2E_REQUIRED');
+      if (!classifyLevelsPerCriterion && refs.some((ref) => !rows.some((row) => object(row) && row.acceptance_criterion_id === ref && Array.isArray(row.levels) && row.levels.includes(levels[entry.behavior]) && row.evidence_class === 'FULL_E2E' && row.automation === 'automated'))) blockers.push('BEHAVIOR_E2E_REQUIRED');
     } else {
       const exception = entry.exception;
       const decision = records.find((record) => record?.id === exception?.decision_ref && record.type === 'decision' && record.status === 'approved');
@@ -697,12 +699,14 @@ function behaviorPolicy(policy, evidence) {
   return { blockers: [...new Set(blockers)], policy: blockers.length ? null : { behaviors: normalized } };
 }
 
-function evidenceHash(evidence) {
+function evidenceHash(evidence, includePrerequisites = false) {
   // Hash only canonical inputs: unrelated convenience fields cannot weaken proof.
   const { validation_map, coverage_matrix, test_evidence, current, decision_coverage } = evidence;
   const verifiedCurrent = current.ui_captures === undefined ? current :
     { ...current, ui_captures: projectUiCaptureManifest(current.ui_captures) };
-  return fingerprint({ validation_map, coverage_matrix, test_evidence, current: verifiedCurrent, decision_coverage });
+  const input = { validation_map, coverage_matrix, test_evidence, current: verifiedCurrent, decision_coverage };
+  if (includePrerequisites && Object.hasOwn(evidence, 'test_prerequisites')) input.test_prerequisites = evidence.test_prerequisites;
+  return fingerprint(input);
 }
 
 function evidenceScopeBlockers(scope, evidence) {
@@ -759,6 +763,22 @@ function storedBehaviorPolicy(policy) {
   }
 }
 
+function reportPurpose(value) {
+  if (!['qc-handoff', 'final-acceptance'].includes(value)) throw new TypeError('presentation 2 requires an explicit delivery purpose');
+  return value;
+}
+
+function matchesStoredReport(plan) {
+  fields(plan.presentation, ['language', 'input', 'report', 'link_policy'], 'delivery presentation');
+  const { language, input, report, link_policy } = plan.presentation;
+  if (!['en', 'vi'].includes(language) || report.language !== language || report.purpose !== reportPurpose(plan.purpose) || report.implementation_status !== plan.implementation_status) return false;
+  if (report.ticket_id !== plan.identity.id) return false;
+  if (stableJson(validateDeliveryReportInputV2(input, link_policy)) !== stableJson(input)) return false;
+  if (plan.acceptance_status !== (plan.purpose === 'final-acceptance' ? 'verified' : 'pending')) return false;
+  if (plan.purpose === 'final-acceptance' && plan.implementation_status !== 'PASS') return false;
+  return renderDeliveryReportV2({ marker: plan.marker, report, purpose: plan.purpose, link_policy }) === plan.payload.body;
+}
+
 function planCheck(plan) {
   try {
     record(plan, 'plan');
@@ -766,8 +786,9 @@ function planCheck(plan) {
     const { plan_hash: digest, ...body } = raw;
     const identity = ticketIdentity(plan.identity);
     artifactMetadata(raw, 'ticket-delivery');
-    fields(raw, ['schema_version', 'artifact_kind', 'record_type', 'identity', 'delivery_id', 'marker', 'owner', 'owner_repository_id', 'change_ref', 'commit_policy', 'redaction_applied', 'source', 'evidence_hash', 'e2e_policy', 'payload', 'payload_hash', 'implementation_status', 'plan_hash'], 'delivery plan');
-    if (raw.record_type !== 'plan' || !['PASS', 'MANUAL'].includes(plan.implementation_status) || stableJson(plan.identity) !== stableJson(identity.value)) return false;
+    const scoped = raw.schema_version === 2;
+    fields(raw, [...(scoped ? ['purpose', 'acceptance_status', 'presentation'] : []), 'schema_version', 'artifact_kind', 'record_type', 'identity', 'delivery_id', 'marker', 'owner', 'owner_repository_id', 'change_ref', 'commit_policy', 'redaction_applied', 'source', 'evidence_hash', 'e2e_policy', 'payload', 'payload_hash', 'implementation_status', 'plan_hash'], 'delivery plan');
+    if (raw.record_type !== 'plan' || !(scoped ? ['PASS', 'QC_PENDING'] : ['PASS', 'MANUAL']).includes(plan.implementation_status) || stableJson(plan.identity) !== stableJson(identity.value)) return false;
     if (!DIGEST.test(digest ?? '') || fingerprint(body) !== digest || fingerprint(plan.payload) !== plan.payload_hash || !DIGEST.test(plan.evidence_hash ?? '')) return false;
     if ((Object.hasOwn(plan, 'content_hash') || Object.hasOwn(plan, 'path')) && (plan.content_hash !== fingerprint(raw) || plan.path !== `${identity.directory}/delivery/${plan.content_hash}.json`)) return false;
     if (!SEGMENT.test(plan.delivery_id ?? '') || plan.marker !== `<!-- sdcorejs-delivery:${fingerprint({ identity: identity.value, delivery_id: plan.delivery_id })} -->`) return false;
@@ -776,6 +797,7 @@ function planCheck(plan) {
     if (!plan.payload.body.startsWith(`${plan.marker}\n`) && (!plan.payload.body.endsWith(`\n${plan.marker}`) ||
       (plan.payload.body.match(/sdcorejs-delivery:/giu) ?? []).length !== 1)) return false;
     sanitized(plan.payload.body, 'delivery payload');
+    if (scoped && !matchesStoredReport(plan)) return false;
     storedBehaviorPolicy(plan.e2e_policy);
     sourceReference(plan.source, identity, plan.owner_repository_id, plan.change_ref);
     return true;
@@ -792,15 +814,17 @@ export function readTicketDelivery(bytes, path) {
   if (body.record_type === 'plan') {
     if (!planCheck(body)) throw new TypeError('delivery plan integrity is invalid');
   } else {
-    fields(body, ['schema_version', 'artifact_kind', 'record_type', 'owner', 'owner_repository_id', 'change_ref', 'commit_policy', 'redaction_applied', 'identity', 'delivery_id', 'plan_hash', 'payload_hash', 'evidence_hash', 'source', 'implementation_status', 'remote_sync_status', 'remote_id', 'remote_revision', 'verified_at', 'plan', 'readback', 'write_result'], 'delivery receipt');
+    const scoped = body.schema_version === 2;
+    fields(body, [...(scoped ? ['purpose', 'acceptance_status'] : []), 'schema_version', 'artifact_kind', 'record_type', 'owner', 'owner_repository_id', 'change_ref', 'commit_policy', 'redaction_applied', 'identity', 'delivery_id', 'plan_hash', 'payload_hash', 'evidence_hash', 'source', 'implementation_status', 'remote_sync_status', 'remote_id', 'remote_revision', 'verified_at', 'plan', 'readback', 'write_result'], 'delivery receipt');
     if (body.record_type !== 'receipt' || !planCheck(body.plan) || Object.hasOwn(body.plan, 'content_hash') || Object.hasOwn(body.plan, 'path')) throw new TypeError('delivery receipt plan is invalid');
-    for (const key of ['owner_repository_id', 'change_ref', 'identity', 'delivery_id', 'plan_hash', 'payload_hash', 'evidence_hash', 'source', 'implementation_status']) if (stableJson(body[key]) !== stableJson(body.plan[key])) throw new TypeError('delivery receipt contradicts its exact plan');
+    for (const key of ['schema_version', ...(scoped ? ['purpose', 'acceptance_status'] : []), 'owner_repository_id', 'change_ref', 'identity', 'delivery_id', 'plan_hash', 'payload_hash', 'evidence_hash', 'source', 'implementation_status']) if (stableJson(body[key]) !== stableJson(body.plan[key])) throw new TypeError('delivery receipt contradicts its exact plan');
     if (body.remote_sync_status !== 'verified') throw new TypeError('delivery receipt sync is not verified');
     exact(body.remote_id, 'receipt remote id');
     exact(body.remote_revision, 'receipt remote revision');
     timestamp(body.verified_at, 'receipt verified_at');
     fields(body.readback, ['identity', 'revision', 'remote_id', 'payload_hash'], 'receipt readback');
     fields(body.write_result, ['previous_revision', 'revision', 'payload_hash', 'remote_id'], 'receipt write result');
+    if (scoped && body.write_result.revision === body.write_result.previous_revision) throw new TypeError('delivery receipt requires the observed write revision');
     if (stableJson(body.readback.identity) !== stableJson(body.identity) || body.readback.revision !== body.remote_revision || body.readback.remote_id !== body.remote_id || body.readback.payload_hash !== body.payload_hash || body.write_result.previous_revision !== body.source.revision || body.write_result.revision !== body.remote_revision || body.write_result.remote_id !== body.remote_id || body.write_result.payload_hash !== body.payload_hash) throw new TypeError('delivery receipt readback or write version is inconsistent');
   }
   return { ...body, content_hash: classification.sha256, path };
@@ -846,7 +870,14 @@ function deliveryPresentationFields(evidence, result) {
 /** Prepare an append-only delivery comment; this result grants no write authority. */
 export function createTicketUpdatePlan(input) {
   record(input, 'delivery');
-  if (input.presentation !== undefined && input.presentation !== 1) throw new TypeError('presentation must be 1 or absent');
+  const scoped = input.presentation === 2;
+  if (input.presentation !== undefined && input.presentation !== 1 && !scoped) throw new TypeError('presentation must be 1, 2, or absent');
+  if (scoped) {
+    reportPurpose(input.purpose);
+    if (input.rendering !== undefined) throw new TypeError('rendering settings apply only to presentation 1');
+  } else if (['purpose', 'report', 'link_policy'].some(key => Object.hasOwn(input, key))) {
+    throw new TypeError('purpose, report and link_policy require presentation 2');
+  }
   if (input.language !== undefined && !['en', 'vi'].includes(input.language)) throw new TypeError('language must be en or vi');
   if (input.presentation === 1 && input.rendering !== undefined) {
     const errors = [];
@@ -854,22 +885,39 @@ export function createTicketUpdatePlan(input) {
     if (errors.length) throw new TypeError(`${errors[0].path}: ${errors[0].message}`);
   }
   const result = evaluation(input.validation_evidence);
-  const visual = ticketVisualEvidence(result, input.validation_evidence, input.presentation);
-  const policy = behaviorPolicy(input.e2e_policy, input.validation_evidence);
+  const visual = ticketVisualEvidence(result, input.validation_evidence, scoped ? 1 : input.presentation);
+  const policy = behaviorPolicy(input.e2e_policy, input.validation_evidence, { classifyLevelsPerCriterion: scoped });
   const scopeBlockers = evidenceScopeBlockers(input.snapshot, input.validation_evidence);
-  const blockers = [...result.blockers.map(({ code }) => code), ...policy.blockers, ...scopeBlockers, ...visual.blockers];
+  const evidenceBlockers = scoped ? deliveryEvidenceBlockersV2(input.purpose, input.validation_evidence, result) : result.blockers.map(({ code }) => code);
+  const blockers = [...evidenceBlockers, ...policy.blockers, ...scopeBlockers, ...visual.blockers];
   const identity = checkedSnapshot(input.snapshot);
   const refresh = compareTicketSnapshots(input.snapshot, input.latest_snapshot);
   if (!input.snapshot.complete || !input.latest_snapshot.complete) blockers.push('SNAPSHOT_INCOMPLETE');
-  if (refresh.status !== 'unchanged') blockers.push('SOURCE_CHANGED');
+  if (refresh.status !== 'unchanged' || (scoped && stableJson(input.snapshot.requirements) !== stableJson(input.latest_snapshot.requirements))) blockers.push('SOURCE_CHANGED');
   if (blockers.length) return { status: 'blocked', implementation_status: scopeBlockers.length ? 'FAIL' : result.result, remote_sync_status: 'not-requested', blockers: [...new Set(blockers)], plan: null };
   const deliveryId = exact(input.delivery_id, 'delivery_id');
   if (!SEGMENT.test(deliveryId)) throw new TypeError('delivery_id must be a stable lowercase segment');
-  const summary = clean(input.summary, 'summary');
+  const summary = scoped ? '' : clean(input.summary, 'summary');
   if (summary.includes('sdcorejs-delivery:')) throw new TypeError('summary cannot contain delivery markers');
   const marker = `<!-- sdcorejs-delivery:${fingerprint({ identity: identity.value, delivery_id: deliveryId })} -->`;
   let comment;
-  if (input.presentation === 1) {
+  let presentation;
+  let implementationStatus = result.result;
+  if (scoped) {
+    const options = { purpose: input.purpose, report: input.report, link_policy: input.link_policy,
+      validation_evidence: input.validation_evidence, evaluation: result, e2e_policy: policy.policy,
+      snapshot: input.snapshot, language: input.language ?? 'en', visual_rows: visual.rows, differences: visual.differences };
+    const report = buildDeliveryReportV2(options);
+    if (report.blockers.length || !report.report || (input.purpose === 'final-acceptance' && report.implementation_status !== 'PASS')) {
+      return { status: 'blocked', implementation_status: 'QC_PENDING', remote_sync_status: 'not-requested',
+        blockers: report.blockers.length ? report.blockers : ['QC_ACCEPTANCE_INCOMPLETE'], plan: null };
+    }
+    presentation = { language: options.language, input: validateDeliveryReportInputV2(input.report, input.link_policy),
+      report: structuredClone(report.report), link_policy: structuredClone(input.link_policy) };
+    comment = renderDeliveryReportV2({ marker, report: report.report, purpose: input.purpose, link_policy: input.link_policy });
+    sanitized(comment, 'delivery payload');
+    implementationStatus = report.implementation_status;
+  } else if (input.presentation === 1) {
     comment = renderDeliveryComment({ marker, summary, result, snapshot: input.snapshot, language: input.language, rendering: input.rendering,
       ...deliveryPresentationFields(input.validation_evidence, result), visual_rows: visual.rows, differences: visual.differences });
     if ((comment.match(/sdcorejs-delivery:/giu) ?? []).length !== 1) throw new TypeError('delivery content contains a second marker');
@@ -880,14 +928,16 @@ export function createTicketUpdatePlan(input) {
   }
   const payload = { operation: 'comment', body: comment };
   const body = {
-    schema_version: 1, artifact_kind: 'ticket-delivery', record_type: 'plan', identity: identity.value, delivery_id: deliveryId, marker,
+    schema_version: scoped ? 2 : 1, ...(scoped ? { purpose: input.purpose, acceptance_status: input.purpose === 'final-acceptance' ? 'verified' : 'pending', presentation } : {}),
+    artifact_kind: 'ticket-delivery', record_type: 'plan', identity: identity.value, delivery_id: deliveryId, marker,
     owner: 'sdcorejs-product', owner_repository_id: input.snapshot.owner_repository_id, change_ref: input.snapshot.change_ref, commit_policy: 'with-change', redaction_applied: true,
     source: { revision: input.snapshot.revision, source_hash: input.snapshot.source_hash, snapshot_hash: input.snapshot.content_hash, snapshot_path: input.snapshot.path, owner_repository_id: input.snapshot.owner_repository_id, change_ref: input.snapshot.change_ref },
-    evidence_hash: evidenceHash(input.validation_evidence), e2e_policy: policy.policy,
-    payload, payload_hash: fingerprint(payload), implementation_status: result.result,
+    evidence_hash: evidenceHash(input.validation_evidence, scoped), e2e_policy: policy.policy,
+    payload, payload_hash: fingerprint(payload), implementation_status: implementationStatus,
   };
   const plan = { ...body, plan_hash: fingerprint(body) };
-  return { status: 'ready', implementation_status: result.result, remote_sync_status: 'pending', blockers: [], plan, files: [fileBundle(identity.directory, 'delivery', 'ticket-delivery', plan).file] };
+  if (scoped && !planCheck(plan)) throw new TypeError('presentation 2 produced an invalid delivery plan');
+  return { status: 'ready', implementation_status: implementationStatus, ...(scoped ? { acceptance_status: plan.acceptance_status } : {}), remote_sync_status: 'pending', blockers: [], plan, files: [fileBundle(identity.directory, 'delivery', 'ticket-delivery', plan).file] };
 }
 
 function matchingUpdates(updates, plan) {
@@ -897,8 +947,33 @@ function matchingUpdates(updates, plan) {
   }).filter(({ body }) => body.includes(plan.marker));
 }
 
-function currentEvidence(plan, evidence) {
+function currentEvidence(plan, input) {
+  const evidence = input.validation_evidence;
   const result = evaluation(evidence);
+  if (plan.schema_version === 2) {
+    // The snapshot and URL policy come from the host's current authority. A copy
+    // embedded in a submitted plan cannot authorize its own links or proposals.
+    try {
+      const source = input.source_snapshot;
+      if (checkedSnapshot(source).hash !== ticketIdentity(plan.identity).hash || !source.complete ||
+        source.content_hash !== plan.source.snapshot_hash || source.source_hash !== plan.source.source_hash ||
+        source.revision !== plan.source.revision || source.owner_repository_id !== plan.owner_repository_id ||
+        source.change_ref !== plan.change_ref) throw new TypeError('source mismatch');
+      if (!input.link_policy || stableJson(input.link_policy) !== stableJson(plan.presentation.link_policy)) {
+        return { result: { ...result, result: 'FAIL' }, blockers: ['LINK_POLICY_CHANGED'] };
+      }
+      const rebuilt = createTicketUpdatePlan({ presentation: 2, purpose: plan.purpose, report: plan.presentation.input,
+        link_policy: input.link_policy, language: plan.presentation.language, snapshot: source, latest_snapshot: source,
+        validation_evidence: evidence, e2e_policy: plan.e2e_policy, delivery_id: plan.delivery_id });
+      if (rebuilt.status !== 'ready') return { result: { ...result, result: 'FAIL' }, blockers: rebuilt.blockers };
+      if (rebuilt.plan.plan_hash !== plan.plan_hash || rebuilt.plan.payload_hash !== plan.payload_hash) {
+        return { result: { ...result, result: 'FAIL' }, blockers: ['EVIDENCE_OR_REPORT_CHANGED'] };
+      }
+      return { result: { ...result, result: rebuilt.implementation_status }, blockers: [] };
+    } catch {
+      return { result: { ...result, result: 'FAIL' }, blockers: ['DELIVERY_SOURCE_OR_REPORT_INVALID'] };
+    }
+  }
   const scopeBlockers = evidenceScopeBlockers(plan, evidence);
   const legacy = plan.payload.body.startsWith(`${plan.marker}\n`);
   const visual = ticketVisualEvidence(result, evidence, legacy ? undefined : 1);
@@ -919,7 +994,7 @@ function currentEvidence(plan, evidence) {
 export function verifyTicketUpdatePreconditions(input) {
   if (!object(input) || !planCheck(input.plan)) return { status: 'blocked', blockers: ['PLAN_INTEGRITY_INVALID'] };
   const { plan, authorization } = input;
-  const { result, blockers } = currentEvidence(plan, input.validation_evidence);
+  const { result, blockers } = currentEvidence(plan, input);
   if (!object(authorization) || !['explicit-user', 'session-delegation'].includes(authorization.source) || typeof authorization.reference !== 'string' || !authorization.reference.trim() || authorization.plan_hash !== plan.plan_hash || authorization.payload_hash !== plan.payload_hash) blockers.push('WRITE_AUTHORIZATION_REQUIRED');
   let matches = [];
   try { matches = matchingUpdates(input.existing_updates, plan); } catch { blockers.push('REMOTE_UPDATES_INVALID'); }
@@ -930,7 +1005,8 @@ export function verifyTicketUpdatePreconditions(input) {
   if (matches.length === 1) return { status: 'already-applied', implementation_status: result.result, remote_sync_status: 'readback-required', remote_id: matches[0].id, blockers: [] };
   try {
     const identity = checkedSnapshot(input.latest_snapshot);
-    if (identity.hash !== ticketIdentity(plan.identity).hash || !input.latest_snapshot.complete || input.latest_snapshot.revision !== plan.source.revision || input.latest_snapshot.source_hash !== plan.source.source_hash || input.latest_snapshot.owner_repository_id !== plan.owner_repository_id || input.latest_snapshot.change_ref !== plan.change_ref) blockers.push('SOURCE_CHANGED');
+    if (identity.hash !== ticketIdentity(plan.identity).hash || !input.latest_snapshot.complete || input.latest_snapshot.revision !== plan.source.revision || input.latest_snapshot.source_hash !== plan.source.source_hash || input.latest_snapshot.owner_repository_id !== plan.owner_repository_id || input.latest_snapshot.change_ref !== plan.change_ref ||
+      (plan.schema_version === 2 && stableJson(input.latest_snapshot.requirements) !== stableJson(input.source_snapshot.requirements))) blockers.push('SOURCE_CHANGED');
   } catch { blockers.push('SOURCE_REFRESH_INVALID'); }
   return { status: blockers.length ? 'blocked' : 'ready', implementation_status: result.result, remote_sync_status: 'pending', blockers, ...(blockers.length ? {} : { expected_revision: plan.source.revision, payload: structuredClone(plan.payload), payload_hash: plan.payload_hash }) };
 }
@@ -939,7 +1015,7 @@ export function verifyTicketUpdatePreconditions(input) {
 export function verifyTicketUpdateReadback(input) {
   if (!object(input) || !planCheck(input.plan)) return { verified: false, implementation_status: 'FAIL', remote_sync_status: 'unverified', blockers: ['PLAN_INTEGRITY_INVALID'], receipt: null, files: [] };
   const { plan } = input;
-  const { result, blockers } = currentEvidence(plan, input.validation_evidence);
+  const { result, blockers } = currentEvidence(plan, input);
   let match = null;
   let remoteStatus = 'unverified';
   try {
@@ -952,14 +1028,16 @@ export function verifyTicketUpdateReadback(input) {
   } catch { blockers.push('READBACK_INVALID'); }
   if (!match) blockers.push('READBACK_PAYLOAD_MISMATCH');
   const write = input.write_result;
-  if (!match || !object(write) || write.previous_revision !== plan.source.revision || write.revision !== input.readback?.revision || write.payload_hash !== plan.payload_hash || write.remote_id !== match.id) {
+  if (!match || !object(write) || write.previous_revision !== plan.source.revision || write.revision !== input.readback?.revision ||
+      (plan.schema_version === 2 && write.revision === write.previous_revision) || write.payload_hash !== plan.payload_hash || write.remote_id !== match.id) {
     blockers.push('WRITE_VERSION_UNVERIFIED');
   } else {
     remoteStatus = 'verified';
   }
   if (blockers.length) return { verified: false, implementation_status: result.result, remote_sync_status: remoteStatus, blockers, receipt: null, files: [] };
   const body = {
-    schema_version: 1, artifact_kind: 'ticket-delivery', record_type: 'receipt', owner: 'sdcorejs-product', owner_repository_id: plan.owner_repository_id, change_ref: plan.change_ref, commit_policy: 'with-change', redaction_applied: true,
+    schema_version: plan.schema_version, ...(plan.schema_version === 2 ? { purpose: plan.purpose, acceptance_status: plan.acceptance_status } : {}),
+    artifact_kind: 'ticket-delivery', record_type: 'receipt', owner: 'sdcorejs-product', owner_repository_id: plan.owner_repository_id, change_ref: plan.change_ref, commit_policy: 'with-change', redaction_applied: true,
     identity: plan.identity, delivery_id: plan.delivery_id, plan_hash: plan.plan_hash, payload_hash: plan.payload_hash, evidence_hash: plan.evidence_hash,
     source: plan.source, implementation_status: result.result, remote_sync_status: 'verified', remote_id: match.id, remote_revision: input.readback.revision,
     verified_at: timestamp(input.verified_at, 'verified_at'),
@@ -969,5 +1047,5 @@ export function verifyTicketUpdateReadback(input) {
   };
   const bundle = fileBundle(ticketIdentity(plan.identity).directory, 'delivery', 'ticket-delivery', body);
   readTicketDelivery(bundle.file.bytes, bundle.file.path);
-  return { verified: true, implementation_status: result.result, remote_sync_status: 'verified', blockers: [], receipt: bundle.artifact, files: [bundle.file] };
+  return { verified: true, implementation_status: result.result, ...(plan.schema_version === 2 ? { acceptance_status: plan.acceptance_status } : {}), remote_sync_status: 'verified', blockers: [], receipt: bundle.artifact, files: [bundle.file] };
 }

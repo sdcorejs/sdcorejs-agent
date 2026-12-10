@@ -2,7 +2,7 @@
   "schema_version": 1,
   "adapter": "cursor",
   "source_path": "_refs/harness/capability-contract.json",
-  "source_hash": "sha256:d56e9766ccbbc98360fd42eea6df5aa6578fde5dec29656d74f4141f601c2bcd",
+  "source_hash": "sha256:7ba920a805054d3455c9d2ddfd2fd65800f24433fa0dc21205f50732fb28aa6a",
   "content_hash": "sha256:0d9ae9a4a0f34602c07d45f880f9adb44aa244a3ea85f3a23ca884f28e2290b6",
   "generated_path": ".cursor/sdcorejs-harness.json",
   "capabilities": {

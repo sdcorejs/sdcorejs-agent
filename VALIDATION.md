@@ -1167,3 +1167,19 @@ The ten deterministic communication scenarios include the Spec review checklist 
 |---|---:|---:|
 | Aggregate just-in-time scenario bytes | 514,603 | 785,202 |
 | Total measured communication bytes | 577,334 | 835,137 |
+
+## Scoped skill communication measurements
+
+These ten deterministic scenarios measure UTF-8 source loads, rendered output and handoff sizes. The test-edit verification instructions add 825 bytes to the scenario that loads the Test entry.
+
+| Measure | Baseline | Current working tree |
+|---|---:|---:|
+| Always-loaded bootstrap UTF-8 bytes | 20,173 | 19,931 |
+| Always-loaded bootstrap words | 2,361 | 2,249 |
+| Aggregate just-in-time scenario bytes | 514,603 | 740,633 |
+| Aggregate visible output bytes | 42,558 | 2,802 |
+| Aggregate visible output words | 3,961 | 337 |
+| Portable fallback handoff bytes | 0 | 25,383 |
+| Supported runtime context channel bytes | 0 | 1,819 |
+| Repeated-block bytes | 2,319 | 0 |
+| Total measured communication bytes | 577,334 | 790,568 |

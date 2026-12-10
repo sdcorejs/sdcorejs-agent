@@ -1,0 +1,109 @@
+{
+  "source_commit": "bb852c41054ac5b10e12a087cf293a2606282d40",
+  "classifier_sha256": "5ae2186eaf527e42dc561031a44f5627ec6dc38a1bc07b198a0dcdf2ac36634c",
+  "expected_owner_matches": 13,
+  "cases": [
+    {
+      "id": "p01",
+      "initial": "sdcorejs-test",
+      "selected_test_expected_final": "sdcorejs-test"
+    },
+    {
+      "id": "p02",
+      "initial": "sdcorejs-product",
+      "selected_test_expected_final": "sdcorejs-test"
+    },
+    {
+      "id": "p03",
+      "initial": "sdcorejs-test",
+      "selected_test_expected_final": "sdcorejs-test"
+    },
+    {
+      "id": "p04",
+      "initial": "sdcorejs-repair-loop",
+      "selected_test_expected_final": "sdcorejs-debug"
+    },
+    {
+      "id": "p05",
+      "initial": "sdcorejs-test",
+      "selected_test_expected_final": "sdcorejs-test"
+    },
+    {
+      "id": "p06",
+      "initial": "sdcorejs-test",
+      "selected_test_expected_final": "sdcorejs-test"
+    },
+    {
+      "id": "p07",
+      "initial": "sdcorejs-test",
+      "selected_test_expected_final": "sdcorejs-test"
+    },
+    {
+      "id": "p08",
+      "initial": "sdcorejs-test",
+      "selected_test_expected_final": "sdcorejs-test"
+    },
+    {
+      "id": "p09",
+      "initial": "sdcorejs-test",
+      "selected_test_expected_final": "sdcorejs-test"
+    },
+    {
+      "id": "p10",
+      "initial": "sdcorejs-repair-loop",
+      "selected_test_expected_final": "sdcorejs-test"
+    },
+    {
+      "id": "p11",
+      "initial": "sdcorejs-product",
+      "selected_test_expected_final": "sdcorejs-test"
+    },
+    {
+      "id": "p12",
+      "initial": "sdcorejs-test",
+      "selected_test_expected_final": "sdcorejs-test"
+    },
+    {
+      "id": "p13",
+      "initial": "sdcorejs-debug",
+      "selected_test_expected_final": "sdcorejs-debug"
+    },
+    {
+      "id": "p14",
+      "initial": "sdcorejs-test",
+      "selected_test_expected_final": "sdcorejs-test"
+    },
+    {
+      "id": "p15",
+      "initial": "sdcorejs-test",
+      "selected_test_expected_final": "sdcorejs-test"
+    },
+    {
+      "id": "p16",
+      "initial": "sdcorejs-test",
+      "selected_test_expected_final": "sdcorejs-test"
+    },
+    {
+      "id": "p17",
+      "initial": "sdcorejs-test",
+      "selected_test_expected_final": "sdcorejs-test"
+    },
+    {
+      "id": "p18",
+      "initial": "sdcorejs-debug",
+      "selected_test_expected_final": "sdcorejs-test"
+    },
+    {
+      "id": "p19",
+      "initial": "sdcorejs-debug",
+      "selected_test_expected_final": "sdcorejs-test"
+    },
+    {
+      "id": "p20",
+      "initial": "sdcorejs-debug",
+      "selected_test_expected_final": "sdcorejs-test"
+    }
+  ],
+  "catalog_controls_matching_gold": 179,
+  "catalog_controls_total": 179
+}

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { parseTag, verifyRelease, buildRelease, runNpm } from '../../scripts/release.mjs';
+import { parseTag, verifyRelease, buildRelease, findReleasePython, runNpm } from '../../scripts/release.mjs';
 import { parse } from 'yaml';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
@@ -24,6 +24,44 @@ function commitDocumentationFixture(repo) {
     throw new Error('Git rejected the documentation fixture commit before tagged ZIP staging. ' + cause.message, { cause });
   }
 }
+
+function isolatedCommandPath(directory) {
+  // Windows treats Path and PATH as the same key.
+  return { ...Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toLowerCase() !== 'path')), PATH: directory };
+}
+
+test('release reports its missing Python ZIP capability before packaging', t => {
+  const directory = temporary();
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  assert.throws(() => findReleasePython({ cwd: directory, env: isolatedCommandPath(directory) }), /Python 3.*zipfile/iu);
+});
+
+test('release uses the Python standard library when the project has its own zipfile module', t => {
+  const directory = temporary();
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  writeFileSync(path.join(directory, 'zipfile.py'), '# A project module with no ZIP functionality.\n');
+  const python = findReleasePython({ cwd: directory });
+  assert.equal(python.run(['-c', 'from zipfile import ZipFile; print(ZipFile.__name__)'], { encoding: 'utf8' }).trim(), 'ZipFile');
+});
+
+test('release ZIPs work with only the py -3 launcher on PATH', t => {
+  const directory = temporary();
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const env = isolatedCommandPath(directory);
+  if (process.platform === 'win32') {
+    const launcher = spawnSync('where.exe', ['py.exe'], { encoding: 'utf8' });
+    if (launcher.status !== 0) return t.skip('The optional Windows Python launcher is not installed on this host.');
+    cpSync(launcher.stdout.trim().split(/\r?\n/u)[0], path.join(directory, 'py.exe'));
+  } else {
+    env.TEST_PY_EXECUTABLE = findReleasePython().run(['-c', 'import sys; print(sys.executable)'], { encoding: 'utf8' }).trim();
+    writeFileSync(path.join(directory, 'py'), '#!/bin/sh\n[ "$1" = "-3" ] || exit 3\nshift\nexec "$TEST_PY_EXECUTABLE" "$@"\n', { mode: 0o755 });
+  }
+  const python = findReleasePython({ cwd: directory, env });
+  assert.match(python.version, /^Python 3\./u);
+  const archive = path.join(directory, 'portable archive.zip');
+  python.run(['-c', 'import sys,zipfile\nwith zipfile.ZipFile(sys.argv[1], "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z: z.writestr("example", b"verified")', archive]);
+  assert.equal(python.run(['-c', 'import sys,zipfile; print(zipfile.ZipFile(sys.argv[1]).read("example").decode())', archive], { encoding: 'utf8' }).trim(), 'verified');
+});
 
 test('a source archive nested in another checkout is identified before checkout-only release tests run', t => {
   const outer = temporary();
@@ -182,7 +220,8 @@ test('real archives carry tag versions, all public skills and refs, without auth
   for (const name of ['authoring', 'node_modules', '.git', 'hooks', 'site', 'test', '.sdcorejs']) {
     assert.equal(existsSync(path.join(pkgRoot, name)), false, name);
   }
-  const zipped = execFileSync('python3', ['-c', 'import zipfile,sys,json; z=zipfile.ZipFile(sys.argv[1]); print(z.read("plugin.json").decode()); assert len([n for n in z.namelist() if n.endswith("/SKILL.md")]) == 25; assert not any(n.startswith(("hooks/", "authoring/")) for n in z.namelist())', path.join(work, 'first', 'sdcorejs-agent-openai-1.0.0.zip')], { encoding: 'utf8' });
+  const python = findReleasePython();
+  const zipped = python.run(['-c', 'import zipfile,sys,json; z=zipfile.ZipFile(sys.argv[1]); print(z.read("plugin.json").decode()); assert len([n for n in z.namelist() if n.endswith("/SKILL.md")]) == 25; assert not any(n.startswith(("hooks/", "authoring/")) for n in z.namelist())', path.join(work, 'first', 'sdcorejs-agent-openai-1.0.0.zip')], { encoding: 'utf8' });
   const openai = JSON.parse(zipped);
   assert.equal(openai.$schema, 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json');
   assert.equal(openai.version, '1.0.0');
@@ -198,11 +237,11 @@ test('real archives carry tag versions, all public skills and refs, without auth
   const assets = Array.from(upload.matchAll(/"\$RELEASE_DIR\/([^"]+)"/gu),
     ([, name]) => name.replace('$RELEASE_TAG', result.version));
   assert.deepEqual(assets.sort(), expectedAssets.sort(), 'GitHub Release downloads must verify with SHA256SUMS');
-  const claude = execFileSync('python3', ['-c', 'import zipfile,sys; z=zipfile.ZipFile(sys.argv[1]); assert {"README.md",".claude-plugin/icon.png"} <= set(z.namelist()); print(z.read(".claude-plugin/plugin.json").decode())', path.join(work, 'first', 'sdcorejs-agent-claude-1.0.0.zip')], { encoding: 'utf8' });
+  const claude = python.run(['-c', 'import zipfile,sys; z=zipfile.ZipFile(sys.argv[1]); assert {"README.md",".claude-plugin/icon.png"} <= set(z.namelist()); print(z.read(".claude-plugin/plugin.json").decode())', path.join(work, 'first', 'sdcorejs-agent-claude-1.0.0.zip')], { encoding: 'utf8' });
   assert.equal(JSON.parse(claude).version, '1.0.0');
   // Claude invokes the polyglot wrapper through the platform shell.
   const claudeRoot = path.join(work, 'claude-installed'); mkdirSync(claudeRoot);
-  execFileSync('python3', ['-c', 'import zipfile,sys,os; z=zipfile.ZipFile(sys.argv[1]); z.extractall(sys.argv[2]); [(os.chmod(os.path.join(sys.argv[2],i.filename), i.external_attr >> 16)) for i in z.infolist()]', path.join(work, 'first', 'sdcorejs-agent-claude-1.0.0.zip'), claudeRoot]);
+  python.run(['-c', 'import zipfile,sys,os; z=zipfile.ZipFile(sys.argv[1]); z.extractall(sys.argv[2]); [(os.chmod(os.path.join(sys.argv[2],i.filename), i.external_attr >> 16)) for i in z.infolist()]', path.join(work, 'first', 'sdcorejs-agent-claude-1.0.0.zip'), claudeRoot]);
   const hookOptions = { cwd: claudeRoot, encoding: 'utf8', env: { ...process.env, CLAUDE_PLUGIN_ROOT: claudeRoot } };
   const bootstrap = process.platform === 'win32'
     ? execFileSync(process.env.ComSpec || 'cmd.exe', ['/d', '/c', 'hooks\\run-hook.cmd', 'session-start'], hookOptions)
@@ -427,8 +466,9 @@ test('Claude install documentation survives tagged ZIP staging and stale package
   const out = path.join(work, 'out');
   buildRelease({ root: repo, tag, out });
   const archive = path.join(out, `sdcorejs-agent-claude-${tag}.zip`);
+  const python = findReleasePython();
   for (const [entry, source] of [['README.md', 'scripts/release-claude-readme.md'], ['CHANGELOG.md', 'CHANGELOG.md']]) {
-    const bytes = execFileSync('python3', ['-c', 'import sys,zipfile; sys.stdout.buffer.write(zipfile.ZipFile(sys.argv[1]).read(sys.argv[2]))', archive, entry]);
+    const bytes = python.run(['-c', 'import sys,zipfile; sys.stdout.buffer.write(zipfile.ZipFile(sys.argv[1]).read(sys.argv[2]))', archive, entry]);
     assert.deepEqual(bytes, readFileSync(path.join(repo, source)), entry);
   }
   writeFileSync(path.join(repo, 'plugin/CHANGELOG.md'), 'stale fixture');

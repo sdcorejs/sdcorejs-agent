@@ -53,6 +53,8 @@ Open the three PNGs beside `report.json` to inspect the states. Each capture JSO
 
 The single-image trial compared 1.1.4 with the initial custom-control guidance. All six fields passed the keyboard ring and filtering checks. Voluntary final-source Tab captures rose from 0/3 to 2/3. Complete state inventories stayed at 0/3 in both groups. The 1.1.5 guide now asks for those states and their sources in the handoff. The trial records the exact package and paint-probe hashes it used. [Method](search-control-method.md) · [Recorded results](search-control-results.json)
 
+In the published-package repeat, 1.1.4 and 1.1.5 each passed the rendered focus and filtering checks in 3/3 projects. Two of three actors in each arm captured keyboard focus on their final source. All three 1.1.5 actors read the states reference. The blinded reviewer found complete state inventories in 0/3 handoffs in either arm. The CSS-reset calibration reproduced the competing inner ring and checked that a scoped fix preserved focus on the neighboring native input. The separate Claude Code pair was installed offline. Its native CLI was unavailable for model runs. [Published-package results and receipt hashes](search-control-published-results.json)
+
 ## Coverage
 
 | Area | What the test observes |

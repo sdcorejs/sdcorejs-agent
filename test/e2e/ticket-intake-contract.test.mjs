@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -1077,5 +1078,357 @@ test('delivery presentation preserves redaction through native plan and read-bac
       readback: { identity, revision: 'etag-2', updates: [{ id: 'remote-1', body: preflight.payload.body }] } });
     assert.equal(read.verified, true, JSON.stringify(read.blockers));
     assert.equal(read.receipt.plan.payload.body, plan.payload.body);
+  }
+});
+
+function scopedReport(purpose, overrides = {}) {
+  return delivery({ presentation: 2, purpose, language: 'en',
+    link_policy: { origins: ['https://qa.example.com', 'https://ci.example.com'], route_query: ['tab'] },
+    report: { environment: 'QC', date: '2026-12-09', changes: ['Totals show the same value on reload.', 'The summary uses the rounded total.'],
+      route: 'https://qa.example.com/orders?tab=open', checks: [{ id: 'AC-001', steps: 'Reload the order.',
+        observed: 'The same rounded total is displayed.', test_data: 'Synthetic order 17' }], limitations: [] },
+    ...overrides });
+}
+
+function receiptInput(input, plan) {
+  return { plan, source_snapshot: input.snapshot, link_policy: input.link_policy,
+    validation_evidence: input.validation_evidence, verified_at: now,
+    write_result: { previous_revision: plan.source.revision, revision: 'etag-2', payload_hash: plan.payload_hash, remote_id: 'remote-1' },
+    readback: { identity, revision: 'etag-2', updates: [{ id: 'remote-1', body: plan.payload.body }] } };
+}
+
+test('public QC rejects current provider credentials across text, decoded route queries and CI paths before or after frozen approval', () => {
+  const examples = [['sk', 'proj', 'A'.repeat(38)].join('-'), ['github', 'pat', 'B'.repeat(40)].join('_')];
+  for (const sample of examples) {
+    const encoded = sample.replace(/[a-z]/u, ch => '%' + ch.charCodeAt(0).toString(16));
+    for (const mutate of [
+      input => { input.report.changes[0] = 'Public observation ' + sample; },
+      input => { input.report.route = 'https://qa.example.com/orders?tab=' + encoded; },
+      input => { input.report.build = { deploy_job: 'https://ci.example.com/logs/' + encoded }; },
+    ]) {
+      const input = scopedReport('qc-handoff');
+      mutate(input);
+      const result = createTicketUpdatePlan(input);
+      assert.equal(result.status, 'blocked');
+      assert.equal(result.plan, null);
+      assert.equal(JSON.stringify(result.blockers).includes(sample), false);
+    }
+    const input = scopedReport('qc-handoff');
+    const safe = 'synthetic-public-observation';
+    input.report.changes[0] = safe;
+    const prepared = createTicketUpdatePlan(input);
+    assert.equal(prepared.status, 'ready');
+    const unsafe = structuredClone(prepared.plan);
+    unsafe.presentation.report.changes[0] = sample;
+    unsafe.presentation.input.changes[0] = sample;
+    const plan = changedComment(unsafe, unsafe.payload.body.replace(safe, sample));
+    assert.equal(verifyTicketUpdatePreconditions({ ...preflightFor(input, plan), source_snapshot: input.snapshot, link_policy: input.link_policy }).status, 'blocked');
+    assert.equal(verifyTicketUpdateReadback(receiptInput(input, plan)).receipt, null);
+    const file = storedBody(plan, 'delivery');
+    assert.throws(() => ticketContracts.readTicketDelivery(file.bytes, file.path), error => error instanceof TypeError && !error.message.includes(sample));
+  }
+});
+
+test('current QC proof shows the layers reached by executed cases under an AC with an unrun API case', () => {
+  const evidence = validation();
+  const api = { ...structuredClone(evidence.validation_map[0]), case_ids: ['case-missing-api'],
+    levels: ['api-e2e'], evidence_class: 'FULL_E2E', planned_command: 'node --test api.test.mjs' };
+  evidence.validation_map.push(api);
+  evidence.coverage_matrix = structuredClone(evidence.validation_map);
+  const input = scopedReport('qc-handoff', { validation_evidence: evidence });
+  const prepared = createTicketUpdatePlan(input);
+  assert.equal(prepared.status, 'ready');
+  const criterion = prepared.plan.presentation.report.criteria.find(row => row.id === 'AC-001');
+  assert.equal(criterion.result, 'pending');
+  assert.deepEqual(criterion.levels, ['unit']);
+  assert.deepEqual(criterion.classes, ['UNIT']);
+  assert.match(criterion.reason, /case-missing-api/u);
+  assert.doesNotMatch(prepared.plan.payload.body, /api-e2e/u);
+  assert.equal(verifyTicketUpdateReadback(receiptInput(input, prepared.plan)).receipt.acceptance_status, 'pending');
+
+  // An approved row with multiple layers has no per-case mapping to identify the unrun layer.
+  evidence.validation_map = [{ ...evidence.validation_map[0], levels: ['unit', 'integration'],
+    case_ids: ['case-totals', 'case-second-level'] }];
+  evidence.coverage_matrix = structuredClone(evidence.validation_map);
+  const ambiguous = createTicketUpdatePlan(input);
+  assert.deepEqual(ambiguous.plan.presentation.report.criteria[0].levels, []);
+  assert.deepEqual(ambiguous.plan.presentation.report.criteria[0].classes, ['UNIT']);
+});
+
+test('an explicit all-skipped run cannot verify an AC or a rehashed scoped delivery receipt', () => {
+  const input = scopedReport('final-acceptance');
+  const plan = createTicketUpdatePlan(input).plan;
+  const evidence = structuredClone(input.validation_evidence);
+  Object.assign(evidence.test_evidence.runs[0], { passed: 0, failed: 0, skipped: 1 });
+  // An older v2 producer could create these exact bytes for the contradictory packet.
+  const digest = value => hash(stableJson(value) + '\n');
+  const legacy = { ...plan, evidence_hash: digest(evidence) };
+  const { plan_hash: previous, ...body } = legacy;
+  legacy.plan_hash = digest(body);
+  const challenged = { ...input, validation_evidence: evidence };
+  const pre = verifyTicketUpdatePreconditions({ ...preflightFor(challenged, legacy),
+    source_snapshot: input.snapshot, link_policy: input.link_policy });
+  assert.ok(pre.blockers.includes('RUN_CASE_COUNT_MISMATCH'));
+  const post = verifyTicketUpdateReadback(receiptInput(challenged, legacy));
+  assert.equal(post.receipt, null);
+  assert.ok(post.blockers.includes('RUN_CASE_COUNT_MISMATCH'));
+  for (const purpose of ['final-acceptance', 'qc-handoff']) {
+    assert.ok(createTicketUpdatePlan({ ...challenged, purpose }).blockers.includes('RUN_CASE_COUNT_MISMATCH'));
+  }
+  evidence.test_evidence.runs[0].passed = null;
+  assert.equal(createTicketUpdatePlan(challenged).status, 'ready');
+});
+
+test('v2 compares observed run totals to distinct mapped test references sharing that run', () => {
+  const evidence = twoCriteriaValidation();
+  const input = scopedReport('final-acceptance', { validation_evidence: evidence });
+  input.report.checks.push({ id: 'AC-002', steps: 'Submit the second total.', observed: 'The rounded value matched.' });
+  evidence.test_evidence.runs.pop();
+  const [first, second] = evidence.test_evidence.cases;
+  second.evidence_run_id = first.evidence_run_id;
+  assert.equal(second.test_ref, first.test_ref);
+  const once = createTicketUpdatePlan(input);
+  assert.equal(once.status, 'ready', 'one recorded test can cover two approved criteria');
+  assert.equal(verifyTicketUpdateReadback(receiptInput(input, once.plan)).receipt.acceptance_status, 'verified');
+
+  second.test_ref = 'totals.test.mjs#second-rule';
+  assert.ok(createTicketUpdatePlan(input).blockers.includes('RUN_CASE_COUNT_MISMATCH'));
+  const run = evidence.test_evidence.runs[0];
+  run.passed = 2;
+  assert.equal(createTicketUpdatePlan(input).status, 'ready');
+  run.passed = 5;
+  assert.equal(createTicketUpdatePlan(input).status, 'ready', 'unmapped suite results may also exist');
+  input.purpose = 'qc-handoff';
+  first.result = 'fail'; second.result = 'fail';
+  evidence.test_evidence.status.result = 'fail';
+  Object.assign(run, { passed: 0, failed: 1, exit_code: 1 });
+  assert.ok(createTicketUpdatePlan(input).blockers.includes('RUN_CASE_COUNT_MISMATCH'));
+  run.failed = 2;
+  assert.equal(createTicketUpdatePlan(input).implementation_status, 'QC_PENDING');
+});
+
+test('the same full delivery pipeline reads legacy plan and receipt bytes without upgrading their hashes', () => {
+  for (const [options, planHash, receiptHash] of [
+    [{}, '43349e2cdf36ec4e4cbef88eeccba13193e34c5a219c877056ec7e5d38f8657e', '3e793f898f856c92793e7c439efc6d35be0cba296c6af3ef126cd817d4c3beca'],
+    [{ presentation: 1 }, '9f042d355d719505b5c6e0c6d57f7c15ec99215c46446ad70a509c997b77aec6', 'e61a0ae2494880df057997c46fcd9a0c43aec21fbc06f3ac30b15d006f9e55a7'],
+  ]) {
+    const input = delivery(options);
+    const [file] = createTicketUpdatePlan(input).files;
+    assert.equal(file.sha256, planHash);
+    const plan = ticketContracts.readTicketDelivery(file.bytes, file.path);
+    assert.equal(verifyTicketUpdatePreconditions(preflightFor(input, plan)).status, 'ready');
+    const [receipt] = verifyTicketUpdateReadback(receiptInput(input, plan)).files;
+    assert.equal(receipt.sha256, receiptHash);
+    assert.equal(ticketContracts.readTicketDelivery(receipt.bytes, receipt.path).schema_version, 1);
+  }
+});
+
+test('a QC-only UI delivery writes and reads back without claiming final acceptance from a unit run', () => {
+  const input = scopedReport('qc-handoff', { e2e_policy: { behavior: 'ui' } });
+  const created = createTicketUpdatePlan(input);
+  assert.equal(created.status, 'ready', JSON.stringify(created.blockers));
+  assert.equal(created.implementation_status, 'QC_PENDING');
+  const [file] = created.files;
+  const plan = ticketContracts.readTicketDelivery(file.bytes, file.path);
+  assert.equal(plan.schema_version, 2);
+  assert.equal(plan.purpose, 'qc-handoff');
+  assert.equal(plan.acceptance_status, 'pending');
+  assert.ok(plan.payload.body.includes(input.report.route));
+  const pre = { ...preflightFor(input, plan), source_snapshot: input.snapshot, link_policy: input.link_policy };
+  assert.equal(verifyTicketUpdatePreconditions(pre).status, 'ready');
+  assert.equal(verifyTicketUpdatePreconditions({ ...pre, existing_updates: [{ id: '1', body: plan.payload.body }] }).status, 'already-applied');
+  const result = verifyTicketUpdateReadback(receiptInput(input, plan));
+  assert.equal(result.remote_sync_status, 'verified');
+  assert.equal(result.acceptance_status, 'pending');
+  const [receipt] = result.files;
+  const stored = ticketContracts.readTicketDelivery(receipt.bytes, receipt.path);
+  assert.equal(stored.implementation_status, 'QC_PENDING');
+  assert.equal(stored.acceptance_status, 'pending');
+  const forged = JSON.parse(receipt.bytes); forged.acceptance_status = 'verified';
+  const modified = storedBody(forged, 'delivery');
+  assert.throws(() => ticketContracts.readTicketDelivery(modified.bytes, modified.path), TypeError);
+  assert.equal(createTicketUpdatePlan({ ...input, purpose: 'final-acceptance' }).status, 'blocked');
+});
+
+test('the offline reader binds both visible delivery markers to the actual ticket identity after rehashing', async () => {
+  const { renderDeliveryReportV2 } = await import('../../_refs/product/delivery-report-v2.mjs');
+  const input = scopedReport('qc-handoff');
+  const created = createTicketUpdatePlan(input);
+  const [file] = created.files;
+  const actual = ticketContracts.readTicketDelivery(file.bytes, file.path);
+  assert.equal(actual.presentation.report.ticket_id, actual.identity.id);
+  const changed = structuredClone(created.plan);
+  changed.presentation.report.ticket_id = 'ANOTHER-42';
+  const body = renderDeliveryReportV2({ marker: changed.marker, purpose: changed.purpose,
+    report: changed.presentation.report, link_policy: input.link_policy });
+  const forged = storedBody(changedComment(changed, body), 'delivery');
+  assert.throws(() => ticketContracts.readTicketDelivery(forged.bytes, forged.path), TypeError);
+});
+
+test('final delivery binds the exact preview, independent route policy, current source, and per-criterion proof through readback', () => {
+  const input = scopedReport('final-acceptance');
+  const created = createTicketUpdatePlan(input);
+  assert.equal(created.status, 'ready', JSON.stringify(created.blockers));
+  const plan = created.plan;
+  assert.equal(plan.implementation_status, 'PASS');
+  const pre = { ...preflightFor(input, plan), link_policy: input.link_policy, source_snapshot: input.snapshot };
+  const post = receiptInput(input, plan);
+  assert.equal(verifyTicketUpdateReadback(post).receipt.acceptance_status, 'verified');
+  const differentPolicy = { ...input.link_policy, route_query: ['tab', 'unapproved'] };
+  for (const changes of [
+    { link_policy: undefined }, { link_policy: differentPolicy },
+    { source_snapshot: createTicketSnapshot(intake({ revision: 'another-revision' })).snapshot },
+    { validation_evidence: { ...input.validation_evidence, current: { ...input.validation_evidence.current, associated_HEAD_or_diff: 'other' } } },
+  ]) {
+    assert.equal(verifyTicketUpdatePreconditions({ ...pre, ...changes }).status, 'blocked');
+    assert.equal(verifyTicketUpdateReadback({ ...post, ...changes }).receipt, null);
+  }
+  const snapshotInput = intake();
+  snapshotInput.requirements[0].proposed_acceptance_criteria[0].statement = 'QA changed its proposed criterion.';
+  const changedProposals = createTicketSnapshot(snapshotInput).snapshot;
+  assert.equal(changedProposals.source_hash, input.snapshot.source_hash);
+  assert.notEqual(changedProposals.content_hash, input.snapshot.content_hash);
+  assert.equal(createTicketUpdatePlan({ ...input, latest_snapshot: changedProposals }).status, 'blocked');
+  assert.equal(verifyTicketUpdatePreconditions({ ...pre, latest_snapshot: changedProposals }).status, 'blocked');
+  const changed = changedComment(plan, plan.payload.body.replace('rounded total', 'false total'));
+  assert.equal(verifyTicketUpdatePreconditions({ ...pre, plan: changed, authorization: authority(changed) }).status, 'blocked');
+  assert.equal(verifyTicketUpdateReadback({ ...post, readback: { ...post.readback, revision: 'different' } }).receipt, null);
+  const bad = { ...plan, unknown: true }; const { plan_hash, ...body } = bad; bad.plan_hash = hash(stableJson(body) + '\n');
+  const stored = storedBody(bad, 'delivery');
+  assert.throws(() => ticketContracts.readTicketDelivery(stored.bytes, stored.path), TypeError);
+});
+
+
+test('installed Product readers open old and scoped plan and receipt bytes from a Node CLI consumer', () => {
+  const documents = [];
+  for (const input of [delivery(), scopedReport('qc-handoff', { e2e_policy: { behavior: 'ui' } })]) {
+    const created = createTicketUpdatePlan(input);
+    const observed = verifyTicketUpdateReadback(receiptInput(input, created.plan));
+    for (const file of [...created.files, ...observed.files]) documents.push({ path: file.path, text: file.bytes.toString('utf8') });
+  }
+  const script = `
+    import { readFileSync } from 'node:fs';
+    const { readTicketDelivery } = await import(process.argv[1]);
+    const result = JSON.parse(readFileSync(0, 'utf8')).map(({text, path}) => {
+      const d = readTicketDelivery(Buffer.from(text), path);
+      return [d.schema_version, d.record_type, d.implementation_status, d.acceptance_status ?? null];
+    });
+    process.stdout.write(JSON.stringify(result));
+  `;
+  for (const module of ['plugin/_refs/product/ticket-intake.mjs', 'codex/skills/_refs/product/ticket-intake.mjs']) {
+    const uri = new URL('../../' + module, import.meta.url).href;
+    const stdout = execFileSync(process.execPath, ['--input-type=module', '-e', script, uri], { input: JSON.stringify(documents), encoding: 'utf8' });
+    assert.deepEqual(JSON.parse(stdout), [
+      [1, 'plan', 'PASS', null], [1, 'receipt', 'PASS', null],
+      [2, 'plan', 'QC_PENDING', 'pending'], [2, 'receipt', 'QC_PENDING', 'pending'],
+    ], module);
+  }
+});
+
+test('QC can hand off a genuinely failed or untested mapped case and must reject stale or contradictory evidence', () => {
+  for (const outcome of ['failed', 'missing']) {
+    const evidence = twoCriteriaValidation();
+    if (outcome === 'failed') {
+      evidence.test_evidence.status.result = 'fail';
+      evidence.test_evidence.cases[1].result = 'fail';
+      Object.assign(evidence.test_evidence.runs[1], { failed: 1, passed: 0, exit_code: 1 });
+    } else {
+      evidence.test_evidence.runs.pop();
+      evidence.test_evidence.cases.pop();
+    }
+    const input = scopedReport('qc-handoff', { validation_evidence: evidence });
+    input.report.checks.push({ id: 'AC-002', steps: 'Check the second total.' });
+    const created = createTicketUpdatePlan(input);
+    assert.equal(created.status, 'ready', JSON.stringify(created.blockers));
+    const plan = created.plan;
+    assert.equal(plan.implementation_status, 'QC_PENDING');
+    const first = plan.presentation.report.criteria.find(row => row.id === 'AC-001');
+    const second = plan.presentation.report.criteria.find(row => row.id === 'AC-002');
+    assert.equal(first.result, 'passed');
+    assert.equal(second.result, 'pending');
+    assert.match(plan.payload.body, outcome === 'failed' ? /failed/iu : /missing|not.*run|no current/iu);
+    const received = verifyTicketUpdateReadback(receiptInput(input, plan));
+    assert.equal(received.receipt.acceptance_status, 'pending');
+    assert.equal(createTicketUpdatePlan({ ...input, purpose: 'final-acceptance' }).status, 'blocked');
+    const invalid = structuredClone(evidence);
+    invalid.test_evidence.runs[0].config_fingerprint = 'sha256:v1:' + 'e'.repeat(64);
+    assert.equal(createTicketUpdatePlan({ ...input, validation_evidence: invalid }).status, 'blocked');
+    assert.equal(verifyTicketUpdateReadback({ ...receiptInput(input, plan), validation_evidence: invalid }).receipt, null);
+    if (outcome === 'missing') {
+      const contradictory = structuredClone(evidence);
+      contradictory.test_evidence.runs = [];
+      contradictory.test_evidence.cases = [];
+      assert.equal(createTicketUpdatePlan({ ...input, validation_evidence: contradictory }).status, 'blocked');
+    }
+  }
+});
+
+test('a scoped delivery binds the exact prerequisite observation at both write and readback while preserving legacy hashes', () => {
+  const input = scopedReport('qc-handoff');
+  const { current } = input.validation_evidence;
+  const observed = { owner_repository_id: input.snapshot.owner_repository_id, change_ref: input.snapshot.change_ref,
+    source_revision: input.snapshot.revision, associated_HEAD_or_diff: current.associated_HEAD_or_diff,
+    config_fingerprint: current.config_fingerprint, environment_fingerprint: current.environment_fingerprint,
+    observed_at: '2026-12-09T08:00:00.000Z', environment: 'QC', rows: [{ type: 'permission',
+      content: 'Grant the sample role before approving an order.', env: 'QC', owner: 'Identity team',
+      status: 'ready', blocks_test: true, ac_refs: ['AC-001'] }] };
+  const without = createTicketUpdatePlan(input).plan;
+  const withObservation = { ...input.validation_evidence, test_prerequisites: observed };
+  const plan = createTicketUpdatePlan({ ...input, validation_evidence: withObservation }).plan;
+  assert.ok(plan);
+  assert.notEqual(plan.evidence_hash, without.evidence_hash);
+  const sources = { link_policy: input.link_policy, source_snapshot: input.snapshot };
+  const pre = { ...preflightFor(input, plan), ...sources, validation_evidence: withObservation };
+  const post = { ...receiptInput(input, plan), validation_evidence: withObservation };
+  assert.equal(verifyTicketUpdatePreconditions(pre).status, 'ready');
+  assert.equal(verifyTicketUpdateReadback(post).remote_sync_status, 'verified');
+  for (const mutation of [
+    c => { c.test_prerequisites.observed_at = '2026-12-09T08:01:00.000Z'; },
+    c => { c.test_prerequisites.rows[0].status = 'pending'; },
+    c => { c.test_prerequisites.rows = []; },
+    c => { delete c.test_prerequisites; },
+  ]) {
+    const changed = structuredClone(withObservation); mutation(changed);
+    assert.equal(verifyTicketUpdatePreconditions({ ...pre, validation_evidence: changed }).status, 'blocked');
+    assert.equal(verifyTicketUpdateReadback({ ...post, validation_evidence: changed }).receipt, null);
+  }
+  const empty = { ...input.validation_evidence, test_prerequisites: { ...observed, rows: [] } };
+  assert.notEqual(createTicketUpdatePlan({ ...input, validation_evidence: empty }).plan.evidence_hash, without.evidence_hash);
+  const original = delivery();
+  const legacy = createTicketUpdatePlan(original).plan;
+  assert.equal(createTicketUpdatePlan({ ...original, validation_evidence: withObservation }).plan.plan_hash, legacy.plan_hash);
+});
+
+test('placeholder permission owners cannot produce final acceptance, and QC readback preserves independent results', () => {
+  const input = scopedReport('final-acceptance', { validation_evidence: twoCriteriaValidation() });
+  input.report.checks.push({ id: 'AC-002', steps: 'Open the second total.', observed: 'The verified amount matches.' });
+  const { current } = input.validation_evidence;
+  const observed = { owner_repository_id: input.snapshot.owner_repository_id, change_ref: input.snapshot.change_ref,
+    source_revision: input.snapshot.revision, associated_HEAD_or_diff: current.associated_HEAD_or_diff,
+    config_fingerprint: current.config_fingerprint, environment_fingerprint: current.environment_fingerprint,
+    observed_at: '2026-12-09T08:00:00.000Z', environment: 'QC', rows: [{ type: 'permission',
+      content: 'Grant the sample read role.', env: 'QC', owner: 'Identity team', status: 'ready',
+      blocks_test: true, ac_refs: ['AC-001'] }] };
+  input.validation_evidence.test_prerequisites = observed;
+  const verified = createTicketUpdatePlan(input).plan;
+  assert.ok(verified);
+  const pre = request => ({ ...preflightFor(request, verified), source_snapshot: input.snapshot, link_policy: input.link_policy });
+  assert.equal(verifyTicketUpdatePreconditions(pre(input)).status, 'ready');
+  assert.equal(verifyTicketUpdateReadback(receiptInput(input, verified)).acceptance_status, 'verified');
+  for (const owner of ['[cần xác nhận]', 'Unassigned']) {
+    const changed = structuredClone(input);
+    changed.validation_evidence.test_prerequisites.rows[0].owner = owner;
+    const rejected = createTicketUpdatePlan(changed);
+    assert.equal(rejected.status, 'blocked', owner);
+    assert.equal(rejected.plan, null);
+    assert.equal(verifyTicketUpdatePreconditions(pre(changed)).status, 'blocked');
+    assert.equal(verifyTicketUpdateReadback(receiptInput(changed, verified)).receipt, null);
+    const qc = createTicketUpdatePlan({ ...changed, purpose: 'qc-handoff' }).plan;
+    assert.ok(qc);
+    assert.deepEqual(qc.presentation.report.criteria.map(row => row.result), ['pending', 'passed']);
+    assert.equal(qc.presentation.report.test_prerequisites.rows[0].status, 'unknown');
+    const read = verifyTicketUpdateReadback(receiptInput(changed, qc));
+    assert.equal(read.verified, true);
+    assert.equal(read.acceptance_status, 'pending');
   }
 });

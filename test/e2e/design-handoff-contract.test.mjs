@@ -9,6 +9,9 @@ import {
   validateDesignHandoff,
 } from '../../_refs/shared/design-handoff.mjs';
 
+import { createApprovedArtifact, verifyApprovedArtifactGraph } from '../../_refs/shared/approved-artifact.mjs';
+import { resolveProductDocumentSources } from '../../_refs/shared/product-ledger.mjs';
+
 const root = path.resolve('.');
 const SHA_A = 'a'.repeat(40);
 const SHA_B = 'b'.repeat(40);
@@ -115,6 +118,122 @@ function handoff(overrides = {}) {
     ...overrides,
   };
 }
+
+test('a missing Product story or criterion ends in an in-chat design draft before durable output', async () => {
+  const guide = await readFile(path.join(root, 'skills/tracks/design/sdcorejs-design.md'), 'utf8');
+  const draft = guide.match(/^### Exploratory draft\n([\s\S]*?)(?=^##? )/mu)?.[1];
+  assert.ok(draft, 'a distinct draft route must be reachable before the durable workflow');
+  assert.match(draft, /(?:in (?:the )?(?:current )?(?:chat|conversation)|in-chat)/iu);
+  assert.match(draft, /inferred - needs confirmation/u);
+  assert.match(draft, /(?:no|do not|without) (?:write |create )?(?:any )?(?:file|artifact|ledger)/iu);
+  assert.match(draft, /(?:no|do not|without) (?:invent|synthesize|fabricate|supply|generate)[^\n]*ID/iu);
+  assert.match(draft, /stop/iu);
+  const files = { '.sdcorejs/product/prds/orders.md': '# Orders\nShow eligible orders.' };
+  const result = resolveProductDocumentSources({ files, feature: 'orders' });
+  assert.ok(result.sources.filter(source => ['user_stories', 'acceptance_criteria'].includes(source.category)).every(source => source.status === 'missing'));
+  assert.deepEqual(Object.keys(files), ['.sdcorejs/product/prds/orders.md']);
+});
+
+test('a verified compact story and criterion reach a durable handoff with actual approved parent snapshots', async () => {
+  const { draft } = JSON.parse(await readFile(path.join(root, '_refs/product/compact-preview-example.json'), 'utf8'));
+  const document = '.sdcorejs/product/prds/orders.md';
+  const product = resolveProductDocumentSources({ feature: 'orders', files: { [document]: draft } });
+  assert.equal(product.status, 'resolved');
+  for (const category of ['user_stories', 'acceptance_criteria']) {
+    const source = product.sources.find(entry => entry.category === category);
+    assert.equal(source.readPath, document);
+    assert.equal(source.state, 'compact-section');
+    assert.ok(draft.includes('id="' + source.anchor + '"'));
+  }
+  const input = handoff();
+  const parent = (kind, body, parents = []) => createApprovedArtifact({
+    metadata: { ...input.metadata, artifact_kind: kind, artifact_id: kind + ':orders', parent_repository_id: null,
+      approval_source: 'explicit-user-choice', approved_by: 'test reviewer', approved_at: '2026-07-31T12:00:00.000Z',
+      repository_relative_path: '.sdcorejs/' + kind + 's/design/orders.md', parent_references: parents },
+    body,
+  });
+  const ref = ({ metadata }) => reference(metadata.artifact_kind, metadata.artifact_id, { approval_hash: metadata.approval_hash });
+  const spec = parent('spec', 'AC-001. Search visible orders by display code.');
+  const plan = parent('plan', 'Design the bounded Orders list for AC-001.', [ref(spec)]);
+  assert.equal(verifyApprovedArtifactGraph(plan, [spec]).parent_references_verified, 1);
+  input.metadata.parent_references = [ref(spec), ref(plan)];
+  const created = createDesignHandoff(input);
+  assert.equal(validateDesignHandoff(created).ok, true);
+  const context = buildDesignArtifactContext({ feature: 'orders', change_ref: created.metadata.change_ref,
+    source_spec: spec.metadata.repository_relative_path, source_plan: plan.metadata.repository_relative_path,
+    editable_sources: [created.editable_source.path], static_exports: created.static_exports.map(item => item.path) });
+  assert.ok(context.required_with_change.some(entry => entry.path === '.sdcorejs/docs/design/orders.md'));
+  assert.throws(() => verifyApprovedArtifactGraph(plan, []), /unavailable/);
+  assert.throws(() => verifyApprovedArtifactGraph(plan, [{ ...spec, body: 'Changed after approval' }]), /hash mismatch/);
+});
+
+test('design handoff rejects wrong depth and extension before durable artifact closure', () => {
+  for (const [field, closureField, code, invalidPaths] of [
+    ['editable_source', 'editable_sources', 'INVALID_EDITABLE_SOURCE_PATH',
+      ['.sdcorejs/design/wireframes/orders.txt', '.sdcorejs/design/wireframes/orders/extra/list.html']],
+    ['static_exports', 'static_exports', 'INVALID_STATIC_DESIGN_PROVENANCE',
+      ['.sdcorejs/design/exports/png/orders/list.txt', '.sdcorejs/design/exports/png/list.png']],
+    ['product_screenshots', 'product_screenshots', 'INVALID_PRODUCT_SCREENSHOT_PROVENANCE',
+      ['.sdcorejs/design/references/orders/list.pdf', '.sdcorejs/design/references/orders/extra/list.png']],
+  ]) {
+    for (const candidate of invalidPaths) {
+      const input = handoff();
+      const item = Array.isArray(input[field]) ? input[field][0] : input[field];
+      item.path = candidate;
+      assert.throws(() => buildDesignArtifactContext({ feature: 'orders', change_ref: 'orders-change', [closureField]: [candidate] }), /INVALID_DESIGN_ARTIFACT_PATH/);
+      assert.ok(validateDesignHandoff(input).errors.some(error => error.code === code), candidate);
+      assert.throws(() => createDesignHandoff(input), new RegExp(code));
+    }
+  }
+});
+
+test('Design offers a bounded spacing or focus answer without loading the durable workflow', async () => {
+  const guide = await readFile(path.join(root, 'skills/tracks/design/sdcorejs-design.md'), 'utf8');
+  const route = guide.split('\n').find(line => /\| Bounded advice \|/u.test(line));
+  assert.ok(route, 'a direct Design request must be able to stop at advice');
+  assert.match(route, /spacing/iu);
+  assert.match(route, /focus/iu);
+  assert.doesNotMatch(route, /artifact-lifecycle|mobile-design|design-handoff|legacy-layout/u);
+  const advice = guide.match(/^## Bounded advice\n([\s\S]*?)(?=^## )/mu)?.[1] ?? '';
+  assert.match(advice, /token/iu);
+  assert.match(advice, /(?:no|without) (?:Design )?(?:artifact|ledger|files)/iu);
+  assert.match(advice, /implementation executor/iu);
+  assert.match(advice, /sdcorejs-review/u);
+  assert.ok(Buffer.byteLength(guide) < 8192, 'the Design router fits within 8 KiB');
+  for (const mode of ['Exploratory draft', 'Durable handoff', 'Legacy migration']) {
+    assert.ok(guide.includes('| ' + mode + ' |'), mode);
+  }
+});
+
+test('Design distinguishes an inspected render from authored bytes, generated PNGs and running application evidence', async () => {
+  const reference = await readFile(path.join(root, '_refs/shared/design-handoff.md'), 'utf8');
+  const inspection = reference.match(/^## Inspect the rendered handoff\n([\s\S]*?)(?=^## )/mu)?.[1] ?? '';
+  for (const requirement of [
+    /available renderer/iu, /open and inspect/iu, /editable.source hash/iu,
+    /state/iu, /content width/iu, /observation/iu, /NOT RUN/u, /partial/u,
+    /running application/iu,
+  ]) assert.match(inspection, requirement);
+  const statuses = reference.match(/^## Ledger status\n([\s\S]*?)(?=^## )/mu)?.[1] ?? '';
+  for (const name of ['draft', 'partial', 'reviewed', 'approved']) {
+    assert.ok(statuses.includes('| `' + name + '` |'), name);
+  }
+  assert.match(statuses, /explicit[^\n]*owner/iu);
+  assert.match(statuses, /(?:hash|revision)/iu);
+  assert.match(statuses, /(?:stale|invalidate)/iu);
+  assert.match(statuses, /(?:do not|without) (?:request|ask|add)[^\n]*approval/iu);
+});
+
+test('legacy migration is reachable on demand and current web handoffs need no mobile or legacy playbook', async () => {
+  const guide = await readFile(path.join(root, 'skills/tracks/design/sdcorejs-design.md'), 'utf8');
+  const row = label => guide.split('\n').find(line => line.includes('| ' + label + ' |')) ?? '';
+  assert.match(row('Durable handoff'), /design-handoff\.md/u);
+  assert.doesNotMatch(row('Durable handoff'), /mobile-design|legacy-layout/u);
+  assert.match(row('Legacy migration'), /legacy-layout\.md/u);
+  const legacy = await readFile(path.join(root, '_refs/design/legacy-layout.md'), 'utf8');
+  assert.match(legacy, /CANONICAL_LEGACY_CONFLICT/u);
+  assert.match(legacy, /planDesignArtifactMigration/u);
+  assert.match(guide, /(?:only (?:for|when)|if)[^\n]*mobile[^\n]*mobile-design\.md/iu);
+});
 
 test('module design handoff routes to its module repository', () => {
   const result = resolveDesignHandoffTarget({

@@ -2,6 +2,8 @@
 name: sdcorejs-explore
 description: "Use when exploring an existing codebase, onboarding a legacy repository, resolving scoped project rules, mapping architecture or feature flows, reading/refreshing summary, recovering context, managing blueprints/persona/memories/conventions, harvesting documentation facts, inspecting local setup, or starting/checking the local project runtime. Runtime-localized."
 allowed-tools: AskUserQuestion, Bash, Edit, Glob, Grep, Read, WebFetch, Write
+metadata:
+  author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---
 
 <!-- claude-adapter: generated from required-actions; do not edit mirror by hand -->

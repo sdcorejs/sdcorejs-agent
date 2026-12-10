@@ -656,3 +656,31 @@ test('inspected text-only edits do not promote lexical candidates to confirmed r
   assert.equal(classifyTask({ ...page, requires_all_records: true }).action, 'full-workflow');
   assert.equal(classifyTask({ ...page, changed_surfaces: ['visible-page', 'data-completeness'] }).action, 'full-workflow');
 });
+
+test('only direct Review narrows Claude artifact writes to its new report on both installed paths', async () => {
+  const contract = await json(capabilityUrl);
+  const generic = contract.adapters['claude-code'].actions['artifact.write'];
+  assert.deepEqual(generic.native, ['Write', 'Edit']);
+  const options = { contract, action: 'artifact.write', skill: 'sdcorejs-review' };
+  assert.deepEqual(resolveAction({ ...options, adapter: 'claude-code' }).native, ['Write']);
+  assert.deepEqual(resolveAction({ ...options, adapter: 'codex' }).native, ['apply_patch']);
+  for (const adapter of ['cursor', 'copilot']) assert.equal(resolveAction({ ...options, adapter }).mode, 'fallback');
+  for (const dir of ['.claude', 'plugin']) {
+    const manifest = await json(new URL('../../' + dir + '/sdcorejs-harness.json', import.meta.url));
+    const mapping = manifest.actions['artifact.write'];
+    assert.deepEqual(mapping.native_by_skill['sdcorejs-review'], ['Write']);
+    const seen = new Set();
+    for (const [name, skill] of Object.entries(manifest.skills)) {
+      const installed = await readFile(new URL('../../' + dir + '/skills/' + name + '/SKILL.md', import.meta.url), 'utf8');
+      const actual = (installed.match(/^allowed-tools: (.+)$/mu)?.[1] ?? '').split(', ').filter(Boolean);
+      const old = [...new Set(skill.required_actions.flatMap(action => manifest.actions[action].native))].sort();
+      assert.deepEqual(actual, name === 'sdcorejs-review' ? old.filter(tool => tool !== 'Edit') : old, name);
+      if (name === 'sdcorejs-review') assert.ok(actual.includes('Write') && actual.includes('Bash'));
+      seen.add(name);
+    }
+    assert.equal(seen.size, 25);
+  }
+  const denied = structuredClone(contract);
+  denied.adapters['claude-code'].actions['artifact.write'].native_by_skill['sdcorejs-review'] = ['Bash'];
+  assert.match(validateCapabilityContract(denied).join(' '), /native_by_skill/u);
+});

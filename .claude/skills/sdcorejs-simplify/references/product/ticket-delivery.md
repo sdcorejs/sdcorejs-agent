@@ -1,18 +1,14 @@
 # Ticket delivery
 
-Use the current immutable ticket snapshot and canonical validation evidence. For capture or refresh, see [ticket intake](ticket-intake.md).
+Use the current snapshot and validation evidence. See [ticket intake](ticket-intake.md) for capture or refresh. For `presentation: 2`, read [QC handoff and final acceptance](ticket-delivery-qc.md).
 
 ## Behavior-based verification and delivery
 
 Load `_refs/shared/output-presentation.md` before building a delivery comment with `presentation: 1`.
 
-For an agreed UI handoff, include the
-[ticket evidence](../shared/ui-handoff-fidelity.md#ticket-evidence) in the authorized
-update. Preserve the current visual comparisons in the canonical validation
-input using evidence references the authorized ticket readers can access.
-The delivery plan includes the verified screen, state and evidence reference.
+For an agreed UI handoff, include [ticket evidence](../shared/ui-handoff-fidelity.md#ticket-evidence) in the authorized update. Keep the verified screen, state and an evidence reference accessible to ticket readers in the current validation input and delivery plan.
 Hosted links use the same URL sanitation as ticket attachments. Supply a
-durable link usable without its query string. The comment includes only the
+durable link usable without its query string. The legacy comment includes only the
 route path. Record filter and interaction details in the sanitized state.
 For an explicitly verified remaining difference that ticket readers may see, use the redacted delivery summary. The opt-in format also accepts public `remaining_differences` sentences on the current, matching `running-app` UI self-review evidence record. Include only observed differences outside the agreed acceptance checkpoints. An unmet checkpoint still blocks delivery.
 

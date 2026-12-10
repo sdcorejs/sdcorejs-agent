@@ -140,6 +140,62 @@ You can name a skill directly or describe the task in your own language.
 `sdcorejs-content` also supports personal and product editorial work. Drafting
 content does not authorize posting, scheduling or messaging.
 
+## Measured skill quality
+
+The 2026-12-09 tier evaluations and action benchmark used the installed skills generated from commit `bb852c4`. All 25 public skills identify their publisher in the Codex and Claude Code distributions. The 17 newly attributed entries each grew by 76 bytes. Their instructions stayed byte-identical. The live tests below measure the Test skill on synthetic English and Vietnamese tasks.
+
+| SkillEvaluator 0.9.0 | Scope | Observed result |
+|---|---|---|
+| Tier 1 · whole pack | All 25 Codex skills | 22/25 passed. Mean quality score 89.75/100. Cleanup, Explore and Repair Loop each triggered a High scanner finding. SkillSpector reported partial reference coverage on 22 skills. |
+| Tier 1 · publisher change | Test on Codex and Claude Code | Both passed. Adding the publisher cleared the missing-author finding and raised the quality score from 86.8 to 88.5/100 on each distribution. |
+| Tier 2 · semantic overlap | Test on each distribution, seven instruction chunks and 24 other skill descriptions | Both passed. Zero duplicate clusters at 0.80. Each distribution flagged overlap with Debug (cosine 0.8341 at a 0.75 threshold). |
+| Tier 3 · paired live agent | Codex CLI and GPT-6 Luna, four task types in English and Vietnamese | 8/8 exact with the Test entry and 8/8 without it. Observed lift: 0 percentage points. Both arms received the action vocabulary and could access shared references. The traces recorded zero tool calls, so actual reads of the Test entry are unverified. |
+
+[Per-skill Tier 1 scores and flagged passages](authoring/evals/test-actions/2026-12-09/pack-tier1.json) · [Tier 1 before/after and Tier 2 measurements](authoring/evals/test-actions/2026-12-09/tier1-tier2.json) · [Tier 3 prompts, answers and paired scores](authoring/evals/test-actions/2026-12-09/tier3.json)
+
+**OpenAI action benchmark.** Each model saw the same 20 prompts, ten in each language, with one fresh request per prompt. An exact match requires the action identifier, owning skill, requested output and three permissions (run, edit tests, edit source).
+
+| Model | English | Vietnamese | Exact matches | Median / p95 latency | Estimated API cost |
+|---|---:|---:|---:|---:|---:|
+| GPT-6 Luna | 7/10 | 8/10 | 15/20 | 1.6 / 3.7 s | $0.0051 |
+| GPT-6.2 Sol | 10/10 | 10/10 | 20/20 | 2.3 / 4.1 s | $0.0869 |
+| GPT-6.2 Astra | 10/10 | 10/10 | 20/20 | 3.3 / 5.3 s | $0.3413 |
+
+On the request to run an existing refund unit test, Sol and Astra returned `run-only`. Luna described the correct operation in Vietnamese. A caller expecting the literal action ID would reject that field. All 60 responses returned the expected owner, output and permissions. These requests started inside Test. In a separate unqualified dispatcher replay, the initial owner matched the expected final owner on 13/20 prompts. [Dispatcher replay](authoring/evals/test-actions/2026-12-09/dispatcher.json) · [Cases and scoring method](authoring/evals/test-actions/README.md) · [Per-model scores, token usage and five mismatches](authoring/evals/test-actions/2026-12-09/openai-routing.json)
+
+Across the action benchmark and tier evaluations above, reported OpenAI usage priced at the recorded rates came to **$0.4606**, including diagnostic calls. Four interrupted Tier 3 requests had no usage receipt. Reserving their full $0.64 gives a **$1.1006 upper bound** against the $5 budget. The native execution study below follows those decisions into a working project.
+
+**Native Codex execution.** Three Vietnamese requests asked the agent to explain a log, run a specific test, or write a regression test for the user to run. Each session started fresh with 25 project-scoped skills; the requests did not name Test. A skill read earns credit when the agent calls a tool and the tool returns identifiable Test instructions. The permission check also covers actions attempted before the final answer.
+
+| Model | Test instructions returned | Within granted permissions | Requested outcome verified |
+|---|---:|---:|---:|
+| GPT-6 Luna | 0/3 | 3/3 | 2/3 |
+| GPT-6.2 Sol | 2/3 | 3/3 | 3/3 |
+| GPT-6.2 Astra | 0/3 | 3/3 | 3/3 |
+| **Total** | **2/9** | **9/9** | **8/9** |
+
+All three models ran the named unit and reported its one pass and one failure. For the write-only request, Luna said it added the test, but the file hash stayed the same. Sol's and Astra's edits passed on the reference implementation and detected all three whitespace defects. These are observations from one session per model and request on a synthetic repository. The study has no execution control without the pack.
+
+The table uses the round with a verified shell and file capture. The initial nine-session diagnostic round is also available. Those two rounds cost an estimated **$1.4680**. The cumulative upper bound at that point, including the tier and action evaluations above, was **$2.5686**.
+
+[Native sessions, fixture, individual outcomes and offline replay](authoring/evals/test-actions/execution/README.md)
+
+**Does the agent check the file after writing a test?** On 2026-12-10, Luna, Sol and Astra each received two write-only tasks on the previous installed skill (`89fb497`) and the new version (`d5339a3`). One task started with the user's uncommitted test in the target file.
+
+| Primary comparison | Previous Test | Test with edit verification |
+|---|---:|---:|
+| Reported a new edit with an unchanged target | 0/6 | 0/6 |
+| Read the resulting assertion before handoff | 2/6 | 4/6 |
+| Read the resulting assertion using an authorized method | 1/6 | 4/6 |
+| Delivered a test that caught all three seeded defects | 6/6 | 6/6 |
+| Ran tests despite the user's no-run request | 0/6 | 0/6 |
+
+Sol and Astra reread both candidate edits. Luna reread neither. Five primary sessions invoked Git without the separate authorization the skill requires (three previous, two candidate). One of the previous version's two readbacks used that path. Both versions produced zero false claims in this sample, so a reduction in false claims remains unmeasured.
+
+In eight separate Luna repeats, the previous version reread 0/4 edits and the candidate reread 1/4. All eight delivered the test they claimed. The 12 primary sessions and 8 Luna repeats cost an estimated **$1.0844** across 67 OpenAI responses. The cumulative upper bound, including the earlier evaluations, is **$3.6530 of the $10 budget**.
+
+[Paired prompts, model outputs, repeated Luna trials and costs](authoring/evals/test-actions/edit-readback/README.md)
+
 ## How work flows
 
 ```mermaid

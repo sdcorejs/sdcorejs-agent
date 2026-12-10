@@ -192,7 +192,7 @@ export function validateCapabilityContract(contract) {
         errors.push(`adapter ${adapterName} action ${action} must be an object`);
         continue;
       }
-      const mappingKeys = new Set(['status', 'native', 'capability', 'fallback']);
+      const mappingKeys = new Set(['status', 'native', 'native_by_skill', 'capability', 'fallback']);
       for (const key of Object.keys(mapping)) {
         if (!mappingKeys.has(key)) {
           errors.push(`adapter ${adapterName} action ${action} has unsupported field: ${key}`);
@@ -203,6 +203,14 @@ export function validateCapabilityContract(contract) {
       }
       if (!Array.isArray(mapping.native) || mapping.native.some((item) => !isNonEmptyString(item))) {
         errors.push(`adapter ${adapterName} action ${action} native must be a string array`);
+      }
+      if (Object.hasOwn(mapping, 'native_by_skill')) {
+        const scoped = mapping.native_by_skill;
+        if (!isPlainObject(scoped) || !Object.keys(scoped).length || Object.entries(scoped).some(([skill, tools]) =>
+          !/^sdcorejs-[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(skill) || !Array.isArray(tools) || !tools.length ||
+          new Set(tools).size !== tools.length || tools.some(tool => !Array.isArray(mapping.native) || !mapping.native.includes(tool)))) {
+          errors.push(`adapter ${adapterName} action ${action} native_by_skill must narrow its declared native tools`);
+        }
       }
       if (mapping.capability !== null && !CAPABILITIES.includes(mapping.capability)) {
         errors.push(`adapter ${adapterName} action ${action} references an unknown capability`);
@@ -286,12 +294,18 @@ export function classifyTask(task = {}) {
   };
 }
 
+export function nativeToolsForSkill(mapping, skill) {
+  return mapping?.native_by_skill && Object.hasOwn(mapping.native_by_skill, skill)
+    ? mapping.native_by_skill[skill] : mapping?.native ?? [];
+}
+
 export function resolveAction({
   task,
   classification,
   contract,
   adapter,
   action,
+  skill,
   runtimeCapabilities = {},
   runtimeActions = {},
   runtime,
@@ -334,14 +348,15 @@ export function resolveAction({
     ? normalizeCapabilityStatus(runtimeCapabilities[mapping.capability] ?? contract.adapters[adapter].capabilities[mapping.capability])
     : null;
   const actionStatus = normalizeCapabilityStatus(runtimeActions[action] ?? mapping.status);
+  const nativeTools = nativeToolsForSkill(mapping, skill);
   const nativeSupported =
     actionStatus !== 'unsupported' &&
     (!mapping.capability || capabilityStatus === 'supported') &&
     (actionStatus === 'supported' || runtimeCapabilityDeclared) &&
-    mapping.native.length > 0;
+    nativeTools.length > 0;
 
   return nativeSupported
-    ? { mode: 'native', action, native: [...mapping.native], fallback: mapping.fallback }
+    ? { mode: 'native', action, native: [...nativeTools], fallback: mapping.fallback }
     : {
         mode: 'fallback',
         action,

@@ -40,6 +40,13 @@ review_context:
   approved_artifact:
     contract: <path, approved/current hashes, and freshness>
   source_revision_map: {}
+  owner_repository_id: <repository id for the risk assessment>
+  current_revision_map: {} # repository id to inspected revision
+  current_diff_hash: <inspected diff>
+  review_baseline_version: 1
+  reviewed_complete: false # true requires complete current risk coverage
+  risk_assessment: <validated object from the evidence-backed risk baseline>
+  reported_findings: [] # risk finding IDs and evidence referenced by the assessment
   portal_pinned_module_revision_map: {}
   dimensions: [code, architecture, consistency, security, performance, accessibility, ALL]
   consistency_scope: complete | applicable | structural | dimension-affecting-only | none
@@ -67,9 +74,9 @@ review_context:
 ```
 
 ## Findings
-| ID | Severity/Gate | Dimension | File/Line or Artifact Locator | Repository/Module | Issue | Evidence | Impact | Required fix | Repair tier | Gate |
-|---|---|---|---|---|---|---|---|---|---|
-| R1 | High/REQUIRED | security | src/auth.guard.ts:42 | repo-id / module-id | Missing permission check | redacted/summarized evidence | Unauthorized access | Add resource permission guard | confirm | REQUIRED |
+| ID | Severity | Dimension | File/Line or Artifact Locator | Repository/Module | Issue | Evidence | Impact | Required fix | Repair tier | Gate |
+|---|---|---|---|---|---|---|---|---|---|---|
+| R1 | High | security | src/auth.guard.ts:42 | repo-id / module-id | Missing permission check | redacted/summarized evidence | Unauthorized access | Add resource permission guard | confirm | REQUIRED |
 
 ## Strengths
 | File/Line or Scope | What's good | Reuse where |

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -71,26 +72,45 @@ test('case-mirror-refs-header: a bare mention of the _refs directory keeps its m
   }
 });
 
-function bootstrapContext(env) {
-  const result = spawnSync(process.execPath, [path.join(ROOT, 'plugin/hooks/session-start.mjs')], { cwd: ROOT, env, encoding: 'utf8', windowsHide: true });
+function bootstrapContext(env, plugin = path.join(ROOT, 'plugin')) {
+  const result = spawnSync(process.execPath, [path.join(plugin, 'hooks/session-start.mjs')], { cwd: ROOT, env, encoding: 'utf8', windowsHide: true });
   assert.equal(result.status, 0, result.stderr);
   const output = JSON.parse(result.stdout);
   return output.additional_context ?? output.hookSpecificOutput?.additionalContext ?? output.additionalContext;
 }
 
+function assertBootstrapRefs(context, plugin) {
+  // Windows TEMP may contain an 8.3 alias; the hook emits the native long path.
+  const pluginPath = `${realpathSync.native(plugin).replaceAll('\\', '/')}/`;
+  assert.match(context, /sdcorejs-using-skills/u);
+  assert.ok(!context.includes('../../_refs/'), 'bootstrap still has relative refs');
+  const refs = [...context.matchAll(/_refs\/([A-Za-z0-9_][A-Za-z0-9_./-]*)/gu)];
+  assert.ok(refs.length > 0, 'the bootstrap must expose concrete references');
+  for (const match of refs) {
+    const pathStart = context.lastIndexOf('`', match.index) + 1;
+    assert.equal(context.slice(pathStart, match.index), pluginPath, match[0]);
+    const ref = match[1].replace(/\.+$/u, '');
+    assert.ok(existsSync(path.join(plugin, '_refs', ref)), ref);
+  }
+}
+
 test('case-mirror-refs-bootstrap-absolute: every hook branch injects absolute _refs paths that exist', () => {
   const base = Object.fromEntries(Object.entries(process.env).filter(([key]) => !['CURSOR_PLUGIN_ROOT', 'CLAUDE_PLUGIN_ROOT', 'COPILOT_CLI'].includes(key)));
-  const pluginRefs = `${realpathSync(path.join(ROOT, 'plugin')).replaceAll('\\', '/')}/_refs/`;
   for (const env of [{}, { CURSOR_PLUGIN_ROOT: 'x' }, { CLAUDE_PLUGIN_ROOT: 'x' }, { CLAUDE_PLUGIN_ROOT: 'x', COPILOT_CLI: '1' }]) {
     const context = bootstrapContext({ ...base, ...env });
-    assert.match(context, /sdcorejs-using-skills/u);
-    assert.ok(!context.includes('../../_refs/'), `${JSON.stringify(env)} still has relative refs`);
-    assert.ok(context.includes(pluginRefs), `${JSON.stringify(env)} lacks ${pluginRefs}`);
-    for (const match of context.matchAll(/(?:^|[\s`(])([A-Za-z]:\/[^\s`)]*?\/_refs\/[A-Za-z0-9_./-]+|\/[^\s`)]*?\/_refs\/[A-Za-z0-9_./-]+)/gu)) {
-      const ref = match[1].replace(/[.:,;]+$/u, '');
-      assert.ok(existsSync(ref), `${JSON.stringify(env)}: ${ref}`);
-    }
+    assertBootstrapRefs(context, path.join(ROOT, 'plugin'));
   }
+});
+
+test('bootstrap validates concrete references when the installed plugin path contains spaces', t => {
+  const install = mkdtempSync(path.join(tmpdir(), 'sdcorejs plugin '));
+  t.after(() => rmSync(install, { recursive: true, force: true }));
+  cpSync(path.join(ROOT, 'plugin'), install, { recursive: true });
+  const context = bootstrapContext(process.env, install);
+  assertBootstrapRefs(context, install);
+  const wrongRoot = context.replace(/`([^`\n]+\/_refs\/shared\/session-authority\.md)`/u, '`/unrelated$1`');
+  assert.throws(() => assertBootstrapRefs(wrongRoot, install), /session-authority\.md/u);
+  assert.throws(() => assertBootstrapRefs(context.replaceAll('/_refs/shared/session-authority.md', '/_refs/shared/missing-fixture.md'), install), /missing-fixture\.md/);
 });
 
 // A property check rather than a byte comparison with one base revision, so later
@@ -150,21 +170,22 @@ test('review risk and bootstrap runtime resources resolve in generated distribut
   }
 });
 
-test('startup and resumed coding sessions receive a usable decision before opening a skill', () => {
+test('startup and resumed coding sessions receive a usable decision before opening a skill', t => {
   const { hooks } = JSON.parse(read('plugin/hooks/hooks.json'));
   const matcher = new RegExp('^(?:' + hooks.SessionStart[0].matcher + ')$');
   for (const event of ['startup', 'resume', 'clear', 'compact']) assert.ok(matcher.test(event), event);
-  const pluginRoot = path.join(ROOT, 'plugin');
-  const command = hooks.SessionStart[0].hooks[0].command;
-  const windows = process.platform === 'win32';
-  const shell = windows ? process.env.ComSpec || 'cmd.exe' : 'sh';
-  const args = windows
-    ? ['/d', '/c', command.replaceAll('${CLAUDE_PLUGIN_ROOT}', '%CLAUDE_PLUGIN_ROOT%')]
-    : ['-c', command];
+  const pluginRoot = mkdtempSync(path.join(tmpdir(), 'sdcorejs hook '));
+  t.after(() => rmSync(pluginRoot, { recursive: true, force: true }));
+  cpSync(path.join(ROOT, 'plugin'), pluginRoot, { recursive: true });
+  const manifestCommand = hooks.SessionStart[0].hooks[0].command;
+  const command = process.platform === 'win32'
+    ? manifestCommand.replaceAll('${CLAUDE_PLUGIN_ROOT}', '%CLAUDE_PLUGIN_ROOT%')
+    : manifestCommand;
   const env = { ...process.env, CLAUDE_PLUGIN_ROOT: pluginRoot };
   delete env.CURSOR_PLUGIN_ROOT;
   delete env.COPILOT_CLI;
-  const result = spawnSync(shell, args, { cwd: ROOT, env, encoding: 'utf8', windowsHide: true });
+  // The manifest supplies a complete shell command, including its own quoted path.
+  const result = spawnSync(command, { shell: true, cwd: ROOT, env, encoding: 'utf8', windowsHide: true });
   assert.equal(result.status, 0, result.stderr);
   const injected = JSON.parse(result.stdout).hookSpecificOutput.additionalContext;
   const native = read('codex/skills/sdcorejs-simplify/SKILL.md');
@@ -181,15 +202,7 @@ test('startup and resumed coding sessions receive a usable decision before openi
   assert.doesNotMatch(ordinary, /\]\(\.\.\//u, 'ordinary coding decisions work when only this skill is staged');
 });
 
-for (const skillName of [
-  'sdcorejs-design',
-  'sdcorejs-documentation',
-  'sdcorejs-execute-plan',
-  'sdcorejs-plan',
-  'sdcorejs-product',
-  'sdcorejs-review',
-  'sdcorejs-spec',
-]) {
+for (const skillName of skillNames()) {
   test(`installed ${skillName} declares the plugin publisher as its author`, () => {
     const { author } = JSON.parse(read('plugin/.claude-plugin/plugin.json'));
     for (const layout of [...CLAUDE_LAYOUTS, 'codex/skills']) {

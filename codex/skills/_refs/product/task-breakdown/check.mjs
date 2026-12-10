@@ -15,6 +15,8 @@ import { compareMergedTickets, detectTicketDrift, mergeTicketContent, parseOwned
 import { approveWritePlan, buildWritePlan, redactValue, scanSecrets, stableJson, verifyWritePlan } from './safety.mjs';
 import { balanceLoad, effectiveRubricWeights, suggestAssignees } from './sizing.mjs';
 import { sourceGuidance } from './sources.mjs';
+import { acceptedTaskCriteria } from './task-source-scope.mjs';
+import { sourcedCriteriaTable } from './task-render-v1.mjs';
 import { isUnassigned, renderReport, renderTask, renderTasksDocument, reportRows, taskPresentationInput, taskRenderOptions, validateTask, validateTasksDocument } from './task-format.mjs';
 import { checkIntentPin, nativeCapture, nativeContext, nativeOperation, nativeVerdict } from './tracker-write.mjs';
 import { validateProjectFileText } from './workspace.mjs';
@@ -142,7 +144,7 @@ function siblingsOf(root, slug, scope) {
 }
 
 function hasSecretError(errors) {
-  return errors.some(({ code }) => code === 'SECRET_VALUE_FORBIDDEN');
+  return errors.some(({ code }) => code === 'SECRET_VALUE_FORBIDDEN' || code === 'PREREQ_SECRET');
 }
 
 function loadTasks(root, target, stageOptions = {}) {
@@ -224,7 +226,8 @@ function mergeApprovedTask(tasks, op, format, current, region = taskRegion(tasks
   }
   let merged;
   try {
-    merged = mergeTicketContent({ format, current, task_id: taskId, content: region, style: op.marker_style });
+    merged = mergeTicketContent({ format, current, task_id: taskId, content: region, style: op.marker_style,
+      language: tasks.data.language, migrate_markers: op.migrate_markers });
   } catch (error) { throw invalid('CURRENT_INVALID', error.message); }
   return { mode: merged.mode, content: merged.current, region_text: format === 'text' ? region.trim() : richPlainText(region).trim() };
 }
@@ -264,7 +267,8 @@ const handlers = {
       const inventory = stage ? readJsonStdin({ optional: true })?.inventory : undefined;
       const tasks = loadTasks(root, target, { stage, inventory, rubric_proof: flags['rubric-proof'], require_rubric_proof: stage === 'proposal' });
       const secret = hasSecretError(tasks.errors);
-      return { valid: tasks.valid, errors: tasks.errors, result: { data: secret ? null : tasks.data, write_plans: secret ? [] : tasks.write_plans } };
+      return { valid: tasks.valid, errors: tasks.errors, result: { data: secret ? null : tasks.data, write_plans: secret ? [] : tasks.write_plans,
+        ...(stage ? { warnings: secret ? [] : tasks.warnings ?? [] } : {}) } };
     }
     const slug = requireFlag(flags, 'slug');
     const scope = requireFlag(flags, 'scope');
@@ -288,14 +292,27 @@ const handlers = {
         parsed.data.rubric_weights = weights;
       }
       if (Array.isArray(parsed.data?.tasks)) {
+        const savedOperations = Array.isArray(parsed.write_plans) ? parsed.write_plans.flatMap(block => Array.isArray(block?.plan?.ops) ? block.plan.ops : []) : [];
+        const pinned = new Set(savedOperations.map(op => op?.task_id));
         for (const [index, task] of parsed.data.tasks.entries()) {
           if (!task || typeof task !== 'object') continue;
+          if (Object.hasOwn(task, 'test_prerequisites')) {
+            const problems = validateTask(task).errors;
+            const issue = problems.find(item => item.code === 'PREREQ_SECRET') ?? problems.find(item => item.code === 'PREREQ_INVALID');
+            if (issue) throw invalid(issue.code, issue.message, 'tasks[' + index + '].' + issue.path);
+          }
           if (rendering.presentation !== 1) {
             delete task.presentation;
             continue;
           }
+          if (!stage && rendering.task_layout === 'work-first' && !Object.hasOwn(task, 'presentation')) continue;
           try {
             task.presentation = selectPresentation(taskPresentationInput(parsed.data, task, rendering));
+            const id = task.meta?.task_id;
+            if (stage && task.presentation.layout === 'work-first' && !pinned.has(id) && !parsed.data.tickets?.[id]) {
+              const done = task.sections.find(section => section.key === 'done_criteria');
+              if (done) done.content = sourcedCriteriaTable(done.content, parsed.data.language, acceptedTaskCriteria(task, inventory).criterionIds);
+            }
           } catch (error) {
             const problem = validateTask(task).errors.find(({ code }) => code === 'TASK_STATES_INVALID');
             if (problem) throw invalid(problem.code, problem.message, `tasks[${index}].${problem.path}`);
@@ -308,6 +325,7 @@ const handlers = {
     const result = validateTasksDocument(document, { project_slug: slug, scope, siblings: siblingsOf(root, slug, scope), stage, inventory, rendering, rubric_proof: flags['rubric-proof'] });
     const secret = hasSecretError(result.errors);
     return { valid: result.valid, errors: result.errors, result: { document: secret ? null : document, data: secret ? null : result.data, write_plans: secret ? [] : result.write_plans,
+      ...(stage ? { warnings: secret ? [] : result.warnings ?? [] } : {}),
       ...(stage && result.valid ? { rubric_proof: result.rubric_proof } : {}) } };
   },
 
@@ -397,9 +415,10 @@ const handlers = {
           operation.fingerprints = ticketFingerprints({ format: current.format, current: current.content, task_id: op.task_id, ignore_attrs: ignoreAttrs });
         } catch (error) { throw invalid('CURRENT_INVALID', error.message, `ops[${index}]`); }
       }
-      if (operation.format !== 'rich-json' && operation.marker_style === undefined) {
+      if (operation.migrate_markers !== undefined && !stage) throw invalid('MIGRATION_PREVIEW_REQUIRED', 'preview the marker migration at G7 and approve its exact digest', `ops[${index}]`);
+      if (operation.marker_style === undefined) {
         configuredStyle ??= taskBreakdownConfig(root, tasks.file.slug, 'approval').rendering?.marker_style ?? 'html-comment';
-        operation.marker_style = configuredStyle;
+        if (operation.format !== 'rich-json' || configuredStyle === 'readable') operation.marker_style = configuredStyle;
       }
       return operation;
     });

@@ -7,7 +7,7 @@ import { isSafeProjectSegment } from '../../shared/artifact-paths.mjs';
 export const REDACTED = '[REDACTED]';
 export const WRITE_OPERATIONS = Object.freeze(['create', 'update']);
 export const WRITE_FORMATS = Object.freeze(['text', 'rich-json']);
-export const MARKER_STYLES = Object.freeze(['html-comment', 'text']);
+export const MARKER_STYLES = Object.freeze(['html-comment', 'text', 'readable']);
 export const FORBIDDEN_WRITE_FIELDS = Object.freeze([
   'status',
   'state',
@@ -37,6 +37,19 @@ const SECRET_PATTERNS = Object.freeze([
   },
 ]);
 
+// Published reports must also reject modern standalone provider credentials.
+const publicCredentialLabels = ['mật khẩu', 'mat khau', 'mã truy cập', 'khóa api', 'khoá api']
+  .flatMap(label => [label, label.normalize('NFD')]).join('|');
+const localizedAssignment = new RegExp(
+  String.raw`(?<![\p{L}\p{N}])((?:` + publicCredentialLabels + String.raw`)["']?[ \t]*[:=][ \t]*["']?)([^\s"']+)`, 'giu',
+);
+
+const PUBLIC_OUTPUT_PATTERNS = Object.freeze([
+  ...SECRET_PATTERNS,
+  { kind: 'credential-assignment', pattern: localizedAssignment, keep: 1 },
+  { kind: 'provider-token', pattern: /(?:sk-(?:proj|ant)-[A-Za-z0-9_-]{12,}|github_pat_[A-Za-z0-9_]{16,})/gu },
+]);
+
 function lineOf(text, index) {
   let line = 1;
   for (let position = 0; position < index; position += 1) if (text[position] === '\n') line += 1;
@@ -47,10 +60,10 @@ function lineOf(text, index) {
  * Report secret-shaped values by location and kind and return redacted text.
  * Findings never contain the matched value.
  */
-export function scanSecrets(text, { source = 'unknown', field } = {}) {
+export function scanSecrets(text, { source = 'unknown', field, publicOutput = false } = {}) {
   let redacted = String(text ?? '');
   const findings = [];
-  for (const { kind, pattern, keep } of SECRET_PATTERNS) {
+  for (const { kind, pattern, keep } of publicOutput ? PUBLIC_OUTPUT_PATTERNS : SECRET_PATTERNS) {
     pattern.lastIndex = 0;
     redacted = redacted.replace(pattern, (...args) => {
       if (kind === 'credential-assignment' && args[2] === REDACTED) return args[0];
@@ -125,7 +138,10 @@ export function buildWritePlan({ project_slug: projectSlug, scope, run_id: runId
       throw new TypeError(`${path}.marker_style must be one of ${MARKER_STYLES.join(', ')}`);
     }
     if (operation.format === 'rich-json' && operation.marker_style === 'html-comment') {
-      throw new TypeError(`${path}.marker_style must be text for rich-json markers`);
+      throw new TypeError(`${path}.marker_style must be text or readable for rich-json markers`);
+    }
+    if (operation.migrate_markers !== undefined && !(operation.migrate_markers === true && operation.op === 'update' && operation.marker_style === 'readable')) {
+      throw new TypeError(`${path}.migrate_markers requires an update explicitly selecting readable markers`);
     }
     if (operation.op === 'update') {
       const prints = operation.fingerprints;

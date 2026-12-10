@@ -211,8 +211,16 @@ function assertCiToolchains(ci, fullE2e, deploySite) {
     '22.23.4',
     '22.22.3',
     '18.20.8',
-    '24.15.0',
+    '${{ matrix.node }}',
   ]);
+  const release = ciWorkflow.jobs['release-preview'];
+  const { os, node, include } = release.strategy.matrix;
+  assert.deepEqual(os, ['ubuntu-latest', 'macos-latest', 'windows-latest']);
+  assert.deepEqual(node, ['24.15.0']);
+  assert.deepEqual(include.map(row => [row.os, row.node]), [['windows-latest', '26.13.0']]);
+  const windowsRegression = release.steps.find(step =>
+    step.run === 'node --test test/e2e/mirror-refs-resolution.test.mjs test/e2e/design-thumbnails.test.mjs');
+  assert.equal(windowsRegression?.if, "runner.os == 'Windows'");
   assert.deepEqual(setupNodeVersions(fullE2eWorkflow), ['22.22.3']);
   assert.deepEqual(setupNodeVersions(deploySiteWorkflow), ['22.23.4']);
 

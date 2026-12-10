@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -24,6 +24,24 @@ export function runNpm(args, cwd, options) {
   const npmCommand = run('where.exe', ['npm.cmd'], cwd).split(/\r?\n/)[0];
   const cli = path.join(path.dirname(npmCommand), 'node_modules/npm/bin/npm-cli.js');
   return run(process.execPath, [cli, ...args], cwd, options);
+}
+
+/** Use the same Python interpreter for the archive bytes and recorded toolchain. */
+export function findReleasePython({ cwd = ROOT, env = process.env } = {}) {
+  const probe = `import io, sys, zipfile
+with zipfile.ZipFile(io.BytesIO(), "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+    archive.writestr("probe", b"")
+print("Python " + sys.version.split()[0])`;
+  const options = { cwd, env, windowsHide: true };
+  for (const [command, ...prefix] of [['python3'], ['python'], ['py', '-3']]) {
+    const isolated = [...prefix, '-I'];
+    const result = spawnSync(command, [...isolated, '-c', probe], { ...options, encoding: 'utf8' });
+    const version = result.stdout?.trim();
+    if (!result.error && result.status === 0 && /^Python 3\.\d+\.\S+$/u.test(version)) {
+      return { version, run: (args, overrides) => execFileSync(command, [...isolated, ...args], { ...options, ...overrides }) };
+    }
+  }
+  throw new Error('Release archives require Python 3 with zipfile DEFLATE support. Tried python3, python and py -3.');
 }
 
 export function parseTag(tag) {
@@ -90,9 +108,9 @@ function copyInputs(root, files, from, dest, modes) {
   }
 }
 
-function zip(source, destination, executablePaths = []) {
+function zip(python, source, destination, executablePaths) {
   // Fixed timestamps, modes and order make identical inputs reproducible.
-  run('python3', ['-c', `import json,pathlib,sys,zipfile
+  python.run(['-c', `import json,pathlib,sys,zipfile
 root=pathlib.Path(sys.argv[1])
 executables=set(json.loads(sys.argv[3]))
 with zipfile.ZipFile(sys.argv[2], 'x', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
@@ -103,7 +121,7 @@ with zipfile.ZipFile(sys.argv[2], 'x', compression=zipfile.ZIP_DEFLATED, compres
    entry.external_attr=(0o100755 if entry.filename in executables else 0o100644)<<16
    entry.compress_type=zipfile.ZIP_DEFLATED
    archive.writestr(entry, file.read_bytes(), compresslevel=9)
-`, source, destination, JSON.stringify(executablePaths)], source);
+`, source, destination, JSON.stringify(executablePaths)]);
 }
 
 export function buildRelease({ root = ROOT, tag, out, preview = false }) {
@@ -145,6 +163,7 @@ export function buildRelease({ root = ROOT, tag, out, preview = false }) {
   const sourceHash = createHash('sha256').update(JSON.stringify({ sourceFiles, sourceModes })).digest('hex');
   const { version, sourceCommit, distTag, prerelease } = identity;
   const source = json(path.join(root, 'plugin/.claude-plugin/plugin.json'));
+  const python = findReleasePython({ cwd: root });
   mkdirSync(out);
   const portable = path.join(out, 'openai');
   const claude = path.join(out, 'claude');
@@ -180,8 +199,8 @@ export function buildRelease({ root = ROOT, tag, out, preview = false }) {
   save(path.join(claude, 'release-source.json'), binding);
   const openaiZip = `sdcorejs-agent-openai-${version}.zip`;
   const claudeZip = `sdcorejs-agent-claude-${version}.zip`;
-  zip(portable, path.join(out, openaiZip), skills.filter(file => sourceModes[file] === '100755').map(file => file.slice('codex/'.length)));
-  zip(claude, path.join(out, claudeZip), claudeFiles.filter(file => sourceModes[file] === '100755').map(file => file.slice('plugin/'.length)));
+  zip(python, portable, path.join(out, openaiZip), skills.filter(file => sourceModes[file] === '100755').map(file => file.slice('codex/'.length)));
+  zip(python, claude, path.join(out, claudeZip), claudeFiles.filter(file => sourceModes[file] === '100755').map(file => file.slice('plugin/'.length)));
   mkdirSync(path.join(portable, 'bin'));
   copyFileSync(path.join(root, 'scripts/install-skills.mjs'), path.join(portable, 'bin/skills.mjs'));
   chmodSync(path.join(portable, 'bin/skills.mjs'), 0o755);
@@ -200,7 +219,7 @@ export function buildRelease({ root = ROOT, tag, out, preview = false }) {
     throw new Error('Unexpected npm archive identity.');
   }
   const artifacts = Object.fromEntries([packed.filename, openaiZip, claudeZip].map(file => [file, digest(path.join(out, file))]));
-  const toolchain = { node: process.version, npm: runNpm(['--version'], portable), python: run('python3', ['--version'], portable) };
+  const toolchain = { node: process.version, npm: runNpm(['--version'], portable), python: python.version };
   const manifest = { ...binding, distTag, prerelease, artifacts, npmIntegrity: packed.integrity, sourceFiles, sourceModes, toolchain };
   save(path.join(out, 'release-manifest.json'), manifest);
   const ciRun = process.env.GITHUB_RUN_ID

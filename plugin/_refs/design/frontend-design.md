@@ -38,8 +38,9 @@ Before designing, identify:
 - Source clues: product wording, domain artifacts, existing app conventions,
   target industry, and any known stakeholder preference.
 
-If the brief leaves any of these vague, infer a conservative candidate and mark
-it `inferred - needs confirmation` in the design spec or decision log.
+Mark conservative inferences `inferred - needs confirmation`. Keep exploratory
+observations in the conversation. In a durable handoff, record them in the spec
+or decision log.
 
 Use the subject's real materials, terms, objects, and workflow pressure to shape
 the design. Do not decorate with arbitrary numbers, badges, gradients, or
@@ -236,6 +237,21 @@ Every design handoff should tell frontend executors:
 - Which copy, states, responsive rules, accessibility notes, and interaction
   details are authoritative.
 - Which decisions are confirmed, inferred, or still open.
+
+In the resolved decisions document, record the plan, token/style sources,
+justified deviations and critique. Summarize those decisions in the spec with
+the source path and verified story/AC anchors, screen routes, layout, labels,
+keyboard order, errors, states, responsive behavior and open questions.
+
+Map the entry, relevant create/edit/detail and UAT states to real stories and
+criteria. Cover empty, loading, error and permission states where applicable.
+Build stable HTML or SVG frames per important screen/state with realistic
+labels, actions and `data-story`, `data-ac` or equivalent source links. For
+SDCoreJS Angular, verify expected Core UI controls against the installed
+version. Keep an unsupported API mapping `candidate`. For mobile surfaces,
+record platform, navigation, safe area, touch, keyboard, zoom, reduced motion,
+network/interruption/resume states and dependency-free fallbacks in the same
+plan. Name which viewports are in the agreed scope.
 
 Include both maps below in `.sdcorejs/design/specs/<feature>.md`:
 

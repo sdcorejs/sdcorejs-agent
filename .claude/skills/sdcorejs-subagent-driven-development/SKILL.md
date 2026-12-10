@@ -2,6 +2,8 @@
 name: sdcorejs-subagent-driven-development
 description: Execute an approved plan through fresh, bounded worker contexts. Use when the user explicitly asks to delegate, use subagents, split an approved plan across agents, run a worker fleet, or when execute-plan selects delegated execution for two or more substantial units. Supports safe parallel waves and sequential fresh-worker fallback. Runtime-localized.
 allowed-tools: Agent, Bash, Edit, Glob, Grep, Read, TodoWrite, Write
+metadata:
+  author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---
 
 <!-- claude-adapter: generated from required-actions; do not edit mirror by hand -->

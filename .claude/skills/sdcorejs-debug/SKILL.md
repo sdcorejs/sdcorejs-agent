@@ -2,6 +2,8 @@
 name: sdcorejs-debug
 description: Systematic debugging for concrete bugs, failing tests, root-cause investigation, wrong behavior, flaky/CI/prod-only failures, runtime/build errors, or performance anomalies. Includes report-only diagnosis and multiple independent failure groups with a parallel-opportunity check. Use sdcorejs-test for write/run/plan tests without diagnostic intent. Runtime-localized.
 allowed-tools: AskUserQuestion, Bash, Edit, Glob, Grep, Read, TodoWrite, Write
+metadata:
+  author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---
 
 <!-- claude-adapter: generated from required-actions; do not edit mirror by hand -->

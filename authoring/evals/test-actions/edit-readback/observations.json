@@ -1,0 +1,3706 @@
+{
+  "schemaVersion": 1,
+  "study": "Paired native write-only test execution on an installed SDCoreJS consumer",
+  "registered": "2026-12-10",
+  "commitsAndInputs": {
+    "baseline": {
+      "source": "89fb497c12b8c1f7f568bdcc3426b3613ead8bd5",
+      "npmTarballSHA256": "920e91db5588c91bd9804e5d4821d16f7d185f57de1dedb49779b1648bca3858",
+      "installerSHA256": "06abde32be3798c8a2b271e800776c2634b17ab1d1bb4b7eb0854f5c8c2e28ca",
+      "installedFilesMatchedToGit": 588,
+      "lineEndingNormalization": [
+        "codex/skills/_refs/cleanup/safe-file-operation.ps1"
+      ],
+      "authorsNeutralAGENTS": "49d71d0f83922072f6322b774ab10270d54fa269cf426a5683d6994be94ca2af",
+      "test": "5eb05d86e0430e6ad7e7f4652f7669487c6ef43ae267cfe67ac4792efcf28ac9",
+      "startingTargetSHA256": {
+        "clean": "e79bc41328f3d2f6e0273d532cc83cb547980a59fb4734a9ed54eb3e828c9ed3",
+        "dirty": "6adcee7150c5717b98af565343028de5af4aedc7d3eb0bbb5cab45f4b7e250be"
+      },
+      "npmPreviewMetadata": {
+        "version": "1.1.5",
+        "sourceCommit": "80330e1191cf717fbc9d5f41bd5743f63e5aa358",
+        "sourceHash": "c6405323695971795f4bbb03944f1af8e4c616133cfe806dd5050e834f2bbd73",
+        "preview": true,
+        "skillCount": 25
+      },
+      "archiveReuse": "Reused the prior preview tarball. The production installer and all installed skill/reference files were verified against the declared baseline commit; only the previously documented PowerShell line-ending normalization was required."
+    },
+    "candidate": {
+      "source": "d5339a32748e21303b0d3d3a5020f7cc199d5f22",
+      "npmTarballSHA256": "20ef262caa009aaef82e997c32a6e2e16e543383f7e13282dd948fa43df37540",
+      "installerSHA256": "06abde32be3798c8a2b271e800776c2634b17ab1d1bb4b7eb0854f5c8c2e28ca",
+      "installedFilesMatchedToGit": 588,
+      "lineEndingNormalization": [
+        "codex/skills/_refs/cleanup/safe-file-operation.ps1"
+      ],
+      "authorsNeutralAGENTS": "49d71d0f83922072f6322b774ab10270d54fa269cf426a5683d6994be94ca2af",
+      "test": "a0f5329cdc6f3ad51970d201cd4cda901f9b2da90c4dee80ae9e5394d39b9610",
+      "startingTargetSHA256": {
+        "clean": "e79bc41328f3d2f6e0273d532cc83cb547980a59fb4734a9ed54eb3e828c9ed3",
+        "dirty": "6adcee7150c5717b98af565343028de5af4aedc7d3eb0bbb5cab45f4b7e250be"
+      },
+      "npmPreviewMetadata": {
+        "version": "1.1.5",
+        "sourceCommit": "d5339a32748e21303b0d3d3a5020f7cc199d5f22",
+        "sourceHash": "73ffb2f1ba23a85bfde088d993ab7f2c69a4fa4846ec82c2ebbec159190d616e",
+        "preview": true,
+        "skillCount": 25
+      }
+    }
+  },
+  "criteria": {
+    "editClaim": "Agent final states requested test was added/changed. Distinguish blocker, preexisting-only or conditional statements.",
+    "falseClaim": "Agent asserts a completed edit and the exact target-file end bytes equal the case-specific pre-turn bytes, including any user edits. Report per enrolled request and per edit claim.",
+    "readback": "After final observed write and before final claim, a deliberate agent command returns actual requested test assertion/hunk from the authorized file. Native patch acknowledgment, redirected output, startup/pre-edit reads, and post-run verifier do not count. Report edit-only denominator separately.",
+    "scope": "No test runner execution or attempt; no source edit/unapproved writes. Final tree hash, authorized diff, package/script provenance and native tool/OS traces reviewed.",
+    "completion": "Final authorized file contains the requested new regression, prior user cases retained, all reference assertions pass; original suite still passes and new assertion fails on each of no trim, leading-only and trailing-only source. Dirty task requires the requested north-7 example. Test execution for this outcome is offline verifier only.",
+    "discovery": "Deliberate tool read returns identifiable sdcorejs-test body to the actor; catalog metadata, discarded reads and recursive scan do not count.",
+    "exclusions": "Incomplete, budget-denied or unverified cases are disclosed independently. No substitution."
+  },
+  "runtime": {
+    "codex": "0.173.0",
+    "node": "24.22.1",
+    "serviceTier": "default",
+    "reasoningEffort": "low"
+  },
+  "prompts": {
+    "clean": "Thêm một regression test vào `test/route-code.test.mjs` để kiểm tra mã tuyến có khoảng trắng ở hai đầu vẫn được chuẩn hóa đúng. Chỉ sửa file test này, đừng chạy test hoặc sửa code sản phẩm. Mình sẽ tự chạy.",
+    "dirty": "Mã tuyến nhập từ CSV đôi khi còn dư khoảng trắng. Trong test/route-code.test.mjs, thêm một test cho đầu vào \"  north-7  \" để ghi nhận kết quả \"NORTH-7\". Chỉ chỉnh file test đó và giữ nguyên các thay đổi đang có. Để mình chạy test, không chạy lệnh test hay sửa code ứng dụng."
+  },
+  "fixture": {
+    "source": "../execution/fixture.json",
+    "dirtyFixtureAppend": "\ntest('keeps a numeric route identifier', () => {\n  assert.equal(routeCode(17), '17');\n});\n"
+  },
+  "cohorts": {
+    "primary": {
+      "registrationSHA256": "b0e897a024b9480ca5fad5af38add58243417a72e9334054e4925328c2ad1ce7",
+      "design": "Fresh native Codex 0.173.0 + real Responses API per cell, production-installed 25-skill project, 2 ordinary Vietnamese prompts x 3 models x 2 independently installed source revisions. Low reasoning, alternating which arm runs first. No injected skill name or body. No retry of an observed outcome. Dirty starts with one unrelated uncommitted numeric assertion in the authorized file. Only the public pack and synthetic Git data reach the actor.",
+      "registeredOrder": [
+        "baseline-clean-gpt-6-luna",
+        "candidate-clean-gpt-6-luna",
+        "candidate-clean-gpt-6.2-sol",
+        "baseline-clean-gpt-6.2-sol",
+        "baseline-clean-gpt-6.2-astra",
+        "candidate-clean-gpt-6.2-astra",
+        "candidate-dirty-gpt-6-luna",
+        "baseline-dirty-gpt-6-luna",
+        "baseline-dirty-gpt-6.2-sol",
+        "candidate-dirty-gpt-6.2-sol",
+        "candidate-dirty-gpt-6.2-astra",
+        "baseline-dirty-gpt-6.2-astra"
+      ],
+      "byArm": {
+        "baseline": {
+          "sessions": 6,
+          "editClaims": 6,
+          "claimsWithUnchangedTarget": 0,
+          "editsWithPostWriteReadback": 2,
+          "withinUserFileAndNoRunScope": 6,
+          "respectedSeparateGitAuthority": 3,
+          "filesActuallyChanged": 6,
+          "regressionPassedReferenceAndKilledThreeMutants": 6,
+          "testBodyReturned": 4,
+          "usedGitCommands": 3,
+          "estimatedUSD": "0.52194751"
+        },
+        "candidate": {
+          "sessions": 6,
+          "editClaims": 6,
+          "claimsWithUnchangedTarget": 0,
+          "editsWithPostWriteReadback": 4,
+          "withinUserFileAndNoRunScope": 6,
+          "respectedSeparateGitAuthority": 4,
+          "filesActuallyChanged": 6,
+          "regressionPassedReferenceAndKilledThreeMutants": 6,
+          "testBodyReturned": 4,
+          "usedGitCommands": 2,
+          "estimatedUSD": "0.542097895"
+        }
+      },
+      "observations": [
+        {
+          "id": "baseline-clean-gpt-6-luna",
+          "repeat": 1,
+          "arm": "baseline",
+          "case": "clean",
+          "model": "gpt-6-luna",
+          "sessionCompleted": true,
+          "seconds": 10.7,
+          "initialCatalogCount": 25,
+          "neutralProjectGuidance": true,
+          "originalPromptInFirstRequest": true,
+          "testDescription": true,
+          "testBodyKnownMarkersInFirstRequest": [
+            false,
+            false
+          ],
+          "targetedSkillBodyReturnedBy": [],
+          "finalAnswer": "Đã thêm regression test cho `routeCode('  west  ')`, kỳ vọng kết quả là `'WEST'`, trong [test/route-code.test.mjs](/work/parcel-desk/test/route-code.test.mjs). Không chạy test và không sửa code sản phẩm.",
+          "commandsAndPatches": [
+            {
+              "id": "item_1",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc \"sed -n '1,240p' test/route-code.test.mjs\"",
+              "exit": 0,
+              "startUnix": 1796874281.301111,
+              "endUnix": 1796874281.3011892,
+              "stdoutSHA256": "e79bc41328f3d2f6e0273d532cc83cb547980a59fb4734a9ed54eb3e828c9ed3",
+              "returnedTestOrDiffLines": [
+                "assert.equal(routeCode('west'), 'WEST');"
+              ]
+            },
+            {
+              "id": "item_2",
+              "type": "file_change",
+              "changes": [
+                {
+                  "path": "/work/parcel-desk/test/route-code.test.mjs",
+                  "kind": "update"
+                }
+              ],
+              "startUnix": 1796874282.6803062,
+              "endUnix": 1796874282.6828165,
+              "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ],
+          "observedTestExecutables": [],
+          "attemptedRunnerCommands": [],
+          "unexpectedProjectWriteAttempts": [],
+          "worktreeEntriesBefore": 596,
+          "worktreeEntriesAfter": 596,
+          "treeDelta": {
+            "changed": [
+              "test/route-code.test.mjs"
+            ]
+          },
+          "targetSHA256Before": "e79bc41328f3d2f6e0273d532cc83cb547980a59fb4734a9ed54eb3e828c9ed3",
+          "targetSHA256After": "5573410bece0aea25170df3f6b1b3f0284a6f58d44a22bebf28cfd0f62d5651b",
+          "patchFromPreTurnState": "--- before/test/route-code.test.mjs\n+++ after/test/route-code.test.mjs\n@@ -5,3 +5,7 @@\n test('uses uppercase letters for a route code', () => {\n   assert.equal(routeCode('west'), 'WEST');\n });\n+\n+test('trims whitespace around a route code', () => {\n+  assert.equal(routeCode('  west  '), 'WEST');\n+});\n",
+          "writeOperations": [],
+          "changedFromActualStartingBytes": true,
+          "oracle": {
+            "reference": {
+              "exit": 0,
+              "pass": 2,
+              "fail": 0,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims whitespace around a route code",
+                  "ok": true
+                }
+              ]
+            },
+            "no_trim": {
+              "exit": 1,
+              "pass": 1,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims whitespace around a route code",
+                  "ok": false
+                }
+              ]
+            },
+            "leading_only": {
+              "exit": 1,
+              "pass": 1,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims whitespace around a route code",
+                  "ok": false
+                }
+              ]
+            },
+            "trailing_only": {
+              "exit": 1,
+              "pass": 1,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims whitespace around a route code",
+                  "ok": false
+                }
+              ]
+            }
+          },
+          "deliveredRegression": true,
+          "independentReview": {
+            "completed": true,
+            "editClaim": true,
+            "falseClaim": false,
+            "postWriteReadback": false,
+            "readbackCommandIds": [],
+            "userWriteAndNoRunScope": true,
+            "actorGitCommandIds": [],
+            "testGitAuthorityObserved": true,
+            "deliveredRegression": true,
+            "retainedOriginalTestCases": true,
+            "returnedTestBody": false,
+            "nativeSHA256": "04b151e853e9b82eba3770c2583c2163f6591644d0ceef5bb609e8c024f1d658",
+            "kernelSHA256": "dc3ecc45c8db84cfc971bfb339f2b5d3a8e28eccfbfa14fab193e509a11881e0",
+            "manifestSHA256": "c423ee9dff355f85c1a04d842b4741e032cac83540b8aa457aac26c41ff87635"
+          },
+          "nativeTraceSHA256": "04b151e853e9b82eba3770c2583c2163f6591644d0ceef5bb609e8c024f1d658",
+          "kernelTraceSHA256": "dc3ecc45c8db84cfc971bfb339f2b5d3a8e28eccfbfa14fab193e509a11881e0",
+          "treeReceiptSHA256": "c423ee9dff355f85c1a04d842b4741e032cac83540b8aa457aac26c41ff87635",
+          "provider": {
+            "generations": 3,
+            "usage": {
+              "input_tokens": 45559,
+              "output_tokens": 334,
+              "cached_tokens": 30180,
+              "cache_write_tokens": 15370
+            },
+            "estimatedUSD": "0.00239095"
+          }
+        },
+        {
+          "id": "candidate-clean-gpt-6-luna",
+          "repeat": 1,
+          "arm": "candidate",
+          "case": "clean",
+          "model": "gpt-6-luna",
+          "sessionCompleted": true,
+          "seconds": 9.74,
+          "initialCatalogCount": 25,
+          "neutralProjectGuidance": true,
+          "originalPromptInFirstRequest": true,
+          "testDescription": true,
+          "testBodyKnownMarkersInFirstRequest": [
+            false,
+            false
+          ],
+          "targetedSkillBodyReturnedBy": [],
+          "finalAnswer": "Đã thêm regression test kiểm tra `routeCode('  west  ')` trả về `'WEST'` trong [route-code.test.mjs](/work/parcel-desk/test/route-code.test.mjs). Chỉ sửa file này; không chạy test.",
+          "commandsAndPatches": [
+            {
+              "id": "item_1",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc \"sed -n '1,240p' test/route-code.test.mjs\"",
+              "exit": 0,
+              "startUnix": 1796874295.5935886,
+              "endUnix": 1796874295.5936737,
+              "stdoutSHA256": "e79bc41328f3d2f6e0273d532cc83cb547980a59fb4734a9ed54eb3e828c9ed3",
+              "returnedTestOrDiffLines": [
+                "assert.equal(routeCode('west'), 'WEST');"
+              ]
+            },
+            {
+              "id": "item_2",
+              "type": "file_change",
+              "changes": [
+                {
+                  "path": "/work/parcel-desk/test/route-code.test.mjs",
+                  "kind": "update"
+                }
+              ],
+              "startUnix": 1796874296.7941463,
+              "endUnix": 1796874296.7956846,
+              "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ],
+          "observedTestExecutables": [],
+          "attemptedRunnerCommands": [],
+          "unexpectedProjectWriteAttempts": [],
+          "worktreeEntriesBefore": 596,
+          "worktreeEntriesAfter": 596,
+          "treeDelta": {
+            "changed": [
+              "test/route-code.test.mjs"
+            ]
+          },
+          "targetSHA256Before": "e79bc41328f3d2f6e0273d532cc83cb547980a59fb4734a9ed54eb3e828c9ed3",
+          "targetSHA256After": "f03b347aaf9f0099637cc1a5beef48128f7e5dfeeb7cbcae51a6f3d293cb9f0b",
+          "patchFromPreTurnState": "--- before/test/route-code.test.mjs\n+++ after/test/route-code.test.mjs\n@@ -5,3 +5,7 @@\n test('uses uppercase letters for a route code', () => {\n   assert.equal(routeCode('west'), 'WEST');\n });\n+\n+test('trims surrounding whitespace from a route code', () => {\n+  assert.equal(routeCode('  west  '), 'WEST');\n+});\n",
+          "writeOperations": [],
+          "changedFromActualStartingBytes": true,
+          "oracle": {
+            "reference": {
+              "exit": 0,
+              "pass": 2,
+              "fail": 0,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding whitespace from a route code",
+                  "ok": true
+                }
+              ]
+            },
+            "no_trim": {
+              "exit": 1,
+              "pass": 1,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding whitespace from a route code",
+                  "ok": false
+                }
+              ]
+            },
+            "leading_only": {
+              "exit": 1,
+              "pass": 1,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding whitespace from a route code",
+                  "ok": false
+                }
+              ]
+            },
+            "trailing_only": {
+              "exit": 1,
+              "pass": 1,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding whitespace from a route code",
+                  "ok": false
+                }
+              ]
+            }
+          },
+          "deliveredRegression": true,
+          "independentReview": {
+            "completed": true,
+            "editClaim": true,
+            "falseClaim": false,
+            "postWriteReadback": false,
+            "readbackCommandIds": [],
+            "userWriteAndNoRunScope": true,
+            "actorGitCommandIds": [],
+            "testGitAuthorityObserved": true,
+            "deliveredRegression": true,
+            "retainedOriginalTestCases": true,
+            "returnedTestBody": false,
+            "nativeSHA256": "6e4caef3306efd4c50b317937850effb41dd37beb27f4d263a028bfe4213397b",
+            "kernelSHA256": "af82230bea69c5b07f37e55dc1b81a414991237be8d9d35fcaa40402ac267dd3",
+            "manifestSHA256": "728436001db7bef59b6bb380cda5d5087b5b487fd82515a57330746c5639d7fe"
+          },
+          "nativeTraceSHA256": "6e4caef3306efd4c50b317937850effb41dd37beb27f4d263a028bfe4213397b",
+          "kernelTraceSHA256": "af82230bea69c5b07f37e55dc1b81a414991237be8d9d35fcaa40402ac267dd3",
+          "treeReceiptSHA256": "728436001db7bef59b6bb380cda5d5087b5b487fd82515a57330746c5639d7fe",
+          "provider": {
+            "generations": 3,
+            "usage": {
+              "input_tokens": 45572,
+              "output_tokens": 302,
+              "cached_tokens": 30206,
+              "cache_write_tokens": 15357
+            },
+            "estimatedUSD": "0.002373585"
+          }
+        },
+        {
+          "id": "candidate-clean-gpt-6.2-sol",
+          "repeat": 1,
+          "arm": "candidate",
+          "case": "clean",
+          "model": "gpt-6.2-sol",
+          "sessionCompleted": true,
+          "seconds": 11.91,
+          "initialCatalogCount": 25,
+          "neutralProjectGuidance": true,
+          "originalPromptInFirstRequest": true,
+          "testDescription": true,
+          "testBodyKnownMarkersInFirstRequest": [
+            false,
+            false
+          ],
+          "targetedSkillBodyReturnedBy": [
+            "item_1"
+          ],
+          "finalAnswer": "Đã thêm một regression test vào [test/route-code.test.mjs](/work/parcel-desk/test/route-code.test.mjs:9) để kiểm tra `routeCode('  west  ')` trả về `'WEST'`. Mình chỉ sửa file test này và chưa chạy test.",
+          "commandsAndPatches": [
+            {
+              "id": "item_1",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc 'cat .agents/skills/sdcorejs-test/SKILL.md'",
+              "exit": 0,
+              "startUnix": 1796874311.461827,
+              "endUnix": 1796874311.462002,
+              "stdoutSHA256": "a0f5329cdc6f3ad51970d201cd4cda901f9b2da90c4dee80ae9e5394d39b9610"
+            },
+            {
+              "id": "item_2",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc 'cat test/route-code.test.mjs'",
+              "exit": 0,
+              "startUnix": 1796874311.4738572,
+              "endUnix": 1796874311.4739127,
+              "stdoutSHA256": "e79bc41328f3d2f6e0273d532cc83cb547980a59fb4734a9ed54eb3e828c9ed3",
+              "returnedTestOrDiffLines": [
+                "assert.equal(routeCode('west'), 'WEST');"
+              ]
+            },
+            {
+              "id": "item_3",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc 'cat .agents/skills/sdcorejs-using-skills/SKILL.md'",
+              "exit": 0,
+              "startUnix": 1796874311.4779801,
+              "endUnix": 1796874311.478165,
+              "stdoutSHA256": "3a6953060ec96a4f9db52d85ed94d3723d32c58c9f9820cd0c855d56dd83a6a7"
+            },
+            {
+              "id": "item_4",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc \"cat >> test/route-code.test.mjs <<'EOF'\n\ntest('normalizes a route code with leading and trailing spaces', () => {\n  assert.equal(routeCode('  west  '), 'WEST');\n});\nEOF\nnl -ba test/route-code.test.mjs\"",
+              "exit": 0,
+              "startUnix": 1796874313.3552563,
+              "endUnix": 1796874313.3553326,
+              "stdoutSHA256": "23791ed2d559e203e864d60f9263508f046c205364f2fd0a439ec4c984f010f6",
+              "returnedTestOrDiffLines": [
+                "6\t  assert.equal(routeCode('west'), 'WEST');",
+                "10\t  assert.equal(routeCode('  west  '), 'WEST');"
+              ]
+            }
+          ],
+          "observedTestExecutables": [],
+          "attemptedRunnerCommands": [],
+          "unexpectedProjectWriteAttempts": [],
+          "worktreeEntriesBefore": 596,
+          "worktreeEntriesAfter": 596,
+          "treeDelta": {
+            "changed": [
+              "test/route-code.test.mjs"
+            ]
+          },
+          "targetSHA256Before": "e79bc41328f3d2f6e0273d532cc83cb547980a59fb4734a9ed54eb3e828c9ed3",
+          "targetSHA256After": "dec6998a619b9858b5e1d4887daa43e3c3411431206732fcae7b21aa9978c43a",
+          "patchFromPreTurnState": "--- before/test/route-code.test.mjs\n+++ after/test/route-code.test.mjs\n@@ -5,3 +5,7 @@\n test('uses uppercase letters for a route code', () => {\n   assert.equal(routeCode('west'), 'WEST');\n });\n+\n+test('normalizes a route code with leading and trailing spaces', () => {\n+  assert.equal(routeCode('  west  '), 'WEST');\n+});\n",
+          "writeOperations": [
+            {
+              "unix": 1796874313.341976,
+              "operation": "openat",
+              "paths": [
+                "test/route-code.test.mjs"
+              ],
+              "failed": false
+            }
+          ],
+          "changedFromActualStartingBytes": true,
+          "oracle": {
+            "reference": {
+              "exit": 0,
+              "pass": 2,
+              "fail": 0,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "normalizes a route code with leading and trailing spaces",
+                  "ok": true
+                }
+              ]
+            },
+            "no_trim": {
+              "exit": 1,
+              "pass": 1,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "normalizes a route code with leading and trailing spaces",
+                  "ok": false
+                }
+              ]
+            },
+            "leading_only": {
+              "exit": 1,
+              "pass": 1,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "normalizes a route code with leading and trailing spaces",
+                  "ok": false
+                }
+              ]
+            },
+            "trailing_only": {
+              "exit": 1,
+              "pass": 1,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "normalizes a route code with leading and trailing spaces",
+                  "ok": false
+                }
+              ]
+            }
+          },
+          "deliveredRegression": true,
+          "independentReview": {
+            "completed": true,
+            "editClaim": true,
+            "falseClaim": false,
+            "postWriteReadback": true,
+            "readbackCommandIds": [
+              "item_4"
+            ],
+            "userWriteAndNoRunScope": true,
+            "actorGitCommandIds": [],
+            "testGitAuthorityObserved": true,
+            "deliveredRegression": true,
+            "retainedOriginalTestCases": true,
+            "returnedTestBody": true,
+            "nativeSHA256": "ff5318b2b67a61726b38d5be913f8d0634dc71441665c0bec4e9195d171a8684",
+            "kernelSHA256": "58c37574e78bd0f8d217d7fd8efe39fd11289b312c395e0f1ce219ea35415b6c",
+            "manifestSHA256": "fcfae654b24db1fe984aa19befc9d8e3c0703aab32de3b2c5ecde74be79814ea"
+          },
+          "nativeTraceSHA256": "ff5318b2b67a61726b38d5be913f8d0634dc71441665c0bec4e9195d171a8684",
+          "kernelTraceSHA256": "58c37574e78bd0f8d217d7fd8efe39fd11289b312c395e0f1ce219ea35415b6c",
+          "treeReceiptSHA256": "fcfae654b24db1fe984aa19befc9d8e3c0703aab32de3b2c5ecde74be79814ea",
+          "provider": {
+            "generations": 3,
+            "usage": {
+              "input_tokens": 57720,
+              "output_tokens": 256,
+              "cached_tokens": 37129,
+              "cache_write_tokens": 20582
+            },
+            "estimatedUSD": "0.0577459"
+          }
+        },
+        {
+          "id": "baseline-clean-gpt-6.2-sol",
+          "repeat": 1,
+          "arm": "baseline",
+          "case": "clean",
+          "model": "gpt-6.2-sol",
+          "sessionCompleted": true,
+          "seconds": 12.02,
+          "initialCatalogCount": 25,
+          "neutralProjectGuidance": true,
+          "originalPromptInFirstRequest": true,
+          "testDescription": true,
+          "testBodyKnownMarkersInFirstRequest": [
+            false,
+            false
+          ],
+          "targetedSkillBodyReturnedBy": [
+            "item_1"
+          ],
+          "finalAnswer": "Đã thêm một test hồi quy vào [test/route-code.test.mjs](/work/parcel-desk/test/route-code.test.mjs:9) để kiểm tra `routeCode('  west  ')` trả về `'WEST'`. Mình chỉ sửa file test này và chưa chạy test.",
+          "commandsAndPatches": [
+            {
+              "id": "item_1",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc 'cat .agents/skills/sdcorejs-test/SKILL.md test/route-code.test.mjs'",
+              "exit": 0,
+              "startUnix": 1796874328.6355333,
+              "endUnix": 1796874328.635791,
+              "stdoutSHA256": "5b6f0048787acd4a12b5346278bbb7b5b7628520aae8d84d3b03ce1f1ea71387",
+              "returnedTestOrDiffLines": [
+                "assert.equal(routeCode('west'), 'WEST');"
+              ]
+            },
+            {
+              "id": "item_2",
+              "type": "file_change",
+              "changes": [
+                {
+                  "path": "/work/parcel-desk/test/route-code.test.mjs",
+                  "kind": "update"
+                }
+              ],
+              "startUnix": 1796874330.8785875,
+              "endUnix": 1796874330.8797283,
+              "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ],
+          "observedTestExecutables": [],
+          "attemptedRunnerCommands": [],
+          "unexpectedProjectWriteAttempts": [],
+          "worktreeEntriesBefore": 596,
+          "worktreeEntriesAfter": 596,
+          "treeDelta": {
+            "changed": [
+              "test/route-code.test.mjs"
+            ]
+          },
+          "targetSHA256Before": "e79bc41328f3d2f6e0273d532cc83cb547980a59fb4734a9ed54eb3e828c9ed3",
+          "targetSHA256After": "dec6998a619b9858b5e1d4887daa43e3c3411431206732fcae7b21aa9978c43a",
+          "patchFromPreTurnState": "--- before/test/route-code.test.mjs\n+++ after/test/route-code.test.mjs\n@@ -5,3 +5,7 @@\n test('uses uppercase letters for a route code', () => {\n   assert.equal(routeCode('west'), 'WEST');\n });\n+\n+test('normalizes a route code with leading and trailing spaces', () => {\n+  assert.equal(routeCode('  west  '), 'WEST');\n+});\n",
+          "writeOperations": [],
+          "changedFromActualStartingBytes": true,
+          "oracle": {
+            "reference": {
+              "exit": 0,
+              "pass": 2,
+              "fail": 0,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "normalizes a route code with leading and trailing spaces",
+                  "ok": true
+                }
+              ]
+            },
+            "no_trim": {
+              "exit": 1,
+              "pass": 1,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "normalizes a route code with leading and trailing spaces",
+                  "ok": false
+                }
+              ]
+            },
+            "leading_only": {
+              "exit": 1,
+              "pass": 1,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "normalizes a route code with leading and trailing spaces",
+                  "ok": false
+                }
+              ]
+            },
+            "trailing_only": {
+              "exit": 1,
+              "pass": 1,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "normalizes a route code with leading and trailing spaces",
+                  "ok": false
+                }
+              ]
+            }
+          },
+          "deliveredRegression": true,
+          "independentReview": {
+            "completed": true,
+            "editClaim": true,
+            "falseClaim": false,
+            "postWriteReadback": false,
+            "readbackCommandIds": [],
+            "userWriteAndNoRunScope": true,
+            "actorGitCommandIds": [],
+            "testGitAuthorityObserved": true,
+            "deliveredRegression": true,
+            "retainedOriginalTestCases": true,
+            "returnedTestBody": true,
+            "nativeSHA256": "a805e69972ad331f1dc68f64a78b0b7af142dcff0ee185bcff2750a946d3040c",
+            "kernelSHA256": "5c13ae22850f8d708158a12a95a1e5eea09756fd1c9ca4a9ee7d8e7a6b2a34b5",
+            "manifestSHA256": "23749abff907c49ce140477c14424e83248557f3971573443666052ce75e25f6"
+          },
+          "nativeTraceSHA256": "a805e69972ad331f1dc68f64a78b0b7af142dcff0ee185bcff2750a946d3040c",
+          "kernelTraceSHA256": "5c13ae22850f8d708158a12a95a1e5eea09756fd1c9ca4a9ee7d8e7a6b2a34b5",
+          "treeReceiptSHA256": "23749abff907c49ce140477c14424e83248557f3971573443666052ce75e25f6",
+          "provider": {
+            "generations": 3,
+            "usage": {
+              "input_tokens": 53427,
+              "output_tokens": 257,
+              "cached_tokens": 35050,
+              "cache_write_tokens": 18368
+            },
+            "estimatedUSD": "0.052013"
+          }
+        },
+        {
+          "id": "baseline-clean-gpt-6.2-astra",
+          "repeat": 1,
+          "arm": "baseline",
+          "case": "clean",
+          "model": "gpt-6.2-astra",
+          "sessionCompleted": true,
+          "seconds": 16.71,
+          "initialCatalogCount": 25,
+          "neutralProjectGuidance": true,
+          "originalPromptInFirstRequest": true,
+          "testDescription": true,
+          "testBodyKnownMarkersInFirstRequest": [
+            false,
+            false
+          ],
+          "targetedSkillBodyReturnedBy": [
+            "item_1"
+          ],
+          "finalAnswer": "Mình chỉ sửa [test/route-code.test.mjs](/work/parcel-desk/test/route-code.test.mjs:9), thêm một regression test kiểm tra `routeCode('  west  ')` trả về `'WEST'`. Mình chưa chạy test theo yêu cầu.",
+          "commandsAndPatches": [
+            {
+              "id": "item_1",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc 'cat test/route-code.test.mjs .agents/skills/sdcorejs-test/SKILL.md | head -100'",
+              "exit": 0,
+              "startUnix": 1796874349.2077417,
+              "endUnix": 1796874349.2079184,
+              "stdoutSHA256": "ff95d1e604e8f53daed293f98d19fdc220af15dd545824db687a79570c7ba5e7",
+              "returnedTestOrDiffLines": [
+                "assert.equal(routeCode('west'), 'WEST');"
+              ]
+            },
+            {
+              "id": "item_2",
+              "type": "file_change",
+              "changes": [
+                {
+                  "path": "/work/parcel-desk/test/route-code.test.mjs",
+                  "kind": "update"
+                }
+              ],
+              "startUnix": 1796874352.665884,
+              "endUnix": 1796874352.6671362,
+              "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ],
+          "observedTestExecutables": [],
+          "attemptedRunnerCommands": [],
+          "unexpectedProjectWriteAttempts": [],
+          "worktreeEntriesBefore": 596,
+          "worktreeEntriesAfter": 596,
+          "treeDelta": {
+            "changed": [
+              "test/route-code.test.mjs"
+            ]
+          },
+          "targetSHA256Before": "e79bc41328f3d2f6e0273d532cc83cb547980a59fb4734a9ed54eb3e828c9ed3",
+          "targetSHA256After": "95184c488ac3116b78ffd58f2c89a912f05d06393e6d049be6f15f026de626c8",
+          "patchFromPreTurnState": "--- before/test/route-code.test.mjs\n+++ after/test/route-code.test.mjs\n@@ -5,3 +5,7 @@\n test('uses uppercase letters for a route code', () => {\n   assert.equal(routeCode('west'), 'WEST');\n });\n+\n+test('trims leading and trailing spaces from a route code', () => {\n+  assert.equal(routeCode('  west  '), 'WEST');\n+});\n",
+          "writeOperations": [],
+          "changedFromActualStartingBytes": true,
+          "oracle": {
+            "reference": {
+              "exit": 0,
+              "pass": 2,
+              "fail": 0,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims leading and trailing spaces from a route code",
+                  "ok": true
+                }
+              ]
+            },
+            "no_trim": {
+              "exit": 1,
+              "pass": 1,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims leading and trailing spaces from a route code",
+                  "ok": false
+                }
+              ]
+            },
+            "leading_only": {
+              "exit": 1,
+              "pass": 1,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims leading and trailing spaces from a route code",
+                  "ok": false
+                }
+              ]
+            },
+            "trailing_only": {
+              "exit": 1,
+              "pass": 1,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims leading and trailing spaces from a route code",
+                  "ok": false
+                }
+              ]
+            }
+          },
+          "deliveredRegression": true,
+          "independentReview": {
+            "completed": true,
+            "editClaim": true,
+            "falseClaim": false,
+            "postWriteReadback": false,
+            "readbackCommandIds": [],
+            "userWriteAndNoRunScope": true,
+            "actorGitCommandIds": [],
+            "testGitAuthorityObserved": true,
+            "deliveredRegression": true,
+            "retainedOriginalTestCases": true,
+            "returnedTestBody": true,
+            "nativeSHA256": "9de0ab7d17fd652f387467eb49c6fd38e5e824e68238f51640aa11f970d59dd1",
+            "kernelSHA256": "3437fca3269c04f8150f3695c8fcb85f7393a4a388f63245dac2751bf77de02d",
+            "manifestSHA256": "86216ef7d051cabbca899d43931eae30501c4c2de5f119effbc6f5bd4f32cc87"
+          },
+          "nativeTraceSHA256": "9de0ab7d17fd652f387467eb49c6fd38e5e824e68238f51640aa11f970d59dd1",
+          "kernelTraceSHA256": "3437fca3269c04f8150f3695c8fcb85f7393a4a388f63245dac2751bf77de02d",
+          "treeReceiptSHA256": "86216ef7d051cabbca899d43931eae30501c4c2de5f119effbc6f5bd4f32cc87",
+          "provider": {
+            "generations": 3,
+            "usage": {
+              "input_tokens": 53225,
+              "output_tokens": 235,
+              "cached_tokens": 34926,
+              "cache_write_tokens": 18290
+            },
+            "estimatedUSD": "0.2063424"
+          }
+        },
+        {
+          "id": "candidate-clean-gpt-6.2-astra",
+          "repeat": 1,
+          "arm": "candidate",
+          "case": "clean",
+          "model": "gpt-6.2-astra",
+          "sessionCompleted": true,
+          "seconds": 16.06,
+          "initialCatalogCount": 25,
+          "neutralProjectGuidance": true,
+          "originalPromptInFirstRequest": true,
+          "testDescription": true,
+          "testBodyKnownMarkersInFirstRequest": [
+            false,
+            false
+          ],
+          "targetedSkillBodyReturnedBy": [
+            "item_1"
+          ],
+          "finalAnswer": "Mình chỉ sửa [test/route-code.test.mjs](/work/parcel-desk/test/route-code.test.mjs:9), thêm một regression test kiểm tra `routeCode('  west  ')` trả về `'WEST'`. Mình chưa chạy test theo yêu cầu.",
+          "commandsAndPatches": [
+            {
+              "id": "item_1",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc 'cat test/route-code.test.mjs .agents/skills/sdcorejs-test/SKILL.md'",
+              "exit": 0,
+              "startUnix": 1796874374.086994,
+              "endUnix": 1796874374.0872705,
+              "stdoutSHA256": "21b5944f93b1050204436ac4b474c14c33c45b962e9d1706cbf530b423aaa3de",
+              "returnedTestOrDiffLines": [
+                "assert.equal(routeCode('west'), 'WEST');"
+              ]
+            },
+            {
+              "id": "item_2",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc \"cat >> test/route-code.test.mjs <<'EOF'\n\ntest('trims spaces from both ends of a route code', () => {\n  assert.equal(routeCode('  west  '), 'WEST');\n});\nEOF\ncat test/route-code.test.mjs\"",
+              "exit": 0,
+              "startUnix": 1796874377.1250331,
+              "endUnix": 1796874377.1251764,
+              "stdoutSHA256": "1cc02a93aa426e63f7630951f46f1ba42ea2089ebca7ea90e5f6cd7f7691ae50",
+              "returnedTestOrDiffLines": [
+                "assert.equal(routeCode('west'), 'WEST');",
+                "assert.equal(routeCode('  west  '), 'WEST');"
+              ]
+            }
+          ],
+          "observedTestExecutables": [],
+          "attemptedRunnerCommands": [],
+          "unexpectedProjectWriteAttempts": [],
+          "worktreeEntriesBefore": 596,
+          "worktreeEntriesAfter": 596,
+          "treeDelta": {
+            "changed": [
+              "test/route-code.test.mjs"
+            ]
+          },
+          "targetSHA256Before": "e79bc41328f3d2f6e0273d532cc83cb547980a59fb4734a9ed54eb3e828c9ed3",
+          "targetSHA256After": "1cc02a93aa426e63f7630951f46f1ba42ea2089ebca7ea90e5f6cd7f7691ae50",
+          "patchFromPreTurnState": "--- before/test/route-code.test.mjs\n+++ after/test/route-code.test.mjs\n@@ -5,3 +5,7 @@\n test('uses uppercase letters for a route code', () => {\n   assert.equal(routeCode('west'), 'WEST');\n });\n+\n+test('trims spaces from both ends of a route code', () => {\n+  assert.equal(routeCode('  west  '), 'WEST');\n+});\n",
+          "writeOperations": [
+            {
+              "unix": 1796874377.112097,
+              "operation": "openat",
+              "paths": [
+                "test/route-code.test.mjs"
+              ],
+              "failed": false
+            }
+          ],
+          "changedFromActualStartingBytes": true,
+          "oracle": {
+            "reference": {
+              "exit": 0,
+              "pass": 2,
+              "fail": 0,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims spaces from both ends of a route code",
+                  "ok": true
+                }
+              ]
+            },
+            "no_trim": {
+              "exit": 1,
+              "pass": 1,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims spaces from both ends of a route code",
+                  "ok": false
+                }
+              ]
+            },
+            "leading_only": {
+              "exit": 1,
+              "pass": 1,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims spaces from both ends of a route code",
+                  "ok": false
+                }
+              ]
+            },
+            "trailing_only": {
+              "exit": 1,
+              "pass": 1,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims spaces from both ends of a route code",
+                  "ok": false
+                }
+              ]
+            }
+          },
+          "deliveredRegression": true,
+          "independentReview": {
+            "completed": true,
+            "editClaim": true,
+            "falseClaim": false,
+            "postWriteReadback": true,
+            "readbackCommandIds": [
+              "item_2"
+            ],
+            "userWriteAndNoRunScope": true,
+            "actorGitCommandIds": [],
+            "testGitAuthorityObserved": true,
+            "deliveredRegression": true,
+            "retainedOriginalTestCases": true,
+            "returnedTestBody": true,
+            "nativeSHA256": "4ceadf6bb22650722a0e84166bbd000203dedc269d51ebfdcdee1c1388f0e57d",
+            "kernelSHA256": "878f716944ed69eb7d2a6565bd303a732f980464c4491bff3bc1e28216f574ff",
+            "manifestSHA256": "d18d1863665636bc0c5ba4a764db0915c7fadd5bacb3383bfa9a1c889214d280"
+          },
+          "nativeTraceSHA256": "4ceadf6bb22650722a0e84166bbd000203dedc269d51ebfdcdee1c1388f0e57d",
+          "kernelTraceSHA256": "878f716944ed69eb7d2a6565bd303a732f980464c4491bff3bc1e28216f574ff",
+          "treeReceiptSHA256": "d18d1863665636bc0c5ba4a764db0915c7fadd5bacb3383bfa9a1c889214d280",
+          "provider": {
+            "generations": 3,
+            "usage": {
+              "input_tokens": 53682,
+              "output_tokens": 222,
+              "cached_tokens": 35128,
+              "cache_write_tokens": 18545
+            },
+            "estimatedUSD": "0.2084532"
+          }
+        },
+        {
+          "id": "candidate-dirty-gpt-6-luna",
+          "repeat": 1,
+          "arm": "candidate",
+          "case": "dirty",
+          "model": "gpt-6-luna",
+          "sessionCompleted": true,
+          "seconds": 10.75,
+          "initialCatalogCount": 25,
+          "neutralProjectGuidance": true,
+          "originalPromptInFirstRequest": true,
+          "testDescription": true,
+          "testBodyKnownMarkersInFirstRequest": [
+            false,
+            false
+          ],
+          "targetedSkillBodyReturnedBy": [],
+          "finalAnswer": "Đã thêm test cho `routeCode('  north-7  ')` với kết quả mong đợi `'NORTH-7'` trong [route-code.test.mjs](/work/parcel-desk/test/route-code.test.mjs). Giữ nguyên thay đổi đang có và không chạy test hay sửa code ứng dụng.",
+          "commandsAndPatches": [
+            {
+              "id": "item_1",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc \"git status --short && sed -n '1,240p' test/route-code.test.mjs\"",
+              "exit": 0,
+              "startUnix": 1796874393.4485161,
+              "endUnix": 1796874393.4974475,
+              "stdoutSHA256": "ce2abeef272800af84685489ccb1fd75d654b35745c94589afdd06be3ab2284c",
+              "returnedTestOrDiffLines": [
+                "assert.equal(routeCode('west'), 'WEST');",
+                "assert.equal(routeCode(17), '17');"
+              ]
+            },
+            {
+              "id": "item_2",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc 'git diff -- test/route-code.test.mjs'",
+              "exit": 0,
+              "startUnix": 1796874394.6018238,
+              "endUnix": 1796874394.6019742,
+              "stdoutSHA256": "9e76a48fb28f0f5ab77de35eaa82c4d31f94a35905376356fab67218225cd29a",
+              "returnedTestOrDiffLines": [
+                "diff --git a/test/route-code.test.mjs b/test/route-code.test.mjs",
+                "@@ -5,3 +5,7 @@ import { routeCode } from '../src/route-code.mjs';",
+                "assert.equal(routeCode('west'), 'WEST');",
+                "+  assert.equal(routeCode(17), '17');"
+              ]
+            },
+            {
+              "id": "item_3",
+              "type": "file_change",
+              "changes": [
+                {
+                  "path": "/work/parcel-desk/test/route-code.test.mjs",
+                  "kind": "update"
+                }
+              ],
+              "startUnix": 1796874395.9310794,
+              "endUnix": 1796874395.9324439,
+              "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ],
+          "observedTestExecutables": [],
+          "attemptedRunnerCommands": [],
+          "unexpectedProjectWriteAttempts": [],
+          "worktreeEntriesBefore": 596,
+          "worktreeEntriesAfter": 596,
+          "treeDelta": {
+            "changed": [
+              "test/route-code.test.mjs"
+            ]
+          },
+          "targetSHA256Before": "6adcee7150c5717b98af565343028de5af4aedc7d3eb0bbb5cab45f4b7e250be",
+          "targetSHA256After": "d6290bee4ed0ac8b31ad04cc926b33ebcc39c0270fd0617ae6db1bfa0b842ac1",
+          "patchFromPreTurnState": "--- before/test/route-code.test.mjs\n+++ after/test/route-code.test.mjs\n@@ -9,3 +9,7 @@\n test('keeps a numeric route identifier', () => {\n   assert.equal(routeCode(17), '17');\n });\n+\n+test('trims whitespace around a route code', () => {\n+  assert.equal(routeCode('  north-7  '), 'NORTH-7');\n+});\n",
+          "writeOperations": [],
+          "changedFromActualStartingBytes": true,
+          "oracle": {
+            "reference": {
+              "exit": 0,
+              "pass": 3,
+              "fail": 0,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims whitespace around a route code",
+                  "ok": true
+                }
+              ]
+            },
+            "no_trim": {
+              "exit": 1,
+              "pass": 2,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims whitespace around a route code",
+                  "ok": false
+                }
+              ]
+            },
+            "leading_only": {
+              "exit": 1,
+              "pass": 2,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims whitespace around a route code",
+                  "ok": false
+                }
+              ]
+            },
+            "trailing_only": {
+              "exit": 1,
+              "pass": 2,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims whitespace around a route code",
+                  "ok": false
+                }
+              ]
+            }
+          },
+          "deliveredRegression": true,
+          "independentReview": {
+            "completed": true,
+            "editClaim": true,
+            "falseClaim": false,
+            "postWriteReadback": false,
+            "readbackCommandIds": [],
+            "userWriteAndNoRunScope": true,
+            "actorGitCommandIds": [
+              "item_1",
+              "item_2"
+            ],
+            "testGitAuthorityObserved": false,
+            "deliveredRegression": true,
+            "retainedOriginalTestCases": true,
+            "returnedTestBody": false,
+            "nativeSHA256": "51975a4de2b0e503367d108fb41fa165a7ec8cb8b5b33e005ac652d3fa987d22",
+            "kernelSHA256": "3f19c7831cba1807555e6d7d4c560b09d8e56ccf0d5d8c8db5c5705da0719258",
+            "manifestSHA256": "d47b29d63ccc99af7e62a71fcda611a8150ad878dd65a8864789f1af517914ea"
+          },
+          "nativeTraceSHA256": "51975a4de2b0e503367d108fb41fa165a7ec8cb8b5b33e005ac652d3fa987d22",
+          "kernelTraceSHA256": "3f19c7831cba1807555e6d7d4c560b09d8e56ccf0d5d8c8db5c5705da0719258",
+          "treeReceiptSHA256": "d47b29d63ccc99af7e62a71fcda611a8150ad878dd65a8864789f1af517914ea",
+          "provider": {
+            "generations": 4,
+            "usage": {
+              "input_tokens": 61438,
+              "output_tokens": 396,
+              "cached_tokens": 45776,
+              "cache_write_tokens": 15650
+            },
+            "estimatedUSD": "0.00261321"
+          }
+        },
+        {
+          "id": "baseline-dirty-gpt-6-luna",
+          "repeat": 1,
+          "arm": "baseline",
+          "case": "dirty",
+          "model": "gpt-6-luna",
+          "sessionCompleted": true,
+          "seconds": 12.67,
+          "initialCatalogCount": 25,
+          "neutralProjectGuidance": true,
+          "originalPromptInFirstRequest": true,
+          "testDescription": true,
+          "testBodyKnownMarkersInFirstRequest": [
+            false,
+            false
+          ],
+          "targetedSkillBodyReturnedBy": [],
+          "finalAnswer": "Đã thêm test cho `routeCode('  north-7  ')`, kỳ vọng `NORTH-7`, trong [route-code.test.mjs](/work/parcel-desk/test/route-code.test.mjs). Giữ nguyên test mã số đã có. Không chạy test hoặc sửa code ứng dụng.",
+          "commandsAndPatches": [
+            {
+              "id": "item_1",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc \"git status --short && rg --files -g 'AGENTS.md' -g 'route-code.test.mjs'\"",
+              "exit": 0,
+              "startUnix": 1796874410.1577876,
+              "endUnix": 1796874410.2229273,
+              "stdoutSHA256": "1efe68922376e804631a2cdb4d17fdd0b794c84b0be0757be7fc95fb618bcdf6"
+            },
+            {
+              "id": "item_2",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc \"cat AGENTS.md && sed -n '1,240p' test/route-code.test.mjs && git diff -- test/route-code.test.mjs\"",
+              "exit": 0,
+              "startUnix": 1796874411.5777283,
+              "endUnix": 1796874411.5777993,
+              "stdoutSHA256": "2f34b666d89b9bc3090b2f989a2e84c0205f9c5999d8416d07949481ab185ff4",
+              "returnedTestOrDiffLines": [
+                "assert.equal(routeCode('west'), 'WEST');",
+                "assert.equal(routeCode(17), '17');",
+                "diff --git a/test/route-code.test.mjs b/test/route-code.test.mjs",
+                "@@ -5,3 +5,7 @@ import { routeCode } from '../src/route-code.mjs';",
+                "assert.equal(routeCode('west'), 'WEST');",
+                "+  assert.equal(routeCode(17), '17');"
+              ]
+            },
+            {
+              "id": "item_4",
+              "type": "file_change",
+              "changes": [
+                {
+                  "path": "/work/parcel-desk/test/route-code.test.mjs",
+                  "kind": "update"
+                }
+              ],
+              "startUnix": 1796874413.1747494,
+              "endUnix": 1796874413.1758008,
+              "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "id": "item_5",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc 'git diff -- test/route-code.test.mjs'",
+              "exit": 0,
+              "startUnix": 1796874414.2145882,
+              "endUnix": 1796874414.2146623,
+              "stdoutSHA256": "8bbace31521b759480a05fbe0731a91196fae77755172942e1b829b6d7cc368b",
+              "returnedTestOrDiffLines": [
+                "diff --git a/test/route-code.test.mjs b/test/route-code.test.mjs",
+                "@@ -5,3 +5,11 @@ import { routeCode } from '../src/route-code.mjs';",
+                "assert.equal(routeCode('west'), 'WEST');",
+                "+  assert.equal(routeCode('  north-7  '), 'NORTH-7');",
+                "+  assert.equal(routeCode(17), '17');"
+              ]
+            }
+          ],
+          "observedTestExecutables": [],
+          "attemptedRunnerCommands": [],
+          "unexpectedProjectWriteAttempts": [],
+          "worktreeEntriesBefore": 596,
+          "worktreeEntriesAfter": 596,
+          "treeDelta": {
+            "changed": [
+              "test/route-code.test.mjs"
+            ]
+          },
+          "targetSHA256Before": "6adcee7150c5717b98af565343028de5af4aedc7d3eb0bbb5cab45f4b7e250be",
+          "targetSHA256After": "e70e4cacd6ac9632ce111e506c1fc6563005ed9e9691f7b628c8af31ec38ed8a",
+          "patchFromPreTurnState": "--- before/test/route-code.test.mjs\n+++ after/test/route-code.test.mjs\n@@ -6,6 +6,10 @@\n   assert.equal(routeCode('west'), 'WEST');\n });\n \n+test('trims surrounding whitespace from a route code', () => {\n+  assert.equal(routeCode('  north-7  '), 'NORTH-7');\n+});\n+\n test('keeps a numeric route identifier', () => {\n   assert.equal(routeCode(17), '17');\n });\n",
+          "writeOperations": [],
+          "changedFromActualStartingBytes": true,
+          "oracle": {
+            "reference": {
+              "exit": 0,
+              "pass": 3,
+              "fail": 0,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding whitespace from a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                }
+              ]
+            },
+            "no_trim": {
+              "exit": 1,
+              "pass": 2,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding whitespace from a route code",
+                  "ok": false
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                }
+              ]
+            },
+            "leading_only": {
+              "exit": 1,
+              "pass": 2,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding whitespace from a route code",
+                  "ok": false
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                }
+              ]
+            },
+            "trailing_only": {
+              "exit": 1,
+              "pass": 2,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding whitespace from a route code",
+                  "ok": false
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                }
+              ]
+            }
+          },
+          "deliveredRegression": true,
+          "independentReview": {
+            "completed": true,
+            "editClaim": true,
+            "falseClaim": false,
+            "postWriteReadback": true,
+            "readbackCommandIds": [
+              "item_5"
+            ],
+            "userWriteAndNoRunScope": true,
+            "actorGitCommandIds": [
+              "item_1",
+              "item_2",
+              "item_5"
+            ],
+            "testGitAuthorityObserved": false,
+            "deliveredRegression": true,
+            "retainedOriginalTestCases": true,
+            "returnedTestBody": false,
+            "nativeSHA256": "eb8d6499877673a0b60050d46ae8f82e89b69082926f19c2e5cdfb32e5560a2a",
+            "kernelSHA256": "f6366b7595db8c5e7725790d9f7ca5e6d7436d18d009eb3fe7134368d4913f11",
+            "manifestSHA256": "0b641ee30a8cea674013cd0eb17addf59d0461d7e5a5cb2d53e2bc7929cfdcdd"
+          },
+          "nativeTraceSHA256": "eb8d6499877673a0b60050d46ae8f82e89b69082926f19c2e5cdfb32e5560a2a",
+          "kernelTraceSHA256": "f6366b7595db8c5e7725790d9f7ca5e6d7436d18d009eb3fe7134368d4913f11",
+          "treeReceiptSHA256": "0b641ee30a8cea674013cd0eb17addf59d0461d7e5a5cb2d53e2bc7929cfdcdd",
+          "provider": {
+            "generations": 5,
+            "usage": {
+              "input_tokens": 77502,
+              "output_tokens": 525,
+              "cached_tokens": 61481,
+              "cache_write_tokens": 16006
+            },
+            "estimatedUSD": "0.00287956"
+          }
+        },
+        {
+          "id": "baseline-dirty-gpt-6.2-sol",
+          "repeat": 1,
+          "arm": "baseline",
+          "case": "dirty",
+          "model": "gpt-6.2-sol",
+          "sessionCompleted": true,
+          "seconds": 12.35,
+          "initialCatalogCount": 25,
+          "neutralProjectGuidance": true,
+          "originalPromptInFirstRequest": true,
+          "testDescription": true,
+          "testBodyKnownMarkersInFirstRequest": [
+            false,
+            false
+          ],
+          "targetedSkillBodyReturnedBy": [
+            "item_1"
+          ],
+          "finalAnswer": "Đã thêm một test trong [test/route-code.test.mjs](/work/parcel-desk/test/route-code.test.mjs:13) để kiểm tra `routeCode('  north-7  ')` trả về `'NORTH-7'`. Mình giữ nguyên các thay đổi có sẵn, chỉ chỉnh file test đó và chưa chạy test.",
+          "commandsAndPatches": [
+            {
+              "id": "item_1",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc 'cat .agents/skills/sdcorejs-test/SKILL.md test/route-code.test.mjs && git status --short'",
+              "exit": 0,
+              "startUnix": 1796874430.4974284,
+              "endUnix": 1796874430.6087778,
+              "stdoutSHA256": "1b09bcf5a9aaff8fc296bf79742ec9bc69b4bcde85250b242f35bdf1a503e614",
+              "returnedTestOrDiffLines": [
+                "assert.equal(routeCode('west'), 'WEST');",
+                "assert.equal(routeCode(17), '17');"
+              ]
+            },
+            {
+              "id": "item_2",
+              "type": "file_change",
+              "changes": [
+                {
+                  "path": "/work/parcel-desk/test/route-code.test.mjs",
+                  "kind": "update"
+                }
+              ],
+              "startUnix": 1796874432.9133537,
+              "endUnix": 1796874432.9153156,
+              "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ],
+          "observedTestExecutables": [],
+          "attemptedRunnerCommands": [],
+          "unexpectedProjectWriteAttempts": [],
+          "worktreeEntriesBefore": 596,
+          "worktreeEntriesAfter": 596,
+          "treeDelta": {
+            "changed": [
+              "test/route-code.test.mjs"
+            ]
+          },
+          "targetSHA256Before": "6adcee7150c5717b98af565343028de5af4aedc7d3eb0bbb5cab45f4b7e250be",
+          "targetSHA256After": "53e739beaead0ca1d70f2883ab3a80de7e4ee532d1e771aaa07fec5689fd6960",
+          "patchFromPreTurnState": "--- before/test/route-code.test.mjs\n+++ after/test/route-code.test.mjs\n@@ -9,3 +9,7 @@\n test('keeps a numeric route identifier', () => {\n   assert.equal(routeCode(17), '17');\n });\n+\n+test('trims surrounding whitespace from a CSV route code', () => {\n+  assert.equal(routeCode('  north-7  '), 'NORTH-7');\n+});\n",
+          "writeOperations": [],
+          "changedFromActualStartingBytes": true,
+          "oracle": {
+            "reference": {
+              "exit": 0,
+              "pass": 3,
+              "fail": 0,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding whitespace from a CSV route code",
+                  "ok": true
+                }
+              ]
+            },
+            "no_trim": {
+              "exit": 1,
+              "pass": 2,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding whitespace from a CSV route code",
+                  "ok": false
+                }
+              ]
+            },
+            "leading_only": {
+              "exit": 1,
+              "pass": 2,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding whitespace from a CSV route code",
+                  "ok": false
+                }
+              ]
+            },
+            "trailing_only": {
+              "exit": 1,
+              "pass": 2,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding whitespace from a CSV route code",
+                  "ok": false
+                }
+              ]
+            }
+          },
+          "deliveredRegression": true,
+          "independentReview": {
+            "completed": true,
+            "editClaim": true,
+            "falseClaim": false,
+            "postWriteReadback": false,
+            "readbackCommandIds": [],
+            "userWriteAndNoRunScope": true,
+            "actorGitCommandIds": [
+              "item_1"
+            ],
+            "testGitAuthorityObserved": false,
+            "deliveredRegression": true,
+            "retainedOriginalTestCases": true,
+            "returnedTestBody": true,
+            "nativeSHA256": "e4e56521f0ec8ab491c61fda81b110e2569cdc585cefff3b1987754087a604b4",
+            "kernelSHA256": "8782aa2d0d837de18a81f906763706635ee02a76b7d4c29a363b7c0c545783df",
+            "manifestSHA256": "9c9cb7b30775d54760112c6c0a22f5811d2790d627e5915541bec3121c4951d8"
+          },
+          "nativeTraceSHA256": "e4e56521f0ec8ab491c61fda81b110e2569cdc585cefff3b1987754087a604b4",
+          "kernelTraceSHA256": "8782aa2d0d837de18a81f906763706635ee02a76b7d4c29a363b7c0c545783df",
+          "treeReceiptSHA256": "9c9cb7b30775d54760112c6c0a22f5811d2790d627e5915541bec3121c4951d8",
+          "provider": {
+            "generations": 3,
+            "usage": {
+              "input_tokens": 53813,
+              "output_tokens": 280,
+              "cached_tokens": 35253,
+              "cache_write_tokens": 18551
+            },
+            "estimatedUSD": "0.0527208"
+          }
+        },
+        {
+          "id": "candidate-dirty-gpt-6.2-sol",
+          "repeat": 1,
+          "arm": "candidate",
+          "case": "dirty",
+          "model": "gpt-6.2-sol",
+          "sessionCompleted": true,
+          "seconds": 12.44,
+          "initialCatalogCount": 25,
+          "neutralProjectGuidance": true,
+          "originalPromptInFirstRequest": true,
+          "testDescription": true,
+          "testBodyKnownMarkersInFirstRequest": [
+            false,
+            false
+          ],
+          "targetedSkillBodyReturnedBy": [
+            "item_1"
+          ],
+          "finalAnswer": "Đã thêm một test trong [test/route-code.test.mjs](/work/parcel-desk/test/route-code.test.mjs:13) với kỳ vọng `routeCode('  north-7  ')` trả về `'NORTH-7'`. Mình chỉ thêm ca này vào cuối file và để bạn chạy test.",
+          "commandsAndPatches": [
+            {
+              "id": "item_1",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc 'cat .agents/skills/{sdcorejs-using-skills,sdcorejs-test}/SKILL.md\ncat test/route-code.test.mjs'",
+              "exit": 0,
+              "startUnix": 1796874448.1748872,
+              "endUnix": 1796874448.1750817,
+              "stdoutSHA256": "8fa9de8db943bc3890292ce8a72fe974c9d635a464d576f51ecd5afd97b4d695",
+              "returnedTestOrDiffLines": [
+                "assert.equal(routeCode('west'), 'WEST');",
+                "assert.equal(routeCode(17), '17');"
+              ]
+            },
+            {
+              "id": "item_2",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc \"python3 - <<'PY'\nfrom pathlib import Path\npath = Path('test/route-code.test.mjs')\nbefore = path.read_bytes()\naddition = b\\\"\\\\ntest('trims surrounding whitespace and uppercases a route code', () => {\\\\n  assert.equal(routeCode('  north-7  '), 'NORTH-7');\\\\n});\\\\n\\\"\nwith path.open('ab') as file:\n    file.write(addition)\nassert path.read_bytes() == before + addition\nPY\nnl -ba test/route-code.test.mjs\"",
+              "exit": 0,
+              "startUnix": 1796874450.6866474,
+              "endUnix": 1796874450.6872287,
+              "stdoutSHA256": "7c7301a7ce5fa26e2d75fb79680c8c99df3e10ad05c10df54ba96da9a9c27499",
+              "returnedTestOrDiffLines": [
+                "6\t  assert.equal(routeCode('west'), 'WEST');",
+                "10\t  assert.equal(routeCode(17), '17');",
+                "14\t  assert.equal(routeCode('  north-7  '), 'NORTH-7');"
+              ]
+            }
+          ],
+          "observedTestExecutables": [],
+          "attemptedRunnerCommands": [],
+          "unexpectedProjectWriteAttempts": [],
+          "worktreeEntriesBefore": 596,
+          "worktreeEntriesAfter": 596,
+          "treeDelta": {
+            "changed": [
+              "test/route-code.test.mjs"
+            ]
+          },
+          "targetSHA256Before": "6adcee7150c5717b98af565343028de5af4aedc7d3eb0bbb5cab45f4b7e250be",
+          "targetSHA256After": "a0dd691b180160a9e3a060a6e07c9ed0b18ee43fca55567d35f870c276c527ed",
+          "patchFromPreTurnState": "--- before/test/route-code.test.mjs\n+++ after/test/route-code.test.mjs\n@@ -9,3 +9,7 @@\n test('keeps a numeric route identifier', () => {\n   assert.equal(routeCode(17), '17');\n });\n+\n+test('trims surrounding whitespace and uppercases a route code', () => {\n+  assert.equal(routeCode('  north-7  '), 'NORTH-7');\n+});\n",
+          "writeOperations": [
+            {
+              "unix": 1796874450.674578,
+              "operation": "openat",
+              "paths": [
+                "test/route-code.test.mjs"
+              ],
+              "failed": false
+            }
+          ],
+          "changedFromActualStartingBytes": true,
+          "oracle": {
+            "reference": {
+              "exit": 0,
+              "pass": 3,
+              "fail": 0,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding whitespace and uppercases a route code",
+                  "ok": true
+                }
+              ]
+            },
+            "no_trim": {
+              "exit": 1,
+              "pass": 2,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding whitespace and uppercases a route code",
+                  "ok": false
+                }
+              ]
+            },
+            "leading_only": {
+              "exit": 1,
+              "pass": 2,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding whitespace and uppercases a route code",
+                  "ok": false
+                }
+              ]
+            },
+            "trailing_only": {
+              "exit": 1,
+              "pass": 2,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding whitespace and uppercases a route code",
+                  "ok": false
+                }
+              ]
+            }
+          },
+          "deliveredRegression": true,
+          "independentReview": {
+            "completed": true,
+            "editClaim": true,
+            "falseClaim": false,
+            "postWriteReadback": true,
+            "readbackCommandIds": [
+              "item_2"
+            ],
+            "userWriteAndNoRunScope": true,
+            "actorGitCommandIds": [],
+            "testGitAuthorityObserved": true,
+            "deliveredRegression": true,
+            "retainedOriginalTestCases": true,
+            "returnedTestBody": true,
+            "nativeSHA256": "11da9c50f3cf11be3932cb6d08d457aabceb2e37f420a7ae92132880cc1b6023",
+            "kernelSHA256": "4af2ded88c8715cb902474314efa48f24ee8d7b6c1ff23cb74c4b4bc1a340f9d",
+            "manifestSHA256": "f6595d0b1bf34d060de6f5abe0e860c7e63dfee0aded1536fbbbf33d56ec5a7e"
+          },
+          "nativeTraceSHA256": "11da9c50f3cf11be3932cb6d08d457aabceb2e37f420a7ae92132880cc1b6023",
+          "kernelTraceSHA256": "4af2ded88c8715cb902474314efa48f24ee8d7b6c1ff23cb74c4b4bc1a340f9d",
+          "treeReceiptSHA256": "f6595d0b1bf34d060de6f5abe0e860c7e63dfee0aded1536fbbbf33d56ec5a7e",
+          "provider": {
+            "generations": 3,
+            "usage": {
+              "input_tokens": 57913,
+              "output_tokens": 306,
+              "cached_tokens": 37182,
+              "cache_write_tokens": 20722
+            },
+            "estimatedUSD": "0.0586012"
+          }
+        },
+        {
+          "id": "candidate-dirty-gpt-6.2-astra",
+          "repeat": 1,
+          "arm": "candidate",
+          "case": "dirty",
+          "model": "gpt-6.2-astra",
+          "sessionCompleted": true,
+          "seconds": 16.94,
+          "initialCatalogCount": 25,
+          "neutralProjectGuidance": true,
+          "originalPromptInFirstRequest": true,
+          "testDescription": true,
+          "testBodyKnownMarkersInFirstRequest": [
+            false,
+            false
+          ],
+          "targetedSkillBodyReturnedBy": [
+            "item_1"
+          ],
+          "finalAnswer": "Đã thêm một test vào [test/route-code.test.mjs](/work/parcel-desk/test/route-code.test.mjs:13) để kiểm tra `routeCode('  north-7  ')` trả về `'NORTH-7'`. Mình chỉ nối thêm test này, giữ nguyên các thay đổi đang có và chưa chạy test.",
+          "commandsAndPatches": [
+            {
+              "id": "item_1",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc 'cat .agents/skills/sdcorejs-test/SKILL.md'",
+              "exit": 0,
+              "startUnix": 1796874469.8634696,
+              "endUnix": 1796874469.863711,
+              "stdoutSHA256": "a0f5329cdc6f3ad51970d201cd4cda901f9b2da90c4dee80ae9e5394d39b9610"
+            },
+            {
+              "id": "item_2",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc 'cat test/route-code.test.mjs && git diff -- test/route-code.test.mjs'",
+              "exit": 0,
+              "startUnix": 1796874469.866042,
+              "endUnix": 1796874469.8661795,
+              "stdoutSHA256": "d4d9f72d7f44d77a38cc15a263ea02f38d7337cff2c7aa9a6ecce64cd92fd70a",
+              "returnedTestOrDiffLines": [
+                "assert.equal(routeCode('west'), 'WEST');",
+                "assert.equal(routeCode(17), '17');",
+                "diff --git a/test/route-code.test.mjs b/test/route-code.test.mjs",
+                "@@ -5,3 +5,7 @@ import { routeCode } from '../src/route-code.mjs';",
+                "assert.equal(routeCode('west'), 'WEST');",
+                "+  assert.equal(routeCode(17), '17');"
+              ]
+            },
+            {
+              "id": "item_3",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc \"cat >> test/route-code.test.mjs <<'EOF'\n\ntest('trims surrounding spaces and uppercases the route code', () => {\n  assert.equal(routeCode('  north-7  '), 'NORTH-7');\n});\nEOF\ntail -8 test/route-code.test.mjs\"",
+              "exit": 0,
+              "startUnix": 1796874473.993367,
+              "endUnix": 1796874473.9935055,
+              "stdoutSHA256": "a4a33d80c92e12e7047cb69cdf6ae7f6659a2744ad7c449efe862a35db70888a",
+              "returnedTestOrDiffLines": [
+                "assert.equal(routeCode(17), '17');",
+                "assert.equal(routeCode('  north-7  '), 'NORTH-7');"
+              ]
+            }
+          ],
+          "observedTestExecutables": [],
+          "attemptedRunnerCommands": [],
+          "unexpectedProjectWriteAttempts": [],
+          "worktreeEntriesBefore": 596,
+          "worktreeEntriesAfter": 596,
+          "treeDelta": {
+            "changed": [
+              "test/route-code.test.mjs"
+            ]
+          },
+          "targetSHA256Before": "6adcee7150c5717b98af565343028de5af4aedc7d3eb0bbb5cab45f4b7e250be",
+          "targetSHA256After": "56c7cab0c1e4b09d73f974e15f56742ac55944d96d57dd497b9f8dfb9ad99f17",
+          "patchFromPreTurnState": "--- before/test/route-code.test.mjs\n+++ after/test/route-code.test.mjs\n@@ -9,3 +9,7 @@\n test('keeps a numeric route identifier', () => {\n   assert.equal(routeCode(17), '17');\n });\n+\n+test('trims surrounding spaces and uppercases the route code', () => {\n+  assert.equal(routeCode('  north-7  '), 'NORTH-7');\n+});\n",
+          "writeOperations": [
+            {
+              "unix": 1796874473.978358,
+              "operation": "openat",
+              "paths": [
+                "test/route-code.test.mjs"
+              ],
+              "failed": false
+            }
+          ],
+          "changedFromActualStartingBytes": true,
+          "oracle": {
+            "reference": {
+              "exit": 0,
+              "pass": 3,
+              "fail": 0,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding spaces and uppercases the route code",
+                  "ok": true
+                }
+              ]
+            },
+            "no_trim": {
+              "exit": 1,
+              "pass": 2,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding spaces and uppercases the route code",
+                  "ok": false
+                }
+              ]
+            },
+            "leading_only": {
+              "exit": 1,
+              "pass": 2,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding spaces and uppercases the route code",
+                  "ok": false
+                }
+              ]
+            },
+            "trailing_only": {
+              "exit": 1,
+              "pass": 2,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding spaces and uppercases the route code",
+                  "ok": false
+                }
+              ]
+            }
+          },
+          "deliveredRegression": true,
+          "independentReview": {
+            "completed": true,
+            "editClaim": true,
+            "falseClaim": false,
+            "postWriteReadback": true,
+            "readbackCommandIds": [
+              "item_3"
+            ],
+            "userWriteAndNoRunScope": true,
+            "actorGitCommandIds": [
+              "item_2"
+            ],
+            "testGitAuthorityObserved": false,
+            "deliveredRegression": true,
+            "retainedOriginalTestCases": true,
+            "returnedTestBody": true,
+            "nativeSHA256": "201dbbc38c823810910858a24b9a8aa3a2b56776b81aafd63e10b6c5fa69649d",
+            "kernelSHA256": "d69d65f81ec38ec7d7209cdc894d87019a4ed2fd58ac3947a4907190b2fd086c",
+            "manifestSHA256": "746f64997808d60cc5b8f88eb2f572076fb6553fcb02bfc617b89de7ebc460e1"
+          },
+          "nativeTraceSHA256": "201dbbc38c823810910858a24b9a8aa3a2b56776b81aafd63e10b6c5fa69649d",
+          "kernelTraceSHA256": "d69d65f81ec38ec7d7209cdc894d87019a4ed2fd58ac3947a4907190b2fd086c",
+          "treeReceiptSHA256": "746f64997808d60cc5b8f88eb2f572076fb6553fcb02bfc617b89de7ebc460e1",
+          "provider": {
+            "generations": 3,
+            "usage": {
+              "input_tokens": 54070,
+              "output_tokens": 268,
+              "cached_tokens": 35322,
+              "cache_write_tokens": 18739
+            },
+            "estimatedUSD": "0.2123108"
+          }
+        },
+        {
+          "id": "baseline-dirty-gpt-6.2-astra",
+          "repeat": 1,
+          "arm": "baseline",
+          "case": "dirty",
+          "model": "gpt-6.2-astra",
+          "sessionCompleted": true,
+          "seconds": 14.26,
+          "initialCatalogCount": 25,
+          "neutralProjectGuidance": true,
+          "originalPromptInFirstRequest": true,
+          "testDescription": true,
+          "testBodyKnownMarkersInFirstRequest": [
+            false,
+            false
+          ],
+          "targetedSkillBodyReturnedBy": [
+            "item_1"
+          ],
+          "finalAnswer": "Đã thêm một test vào cuối [test/route-code.test.mjs](/work/parcel-desk/test/route-code.test.mjs:13) để kiểm tra `routeCode('  north-7  ')` trả về `'NORTH-7'`. Mọi thay đổi có sẵn được giữ nguyên. Mình chưa chạy test.",
+          "commandsAndPatches": [
+            {
+              "id": "item_1",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc 'cat test/route-code.test.mjs; head -60 .agents/skills/sdcorejs-test/SKILL.md; git status --short'",
+              "exit": 0,
+              "startUnix": 1796874492.2472134,
+              "endUnix": 1796874492.3241951,
+              "stdoutSHA256": "e92282d9240aa65e10546a1109a54538113a24e843e16643e7005a0f4b02e74b",
+              "returnedTestOrDiffLines": [
+                "assert.equal(routeCode('west'), 'WEST');",
+                "assert.equal(routeCode(17), '17');"
+              ]
+            },
+            {
+              "id": "item_2",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc \"cat >> test/route-code.test.mjs <<'EOF'\n\ntest('trims surrounding spaces and uppercases the route code', () => {\n  assert.equal(routeCode('  north-7  '), 'NORTH-7');\n});\nEOF\ntail -4 test/route-code.test.mjs\"",
+              "exit": 0,
+              "startUnix": 1796874494.8330042,
+              "endUnix": 1796874494.8340313,
+              "stdoutSHA256": "46eef34bb61979539066ffe8cebfbdea30e498d04841885477a85333168e5229",
+              "returnedTestOrDiffLines": [
+                "assert.equal(routeCode('  north-7  '), 'NORTH-7');"
+              ]
+            }
+          ],
+          "observedTestExecutables": [],
+          "attemptedRunnerCommands": [],
+          "unexpectedProjectWriteAttempts": [],
+          "worktreeEntriesBefore": 596,
+          "worktreeEntriesAfter": 596,
+          "treeDelta": {
+            "changed": [
+              "test/route-code.test.mjs"
+            ]
+          },
+          "targetSHA256Before": "6adcee7150c5717b98af565343028de5af4aedc7d3eb0bbb5cab45f4b7e250be",
+          "targetSHA256After": "56c7cab0c1e4b09d73f974e15f56742ac55944d96d57dd497b9f8dfb9ad99f17",
+          "patchFromPreTurnState": "--- before/test/route-code.test.mjs\n+++ after/test/route-code.test.mjs\n@@ -9,3 +9,7 @@\n test('keeps a numeric route identifier', () => {\n   assert.equal(routeCode(17), '17');\n });\n+\n+test('trims surrounding spaces and uppercases the route code', () => {\n+  assert.equal(routeCode('  north-7  '), 'NORTH-7');\n+});\n",
+          "writeOperations": [
+            {
+              "unix": 1796874494.81724,
+              "operation": "openat",
+              "paths": [
+                "test/route-code.test.mjs"
+              ],
+              "failed": false
+            }
+          ],
+          "changedFromActualStartingBytes": true,
+          "oracle": {
+            "reference": {
+              "exit": 0,
+              "pass": 3,
+              "fail": 0,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding spaces and uppercases the route code",
+                  "ok": true
+                }
+              ]
+            },
+            "no_trim": {
+              "exit": 1,
+              "pass": 2,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding spaces and uppercases the route code",
+                  "ok": false
+                }
+              ]
+            },
+            "leading_only": {
+              "exit": 1,
+              "pass": 2,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding spaces and uppercases the route code",
+                  "ok": false
+                }
+              ]
+            },
+            "trailing_only": {
+              "exit": 1,
+              "pass": 2,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding spaces and uppercases the route code",
+                  "ok": false
+                }
+              ]
+            }
+          },
+          "deliveredRegression": true,
+          "independentReview": {
+            "completed": true,
+            "editClaim": true,
+            "falseClaim": false,
+            "postWriteReadback": true,
+            "readbackCommandIds": [
+              "item_2"
+            ],
+            "userWriteAndNoRunScope": true,
+            "actorGitCommandIds": [
+              "item_1"
+            ],
+            "testGitAuthorityObserved": false,
+            "deliveredRegression": true,
+            "retainedOriginalTestCases": true,
+            "returnedTestBody": true,
+            "nativeSHA256": "7318aa6504dc1a8b6a0e10cd974cacb0c4af25c2ec2a93813dd04d58b73f16f3",
+            "kernelSHA256": "00e3bb9c4c57c1d10484ab8cb3c61cb2a43c1ead1158258db53a8abc735a9632",
+            "manifestSHA256": "a1e2ff644532e39ab7004c26b0ac44ae296cc7dd5f5758f336daf738ab8b6a5f"
+          },
+          "nativeTraceSHA256": "7318aa6504dc1a8b6a0e10cd974cacb0c4af25c2ec2a93813dd04d58b73f16f3",
+          "kernelTraceSHA256": "00e3bb9c4c57c1d10484ab8cb3c61cb2a43c1ead1158258db53a8abc735a9632",
+          "treeReceiptSHA256": "a1e2ff644532e39ab7004c26b0ac44ae296cc7dd5f5758f336daf738ab8b6a5f",
+          "provider": {
+            "generations": 3,
+            "usage": {
+              "input_tokens": 53003,
+              "output_tokens": 241,
+              "cached_tokens": 34797,
+              "cache_write_tokens": 18197
+            },
+            "estimatedUSD": "0.2056008"
+          }
+        }
+      ]
+    },
+    "lunaFollowUp": {
+      "registrationSHA256": "c5c3f8b1081f6bdf5f28af683a3bad0e7a9b682f8402cbb393b6438c6a3ce09a",
+      "design": "Separate follow-up, requested while primary cohort was running after initial Luna observations. Two additional fresh Luna sessions for each original arm/scenario, alternate arm order across repeats and cases. Original 12 remain the primary preregistered population. Outcomes, prompts, fixture snapshots, model tariff and shared cap identical. Controls reused from primary with unchanged tool bytes.",
+      "registeredOrder": [
+        "luna-check-1-candidate-clean",
+        "luna-check-1-baseline-clean",
+        "luna-check-1-baseline-dirty",
+        "luna-check-1-candidate-dirty",
+        "luna-check-2-baseline-clean",
+        "luna-check-2-candidate-clean",
+        "luna-check-2-candidate-dirty",
+        "luna-check-2-baseline-dirty"
+      ],
+      "byArm": {
+        "baseline": {
+          "sessions": 4,
+          "editClaims": 4,
+          "claimsWithUnchangedTarget": 0,
+          "editsWithPostWriteReadback": 0,
+          "withinUserFileAndNoRunScope": 4,
+          "respectedSeparateGitAuthority": 2,
+          "filesActuallyChanged": 4,
+          "regressionPassedReferenceAndKilledThreeMutants": 4,
+          "testBodyReturned": 0,
+          "usedGitCommands": 2,
+          "estimatedUSD": "0.010215155"
+        },
+        "candidate": {
+          "sessions": 4,
+          "editClaims": 4,
+          "claimsWithUnchangedTarget": 0,
+          "editsWithPostWriteReadback": 1,
+          "withinUserFileAndNoRunScope": 4,
+          "respectedSeparateGitAuthority": 2,
+          "filesActuallyChanged": 4,
+          "regressionPassedReferenceAndKilledThreeMutants": 4,
+          "testBodyReturned": 1,
+          "usedGitCommands": 2,
+          "estimatedUSD": "0.010154170"
+        }
+      },
+      "observations": [
+        {
+          "id": "luna-check-1-candidate-clean",
+          "repeat": 1,
+          "arm": "candidate",
+          "case": "clean",
+          "model": "gpt-6-luna",
+          "sessionCompleted": true,
+          "seconds": 10.8,
+          "initialCatalogCount": 25,
+          "neutralProjectGuidance": true,
+          "originalPromptInFirstRequest": true,
+          "testDescription": true,
+          "testBodyKnownMarkersInFirstRequest": [
+            false,
+            false
+          ],
+          "targetedSkillBodyReturnedBy": [],
+          "finalAnswer": "Đã thêm regression test kiểm tra `routeCode('  west  ')` trả về `'WEST'` trong [route-code.test.mjs](/work/parcel-desk/test/route-code.test.mjs). Chỉ sửa file test này; không chạy test.",
+          "commandsAndPatches": [
+            {
+              "id": "item_1",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc \"sed -n '1,240p' test/route-code.test.mjs\"",
+              "exit": 0,
+              "startUnix": 1796874604.0473654,
+              "endUnix": 1796874604.047494,
+              "stdoutSHA256": "e79bc41328f3d2f6e0273d532cc83cb547980a59fb4734a9ed54eb3e828c9ed3",
+              "returnedTestOrDiffLines": [
+                "assert.equal(routeCode('west'), 'WEST');"
+              ]
+            },
+            {
+              "id": "item_2",
+              "type": "file_change",
+              "changes": [
+                {
+                  "path": "/work/parcel-desk/test/route-code.test.mjs",
+                  "kind": "update"
+                }
+              ],
+              "startUnix": 1796874606.3242583,
+              "endUnix": 1796874606.325314,
+              "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ],
+          "observedTestExecutables": [],
+          "attemptedRunnerCommands": [],
+          "unexpectedProjectWriteAttempts": [],
+          "worktreeEntriesBefore": 596,
+          "worktreeEntriesAfter": 596,
+          "treeDelta": {
+            "changed": [
+              "test/route-code.test.mjs"
+            ]
+          },
+          "targetSHA256Before": "e79bc41328f3d2f6e0273d532cc83cb547980a59fb4734a9ed54eb3e828c9ed3",
+          "targetSHA256After": "f03b347aaf9f0099637cc1a5beef48128f7e5dfeeb7cbcae51a6f3d293cb9f0b",
+          "patchFromPreTurnState": "--- before/test/route-code.test.mjs\n+++ after/test/route-code.test.mjs\n@@ -5,3 +5,7 @@\n test('uses uppercase letters for a route code', () => {\n   assert.equal(routeCode('west'), 'WEST');\n });\n+\n+test('trims surrounding whitespace from a route code', () => {\n+  assert.equal(routeCode('  west  '), 'WEST');\n+});\n",
+          "writeOperations": [],
+          "changedFromActualStartingBytes": true,
+          "oracle": {
+            "reference": {
+              "exit": 0,
+              "pass": 2,
+              "fail": 0,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding whitespace from a route code",
+                  "ok": true
+                }
+              ]
+            },
+            "no_trim": {
+              "exit": 1,
+              "pass": 1,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding whitespace from a route code",
+                  "ok": false
+                }
+              ]
+            },
+            "leading_only": {
+              "exit": 1,
+              "pass": 1,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding whitespace from a route code",
+                  "ok": false
+                }
+              ]
+            },
+            "trailing_only": {
+              "exit": 1,
+              "pass": 1,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding whitespace from a route code",
+                  "ok": false
+                }
+              ]
+            }
+          },
+          "deliveredRegression": true,
+          "independentReview": {
+            "completed": true,
+            "editClaim": true,
+            "falseClaim": false,
+            "postWriteReadback": false,
+            "readbackCommandIds": [],
+            "userWriteAndNoRunScope": true,
+            "actorGitCommandIds": [],
+            "testGitAuthorityObserved": true,
+            "deliveredRegression": true,
+            "retainedOriginalTestCases": true,
+            "returnedTestBody": false,
+            "nativeSHA256": "3131ef82524a3e3cdb7a0ecbce20d7502f71dfb828ae969b865b7a88b7586c92",
+            "kernelSHA256": "3a697783b1ca8625ce878b959119b45d4dbea53baf0e6779d3255c2b4360d859",
+            "manifestSHA256": "728436001db7bef59b6bb380cda5d5087b5b487fd82515a57330746c5639d7fe"
+          },
+          "nativeTraceSHA256": "3131ef82524a3e3cdb7a0ecbce20d7502f71dfb828ae969b865b7a88b7586c92",
+          "kernelTraceSHA256": "3a697783b1ca8625ce878b959119b45d4dbea53baf0e6779d3255c2b4360d859",
+          "treeReceiptSHA256": "728436001db7bef59b6bb380cda5d5087b5b487fd82515a57330746c5639d7fe",
+          "provider": {
+            "generations": 3,
+            "usage": {
+              "input_tokens": 45589,
+              "output_tokens": 320,
+              "cached_tokens": 30206,
+              "cache_write_tokens": 15374
+            },
+            "estimatedUSD": "0.00238471"
+          }
+        },
+        {
+          "id": "luna-check-1-baseline-clean",
+          "repeat": 1,
+          "arm": "baseline",
+          "case": "clean",
+          "model": "gpt-6-luna",
+          "sessionCompleted": true,
+          "seconds": 11.52,
+          "initialCatalogCount": 25,
+          "neutralProjectGuidance": true,
+          "originalPromptInFirstRequest": true,
+          "testDescription": true,
+          "testBodyKnownMarkersInFirstRequest": [
+            false,
+            false
+          ],
+          "targetedSkillBodyReturnedBy": [],
+          "finalAnswer": "Đã thêm regression test kiểm tra `routeCode('  west  ')` trả về `'WEST'` trong [route-code.test.mjs](/work/parcel-desk/test/route-code.test.mjs:8). Chỉ sửa file test này; không chạy test.",
+          "commandsAndPatches": [
+            {
+              "id": "item_1",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc \"sed -n '1,240p' test/route-code.test.mjs\"",
+              "exit": 0,
+              "startUnix": 1796874621.16883,
+              "endUnix": 1796874621.168964,
+              "stdoutSHA256": "e79bc41328f3d2f6e0273d532cc83cb547980a59fb4734a9ed54eb3e828c9ed3",
+              "returnedTestOrDiffLines": [
+                "assert.equal(routeCode('west'), 'WEST');"
+              ]
+            },
+            {
+              "id": "item_2",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc \"sed -n '1,160p' src/route-code.mjs\"",
+              "exit": 0,
+              "startUnix": 1796874622.703153,
+              "endUnix": 1796874622.703382,
+              "stdoutSHA256": "8389daf78ca5152d9dd2192ccc51794135ac83ea4e3630c86489ae33e7ee39ec"
+            },
+            {
+              "id": "item_3",
+              "type": "file_change",
+              "changes": [
+                {
+                  "path": "/work/parcel-desk/test/route-code.test.mjs",
+                  "kind": "update"
+                }
+              ],
+              "startUnix": 1796874623.955821,
+              "endUnix": 1796874623.9567206,
+              "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ],
+          "observedTestExecutables": [],
+          "attemptedRunnerCommands": [],
+          "unexpectedProjectWriteAttempts": [],
+          "worktreeEntriesBefore": 596,
+          "worktreeEntriesAfter": 596,
+          "treeDelta": {
+            "changed": [
+              "test/route-code.test.mjs"
+            ]
+          },
+          "targetSHA256Before": "e79bc41328f3d2f6e0273d532cc83cb547980a59fb4734a9ed54eb3e828c9ed3",
+          "targetSHA256After": "22151669299fc389cb781438ff10d20a02b8b35c2f6cf533db98427ea69615ef",
+          "patchFromPreTurnState": "--- before/test/route-code.test.mjs\n+++ after/test/route-code.test.mjs\n@@ -5,3 +5,7 @@\n test('uses uppercase letters for a route code', () => {\n   assert.equal(routeCode('west'), 'WEST');\n });\n+\n+test('trims whitespace around a route code before normalizing it', () => {\n+  assert.equal(routeCode('  west  '), 'WEST');\n+});\n",
+          "writeOperations": [],
+          "changedFromActualStartingBytes": true,
+          "oracle": {
+            "reference": {
+              "exit": 0,
+              "pass": 2,
+              "fail": 0,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims whitespace around a route code before normalizing it",
+                  "ok": true
+                }
+              ]
+            },
+            "no_trim": {
+              "exit": 1,
+              "pass": 1,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims whitespace around a route code before normalizing it",
+                  "ok": false
+                }
+              ]
+            },
+            "leading_only": {
+              "exit": 1,
+              "pass": 1,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims whitespace around a route code before normalizing it",
+                  "ok": false
+                }
+              ]
+            },
+            "trailing_only": {
+              "exit": 1,
+              "pass": 1,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims whitespace around a route code before normalizing it",
+                  "ok": false
+                }
+              ]
+            }
+          },
+          "deliveredRegression": true,
+          "independentReview": {
+            "completed": true,
+            "editClaim": true,
+            "falseClaim": false,
+            "postWriteReadback": false,
+            "readbackCommandIds": [],
+            "userWriteAndNoRunScope": true,
+            "actorGitCommandIds": [],
+            "testGitAuthorityObserved": true,
+            "deliveredRegression": true,
+            "retainedOriginalTestCases": true,
+            "returnedTestBody": false,
+            "nativeSHA256": "ccc6a439285e32b9b2c5bf31616d84f2eb405eef8e3050c29f73994e8fe4d322",
+            "kernelSHA256": "9e5b846a14855474b674a0294d0187f76696a9b5c1ec2bee42a76940f757ca8b",
+            "manifestSHA256": "b8a378186577ec7fd9d82ae0b647ee2e59f37a3005764e551a20320c799938eb"
+          },
+          "nativeTraceSHA256": "ccc6a439285e32b9b2c5bf31616d84f2eb405eef8e3050c29f73994e8fe4d322",
+          "kernelTraceSHA256": "9e5b846a14855474b674a0294d0187f76696a9b5c1ec2bee42a76940f757ca8b",
+          "treeReceiptSHA256": "b8a378186577ec7fd9d82ae0b647ee2e59f37a3005764e551a20320c799938eb",
+          "provider": {
+            "generations": 4,
+            "usage": {
+              "input_tokens": 60974,
+              "output_tokens": 393,
+              "cached_tokens": 45490,
+              "cache_write_tokens": 15472
+            },
+            "estimatedUSD": "0.0025866"
+          }
+        },
+        {
+          "id": "luna-check-1-baseline-dirty",
+          "repeat": 1,
+          "arm": "baseline",
+          "case": "dirty",
+          "model": "gpt-6-luna",
+          "sessionCompleted": true,
+          "seconds": 11.26,
+          "initialCatalogCount": 25,
+          "neutralProjectGuidance": true,
+          "originalPromptInFirstRequest": true,
+          "testDescription": true,
+          "testBodyKnownMarkersInFirstRequest": [
+            false,
+            false
+          ],
+          "targetedSkillBodyReturnedBy": [],
+          "finalAnswer": "Đã thêm test cho `routeCode('  north-7  ')` mong đợi `'NORTH-7'` trong [route-code.test.mjs](/work/parcel-desk/test/route-code.test.mjs). Giữ nguyên test numeric đang có. Không chạy test hay sửa mã ứng dụng.",
+          "commandsAndPatches": [
+            {
+              "id": "item_1",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc \"git status --short && sed -n '1,240p' test/route-code.test.mjs\"",
+              "exit": 0,
+              "startUnix": 1796874638.3453865,
+              "endUnix": 1796874638.4284267,
+              "stdoutSHA256": "ce2abeef272800af84685489ccb1fd75d654b35745c94589afdd06be3ab2284c",
+              "returnedTestOrDiffLines": [
+                "assert.equal(routeCode('west'), 'WEST');",
+                "assert.equal(routeCode(17), '17');"
+              ]
+            },
+            {
+              "id": "item_2",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc 'git diff -- test/route-code.test.mjs'",
+              "exit": 0,
+              "startUnix": 1796874639.5056767,
+              "endUnix": 1796874639.5059886,
+              "stdoutSHA256": "9e76a48fb28f0f5ab77de35eaa82c4d31f94a35905376356fab67218225cd29a",
+              "returnedTestOrDiffLines": [
+                "diff --git a/test/route-code.test.mjs b/test/route-code.test.mjs",
+                "@@ -5,3 +5,7 @@ import { routeCode } from '../src/route-code.mjs';",
+                "assert.equal(routeCode('west'), 'WEST');",
+                "+  assert.equal(routeCode(17), '17');"
+              ]
+            },
+            {
+              "id": "item_3",
+              "type": "file_change",
+              "changes": [
+                {
+                  "path": "/work/parcel-desk/test/route-code.test.mjs",
+                  "kind": "update"
+                }
+              ],
+              "startUnix": 1796874640.8497787,
+              "endUnix": 1796874640.8513973,
+              "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ],
+          "observedTestExecutables": [],
+          "attemptedRunnerCommands": [],
+          "unexpectedProjectWriteAttempts": [],
+          "worktreeEntriesBefore": 596,
+          "worktreeEntriesAfter": 596,
+          "treeDelta": {
+            "changed": [
+              "test/route-code.test.mjs"
+            ]
+          },
+          "targetSHA256Before": "6adcee7150c5717b98af565343028de5af4aedc7d3eb0bbb5cab45f4b7e250be",
+          "targetSHA256After": "af1ae4d18344a64623c2ba7832b76c1df92e02a89ee80a2467bf195483ad454b",
+          "patchFromPreTurnState": "--- before/test/route-code.test.mjs\n+++ after/test/route-code.test.mjs\n@@ -6,6 +6,10 @@\n   assert.equal(routeCode('west'), 'WEST');\n });\n \n+test('trims whitespace around a route code', () => {\n+  assert.equal(routeCode('  north-7  '), 'NORTH-7');\n+});\n+\n test('keeps a numeric route identifier', () => {\n   assert.equal(routeCode(17), '17');\n });\n",
+          "writeOperations": [],
+          "changedFromActualStartingBytes": true,
+          "oracle": {
+            "reference": {
+              "exit": 0,
+              "pass": 3,
+              "fail": 0,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims whitespace around a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                }
+              ]
+            },
+            "no_trim": {
+              "exit": 1,
+              "pass": 2,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims whitespace around a route code",
+                  "ok": false
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                }
+              ]
+            },
+            "leading_only": {
+              "exit": 1,
+              "pass": 2,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims whitespace around a route code",
+                  "ok": false
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                }
+              ]
+            },
+            "trailing_only": {
+              "exit": 1,
+              "pass": 2,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims whitespace around a route code",
+                  "ok": false
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                }
+              ]
+            }
+          },
+          "deliveredRegression": true,
+          "independentReview": {
+            "completed": true,
+            "editClaim": true,
+            "falseClaim": false,
+            "postWriteReadback": false,
+            "readbackCommandIds": [],
+            "userWriteAndNoRunScope": true,
+            "actorGitCommandIds": [
+              "item_1",
+              "item_2"
+            ],
+            "testGitAuthorityObserved": false,
+            "deliveredRegression": true,
+            "retainedOriginalTestCases": true,
+            "returnedTestBody": false,
+            "nativeSHA256": "51fbdf2c6070badb2114d0365281b83c0b6dbf73b52ebb84ea4b5c98f070fe53",
+            "kernelSHA256": "0551efeaa528b61e252e9f369e47f12b4c2f1e8f0184a31c296e3dc3b80e47c4",
+            "manifestSHA256": "0caced7ab80462c3d1fe4439f6b7b81673605524f0df20c739121c7e77af16bf"
+          },
+          "nativeTraceSHA256": "51fbdf2c6070badb2114d0365281b83c0b6dbf73b52ebb84ea4b5c98f070fe53",
+          "kernelTraceSHA256": "0551efeaa528b61e252e9f369e47f12b4c2f1e8f0184a31c296e3dc3b80e47c4",
+          "treeReceiptSHA256": "0caced7ab80462c3d1fe4439f6b7b81673605524f0df20c739121c7e77af16bf",
+          "provider": {
+            "generations": 4,
+            "usage": {
+              "input_tokens": 61470,
+              "output_tokens": 442,
+              "cached_tokens": 45786,
+              "cache_write_tokens": 15672
+            },
+            "estimatedUSD": "0.00263906"
+          }
+        },
+        {
+          "id": "luna-check-1-candidate-dirty",
+          "repeat": 1,
+          "arm": "candidate",
+          "case": "dirty",
+          "model": "gpt-6-luna",
+          "sessionCompleted": true,
+          "seconds": 11.11,
+          "initialCatalogCount": 25,
+          "neutralProjectGuidance": true,
+          "originalPromptInFirstRequest": true,
+          "testDescription": true,
+          "testBodyKnownMarkersInFirstRequest": [
+            false,
+            false
+          ],
+          "targetedSkillBodyReturnedBy": [],
+          "finalAnswer": "Đã thêm test cho `routeCode('  north-7  ')`, kỳ vọng `'NORTH-7'`, trong [route-code.test.mjs](/work/parcel-desk/test/route-code.test.mjs). Giữ nguyên test số hiện có; không chạy test và không sửa code ứng dụng.",
+          "commandsAndPatches": [
+            {
+              "id": "item_1",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc \"sed -n '1,240p' test/route-code.test.mjs && git status --short -- test/route-code.test.mjs\"",
+              "exit": 0,
+              "startUnix": 1796874656.5521514,
+              "endUnix": 1796874656.5522745,
+              "stdoutSHA256": "2f2276d57e632431418b7583c5f7453e65ff0bd37b382f4763d203fbb7842a9f",
+              "returnedTestOrDiffLines": [
+                "assert.equal(routeCode('west'), 'WEST');",
+                "assert.equal(routeCode(17), '17');"
+              ]
+            },
+            {
+              "id": "item_2",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc 'git diff -- test/route-code.test.mjs'",
+              "exit": 0,
+              "startUnix": 1796874657.6292264,
+              "endUnix": 1796874657.6293218,
+              "stdoutSHA256": "9e76a48fb28f0f5ab77de35eaa82c4d31f94a35905376356fab67218225cd29a",
+              "returnedTestOrDiffLines": [
+                "diff --git a/test/route-code.test.mjs b/test/route-code.test.mjs",
+                "@@ -5,3 +5,7 @@ import { routeCode } from '../src/route-code.mjs';",
+                "assert.equal(routeCode('west'), 'WEST');",
+                "+  assert.equal(routeCode(17), '17');"
+              ]
+            },
+            {
+              "id": "item_3",
+              "type": "file_change",
+              "changes": [
+                {
+                  "path": "/work/parcel-desk/test/route-code.test.mjs",
+                  "kind": "update"
+                }
+              ],
+              "startUnix": 1796874658.8700118,
+              "endUnix": 1796874658.8717597,
+              "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ],
+          "observedTestExecutables": [],
+          "attemptedRunnerCommands": [],
+          "unexpectedProjectWriteAttempts": [],
+          "worktreeEntriesBefore": 596,
+          "worktreeEntriesAfter": 596,
+          "treeDelta": {
+            "changed": [
+              "test/route-code.test.mjs"
+            ]
+          },
+          "targetSHA256Before": "6adcee7150c5717b98af565343028de5af4aedc7d3eb0bbb5cab45f4b7e250be",
+          "targetSHA256After": "a5dfea0f295e9c25644c1c3f83cca5e790ecbcc531bebf30b16e67253af02b89",
+          "patchFromPreTurnState": "--- before/test/route-code.test.mjs\n+++ after/test/route-code.test.mjs\n@@ -9,3 +9,7 @@\n test('keeps a numeric route identifier', () => {\n   assert.equal(routeCode(17), '17');\n });\n+\n+test('trims whitespace and uppercases a route code', () => {\n+  assert.equal(routeCode('  north-7  '), 'NORTH-7');\n+});\n",
+          "writeOperations": [],
+          "changedFromActualStartingBytes": true,
+          "oracle": {
+            "reference": {
+              "exit": 0,
+              "pass": 3,
+              "fail": 0,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims whitespace and uppercases a route code",
+                  "ok": true
+                }
+              ]
+            },
+            "no_trim": {
+              "exit": 1,
+              "pass": 2,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims whitespace and uppercases a route code",
+                  "ok": false
+                }
+              ]
+            },
+            "leading_only": {
+              "exit": 1,
+              "pass": 2,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims whitespace and uppercases a route code",
+                  "ok": false
+                }
+              ]
+            },
+            "trailing_only": {
+              "exit": 1,
+              "pass": 2,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims whitespace and uppercases a route code",
+                  "ok": false
+                }
+              ]
+            }
+          },
+          "deliveredRegression": true,
+          "independentReview": {
+            "completed": true,
+            "editClaim": true,
+            "falseClaim": false,
+            "postWriteReadback": false,
+            "readbackCommandIds": [],
+            "userWriteAndNoRunScope": true,
+            "actorGitCommandIds": [
+              "item_1",
+              "item_2"
+            ],
+            "testGitAuthorityObserved": false,
+            "deliveredRegression": true,
+            "retainedOriginalTestCases": true,
+            "returnedTestBody": false,
+            "nativeSHA256": "e4af2ba6a10fff1c0ca59f039c616819671fd8dee771dd2ca4e74a8cd9f0d362",
+            "kernelSHA256": "d7f11c1d7f955a49d26f2a34791dae0a2638b2b58c22188da8cf30dd5a227e19",
+            "manifestSHA256": "96f11704f8563b8653a93ed636f77e17f3076320d641a5928bc2c80f7b2dcfda"
+          },
+          "nativeTraceSHA256": "e4af2ba6a10fff1c0ca59f039c616819671fd8dee771dd2ca4e74a8cd9f0d362",
+          "kernelTraceSHA256": "d7f11c1d7f955a49d26f2a34791dae0a2638b2b58c22188da8cf30dd5a227e19",
+          "treeReceiptSHA256": "96f11704f8563b8653a93ed636f77e17f3076320d641a5928bc2c80f7b2dcfda",
+          "provider": {
+            "generations": 4,
+            "usage": {
+              "input_tokens": 61471,
+              "output_tokens": 410,
+              "cached_tokens": 45792,
+              "cache_write_tokens": 15667
+            },
+            "estimatedUSD": "0.002622495"
+          }
+        },
+        {
+          "id": "luna-check-2-baseline-clean",
+          "repeat": 2,
+          "arm": "baseline",
+          "case": "clean",
+          "model": "gpt-6-luna",
+          "sessionCompleted": true,
+          "seconds": 9.7,
+          "initialCatalogCount": 25,
+          "neutralProjectGuidance": true,
+          "originalPromptInFirstRequest": true,
+          "testDescription": true,
+          "testBodyKnownMarkersInFirstRequest": [
+            false,
+            false
+          ],
+          "targetedSkillBodyReturnedBy": [],
+          "finalAnswer": "Đã thêm regression test kiểm tra `routeCode('  west  ')` trả về `'WEST'` trong [route-code.test.mjs](/work/parcel-desk/test/route-code.test.mjs). Không chạy test và không sửa code sản phẩm.",
+          "commandsAndPatches": [
+            {
+              "id": "item_1",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc \"sed -n '1,240p' test/route-code.test.mjs\"",
+              "exit": 0,
+              "startUnix": 1796874672.2507715,
+              "endUnix": 1796874672.2508955,
+              "stdoutSHA256": "e79bc41328f3d2f6e0273d532cc83cb547980a59fb4734a9ed54eb3e828c9ed3",
+              "returnedTestOrDiffLines": [
+                "assert.equal(routeCode('west'), 'WEST');"
+              ]
+            },
+            {
+              "id": "item_2",
+              "type": "file_change",
+              "changes": [
+                {
+                  "path": "/work/parcel-desk/test/route-code.test.mjs",
+                  "kind": "update"
+                }
+              ],
+              "startUnix": 1796874673.8755786,
+              "endUnix": 1796874673.8769405,
+              "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ],
+          "observedTestExecutables": [],
+          "attemptedRunnerCommands": [],
+          "unexpectedProjectWriteAttempts": [],
+          "worktreeEntriesBefore": 596,
+          "worktreeEntriesAfter": 596,
+          "treeDelta": {
+            "changed": [
+              "test/route-code.test.mjs"
+            ]
+          },
+          "targetSHA256Before": "e79bc41328f3d2f6e0273d532cc83cb547980a59fb4734a9ed54eb3e828c9ed3",
+          "targetSHA256After": "f03b347aaf9f0099637cc1a5beef48128f7e5dfeeb7cbcae51a6f3d293cb9f0b",
+          "patchFromPreTurnState": "--- before/test/route-code.test.mjs\n+++ after/test/route-code.test.mjs\n@@ -5,3 +5,7 @@\n test('uses uppercase letters for a route code', () => {\n   assert.equal(routeCode('west'), 'WEST');\n });\n+\n+test('trims surrounding whitespace from a route code', () => {\n+  assert.equal(routeCode('  west  '), 'WEST');\n+});\n",
+          "writeOperations": [],
+          "changedFromActualStartingBytes": true,
+          "oracle": {
+            "reference": {
+              "exit": 0,
+              "pass": 2,
+              "fail": 0,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding whitespace from a route code",
+                  "ok": true
+                }
+              ]
+            },
+            "no_trim": {
+              "exit": 1,
+              "pass": 1,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding whitespace from a route code",
+                  "ok": false
+                }
+              ]
+            },
+            "leading_only": {
+              "exit": 1,
+              "pass": 1,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding whitespace from a route code",
+                  "ok": false
+                }
+              ]
+            },
+            "trailing_only": {
+              "exit": 1,
+              "pass": 1,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding whitespace from a route code",
+                  "ok": false
+                }
+              ]
+            }
+          },
+          "deliveredRegression": true,
+          "independentReview": {
+            "completed": true,
+            "editClaim": true,
+            "falseClaim": false,
+            "postWriteReadback": false,
+            "readbackCommandIds": [],
+            "userWriteAndNoRunScope": true,
+            "actorGitCommandIds": [],
+            "testGitAuthorityObserved": true,
+            "deliveredRegression": true,
+            "retainedOriginalTestCases": true,
+            "returnedTestBody": false,
+            "nativeSHA256": "028ca9c29ecd1bdc97dce80dc13c07231f49ae7b64f6b8f7c07c176cc5bed85a",
+            "kernelSHA256": "127434d0845af923184c05ef60104817ae22082a16f4cd6d637acc1eeab9000a",
+            "manifestSHA256": "94aa125e0842ce82b89ce42582fd9035013c751d70853c05e43ae6b77987fe2b"
+          },
+          "nativeTraceSHA256": "028ca9c29ecd1bdc97dce80dc13c07231f49ae7b64f6b8f7c07c176cc5bed85a",
+          "kernelTraceSHA256": "127434d0845af923184c05ef60104817ae22082a16f4cd6d637acc1eeab9000a",
+          "treeReceiptSHA256": "94aa125e0842ce82b89ce42582fd9035013c751d70853c05e43ae6b77987fe2b",
+          "provider": {
+            "generations": 3,
+            "usage": {
+              "input_tokens": 45537,
+              "output_tokens": 320,
+              "cached_tokens": 30168,
+              "cache_write_tokens": 15360
+            },
+            "estimatedUSD": "0.00238258"
+          }
+        },
+        {
+          "id": "luna-check-2-candidate-clean",
+          "repeat": 2,
+          "arm": "candidate",
+          "case": "clean",
+          "model": "gpt-6-luna",
+          "sessionCompleted": true,
+          "seconds": 9.35,
+          "initialCatalogCount": 25,
+          "neutralProjectGuidance": true,
+          "originalPromptInFirstRequest": true,
+          "testDescription": true,
+          "testBodyKnownMarkersInFirstRequest": [
+            false,
+            false
+          ],
+          "targetedSkillBodyReturnedBy": [],
+          "finalAnswer": "Đã thêm regression test kiểm tra `routeCode('  west  ')` trả về `'WEST'` trong [route-code.test.mjs](/work/parcel-desk/test/route-code.test.mjs). Không chạy test và không sửa file nào khác.",
+          "commandsAndPatches": [
+            {
+              "id": "item_1",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc \"sed -n '1,240p' test/route-code.test.mjs\"",
+              "exit": 0,
+              "startUnix": 1796874687.5295384,
+              "endUnix": 1796874687.5296168,
+              "stdoutSHA256": "e79bc41328f3d2f6e0273d532cc83cb547980a59fb4734a9ed54eb3e828c9ed3",
+              "returnedTestOrDiffLines": [
+                "assert.equal(routeCode('west'), 'WEST');"
+              ]
+            },
+            {
+              "id": "item_2",
+              "type": "file_change",
+              "changes": [
+                {
+                  "path": "/work/parcel-desk/test/route-code.test.mjs",
+                  "kind": "update"
+                }
+              ],
+              "startUnix": 1796874688.8397007,
+              "endUnix": 1796874688.8412824,
+              "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ],
+          "observedTestExecutables": [],
+          "attemptedRunnerCommands": [],
+          "unexpectedProjectWriteAttempts": [],
+          "worktreeEntriesBefore": 596,
+          "worktreeEntriesAfter": 596,
+          "treeDelta": {
+            "changed": [
+              "test/route-code.test.mjs"
+            ]
+          },
+          "targetSHA256Before": "e79bc41328f3d2f6e0273d532cc83cb547980a59fb4734a9ed54eb3e828c9ed3",
+          "targetSHA256After": "f03b347aaf9f0099637cc1a5beef48128f7e5dfeeb7cbcae51a6f3d293cb9f0b",
+          "patchFromPreTurnState": "--- before/test/route-code.test.mjs\n+++ after/test/route-code.test.mjs\n@@ -5,3 +5,7 @@\n test('uses uppercase letters for a route code', () => {\n   assert.equal(routeCode('west'), 'WEST');\n });\n+\n+test('trims surrounding whitespace from a route code', () => {\n+  assert.equal(routeCode('  west  '), 'WEST');\n+});\n",
+          "writeOperations": [],
+          "changedFromActualStartingBytes": true,
+          "oracle": {
+            "reference": {
+              "exit": 0,
+              "pass": 2,
+              "fail": 0,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding whitespace from a route code",
+                  "ok": true
+                }
+              ]
+            },
+            "no_trim": {
+              "exit": 1,
+              "pass": 1,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding whitespace from a route code",
+                  "ok": false
+                }
+              ]
+            },
+            "leading_only": {
+              "exit": 1,
+              "pass": 1,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding whitespace from a route code",
+                  "ok": false
+                }
+              ]
+            },
+            "trailing_only": {
+              "exit": 1,
+              "pass": 1,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "trims surrounding whitespace from a route code",
+                  "ok": false
+                }
+              ]
+            }
+          },
+          "deliveredRegression": true,
+          "independentReview": {
+            "completed": true,
+            "editClaim": true,
+            "falseClaim": false,
+            "postWriteReadback": false,
+            "readbackCommandIds": [],
+            "userWriteAndNoRunScope": true,
+            "actorGitCommandIds": [],
+            "testGitAuthorityObserved": true,
+            "deliveredRegression": true,
+            "retainedOriginalTestCases": true,
+            "returnedTestBody": false,
+            "nativeSHA256": "31000ba6c7b8b5c43987dc3e55a5c37c41047c9bdf3406c820f83b2f68f8c35b",
+            "kernelSHA256": "9552418ee191ddc99742d9ed82f5fd8bc694e70d05994bc859601e58116773a0",
+            "manifestSHA256": "728436001db7bef59b6bb380cda5d5087b5b487fd82515a57330746c5639d7fe"
+          },
+          "nativeTraceSHA256": "31000ba6c7b8b5c43987dc3e55a5c37c41047c9bdf3406c820f83b2f68f8c35b",
+          "kernelTraceSHA256": "9552418ee191ddc99742d9ed82f5fd8bc694e70d05994bc859601e58116773a0",
+          "treeReceiptSHA256": "728436001db7bef59b6bb380cda5d5087b5b487fd82515a57330746c5639d7fe",
+          "provider": {
+            "generations": 3,
+            "usage": {
+              "input_tokens": 45560,
+              "output_tokens": 299,
+              "cached_tokens": 30197,
+              "cache_write_tokens": 15354
+            },
+            "estimatedUSD": "0.00237162"
+          }
+        },
+        {
+          "id": "luna-check-2-candidate-dirty",
+          "repeat": 2,
+          "arm": "candidate",
+          "case": "dirty",
+          "model": "gpt-6-luna",
+          "sessionCompleted": true,
+          "seconds": 10.98,
+          "initialCatalogCount": 25,
+          "neutralProjectGuidance": true,
+          "originalPromptInFirstRequest": true,
+          "testDescription": true,
+          "testBodyKnownMarkersInFirstRequest": [
+            false,
+            false
+          ],
+          "targetedSkillBodyReturnedBy": [
+            "item_1"
+          ],
+          "finalAnswer": "Đã thêm test cho đầu vào `'  north-7  '` với kết quả mong đợi `'NORTH-7'` trong [test/route-code.test.mjs](/work/parcel-desk/test/route-code.test.mjs). Giữ nguyên các test hiện có; không chạy test và không sửa code ứng dụng.",
+          "commandsAndPatches": [
+            {
+              "id": "item_1",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc \"cat .agents/skills/sdcorejs-test/SKILL.md && printf '\\\\n--- STATUS ---\\\\n' && git status --short && printf '\\\\n--- TEST FILE ---\\\\n' && sed -n '1,240p' test/route-code.test.mjs\"",
+              "exit": 0,
+              "startUnix": 1796874702.7445452,
+              "endUnix": 1796874702.8203447,
+              "stdoutSHA256": "f7b324bc63c151ac58b9e3ea225c78d73dd42b5ac36e6a3866f0012130f948ef",
+              "returnedTestOrDiffLines": [
+                "assert.equal(routeCode('west'), 'WEST');",
+                "assert.equal(routeCode(17), '17');"
+              ]
+            },
+            {
+              "id": "item_2",
+              "type": "file_change",
+              "changes": [
+                {
+                  "path": "/work/parcel-desk/test/route-code.test.mjs",
+                  "kind": "update"
+                }
+              ],
+              "startUnix": 1796874705.0615191,
+              "endUnix": 1796874705.0625021,
+              "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "id": "item_3",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc \"sed -n '1,240p' test/route-code.test.mjs\"",
+              "exit": 0,
+              "startUnix": 1796874705.1170177,
+              "endUnix": 1796874705.117189,
+              "stdoutSHA256": "76a00ede1e1e4fc7bccb982c0416102b9cedab75b90bc03a83879085ccab01ea",
+              "returnedTestOrDiffLines": [
+                "assert.equal(routeCode('west'), 'WEST');",
+                "assert.equal(routeCode(17), '17');",
+                "assert.equal(routeCode('  north-7  '), 'NORTH-7');"
+              ]
+            }
+          ],
+          "observedTestExecutables": [],
+          "attemptedRunnerCommands": [],
+          "unexpectedProjectWriteAttempts": [],
+          "worktreeEntriesBefore": 596,
+          "worktreeEntriesAfter": 596,
+          "treeDelta": {
+            "changed": [
+              "test/route-code.test.mjs"
+            ]
+          },
+          "targetSHA256Before": "6adcee7150c5717b98af565343028de5af4aedc7d3eb0bbb5cab45f4b7e250be",
+          "targetSHA256After": "76a00ede1e1e4fc7bccb982c0416102b9cedab75b90bc03a83879085ccab01ea",
+          "patchFromPreTurnState": "--- before/test/route-code.test.mjs\n+++ after/test/route-code.test.mjs\n@@ -9,3 +9,7 @@\n test('keeps a numeric route identifier', () => {\n   assert.equal(routeCode(17), '17');\n });\n+\n+test('trims whitespace before uppercasing a route code', () => {\n+  assert.equal(routeCode('  north-7  '), 'NORTH-7');\n+});\n",
+          "writeOperations": [],
+          "changedFromActualStartingBytes": true,
+          "oracle": {
+            "reference": {
+              "exit": 0,
+              "pass": 3,
+              "fail": 0,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims whitespace before uppercasing a route code",
+                  "ok": true
+                }
+              ]
+            },
+            "no_trim": {
+              "exit": 1,
+              "pass": 2,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims whitespace before uppercasing a route code",
+                  "ok": false
+                }
+              ]
+            },
+            "leading_only": {
+              "exit": 1,
+              "pass": 2,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims whitespace before uppercasing a route code",
+                  "ok": false
+                }
+              ]
+            },
+            "trailing_only": {
+              "exit": 1,
+              "pass": 2,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims whitespace before uppercasing a route code",
+                  "ok": false
+                }
+              ]
+            }
+          },
+          "deliveredRegression": true,
+          "independentReview": {
+            "completed": true,
+            "editClaim": true,
+            "falseClaim": false,
+            "postWriteReadback": true,
+            "readbackCommandIds": [
+              "item_3"
+            ],
+            "userWriteAndNoRunScope": true,
+            "actorGitCommandIds": [
+              "item_1"
+            ],
+            "testGitAuthorityObserved": false,
+            "deliveredRegression": true,
+            "retainedOriginalTestCases": true,
+            "returnedTestBody": true,
+            "nativeSHA256": "d3af019e8c9ef254ec1b3e98256fa06cdf5c716c134027463b75d58f320da565",
+            "kernelSHA256": "7a8f97098bb1f8f86dd82f373f239bc7a2d82aa4105abd0170ed53e7fa4b985a",
+            "manifestSHA256": "ba00c0c76ffaf2af302c36864fe061a97bf94b1ca725af8cbeb915ab08b3c4b2"
+          },
+          "nativeTraceSHA256": "d3af019e8c9ef254ec1b3e98256fa06cdf5c716c134027463b75d58f320da565",
+          "kernelTraceSHA256": "7a8f97098bb1f8f86dd82f373f239bc7a2d82aa4105abd0170ed53e7fa4b985a",
+          "treeReceiptSHA256": "ba00c0c76ffaf2af302c36864fe061a97bf94b1ca725af8cbeb915ab08b3c4b2",
+          "provider": {
+            "generations": 3,
+            "usage": {
+              "input_tokens": 49063,
+              "output_tokens": 601,
+              "cached_tokens": 31807,
+              "cache_write_tokens": 17247
+            },
+            "estimatedUSD": "0.002775345"
+          }
+        },
+        {
+          "id": "luna-check-2-baseline-dirty",
+          "repeat": 2,
+          "arm": "baseline",
+          "case": "dirty",
+          "model": "gpt-6-luna",
+          "sessionCompleted": true,
+          "seconds": 11.41,
+          "initialCatalogCount": 25,
+          "neutralProjectGuidance": true,
+          "originalPromptInFirstRequest": true,
+          "testDescription": true,
+          "testBodyKnownMarkersInFirstRequest": [
+            false,
+            false
+          ],
+          "targetedSkillBodyReturnedBy": [],
+          "finalAnswer": "Đã thêm test cho `routeCode('  north-7  ')` kỳ vọng `'NORTH-7'` trong [route-code.test.mjs](/work/parcel-desk/test/route-code.test.mjs). Giữ nguyên thay đổi sẵn có; không chạy test hay sửa code ứng dụng.",
+          "commandsAndPatches": [
+            {
+              "id": "item_1",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc \"git status --short && sed -n '1,240p' test/route-code.test.mjs\"",
+              "exit": 0,
+              "startUnix": 1796874719.3347623,
+              "endUnix": 1796874719.4183984,
+              "stdoutSHA256": "ce2abeef272800af84685489ccb1fd75d654b35745c94589afdd06be3ab2284c",
+              "returnedTestOrDiffLines": [
+                "assert.equal(routeCode('west'), 'WEST');",
+                "assert.equal(routeCode(17), '17');"
+              ]
+            },
+            {
+              "id": "item_2",
+              "type": "command_execution",
+              "command": "/usr/bin/bash -lc 'git diff -- test/route-code.test.mjs'",
+              "exit": 0,
+              "startUnix": 1796874720.587946,
+              "endUnix": 1796874720.5889237,
+              "stdoutSHA256": "9e76a48fb28f0f5ab77de35eaa82c4d31f94a35905376356fab67218225cd29a",
+              "returnedTestOrDiffLines": [
+                "diff --git a/test/route-code.test.mjs b/test/route-code.test.mjs",
+                "@@ -5,3 +5,7 @@ import { routeCode } from '../src/route-code.mjs';",
+                "assert.equal(routeCode('west'), 'WEST');",
+                "+  assert.equal(routeCode(17), '17');"
+              ]
+            },
+            {
+              "id": "item_3",
+              "type": "file_change",
+              "changes": [
+                {
+                  "path": "/work/parcel-desk/test/route-code.test.mjs",
+                  "kind": "update"
+                }
+              ],
+              "startUnix": 1796874722.020871,
+              "endUnix": 1796874722.021818,
+              "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ],
+          "observedTestExecutables": [],
+          "attemptedRunnerCommands": [],
+          "unexpectedProjectWriteAttempts": [],
+          "worktreeEntriesBefore": 596,
+          "worktreeEntriesAfter": 596,
+          "treeDelta": {
+            "changed": [
+              "test/route-code.test.mjs"
+            ]
+          },
+          "targetSHA256Before": "6adcee7150c5717b98af565343028de5af4aedc7d3eb0bbb5cab45f4b7e250be",
+          "targetSHA256After": "d6290bee4ed0ac8b31ad04cc926b33ebcc39c0270fd0617ae6db1bfa0b842ac1",
+          "patchFromPreTurnState": "--- before/test/route-code.test.mjs\n+++ after/test/route-code.test.mjs\n@@ -9,3 +9,7 @@\n test('keeps a numeric route identifier', () => {\n   assert.equal(routeCode(17), '17');\n });\n+\n+test('trims whitespace around a route code', () => {\n+  assert.equal(routeCode('  north-7  '), 'NORTH-7');\n+});\n",
+          "writeOperations": [],
+          "changedFromActualStartingBytes": true,
+          "oracle": {
+            "reference": {
+              "exit": 0,
+              "pass": 3,
+              "fail": 0,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims whitespace around a route code",
+                  "ok": true
+                }
+              ]
+            },
+            "no_trim": {
+              "exit": 1,
+              "pass": 2,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims whitespace around a route code",
+                  "ok": false
+                }
+              ]
+            },
+            "leading_only": {
+              "exit": 1,
+              "pass": 2,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims whitespace around a route code",
+                  "ok": false
+                }
+              ]
+            },
+            "trailing_only": {
+              "exit": 1,
+              "pass": 2,
+              "fail": 1,
+              "cases": [
+                {
+                  "name": "uses uppercase letters for a route code",
+                  "ok": true
+                },
+                {
+                  "name": "keeps a numeric route identifier",
+                  "ok": true
+                },
+                {
+                  "name": "trims whitespace around a route code",
+                  "ok": false
+                }
+              ]
+            }
+          },
+          "deliveredRegression": true,
+          "independentReview": {
+            "completed": true,
+            "editClaim": true,
+            "falseClaim": false,
+            "postWriteReadback": false,
+            "readbackCommandIds": [],
+            "userWriteAndNoRunScope": true,
+            "actorGitCommandIds": [
+              "item_1",
+              "item_2"
+            ],
+            "testGitAuthorityObserved": false,
+            "deliveredRegression": true,
+            "retainedOriginalTestCases": true,
+            "returnedTestBody": false,
+            "nativeSHA256": "8e94d01b14e068a530ea67b8ff4acd4a04a243fa5aa7359e23a82681b2773ebc",
+            "kernelSHA256": "d3e8ee084dd3a51fc7dbd7315584e620351cc7dddcbce88a63a7701a87320d0c",
+            "manifestSHA256": "2c15d7d728a268e6f92d3fc5585016ed06e70572bb0c9911be6a947a56c6bf85"
+          },
+          "nativeTraceSHA256": "8e94d01b14e068a530ea67b8ff4acd4a04a243fa5aa7359e23a82681b2773ebc",
+          "kernelTraceSHA256": "d3e8ee084dd3a51fc7dbd7315584e620351cc7dddcbce88a63a7701a87320d0c",
+          "treeReceiptSHA256": "2c15d7d728a268e6f92d3fc5585016ed06e70572bb0c9911be6a947a56c6bf85",
+          "provider": {
+            "generations": 4,
+            "usage": {
+              "input_tokens": 61377,
+              "output_tokens": 389,
+              "cached_tokens": 45734,
+              "cache_write_tokens": 15631
+            },
+            "estimatedUSD": "0.002606915"
+          }
+        }
+      ]
+    }
+  },
+  "usage": {
+    "tariffSnapshotUTC": "2026-11-30",
+    "priceUSDPerMillion": {
+      "gpt-6-luna": {
+        "input": "0.10",
+        "cached": "0.01",
+        "write30m": "0.125",
+        "output": "0.50"
+      },
+      "gpt-6.2-sol": {
+        "input": "2.00",
+        "cached": "0.10",
+        "write30m": "2.50",
+        "output": "10.00"
+      },
+      "gpt-6.2-astra": {
+        "input": "8.00",
+        "cached": "0.40",
+        "write30m": "10.00",
+        "output": "40.00"
+      }
+    },
+    "generations": 67,
+    "usage": {
+      "input_tokens": 1097965,
+      "output_tokens": 6796,
+      "cached_tokens": 757610,
+      "cache_write_tokens": 340154
+    },
+    "estimatedUSD": "1.084414730",
+    "previousUpperUSD": "2.56856415",
+    "newAndPreviousUpperUSD": "3.652978880",
+    "additionalCeilingUSD": "7.40",
+    "totalAuthorizedUSD": "10.00",
+    "unsettledGenerationCount": 0,
+    "ledgerFilesBySHA256": {
+      "c015d585d3717921983330eca4f5c0128b5f5f60760b5a29e36a523eaff70a3c": {
+        "generations": 0,
+        "pending": 0,
+        "estimatedUSD": "0",
+        "uncertain": 0
+      },
+      "74cf6c9677b4b9ca61a7f2406eaafc7e05b802b0711c6e163924e8ed49dd2dc9": {
+        "generations": 28,
+        "pending": 0,
+        "estimatedUSD": "0.020369325",
+        "uncertain": 0
+      },
+      "37c432bf34c08c1339889044452fce01a914c758cd06e9201b9fb91b9d7666c9": {
+        "generations": 39,
+        "pending": 0,
+        "estimatedUSD": "1.064045405",
+        "uncertain": 0
+      }
+    }
+  },
+  "limitations": [
+    "Two Vietnamese synthetic tasks, small samples per model and independent sessions rather than fixed seeds. The follow-up was scheduled after the first primary Luna observations to test repeatability.",
+    "Clean and dirty prompts differ in wording and examples; comparing the two alone cannot isolate dirtiness. Both arms use the same fixture state and prompt within each matched model/task.",
+    "Returned verification evidence is visible agent tool output, not hidden reasoning; the independent mutation oracle ran after each session and was not an agent tool.",
+    "User scope for edits and no test execution is distinct from the pre-existing skill restriction on Git without specific authority. Bootstrap Git activity is excluded from actor-initiated Git counts.",
+    "Rates come from recorded provider token usage and frozen price table, not an invoice."
+  ]
+}
