@@ -186,3 +186,75 @@ test('contact recipe and golden use the same proxy identity contract', async (t)
   }
   assert.match(recipe, /rateLimit\(`contact:\$\{ip\}`/u);
 });
+
+test('Next 16 route recipes await dynamic params before reading locale or slug', async () => {
+  for (const name of ['architecture-principles', ...['i18n', 'seo', 'init-site', 'pages-and-blocks', 'og-preview'].map(n => 'write-code/' + n)]) {
+    const source = await readFile(path.join(repoRoot, '_refs/nextjs/build-website', name + '.md'), 'utf8');
+    assert.doesNotMatch(source, /params:\s*\{|params\.(?:locale|slug)\b/u, name);
+    assert.match(source, /await params/u, name);
+  }
+});
+
+test('review probes accept both directive quotes and check only selected pages', async (t) => {
+  const root = await mkdtemp(path.join(tmpdir(), 'next-cache-probe-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const { writeFile } = await import('node:fs/promises');
+  const { spawnSync } = await import('node:child_process');
+  const pages = ['single', 'double', 'plain'].map(name => path.join(root, name + '.tsx'));
+  await Promise.all(["'use cache';", '"use cache";', '// "use cache"'].map((line, i) =>
+    writeFile(pages[i], `export default async function Page() {\n  ${line}\n  return null;\n}\n`)));
+  for (const name of ['review-code', 'review-performance']) {
+    const review = await readFile(path.join(repoRoot, '_refs/nextjs/build-website', name + '.md'), 'utf8');
+    const command = review.match(/node ([\w./-]*probe-page-cache\.mjs) "\$@"/u);
+    assert.ok(command, name + ' invokes the selected-page cache probe');
+    const run = (...files) => spawnSync(process.execPath, [path.join(repoRoot, command[1]), ...files], { encoding: 'utf8' });
+    assert.equal(run().stdout, '');
+    const result = run(...pages);
+    assert.equal(result.status, 0, result.stderr);
+    const lines = result.stdout.trimEnd().split(/\r?\n/u);
+    assert.equal(lines.length, pages.length);
+    for (const [i, file] of pages.entries()) {
+      assert.ok(lines[i].startsWith((i === 2 ? 'MISSING-CACHE: ' : 'CACHE: ') + file + ' ('), result.stdout);
+    }
+  }
+});
+
+test('cache components and the cache directive follow approved caching independently of i18n', async () => {
+  const { renderNextConfig } = await importRepoModule('_refs/nextjs/generator/next-config.mjs');
+  for (const profile of ['basic', 'standard', 'full', 'i18n']) {
+    assert.doesNotMatch(renderNextConfig(profile), /cacheComponents/u);
+    assert.match(renderNextConfig(profile, ['caching']), /cacheComponents: true/u);
+  }
+  const pageRecipe = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/pages-and-blocks.md'), 'utf8');
+  assert.doesNotMatch(pageRecipe, /^\s*['"]use cache['"]/mu);
+});
+
+for (const profile of ['contact', 'contact-i18n', 'caching']) {
+  test(`golden ${profile} renders the maintained Next.js recipe`, async (t) => {
+    const root = await mkdtemp(path.join(tmpdir(), 'next-recipe-'));
+    t.after(() => rm(root, { recursive: true, force: true }));
+    const output = path.join(root, 'site');
+    const { generateNextjsGoldenProject } = await importRepoModule('_refs/nextjs/generator/generate-golden-project.mjs');
+    await generateNextjsGoldenProject({ output, outputRoot: root, profile });
+    const file = (p) => readFile(path.join(output, p), 'utf8');
+    if (profile === 'caching') {
+      assert.match(await file('next.config.ts'), /cacheComponents: true/u);
+      assert.match(await file('src/app/page.tsx'), /'use cache';/u);
+      return;
+    }
+    const recipe = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/contact-form.md'), 'utf8');
+    const canonical = '_refs/nextjs/generator/contact-form-files.mjs';
+    assert.ok(recipe.includes(canonical), 'recipe and golden use the same renderer');
+    const { renderContactFormFiles } = await importRepoModule(canonical);
+    const localized = profile === 'contact-i18n';
+    for (const [name, expected] of Object.entries(await renderContactFormFiles({ i18n: localized }))) {
+      assert.equal(await file(name), expected, name);
+    }
+    const route = await file(localized ? 'src/app/[locale]/contact/page.tsx' : 'src/app/contact/page.tsx');
+    assert.match(route, /<ContactForm\b/u);
+    assert.match(await file('src/components/sections/contact-form.tsx'), /<form onSubmit=/u);
+    const adapter = await file('src/lib/contact-text.ts');
+    assert.equal(adapter.includes("from 'next-intl'"), localized);
+    assert.equal(Boolean(JSON.parse(await file('package.json')).dependencies['next-intl']), localized);
+  });
+}

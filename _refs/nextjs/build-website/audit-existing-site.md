@@ -109,7 +109,7 @@ Each check maps to one sub-skill from the build-website pack. The findings table
 | E2 | **i18n** `routing.ts` with `pathnames` (localized URLs) | `artifact.read`: search for `pathnames:` |
 | E3 | **i18n** Both `vi.json` + `en.json` exist | `artifact.read`: match both files |
 | E4 | **i18n** Keys symmetric (handled by `check:i18n` in Step 2) | from /tmp/audit-i18n.log |
-| F1 | **caching** `"use cache"` + `cacheLife` on pages | `artifact.read`: search `"use cache"` in `src/app/**/*.tsx` |
+| F1 | **caching** directive and lifetime on approved cache owners | Follow the selected-file probe in `review-performance.md` (NX-P5) |
 | F2 | **caching** On-demand revalidation route exists if content can change | `artifact.read`: match `src/app/api/revalidate/route.ts` |
 | G1 | **responsive** Tailwind mobile-first; no `lg:hidden md:hidden` blocking mobile nav | `artifact.read`: search `md:hidden\|lg:hidden` in `src/components/layout/` |
 | G2 | **responsive** `next/image` everywhere; no raw `<img>` | `artifact.read`: search `<img ` in `src/`; expected count 0 |
