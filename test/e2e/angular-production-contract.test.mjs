@@ -125,3 +125,41 @@ test('Angular policy keeps meaningful verification mandatory and admin/prototype
   assert.match(adminReference, /approved requirement|approved.*profile/iu);
   assert.doesNotMatch(adminReference.slice(0, 300), /\bALWAYS\b/u);
 });
+
+test('portal samples require explicit feature scope independently of seed data', async () => {
+  const { resolveAngularExecution } = await importRepoModule('_refs/angular/execution-contract.mjs');
+  const base = {
+    project_profile: 'core-ui-angular', execution_profile: 'developer', scope: 'application',
+    application: { repository_id: 'github.com/acme/portal' }, execution_host_repository_id: 'github.com/acme/portal',
+  };
+  assert.deepEqual(resolveAngularExecution(base).approved_optional_features, []);
+  assert.equal(resolveAngularExecution({ ...base, requested_optional_features: ['sample-entities'] }).status, 'blocked');
+  const sample = { ...base, requested_optional_features: ['sample-entities'], approved_optional_features: ['sample-entities'] };
+  assert.deepEqual(resolveAngularExecution(sample).approved_optional_features, ['sample-entities']);
+  assert.equal(resolveAngularExecution({ ...sample, requested_optional_features: ['sample-entities', 'seed-data'] }).status, 'blocked');
+});
+
+test('default portal shell has no sample dependency, route or menu entry', async () => {
+  const source = await readFile(path.join(repoRoot, '_refs/angular/templates/init-portal-templates.md'), 'utf8');
+  for (const heading of ['app.routes.ts', 'main.ts', 'layout.configuration.ts']) {
+    const section = source.split('\n## ' + heading + '\n')[1].split('\n## ')[0];
+    const example = section.match(/`{3}typescript\n([\s\S]*?)\n`{3}/u)[1];
+    const baseline = example.replace(/^[ \t]*\/\/ \{\{#SAMPLE_ENTITIES\}\}[\s\S]*?\/\/ \{\{\/SAMPLE_ENTITIES\}\}[^\n]*/gmu, '');
+    assert.doesNotMatch(baseline, /@sample|SampleModule|['"](?:\/?sample(?:\/|['"])|\.\.\/libs\/sample)/u, heading);
+    assert.match(example, /SAMPLE_ENTITIES/u, heading);
+  }
+});
+
+test('greenfield detail templates use the feature root', async () => {
+  for (const file of ['templates/screen-detail-component.md', 'write-code/screen-detail.md']) {
+    const source = await readFile(path.join(repoRoot, '_refs/angular', file), 'utf8');
+    assert.ok(source.includes('src/libs/<module>/features/<entity>/pages/detail/detail.component.ts'), file);
+  }
+});
+
+test('Core UI templates use the published directive name and the project-selected import prefix', async () => {
+  for (const name of ['entity-skeleton', 'reactive-form-templates', 'screen-list-component', 'screen-detail-component']) {
+    const source = await readFile(path.join(repoRoot, '_refs/angular/templates', name + '.md'), 'utf8');
+    assert.doesNotMatch(source, /from ['"]@sdcorejs\/angular\/|SdTabelCellDefDirective/u, name);
+  }
+});

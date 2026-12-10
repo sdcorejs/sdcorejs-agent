@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const files = {
@@ -15,6 +15,11 @@ const files = {
         lint: 'node scripts/lint.mjs',
       },
       dependencies: {
+        '<CORE_UI_PACKAGE_NAME>': '<CORE_VERSION>',
+        '@angular/animations': '20.3.27',
+        '@angular/cdk': '20.2.14',
+        '@angular/material': '20.2.14',
+        '@angular/material-date-fns-adapter': '20.2.14',
         '@angular/common': '20.3.27',
         '@angular/compiler': '20.3.27',
         '@angular/core': '20.3.27',
@@ -190,6 +195,7 @@ export const routes: Routes = [
   signal,
 } from '@angular/core';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+<CELL_IMPORTS>
 
 export type ScreenState = 'CREATE' | 'UPDATE' | 'DETAIL';
 export type RouteParams = Record<string, string | undefined>;
@@ -212,7 +218,7 @@ function createLineItem(tempId: string) {
 
 @Component({
   selector: 'app-root',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, SdTableCellDefDirective, SdSwitch],
   templateUrl: './app.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -240,6 +246,11 @@ export class App {
     }));
   });
 
+  readonly activated = signal(false);
+  onToggleActivation(item: { isActivated: boolean }): void {
+    this.activated.set(item.isActivated);
+  }
+
   setState(state: ScreenState): void {
     this.state.set(state);
   }
@@ -252,6 +263,7 @@ export class App {
 `,
   'src/app/app.html': `<main>
   <h1>{{ pageTitle() }}</h1>
+  <ACTIVATION_CELL>
 
   @if (state() === 'DETAIL') {
     <p data-testid="mode">Read-only detail</p>
@@ -272,6 +284,10 @@ export class App {
 </main>
 `,
   'src/app/app.spec.ts': `import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { ViewContainerRef } from '@angular/core';
+import { SdTableCellDefDirective } from '<CORE_UI_PACKAGE_NAME>/components/table';
+import { SdSwitch } from '<CORE_UI_PACKAGE_NAME>/forms/switch';
 import { App, backSegments, resolveRouteId } from './app';
 
 describe('generated Angular golden app', () => {
@@ -289,6 +305,23 @@ describe('generated Angular golden app', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('h1').textContent).toContain('Product details');
     expect(fixture.nativeElement.querySelector('[data-testid="mode"]')).not.toBeNull();
+  });
+
+  it('renders the canonical activation cell with the installed Core UI directive and switch', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const anchor = fixture.debugElement.queryAllNodes(By.directive(SdTableCellDefDirective))[0];
+    const cell = anchor.injector.get(SdTableCellDefDirective);
+    expect(cell.sdTableCellDef()).toBe('isActivated');
+    const view = anchor.injector.get(ViewContainerRef).createEmbeddedView(cell.templateRef, {
+      item: { isActivated: true, editable: false },
+      column: { field: 'isActivated', type: 'boolean', title: 'Active' }, autoId: 'activation',
+    });
+    view.detectChanges();
+    const control = fixture.debugElement.query(By.directive(SdSwitch)).injector.get(SdSwitch);
+    expect(control.model()).toBeTrue();
+    expect(control.disabled()).toBeTrue();
+    expect(fixture.nativeElement.querySelector('sd-switch')).not.toBeNull();
   });
 
   it('uses route-id fallback and state-specific back segments', () => {
@@ -359,7 +392,21 @@ export async function generateAngularGoldenProject({ output, outputRoot, force =
   if (force) {
     throw new Error('force overwrite is intentionally unsupported for the golden generator');
   }
-  for (const [relativeFile, content] of Object.entries(files)) {
+  const [coreVersion, screenList] = await Promise.all([
+    readFile(new URL('../core-version.md', import.meta.url), 'utf8'),
+    readFile(new URL('../templates/screen-list-component.md', import.meta.url), 'utf8'),
+  ]);
+  const corePackage = coreVersion.match(/^- packageName: `([^`]+)`/mu)?.[1];
+  const version = coreVersion.match(/^- currentVersion: `([^`]+)`/mu)?.[1];
+  const activationCell = screenList.match(/<ng-template sdTableCellDef="isActivated"[\s\S]*?<\/ng-template>/u)?.[0];
+  const cellImports = screenList.match(/^import [^\n]+ from '<CORE_UI_PACKAGE_NAME>\/(?:components\/table|forms\/switch)';$/gmu);
+  if (!corePackage || !version || !activationCell || cellImports?.length !== 2) {
+    throw new Error('Missing Core UI package pin, activation cell, or its imports in the canonical Angular references');
+  }
+  for (const [relativeFile, template] of Object.entries(files)) {
+    const content = template.replace('<ACTIVATION_CELL>', () => activationCell)
+      .replace('<CELL_IMPORTS>', () => cellImports.join('\n'))
+      .replaceAll('<CORE_UI_PACKAGE_NAME>', corePackage).replaceAll('<CORE_VERSION>', version);
     const target = path.join(resolvedOutput, relativeFile);
     await mkdir(path.dirname(target), { recursive: true });
     await writeFile(target, content, { encoding: 'utf8', flag: 'wx' });
@@ -368,6 +415,7 @@ export async function generateAngularGoldenProject({ output, outputRoot, force =
     project_root: resolvedOutput,
     files: Object.keys(files).sort(),
     angular_version: '20.3.27',
+    cell_template: 'templates/screen-list-component.md',
     fixture_kind: 'generated-real-angular',
   };
 }
