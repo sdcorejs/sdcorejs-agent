@@ -22,12 +22,12 @@ Product maintains requirements, traceability and delivery evidence. It does not 
 
 ## When to Use
 
-A ticket key identifies a source. A deadline tells you when it is needed. If the deliverable is unclear, the first action is a direct clarification: ask the user which output they need and stop. Leave the Product mode unset in the route as well as in the reply. Choose a mode and read the ticket once the user names the deliverable. For an explicit request, use the matching row directly. Resolve `_refs` from the pack root and `..` from this skill file. A `#` suffix names the heading. Ticket keys identify sources without granting write permission.
+A ticket key identifies a source. A deadline tells you when it is needed. If the deliverable is unclear, the first action is a direct clarification: ask the user which output they need and stop. Leave the Product mode unset in the route as well as in the reply. Once the user names the deliverable, follow the matching row’s first operation. An explicit request goes straight to that row. Resolve `_refs` from the pack root and `..` from this skill file. A `#` suffix names the heading. Ticket keys identify sources without granting write permission.
 
 | Mode | Example request | First outcome |
 |---|---|---|
 | Intake | Capture the new ticket and its proposed criteria | Immutable sanitized snapshot, local assets and conflicts |
-| Refresh | Compare the saved snapshot with today's ticket | New snapshot and source delta when the source changed |
+| Refresh | Compare the saved snapshot with today's ticket | Open `../_refs/product/ticket-intake.md#Refresh and conflicts` to compare revisions and report the source delta. |
 | Delivery | Prepare a ticket evidence comment | Exact update plan, evidence and readback after an authorized write |
 | Seed | Draft the first PRD for this approved story | PO documents and ledger or a chosen compact preview |
 | Update | Revise the existing PRD after a plan change | Updated documents and implementation/test mapping |
