@@ -158,7 +158,7 @@ function escapeHtml(s: string): string {
 
 Create `src/lib/rate-limit.ts` — a simple in-memory IP bucket. The full implementation lives in `_refs/nextjs/build-website/contact-form-refs.md` ("Rate limiter") — copy it from there. For production with multiple instances, swap for Upstash Redis (`@upstash/ratelimit`).
 
-Copy [the client identity helper](_refs/nextjs/build-website/contact-client-ip.mjs) to `src/lib/contact-client-ip.mjs`. By default all submissions share one `unknown` bucket. Set the server-side `CONTACT_TRUSTED_PROXY=1` only when the origin accepts traffic exclusively from the trusted ingress and that ingress strips incoming `X-Contact-Client-IP` and overwrites it with one IP derived from trusted platform metadata or the connection it accepted. Keep the setting unset for direct or mixed ingress. Missing, malformed and multi-value identities share the fallback bucket.
+Copy [the client identity helper](../contact-client-ip.mjs) to `src/lib/contact-client-ip.mjs`. By default all submissions share one `unknown` bucket. Set the server-side `CONTACT_TRUSTED_PROXY=1` only when the origin accepts traffic exclusively from the trusted ingress and that ingress strips incoming `X-Contact-Client-IP` and overwrites it with one IP derived from trusted platform metadata or the connection it accepted. Keep the setting unset for direct or mixed ingress. Missing, malformed and multi-value identities share the fallback bucket.
 
 ### Step 5 — API route
 

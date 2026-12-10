@@ -146,9 +146,13 @@ test('contact recipe and golden use the same proxy identity contract', async (t)
     assert.equal(clientIp(headers, '1'), 'unknown');
   }
   const helperPath = '_refs/nextjs/build-website/contact-client-ip.mjs';
-  const recipe = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/contact-form.md'), 'utf8');
+  const recipePath = path.join(repoRoot, '_refs/nextjs/build-website/write-code/contact-form.md');
+  const recipe = await readFile(recipePath, 'utf8');
   const route = await readFile(path.join(output, 'src/app/api/contact/route.ts'), 'utf8');
-  assert.ok(recipe.includes(helperPath), 'recipe renders the shared helper');
+  const link = recipe.match(/\[the client identity helper\]\(([^)]+)\)/u);
+  assert.ok(link, 'recipe links to the shared identity helper');
+  assert.equal(path.resolve(path.dirname(recipePath), link[1]), path.join(repoRoot, helperPath),
+    'the link must open the shared helper from the recipe directory');
   assert.equal(await readFile(path.join(output, 'src/lib/contact-client-ip.mjs'), 'utf8'),
     await readFile(path.join(repoRoot, helperPath), 'utf8'));
   for (const source of [recipe, route]) {
