@@ -30,6 +30,13 @@ function mirrorRefProblems(text, skillDir) {
     if (!/^[A-Za-z0-9<{*]/u.test(match[1])) continue; // a mention such as "contains `_refs/`" is not a path
     const prefix = text.slice(Math.max(0, match.index - 9), match.index);
     if (prefix.endsWith('>/')) continue; // anchored by an explicit placeholder root such as <skill-pack-root>/_refs/
+    const tail = text.slice(match.index + match[0].length);
+    const scopeExample = (ref === '**' && tail.startsWith('`')) ||
+      (ref === 'orchestration/' && /^`[ \t]*->[ \t]*`orchestration`/u.test(tail));
+    if (scopeExample) {
+      if (prefix.endsWith('../')) problems.push(`Repository scope was rewritten: ${ref}`);
+      continue;
+    }
     if (!prefix.endsWith('../../') || prefix.endsWith('../../../')) {
       problems.push(`\`_refs/${ref}\` is not written as ../../_refs/ (found "${prefix.slice(-6)}")`);
       continue;
@@ -52,13 +59,15 @@ test('case-mirror-refs-rewritten: plugin and .claude mirrors write every _refs p
 
 test('case-mirror-refs-resolve: concrete references resolve from the SKILL.md directory and templated ones keep the prefix', () => {
   let concrete = 0; let templated = 0;
-  for (const file of mirrorFiles()) {
-    for (const match of read(file).matchAll(/\.\.\/\.\.\/_refs\/([A-Za-z0-9_./<>{}*-]+)/gu)) {
+  const codexFiles = skillNames().map(name => `codex/skills/${name}/SKILL.md`);
+  for (const file of [...mirrorFiles(), ...codexFiles]) {
+    const refsRoot = file.startsWith('codex/') ? '../_refs' : '../../_refs';
+    for (const match of read(file).matchAll(/(?:\.\.\/)+_refs\/([A-Za-z0-9_./<>{}*-]+)/gu)) {
       const ref = match[1].replace(/[.:,;]+$/u, '');
       if (ref === '') continue;
       if (TEMPLATED.test(ref)) { templated += 1; continue; }
       concrete += 1;
-      assert.ok(existsSync(path.resolve(ROOT, path.dirname(file), '../../_refs', ref)), `${file}: ../../_refs/${ref}`);
+      assert.ok(existsSync(path.resolve(ROOT, path.dirname(file), refsRoot, ref)), `${file}: ${refsRoot}/${ref}`);
     }
   }
   assert.ok(concrete > 400, `concrete references checked: ${concrete}`);
@@ -78,6 +87,35 @@ function bootstrapContext(env, plugin = path.join(ROOT, 'plugin')) {
   const output = JSON.parse(result.stdout);
   return output.additional_context ?? output.hookSpecificOutput?.additionalContext ?? output.additionalContext;
 }
+
+test('installed repo scope examples remain rooted while package references resolve', () => {
+  for (const layout of [...CLAUDE_LAYOUTS, 'codex/skills']) {
+    const explore = read(`${layout}/sdcorejs-explore/SKILL.md`);
+    const git = read(`${layout}/sdcorejs-git/SKILL.md`);
+    assert.ok(explore.includes('source `skills/**`, `_refs/**`'), layout);
+    assert.ok(git.includes('`_refs/orchestration/` -> `orchestration`'), layout);
+    const prefix = layout === 'codex/skills' ? '../' : '../../';
+    assert.ok(explore.includes(prefix + '_refs/shared/runtime-protocols.md'), layout);
+  }
+});
+
+test('simplify advertises refactoring intent and bootstrap supplies its own before-code rule', t => {
+  for (const layout of [...CLAUDE_LAYOUTS, 'codex/skills']) {
+    const desc = parseYaml(read(`${layout}/sdcorejs-simplify/SKILL.md`).split('---')[1]).description;
+    assert.match(desc, /^Use.{0,25}simplify.*refine.*clean up.*changed code/i);
+  }
+  const isolated = mkdtempSync(path.join(tmpdir(), 'sdcorejs bootstrap '));
+  t.after(() => rmSync(isolated, { recursive: true, force: true }));
+  cpSync(path.join(ROOT, 'plugin/hooks'), path.join(isolated, 'hooks'), { recursive: true });
+  cpSync(path.join(ROOT, 'plugin/skills/sdcorejs-using-skills'), path.join(isolated, 'skills/sdcorejs-using-skills'), { recursive: true });
+  const completeCatalogEntry = parseYaml(read('plugin/skills/sdcorejs-simplify/SKILL.md').split('---')[1]).description;
+  for (const context of [bootstrapContext(process.env), bootstrapContext(process.env, isolated)]) {
+    assert.equal(context.includes(completeCatalogEntry), false, 'discovery description was injected at startup');
+    assert.equal(context.match(/Before editing production code, trace callers and tests/gu)?.length, 1);
+    assert.match(context, /Keep and rerun existing tests/u);
+    assert.match(context, /Reuse compatible behavior in the narrowest owner/u);
+  }
+});
 
 function assertBootstrapRefs(context, plugin) {
   // Windows TEMP may contain an 8.3 alias; the hook emits the native long path.

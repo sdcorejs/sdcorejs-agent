@@ -247,6 +247,8 @@ test('real archives carry tag versions, all public skills and refs, without auth
     ? execFileSync(process.env.ComSpec || 'cmd.exe', ['/d', '/c', 'hooks\\run-hook.cmd', 'session-start'], hookOptions)
     : execFileSync('sh', ['hooks/run-hook.cmd', 'session-start'], hookOptions);
   assert.match(bootstrap, /sdcorejs-using-skills/);
+  assert.deepEqual(readFileSync(path.join(claudeRoot, 'hooks/session-start.mjs')), readFileSync(path.join(root, '_refs/harness/session-start.mjs.tpl')));
+  assert.equal(bootstrap.match(/Before editing production code, trace callers and tests/gu)?.length, 1);
   testTarballInstallation(work, path.join(work, 'first', 'sdcorejs-agent-1.0.0.tgz'));
   assert.deepEqual(readFileSync(path.join(root, 'package.json')), before);
   assert.equal(execFileSync('tar', ['-tzf', path.join(work, 'first', 'sdcorejs-agent-1.0.0.tgz')], { encoding: 'utf8' }).split(/\r?\n/).filter(file => file.endsWith('/SKILL.md')).length, 25);
@@ -475,23 +477,30 @@ test('Claude install documentation survives tagged ZIP staging and stale package
   assert.throws(() => buildRelease({ root: repo, tag, out: path.join(work, 'drift'), preview: true }), /documentation.*out of sync/iu);
 });
 
-test('Claude install documentation drift is found and repaired by the mirror generator', { skip: sourceCheckoutSkip(root) }, (t) => {
+test('Claude install documentation and startup hook drift are found and repaired by the mirror generator', { skip: sourceCheckoutSkip(root) }, (t) => {
   const repo = temporary();
   t.after(() => rmSync(repo, { recursive: true, force: true }));
   git(repo, 'clone', '--quiet', '--shared', root, '.');
-  for (const file of ['scripts/sync-skills.mjs', 'scripts/release.mjs', 'scripts/release-claude-readme.md', 'CHANGELOG.md']) {
+  for (const file of ['scripts/sync-skills.mjs', 'scripts/release.mjs', 'scripts/release-claude-readme.md', '_refs/harness/session-start.mjs.tpl', '_refs/harness/skill-resource-paths.mjs', 'CHANGELOG.md']) {
     cpSync(path.join(root, file), path.join(repo, file));
   }
   const sync = (...args) => spawnSync(process.execPath, ['scripts/sync-skills.mjs', ...args], { cwd: repo, encoding: 'utf8' });
   const generated = sync();
   assert.equal(generated.status, 0, generated.stderr);
   const target = path.join(repo, 'plugin/CHANGELOG.md');
+  const hook = path.join(repo, 'plugin/hooks/session-start.mjs');
+  const expectedHook = readFileSync(path.join(repo, '_refs/harness/session-start.mjs.tpl'));
+  assert.deepEqual(readFileSync(hook), expectedHook);
+  writeFileSync(hook, '// stale isolated hook fixture');
   writeFileSync(target, 'edited in this isolated mirror fixture');
   const drift = sync('--check');
   assert.equal(drift.status, 1);
   assert.match(drift.stderr, /plugin\/CHANGELOG\.md is OUT OF SYNC/u);
+  assert.match(drift.stderr, /plugin\/hooks\/session-start\.mjs is OUT OF SYNC/u);
+  assert.equal(readFileSync(hook, 'utf8'), '// stale isolated hook fixture');
   assert.equal(readFileSync(target, 'utf8'), 'edited in this isolated mirror fixture');
   assert.equal(sync('--clean').status, 0);
   assert.deepEqual(readFileSync(target), readFileSync(path.join(repo, 'CHANGELOG.md')));
+  assert.deepEqual(readFileSync(hook), expectedHook);
   assert.equal(sync('--check').status, 0);
 });
