@@ -14,7 +14,7 @@ function parseArgs(argv) {
     const arg = argv[index];
     if (arg === '--force') options.force = true;
     else if (arg === '--read-only') options.readOnly = true;
-    else if (arg === '--profile' || arg === '--output' || arg === '--output-root') {
+    else if (arg === '--profile' || arg === '--auth-mode' || arg === '--output' || arg === '--output-root') {
       const value = argv[index + 1];
       if (!value || value.startsWith('--')) throw new Error(`Missing value for ${arg}`);
       options[arg.slice(2).replace(/-([a-z])/gu, (_, letter) => letter.toUpperCase())] = value;
@@ -29,7 +29,7 @@ function parseArgs(argv) {
 
 export async function generateProject(rawOptions) {
   const contract = await loadContract();
-  const resolvedProfile = resolveProfile(contract, rawOptions.profile);
+  const resolvedProfile = resolveProfile(contract, rawOptions.profile, rawOptions.authMode);
   const output = path.resolve(rawOptions.output);
   const outputRoot = path.resolve(rawOptions.outputRoot || path.dirname(output));
   assertWithin(outputRoot, output, 'output');
