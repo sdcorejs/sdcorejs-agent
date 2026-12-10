@@ -1,6 +1,6 @@
 import { readPublishedContract as readFile } from './support/published-contract.mjs';
 import assert from 'node:assert/strict';
-import { } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 
 import { buildPortableHandoff } from '../../_refs/harness/communication-economy.mjs';
@@ -412,9 +412,16 @@ test('validation authority accepts recorded session delegation without inventing
     { approved_by: 'invented-reviewer' }, { approval_source: 'assumed-delegation' },
   ]) {
     const invalid = structuredClone(coverage);
-    invalid.approved_artifact = createApprovedArtifact({
-      metadata: { ...delegatedMetadata, ...override }, body: coverage.approved_artifact.body,
-    });
+    const invalidMetadata = { ...delegatedMetadata, ...override };
+    assert.throws(() => createApprovedArtifact({ metadata: invalidMetadata, body: coverage.approved_artifact.body }),
+      /approval_source|instruction_reference|document_review_performed|approved_by/u);
+    // Old writers could seal these records. Verify the consumer still rejects a
+    // matching v1 hash, even when reading an existing snapshot from disk.
+    delete invalidMetadata.approval_hash;
+    const metadata = Object.fromEntries(Object.keys(invalidMetadata).sort().map(key => [key, invalidMetadata[key]]));
+    const body = coverage.approved_artifact.body;
+    const hash = createHash('sha256').update(JSON.stringify({ body, metadata })).digest('hex');
+    invalid.approved_artifact = { body, metadata: { ...metadata, approval_hash: `sha256:v1:${hash}` } };
     const rejected = validateValidationMap([validationRow()], { decision_coverage: invalid });
     assert.ok(codes(rejected).includes('DECISION_COVERAGE_APPROVAL_INVALID'), JSON.stringify(override));
   }

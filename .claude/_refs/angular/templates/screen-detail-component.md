@@ -6,7 +6,7 @@ The screen-detail reference pack [`screen-detail.md`](../write-code/screen-detai
 (loaded on demand by the `sdcorejs-angular` orchestrator) owns all three route
 states (CREATE / UPDATE / DETAIL) plus overall form orchestration in one
 route/page shell. The common greenfield path is
-`src/libs/<module>/<entity>/pages/detail/detail.component.ts`; preserve a
+`src/libs/<module>/features/<entity>/pages/detail/detail.component.ts`; preserve a
 different detected project convention.
 
 This file supplies the literal shell/state templates. When the approved
@@ -65,13 +65,13 @@ Derived flags such as `isDetail`, `canSave`, titles, and tab color must be `comp
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, computed, signal, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { SdPageComponent, SdPermissionDirective } from '@sdcorejs/angular/modules';
-import { SdButton, SdTabComponent } from '@sdcorejs/angular/components';
+import { SdPageComponent, SdPermissionDirective } from '<CORE_UI_PACKAGE_NAME>/modules';
+import { SdButton, SdTabComponent } from '<CORE_UI_PACKAGE_NAME>/components';
 import {
   SdInput, SdInputNumber, SdDate, SdDatetime,
   SdSelect, SdSwitch, SdTextarea, SdUploadFile,
-} from '@sdcorejs/angular/forms';
-import { SdLoadingService, SdNotifyService } from '@sdcorejs/angular/services';
+} from '<CORE_UI_PACKAGE_NAME>/forms';
+import { SdLoadingService, SdNotifyService } from '<CORE_UI_PACKAGE_NAME>/services';
 import { {{ entityPascal }}DTO, {{ entityPascal }}SaveReq } from '../../services/{{ entityKebab }}.model';
 import { {{ entityPascal }}Service } from '../../services/{{ entityKebab }}.service';
 ```
@@ -79,7 +79,7 @@ import { {{ entityPascal }}Service } from '../../services/{{ entityKebab }}.serv
 When a detail screen has a child collection/table, add the table imports only after the Core UI docs confirm this project's table API:
 
 ```typescript
-import { SdTable, SdTableCellDefDirective, type SdTableOption } from '@sdcorejs/angular/components/table';
+import { SdTable, SdTableCellDefDirective, type SdTableOption } from '<CORE_UI_PACKAGE_NAME>/components/table';
 ```
 
 When the shell stores loaded entity data outside a signal, inject `ChangeDetectorRef`:

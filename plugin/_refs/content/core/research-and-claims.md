@@ -14,7 +14,7 @@ Maintain a compact claim ledger only when it helps: claim, type, source,
 verification date, scope/conditions, supported wording and unresolved gap.
 Types: verified fact, user-supplied fact, personal experience, opinion, inference,
 marketing comparison, customer quote, platform limit and account observation.
-User-supplied facts are attributed as supplied, not independently verified.
+For an ordinary user-supplied fact, keep kind `fact`, set `review_status: user-supplied` in its evidence, and capture the source, supporting excerpt and whether its scope matches. Render `retain-as-attributed` with attribution. Comparisons, testimonials and platform claims still require their own checks.
 
 For external facts prefer primary/current sources. A URL is not proof until its
 relevant passage is read. Benchmark comparisons need versions, workload,

@@ -2,6 +2,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { fileURLToPath } from 'node:url';
+import { rewritePackageRefs } from '../../../_refs/harness/skill-resource-paths.mjs';
 import { assessReadOnlyOpportunity } from '../../../_refs/orchestration/parallel-protocol.mjs';
 
 const STOP_WORDS = new Set([
@@ -634,7 +635,9 @@ function diagnoseCodexMirror(skills) {
     for (const error of skill.frontmatterErrors) diagnostics.push(`codex/skills:${skill.path}: ${error}`);
     const extraKeys = skill.frontmatterKeys.filter((key) => !['name', 'description', 'metadata'].includes(key));
     if (extraKeys.length > 0) diagnostics.push(`codex/skills:${skill.path}: unsupported frontmatter keys ${extraKeys.join(',')}`);
-    if (/(^|[^./])_refs\//.test(skill.text)) diagnostics.push(`codex/skills:${skill.path}: unresolved repo-root _refs path`);
+    if (rewritePackageRefs(skill.text, '../') !== skill.text) {
+      diagnostics.push(`codex/skills:${skill.path}: incorrect _refs path for a package resource or repository scope`);
+    }
   }
   return diagnostics;
 }

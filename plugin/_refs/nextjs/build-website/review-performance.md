@@ -130,19 +130,13 @@ Severity:
 
 ## NX-P5: ISR / cache strategy
 
-Each page should declare `"use cache"` + `cacheLife({ revalidate: 1800 })` (default from the `caching` pack).
+Run this probe with the approved cache-owner files as positional arguments in the target repository. Resolve the script path against the installed skill pack. Omit static pages, request-specific pages and pages that delegate caching to a loader. With no selected files the probe produces no findings.
 
 ```bash
-find src/app -name 'page.tsx' | while read f; do
-  hasUseCache=$(grep -c '"use cache"' "$f")
-  hasLife=$(grep -c 'cacheLife' "$f")
-  echo "$f: use cache=$hasUseCache life=$hasLife"
-done
+node _refs/nextjs/build-website/probe-page-cache.mjs "$@"
 ```
 
-Severity:
-- **Important**: page without `"use cache"` (rebuilds on every request)
-- **Minor**: page with non-default revalidate (intentional but worth flagging)
+Check the reported lifetime against the approved freshness window.
 
 ## NX-P6: Third-party script weight
 

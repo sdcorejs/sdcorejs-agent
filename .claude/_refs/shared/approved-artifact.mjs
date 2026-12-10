@@ -133,6 +133,43 @@ export function validateApprovedWriteScope(
   };
 }
 
+// These receipts have their own producer and consumer contracts. Their issuer
+// labels must never authorize a spec, architecture decision, or execution plan.
+const RECEIPT_SOURCES = new Map([
+  ['convergence-result:v1', ['canonical-convergence-evaluator']],
+  ['repair-repository-snapshot:v1', ['trusted-repository-snapshot']],
+  ['repair-review-assessment:v1', ['independent-review-verifier']],
+  ['repair-command-receipt:v1', ['trusted-command-runner']],
+  ['repair-approval:v1', ['user-approved-migration-decision', 'user-approved-repair-authority']],
+  ['skill-authoring-approval:v1', ['user-approved-skill-trigger', 'user-approved-skill-ceiling']],
+  ['skill-authoring-live-run:v1', ['provider-execution-receipt']],
+  ['skill-authoring-live-approval:v1', ['user-approved-live-agent-evaluation']],
+]);
+
+function validateApprovalSource(metadata) {
+  const { artifact_kind: kind, contract_id: contract, approval_source: source } = metadata;
+  let allowed = ['explicit-user-choice'];
+  if (kind === 'plan' && contract === 'decision-coverage:v1') {
+    allowed = ['user-approved-decision-coverage', 'delegated-session-scope'];
+  } else if (['spec', 'architecture', 'plan'].includes(kind)) {
+    allowed = ['explicit-user-choice', 'delegated-session-scope'];
+  } else if (kind === 'release-evidence' && RECEIPT_SOURCES.has(contract)) {
+    allowed = RECEIPT_SOURCES.get(contract);
+  }
+  if (!allowed.includes(source)) {
+    throw new TypeError(`unsupported approval_source for ${kind} (${contract}): ${source}`);
+  }
+  if (source === 'delegated-session-scope') {
+    requiredString(metadata, 'instruction_reference');
+    if (/^(?:<[^<>]+>|none|null|unknown|n\/a)$/iu.test(metadata.instruction_reference.trim())) {
+      throw new TypeError('delegated approval requires an actual instruction_reference');
+    }
+    if (metadata.document_review_performed !== false || metadata.approved_by !== null) {
+      throw new TypeError('delegated approval requires document_review_performed: false and approved_by: null');
+    }
+  }
+}
+
 function validateMetadata(input) {
   const metadata = structuredClone(input);
   if (metadata.schema_version !== APPROVAL_SCHEMA_VERSION) {
@@ -240,6 +277,7 @@ export function createApprovedArtifact({ metadata, body }) {
     throw new TypeError('body must be a string');
   }
   const protectedMetadata = validateMetadata(metadata);
+  validateApprovalSource(protectedMetadata);
   return {
     metadata: {
       ...protectedMetadata,
@@ -268,6 +306,7 @@ export function verifyApprovedArtifact(artifact) {
   if (suppliedHash !== expectedHash) {
     throw new Error(`approval hash mismatch: expected ${expectedHash}, received ${suppliedHash}`);
   }
+  validateApprovalSource(protectedMetadata);
   return {
     valid: true,
     approval_hash: expectedHash,

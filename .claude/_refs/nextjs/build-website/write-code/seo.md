@@ -127,8 +127,9 @@ export function buildMetadata(input: PageMetaInput = {}): Metadata {
 // Per-page usage:
 // export const metadata = buildMetadata({ title: '<localized text>', path: '/san-pham' });
 // OR async:
-// export async function generateMetadata({ params }): Promise<Metadata> {
-//   return buildMetadata({ title: '...', locale: params.locale });
+// export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+//   const { locale } = await params;
+//   return buildMetadata({ title: '...', locale });
 // }
 ```
 
@@ -316,7 +317,8 @@ If no SVG logo provided, ask user to provide one (or generate placeholder from i
 // src/app/[locale]/san-pham/page.tsx
 import { buildMetadata } from '@/lib/seo';
 
-export async function generateMetadata({ params: { locale } }) {
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
   return buildMetadata({
     title: locale === 'en' ? 'Products' : '<localized text>',
     description: '...',
