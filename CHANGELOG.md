@@ -7,6 +7,10 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+## 1.1.6 — 2026-12-11
+
+- Product asks what outcome the user needs when a ticket reference is ambiguous. A summary, a source comparison and a task breakdown each have a distinct first step. The README reports routing scores from 288 live English and Vietnamese trials and links to the responses from all 18 summary cases. [Benchmark results](https://github.com/sdcorejs/sdcorejs-agent/blob/fc63cf00b5b72125fb2a54a2256caeede8903954/authoring/evals/product-routing/results/2026-12-10-final.json)
+
 - A QC handoff can report a verified passing case and keep a failing case pending from the same test run. Final acceptance still requires passing evidence.
 
 - Jira task previews flag ACs outside a confirmed assignment, including an explicitly empty assignment. A dependency that prevents work from starting stays visible alongside partial dependencies. Prerequisite tables display mention and issue-reference text literally.
@@ -15,23 +19,23 @@ Node workspace is not distributed through npm.
 
 - All 25 installed skills now identify the plugin publisher in their author metadata across Claude Code and Codex.
 
--  Subtasks and QC handoffs show test prerequisites in the project language. An unfinished blocking preparation holds only its linked ACs. A checked-empty list is recorded separately from an unexamined ticket, and changed observations invalidate the approved update.
+- Subtasks and QC handoffs show test prerequisites in the project language. An unfinished blocking preparation holds only its linked ACs. A checked-empty list is recorded separately from an unexamined ticket, and changed observations invalidate the approved update.
 
--  Ticket delivery can prepare a signed QC handoff with environment, test steps, observations and proof for each AC. Fixture-only UI checks and honest failures stay pending. Proposed ACs stay outside totals, and final acceptance still requires current proof.
+- Ticket delivery can prepare a signed QC handoff with environment, test steps, observations and proof for each AC. Fixture-only UI checks and honest failures stay pending. Proposed ACs stay outside totals, and final acceptance still requires current proof.
 
--  Task drafts identify copied scope, missing source ACs and unspecific API or field work. Projects can opt into a work-first layout and readable Jira markers. Changing an existing marker needs a previewed update and matching readback.
+- Task drafts identify copied scope, missing source ACs and unspecific API or field work. Projects can opt into a work-first layout and readable Jira markers. Changing an existing marker needs a previewed update and matching readback.
 
--  The shorter Product entry explains artifact context and ownership and labels the project-file examples by command. Jira intake, sizing, assignment and delivery remain discoverable.
+- The shorter Product entry explains artifact context and ownership and labels the project-file examples by command. Jira intake, sizing, assignment and delivery remain discoverable.
 
--  Test now asks for focus evidence on any newly written control. A browser fixture detects an unwanted inner ring and preserves the neighboring input. In six new GPT sessions, the complete state inventory remained absent from every handoff.
+- Test now asks for focus evidence on any newly written control. A browser fixture detects an unwanted inner ring and preserves the neighboring input. In six new GPT sessions, the complete state inventory remained absent from every handoff.
 
--  Test distinguishes writing coverage, planning, UAT cases, running tests and diagnosing supplied output. Examples cover the ten actions, with evidence for the affected risk in the coverage guide.
+- Test distinguishes writing coverage, planning, UAT cases, running tests and diagnosing supplied output. Examples cover the ten actions, with evidence for the affected risk in the coverage guide.
 
--  Design offers distinct routes for spacing fixes, exploration, full handoff and legacy migration. A rendered inspection and explicit user approval record what was actually seen and accepted.
+- Design offers distinct routes for spacing fixes, exploration, full handoff and legacy migration. A rendered inspection and explicit user approval record what was actually seen and accepted.
 
--  A single local unit run, supplied failure log or small code review opens only its relevant guidance. Test and Review still send complete, freshness-checked evidence to downstream consumers when a handoff is requested.
+- A single local unit run, supplied failure log or small code review opens only its relevant guidance. Test and Review still send complete, freshness-checked evidence to downstream consumers when a handoff is requested.
 
--  Maintainers can run the startup-hook, tagged-archive and thumbnail-loader regression tests with Windows command paths and a supported Python launcher.
+- Maintainers can run the startup-hook, tagged-archive and thumbnail-loader regression tests with Windows command paths and a supported Python launcher.
 
 - Review exposes report creation separately from editing code in Claude Code. The report has one gate column and distinguishes the built-in Angular Core UI rubric from a project-defined rubric.
 
