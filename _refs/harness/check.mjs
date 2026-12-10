@@ -5,11 +5,27 @@ import { validateDecisionCoverage } from '../shared/decision-coverage.mjs';
 import { validateArchitectureContext } from '../shared/architecture-contract.mjs';
 import { validateValidationMap } from '../shared/validation-map.mjs';
 import { createAiAgentExecutionContext } from '../ai-agent/execution-identity.mjs';
+import { createConvergenceReceiptArtifact, evaluateConvergence, evaluateConvergenceHandoff } from '../shared/convergence-contract.mjs';
 import { resolveNextjsExecution } from '../nextjs/execution-contract.mjs';
 
 // Only data enters an operation. None of the registered functions dispatches
 // workers, executes a supplied command or writes a project artifact.
 const operations = new Map(Object.entries({
+  'convergence': {
+    run: evaluateConvergence, passes: (result) => result.status === 'CONVERGED' && result.fresh,
+    shape: { schema_version: 1, mode: 'feature', change_ref: '<approved change>', thread: {}, source: {}, artifacts: {}, tasks: [], evidence: [] },
+    guide: '_refs/shared/convergence-contract.md',
+  },
+  'convergence-receipt': {
+    run: createConvergenceReceiptArtifact, passes: () => true,
+    shape: { schema_version: 1, mode: 'feature', change_ref: '<approved change>', thread: {}, source: {}, artifacts: {}, tasks: [], evidence: [] },
+    guide: '_refs/shared/convergence-contract.md',
+  },
+  'convergence-handoff': {
+    run: evaluateConvergenceHandoff, passes: (result) => result.valid,
+    shape: { result: { change_ref: '<approved change>', mode: 'feature' }, current: {}, receipt: {} },
+    guide: '_refs/shared/convergence-contract.md',
+  },
   'parallel-protocol': {
     run: validateDispatchContext, passes: (errors) => errors.length === 0,
     shape: { schema_version: 2, contract: { source: 'read-only-request', request_hash: '<request>', scope_hash: '<scope>', write_policy: 'deny' }, runtime_capabilities: {}, units: [] },

@@ -1148,9 +1148,10 @@ test('phase 1: Angular architecture templates keep selectors, providers, routes,
 
   assert.match(boundaryTemplates, /import \{ ActivatedRoute, Router \} from '@angular\/router';/);
   assert.match(boundaryTemplates, /navigate\(\[action\.kind, action\.id\], \{ relativeTo: this\.#route \}\)/);
-  assert.match(entitySkeleton, /navigate\(\['create'\], \{ relativeTo: this\.#activatedRoute \}\)/);
-  assert.match(entitySkeleton, /navigate\(\['detail', id\], \{ relativeTo: this\.#activatedRoute \}\)/);
-  assert.doesNotMatch(entitySkeleton, /navigate\(\[(?:'create'|'detail', id)\]\);/);
+  const routedList = await readFile(new URL('../../_refs/angular/templates/entity-routed-list.md', import.meta.url), 'utf8');
+  assert.match(routedList, /navigate\(\['create'\], \{ relativeTo: this\.#activatedRoute \}\)/);
+  assert.match(routedList, /navigate\(\['detail', id\], \{ relativeTo: this\.#activatedRoute \}\)/);
+  assert.doesNotMatch(routedList, /navigate\(\[(?:'create'|'detail', id)\]\);/);
   assert.match(boundaryTemplates, /readonly rows = signal<readonly \[Entity\]DTO\[\]>/);
   assert.match(boundaryTemplates, /export interface \[Entity\]RowVM/);
 

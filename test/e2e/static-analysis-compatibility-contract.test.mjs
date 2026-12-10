@@ -193,7 +193,9 @@ test('case-sac-review-advisory: review guidance stays advisory and keeps stronge
 
 test('case-sac-click-host-guidance: Core UI button host bindings stay unchanged and guidance blocks double-fire fixes', async () => {
   const baseline = {
-    '_refs/angular/templates/entity-skeleton.md': 11,
+    '_refs/angular/templates/entity-routed-list.md': 1,
+    '_refs/angular/templates/entity-drawer.md': 4,
+    '_refs/angular/templates/entity-full-page.md': 6,
     '_refs/angular/templates/example-product.md': 4,
     '_refs/angular/templates/reactive-form-templates.md': 9,
     '_refs/angular/templates/screen-detail-component.md': 9,

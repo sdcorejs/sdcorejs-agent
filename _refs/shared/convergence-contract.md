@@ -6,7 +6,10 @@ Delivery convergence is the final deterministic comparison between approved
 intent and current delivery evidence. It answers one question: does the current
 source still prove the change that was authorized?
 
-The executable source is `_refs/shared/convergence-contract.mjs`. It consumes
+Use the `convergence` CLI operation with the input below, then use `convergence-receipt`
+with the same input to obtain the receipt. Invoke `convergence-handoff` with
+`{result, current, receipt}` for branch readiness. The executable source is
+`_refs/shared/convergence-contract.mjs`. It consumes
 portable projections produced by existing workflows. It does not inspect or
 mutate a repository, approve an artifact, execute a test, or persist a ledger.
 It does not create a new skill or grant write authority. In particular, it does not grant Git authority.
