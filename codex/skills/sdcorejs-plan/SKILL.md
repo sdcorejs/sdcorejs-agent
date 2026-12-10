@@ -234,6 +234,8 @@ template. Include the reviewed draft and its layout in the approved contract.
 The helper stores the approved body with LF line endings and Unicode NFC.
 Leave existing approved snapshots untouched when the project changes its preference.
 
+Run `node ../_refs/harness/check.mjs validation-map --input plan-validation.json` with the current workflow input. Use `validation-map --help` on the same CLI for its JSON shape.
+
 ### 4. Self-review before showing the user
 Fix the plan before presenting if any checklist item fails:
 
