@@ -104,7 +104,13 @@ test('simplify advertises refactoring intent and bootstrap supplies its own befo
   t.after(() => rmSync(isolated, { recursive: true, force: true }));
   cpSync(path.join(ROOT, 'plugin/hooks'), path.join(isolated, 'hooks'), { recursive: true });
   cpSync(path.join(ROOT, 'plugin/skills/sdcorejs-using-skills'), path.join(isolated, 'skills/sdcorejs-using-skills'), { recursive: true });
-  assert.match(bootstrapContext(process.env, isolated), /Before editing production code, trace callers and tests/);
+  const completeCatalogEntry = parseYaml(read('plugin/skills/sdcorejs-simplify/SKILL.md').split('---')[1]).description;
+  for (const context of [bootstrapContext(process.env), bootstrapContext(process.env, isolated)]) {
+    assert.equal(context.includes(completeCatalogEntry), false, 'discovery description was injected at startup');
+    assert.equal(context.match(/Before editing production code, trace callers and tests/gu)?.length, 1);
+    assert.match(context, /Keep and rerun existing tests/u);
+    assert.match(context, /Reuse compatible behavior in the narrowest owner/u);
+  }
 });
 
 function assertBootstrapRefs(context, plugin) {
