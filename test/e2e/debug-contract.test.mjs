@@ -166,6 +166,21 @@ test('documented planned fix verifies in both phases and remains read-only for d
   const guide = await readFile(new URL('../../_refs/shared/debug-context.md', import.meta.url), 'utf8');
   const block = guide.match(/\x60{3}yaml\n([\s\S]*?)\n\x60{3}/u)[1];
   const { debug_context: example } = parse(block);
+  for (const key of ['bug_class', 'stack_profile', 'repro_status', 'confidence']) {
+    assert.equal(typeof example[key], 'string');
+    assert.ok(example[key].trim() && !example[key].includes('|'), key);
+  }
+  assert.equal(typeof example.secret_redaction.applied, 'boolean');
+  assert.equal(typeof example.ship_handoff.needed, 'boolean');
+  assert.ok(example.commands_run.length > 0);
+  for (const run of example.commands_run) {
+    assert.equal(typeof run.command, 'string');
+    assert.ok(run.command.trim());
+    assert.ok(Number.isInteger(run.exit));
+    assert.equal(run.result, run.exit === 0 ? 'PASSED' : 'FAILED');
+  }
+  assert.ok(example.files_touched.includes(example.failing_implementation.path));
+
   for (const phase of ['attempt', 'completion']) {
     const result = evaluateDebugArtifact(example, { phase });
     assert.deepEqual(result.blockers, []);
