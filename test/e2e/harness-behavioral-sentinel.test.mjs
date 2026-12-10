@@ -705,3 +705,9 @@ test('destructive intent or an inspected destructive change requires a governed 
   assert.equal(classifyTask({ ...task, request: 'Fix the delete all label', changed_surfaces: ['text-only'] }).action, 'fast-fix');
   assert.equal(classifyTask({ request: 'What does truncate table mean?' }).action, 'direct-answer');
 });
+
+test('destructive database routing preserves quoted identifiers and presentation-only truncation', () => {
+  const confirmed = { behavior_confirmed: true, acceptance_criteria_confirmed: true, verification_confirmed: true };
+  assert.equal(classifyTask({ ...confirmed, request: 'Drop the "orders" table', owned_paths: ['db/migrate.sql'] }).action, 'full-workflow');
+  assert.equal(classifyTask({ ...confirmed, request: 'Truncate the long title to 72 characters on cards', owned_paths: ['src/ui/card.ts'] }).action, 'fast-fix');
+});

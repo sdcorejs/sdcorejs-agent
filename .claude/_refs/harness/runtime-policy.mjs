@@ -225,8 +225,8 @@ export function validateCapabilityContract(contract) {
 }
 
 const destructiveIntent = [
-  /\bdrop\s+(?:table|schema|database|column|index)\b|\bdrop\s+(?:the\s+)?[\w.-]+\s+(?:table|schema|database|column|index)\b/u,
-  /\b(?:delete|remove|purge|wipe)\s+(?:all|every)\b|\btruncate\s+(?:table\s+)?[\w"]+/u,
+  /\bdrop\s+(?:table|schema|database|column|index)\b|\bdrop\s+(?:the\s+)?(?:"[^"]+"|`[^`]+`|\[[^\]]+\]|[\w.-]+)\s+(?:table|schema|database|column|index)\b/u,
+  /\b(?:delete|remove|purge|wipe)\s+(?:all|every)\b|\btruncate\s+table\b/u,
   /\bxoa\s+(?:toan bo|tat ca|het|bang|co so du lieu)\b/u,
   /\brm\s+-(?:rf|fr)\b|\bforce[- ]push\b|\bgit\s+push\b[^\n]*?\s(?:--force(?:-with-lease)?|-f)\b/u,
 ];
@@ -242,7 +242,9 @@ export function assessChangeBaseline(task = {}) {
   const confirmedTextOnly = task.behavior_confirmed === true && surfaces.size === 1 && surfaces.has('text-only');
   const confirmedVisiblePage = task.behavior_confirmed === true && task.requires_all_records === false && surfaces.size === 1 && surfaces.has('visible-page');
   if (['authorization', 'tenant', 'permissions'].some(s => surfaces.has(s)) || (!confirmedTextOnly && /\b(?:tenant|permission|authorization|rbac|authguard|canactivate)\b|auth guard|chinh guard/u.test(request))) risks.push('authorization');
-  if (surfaces.has('destructive') || (!confirmedTextOnly && destructiveIntent.some(pattern => pattern.test(request)))) {
+  const migrationSql = task.owned_paths?.some(file => /\.sql$/iu.test(file));
+  const truncatesRelation = migrationSql && /\btruncate\s+(?:only\s+)?[\w"`[]/u.test(request);
+  if (surfaces.has('destructive') || (!confirmedTextOnly && (truncatesRelation || destructiveIntent.some(pattern => pattern.test(request))))) {
     risks.push('destructive');
   }
   if (surfaces.has('public-contract') || task.public_contract === true) risks.push('public-contract');
