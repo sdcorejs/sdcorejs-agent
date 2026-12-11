@@ -276,6 +276,10 @@ test('a passing browser click leaves an approved handoff blocked when the row la
   capture.kind = 'generated-mockup';
   assert.ok(codes(compare()).includes('UI_HANDOFF_SAMPLE_MISMATCH'));
   capture.kind = 'running-app';
+  const implementationRef = capture.evidence_ref;
+  capture.evidence_ref = source_ref;
+  assert.equal(compare().ready, false, 'the design reference cannot verify its own implementation');
+  capture.evidence_ref = implementationRef;
   current.ui_handoff_sources[source_ref] = FINGERPRINT;
   assert.ok(codes(compare()).includes('UI_HANDOFF_STALE'));
   current.ui_handoff_sources[source_ref] = source_hash;
@@ -968,7 +972,7 @@ test('UI scope reconciles old, direct and approved work proportionately', () => 
   for (const path of ['backend/controller.ts', 'test/e2e/checkout.tsx', 'docs/form.html', 'pages/api/invoices.ts', 'src/app/api/invoices/route.ts']) {
     assert.equal(direct([path]).status, 'NOT_APPLICABLE', path);
   }
-  for (const path of ['src/pages/orders.tsx', 'src/orders.component.ts', 'src/colors.scss', 'app/editor/page.js', 'src/app/docs/page.tsx', 'src/app/stories/page.tsx', 'src/app/fixtures/page.tsx', 'src/app/app.routes.ts', 'views/Card.vue', 'src/routes/+page.svelte']) {
+  for (const path of ['docs/app/checkout/page.tsx', 'documentation/pages/lookup.tsx', 'src/pages/orders.tsx', 'src/orders.component.ts', 'src/colors.scss', 'app/editor/page.js', 'src/app/docs/page.tsx', 'src/app/stories/page.tsx', 'src/app/fixtures/page.tsx', 'src/app/app.routes.ts', 'views/Card.vue', 'src/routes/+page.svelte']) {
     assert.equal(direct([path]).status, 'UNVERIFIED', path);
   }
   assert.equal(evaluateChangeUiSelfReview({ validation_map: [{ levels: ['browser-e2e'] }],

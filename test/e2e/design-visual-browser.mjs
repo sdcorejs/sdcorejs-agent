@@ -56,8 +56,23 @@ try{
   await open('queue-context',renderStaticVisualScreen(createExampleScreen('queue-context')));
   await page.screenshot({path:join(output,'queue-context.png'),fullPage:true});
   await open('form-flow',renderStaticVisualScreen(createExampleScreen('form-flow')));
-  const wizard=page.locator('[data-pattern-id="op-wizard"]');await wizard.locator('[data-step-next]').click();
-  await check(await wizard.locator('[data-step-panel="1"]').isVisible(),'Wizard advances');
+  for (const variant of ['horizontal', 'vertical']) {
+    const preview = createPatternPreview({ pattern_id: 'op-wizard', variant });
+    await open('wizard-' + variant, renderPatternDocument(preview));
+    const wizard = page.locator('[data-pattern-id="op-wizard"]');
+    const subject = wizard.locator('[data-step-panel="0"] input').nth(1);
+    for (const value of ['Fixture account 591', '<New & updated>', '']) {
+      await subject.fill(value);
+      await wizard.locator('[data-step-next]').click();
+      const summary = wizard.locator('[data-step-panel="1"]');
+      await check(await summary.isVisible(), 'Wizard advances');
+      await check(await summary.locator('dd').nth(1).textContent() === value, 'Review reflects the edit');
+      await wizard.locator('[data-preview-step]').last().click();
+      await check(await wizard.locator('[data-step-panel]:visible dd').nth(1).textContent() === value, 'Confirm reflects the edit');
+      await wizard.locator('[data-preview-step]').first().click();
+      await check(await subject.inputValue() === value, 'Back preserves the draft');
+    }
+  }
   await open('record-groups',renderStaticVisualScreen(createExampleScreen('record-groups')));
   const tabbed=page.locator('[data-variant="tabs"]');await tabbed.locator('[data-preview-tab="1"]').click();
   await check(await tabbed.locator('[data-tab-panel="1"]').isVisible(),'Tabs switch');

@@ -140,7 +140,7 @@ review, do not load this contract and record
 
 ## Step 2 - Load Applicable References
 
-For UI/UX scope only, read `_refs/design/uiux/index.md` for topic selection and
+For supplied design frames or prototypes, apply the [design review guide](review-design.md). For UI/UX scope only, read `_refs/design/uiux/index.md` for topic selection and
 the existing finding contract's UI/UX fields. Use `_refs/shared/ui-self-review.md`
 to check the implementer's rendered observations. Report applicable Core/CSS
 source findings independently within the requested dimensions. Keep review

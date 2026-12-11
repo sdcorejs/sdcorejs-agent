@@ -212,6 +212,13 @@ test('UI review requires verification, keeps preferences advisory, and forbids w
     mutate(candidate.reported_findings[0]);
     assert.equal(evaluateReviewContract(candidate).status, 'blocked');
   }
+  const frame = structuredClone(context);
+  frame.subject_track = frame.review_profile = 'design';
+  frame.reported_findings[0].uiux.evidence_kind = 'design-frame';
+  assert.equal(evaluateReviewContract(frame).status, 'reviewed');
+  delete frame.reported_findings[0].uiux.limitation;
+  assert.equal(evaluateReviewContract(frame).status, 'blocked', 'a still frame has an evidence boundary');
+
   const preference = structuredClone(context);
   preference.dimensions = ['code'];
   Object.assign(preference.reported_findings[0], { severity: 'Info', dimension: 'code' });

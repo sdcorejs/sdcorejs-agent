@@ -40,7 +40,7 @@ Keep full risk rows with their evidence, revision and limitations in the authori
 
 ## Select scope
 
-For UI scope, reopen the rendered screen against `../../_refs/shared/ui-self-review.md`.
+For a design frame, screenshot or prototype, use `../../_refs/shared/review-design.md` to judge each requested criterion from visible evidence. Keep met criteria, observed defects and outstanding interaction checks distinct. For running UI implementation scope, reopen the rendered screen against `../../_refs/shared/ui-self-review.md`.
 
 Honor explicit file and dimension limits. Use the registry's durable review profile; distinguish installed Core UI from plain frameworks. Preserve `resolveConsistencyScope` for the requested dimensions. For a governed or expanded review, run the project and convention preflights in the workflow reference, inspect the current contract, and preserve `decision_coverage`, `goal_backward_review`, `architecture_context`, `architecture_gate`, `validation_map` and applicable `convergence_findings`. Run `assessReadOnlyOpportunity` where substantial independent scopes and host permissions allow it.
 

@@ -85,7 +85,8 @@ const routePath = /(?:^|\/)(?:app\/(?:.*\/)?(?:page|layout)\.[jt]sx?|pages\/.+\.
 const apiPath = /(?:^|\/)(?:pages\/api\/|app\/(?:.*\/)?route\.[jt]s$)/iu;
 const uiPath = /\.(?:html?|tsx|jsx|vue|svelte|astro|razor|xaml|cshtml)$|\.(?:component|view|screen)\.[jt]s$/iu;
 const auxiliaryPath = /(?:^|\/)(?:node_modules|__tests__|__fixtures__|fixtures|e2e|tests?|stories)(?:\/|$)|\.(?:test|spec|stories)\.[^.]+$/iu;
-const nonProductRoot = /^(?:docs?|documentation|tests?|e2e|fixtures|__fixtures__|examples?\/fixtures)\//iu;
+const documentationRoot = /^(?:docs?|documentation)\//iu;
+const nonProductRoot = /^(?:tests?|e2e|fixtures|__fixtures__|examples?\/fixtures)\//iu;
 const rootRepositoryFile = /^(?:\.\/)?(?:(?:readme|changelog|contributing|code_of_conduct|security)\.md|(?:license|notice)(?:\.(?:md|txt))?|\.(?:gitignore|gitattributes|mailmap|editorconfig))$/iu;
 const angularRoutes = /(?:^|\/)(?:[^/]+\.routes|[^/]+-routing\.module)\.ts$|(?:^|\/)app\/(?:.*\/)?routes\.ts$/iu;
 const backendPath = /(?:^|\/)(?:backend|server|api)\/|\.(?:controller|resolver)\.[jt]s$/iu;
@@ -97,6 +98,10 @@ function inspectPaths(changes) {
     const path = (typeof change === 'string' ? change : change.path).replaceAll('\\', '/');
     if (rootRepositoryFile.test(path) || nonProductRoot.test(path) || apiPath.test(path)) continue;
     const route = routePath.test(path);
+    if (documentationRoot.test(path)) {
+      const projectPrefix = path.split(/\/(?:app|pages|routes)\//iu)[0];
+      if (!route || auxiliaryPath.test(projectPrefix)) continue;
+    }
     if (!route && auxiliaryPath.test(path)) continue;
     const visiblePath = route || angularRoutes.test(path) || uiPath.test(path) || stylePath.test(path);
     visible ||= visiblePath;
@@ -137,10 +142,32 @@ function currentProof(records, current) {
   return records.filter(record => uiFreshnessFields.every(k => record?.[k] === current[k]));
 }
 
+// Match artifact identity, not pixel hashes: an independent app can render the design exactly.
+function artifactLocation(ref) {
+  if (!isUiText(ref)) return null;
+  try {
+    const url = new URL(ref.replaceAll('\\', '/'), 'file:///');
+    url.search = '';
+    url.hash = '';
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
+export function isAppEvidenceRef(ref, current, sourceRef) {
+  const location = artifactLocation(ref);
+  if (!location || /(?:^|\/)\.sdcorejs\/design\/(?:exports|wireframes)\//iu.test(location)) return false;
+  const sources = Object.keys(current?.ui_handoff_sources ?? {});
+  if (sourceRef) sources.push(sourceRef);
+  return !sources.some(source => artifactLocation(source) === location);
+}
+
 export function currentBrowserCaptures(current) {
   if (current?.ui_captures === undefined) return [];
   const manifest = projectUiCaptureManifest(current.ui_captures);
-  return manifest && currentProof(manifest, current).filter(capture => capture.source === 'real-browser');
+  return manifest && currentProof(manifest, current).filter(capture =>
+    capture.source === 'real-browser' && isAppEvidenceRef(capture.evidence_ref, current));
 }
 
 const attributable = record => isUiText(record.evidence_ref) && record.redactions_applied === true && isUiText(record.critique);
@@ -256,7 +283,7 @@ export function evaluateUiSelfReview({
   }
   if (!scope.targets.length && !sourceKindsInScope.size) return result('NOT_APPLICABLE');
   const records = currentProof(reviews, current);
-  const captures = currentProof(manifest, current);
+  const captures = currentProof(manifest, current).filter(capture => isAppEvidenceRef(capture.evidence_ref, current));
   for (const t of scope.targets) {
     for (const f of t.fixtures) {
       const { blockers: issues, sample } = reviewSample(t, f, records, captures);

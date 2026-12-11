@@ -102,8 +102,8 @@ UI/UX references for backend-only scope.
 For UI/UX findings, use `kind: uiux` with the existing locator/screen, evidence,
 repository identity, impact, severity and `required_fix`. Add `uiux` fields:
 `classification` (`functional`, `accessibility`, `convention`, `aesthetic`),
-`rule_id`, `evidence_kind` (`source`, `rendered`, `interaction`), `verification`
-and `limitation` (required for source-only evidence). Convention findings retain
+`rule_id`, `evidence_kind` (`source`, `design-frame`, `rendered`, `interaction`), `verification`
+and `limitation` (required for a source-only or design-frame observation). Convention findings retain
 their existing consistency finding kind/evidence contract. Validate with
 `evaluateReviewContract`. Aesthetic preferences remain advisory (Minor/Low/Info),
 cannot set a blocking gate, and are never automatic repairs. Cite the exact code

@@ -118,9 +118,9 @@ export function evaluateReviewContract(context) {
       const uiux = item.uiux;
       const text = (value) => typeof value === 'string' && value.trim().length > 0;
       if (!uiux || !['functional', 'accessibility', 'convention', 'aesthetic'].includes(uiux.classification) ||
-        !['source', 'rendered', 'interaction'].includes(uiux.evidence_kind) ||
+        !['source', 'design-frame', 'rendered', 'interaction'].includes(uiux.evidence_kind) ||
         !text(uiux.rule_id) || !text(uiux.verification) ||
-        (uiux.evidence_kind === 'source' && !text(uiux.limitation))) {
+        (['source', 'design-frame'].includes(uiux.evidence_kind) && !text(uiux.limitation))) {
         blockers.push(`finding ${item.id ?? sequence} lacks UI/UX classification, evidence scope, verification, or source-only limitation`);
         continue;
       }

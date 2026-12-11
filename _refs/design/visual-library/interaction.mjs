@@ -24,7 +24,24 @@ export const PATTERN_SCRIPT = `(function(){
       root.querySelectorAll("[data-tab-panel]").forEach(function(panel){panel.hidden=panel.dataset.tabPanel!==button.dataset.previewTab;});
     });});
     var steps=Array.from(root.querySelectorAll("[data-preview-step]")), current=0;
-    function step(index){current=Math.max(0,Math.min(steps.length-1,index));steps.forEach(function(button,i){if(i===current)button.setAttribute("aria-current","step");else button.removeAttribute("aria-current");});root.querySelectorAll("[data-step-panel]").forEach(function(panel){panel.hidden=Number(panel.dataset.stepPanel)!==current;});root.querySelectorAll("[data-step-back]").forEach(function(b){b.disabled=current===0;});root.querySelectorAll("[data-step-next]").forEach(function(b){b.disabled=current===steps.length-1;});}
+    function step(index) {
+      current = Math.max(0, Math.min(steps.length - 1, index));
+      const fields = root.querySelectorAll('[data-step-panel="0"] .pp-fields input');
+      steps.forEach(function(button, i) {
+        if (i === current) button.setAttribute('aria-current', 'step');
+        else button.removeAttribute('aria-current');
+      });
+      root.querySelectorAll('[data-step-panel]').forEach(function(panel) {
+        panel.hidden = Number(panel.dataset.stepPanel) !== current;
+        if (panel.hidden || current === 0) return;
+        panel.querySelectorAll('[data-record-value]').forEach(function(cell) {
+          const field = fields[Number(cell.dataset.recordValue)];
+          if (field) cell.textContent = field.value;
+        });
+      });
+      root.querySelectorAll('[data-step-back]').forEach(function(b) { b.disabled = current === 0; });
+      root.querySelectorAll('[data-step-next]').forEach(function(b) { b.disabled = current === steps.length - 1; });
+    }
     steps.forEach(function(button,i){button.addEventListener("click",function(){step(i);});});
     root.querySelectorAll("[data-step-back]").forEach(function(b){b.addEventListener("click",function(){step(current-1);});});
     root.querySelectorAll("[data-step-next]").forEach(function(b){b.addEventListener("click",function(){step(current+1);});});

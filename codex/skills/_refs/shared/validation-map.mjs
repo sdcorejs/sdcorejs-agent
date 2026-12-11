@@ -5,7 +5,7 @@ import {
   verifyDecisionCoverageApproval,
 } from './decision-coverage.mjs';
 import {
-  currentBrowserCaptures, evaluateUiSelfReview, validateUiReviewTargets,
+  currentBrowserCaptures, evaluateUiSelfReview, isAppEvidenceRef, validateUiReviewTargets,
   uiSurfaceFields as UI_SAMPLE_TEXT_FIELDS, uiFreshnessFields as UI_FRESHNESS_FIELDS,
   isUiText as oneLine, isUiObservation as observable, isUiFingerprint as uiFingerprint,
 } from './ui-self-review.mjs';
@@ -220,6 +220,7 @@ function compareUiHandoffRecords(handoff, comparisons, current, { requireAllChec
       continue;
     }
     const samplesInScope = matches.filter(record => record.kind === 'running-app' &&
+      isAppEvidenceRef(record.evidence_ref, current, handoff.source_ref) &&
       UI_SAMPLE_TEXT_FIELDS.every(field => record[field] === target[field]) &&
       record.content_width_css_px === target.content_width_css_px);
     if (matches.length && !samplesInScope.length) {

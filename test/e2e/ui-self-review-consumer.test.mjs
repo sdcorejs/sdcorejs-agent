@@ -89,6 +89,30 @@ test('a linked skill command still rejects missing proof', async t => {
   assert.equal(JSON.parse(result.stdout).status, 'partial');
 });
 
+test('installed review requires an app observation independent of approved handoff inputs', () => {
+  const revision = 'a'.repeat(40);
+  const original = 'design/approved.png';
+  for (const [evidenceRef, expected] of [
+    [original, 1],
+    ['./design/approved.png#frame-one', 1],
+    ['.sdcorejs/design/exports/png/editor.png', 1],
+    ['captures/fresh-app.png', 0],
+  ]) {
+    const { current, target, review } = editorSelfReview({ associated_HEAD_or_diff: revision }, '/editor', true, evidenceRef);
+    // Independent captures can legitimately have exactly the same pixels as the design.
+    const sourceHash = current.ui_captures[0].evidence_hash;
+    current.ui_handoff_sources = { [original]: sourceHash };
+    current.validation_map = [{ ui_self_review: [target], ui_handoff: {
+      source_ref: original, source_hash: sourceHash, targets: [target],
+    } }];
+    Object.assign(current, { revision, dirty: false, changed_paths: ['app/editor/page.tsx'] });
+    const result = spawnSync(process.execPath, [resolve(root, '_refs/harness/verify-ui.mjs')], {
+      input: JSON.stringify({ current, test_evidence: { ui_self_review: [review], ui_handoff: [{ ...review, source_hash: sourceHash }] } }), encoding: 'utf8',
+    });
+    assert.equal(result.status, expected, evidenceRef + ' ' + result.stdout);
+  }
+});
+
 test('a separately supplied observer record controls terminal UI verification', async t => {
   const directory = await mkdtemp(resolve(tmpdir(), 'sdcorejs-ui-observer-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
