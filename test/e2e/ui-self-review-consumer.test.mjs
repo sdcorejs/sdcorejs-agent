@@ -100,17 +100,34 @@ test('the installed verifier reads a large valid observer request from a pipe', 
   assert.equal(JSON.parse(result.stdout).status, 'complete');
 });
 
-test('installed review requires an app observation independent of approved handoff inputs', () => {
+test('installed review requires an app observation independent of approved handoff inputs', async t => {
   const revision = 'a'.repeat(40);
   const original = 'design/approved.png';
+  const directory = await mkdtemp(resolve(tmpdir(), 'sdcorejs-ui-source-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const approved = resolve(directory, 'approved.png');
+  const alias = resolve(directory, 'latest.png');
+  await writeFile(approved, 'synthetic capture');
+  const aliasCases = [];
+  try {
+    const { symlink } = await import('node:fs/promises');
+    await symlink(approved, alias, 'file');
+    aliasCases.push([alias, 1, approved]);
+  } catch (error) {
+    if (error.code !== 'EPERM' && error.code !== 'EACCES') throw error;
+    t.diagnostic('Creating a local symlink is unavailable on this host');
+  }
   for (const [evidenceRef, expected, source = original] of [
     [original, 1],
     ['./design/approved.png#frame-one', 1],
     ['.sdcorejs/design/exports/png/editor.png', 1],
     ['captures/fresh-app.png', 0],
     [resolve(original), 1],
+    ['design//approved.png', 1],
+    [pathToFileURL(resolve(original)).href + '?view=preview', 1],
     ['https://evidence.invalid/approved%2Dframe.png', 1, 'https://evidence.invalid/approved-frame.png'],
     ['https://evidence.invalid/capture?id=actual', 0, 'https://evidence.invalid/capture?id=approved'],
+    ...aliasCases,
   ]) {
     const { current, target, review } = editorSelfReview({ associated_HEAD_or_diff: revision }, '/editor', true, evidenceRef);
     // Independent captures can legitimately have exactly the same pixels as the design.

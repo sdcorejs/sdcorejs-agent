@@ -1,4 +1,6 @@
-import { pathToFileURL } from 'node:url';
+import { realpathSync } from 'node:fs';
+import { normalize } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // The caller supplies observations from the running app and an independent final diff scope.
 export const uiSurfaceFields = ['screen', 'route', 'device', 'state'];
@@ -152,6 +154,16 @@ function artifactLocation(ref) {
     const base = pathToFileURL(process.cwd() + '/');
     const url = new URL(/^[a-z]:\//iu.test(path) ? 'file:///' + path : path, base);
     url.hash = '';
+    if (url.protocol === 'file:' && !url.hostname) {
+      // File queries and fragments do not distinguish filesystem entries. Resolve
+      // existing local links; portable receipts can also reference files offline.
+      const localPath = normalize(fileURLToPath(url));
+      try {
+        return pathToFileURL(realpathSync.native(localPath)).href;
+      } catch {
+        return pathToFileURL(localPath).href;
+      }
+    }
     // Query parameters can identify different assets served by the same endpoint.
     return url.href.replace(/%[\da-f]{2}/giu, encoded => {
       const decoded = String.fromCharCode(parseInt(encoded.slice(1), 16));
@@ -162,19 +174,28 @@ function artifactLocation(ref) {
   }
 }
 
-export function isAppEvidenceRef(ref, current, sourceRef) {
-  const location = artifactLocation(ref);
-  if (!location || /(?:^|\/)\.sdcorejs\/design\/(?:exports|wireframes)\//iu.test(location)) return false;
+export function appEvidenceFilter(current, sourceRef) {
   const sources = Object.keys(current?.ui_handoff_sources ?? {});
   if (sourceRef) sources.push(sourceRef);
-  return !sources.some(source => artifactLocation(source) === location);
+  const designLocations = new Set(sources.map(artifactLocation));
+  const checked = new Map();
+  return record => {
+    const ref = record.evidence_ref;
+    if (!checked.has(ref)) {
+      const location = artifactLocation(ref);
+      checked.set(ref, Boolean(location) &&
+        !/(?:^|\/)\.sdcorejs\/design\/(?:exports|wireframes)\//iu.test(location) &&
+        !designLocations.has(location));
+    }
+    return checked.get(ref);
+  };
 }
 
 export function currentBrowserCaptures(current) {
   if (current?.ui_captures === undefined) return [];
   const manifest = projectUiCaptureManifest(current.ui_captures);
-  return manifest && currentProof(manifest, current).filter(capture =>
-    capture.source === 'real-browser' && isAppEvidenceRef(capture.evidence_ref, current));
+  return manifest && currentProof(manifest, current)
+    .filter(capture => capture.source === 'real-browser').filter(appEvidenceFilter(current));
 }
 
 const attributable = record => isUiText(record.evidence_ref) && record.redactions_applied === true && isUiText(record.critique);
@@ -290,7 +311,7 @@ export function evaluateUiSelfReview({
   }
   if (!scope.targets.length && !sourceKindsInScope.size) return result('NOT_APPLICABLE');
   const records = currentProof(reviews, current);
-  const captures = currentProof(manifest, current).filter(capture => isAppEvidenceRef(capture.evidence_ref, current));
+  const captures = currentProof(manifest, current).filter(appEvidenceFilter(current));
   for (const t of scope.targets) {
     for (const f of t.fixtures) {
       const { blockers: issues, sample } = reviewSample(t, f, records, captures);

@@ -5,7 +5,7 @@ import {
   verifyDecisionCoverageApproval,
 } from './decision-coverage.mjs';
 import {
-  currentBrowserCaptures, evaluateUiSelfReview, isAppEvidenceRef, validateUiReviewTargets,
+  currentBrowserCaptures, evaluateUiSelfReview, appEvidenceFilter, validateUiReviewTargets,
   uiSurfaceFields as UI_SAMPLE_TEXT_FIELDS, uiFreshnessFields as UI_FRESHNESS_FIELDS,
   isUiText as oneLine, isUiObservation as observable, isUiFingerprint as uiFingerprint,
 } from './ui-self-review.mjs';
@@ -200,6 +200,7 @@ export function evaluateUiHandoffEvidence({ handoff, comparisons, current, requi
 
 function compareUiHandoffRecords(handoff, comparisons, current, { requireAllCheckpoints = true } = {}) {
   const path = 'validation_evidence.test_evidence.ui_handoff';
+  const independentRef = appEvidenceFilter(current, handoff?.source_ref);
   const blockers = validateUiHandoffDeclaration(handoff, 'ui_handoff');
   const samples = [];
   if (blockers.length) return { ready: false, blockers, samples };
@@ -220,7 +221,7 @@ function compareUiHandoffRecords(handoff, comparisons, current, { requireAllChec
       continue;
     }
     const samplesInScope = matches.filter(record => record.kind === 'running-app' &&
-      isAppEvidenceRef(record.evidence_ref, current, handoff.source_ref) &&
+      independentRef(record) &&
       UI_SAMPLE_TEXT_FIELDS.every(field => record[field] === target[field]) &&
       record.content_width_css_px === target.content_width_css_px);
     if (matches.length && !samplesInScope.length) {
