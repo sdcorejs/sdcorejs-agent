@@ -1,7 +1,7 @@
 ---
 schema_version: 2
 kind: project-summary
-generated_at: 2026-12-11T08:34:52.608Z
+generated_at: 2026-12-11T09:54:49.906Z
 generator: sdcorejs-explore
 target_root_kind: sdcorejs-agent-authoring-repo
 tracks:
@@ -45,7 +45,7 @@ fingerprints:
   workspace_structure: sha256:44d9390379118559369560c6f65c59fc20d8bfb8a059a73a888912f301acd753
   dependency_manifests: sha256:22937ea3b3b4ae7ccefaf5261fbae803108e0395afcb46318c399654828e6259
   source_roots: sha256:508baa56dd6505fd53a32eda54b77fa80c253c0d67e29f6b93e939bafa41cad2
-  entrypoint_contract: sha256:19ff40c8081a0cbd882ec5cdeb76adf2a51299f0f1640b9700dc2ed54582603a
+  entrypoint_contract: sha256:bf04a886d07f26be4a6a730be9864b4039240aa0472457445dab8906ddc1646b
 redaction_applied: true
 artifact_id: project-summary
 artifact_kind: summary
@@ -118,7 +118,7 @@ for routine work.
 Dependency evidence:
 
 - Root tooling: `package.json` and `package-lock.json`.
-- Angular detail-page behavioral fixtures use an isolated npm package and lockfile under `authoring/evals/detail-page/`.
+- Angular detail-page behavioral fixtures use an isolated npm package and lockfile under `authoring/evals/detail-page/`. Its `route-entry/portal/main.ts` entry exercises shell recovery and shared save events in Chromium.
 - Site tooling: `site/package.json` and `site/package-lock.json`.
 - Site configuration: `site/astro.config.mjs` and `site/tsconfig.json`.
 
