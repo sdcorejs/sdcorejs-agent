@@ -1,8 +1,6 @@
 # Init Portal — Code Templates
 
-Code templates referenced from the init-portal reference pack [`init-portal.md`](../write-code/init-portal.md) (loaded on demand by the `sdcorejs-angular` orchestrator). The pack owns the decision logic, rules, and verification flow; this file holds the literal file content to write into the starter.
-
-`<CORE_UI_PACKAGE_NAME>` and `<CORE_VERSION>` placeholders are resolved from [`../core-version.md`](../core-version.md) **before** writing any file (see skill body §"<localized text>").
+Use the [portal setup guide](../write-code/init-portal.md) to identify shell responsibilities. The snippets illustrate one standalone Core UI starter. Match the installed APIs, bootstrap style and public host routes. Resolve the Core UI package from [the version guide](../core-version.md).
 
 Render the shell without sample entities by default. Include code between the
 `// {{#SAMPLE_ENTITIES}}` and `// {{/SAMPLE_ENTITIES}}` lines only when
@@ -14,9 +12,10 @@ request. Seed records require separate `seed-data` approval.
 ## Table of contents
 - [package.json](#packagejson)
 - [app.routes.ts](#approutests)
-- [main.ts](#maints) — most rationale-heavy template; explains each provider
+- [main.ts](#maints) — root providers
 - [permission.configuration.ts (starter default)](#permissionconfigurationts-starter-default)
 - [layout.configuration.ts](#layoutconfigurationts) — sidebar branding, wires `/logo.png`
+- [Shell menu](#shell-menu)
 - [sample/routes.ts](#sampleroutests)
 
 > Brand asset: copy [`../assets/logo.png`](../assets/logo.png) verbatim to `<project>/public/logo.png`. The layout template below references it as `sidebar.logoUrl: '/logo.png'`.
@@ -25,43 +24,11 @@ request. Seed records require separate `seed-data` approval.
 
 ## package.json
 
-```json
-{
-  "name": "[project-name]",
-  "scripts": {
-    "start": "ng serve --port 4200",
-    "test": "ng test",
-    "build": "ng build --configuration=dev",
-    "build-dev": "ng build --configuration=dev",
-    "build-qc": "ng build --configuration=qc",
-    "build-uat": "ng build --configuration=uat",
-    "build-prod": "ng build --configuration=prod"
-  },
-  "dependencies": {
-    "<CORE_UI_PACKAGE_NAME>": "<CORE_VERSION>",
-    "@sdcorejs/utils": "^1.1.4",
-    "@angular/animations": "^20.3.18",
-    "@angular/common": "^20.3.18",
-    "@angular/compiler": "^20.3.18",
-    "@angular/core": "^20.3.18",
-    "@angular/forms": "^20.3.18",
-    "@angular/platform-browser": "^20.3.18",
-    "@angular/router": "^20.3.18",
-    "rxjs": "^7.8.0",
-    "tslib": "^2.3.0",
-    "zone.js": "^0.15.0"
-  },
-  "devDependencies": {
-    "@angular/build": "^20.3.18",
-    "@angular/cli": "^20.3.18",
-    "@angular/compiler-cli": "^20.3.18",
-    "prettier": "latest",
-    "typescript": "~5.6.0"
-  }
-}
-```
+Start from the workspace manifest and lockfile, or generate a new workspace with the selected Angular CLI. Select matching framework, CLI, builder and compiler versions. Verify TypeScript and RxJS against the compiler and Core UI peer ranges. Define build targets and scripts for the environments this project actually uses. Check the resulting dependency graph and run a production build.
 
 ## app.routes.ts
+
+The routes below fit the pinned starter guard, which admits a neutral grouping route. Check the installed guard before reusing that shape. Some versions deny every guarded child without an explicit permission. In that case, use the installed public-route marker (for example `SD_PERMISSION_PUBLIC`) only for an intentionally accessible shell, home or grouping route, or place the guard at the protected action boundary. Keep every business leaf protected by its actual grant. Test home with zero grants, a denied list deep link, and an independently granted edit deep link.
 
 ```typescript
 import { Routes } from '@angular/router';
@@ -97,7 +64,7 @@ export const routes: Routes = [
             // Sample lib — providers are wired at root via SampleModule.useValue(...)
             // in main.ts, so the route itself carries no providers array.
             path: 'sample',
-            loadChildren: () => import('../libs/sample/routes').then(m => m.routes),
+            loadChildren: () => import('../libs/sample/routes').then(m => m.sampleRoutes),
           },
           // {{/SAMPLE_ENTITIES}}
         ],
@@ -114,33 +81,15 @@ export const routes: Routes = [
 
 ## main.ts
 
-The bootstrap file that wires everything at root injector. The inline comments explain WHY each provider exists — keep them when writing the file; they're the load-bearing context for whoever picks the project up later.
+Register the router, authentication, layout, permission source and Core API client at the owning app root. In the pinned starter example below, SdApiModule provides the HTTP client with its DI interceptors. Inspect the installed module and the host bootstrap to determine who supplies the client. Compose any project-specific authentication interceptors in the same chain. A separate default client can replace that chain. Register each multi-provider once, including those contributed by a root-imported feature module.
 
 ```typescript
 import { importProvidersFrom } from '@angular/core';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { provideRouter, withComponentInputBinding, withRouterConfig } from '@angular/router';
-
-// ─── Why each Core UI import is needed at root ─────────────────────────
-// SD_CORE_CONFIGURATION → license key + global Core UI settings (REQUIRED)
+import { provideRouter } from '@angular/router';
 import { SD_CORE_CONFIGURATION } from '<CORE_UI_PACKAGE_NAME>/configurations';
-// SD_AUTH_CONFIGURATION       → auth-guard hooks (signout / change-password / portal-info)
-// SD_LAYOUT_CONFIGURATION     → sidebar menu / breadcrumb / portal branding
-// SD_PERMISSION_CONFIGURATION → multi:true; each module registers its own key
-import {
-  SD_AUTH_CONFIGURATION,
-  SD_LAYOUT_CONFIGURATION,
-  SD_PERMISSION_CONFIGURATION,
-} from '<CORE_UI_PACKAGE_NAME>/modules';
-// SdApiModule → registers the global SdApiService that BaseService.register(...)
-// inside every feature lib depends on. Must be imported once at root.
+import { SD_AUTH_CONFIGURATION, SD_LAYOUT_CONFIGURATION, SD_PERMISSION_CONFIGURATION } from '<CORE_UI_PACKAGE_NAME>/modules';
 import { SdApiModule } from '<CORE_UI_PACKAGE_NAME>/services';
-
-// Optional — uncomment ONLY when this portal uses Keycloak SSO.
-// For custom auth, omit this import and provide your own interceptor.
-// import { SdKeycloakInterceptor } from '<CORE_UI_PACKAGE_NAME>/modules';
-
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
 import { AuthConfiguration, LayoutConfiguration, PermissionConfiguration } from './app/configurations';
@@ -151,56 +100,24 @@ import { environment } from './environments/environment';
 
 bootstrapApplication(AppComponent, {
   providers: [
-    // Router — input binding + reload on same-URL navigation (refresh action on list pages).
-    provideRouter(routes, withComponentInputBinding(), withRouterConfig({ onSameUrlNavigation: 'reload' })),
-
-    // HTTP client — Keycloak interceptor is OPTIONAL.
-    // - Keycloak SSO: provideHttpClient(withInterceptors([SdKeycloakInterceptor]))
-    // - Custom auth: provideHttpClient() and provide your own interceptor via
-    //   the HTTP_INTERCEPTORS multi-token OR withInterceptors([myAuthFn]).
-    provideHttpClient(/* withInterceptors([SdKeycloakInterceptor]) */),
-
-    // Feature libraries — each `useValue` / `useClass` static wires the
-    // module's configuration token + API/upload interceptors at root injector.
-    // Convention: `environment.<module>BackendUrl` per module (decide in
-    // environment.*.ts whether they share or split URLs).
+    provideRouter(routes),
     importProvidersFrom(
       SdApiModule,
       // {{#SAMPLE_ENTITIES}}
       SampleModule.useValue({ host: environment.sampleBackendUrl }),
       // {{/SAMPLE_ENTITIES}}
     ),
-
-    // SD_CORE_CONFIGURATION — license key for licensed Core UI features
-    // (SdTable Pro, etc.). Without this, licensed components throw at runtime.
-    // The key is per-portal — replace before deploying.
-    {
-      provide: SD_CORE_CONFIGURATION,
-      useValue: {
-        licenseKey: '<your-license-key>',
-      },
-    },
-
-    // SD_AUTH_CONFIGURATION — class implements ISdAuthConfiguration:
-    //   { guard: { auth, portal }, action: { signout, changePassword } }
-    // The class shape decides HOW auth works; the token is the contract.
+    { provide: SD_CORE_CONFIGURATION, useValue: { licenseKey: '<your-license-key>' } },
     { provide: SD_AUTH_CONFIGURATION, useClass: AuthConfiguration },
-
-    // SD_LAYOUT_CONFIGURATION — sidebar items + branding + home URL.
     { provide: SD_LAYOUT_CONFIGURATION, useClass: LayoutConfiguration },
-
-    // SD_PERMISSION_CONFIGURATION (multi:true) — each module can register
-    // its own configuration under a `key`; the root SdPermissionService
-    // merges all registrations. Route data uses `permissionKey` to look up
-    // the right configuration set when checking access.
     { provide: SD_PERMISSION_CONFIGURATION, useClass: PermissionConfiguration, multi: true },
-
-    // SD_TABLE_CONFIGURATION (OPTIONAL) — override default SdTable behavior
-    // portal-wide (page size, density, etc.). Skip if defaults are fine.
-    // { provide: SD_TABLE_CONFIGURATION, useValue: { defaultPageSize: 20 } },
   ],
 }).catch(err => console.error(err));
 ```
+
+## Host-owned HTTP client
+
+Some Core UI versions register the API interceptor but expect the host to provide the HTTP client. In that profile the host includes `provideHttpClient(withInterceptorsFromDi())` once in its root providers. If it already owns a client, extend that registration to include the required interceptor chain. Check that a real feature request reaches both the backend and the expected interceptor once.
 
 ## permission.configuration.ts (starter default)
 
@@ -220,7 +137,7 @@ export class PermissionConfiguration implements ISdPermissionConfiguration {
 
 ## layout.configuration.ts
 
-Sidebar branding + menu. The `sidebar.logoUrl` is served from `public/logo.png` (file copied verbatim from `_refs/angular/assets/logo.png` during generation — replace per project without touching code).
+Configure sidebar branding and user actions through the installed layout configuration. The baseline serves the supplied brand asset at `/logo.png`. Resolve the asset against the deployment base if the shell is mounted elsewhere.
 
 ```typescript
 import { Injectable, inject } from '@angular/core';
@@ -228,46 +145,37 @@ import { ISdLayoutConfiguration, SdAuthService } from '<CORE_UI_PACKAGE_NAME>/mo
 
 @Injectable()
 export class LayoutConfiguration implements ISdLayoutConfiguration {
-  private readonly auth = inject(SdAuthService, { optional: true });
-
-  // Leave homeUrl unset so Core UI renders its built-in /layout/home.
-
-  sidebar = {
-    version: 1 as const,
-    brandColor: '#1890ff',
-    logoUrl: '/logo.png',
-    defaultTitle: 'Portal',
-  };
-
-  menu = [
-    // {{#SAMPLE_ENTITIES}}
-    { path: '/sample/order', icon: 'shopping-cart', title: 'Order', permission: 'SAMPLE_ORDER_LIST', permissionKey: 'sample' },
-    { path: '/sample/customer', icon: 'user', title: 'Customer', permission: 'SAMPLE_CUSTOMER_LIST', permissionKey: 'sample' },
-    // {{/SAMPLE_ENTITIES}}
-  ];
-
-  userInfo = () => {
-    const u = this.auth?.getAuthInfo?.() ?? {};
-    return {
-      fullName: `<localized text>`.trim() || u.username,
-      email: u.email,
-      username: u.username,
-    };
-  };
-
-  signout = () => this.auth?.signout();
-  changePassword = () => this.auth?.changePassword();
+  private readonly auth = inject(SdAuthService);
+  sidebar = { version: 1 as const, logoUrl: '/logo.png', defaultTitle: 'Portal' };
+  userInfo = () => ({ username: this.auth.getAuthInfo?.()?.username });
+  signout = () => this.auth.signout();
+  changePassword = () => this.auth.changePassword();
 }
+```
+
+## Shell menu
+
+Supply the approved menu to the host's layout. For a Core UI component exposing `menus`, the shell binds `<sd-layout [menus]="menus">` and owns the menu collection. Use the real host mount and permission key for each link. The same grants must protect direct navigation. A shell-only starter has no sample menus.
+
+```typescript
+import type { SdLayoutMenu } from '<CORE_UI_PACKAGE_NAME>/modules/layout';
+
+export const menus: SdLayoutMenu[] = [
+  // {{#SAMPLE_ENTITIES}}
+  { path: '/sample/order', title: 'Order', permission: 'SAMPLE_ORDER_LIST' },
+  { path: '/sample/customer', title: 'Customer', permission: 'SAMPLE_CUSTOMER_LIST' },
+  // {{/SAMPLE_ENTITIES}}
+];
 ```
 
 ## sample/routes.ts
 
-Render this file for approved sample entities only.
+Render this file for approved sample entities only. Match the host's permission domain. These list-only samples use the host's default permission source. For a separate keyed domain, register its configuration once at the root and use its key on both menu and protected action. When actions have independent permissions, keep their common mount neutral and put the matching grant on each action route. The remote owns its action permissions and guarded ID reads. The host owns the mount and global error fallback.
 
 ```typescript
 import { Routes } from '@angular/router';
 
-export const routes: Routes = [
+export const sampleRoutes: Routes = [
   {
     path: '',
     redirectTo: 'order',
@@ -275,13 +183,25 @@ export const routes: Routes = [
   },
   {
     path: 'order',
-    data: { permission: 'SAMPLE_ORDER_LIST', permissionKey: 'sample' },
-    loadChildren: () => import('./features/order/routes').then(m => m.routes),
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        data: { permission: 'SAMPLE_ORDER_LIST' },
+        loadComponent: () => import('./features/order/pages/list/list.component').then(m => m.ListComponent),
+      },
+    ],
   },
   {
     path: 'customer',
-    data: { permission: 'SAMPLE_CUSTOMER_LIST', permissionKey: 'sample' },
-    loadChildren: () => import('./features/customer/routes').then(m => m.routes),
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        data: { permission: 'SAMPLE_CUSTOMER_LIST' },
+        loadComponent: () => import('./features/customer/pages/list/list.component').then(m => m.ListComponent),
+      },
+    ],
   },
 ];
 ```

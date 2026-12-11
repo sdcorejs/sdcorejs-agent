@@ -1,8 +1,8 @@
 > **Reference for the `sdcorejs-angular` orchestrator.** Loaded on demand when the
 > confirmed plan adds a new entity with full CRUD pages (model + service + routes + list +
 > detail). Not a standalone skill — the orchestrator reads this file when its dispatch table
-> routes a step here. For list-only refinement see `./screen-list.md`; for detail/form work see
-> `./screen-detail.md`; for action buttons see `./actions.md`.
+> routes a step here. For list-only refinement see [list](../templates/list.md); for detail/form work see
+> [detail](../templates/detail.md); for action buttons see `./actions.md`.
 
 # Init Entity — Entity CRUD Module
 
@@ -34,7 +34,7 @@ back into a fixed list/detail pair.
 
 This reference assumes the target feature module is already known. If the request does not specify a module, the agent must resolve that first using the request intake flow.
 
-For common entity forms with around 5-6 fields, prefer a side-drawer detail UI before using a full page detail.
+Choose a drawer when the workflow is embedded in the list. Preserve published full-page routes and deep links, including for small forms.
 
 Before generating or extending any model, interface, type, service, store, repository, or API client, read `./reuse-existing-entities.md` and complete its reuse preflight.
 
@@ -119,13 +119,7 @@ Before writing formatter, validator, mapper, pipe helper, mock-data helper, pagi
   - `<entity>-select` template: `url="<entity>"` — same, no prefix
   - When generating against a real project, FIRST inspect existing services in that project (e.g. `BaseService.register('v1/booking')` in `portal-agency`, or `register('api/v2/customer')` elsewhere). Match the project's convention exactly. Do NOT impose `v1/` or any prefix the project doesn't already use.
 - Create separate files: `model.ts`, `service.ts` for each entity
-- Define `<Entity>SaveReq` (POST/PUT payload) + `<Entity>DTO = Required<<Entity>SaveReq> & BaseEntity` (used for BOTH list and detail responses — scaffold default). Do NOT generate a separate `<Entity>Detail` in scaffold.
-- The scaffold default `DTO = Required<SaveReq> & BaseEntity` is a starter contract only. If the real Service maps a different raw API shape, replace or extend it with an explicit Service DTO plus mapper; do not pretend fields exist just because the raw API or UI wants them.
-- `<Entity>SaveReq` can be split into more specific request types when business needs differ:
-  - `<Entity>CreateReq` — POST /create payload (e.g. excludes `id`)
-  - `<Entity>UpdateReq` — PUT /:id payload (e.g. allows partial fields, excludes immutable fields)
-  - `<Entity>ImportReq` — POST /import payload (e.g. batch import with row-level metadata)
-  - Default scaffold uses single `<Entity>SaveReq` for both create + update; split only when shapes diverge.
+- Derive collection rows, full records, and create/update requests from [model.md](../templates/model.md). Share a type only when the shapes and field rules match. A sparse list row cannot initialize an editable draft. Map the accepted fields separately when create and update differ.
 - Workflow action payloads use convention `<Entity><Action>Req`:
   - `ProductApproveReq`, `OrderCancelReq`, `BookingRejectReq`
   - Action name in PascalCase matches the route action (e.g. POST `/:id/approve` → `ProductApproveReq`)
@@ -139,19 +133,19 @@ Before writing formatter, validator, mapper, pipe helper, mock-data helper, pagi
   stable cross-feature consumers justify it; use route/feature/page scope for
   mutable feature state, component scope for overlay coordinators, and pure
   functions for stateless collaborators when appropriate
-- Use `FormGroup` for all forms with validation
-- Implement 3-state pattern (CREATE/UPDATE/DETAIL) for detail component
-- Use `@SdTabComponent` decorator on list components
+- Choose the binding and validation approach from the [form guide](../templates/reactive-form-templates.md) and the target controls.
+- Use the [entity URL convention](../templates/routes.md#entity-url-convention) when registering the feature and linking to it from menus or pages. Implement the approved modes within the feature's page boundaries and apply the [route guard](../templates/routes.md#guard-and-data-handoff) to detail and update by ID.
+- Integrate with the installed host tab router when the host retains list pages.
 - Lazy-load child routes with `loadComponent()`
-- Use two-way binding: `[(model)]="entity.field"` with `[form]="form"`
+- Match each control to its supported binding, with one owner for the draft.
 - Define table columns with explicit type and width
-- Use `SdTable` with server-side pagination (`type: 'server'`)
+- Use server-side pagination when the collection API pages results.
 - Prioritize Core UI components first for all generated screens/forms/tables/actions
 - If a required UI piece has no Core UI equivalent, explicitly mark it as custom and warn developer in generation summary
 - Style utility-first per [`_refs/angular/styling.md`](../styling.md): put Core UI utility classes (`d-flex`, `gap-16`, `col-md-6`, `text-primary`, `T14M`, `rounded-8`) on templates; keep component `.scss` near-empty. Use Tailwind instead only if the consumer app ships it. Spacing/sizing is px-based 0–200 (multiples of 4). Custom `.scss` only when no utility fits — token-based (`var(--sd-*)`), with a `// why:`. Fetch the full class list on demand: `node _refs/angular/core-docs-fetch.mjs --print assets/STYLE-GUIDE`.
 - Do not modify global CSS/SCSS during entity generation (`src/styles.scss` and shared global theme files are out of scope)
-- Add `data: { permission: '<CODE>' }` to every route entry using the standard permission code format; the module guard reads this to block unauthorized navigation automatically
-- When module uses keyed permission configuration, add `data.permissionKey` on each route and keep it consistent inside the same module flow
+- Attach the verified permission metadata to each protected action and exercise it via the active guard. A grouping route may have its own grant where the access policy requires it.
+- When module uses keyed permission configuration, add the matching `data.permissionKey` where an action permission is evaluated and keep it consistent inside the same module flow
 - When module uses keyed upload-file configuration, set `[key]` on `sd-upload-file` to match module upload configuration key
 - When routes have `data.permission` guard, do NOT add extra `canViewList` / `canCreate` manual checks inside list/detail components
 - For filters rendered outside table columns, define them in `tableOption.filter.externalFilters` instead of custom controls above table
@@ -163,31 +157,15 @@ Before writing formatter, validator, mapper, pipe helper, mock-data helper, pagi
   - component-only internals -> `#privateField`
   - single-function usage -> local `const` inside that function
   - avoid unnecessary intermediate component fields
-- Auto-calculate external filter layout with this deterministic rule:
-  - `filterCount = externalFilters.length`
-  - `externalFilterPerRow = 4` when `filterCount <= 4`, otherwise `6`
-  - `rowCount = ceil(filterCount / externalFilterPerRow)`
-  - `hideExternalFilterToolbar = true` when `rowCount <= 1`, otherwise `false`
+- Lay out the approved filters using the installed table API and nearby responsive screens.
 - Only add score cards when user explicitly requests score/summary metrics for that screen
 - If score cards are present, use the dedicated score-card component once Core UI provides it; do not handcraft ad-hoc score-card UI
 - When score cards exist above table, keep cards fixed in page flow and constrain table area so only table region scrolls (`tableOption.style.maxHeight` + container `overflow: hidden`)
-- Include 4 audit columns at the end of every **primary list page** that displays a top-level entity table:
-  - Created timestamp (e.g. `createdAt`, `createdDate`, `createTime`) → `type: 'datetime'`, `width: '180px'`
-  - Created by (e.g. `createdBy`, `creatorId`, `creator`) → `type: 'string'`, `minWidth: '180px'`
-  - Updated timestamp (e.g. `updatedAt`, `modifiedAt`, `lastModifiedDate`) → `type: 'datetime'`, `width: '180px'`
-  - Updated by (e.g. `updatedBy`, `modifiedBy`, `lastModifiedBy`) → `type: 'string'`, `minWidth: '180px'`
-- Always check the actual DTO/BaseEntity field names — do NOT assume `createdAt`; field names vary per backend framework (Spring, .NET, Django, Laravel all differ)
+- Show the audit facts that the collection returns and the design asks for. Follow the local placement, field types, sizing and formatting.
 - For related entity fields, reuse an existing imported model/summary/option type when available; use `<entity>Id` when the API only returns an id; do not inline the full related object if that entity already has its own contract
 - When a related entity's data is needed, reuse the existing related service; add the smallest compatible method to that service if needed instead of creating a duplicate service
-- Skip audit columns when:
-  - The table is embedded inside a detail/form page (sub-table, child entity list)
-  - The entity is a simple lookup/enum table (code + name only, no meaningful timeline)
-  - The table appears in a dialog or compact drawer with space constraints
-  - The user explicitly asks to exclude them
 - Upload files BEFORE saving entity (separate step)
-- Choose detail style by complexity:
-  - 5-6 common fields -> side-drawer
-  - complex multi-section workflows -> full page
+- Choose the layout from the approved user journey, host navigation and state ownership. A compact embedded edit can use a drawer. A deep-linked workflow can use a full page.
 - For full-page detail with many fields/sections, combine section grouping with `sd-anchor` for fast scroll navigation
   - Use `sd-anchor ellipsis` as wrapper
   - Use one `sd-anchor-item` per business section (for example: "<localized text>", "<localized text>", "<localized text>")
@@ -197,14 +175,14 @@ Before writing formatter, validator, mapper, pipe helper, mock-data helper, pagi
   - `UnifiedSplit`: CREATE/UPDATE/DETAIL share one unified split layout (left title block, right form/content block)
   - `AdaptiveSplitDetail`: CREATE/UPDATE use editable split layout, DETAIL uses a different read-only split layout (like dashboard cards/sections)
 - For `AdaptiveSplitDetail`, DETAIL screen should prefer `sd-section` + `sd-section-item` for read-only display blocks instead of editable form controls
-- Regardless of DETAIL rendering style (`sd-section-item` or viewed controls), code/name must always render in DETAIL state
-- In DETAIL load flow, when entity ID is stale/not found, show a warning and navigate back to list instead of leaving empty placeholders
+- Show the approved read-only identifiers from the guarded detail response.
+- Load the detail DTO in the route guard before entering DETAIL or UPDATE. Resolve failures using the registered status-specific feature or application destination.
 - When the request does not clearly define expected detail layout, ask one clarification question before final generation:
   - "<localized text>"
 - Reserve extension points for workflow actions in both list and detail (wired by `./actions.md`)
 - Every routed list/detail screen must have a route/page container. That shell is
   the minimum boundary, not the maximum component count:
-  - keep route/query parameters, navigation, load/save orchestration, overall
+  - keep route/query bindings, navigation, save orchestration, overall
     form or query state, and screen composition in the page container;
   - extract summary, filter, table, bulk-action, form-section, line-item,
     workflow, modal/drawer, or other regions when they own a cohesive contract,
@@ -217,10 +195,7 @@ Before writing formatter, validator, mapper, pipe helper, mock-data helper, pagi
     boundaries unless current project architecture assigns that responsibility;
   - a simple drawer with a few fields, no independent async region, and no child
     collection may remain one cohesive component with no facade/store.
-- Preserve URL-state behavior when full-page routes are approved:
-  - `/create` -> CREATE
-  - `/update/:id` -> UPDATE
-  - `/detail/:id` -> DETAIL (read-only)
+- Follow [routes.md](../templates/routes.md) for published URL segments, parameter names and the host mount. Bind CREATE, UPDATE and read-only DETAIL to the configured routes. Guard ID-based entries before activation and hand the typed result to the page. Embedded editors use the corresponding authorized open action.
 - If required UI is not available in Core UI, generate a custom UI skeleton instead of skipping:
   - add `// CUSTOM_UI: <reason>` comment in component
   - render placeholder block for that UI area
@@ -288,8 +263,8 @@ Before writing formatter, validator, mapper, pipe helper, mock-data helper, pagi
   - Isolate template with `TestBed.overrideComponent(..., { set: { template: '<div>...</div>' } })` when Core UI dependencies are heavy
   - Ensure `fixture.detectChanges()` runs without DI/template errors
 - Generate functional test cases (not only `should create`) for standard/full coverage level:
-  - **Route permission coverage**: verify every route has `data.permission` and follows the project's chosen convention (Module → Entity → Action order, single consistent shape)
-  - **Data visibility coverage** (list): verify missing required external filter returns empty data, and valid filter triggers service call
+  - **Route permission coverage**: exercise effective grants and denials for each protected action, including direct links and inherited guards
+  - **Data visibility coverage** (list): when the API requires a parent filter, verify missing and valid filter behavior
   - **Data ordering coverage** (list): verify domain sort behavior (if defined) is applied correctly
   - **Action flow coverage** (detail): verify invalid form blocks save, create path calls `create`, update path calls `update`, and navigation is correct
   - **Signal state coverage**: verify state transitions (`CREATE/UPDATE/DETAIL`) and computed flags (`isDetail`, title) work as expected
@@ -338,12 +313,12 @@ Before writing formatter, validator, mapper, pipe helper, mock-data helper, pagi
    - [ ] Confirm use of semantic HTML where possible
 
 7. **Audit Columns (List Page)**
-   - [ ] Verify primary list tables include all 4 audit columns at the end: `createdAt`, `createdBy`, `updatedAt`, `updatedBy`
+   - [ ] Show the approved audit columns when the collection exposes them, for example `createdAt`, `createdBy`, `updatedAt`, `updatedBy`
    - [ ] Check field names match actual DTO (vary by backend: `createdAt` vs `CreatedDate` vs `created_at`)
    - [ ] Confirm skip conditions are documented if audit columns are intentionally omitted
 
 8. **Route Permission Guards**
-   - [ ] Check every route has `data: { permission: '...' }` defined
+   - [ ] Verify direct navigation enforces the registered permission of each protected action
    - [ ] Verify permission codes follow the project's chosen convention: Module → Entity → Action order, UPPERCASE, single consistent shape across the whole project (no mixing of `_C_` and plain underscore variants)
    - [ ] Confirm NO duplicate permission checks inside components if route guard is defined
    - [ ] Verify module guard reads `data.permission` automatically (no manual implementation needed)
@@ -404,18 +379,18 @@ Before writing formatter, validator, mapper, pipe helper, mock-data helper, pagi
 - Do not omit `sd-upload-file [key]` when the module is designed to use keyed upload-file configuration
 - Duplicate route-level permission guard as in-component `canViewList` / `canCreate` checks
 - Use constructor injection; always use `inject()` function instead
-- Omit `changeDetection: ChangeDetectionStrategy.OnPush` from list/detail component declarations
+- Introduce a different change-detection strategy without checking the target Angular version and nearby pages
 - Reorder imports arbitrarily; always follow the 5-group import order convention
 - Generate mutable UI state as plain class fields/getters when `signal()`/`computed()` can represent that state
 - Use `effect()` for pure derivations that should be `computed()`
-- Omit the 4 audit columns from primary list pages unless an explicit skip condition applies
+- Invent audit columns absent from the collection response
 - Hard-code audit field names without inspecting the DTO definition
 - Overuse signal invocations in template without considering the 2+ times rule (apply `computed()` or `@let` when signal is referenced 2+ times)
 - Skip spec files, defer them, or block spec generation behind a coverage-level question — default to `standard` and write them RED-first without asking
 - Generate placeholder specs with `// TODO add tests` or similar; all specs must be runnable and pass on first `ng test`
 - Render long multi-section page forms without anchor navigation when `sd-anchor` is already available
 - Use editable inputs in DETAIL read-only summary sections when `AdaptiveSplitDetail` layout is selected
-- Leave DETAIL page in broken state when `detail(id)` fails (`Entity not found`) without user feedback or recovery navigation
+- Activate DETAIL or UPDATE after a failed guard read, or start a second detail request from the component
 - Ignore provided mock API/OpenAPI/Postman/cURL contract or PRD image when they define API fields or UI sections
 - Switch from mock-first prototype mode to live API integration from contract text alone; require runnable endpoint/configuration and project convention evidence
 - Add UI-only fields (`checked`, `selected`, `disabled`, `expanded`, `children`, `label`, `displayName`, etc.) directly to `<Entity>SaveReq` or `<Entity>DTO` when the Service does not accept/return/derive them
@@ -424,15 +399,9 @@ Before writing formatter, validator, mapper, pipe helper, mock-data helper, pagi
 
 ## 4. Templates and code samples
 
-All `.ts` code templates this reference emits live in template files — this file stays slim by linking out:
+Select the guidance for the file being written. Read [model](../templates/model.md), [service](../templates/service.md) and [routes](../templates/routes.md) for the data and activation contract. For screens use [list](../templates/list.md), [create](../templates/create.md), [detail](../templates/detail.md) and [update](../templates/update.md). Use [form sections](form-sections.md) for a complex form or child collection.
 
-- **Common entity contracts** — `_refs/angular/templates/entity-skeleton.md`.
-  Apply its field, service, permission, test and layout rules first. For a list
-  with embedded drawer, use [drawer and single route](../templates/entity-drawer.md).
-  For separate pages, load the [routed list](../templates/entity-routed-list.md)
-  when writing the list and [full-page detail](../templates/entity-full-page.md)
-  when writing the detail page.
-
+- **Common entity conventions** — [entity skeleton](../templates/entity-skeleton.md). Select the [embedded drawer](../templates/entity-drawer.md) for a single-route design. The [routed list](../templates/entity-routed-list.md) and [full-page layout](../templates/entity-full-page.md) illustrate layout choices when the feature uses separate routes.
 - **Architecture-driven feature boundary templates** —
   `_refs/angular/templates/feature-component-boundaries.md`
   - route/page orchestration shell with standalone child imports
@@ -446,7 +415,7 @@ All `.ts` code templates this reference emits live in template files — this fi
   - `[module]-[entity].routes.spec.ts` permission validation tests
 
 - **Worked example (Product entity)** — `_refs/angular/templates/example-product.md`
-  - Reference output to verify shape and conventions; do NOT copy-paste — emit the parameterized templates above with the user's confirmed inputs.
+  - Use the example to check the file relationships. Derive fields, APIs, routes and bindings from the target project.
 
 Load the relevant ref file ON DEMAND when the corresponding sub-step runs; do NOT pre-load all of them.
 
@@ -509,8 +478,8 @@ reference, not a paste source.
 - [ ] Use mock-first CRUD only for an approved technical-prototype
       `mock-service`; otherwise follow the approved runnable backend contract
 - [ ] Add mapper/internal API types when raw backend shape differs from the Service contract
-- [ ] Create route/page list container with @SdTabComponent and only the approved feature-local children
-- [ ] Create route/page detail container with 3-state machine and only the approved form/workflow/collection children
+- [ ] Create the list container with the host’s supported tab integration and only the approved feature-local children
+- [ ] Implement the approved modes in separate or shared pages, with their form/workflow/collection children
 - [ ] Define route configuration with lazy loading
 - [ ] Register standalone imports or NgModule declarations/imports/exports and providers according to detected project style
 - [ ] Keep route pages and feature-local children private; export only symbols with verified external consumers

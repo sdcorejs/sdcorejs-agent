@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 
-// Both names and codes fit the product fields in _refs/angular/templates/example-product.md.
+// The spacing probe checks these rows against the catalog fixture's field limits.
 export const products = [
   { code: 'SP-101', name: 'Shielded cable', pack: '5 m' },
   { code: 'SP-102', name: 'Shielded outdoor instrument cable with reinforced insulation for connection between remote monitoring stations, spool', pack: '305 m' },

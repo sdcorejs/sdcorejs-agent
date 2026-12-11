@@ -348,5 +348,5 @@ test('Angular selects routed-list, drawer, and full-page templates independently
       if (other !== name) assert.ok(!code.includes(otherSection), other);
     }
   }
-  for (const field of ['### [entity].model.ts', '### [entity].service.ts']) assert.ok(common.includes(field));
+  for (const guide of ['routes.md', 'model.md', 'service.md']) assert.ok(common.includes('](' + guide + ')'));
 });

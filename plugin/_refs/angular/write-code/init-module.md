@@ -35,7 +35,7 @@ behavior unless a demo-only bypass is explicitly approved for the technical prot
 |---|---|---|
 | `[module].configuration.ts` | ✅ Always | Token + interface |
 | `[module].module.ts` | ✅ Always | `@NgModule` + `useClass()` / `useValue()` statics — primary public API |
-| `configurations/api.configuration.ts` | ✅ Always | Request/error interceptors |
+| `configurations/api.configuration.ts` | Conditional | Host-specific HTTP behavior when the installed API or the project requires it |
 | `guards/[module].guard.ts` | ✅ Always | Route protection |
 | `routes.ts` | ✅ Always | Guards + lazy-load entity children. Detect the feature root and entity-route naming convention from nearby code; use `features/` only as a labeled greenfield fallback. Keep module configuration/interceptor providers off this lib-root route; approved entity services/facades may be registered on their entity feature route. |
 | `configurations/permission.configuration.ts` | ⚙️ Optional | Only when module has its own permission domain |
@@ -64,19 +64,19 @@ If unsure, skip optional files and generate the minimal module first.
   routes may register approved feature-scoped services/facades
 - Wire the lib at app root via `importProvidersFrom([Module]Module.useValue({...}))` in `main.ts` (or `imports: [[Module]Module.useValue(...)]` for legacy NgModule consumers)
 - Do not modify global CSS/SCSS while creating module structure/configuration
-- If `SD_PERMISSION_CONFIGURATION` is opted in: keep it at app root injector (`main.ts`) so root-scoped `SdPermissionService` receives full configuration set immediately
-- If `SD_UPLOAD_FILE_CONFIGURATION` is opted in: keep it at app root injector (`main.ts`) so root-scoped upload consumers can resolve all keyed configurations
+- If `SD_PERMISSION_CONFIGURATION` is opted in: keep it at the app root injector, directly or through one root-imported module, so root-scoped `SdPermissionService` receives full configuration set immediately
+- If `SD_UPLOAD_FILE_CONFIGURATION` is opted in: keep it at the app root injector, directly or through one root-imported module, so root-scoped upload consumers can resolve all keyed configurations
 - Define unique `key` for each permission configuration when multiple permission domains exist
 - Define unique `key` for each upload-file configuration when multiple module domains exist
 - Ensure module routes set `data.permissionKey` to match the configuration `key`
 - Define module configuration interface with `InjectionToken`
 - If entity services use `providedIn: 'root'`, also provide `[MODULE]_CONFIGURATION` at app root bootstrap (`main.ts`)
-- Implement `ApiConfiguration` class for request/response interceptors
+- When host-specific HTTP behavior is needed, implement it against the installed API configuration contract
 - Use `canActivate` to load permissions and `canActivateChild` to enforce each protected route’s permission code. Keep checks enabled and return an empty grant list until the current user’s grants are available. Protected pages and actions require matching grants, including when the module runs standalone.
-- Create `api.configuration.ts` for interceptor logic
+- Add `api.configuration.ts` when the module actually contributes interceptor logic
 - Create `[module].configuration.ts` for interface definition
 - Lazy load all child entities with `loadChildren()`
-- Export routes as `const [module]Routes: Routes = [...]`
+- Follow the existing public route export and use a valid TypeScript identifier for multiword module names
 - Support `skeleton module` generation when business details are missing: generate minimum routes/config/guard/index/spec scaffolding first
 - Complete `_refs/shared/frontend-architecture.md` before generating any
   module-level UI abstraction
@@ -143,23 +143,23 @@ If target codebase uses NgModule root/module wiring:
 
 ### Code templates
 
-All file-content templates referenced by Section 2 (Required vs Optional) live in [`_refs/angular/templates/init-module-templates.md`](_refs/angular/templates/init-module-templates.md). Read it when materializing each file:
+For each required or selected module responsibility, consult [`_refs/angular/templates/init-module-templates.md`](../templates/init-module-templates.md). Adapt each example to the selected bootstrap, permission domain and installed APIs.
 
 | File to generate | Section in templates ref |
 |---|---|
-| `[module].configuration.ts` (token + interface) | [`#moduleconfigurationts`](_refs/angular/templates/init-module-templates.md#moduleconfigurationts) |
-| `configurations/api.configuration.ts` (interceptor) | [`#configurationsapiconfigurationts`](_refs/angular/templates/init-module-templates.md#configurationsapiconfigurationts) |
-| `configurations/upload-file.configuration.ts` (optional) | [`#configurationsupload-fileconfigurationts-optional`](_refs/angular/templates/init-module-templates.md#configurationsupload-fileconfigurationts-optional) |
-| `guards/[module].guard.ts` | [`#guardsmoduleguardts`](_refs/angular/templates/init-module-templates.md#guardsmoduleguardts) |
-| `[module].module.ts` (primary public API) | [`#modulemodulets-canonical--exposes-the-lib`](_refs/angular/templates/init-module-templates.md#modulemodulets-canonical--exposes-the-lib) |
-| `routes.ts` (lib root — guards + lazy children; no module configuration providers) | [`#routests-lib-root--guards--lazy-children-only`](_refs/angular/templates/init-module-templates.md#routests-lib-root--guards--lazy-children-only) |
-| `main.ts` wiring (standalone bootstrap) | [`#maints-standalone-bootstrap`](_refs/angular/templates/init-module-templates.md#maints-standalone-bootstrap) |
-| Legacy NgModule consumer (hybrid apps) | [`#legacy-ngmodule-consumer-when-the-app-shell-is-still-ngmodule-based`](_refs/angular/templates/init-module-templates.md#legacy-ngmodule-consumer-when-the-app-shell-is-still-ngmodule-based) |
-| `permission.configuration.ts` (keyed, optional) | [`#permissionconfigurationts-keyed`](_refs/angular/templates/init-module-templates.md#permissionconfigurationts-keyed) |
-| `components/base-select/base-select.component.ts` (conditional; materialize only after the gate above passes) | [`#componentsbase-selectbase-selectcomponentts-conditional`](_refs/angular/templates/init-module-templates.md#componentsbase-selectbase-selectcomponentts-conditional) |
-| `components/base-select/base-select.component.html` (conditional companion) | [`#componentsbase-selectbase-selectcomponenthtml-conditional`](_refs/angular/templates/init-module-templates.md#componentsbase-selectbase-selectcomponenthtml-conditional) |
-| Route data contract (`data: { permission, permissionKey }`) | [`#route-data-contract-permission`](_refs/angular/templates/init-module-templates.md#route-data-contract-permission) |
-| `index.ts` (lib barrel) | [`#indexts-lib-barrel`](_refs/angular/templates/init-module-templates.md#indexts-lib-barrel) |
+| `[module].configuration.ts` (token + interface) | [`#moduleconfigurationts`](../templates/init-module-templates.md#moduleconfigurationts) |
+| `configurations/api.configuration.ts` (interceptor) | [`#configurationsapiconfigurationts`](../templates/init-module-templates.md#configurationsapiconfigurationts) |
+| `configurations/upload-file.configuration.ts` (optional) | [`#configurationsupload-fileconfigurationts-optional`](../templates/init-module-templates.md#configurationsupload-fileconfigurationts-optional) |
+| `guards/[module].guard.ts` | [`#guardsmoduleguardts`](../templates/init-module-templates.md#guardsmoduleguardts) |
+| `[module].module.ts` (primary public API) | [`#modulemodulets-canonical--exposes-the-lib`](../templates/init-module-templates.md#modulemodulets-canonical--exposes-the-lib) |
+| `routes.ts` (lib root — guards + lazy children; no module configuration providers) | [`#routests-lib-root--guards--lazy-children-only`](../templates/init-module-templates.md#routests-lib-root--guards--lazy-children-only) |
+| `main.ts` wiring (standalone bootstrap) | [`#maints-standalone-bootstrap`](../templates/init-module-templates.md#maints-standalone-bootstrap) |
+| Legacy NgModule consumer (hybrid apps) | [`#legacy-ngmodule-consumer-when-the-app-shell-is-still-ngmodule-based`](../templates/init-module-templates.md#legacy-ngmodule-consumer-when-the-app-shell-is-still-ngmodule-based) |
+| `permission.configuration.ts` (keyed, optional) | [`#permissionconfigurationts-keyed`](../templates/init-module-templates.md#permissionconfigurationts-keyed) |
+| `components/base-select/base-select.component.ts` (conditional; materialize only after the gate above passes) | [`#componentsbase-selectbase-selectcomponentts-conditional`](../templates/init-module-templates.md#componentsbase-selectbase-selectcomponentts-conditional) |
+| `components/base-select/base-select.component.html` (conditional companion) | [`#componentsbase-selectbase-selectcomponenthtml-conditional`](../templates/init-module-templates.md#componentsbase-selectbase-selectcomponenthtml-conditional) |
+| Route data contract (`data: { permission, permissionKey }`) | [`#route-data-contract-permission`](../templates/init-module-templates.md#route-data-contract-permission) |
+| `index.ts` (lib barrel) | [`#indexts-lib-barrel`](../templates/init-module-templates.md#indexts-lib-barrel) |
 
 Resolve `<CORE_UI_PACKAGE_NAME>` from `_refs/angular/core-version.md` before materializing any of these files.
 

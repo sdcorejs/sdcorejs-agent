@@ -136,11 +136,16 @@ For each scope item in the approved plan dispatched by
 | Explicitly approved `technical-prototype` profile | [`../../_refs/angular/write-code/po-ba-prototype.md`](../../_refs/angular/write-code/po-ba-prototype.md) |
 | Mock API/OpenAPI/Postman/cURL contract to UI/service mapping | [`../../_refs/angular/write-code/mock-api-input.md`](../../_refs/angular/write-code/mock-api-input.md) |
 | Entity/model/service reuse preflight before generating or extending entity contracts | [`../../_refs/angular/write-code/reuse-existing-entities.md`](../../_refs/angular/write-code/reuse-existing-entities.md) |
-| List page only (entity already exists) | [`../../_refs/angular/write-code/screen-list.md`](../../_refs/angular/write-code/screen-list.md) |
-| Detail component — any state (CREATE / UPDATE / DETAIL), parent detail-scoped child CRUD, or form refinement (validators, FormArray, async validators) | [`../../_refs/angular/write-code/screen-detail.md`](../../_refs/angular/write-code/screen-detail.md) |
+| List and collection query | [`../../_refs/angular/templates/list.md`](../../_refs/angular/templates/list.md) |
+| Create a new record | [`../../_refs/angular/templates/create.md`](../../_refs/angular/templates/create.md) |
+| Read-only record view and parent detail-scoped child CRUD | [`../../_refs/angular/templates/detail.md`](../../_refs/angular/templates/detail.md) |
+| Update an existing record | [`../../_refs/angular/templates/update.md`](../../_refs/angular/templates/update.md) |
+| Route declarations, permissions, record guards and status redirects | [`../../_refs/angular/templates/routes.md`](../../_refs/angular/templates/routes.md) |
+| Entity models, DTOs and request types | [`../../_refs/angular/templates/model.md`](../../_refs/angular/templates/model.md) |
+| Entity service and transport mapping | [`../../_refs/angular/templates/service.md`](../../_refs/angular/templates/service.md) |
 | Action buttons — workflow transitions, bulk operations, custom side-effects (export, re-sync, etc.) | [`../../_refs/angular/write-code/actions.md`](../../_refs/angular/write-code/actions.md) |
 
-Read ON DEMAND only — load the one reference for the step you are executing, not all of them. Each reference further links to the literal code templates under `../../_refs/angular/templates/`.
+Read ON DEMAND only. Select the guide for the responsibility being changed. Use its evidence and verification steps to adapt the implementation to the target feature.
 
 ## Execution and finish routing
 
@@ -156,8 +161,8 @@ When user requests a new entity in a module, or any of the dispatch-table scope 
 - "Generate product CRUD in sample module" → init-entity
 - "Initialize portal-shop with dev/qc/uat/prod" → init-portal
 - "Create catalog module" → init-module
-- "Create user list screen" → screen-list
-- "Add validator to product form" → screen-detail
+- "Create user list screen" → list.md
+- "Add validator to product form" → the matching create or update guide
 - "Add an approval button for orders" → actions
 - "Use the explicit technical-prototype profile approved in this plan" → po-ba-prototype
 - "Build this demo-only mock-first module; I approve technical-prototype assumptions" → po-ba-prototype
@@ -168,6 +173,8 @@ For entity/schema generation or prototypes, read
 `../../_refs/angular/orchestrator-generation.md` for input resolution, EntitySchema,
 workflow, rules, validation and a complete example. Load
 `../../_refs/angular/write-code/generation-rules.md` only for affected source concerns.
+Treat Angular templates as responsibility guides. Match worked examples to the host route tree, verified API shape, actual service return type and injector shared by the screens. Use the same contracts in generated tests.
+
 Reuse exact installed Core UI package/version, confirmed DTO/SaveReq fields and
 existing service/state boundaries. Do not invent fields, permissions, screens,
 API contracts or tests that only mirror declarations. Preserve tenant/auth,

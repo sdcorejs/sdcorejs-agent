@@ -83,7 +83,7 @@ claim tests passed merely because files were authored; preserve NOT RUN reasons.
 
 ### Step 1: Build EntitySchema (shared input for every reference)
 
-From user input, product docs, design handoff, mock API contracts, or semantic inference, construct `EntitySchema` with all field metadata. The schema is the single input every reference pack consumes — init-entity, screen-list, and screen-detail all read these names + field flags (`visibleInList`, `visibleInDetail`, `type`, `required`, permission codes).
+From user input, product docs, design handoff, mock API contracts, or semantic inference, construct `EntitySchema` with all field metadata. The schema is the single input every reference pack consumes — entity setup and the per-file guides use the same names and field flags (`visibleInList`, `visibleInDetail`, `type`, `required`, permission codes).
 
 Before building the schema from visual or requirement input, complete the
 `_refs/angular/write-code/input-analysis.md` planning output. Use the PRD or
@@ -114,23 +114,23 @@ Before finalizing `EntitySchema`, identify the primary entity and every related 
 
 Before outputting code, present a short reuse summary: existing model/service found, imports to reuse, files to extend, files to create, and why duplicate contracts are not being created.
 
-For two worked examples (user-supplied Product fields + inferred Promotion schema), see [`_refs/angular/templates/orchestrator-step-examples.md#step-1--build-entityschema`](_refs/angular/templates/orchestrator-step-examples.md#step-1--build-entityschema).
+For two worked examples (user-supplied Product fields and missing Promotion evidence), see [`_refs/angular/templates/orchestrator-step-examples.md#step-1--build-entityschema`](templates/orchestrator-step-examples.md#step-1--build-entityschema).
 
 ### Step 2: Generate per the dispatched reference
 
 Once the EntitySchema exists, generate each file by following the reference pack the dispatch table routed you to. The per-file rules, decision heuristics, and code-template links all live in the reference — do NOT re-derive them here. Map:
 
-| File(s) | Reference + worked-code template |
-|---|---|
-| `<entity>.model.ts` (SaveReq / DTO / constants) | `init-entity.md` → [`orchestrator-step-examples.md#step-2--generate-model`](_refs/angular/templates/orchestrator-step-examples.md#step-2--generate-model-productmodelts) |
-| `<entity>.mock-data.ts` + `<entity>.service.ts` (mock-first CRUD, 20–40 domain-realistic rows) | `init-entity.md` → [`orchestrator-step-examples.md#step-3--generate-mock-data--service`](_refs/angular/templates/orchestrator-step-examples.md#step-3--generate-mock-data--service) |
-| `<entity>.routes.ts` (lazy-loaded, `data.permission`, provider placement from the approved lifecycle plan) | `init-entity.md` → [`orchestrator-step-examples.md#step-4--generate-routes`](_refs/angular/templates/orchestrator-step-examples.md#step-4--generate-routes-productroutests) |
-| `pages/list/list.component.ts` | `screen-list.md` (+ `_refs/angular/templates/screen-list-component.md`) |
-| `pages/detail/detail.component.ts` (CREATE / UPDATE / DETAIL + form) | `screen-detail.md` (+ `screen-detail-component.md`, `reactive-form-templates.md`) |
-| Feature-local list/detail children, optional facade/form builder/mapper, and their contract tests | `screen-list.md` / `screen-detail.md` (+ `_refs/angular/templates/feature-component-boundaries.md`) |
-| Action buttons (workflow / bulk / custom) | `actions.md` |
+| Responsibility in the target | Guide |
+| --- | --- |
+| List and collection query | [list.md](templates/list.md) |
+| Read-only record view | [detail.md](templates/detail.md) |
+| Create draft and request | [create.md](templates/create.md) |
+| Update draft and request | [update.md](templates/update.md) |
+| Route declarations, access, pre-activation detail guard and redirects | [routes.md](templates/routes.md) |
+| DTOs and requests | [model.md](templates/model.md) |
+| Data access and transport errors | [service.md](templates/service.md) |
 
-For a full new entity, read `init-entity.md` and select its template for the approved layout. For a single-file refinement on an existing entity, read just the screen-list / screen-detail / actions reference.
+For an existing feature, read the guide for the changed responsibility. For a new entity, start with [entity setup](write-code/init-entity.md). One shared routed component can implement several modes. Read [form sections](write-code/form-sections.md) for complex controls or children, and [actions](write-code/actions.md) for workflow operations.
 
 ## Cross-Cutting Generation Rules
 
@@ -163,7 +163,7 @@ the dispatched per-file reference and the approved frontend architecture.
 - Run `admin-screens` only when admin/auth/account/role/permission is named in an approved requirement or explicit approved profile/template contract.
 - Detect the installed Core UI package FIRST — a project is a Core UI portal if `package.json`, a lockfile, installed package metadata, or existing imports show EITHER `@sdcorejs/angular` (new default) OR `@sd-angular/core` (legacy alias — same code, same version, actively co-deployed). Treat both as equal: NEVER skip doc discovery just because the project uses the legacy name, and generate imports with whichever prefix the project installed. If neither package is present and the request is not new portal creation or an approved migration, stop and return to `sdcorejs-execute-plan` generic harness as `plain-angular`.
 - Discover Core UI on-demand before generating (docs are NOT committed — pulled fresh from the published site, version-matched, cached): for existing Core UI projects run `node _refs/angular/core-docs-fetch.mjs --cwd <target-project> --require-installed --list` to see the component inventory, then `node _refs/angular/core-docs-fetch.mjs --cwd <target-project> --require-installed <id>` (e.g. `sd-button`, or `--print <id>` for inline content) to read a component's full API BEFORE using it. Before writing any template styling, ALWAYS fetch the Core UI style guide first — `node _refs/angular/core-docs-fetch.mjs --cwd <target-project> --require-installed --print assets/STYLE-GUIDE` — the single authoritative list of shipped utility classes. New portal creation may pass `--version <CORE_VERSION>` from `_refs/angular/core-version.md` before install. Never rely on hardcoded/memorized class names. Prefer a Core UI component when one fits; if none does, scaffold a skeleton with disabled actions and flag it in the generation summary. It mojibake-guards upstream + falls back to cache offline. If a Core UI package exists but no remote/cache docs are available, continue only from local Core UI evidence and explicitly report the docs gap. If no Core UI package exists, do not use this docs fallback; route as `plain-angular`.
-- For any detail/create/update screen, apply the Core UI component selection gate in [`_refs/angular/write-code/screen-detail.md`](../angular/write-code/screen-detail.md) before writing markup. Child arrays/line items saved with the parent payload must use the documented `FormArray` + Core UI table/grid or sectioned row-editor pattern; independent child CRUD must use the parent detail-scoped modal/drawer pattern and never self-draw a native table or unmanaged repeated divs.
+- For any detail/create/update screen, apply the Core UI component selection gate in [form sections](write-code/form-sections.md#core-ui-component-selection-gate) before writing markup. Child arrays/line items saved with the parent payload must use the documented `FormArray` + Core UI table/grid or sectioned row-editor pattern; independent child CRUD must use the parent detail-scoped modal/drawer pattern and never self-draw a native table or unmanaged repeated divs.
 - Before generating an entity detail or side-drawer view, classify fields by role via [`_refs/angular/write-code/init-entity.md`](../angular/write-code/init-entity.md): business identifiers, primary display, lifecycle/status, long text, visual identity, and server/audit. Business identifiers are create-only/edit-locked by default; DETAIL/side-drawer view should prefer compact read-only facts over a disabled edit form for simple data.
 - Keep independent child CRUD scoped to the parent DETAIL screen: use modal/drawer flows, pass the current parent id into the child form, refresh the child collection after success, and preserve the parent route plus active tab/section.
 - Style utility-first — see [`_refs/angular/styling.md`](../angular/styling.md). Lean on the Core UI utility classes from the STYLE-GUIDE (`d-flex`, `flex-1`, `justify-content-between`, `gap-16`, `m-*`/`p-*`, `w-full`, `rounded-8`, `text-primary`, `T14M`, `row`/`col-*`, `grid-container`/`grid-cols-*`, `mat-elevation-z*`) for layout / spacing / sizing / color / typography. If the consumer app ships Tailwind (`tailwind.config.*` or a `tailwindcss` dependency), use Tailwind utilities too, matching whatever the existing components use. Core UI spacing/sizing utilities are **px-based, integer 0–200** (`mb-16` = 16px — NOT a Bootstrap multiplier); use multiples of 4. Write custom component `.scss` ONLY when no utility fits, keep it token-based (`var(--sd-*)`), and flag each rule with a one-line `// why:`.
@@ -226,7 +226,7 @@ Before returning generated code:
 ✅ Mock-store wiring exists only inside the approved demo-only boundary
 ✅ Component decorators (@SdTabComponent) are present
 ✅ State management (CREATE/UPDATE/DETAIL) works correctly
-✅ DETAIL route handles stale entity IDs by recovering to list instead of rendering blank fields
+✅ DETAIL and UPDATE guards load before activation and redirect failures through the registered feature/global status policy.
 ✅ Routes are lazy-loaded
 ✅ Column visibility matches schema
 ✅ Error handling is comprehensive
@@ -238,4 +238,4 @@ Before returning generated code:
 
 ## Example: Complete Employee Entity Generation
 
-A worked end-to-end example (user request → EntitySchema → final file tree, following `init-entity.md`) lives in [`_refs/angular/templates/orchestrator-step-examples.md#worked-end-to-end--employee-entity`](_refs/angular/templates/orchestrator-step-examples.md#worked-end-to-end--employee-entity). Read it when you want to see how the dispatch table cashes out on a real request.
+A worked end-to-end example (user request → EntitySchema → final file tree, following `init-entity.md`) lives in [`_refs/angular/templates/orchestrator-step-examples.md#worked-end-to-end--employee-entity`](templates/orchestrator-step-examples.md#worked-end-to-end--employee-entity). Read it when you want to see how the dispatch table cashes out on a real request.

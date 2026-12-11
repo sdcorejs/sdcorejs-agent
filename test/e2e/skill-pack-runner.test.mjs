@@ -775,8 +775,8 @@ test('phase 1: frontend architecture preflight covers decomposition and anti-ove
     readFile(new URL('../../skills/tracks/angular/sdcorejs-angular.md', import.meta.url), 'utf8'),
     readFile(new URL('../../_refs/angular/write-code/input-analysis.md', import.meta.url), 'utf8'),
     readFile(new URL('../../_refs/angular/write-code/init-entity.md', import.meta.url), 'utf8'),
-    readFile(new URL('../../_refs/angular/write-code/screen-list.md', import.meta.url), 'utf8'),
-    readFile(new URL('../../_refs/angular/write-code/screen-detail.md', import.meta.url), 'utf8'),
+    readFile(new URL('../../_refs/angular/templates/list.md', import.meta.url), 'utf8'),
+    readFile(new URL('../../_refs/angular/write-code/form-sections.md', import.meta.url), 'utf8'),
     readFile(new URL('../../_refs/angular/write-code/init-module.md', import.meta.url), 'utf8'),
     readFile(new URL('../../_refs/angular/write-code/init-portal.md', import.meta.url), 'utf8'),
     readFile(new URL('../../_refs/angular/templates/entity-skeleton.md', import.meta.url), 'utf8'),
@@ -900,7 +900,7 @@ test('phase 1: frontend architecture preflight covers decomposition and anti-ove
 
   // Scenario 5: mutable facade state has an explicit narrow provider lifecycle.
   assert.match(frontendArchitecture, /Feature facade\/store with mutable feature state[\s\S]*route, feature, or page/);
-  assert.match(angularEntitySkeleton, /Mutable[\s\S]*facades\/stores must not use the root variant by default/);
+  assert.match(await readFile(new URL('../../_refs/angular/templates/service.md', import.meta.url), 'utf8'), /Mutable[\s\S]*facades\/stores must not use the root variant by default/);
   assert.match(
     angularBoundaryTemplates,
     /provider lifecycle[\s\S]*isolated facade and service instances for separate feature injectors/i,
@@ -1014,8 +1014,8 @@ test('phase 1: Angular architecture templates keep selectors, providers, routes,
     readFile(new URL('../../_refs/angular/write-code/init-module.md', import.meta.url), 'utf8'),
     readFile(new URL('../../_refs/angular/templates/init-module-templates.md', import.meta.url), 'utf8'),
     readFile(new URL('../../_refs/angular/write-code/init-entity.md', import.meta.url), 'utf8'),
-    readFile(new URL('../../_refs/angular/write-code/screen-list.md', import.meta.url), 'utf8'),
-    readFile(new URL('../../_refs/angular/write-code/screen-detail.md', import.meta.url), 'utf8'),
+    readFile(new URL('../../_refs/angular/templates/list.md', import.meta.url), 'utf8'),
+    readFile(new URL('../../_refs/angular/write-code/form-sections.md', import.meta.url), 'utf8'),
   ]);
 
   assert.match(initPortal, /Render every unconditional file plus only the conditional selector\s+files approved by the frontend architecture plan/i);
@@ -1028,11 +1028,12 @@ test('phase 1: Angular architecture templates keep selectors, providers, routes,
   assert.doesNotMatch(orchestratorExamples, /List \+ Detail components/);
 
   assert.doesNotMatch(angularSkill, /<entity>\.routes\.ts[^\n]*no providers/i);
-  const featureProviderPair = entitySkeleton.match(
+  const providerGuide = await readFile(new URL('../../_refs/angular/write-code/service-providers.md', import.meta.url), 'utf8');
+  const featureProviderPair = providerGuide.match(
     /#### Feature-route-scoped pair \(default\)([\s\S]*?)#### Root-scoped stateless pair \(alternative\)/i,
   )?.[1] ?? '';
-  const rootProviderPair = entitySkeleton.match(
-    /#### Root-scoped stateless pair \(alternative\)([\s\S]*?)#### Active feature-route-scoped service template/i,
+  const rootProviderPair = providerGuide.match(
+    /#### Root-scoped stateless pair \(alternative\)([\s\S]*)/i,
   )?.[1] ?? '';
   const assertAtomicProviderPairs = (rawFeaturePair, rawRootPair) => {
     assert.ok(rawFeaturePair, 'feature-route-scoped provider pair must be a named atomic section');
@@ -1179,18 +1180,19 @@ test('phase 1: Angular architecture templates keep selectors, providers, routes,
   assert.match(orchestratorExamples, /@Injectable\(\)[\s\S]*providers: \[ProductService\]/);
 
   assert.match(boundaryTemplates, /import \{ ActivatedRoute, Router \} from '@angular\/router';/);
-  assert.match(boundaryTemplates, /navigate\(\[action\.kind, action\.id\], \{ relativeTo: this\.#route \}\)/);
-  const routedList = await readFile(new URL('../../_refs/angular/templates/entity-routed-list.md', import.meta.url), 'utf8');
-  assert.match(routedList, /navigate\(\['create'\], \{ relativeTo: this\.#activatedRoute \}\)/);
-  assert.match(routedList, /navigate\(\['detail', id\], \{ relativeTo: this\.#activatedRoute \}\)/);
-  assert.doesNotMatch(routedList, /navigate\(\[(?:'create'|'detail', id)\]\);/);
-  assert.match(boundaryTemplates, /readonly rows = signal<readonly \[Entity\]DTO\[\]>/);
+  assert.match(boundaryTemplates, /published commands[\s\S]*registered route defines the actual segments/i);
+  for (const example of ['entity-routed-list.md', 'example-product.md']) {
+    const listSource = await readFile(new URL('../../_refs/angular/templates/' + example, import.meta.url), 'utf8');
+    assert.match(listSource, /registered (route|child)/i);
+    assert.match(listSource, /:[a-z]+(?:Id)?\/edit/i, 'cover a published ID-first URL');
+    assert.doesNotMatch(listSource, /navigate\(\[action\.kind|await [^\n]*update\(/);
+  }
   assert.match(boundaryTemplates, /export interface \[Entity\]RowVM/);
 
   assert.match(initModule, /detect(?:ed)? the feature root and entity-route naming convention/i);
   assert.match(initModuleTemplates, /import\('\.\/\[featureRoot\]\/\[entity-a\]'\)/);
   assert.match(initModuleTemplates, /import\('\.\/\[featureRoot\]\/\[entity-b\]'\)/);
-  assert.match(initModuleTemplates, /import\('\.\/\[featureRoot\]\/\[entity\]'\)/);
+  assert.match(initModuleTemplates, /this leaf protects only the collection/);
   assert.doesNotMatch(initModuleTemplates, /import\('\.\/features\//);
   assert.match(initEntity, /include=src\/libs\/\[module\]\/\[featureRoot\]\/\[entity\]\/\*\*\/\*\.spec\.ts/);
 
@@ -2037,20 +2039,17 @@ test('phase 1: angular side-drawer detail rules prefer read-only facts and immut
   assert.match(initEntity, /After any whole-form `enable\(\)` in UPDATE/);
   assert.match(initEntity, /Build CREATE\/UPDATE payloads from an explicit mapper/);
 
-  const screenDetail = await readFile(new URL('../../_refs/angular/write-code/screen-detail.md', import.meta.url), 'utf8');
+  const screenDetail = await readFile(new URL('../../_refs/angular/templates/detail.md', import.meta.url), 'utf8');
   assert.match(screenDetail, /## Read-only detail\/view rendering gate/);
   assert.match(screenDetail, /description-list\/detail-list\/property-list\/read-only-field/);
   assert.match(screenDetail, /Do not duplicate promoted code\/status/);
   assert.match(screenDetail, /label-left\/value-right/);
-  assert.match(screenDetail, /locked again after UPDATE `form\.enable\(\)`/);
-  assert.match(screenDetail, /one control per CREATE\/UPDATE request\/editable field/);
 
-  const screenTemplate = await readFile(new URL('../../_refs/angular/templates/screen-detail-component.md', import.meta.url), 'utf8');
-  assert.match(screenTemplate, /private readonly immutableUpdateFields/);
-  assert.match(screenTemplate, /this\.applyUpdateLocks\(\);/);
-  assert.match(screenTemplate, /Define `toUpdatePayload\(\.\.\.\)` from the API contract/);
-  assert.match(screenTemplate, /Facts list excludes any promoted code\/status fields/);
-  assert.match(screenTemplate, /CREATE\/UPDATE, add one control per request\/editable field/);
+  const update = await readFile(new URL('../../_refs/angular/templates/update.md', import.meta.url), 'utf8');
+  assert.match(update, /immutable field locks.*whole-form enable/i);
+  assert.match(update, /partial update.*excludes the business key/i);
+  assert.match(update, /full command.*loaded record/i);
+  assert.match(update, /each editable request field/i);
 
   const sdlcAngular = await readFile(new URL('../../_refs/sdlc/angular.md', import.meta.url), 'utf8');
   assert.match(sdlcAngular, /Quick create\/update drawer plus compact read-only detail facts/);
@@ -2100,7 +2099,7 @@ test('phase 1: Angular technical prototype is explicit, role-neutral, and featur
 
   const initPortal = await readFile(new URL('../../_refs/angular/write-code/init-portal.md', import.meta.url), 'utf8');
   const initEntity = await readFile(new URL('../../_refs/angular/write-code/init-entity.md', import.meta.url), 'utf8');
-  const screenList = await readFile(new URL('../../_refs/angular/write-code/screen-list.md', import.meta.url), 'utf8');
+  const screenList = await readFile(new URL('../../_refs/angular/templates/list.md', import.meta.url), 'utf8');
   const actions = await readFile(new URL('../../_refs/angular/write-code/actions.md', import.meta.url), 'utf8');
   assert.match(initPortal, /admin screens only when `admin-screens` is an approved/i);
   assert.match(initPortal, /permission bypass is.*explicit/is);

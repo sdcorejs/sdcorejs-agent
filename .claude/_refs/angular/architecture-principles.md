@@ -126,13 +126,14 @@ Default state primitive:
 - `effect(() => ...)` only for true side-effects (reload data on route param change, sync URL with filter state)
 
 Use RxJS at **boundaries** only:
-- HTTP via `HttpClient` (returns Observable; convert to signal in service)
+- HTTP via `HttpClient` (preserve its Observable contract or the established Promise adapter; guards and writers consume the result once)
 - Form valueChanges (sometimes signal-incompatible; OK to subscribe + manage)
 - 3rd-party libs that ship Observable APIs
+- One-off domain events between live components (for example, a confirmed save invalidates a retained list tab). Expose a read-only stream from the shared service.
 
 **Why**: signals are change-detection-friendly (OnPush works automatically), readable in templates (`{{ entity().name }}`), and free of subscription leaks. RxJS is powerful but easy to abuse.
 
-**Migration rule**: when refactoring legacy code, convert `BehaviorSubject` → `signal`, `combineLatest` → `computed`, `subscribe` → `effect` (or stream-end via `takeUntilDestroyed`).
+For legacy state, use signals and computed values where they preserve observable behavior. Keep one-off event streams and their delivery semantics. Bind subscriptions to the consumer lifetime, for example with `takeUntilDestroyed`.
 
 ---
 
@@ -165,7 +166,7 @@ When you have async state update **before** assigning to a non-signal field, eit
 
 ---
 
-## 8. Mock-first data boundary until backend contract is explicit
+## 8. Data boundary for approved mock services
 
 ```ts
 @Injectable() // example feature-scoped choice; use root only when justified
@@ -188,7 +189,7 @@ export class ProductService extends MockCrudStore<ProductDTO, ProductSaveReq> {
 
 ---
 
-## 9. Four canonical detail layouts (no inventing new ones)
+## 9. Detail layout examples
 
 | Layout | When | Component shell |
 |---|---|---|
@@ -197,10 +198,7 @@ export class ProductService extends MockCrudStore<ProductDTO, ProductSaveReq> {
 | **UnifiedSplit** | title context always visible (left), form right | `pages/detail/` |
 | **AdaptiveSplitDetail** | workflow heavy, multi-section, DETAIL uses read-only blocks via `sd-section-item` | `pages/detail/` |
 
-**Why constrain to 4**: layout consistency across modules is more important than perfect per-screen UX. A user opening a new screen recognizes the pattern in 2 seconds. Custom layouts = retraining cost per screen.
-
-If a screen genuinely does not fit these variants, return to design approval;
-do not silently invent a fifth variant.
+Use these layouts as examples for matching an approved design to local components. Preserve an existing feature's public links and interaction model.
 
 ---
 
@@ -208,8 +206,10 @@ do not silently invent a fifth variant.
 
 ```ts
 {
-  path: 'product',
-  loadChildren: () => import('./product.routes').then(m => m.routes),
+  // List leaf below the feature mount. Sibling actions have their own grants.
+  path: '',
+  pathMatch: 'full',
+  loadComponent: () => import('./pages/list/list.component').then(m => m.ListComponent),
   data: { permission: 'CRM_PRODUCT_LIST' }
 }
 ```
@@ -225,19 +225,9 @@ Code naming: `<MODULE>_<ENTITY>_<ACTION>` UPPERCASE. Module → Entity → Actio
 
 ---
 
-## 11. Audit columns on every primary list
+## 11. Audit fields in collections
 
-Every list of top-level entities ends with 4 columns:
-- `createdAt` (datetime, 180px)
-- `createdBy` (string, min 180px)
-- `updatedAt` (datetime, 180px)
-- `updatedBy` (string, min 180px)
-
-**Skip only** for: sub-tables on detail pages, lookup/enum tables (code+name only), dialog/drawer compact tables, or user-explicit "no audit needed".
-
-**Why**: backoffice users debug data quality by audit fields. Without them, every "this data is wrong" investigation requires a backend log dig.
-
-Field names vary per backend framework (`createdAt` vs `CreatedDate` vs `created_at`). **Always check the actual DTO** — never assume.
+Display the audit facts supported by the collection contract and required by the screen. Follow the portal's placement and formatting. Keep detail-only fields off sparse rows.
 
 ---
 
@@ -315,12 +305,10 @@ When a principle here changes, propagate to:
 ## Anti-principles (NOT to do)
 
 - ❌ "Move fast, refactor later" — refactoring cross-module imports later costs 10× more than getting them right now
-- ❌ "Add a new layout because this screen is special" — there are only 4 layouts; if your screen doesn't fit, you're solving the wrong problem
 - ❌ "Skip OnPush for this one component" — once one component opts out, the change-detection cost cascades unpredictably
-- ❌ "Use a BehaviorSubject because the team knows RxJS" — signal is the new default; RxJS knowledge transfers, signal-knowledge doesn't yet, fix the gap, not the architecture
+- Choose replay behavior deliberately. Current state may need replay. A confirmed-save notification is transient and should not replay an old save to a newly opened list.
 - ❌ "Hardcode permission check in component" — route guard owns access; component owns action-button visibility (different concerns)
 - ❌ "<localized text>" — bad mock data hides real UX bugs; spend the 10 minutes to write domain-realistic rows
-- ❌ "Skip audit columns on this list because we're in a hurry" — they cost 4 lines of code and save hours of debugging
 
 ---
 
@@ -334,6 +322,6 @@ When a principle here changes, propagate to:
   provider, registration, and public API preflight
 - `_refs/angular/templates/feature-component-boundaries.md` — route/page,
   feature-local child, collaborator, and architecture-test templates
-- `_refs/angular/templates/entity-skeleton.md` — canonical code templates these principles produce
+- `_refs/angular/templates/entity-skeleton.md` — worked decisions and links to the responsibility guides
 - `_refs/angular/templates/example-product.md` — worked example end-to-end
 - `sdcorejs-documentation (code-documentation mode)` + `_refs/documentation/code-documentation.md` — when/how to document public contracts and WHY these principles applied in a specific decision

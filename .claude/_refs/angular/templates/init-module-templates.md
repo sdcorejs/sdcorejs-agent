@@ -1,10 +1,10 @@
-# Init Module — Code Templates
+# Init Module — Responsibility Guide
 
-Code templates referenced from the init-module reference pack [`init-module.md`](../write-code/init-module.md) (loaded on demand by the `sdcorejs-angular` orchestrator). The pack owns the decision logic (Required vs Optional, MUST DO / MUST NOT, hybrid compatibility) and chooses which of these templates to materialize for the requested module.
+Inspect the [module setup criteria](../write-code/init-module.md). The examples illustrate one Core UI library. Preserve the owning app's bootstrap, public imports, route names and provider lifetimes.
 
 Placeholders used throughout: `[module]` / `[Module]` / `[MODULE]` (kebab /
 Pascal / SCREAMING_SNAKE forms of the module name), `[entity-a]` / `[entity-b]`
-(entity kebab names), `[featureRoot]` (detected entity-feature directory relative
+(entity kebab names), `[moduleCamel]` and `[entityCamel]` (TypeScript identifiers), `[featureRoot]` (detected entity-feature directory relative
 to the module root; `features` is a greenfield fallback only), and
 `<CORE_UI_PACKAGE_NAME>` (resolved from
 [`../core-version.md`](../core-version.md)).
@@ -12,7 +12,7 @@ to the module root; `features` is a greenfield fallback only), and
 ## Table of contents
 
 - [\[module\].configuration.ts](#moduleconfigurationts) — InjectionToken + interface
-- [configurations/api.configuration.ts](#configurationsapiconfigurationts) — interceptor with notify on error
+- [configurations/api.configuration.ts](#configurationsapiconfigurationts) — host-scoped HTTP behavior
 - [configurations/upload-file.configuration.ts](#configurationsupload-fileconfigurationts) (optional)
 - [guards/\[module\].guard.ts](#guardsmoduleguardts) — Core UI route permission guard
 - [\[module\].module.ts (canonical — exposes the lib)](#modulemodulets-canonical--exposes-the-lib) — primary public API
@@ -42,76 +42,18 @@ export const [MODULE]_CONFIGURATION = new InjectionToken<I[Module]Configuration>
 
 ## configurations/api.configuration.ts
 
-```typescript
-import { Injectable, inject } from '@angular/core';
-import { HttpErrorResponse, HttpRequest, HttpResponse } from '@angular/common/http';
-import {
-  SD_API_CONFIGURATION,
-  ISdApiConfiguration,
-} from '<CORE_UI_PACKAGE_NAME>/services';
-import { SdNotifyService } from '<CORE_UI_PACKAGE_NAME>/services';
-import { I[Module]Configuration, [MODULE]_CONFIGURATION } from '../[module].configuration';
-
-@Injectable()
-export class ApiConfiguration implements ISdApiConfiguration {
-  readonly #notifyService = inject(SdNotifyService);
-  readonly #configuration = inject<I[Module]Configuration>([MODULE]_CONFIGURATION);
-
-  handlers: ISdApiConfiguration['handlers'] = [
-    {
-      // Only runs for this module's host
-      hosts: [this.#configuration.host],
-
-      // Intercept REQUEST before sending
-      intercept: (request: HttpRequest<unknown>) => {
-        return request.clone({
-          setHeaders: {
-            // Add custom headers here if needed
-            // 'Authorization': 'Bearer ' + token,
-          },
-        });
-      },
-
-      // Handle RESPONSE or ERROR
-      afterRemote: (res: HttpResponse<any> | HttpErrorResponse) => {
-        if (res instanceof HttpErrorResponse) {
-          if (res.status !== 200 && res.status !== 204) {
-            const errorMessage = res.error?.meta?.message || '<localized text>';
-            this.#notifyService.error(errorMessage);
-          }
-        }
-      },
-    },
-  ];
-}
-```
+Use the installed API configuration type and match only the module's actual backend hosts. Register hooks for required headers, diagnostics or response mapping. Preserve request errors so the feature guard can select a feature, global or generic destination for 403/404/500/503. Assign failure feedback to one owner to avoid a toast as well as a redirect for the same rejected read. Derive hook parameter types from the installed API, including non-HTTP errors where supported.
 
 ## configurations/upload-file.configuration.ts (optional)
 
-Generate only when the module has at least one entity that uses file upload.
-
-```typescript
-import { Injectable, inject } from '@angular/core';
-import { ISdUploadFileConfiguration } from '<CORE_UI_PACKAGE_NAME>/components';
-import { I[Module]Configuration, [MODULE]_CONFIGURATION } from '../[module].configuration';
-
-@Injectable()
-export class UploadFileConfiguration implements ISdUploadFileConfiguration {
-  key = '[module]';
-  readonly #configuration = inject<I[Module]Configuration>([MODULE]_CONFIGURATION);
-
-  uploadUri = `${this.#configuration.host}/file/upload`;
-  acceptFileType = ['image/*', '.pdf', '.doc', '.docx'];
-  maxFileSize = 10 * 1024 * 1024; // 10MB
-}
-```
+Add upload configuration when a confirmed consumer needs it. Resolve the endpoint, file limits and allowed types from the backend contract. Register it once in the injector used by the upload consumer and keep the key consistent.
 
 ## guards/[module].guard.ts
 
 ```typescript
 // Core UI preloads the registered configuration on entry and enforces the
 // permission and permissionKey of each protected child during navigation.
-export { SdPermissionGuard as [module]Guard } from '<CORE_UI_PACKAGE_NAME>/modules';
+export { SdPermissionGuard as [moduleCamel]Guard } from '<CORE_UI_PACKAGE_NAME>/modules';
 ```
 
 ## [module].module.ts (canonical — exposes the lib)
@@ -120,36 +62,15 @@ This is the SINGLE place where module-scoped providers live. The lib is consumed
 
 ```typescript
 import { ModuleWithProviders, NgModule, Type } from '@angular/core';
-import { SD_API_CONFIGURATION } from '<CORE_UI_PACKAGE_NAME>/services';
-import { SD_UPLOAD_FILE_CONFIGURATION } from '<CORE_UI_PACKAGE_NAME>/components';
 import {
   [MODULE]_CONFIGURATION,
   I[Module]Configuration,
 } from './[module].configuration';
-import { ApiConfiguration } from './configurations/api.configuration';
-import { UploadFileConfiguration } from './configurations/upload-file.configuration';
 
 @NgModule({
   declarations: [],
   providers: [
-    // ────────────────────────────────────────────────────────────────
-    // Module-scoped interceptors / configurations live HERE, NOT on the
-    // route. Route-level providers create lazy-bound injectors invisible
-    // to root services like SdPermissionService — leads to silent failures.
-    // ────────────────────────────────────────────────────────────────
-
-    // SD_API_CONFIGURATION (multi:true) — request/response interceptor for
-    // THIS module's API host. Each module registers its own ApiConfiguration
-    // matched by `hosts: [this.#configuration.host]`. SdApiService walks all
-    // registrations to find one matching the outgoing URL.
-    // Use multi:true so multiple modules can coexist; each adds one handler.
-    { provide: SD_API_CONFIGURATION, useClass: ApiConfiguration, multi: true },
-
-    // SD_UPLOAD_FILE_CONFIGURATION (multi:true) — upload endpoint + size +
-    // mime restrictions for THIS module. Each module's UploadFileConfiguration
-    // declares its own `key` (matching `sd-upload-file [key]="<module>"`).
-    // Skip this provider if no entity in the module uses file upload.
-    { provide: SD_UPLOAD_FILE_CONFIGURATION, useClass: UploadFileConfiguration, multi: true },
+    // Include host-specific API or upload registrations only for confirmed consumers.
   ],
 })
 export class [Module]Module {
@@ -177,29 +98,30 @@ export class [Module]Module {
 
 ## routes.ts (lib root — guards + lazy children only)
 
+This example uses the pinned starter's neutral grouping behavior. For a fail-closed installed guard, verify the effective data for every child it guards. Use the installed explicit public marker only for deliberately accessible navigation or narrow guard placement to protected actions. A public mount does not authorize its children. Confirm separately that users with only an edit grant can deep-link and that a visitor without that grant cannot.
+
 ```typescript
 import { Routes } from '@angular/router';
-import { [module]Guard } from './guards/[module].guard';
+import { [moduleCamel]Guard } from './guards/[module].guard';
 
 // Permission code convention is FLEXIBLE per project, but MUST be consistent.
 // Scaffold default uses '[MODULE]_[ENTITY]_<ACTION>'. Variants like
 // '[MODULE]_C_[ENTITY]_<ACTION>' or '[MODULE]_[ENTITY]:<ACTION>' are accepted
 // as long as a single convention is used across the whole project.
-export const [module]Routes: Routes = [
+// Each child feature declares the grant on its protected action routes.
+export const [moduleCamel]Routes: Routes = [
   {
     path: '',
-    canActivate: [[module]Guard],
-    canActivateChild: [[module]Guard],
+    canActivate: [[moduleCamel]Guard],
+    canActivateChild: [[moduleCamel]Guard],
     children: [
       {
         path: '[entity-a]',
         loadChildren: () => import('./[featureRoot]/[entity-a]').then(m => m.[entityA]Routes),
-        data: { permission: '[MODULE]_[ENTITY_A]_LIST', permissionKey: '[module]' },
       },
       {
         path: '[entity-b]',
         loadChildren: () => import('./[featureRoot]/[entity-b]').then(m => m.[entityB]Routes),
-        data: { permission: '[MODULE]_[ENTITY_B]_LIST', permissionKey: '[module]' },
       },
       // Add more entities as needed
     ],
@@ -213,10 +135,7 @@ export const [module]Routes: Routes = [
 > feature-scoped service/facade; that narrower injector is intentionally not visible
 > to root services such as `SdPermissionService`.
 >
-> **File naming convention**:
-> - **Lib/module root** (e.g. `libs/agency/`): always `routes.ts` — exports `<module>Routes: Routes`
-> - **Entity level** (e.g. `libs/agency/features/booking/`): use `<entity>.routing.ts` (or `routes.ts` if you prefer consistency). This matches how real codebases like `portal-agency` organize: top-level `routes.ts`, entity-level `booking.routing.ts`.
-> - Don't mix: a lib with `<module>.routing.ts` at root is legacy — prefer `routes.ts`.
+Follow the existing library's public route export, file naming and mount. For a new project prefer a singular entity URL. A shell may load the remote through its public entry point or the workspace's federation loader. See [routes](routes.md) for guard ownership and [service](service.md) for the lifetime shared by list and editor.
 
 ## main.ts (standalone bootstrap)
 
@@ -236,7 +155,7 @@ bootstrapApplication(AppComponent, {
     importProvidersFrom(
       SdApiModule,
       // Inline value — typical for { host: ... }
-      [Module]Module.useValue({ host: environment.[module]BackendUrl }),
+      [Module]Module.useValue({ host: environment.[moduleCamel]BackendUrl }),
       // Or class form, when the configuration injects other deps:
       // [Module]Module.useClass([Module]Configuration),
     ),
@@ -251,7 +170,7 @@ bootstrapApplication(AppComponent, {
 ```typescript
 @NgModule({
   imports: [
-    [Module]Module.useValue({ host: environment.[module]BackendUrl }),
+    [Module]Module.useValue({ host: environment.[moduleCamel]BackendUrl }),
     RouterModule.forRoot([...]),
   ],
   bootstrap: [AppComponent],
@@ -282,287 +201,20 @@ export class PermissionConfiguration implements ISdPermissionConfiguration {
 
 ## components/base-select/base-select.component.ts (conditional)
 
-Do not materialize this template during every module scaffold. First complete the
-select reuse and architecture gate in `../write-code/init-module.md`. Generate it
-only when a confirmed searchable/remote selection feature has no compatible
-Core UI/project/module component, multiple consumers share a stable contract (or
-equivalent project evidence proves stability), and at least one consumer is
-created in the same change. Otherwise reuse the existing select, create a
-domain-specific feature-local selector, or create no wrapper.
-
-When the gate passes, this template provides a generic dropdown around
-`sd-select` + `BaseService.register(url).search/all` so approved consumers do not
-repeat the same stable loading/search contract.
-
-The inline rationale comments (`Why this exists`, `Why viewProviders`, the per-`effect` explanations, the `any` type justification) carry load-bearing context — copy them verbatim. Without them, future maintainers will repeatedly re-derive why each piece is shaped the way it is.
-
-```typescript
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { CommonModule } from '@angular/common';
-import {
-  booleanAttribute,
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  computed,
-  effect,
-  inject,
-  input,
-  model,
-  output,
-  untracked,
-} from '@angular/core';
-import { ControlContainer, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { BaseService } from '@[module]/services';
-import { SdSelect, SdSelectionData } from '<CORE_UI_PACKAGE_NAME>/forms';
-import { SdFilter, SdOrder, SdSize, SdUnwrapSignal, SdUtilities } from '<CORE_UI_PACKAGE_NAME>/utilities';
-
-/**
- * Generic base-select component.
- *
- * Why this exists:
- * - Every entity-select dropdown (customer-select, project-select, …) shares
- *   the same shape: sd-select + BaseService.register(url).search/all.
- * - Centralising the boilerplate here keeps the per-entity wrappers tiny
- *   (just url + display field + module-specific default filters).
- *
- * Why `viewProviders: ControlContainer` is needed:
- * - When this component is rendered inside a parent <form [formGroup]="form">,
- *   `ReactiveFormsModule` looks for the FormGroup via the ControlContainer
- *   injection chain. Without re-providing FormGroupDirective here, the inner
- *   sd-select cannot find the parent form and formControlName silently fails.
- */
-@Component({
-  viewProviders: [{ provide: ControlContainer, useExisting: FormGroupDirective }],
-  selector: 'base-select',
-  templateUrl: './base-select.component.html',
-  standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, SdSelect],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-export class BaseSelectComponent<T = any> {
-  readonly #cdr = inject(ChangeDetectorRef);
-  readonly #baseService = inject(BaseService);
-
-  // ──────────────────────────────────────────────────────────────────
-  // 1. PRIMITIVE INPUTS (passthrough to <sd-select>)
-  // ──────────────────────────────────────────────────────────────────
-  autoId = input<string | undefined>();
-  label = input<string | undefined>();
-  name = input<string | undefined>();
-  placeholder = input<string | undefined>();
-  size = input<SdSize>('md');
-
-  /**
-   * Form is typed `any` deliberately.
-   *
-   * Reason: TypeScript narrows FormGroup<{}> aggressively and rejects passing
-   * a typed FormGroup<MySchema> to a generic component expecting FormGroup<{}>.
-   * Forcing a concrete generic here would require every caller to declare
-   * full schema types; `any` keeps the API ergonomic while sd-select still
-   * gets strong typing internally.
-   */
-  form = input<any>();
-
-  // ──────────────────────────────────────────────────────────────────
-  // 2. DATA-FETCH INPUTS
-  // ──────────────────────────────────────────────────────────────────
-
-  /** API path passed to `BaseService.register(url)`. Per-entity-select supplies this — e.g. `'customer'`, `'project'`. */
-  url = input.required<string>();
-
-  /**
-   * - `'search'`: sd-select calls our function on each keystroke / open. Best
-   *   for big tables (10k+ rows). Server-side filtering is the source of truth.
-   * - `'all'`: fetch the entire dataset once when filters change, then sd-select
-   *   filters in memory. Best for small lookup tables (status, country, …).
-   */
-  mode = input<'search' | 'all'>('search');
-
-  orders = input<SdOrder<T>[] | undefined>();
-  params = input<any | undefined>();
-  inlineError = input<string | undefined>();
-  valueField = input<string>('id');
-  displayField = input.required<string>();
-
-  /** Server-side filters merged into the request. Parent components push business filters here (e.g. status=ACTIVE). */
-  filters = input<SdFilter<T>[]>([]);
-
-  // ──────────────────────────────────────────────────────────────────
-  // 3. BOOLEAN PASSTHROUGHS
-  //
-  // `booleanAttribute` converts the HTML attribute string forms (`required`,
-  // `required=""`, `required="true"`) into a real boolean. Without it, the
-  // template literal `[required]="someExpr"` works but the bare-attribute
-  // form `required` would be the string `""` (truthy but wrong type).
-  // ──────────────────────────────────────────────────────────────────
-  required = input(false, { transform: booleanAttribute });
-  disabled = input(false, { transform: booleanAttribute });
-  viewed = input(false, { transform: booleanAttribute });
-  multiple = input(false, { transform: booleanAttribute });
-  hideInlineError = input(false, { transform: booleanAttribute });
-
-  // ──────────────────────────────────────────────────────────────────
-  // 4. MODEL & OUTPUTS
-  // ──────────────────────────────────────────────────────────────────
-
-  /**
-   * Two-way binding target. `alias: 'model'` lets parents write
-   * `[(model)]="someValue"` instead of `[(valueModel)]="..."` — matches the
-   * sd-select API the dev is already familiar with.
-   */
-  valueModel = model<any>(undefined, { alias: 'model' });
-
-  sdChange = output<any>();
-  sdSelection = output<T[]>();
-
-  // ──────────────────────────────────────────────────────────────────
-  // 5. INTERNAL STATE & COMPUTED
-  // ──────────────────────────────────────────────────────────────────
-
-  /** Result holder — function for `mode='search'`, array for `mode='all'`. sd-select accepts both. */
-  items: SdUnwrapSignal<SdSelect['items']>;
-
-  /**
-   * Stable hash of the current filter set. sd-select uses this token to know
-   * when its internal cache is stale (different filters ⇒ different cache).
-   * Computed from `filters()` only — never from `valueModel()` etc., otherwise
-   * the cache would invalidate on every keystroke.
-   */
-  cacheChecksum = computed(() => SdUtilities.hash({ filters: this.filters() }));
-
-  constructor() {
-    // ──────────────────────────────────────────────────────────────
-    // EFFECT 1 — Coerce model value to string id(s).
-    //
-    // sd-select stores selection as strings internally. When a parent binds
-    // `[(model)]="entity.customer"` where customer is an object, we need to
-    // extract the id field and store it as a string. The `untracked()` block
-    // ensures we don't create a feedback loop (writing valueModel inside an
-    // effect that depends on valueModel would otherwise re-fire infinitely).
-    // ──────────────────────────────────────────────────────────────
-    effect(() => {
-      const val = this.valueModel();
-      untracked(() => {
-        if (val === undefined || val === null) return;
-
-        const _multiple = this.multiple();
-        const _valueField = this.valueField();
-
-        const newVal = _multiple && Array.isArray(val)
-          ? val.map(item => (typeof item === 'object' ? item[_valueField] : item).toString())
-          : (typeof val === 'object' ? val[_valueField] : val).toString();
-
-        // Only write back if the coerced value differs — prevents infinite loops
-        // when the parent already stores a string id.
-        const changed = _multiple
-          ? JSON.stringify(val) !== JSON.stringify(newVal)
-          : val !== newVal;
-        if (changed) {
-          this.valueModel.set(newVal);
-          this.#cdr.markForCheck();
-        }
-      });
-    });
-
-    // ──────────────────────────────────────────────────────────────
-    // EFFECT 2 — Wire data fetching based on `mode`.
-    //
-    // Re-runs when url / mode / filters / valueField / displayField / params
-    // change. `untracked()` shields the side-effect (HTTP call) from creating
-    // additional signal dependencies inside `register`.
-    // ──────────────────────────────────────────────────────────────
-    effect(() => {
-      const _url = this.url();
-      const _mode = this.mode();
-      const _filter = this.filters();
-      const _valueField = this.valueField();
-      const _displayField = this.displayField();
-      const _params = this.params();
-
-      untracked(() => {
-        const register = this.#baseService.register(_url);
-
-        if (_mode === 'search') {
-          // Server-side search: sd-select calls this function as the user types.
-          // We re-read `_filter` here (already captured) so the request always
-          // uses the current filter snapshot.
-          this.items = async ({ type, searchText, value }: any): Promise<T[]> => {
-            const results = await register.search({
-              searchReq: { type, value, searchText },
-              req: { filters: _filter || [], ...(_params || {}) },
-              valueField: _valueField,
-              searchField: _displayField,
-              orders: this.orders(),
-            });
-            // Required: OnPush + async assignment ⇒ must manually mark dirty.
-            this.#cdr.markForCheck();
-            return results;
-          };
-        } else {
-          // Fetch-all mode: one HTTP call now, sd-select filters in memory.
-          register.all({ filters: _filter || [] }, this.orders()).then(items => {
-            this.items = items;
-            this.#cdr.markForCheck();
-          });
-        }
-      });
-    });
-  }
-
-  onModelChange = (val: any) => {
-    this.valueModel.set(val);
-    this.sdChange.emit(val);
-  };
-
-  onSelectionChange = (selectionData: SdSelectionData<T>) => {
-    this.sdSelection.emit(selectionData.selectedItems);
-  };
-}
-```
+Select this option only when confirmed consumers share a stable search contract and the existing Core UI or feature-local selector cannot provide it. Define the selected ID type, label source, query and paging input, and the real lookup service. Preserve selected values across paging, handle late responses and release subscriptions on teardown. Integrate the supported forms API, disabled state and clear behavior. Derive the endpoint and authorization from the feature service.
 
 ## components/base-select/base-select.component.html (conditional)
 
-```html
-@let _displayField = displayField();
-@let _valueField = valueField();
-
-<div class="align-items-center position-relative w-full" style="flex: 1; min-width: 0">
-  <div style="flex: 1; min-width: 0; max-width: 100%">
-    <sd-select
-      style="width: 100%"
-      [multiple]="multiple()"
-      [autoId]="autoId()"
-      [form]="form()"
-      [name]="name() || autoId()"
-      [label]="label()"
-      [placeholder]="placeholder()"
-      [model]="valueModel()"
-      (modelChange)="onModelChange($event)"
-      [items]="items"
-      [valueField]="_valueField"
-      [displayField]="_displayField"
-      [required]="required()"
-      [disabled]="disabled()"
-      [viewed]="viewed()"
-      (sdSelection)="onSelectionChange($event)"
-      [size]="size()"
-      [inlineError]="inlineError()"
-      [cacheChecksum]="cacheChecksum"
-      [hideInlineError]="hideInlineError()">
-    </sd-select>
-  </div>
-</div>
-```
-
-> **Why `@let` at the top of the template:** these signals are referenced twice each in the bindings below. Reading them once into a local with `@let` saves N×2 signal invocations per change-detection cycle on every dropdown.
+Render the installed selection control with an accessible label, selected value and loading, empty and error states. Use the target's option identity and keyboard interaction. Prove the selection round-trips the approved ID and that results from a previous query cannot replace the active options.
 
 ## Route Data Contract (Permission)
 
 ```typescript
 {
-  path: '[entity]',
-  loadChildren: () => import('./[featureRoot]/[entity]').then(m => m.[entity]Routes),
+  // Inside the entity route tree: this leaf protects only the collection.
+  path: '',
+  pathMatch: 'full',
+  loadComponent: () => import('./pages/list/list.component').then(m => m.ListComponent),
   data: {
     // Pick ONE convention per project and stay consistent:
     //   '[MODULE]_[ENTITY]_LIST' | '[MODULE]_C_[ENTITY]_LIST' | '[MODULE]_[ENTITY]:LIST'
@@ -581,9 +233,7 @@ them. Prefer named exports and do not add broad `export *` entries that can hide
 cycles.
 
 ```typescript
-export * from './[module].module';        // primary public API — consumed via `.useValue()` / `.useClass()`
-export * from './[module].configuration'; // token + interface
-export * from './routes';                  // for app.routes lazy-load reference
-// Export the guard or other contracts only when an external consumer imports it.
-// export { [module]Guard } from './guards/[module].guard';
+export { [Module]Module } from './[module].module';
+export { [MODULE]_CONFIGURATION, type I[Module]Configuration } from './[module].configuration';
+export { [moduleCamel]Routes } from './routes';
 ```

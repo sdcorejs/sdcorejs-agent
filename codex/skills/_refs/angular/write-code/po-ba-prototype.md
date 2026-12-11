@@ -48,7 +48,7 @@ Use this order when deriving screens and data:
 Technical prototypes must be built on an approved Core UI application baseline,
 not as a freeform new app design.
 
-- New portal: run `init-portal.md` first, render the Core UI starter template,
+- New portal: run `init-portal.md` first, apply the Core UI starter’s shell, branding and access contracts,
   keep its app shell/layout/sidebar/permission bootstrap, and then add only the
   approved module, entity, list, detail, create/update, and action changes inside
   that baseline.
@@ -56,7 +56,7 @@ not as a freeform new app design.
   component conventions in place. Do not create a second shell or detached demo
   app beside it.
 - Domain UI is customized through the normal `init-module`, `init-entity`,
-  `screen-list`, `screen-detail`, and `actions` refs. Change fields, data,
+  [list](../templates/list.md), [detail](../templates/detail.md), and [actions](actions.md) references. Change fields, data,
   validators, routes, labels, and workflow behavior; do not replace the Core UI
   starter template with a new layout system.
 - Do not design a custom portal shell, bespoke sidebar/header/menu, standalone
@@ -147,7 +147,7 @@ seed data, admin, auth, or extra screens merely as defaults.
 - Search/filter/sort/paging exist only when approved.
 - Derive validators from approved requirements/API contracts; do not invent
   common-business-rule validators.
-- Use a side-drawer for simple 5-6 field create/update/detail flows.
+- Use the established route for a deep link or an embedded drawer for a list-owned workflow.
 - Use a full page for complex, multi-section, workflow-heavy, or child-collection
   detail screens.
 - Workflow actions such as submit, approve, reject, cancel, export, and sync
@@ -193,7 +193,7 @@ Angular refs:
    explicitly approved.
 5. `init-module.md` when the module does not exist.
 6. `init-entity.md` for model/service/mock-data/routes/list/detail.
-7. `screen-list.md`, `screen-detail.md`, and `actions.md` for refinements.
+7. `list.md`, `detail.md`, and `actions.md` for refinements.
 8. Finish gate and tail chain from the main Angular skill.
 
 ## Final response requirements
