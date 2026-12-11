@@ -2,6 +2,16 @@
 
 Read the feature route tree, incoming list links, parameter names, existing access policy, error handlers and registered error pages. Declare only the modes the feature exposes. Route data or the project's typed equivalent identifies the mode. A shared page or separate components can implement those modes.
 
+## Entity URL convention
+
+- In a **new project**, use a singular noun for the entity's Angular URL segment, including the list. For example, an Invoice list can live at `/invoice` and its create page at `/invoice/create`.
+- In an **existing project**, preserve published URLs and deep links. For a new feature, follow the project's frontend route convention and inspect sibling routes and navigation links in the same module. Alongside `/admin/orders` and `/admin/returns`, use `/admin/invoices`. Preserve local child paths and ID placement across links, redirects and route declarations.
+- If an existing project has no applicable rule or examples, use the singular default for the new segment. If local evidence conflicts, report the unresolved choice before establishing a new public URL. Existing paths keep their spelling.
+
+Apply this rule to the browser URL only. The [service](service.md) follows the HTTP contract independently, so `/invoice` can use `/api/invoices`.
+
+## Route entry
+
 | Route | Before page activation |
 | --- | --- |
 | List | Enforce list access. The list owns the collection query. |

@@ -140,7 +140,7 @@ Before writing formatter, validator, mapper, pipe helper, mock-data helper, pagi
   mutable feature state, component scope for overlay coordinators, and pure
   functions for stateless collaborators when appropriate
 - Use `FormGroup` for all forms with validation
-- Implement the approved create, update and detail modes using the feature's page boundaries. Apply [routes](../templates/routes.md) to each routed ID mode.
+- Use the [entity URL convention](../templates/routes.md#entity-url-convention) when registering the feature and linking to it from menus or pages. Implement the approved modes within the feature's page boundaries and apply the [route guard](../templates/routes.md#guard-and-data-handoff) to detail and update by ID.
 - Use `@SdTabComponent` decorator on list components
 - Lazy-load child routes with `loadComponent()`
 - Use two-way binding: `[(model)]="entity.field"` with `[form]="form"`
