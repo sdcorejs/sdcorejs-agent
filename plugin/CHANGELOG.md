@@ -7,6 +7,14 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+## 1.1.7 — 2026-12-11
+
+- Angular entity guides now describe each file's responsibilities and preserve existing route conventions. Guards authorize and load detail before routed detail/update entry. Services can share confirmed saves with retained lists, including across microfrontend boundaries where the host provides a shared scope.
+- Angular drawer, form, portal and module examples follow the actual service, permission and Core UI version. A failed save preserves the draft. A failed transition after a successful save can retry against the persisted record.
+- Independent design reviews distinguish observable frame defects, satisfied task criteria and interactions that still need a probe. A design export cannot serve as its own running-app evidence. Application routes inside documentation projects now require UI verification.
+- Blind design review passed 9/18 fully supported cases with the released route and 4/18 with the previous guidance. All three arms passed 1/4 fresh confirmation cases. [Cases, evidence and measurement limits](https://github.com/sdcorejs/sdcorejs-agent/tree/7847c48d1eb9d89c332584aefb66a7811d388d6c/authoring/evals/design-review).
+- Editable wizard previews preserve and display the current draft in both Review and Confirm. Browser regressions cover Back, clearing a value and text containing markup characters.
+
 ## 1.1.6 — 2026-12-11
 
 - Product asks what outcome the user needs when a ticket reference is ambiguous. A summary, a source comparison and a task breakdown each have a distinct first step. The README reports routing scores from 288 live English and Vietnamese trials and links to the responses from all 18 summary cases. [Benchmark results](https://github.com/sdcorejs/sdcorejs-agent/blob/fc63cf00b5b72125fb2a54a2256caeede8903954/authoring/evals/product-routing/results/2026-12-10-final.json)
