@@ -28,6 +28,8 @@ Start from the workspace manifest and lockfile, or generate a new workspace with
 
 ## app.routes.ts
 
+The routes below fit the pinned starter guard, which admits a neutral grouping route. Check the installed guard before reusing that shape. Some versions deny every guarded child without an explicit permission. In that case, use the installed public-route marker (for example `SD_PERMISSION_PUBLIC`) only for an intentionally accessible shell, home or grouping route, or place the guard at the protected action boundary. Keep every business leaf protected by its actual grant. Test home with zero grants, a denied list deep link, and an independently granted edit deep link.
+
 ```typescript
 import { Routes } from '@angular/router';
 import { SdAuthGuard, SdPermissionGuard, SdPortalGuard } from '<CORE_UI_PACKAGE_NAME>/modules';
@@ -79,7 +81,7 @@ export const routes: Routes = [
 
 ## main.ts
 
-Register the router, authentication, layout, permission source and Core API client at the owning app root. The installed SdApiModule provides the HTTP client with its DI interceptors. Compose any project-specific authentication interceptors in the same chain. A separate default client can replace that chain. Register each multi-provider once, including those contributed by a root-imported feature module.
+Register the router, authentication, layout, permission source and Core API client at the owning app root. In the pinned starter example below, SdApiModule provides the HTTP client with its DI interceptors. Inspect the installed module and the host bootstrap to determine who supplies the client. Compose any project-specific authentication interceptors in the same chain. A separate default client can replace that chain. Register each multi-provider once, including those contributed by a root-imported feature module.
 
 ```typescript
 import { importProvidersFrom } from '@angular/core';
@@ -112,6 +114,10 @@ bootstrapApplication(AppComponent, {
   ],
 }).catch(err => console.error(err));
 ```
+
+## Host-owned HTTP client
+
+Some Core UI versions register the API interceptor but expect the host to provide the HTTP client. In that profile the host includes `provideHttpClient(withInterceptorsFromDi())` once in its root providers. If it already owns a client, extend that registration to include the required interceptor chain. Check that a real feature request reaches both the backend and the expected interceptor once.
 
 ## permission.configuration.ts (starter default)
 

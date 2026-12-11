@@ -22,7 +22,7 @@
 
 Generates a production-ready Angular portal starter from the mapped portal-shell
 templates in
-[`_refs/angular/templates/init-portal-templates.md`](_refs/angular/templates/init-portal-templates.md).
+[`_refs/angular/templates/init-portal-templates.md`](../templates/init-portal-templates.md).
 For an approved `sample-entities` feature, generate its module and entities through `init-module.md` and
 `init-entity.md`; the structure tree describes the combined result rather than
 an unconditional template inventory. No external baseline directory is required.
@@ -49,11 +49,11 @@ This reference uses two placeholders wherever the Core UI package appears:
 | `<CORE_UI_PACKAGE_NAME>` | `packageName` |
 | `<CORE_VERSION>` | `currentVersion` |
 
-> The actual values live ONLY in [`_refs/angular/core-version.md`](_refs/angular/core-version.md). Do not duplicate them here — the drift-check hook will block any literal version or any import statement that hardcodes the Core UI package name in this file.
+> The actual values live ONLY in [`_refs/angular/core-version.md`](../core-version.md). Do not duplicate them here — the drift-check hook will block any literal version or any import statement that hardcodes the Core UI package name in this file.
 
 **BEFORE generating any file**, the agent MUST:
 
-1. Read [`_refs/angular/core-version.md`](_refs/angular/core-version.md) and extract `packageName` + `currentVersion`
+1. Read [`_refs/angular/core-version.md`](../core-version.md) and extract `packageName` + `currentVersion`
 2. Substitute every `<CORE_UI_PACKAGE_NAME>` / `<CORE_VERSION>` token in this reference's output with those values
 3. Apply the same substitution to import statements, resolving `<CORE_UI_PACKAGE_NAME>` from `core-version.md` (default `@sdcorejs/angular`).
 4. NEVER hardcode a literal version string in generated `package.json` / commit message / verification text
@@ -112,13 +112,13 @@ When this reference is used from an explicitly approved `technical-prototype`:
 files approved by the frontend architecture plan. Include the sample module, its routes, providers,
 aliases, menu entries and selectors only when the approved feature set includes
 `sample-entities`. Use the marked snippets to identify the scope of that opt-in. Portal-shell files come from
-[`_refs/angular/templates/init-portal-templates.md`](_refs/angular/templates/init-portal-templates.md);
+[`_refs/angular/templates/init-portal-templates.md`](../templates/init-portal-templates.md);
 approved sample module/entity files come from `init-module.md` and `init-entity.md`.
 Substitute `<CORE_UI_PACKAGE_NAME>` / `<CORE_VERSION>` before writing.
 
 **Brand asset (logo):**
-- Copy [`_refs/angular/assets/logo.png`](_refs/angular/assets/logo.png) into the generated portal at `public/logo.png`.
-- Wire it in [`src/app/configurations/layout.configuration.ts`](_refs/angular/templates/init-portal-templates.md#layoutconfigurationts) as `sidebar.logoUrl: '/logo.png'` (template handles this).
+- Copy [`_refs/angular/assets/logo.png`](../assets/logo.png) into the generated portal at `public/logo.png`.
+- Wire it in [`src/app/configurations/layout.configuration.ts`](../templates/init-portal-templates.md#layoutconfigurationts) as `sidebar.logoUrl: '/logo.png'` (template handles this).
 - If the user supplies a project-specific logo later, they only need to replace `public/logo.png` — no code change.
 
 **Render Exclusion Rule (MANDATORY):**
@@ -194,13 +194,13 @@ Report pass/fail summary and failing spec names. If E2E missing, report blocker.
 ### MUST DO ✅
 - Read `_refs/angular/core-version.md` and substitute placeholders BEFORE writing any file
 - Render all mapped portal-shell templates from
-  [`_refs/angular/templates/init-portal-templates.md`](_refs/angular/templates/init-portal-templates.md),
+  [`_refs/angular/templates/init-portal-templates.md`](../templates/init-portal-templates.md),
   then use the module/entity references for an approved sample feature; materialize
   selector files only when the approved conditional gate selects them
 - Use this template-first portal baseline for new approved technical prototypes
   before approved module/entity/list/detail/create/update generation; admin
   screens remain conditional
-- Copy [`_refs/angular/assets/logo.png`](_refs/angular/assets/logo.png) to `<project>/public/logo.png` and ensure `LayoutConfiguration.sidebar.logoUrl === '/logo.png'`
+- Copy [`_refs/angular/assets/logo.png`](../assets/logo.png) to `<project>/public/logo.png` and ensure `LayoutConfiguration.sidebar.logoUrl === '/logo.png'`
 - Create sample entities only from approved sample scope. For an approved Order/Customer example, record whether Order reuses an existing/Core UI customer selector, creates a feature-local domain selector, or keeps the selection UI inline. Sample scope alone creates no mock or seed records.
 - For greenfield portals, use `features/` at the lib level: `src/libs/<lib>/features/<entity>/`.
 - In an established project, preserve its coherent feature root and naming (`modules/`, `features/`, or another discovered convention). Change it only under an approved migration plan.
@@ -231,7 +231,7 @@ Report pass/fail summary and failing spec names. If E2E missing, report blocker.
 - Do not place `SD_PERMISSION_CONFIGURATION` / `SD_UPLOAD_FILE_CONFIGURATION` in module or route providers with `multi: true` and expect root services to consume them
 - Do not grant access to sample business routes or actions just because the permission backend is unavailable
 - Do not mix two permission-code conventions in the same project
-- Do not generate external scaffold-generator files, package scripts, or dependencies beyond the standard template dependencies. This skill renders files directly from refs/templates.
+- Do not generate external scaffold-generator files, package scripts, or dependencies beyond the standard template dependencies. Use the references to identify the approved files and responsibilities.
 
 ---
 
@@ -333,17 +333,17 @@ The `src/libs/sample/` subtree in these example trees applies only to approved s
 
 ### Code templates
 
-All file-content templates referenced by the Generation Steps above live in [`_refs/angular/templates/init-portal-templates.md`](_refs/angular/templates/init-portal-templates.md). Read it when writing the corresponding files:
+All file-content templates referenced by the Generation Steps above live in [`_refs/angular/templates/init-portal-templates.md`](../templates/init-portal-templates.md). Read it when writing the corresponding files:
 
 | File to generate | Section in templates ref |
 |---|---|
-| `package.json` | [`#packagejson`](_refs/angular/templates/init-portal-templates.md#packagejson) |
-| `src/app/app.routes.ts` | [`#approutests`](_refs/angular/templates/init-portal-templates.md#approutests) |
-| `src/main.ts` | [`#maints`](_refs/angular/templates/init-portal-templates.md#maints) — identify the root router, HTTP chain and Core UI providers supported by the installed version |
-| `src/app/configurations/permission.configuration.ts` | [`#permissionconfigurationts-starter-default`](_refs/angular/templates/init-portal-templates.md#permissionconfigurationts-starter-default) |
-| `src/app/configurations/layout.configuration.ts` | [`#layoutconfigurationts`](_refs/angular/templates/init-portal-templates.md#layoutconfigurationts) — wires `sidebar.logoUrl: '/logo.png'` |
-| `public/logo.png` | copy raw bytes from [`_refs/angular/assets/logo.png`](_refs/angular/assets/logo.png) (no substitution) |
-| Approved sample only: `src/libs/sample/routes.ts` | [`#sampleroutests`](_refs/angular/templates/init-portal-templates.md#sampleroutests) |
+| `package.json` | [`#packagejson`](../templates/init-portal-templates.md#packagejson) |
+| `src/app/app.routes.ts` | [`#approutests`](../templates/init-portal-templates.md#approutests) |
+| `src/main.ts` | [`#maints`](../templates/init-portal-templates.md#maints) — identify the root router, HTTP chain and Core UI providers supported by the installed version |
+| `src/app/configurations/permission.configuration.ts` | [`#permissionconfigurationts-starter-default`](../templates/init-portal-templates.md#permissionconfigurationts-starter-default) |
+| `src/app/configurations/layout.configuration.ts` | [`#layoutconfigurationts`](../templates/init-portal-templates.md#layoutconfigurationts) — wires `sidebar.logoUrl: '/logo.png'` |
+| `public/logo.png` | copy raw bytes from [`_refs/angular/assets/logo.png`](../assets/logo.png) (no substitution) |
+| Approved sample only: `src/libs/sample/routes.ts` | [`#sampleroutests`](../templates/init-portal-templates.md#sampleroutests) |
 
 Resolve `<CORE_UI_PACKAGE_NAME>` and `<CORE_VERSION>` from `_refs/angular/core-version.md` **before** materializing any of these files (see §"<localized text>" at the top of this reference).
 

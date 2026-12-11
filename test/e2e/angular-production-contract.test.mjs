@@ -167,6 +167,14 @@ test('Angular dispatch reaches the per-file guides and their internal links reso
       assert.doesNotMatch(body, /@Component\(|class \w+Component|<sd-page[ >]/u);
     }
   }
+  for (const name of ['init-portal', 'init-module']) {
+    const file = '_refs/angular/write-code/' + name + '.md';
+    const source = await read(file);
+    for (const [, link] of source.matchAll(/\]\(([^)#]+(?:\.md|\.png))(?:#[^)]+)?\)/gu)) {
+      if (link.startsWith('https://')) continue;
+      await readFile(path.resolve(repoRoot, path.dirname(file), link));
+    }
+  }
   const detail = await read('_refs/angular/templates/detail.md');
   assert.ok(detail.includes('src/libs/<module>/features/<entity>/pages/detail/detail.component.ts'));
 });
@@ -208,6 +216,9 @@ test('starter boots on the layout home and protects the sample and standalone mo
   assert.match(routes, /redirectTo: 'layout\/home'/u);
   assert.match(routes, /canActivateChild: \[SdPermissionGuard\]/u);
   const layout = starterSnippet(portal, 'layout.configuration.ts');
+  const review = await readFile(path.join(repoRoot, '_refs/angular/review-code.md'), 'utf8');
+  assert.match(review, /default domain can omit the key/u);
+  assert.doesNotMatch(review, /permission codes:[^\n]*strict format/iu);
   assert.doesNotMatch(layout, /^\s*homeUrl\s*=/mu, 'Core UI renders its home when no redirect is configured');
   // Evaluate the public examples without loading components. This checks actual
   // route ownership and menu grants and also catches drift in the route export.
@@ -235,7 +246,11 @@ test('starter boots on the layout home and protects the sample and standalone mo
   }
   assert.doesNotMatch(layout, /^\s*menu\s*=/mu);
   assert.match(portal.toString(), /<sd-layout \[menus\]="menus">/u);
-  assert.doesNotMatch(starterSnippet(portal, 'main.ts'), /provideHttpClient\(/u);
+  const bootstrap = starterSnippet(portal, 'main.ts');
+  assert.match(bootstrap, /importProvidersFrom\(\s*SdApiModule/u);
+  assert.doesNotMatch(bootstrap, /provideHttpClient\(/u, 'the pinned starter module already supplies the client');
+  assert.match(portal.toString(), /Host-owned HTTP client[\s\S]*provideHttpClient\(withInterceptorsFromDi\(\)\)/u);
+  assert.match(portal.toString(), /SD_PERMISSION_PUBLIC[\s\S]*every business leaf protected/u);
   assert.match(starterSnippet(module, 'guards/[module].guard.ts'), /SdPermissionGuard as \[moduleCamel\]Guard/u);
   assert.match(starterSnippet(module, 'routes.ts'), /canActivateChild: \[\[moduleCamel\]Guard\]/u);
 });

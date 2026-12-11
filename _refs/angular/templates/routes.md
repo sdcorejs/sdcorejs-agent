@@ -25,6 +25,8 @@ Handle a failed remote manifest or bundle in the shell, with a recovery view and
 | Detail with an ID | Authorize view, validate the ID and load the detail DTO in a route guard. |
 | Update with an ID | Authorize update, validate the ID and load the detail DTO in a route guard. |
 
+Inspect how the installed permission guard treats unannotated grouping routes. Some guards deny any child without explicit metadata. Declare intentionally accessible mounts with the public marker supported by that version or narrow the guard's placement. A mount must preserve effective action grants, including a direct edit URL for a user who lacks list permission.
+
 ## Guard and data handoff
 
 Use a `canActivate` guard on both ID routes. Complete authorization **before starting the read**. An array of asynchronous guards can start work concurrently. Compose the permission decision and the read in order, or use the project's proven sequencing mechanism. Server-side authorization still applies to every request.

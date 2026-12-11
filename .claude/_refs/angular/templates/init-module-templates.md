@@ -98,6 +98,8 @@ export class [Module]Module {
 
 ## routes.ts (lib root — guards + lazy children only)
 
+This example uses the pinned starter's neutral grouping behavior. For a fail-closed installed guard, verify the effective data for every child it guards. Use the installed explicit public marker only for deliberately accessible navigation or narrow guard placement to protected actions. A public mount does not authorize its children. Confirm separately that users with only an edit grant can deep-link and that a visitor without that grant cannot.
+
 ```typescript
 import { Routes } from '@angular/router';
 import { [moduleCamel]Guard } from './guards/[module].guard';

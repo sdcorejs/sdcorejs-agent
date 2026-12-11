@@ -324,11 +324,10 @@ Angular/NestJS code-review table mode with `#`, `Severity`, `Group`,
 - Prefer incremental fixes that are easy to review.
 
 ### Architecture
-- Lazy loading: every entity route uses `loadComponent` / `loadChildren`, not eager imports
-- Module wiring: `<MODULE>_CONFIGURATION` provided at the right scope (root for root-scoped services, route-level for module-scoped interceptors)
-- Permission keys consistent: `data.permission` matches `<MODULE>_C_<ENTITY>_<ACTION>` and `data.permissionKey` matches the configuration `key`
-- Standalone-first unless the project is hybrid; no mixing without reason
-- Interceptor wiring: HTTP interceptors registered via `HTTP_INTERCEPTORS` multi-provider (or `withInterceptors`) in the right ORDER — `SdUnauthorizedInterceptor` (401 → signout) and `SdNoInternetInterceptor` (offline / 503) imported from `@sdcorejs/angular/interceptors`, not hand-rolled. Auth/refresh interceptor before the error-surfacing ones.
+- Verify lazy boundaries, public mounts and links against the target route tree.
+- Register each configuration where its consumer resolves it. Root-scoped clients must see feature HTTP, upload and permission registrations exactly once.
+- Compare each protected action with the project's actual grant. For a keyed permission domain, the menu and route must match the registered key. The default domain can omit the key. Grouping routes need a separate grant only when the access policy requires it.
+- Follow the established standalone or NgModule bootstrap. Verify any application interceptors participate in the installed HTTP client chain and preserve errors for the feature's route policy.
 
 ### API/service model boundary
 - Service `Req`/`Res`/`DTO`/`Model` types describe the Service contract consumed by components, not necessarily the raw backend API contract.
@@ -350,10 +349,7 @@ Skip it for `plain-angular`.
   hard-coding a component list here.
 
 ### Naming
-- Files: `<entity-kebab>.model.ts`, `<entity-kebab>.service.ts`, `<entity-kebab>.routes.ts`, `<entity-kebab>.mock-data.ts`
-- Classes: `<EntityPascal>Service`, `<EntityPascal>DTO`, `<EntityPascal>SaveReq`
-- Selectors: `<entity-kebab>-list`, `<entity-kebab>-detail`
-- Permission codes: `<MODULE>_C_<ENTITY>_<ACTION>` strict format
+- Compare file names, types, selectors and permission codes to the owning feature and workspace. Check that public entry points and deep links still resolve and that mocks appear only in approved scope.
 
 ### Consistency (boundary detail for `_refs/shared/review-consistency.md`)
 Apply the shared semantic rules; this section only names the Angular boundaries.
@@ -386,15 +382,15 @@ Core UI components accept an `autoId` input, emitted as `data-autoId` / `data-au
 - Report missing/empty `autoId` grouped per component type with the file:line list, phrased as a dev action: "Add `autoId` to N controls so the inspector + E2E can target them."
 
 ### List page
-- Uses `SdTable` with `type: 'server'` and pagination
+- Match pagination, sorting and filter controls to the actual collection API and installed table.
 - Verify displayed audit facts exist on the approved collection contract or its mapper.
-- External filters in `tableOption.filter.externalFilters`, not custom controls above the table
+- Check that a retained list preserves its query and refreshes once after a confirmed write.
 - Permission directive on Create / Delete buttons
 
 ### Detail page
 - Each supported route implements the matching create, update or detail behavior, whether the feature uses a shared page or separate pages.
 - For routed DETAIL and UPDATE, verify the guard authorizes and loads once before activation. Check typed handoff, status-specific feature/global redirects and canceled navigation against the [routes guide](templates/routes.md).
-- Form fields render with `[viewed]="state() === 'DETAIL'"` for read-only state
+- Verify DETAIL has no editable controls or save action, including child collections.
 - File uploads happen BEFORE save call
 
 ### Tests

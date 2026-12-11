@@ -143,23 +143,23 @@ If target codebase uses NgModule root/module wiring:
 
 ### Code templates
 
-All file-content templates referenced by Section 2 (Required vs Optional) live in [`_refs/angular/templates/init-module-templates.md`](_refs/angular/templates/init-module-templates.md). Read it when materializing each file:
+For each required or selected module responsibility, consult [`_refs/angular/templates/init-module-templates.md`](../templates/init-module-templates.md). Adapt each example to the selected bootstrap, permission domain and installed APIs.
 
 | File to generate | Section in templates ref |
 |---|---|
-| `[module].configuration.ts` (token + interface) | [`#moduleconfigurationts`](_refs/angular/templates/init-module-templates.md#moduleconfigurationts) |
-| `configurations/api.configuration.ts` (interceptor) | [`#configurationsapiconfigurationts`](_refs/angular/templates/init-module-templates.md#configurationsapiconfigurationts) |
-| `configurations/upload-file.configuration.ts` (optional) | [`#configurationsupload-fileconfigurationts-optional`](_refs/angular/templates/init-module-templates.md#configurationsupload-fileconfigurationts-optional) |
-| `guards/[module].guard.ts` | [`#guardsmoduleguardts`](_refs/angular/templates/init-module-templates.md#guardsmoduleguardts) |
-| `[module].module.ts` (primary public API) | [`#modulemodulets-canonical--exposes-the-lib`](_refs/angular/templates/init-module-templates.md#modulemodulets-canonical--exposes-the-lib) |
-| `routes.ts` (lib root — guards + lazy children; no module configuration providers) | [`#routests-lib-root--guards--lazy-children-only`](_refs/angular/templates/init-module-templates.md#routests-lib-root--guards--lazy-children-only) |
-| `main.ts` wiring (standalone bootstrap) | [`#maints-standalone-bootstrap`](_refs/angular/templates/init-module-templates.md#maints-standalone-bootstrap) |
-| Legacy NgModule consumer (hybrid apps) | [`#legacy-ngmodule-consumer-when-the-app-shell-is-still-ngmodule-based`](_refs/angular/templates/init-module-templates.md#legacy-ngmodule-consumer-when-the-app-shell-is-still-ngmodule-based) |
-| `permission.configuration.ts` (keyed, optional) | [`#permissionconfigurationts-keyed`](_refs/angular/templates/init-module-templates.md#permissionconfigurationts-keyed) |
-| `components/base-select/base-select.component.ts` (conditional; materialize only after the gate above passes) | [`#componentsbase-selectbase-selectcomponentts-conditional`](_refs/angular/templates/init-module-templates.md#componentsbase-selectbase-selectcomponentts-conditional) |
-| `components/base-select/base-select.component.html` (conditional companion) | [`#componentsbase-selectbase-selectcomponenthtml-conditional`](_refs/angular/templates/init-module-templates.md#componentsbase-selectbase-selectcomponenthtml-conditional) |
-| Route data contract (`data: { permission, permissionKey }`) | [`#route-data-contract-permission`](_refs/angular/templates/init-module-templates.md#route-data-contract-permission) |
-| `index.ts` (lib barrel) | [`#indexts-lib-barrel`](_refs/angular/templates/init-module-templates.md#indexts-lib-barrel) |
+| `[module].configuration.ts` (token + interface) | [`#moduleconfigurationts`](../templates/init-module-templates.md#moduleconfigurationts) |
+| `configurations/api.configuration.ts` (interceptor) | [`#configurationsapiconfigurationts`](../templates/init-module-templates.md#configurationsapiconfigurationts) |
+| `configurations/upload-file.configuration.ts` (optional) | [`#configurationsupload-fileconfigurationts-optional`](../templates/init-module-templates.md#configurationsupload-fileconfigurationts-optional) |
+| `guards/[module].guard.ts` | [`#guardsmoduleguardts`](../templates/init-module-templates.md#guardsmoduleguardts) |
+| `[module].module.ts` (primary public API) | [`#modulemodulets-canonical--exposes-the-lib`](../templates/init-module-templates.md#modulemodulets-canonical--exposes-the-lib) |
+| `routes.ts` (lib root — guards + lazy children; no module configuration providers) | [`#routests-lib-root--guards--lazy-children-only`](../templates/init-module-templates.md#routests-lib-root--guards--lazy-children-only) |
+| `main.ts` wiring (standalone bootstrap) | [`#maints-standalone-bootstrap`](../templates/init-module-templates.md#maints-standalone-bootstrap) |
+| Legacy NgModule consumer (hybrid apps) | [`#legacy-ngmodule-consumer-when-the-app-shell-is-still-ngmodule-based`](../templates/init-module-templates.md#legacy-ngmodule-consumer-when-the-app-shell-is-still-ngmodule-based) |
+| `permission.configuration.ts` (keyed, optional) | [`#permissionconfigurationts-keyed`](../templates/init-module-templates.md#permissionconfigurationts-keyed) |
+| `components/base-select/base-select.component.ts` (conditional; materialize only after the gate above passes) | [`#componentsbase-selectbase-selectcomponentts-conditional`](../templates/init-module-templates.md#componentsbase-selectbase-selectcomponentts-conditional) |
+| `components/base-select/base-select.component.html` (conditional companion) | [`#componentsbase-selectbase-selectcomponenthtml-conditional`](../templates/init-module-templates.md#componentsbase-selectbase-selectcomponenthtml-conditional) |
+| Route data contract (`data: { permission, permissionKey }`) | [`#route-data-contract-permission`](../templates/init-module-templates.md#route-data-contract-permission) |
+| `index.ts` (lib barrel) | [`#indexts-lib-barrel`](../templates/init-module-templates.md#indexts-lib-barrel) |
 
 Resolve `<CORE_UI_PACKAGE_NAME>` from `_refs/angular/core-version.md` before materializing any of these files.
 
