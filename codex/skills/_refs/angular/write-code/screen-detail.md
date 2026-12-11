@@ -11,7 +11,7 @@
 
 - Purpose, use cases, and Core UI component selection gate
 - Read-only detail/view rendering gate
-- Shared shell code template links
+- Shared shell guidance
 - Detail child collections saved with the parent payload
 - Parent detail-scoped child CRUD
 - DETAIL, CREATE, and UPDATE state rules
@@ -20,7 +20,7 @@
 ## Purpose
 
 Implement and refine an entity's detail route/page container, commonly
-`pages/detail/detail.component.ts`, backing three URL routes:
+`pages/detail/detail.component.ts`, backing three route modes. The following paths are greenfield examples. Read the target route declarations for the actual paths, ID parameters and mode data.
 
 - `/create` → CREATE state (empty form + defaults)
 - `/update/:id` → UPDATE state (prefilled, editable)
@@ -87,7 +87,7 @@ input, or a missing backend/design artifact.
 
 ## Core UI component selection gate
 
-Before writing or changing the template, run the Core UI discovery step from the main Angular skill:
+For a Core UI project, run the discovery step from the main Angular skill before writing markup. For an existing page using a different UI or forms stack, follow the approved stack, installed controls and equivalent local screen. The Core UI bindings and shell slots below apply only to compatible components.
 
 1. `node _refs/angular/core-docs-fetch.mjs --list`
 2. `node _refs/angular/core-docs-fetch.mjs --print assets/STYLE-GUIDE`
@@ -129,29 +129,19 @@ Apply field-role analysis from [`./init-entity.md`](./init-entity.md) before ren
 - Keep long text (`description`, `note`, `remarks`) full-width/vertical only when needed; do not force long prose into a right-aligned facts row.
 - Footer and actions stay unchanged and permission-gated.
 
-## Shared shell — code templates
+## Shared shell — implementation guidance
 
 Fallback file path: `src/libs/<module>/features/<entity>/pages/detail/detail.component.ts`.
 Use the detected project path when it differs.
 
-All literal code lives in [`_refs/angular/templates/screen-detail-component.md`](_refs/angular/templates/screen-detail-component.md), sectioned by state. This reference owns the rules; the templates ref owns the code:
+Use the [detail page guide](../templates/screen-detail-component.md) to translate the route, API and form contracts into this project's implementation.
 
-| Need | Section in templates ref |
-|---|---|
-| `ViewState` discriminator + `state` signal | [`#state-discriminator`](_refs/angular/templates/screen-detail-component.md#state-discriminator) |
-| Component imports (Angular + Core UI form components + entity model/service) | [`#imports`](_refs/angular/templates/screen-detail-component.md#imports) |
-| `initForm()` FormGroup definition (one control per CREATE/UPDATE request/editable field) | [`#formgroup-definition`](_refs/angular/templates/screen-detail-component.md#formgroup-definition) |
-| `ngOnInit` dispatcher (CREATE / UPDATE / DETAIL branching) | [`#route-resolution-ngoninit-dispatcher`](_refs/angular/templates/screen-detail-component.md#route-resolution-ngoninit-dispatcher) |
-| Shared `loadEntityData(id)` with stale-id recovery (used by DETAIL + UPDATE) | [`#shared-entity-loader-with-stale-id-recovery`](_refs/angular/templates/screen-detail-component.md#shared-entity-loader-with-stale-id-recovery) |
-| `headerRight` template (Back always; Edit on DETAIL; Save on CREATE/UPDATE) | [`#header-buttons-template`](_refs/angular/templates/screen-detail-component.md#header-buttons-template) |
-| `onBack()` + `onEdit()` navigation helpers | [`#navigation-helpers`](_refs/angular/templates/screen-detail-component.md#navigation-helpers) |
-| `pageTabName` / `pageTabColor` computed values per state | [`#conditional-tab-name--color`](_refs/angular/templates/screen-detail-component.md#conditional-tab-name--color) |
-| Per-field rendering snippets (`sd-input`, `sd-select`, `sd-date`, `sd-upload-file`, `sd-editor`, etc.) | [`#form-field-rendering-template`](_refs/angular/templates/screen-detail-component.md#form-field-rendering-template) |
-| Editable child collections / line items in detail | [`#editable-child-collection-rendering-template`](_refs/angular/templates/screen-detail-component.md#editable-child-collection-rendering-template) |
-| Route/page shell plus feature-local form sections, line items, workflow panels, and optional collaborators | [`#detail-routepage-and-form-section-contracts`](_refs/angular/templates/feature-component-boundaries.md#detail-routepage-and-form-section-contracts) |
-| Page orchestration, child form contract, and provider lifecycle tests | [`#architecture-contract-tests`](_refs/angular/templates/feature-component-boundaries.md#architecture-contract-tests) |
-| **CREATE-specific:** state detection + `applyDefaults()` + `onSave()` | [`#create-state`](_refs/angular/templates/screen-detail-component.md#create-state) |
-| **UPDATE-specific:** state detection + optional loader override + `onSave()` | [`#update-state`](_refs/angular/templates/screen-detail-component.md#update-state) |
+| Decision | Where to look |
+| --- | --- |
+| Resolve mode and load the right record | [Route resolution](../templates/screen-detail-component.md#route-resolution-ngoninit-dispatcher) and [shared loader](../templates/screen-detail-component.md#shared-entity-loader-with-stale-id-recovery) |
+| Choose fields, bindings and actions | [Shared shell](../templates/screen-detail-component.md#shared-shell) |
+| Decide what to display or submit | [DETAIL](../templates/screen-detail-component.md#detail-state), [CREATE](../templates/screen-detail-component.md#create-state) and [UPDATE](../templates/screen-detail-component.md#update-state) |
+| Extract a form section or child collection | [Form section contracts](../templates/feature-component-boundaries.md#detail-routepage-and-form-section-contracts) and [tests](../templates/feature-component-boundaries.md#architecture-contract-tests) |
 
 For form-level refinement (validators, FormArray, error messages), use [`_refs/angular/templates/reactive-form-templates.md`](_refs/angular/templates/reactive-form-templates.md):
 
@@ -299,7 +289,7 @@ Use this pattern when any of these are true:
 
 ### Form behavior
 
-- Form is **disabled** after `loadEntityData(id)` resolves — the shared loader calls `this.form.disable()` when `state() === 'DETAIL'`
+- Keep DETAIL read-only. Disable the form if this view shares edit controls.
 - Simple DETAIL/side-drawer view renders through the read-only detail/view rendering gate above, not as a tall disabled edit form.
 - If a complex DETAIL screen intentionally reuses the form template, every form control renders with `[viewed]="true"` (or `[disabled]="true"` for `sd-switch`) so values display read-only.
 - No submit button — header shows only Back + Edit (Edit gated by the UPDATE permission)
@@ -314,14 +304,14 @@ Use this pattern when any of these are true:
 
 ### Edit transition
 
-Clicking Edit dispatches to UPDATE. Handler in [`#navigation-helpers`](_refs/angular/templates/screen-detail-component.md#navigation-helpers). Visible only when user has `<MODULE>_C_<ENTITY>_UPDATE`.
+Clicking Edit dispatches to UPDATE. Resolve the target using the [navigation guidance](../templates/screen-detail-component.md#navigation-helpers). Visible only when user has `<MODULE>_C_<ENTITY>_UPDATE`.
 
 ### Stale-id recovery (shared with UPDATE)
 
-If `service.detail(id)` throws (record deleted in another tab):
+When the record is confirmed missing (for example, deleted in another tab):
 
-1. Show warning notify
-2. Navigate to list (`['../../']`) with `replaceUrl: true` so back button does not re-enter the broken URL
+1. Surface the missing-record warning through the established error owner.
+2. Navigate to the feature's recovery route with history replacement so Back skips the missing record.
 3. Do NOT leave the form blank
 
 ### Permission gate
@@ -360,15 +350,15 @@ If the form has `sd-upload-file` controls:
 2. Patch returned `fileIds` into the form value
 3. Then submit
 
-Uploading AFTER save orphans the file blobs if save fails.
+If an upload fails, keep the draft and stop before the entity write.
 
 ### Submit
 
-Validates → `form.markAllAsTouched()` on invalid → loading + notify → `service.create(payload)` → navigate. Code template in [`#create-state`](_refs/angular/templates/screen-detail-component.md#create-state).
+Validates → `form.markAllAsTouched()` on invalid → loading + notify → `service.create(payload)` → navigate. See [CREATE behavior](../templates/screen-detail-component.md#create-state).
 
 ### Navigation after success
 
-Default: navigate up (`['..']`) → list page. Alternative (opt-in when user explicitly asks): `['../detail', created.id]`. Document the choice via `_refs/orchestration/tail/auto-docs.md`.
+Use the feature's confirmed destination. In a greenfield feature the default is the list. When the target opens the created record, navigate with the ID returned by the service.
 
 ### Permission gate
 
@@ -399,15 +389,15 @@ Both go through the same validation gate.
 
 ### Form prefill + enable
 
-The shared `loadEntityData(id)` handles prefill and enables the form when `state() === 'UPDATE'`. Override only when the project needs distinct UPDATE-vs-DETAIL behavior beyond enable/disable — see [`#update-state`](_refs/angular/templates/screen-detail-component.md#update-state).
+Share record loading with DETAIL. In UPDATE, prefill the draft and enable editable fields according to the target form contract. See [UPDATE behavior](../templates/screen-detail-component.md#update-state).
 
 ### Submit
 
-Validates → `form.markAllAsTouched()` on invalid → upload files first → `service.update(id, payload)` → navigate. Code in [`#update-state`](_refs/angular/templates/screen-detail-component.md#update-state).
+Validates → `form.markAllAsTouched()` on invalid → upload files first → `service.update(id, payload)` → navigate. See [UPDATE behavior](../templates/screen-detail-component.md#update-state).
 
 ### Navigation after success
 
-Default: navigate up (`['..']`) — list. Alternative (opt-in): read-only `detail/:id` view.
+Use the feature's confirmed destination, typically its list or the updated record. Resolve the path from the actual registered routes.
 
 ### Permission gate
 
@@ -432,6 +422,8 @@ For high-contention entities (orders, approvals): check `dto.updatedAt` against 
 ### Validation strategy (per-screen default)
 
 Start lightweight, tighten later:
+
+For a Core UI form whose controls self-register, the usual progression is:
 
 1. **First pass:** `new FormGroup({})` + template attributes (`required`, `maxlength`, `min`, `max`). Validate at save boundary via `form.invalid` + `form.markAllAsTouched()`.
 2. **Second pass (when business rules stabilize):** add typed validators per field via `FormBuilder.group({...})`; surface per-field error messages.
@@ -468,6 +460,8 @@ If referenced only once: invoke directly. Goal — reduce getter invocations dur
 This rule is about signal reads only. Do not replace method/getter calls with repeated template calls; replace them with `computed()`, `signal()`, pure pipes, or prebuilt maps such as `fieldErrorMessages()`.
 
 ### MUST DO ✅
+
+Apply Core UI selectors, form bindings and layout utilities below when the installed UI stack supports them. Other existing screens retain their form and rendering conventions.
 
 - Follow the approved Frontend architecture plan and detected project paths;
   keep route/load/save orchestration and overall form state in the page container
@@ -516,11 +510,11 @@ This rule is about signal reads only. Do not replace method/getter calls with re
 - Re-enable `code`-like business identifiers in UPDATE after a whole-form `enable()`.
 - Trust disabled controls as the update API contract for immutable fields; map/omit/preserve explicitly.
 - Show approve / reject / edit buttons in CREATE
-- Upload files AFTER `service.create(...)` / `service.update(...)` — orphans blobs on failure
-- Forget to call `form.enable()` after `patchValue` in UPDATE (form stays disabled if shell defaulted to disable)
-- Reuse the same submit handler with `if (this.entity.id) update else create` BUT forget to set `state` properly — keep state-aware branching explicit
-- Hardcode the success navigation target without checking user preference
-- Forget `data.permission` on any of `/create`, `/update/:id`, `/detail/:id`
+- Send an entity request before its required uploads return their file IDs
+- Leave editable fields disabled after UPDATE prefill
+- Choose create or update from a populated draft ID without checking the route mode
+- Hardcode a success destination that disagrees with the feature's route contract
+- Omit the feature's route permission for a supported mode
 - Add/remove child rows in a display-only array while the submitted `FormArray` stays unchanged.
 - Render editable child rows as unstructured card stacks without table/grid/fallback reasoning.
 - Navigate from a parent DETAIL child collection to child CRUD routes such as `/orders/create`, `/orders/:id/edit`, or `/orders/:id`.
@@ -532,13 +526,13 @@ This rule is about signal reads only. Do not replace method/getter calls with re
 
 ## AI generation checklist (route/page and approved children)
 
-- [ ] Core UI inventory + STYLE-GUIDE fetched before template generation; component docs read for page/section/form/button/table needs
+- [ ] For a Core UI screen, resolve the installed components and STYLE-GUIDE before choosing page, section, form, button and table bindings.
 - [ ] Route/page file follows the detected project path (greenfield fallback:
       `pages/detail/detail.component.ts`) and imports approved children
 - [ ] Component tree, responsibilities, input/output contracts, state owners,
       provider scopes, and private/public exports match the architecture plan
-- [ ] `state` signal initialized to `'DETAIL'` (overridden by `ngOnInit` dispatcher)
-- [ ] `initForm()` builds FormGroup from schema (one control per CREATE/UPDATE request/editable field with declared validators)
+- [ ] Resolve the active mode from the registered route before exposing its actions.
+- [ ] Use the project's form contract. In a reactive form, create one control per CREATE/UPDATE request/editable field with its declared validators.
 - [ ] Field-role analysis completed before template generation: business identifier, primary display, status/lifecycle, long text, visual identity, server/audit.
 - [ ] Business identifier fields are editable on CREATE only when accepted by the API, locked again after UPDATE `form.enable()`, and mapped safely in update payloads.
 - [ ] Any child array / line-item field saved with the parent payload is represented in the parent form as a `FormArray`, not a disconnected display array
@@ -546,16 +540,15 @@ This rule is about signal reads only. Do not replace method/getter calls with re
 - [ ] Independently persisted child CRUD, if present, is available only in parent DETAIL and opens modal/drawer flows without navigating away from the parent route
 - [ ] Child CRUD forms receive the current parent id, prefill/lock the foreign key, hide parent selection, and use child-entity permissions
 - [ ] Child create/update/delete success closes the modal/drawer, refreshes the child collection, and preserves active tab/section
-- [ ] `ngOnInit` resolves route → one of CREATE / UPDATE / DETAIL, dispatches accordingly
-- [ ] `loadEntityData(id)` shared by DETAIL + UPDATE, with stale-id recovery
-- [ ] CREATE branch: `applyDefaults()` patches domain defaults (isActivated:true, status, parentId)
-- [ ] CREATE / UPDATE: `onSave()` calls correct service method, uploads files before save, validates first
+- [ ] DETAIL and UPDATE load the requested record and recover from a missing ID. Optional lookup failures preserve the record.
+- [ ] CREATE applies confirmed defaults without reading a record.
+- [ ] CREATE and UPDATE validate first, resolve any required uploads and send the request accepted by the corresponding endpoint.
 - [ ] DETAIL: simple scalar data uses compact read-only facts (label-left/value-right) instead of a disabled edit form; complex form reuse uses `[viewed]="state() === 'DETAIL'"`.
 - [ ] DETAIL header promotes business identifier when useful, status is shown with Core UI status UI when present, and promoted fields are not duplicated in the body unless audit/full-field view is required.
-- [ ] `onBack()`, `onEdit()` defined; navigation targets match user preference (default vs opt-in)
-- [ ] Template `headerRight` has Back + state-conditional Edit / Save
-- [ ] Routes registered with correct `data.permission` per state (`_VIEW` / `_CREATE` / `_UPDATE`)
-- [ ] Save button gated by matching `*sdPermission`
+- [ ] Back, Edit and successful saves reach the destinations established for this feature.
+- [ ] The page exposes Back and state-appropriate Edit or Save actions in the host's action area.
+- [ ] Route authorization enforces view, create or update access using the target's permission contract.
+- [ ] Save and Edit respect the matching grant. In a Core UI portal use its permission directive.
 - [ ] Validators applied per field criticality (don't over-constrain on first pass)
 - [ ] Related entity controls import/reuse existing model/summary/service contracts or document why a new contract is required
 - [ ] Child form sections receive the typed parent subgroup without duplicating
@@ -575,7 +568,7 @@ This rule is about signal reads only. Do not replace method/getter calls with re
 ## Anti-patterns
 
 - Skipping Core UI discovery and generating custom form/table/action markup from memory
-- Treating DETAIL as "just disable the form" without also branding page title + tab color differently
+- Leaving the title or tab misleading when the shell distinguishes read and edit modes
 - Forgetting `replaceUrl: true` on stale-id recovery (back button re-enters the broken URL)
 - Showing the Save button in DETAIL (only Back + Edit belong there)
 - Calling `service.detail(id)` in CREATE — there is no id yet
@@ -604,7 +597,7 @@ This rule is about signal reads only. Do not replace method/getter calls with re
 - [`./actions.md`](./actions.md) — action buttons (workflow / bulk / custom side-effects) layered on top
 - [`./init-entity.md`](./init-entity.md) — when model / service / routes don't exist yet
 - [`./reuse-existing-entities.md`](./reuse-existing-entities.md) — relation model/service reuse before generating fields or service calls
-- [`_refs/angular/templates/screen-detail-component.md`](_refs/angular/templates/screen-detail-component.md) — code templates for the shared shell + per-state branches
+- [Detail page guide](../templates/screen-detail-component.md) — target evidence, state behavior and verification
 - [`_refs/angular/templates/reactive-form-templates.md`](_refs/angular/templates/reactive-form-templates.md) — code templates for form refinement
 - [`_refs/angular/templates/feature-component-boundaries.md`](_refs/angular/templates/feature-component-boundaries.md) — architecture-driven route/page, child, collaborator, and contract-test templates
 - [`_refs/shared/frontend-architecture.md`](_refs/shared/frontend-architecture.md) — shared component/service/provider/public API preflight

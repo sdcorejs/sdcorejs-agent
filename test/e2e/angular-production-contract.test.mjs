@@ -157,6 +157,23 @@ test('greenfield detail templates use the feature root', async () => {
   }
 });
 
+test('detail page guidance is navigable and its code is illustrative', async () => {
+  const readRef = file => readFile(path.join(repoRoot, '_refs/angular', file), 'utf8');
+  const guide = await readRef('templates/screen-detail-component.md');
+  const workflow = await readRef('write-code/screen-detail.md');
+  const anchors = new Set([...guide.matchAll(/^#{2,4} (.+)$/gmu)].map(([, heading]) =>
+    heading.toLowerCase().replace(/[^a-z0-9 -]/gu, '').replaceAll(' ', '-')));
+  const links = [...workflow.matchAll(/screen-detail-component\.md#([a-z0-9-]+)/gu)];
+  assert.ok(links.length > 0);
+  for (const [, anchor] of links) assert.ok(anchors.has(anchor), anchor);
+
+  const examples = [...guide.matchAll(/^```([^\n]+)\n([\s\S]*?)^```/gmu)];
+  for (const [, label, body] of examples) {
+    assert.match(label, /executable-reference=partial-example/u);
+    assert.doesNotMatch(body, /@Component\(|class \w+Component|<sd-page[ >]/u);
+  }
+});
+
 test('Core UI templates use the published directive name and the project-selected import prefix', async () => {
   const templates = path.join(repoRoot, '_refs/angular/templates');
   const names = (await readdir(templates)).filter((name) => name.endsWith('.md'));

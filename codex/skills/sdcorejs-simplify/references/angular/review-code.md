@@ -154,7 +154,7 @@ Angular/NestJS code-review table mode with `#`, `Severity`, `Group`,
 
 #### Component member declaration & encapsulation
 - Check component/service/directive/pipe members for correct visibility and scope.
-- Members used only inside the class should be `private` or `protected` as appropriate; members used from templates must not be `private`.
+- Check template access, caller visibility and ownership of writes against the [TypeScript member conventions](../shared/typescript-members.md).
 - Remove unused members, or require a comment when a deliberately unused member is kept for a known future hook or integration.
 - Flag state or constants with too-wide scope: local-only variables should live inside the method, module-level mutable state needs a clear reason, and component mutable state should be derived with `computed`, `signal`, or observable composition when possible.
 - Classify as `Low`, or `Medium` when wide mutable state or unused members make behavior harder to reason about.
@@ -371,7 +371,7 @@ Apply the shared semantic rules; this section only names the Angular boundaries.
 ### Components
 - `changeDetection: ChangeDetectionStrategy.OnPush` on every generated or modified component
 - All injections via `inject()` function, not constructor params
-- Private fields use `#` prefix (`readonly #service = inject(...)`)
+- Apply the [TypeScript member conventions](../shared/typescript-members.md) to new or edited members.
 - Mutable UI state uses `signal()`, derived state uses `computed()`, side effects use `effect()`
 - Editable entity/form models bound with Core UI `model` inputs are plain objects/ViewModels, not signals
 - Signals referenced 2+ times in template are extracted via `@let` or `computed()`

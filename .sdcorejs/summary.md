@@ -1,7 +1,7 @@
 ---
 schema_version: 2
 kind: project-summary
-generated_at: 2026-12-10T21:09:06.057Z
+generated_at: 2026-12-11T08:07:30.904Z
 generator: sdcorejs-explore
 target_root_kind: sdcorejs-agent-authoring-repo
 tracks:
@@ -31,6 +31,7 @@ evidence:
   package_manifests:
     - package.json
     - site/package.json
+    - authoring/evals/detail-page/package.json
   key_entrypoints:
     - AGENTS.md
     - CLAUDE.md
@@ -41,10 +42,10 @@ evidence:
     - .cursor/rules/sdcorejs-agent.mdc
     - site/src/pages/index.astro
 fingerprints:
-  workspace_structure: sha256:9d14026e42c215f999c7831494302ff197b0f0411309109bef85c2ab840d4ee7
-  dependency_manifests: sha256:8f9d9d882007c9691988fa0daccc9e7212afc091e3e4ed3a85e6e5cc4662a981
+  workspace_structure: sha256:44d9390379118559369560c6f65c59fc20d8bfb8a059a73a888912f301acd753
+  dependency_manifests: sha256:22937ea3b3b4ae7ccefaf5261fbae803108e0395afcb46318c399654828e6259
   source_roots: sha256:508baa56dd6505fd53a32eda54b77fa80c253c0d67e29f6b93e939bafa41cad2
-  entrypoint_contract: sha256:4dc2be82ff93b0667fa2ff72e1a0ef0d1f3d6b9d9f7578e00e9ad61ff2d8cf3d
+  entrypoint_contract: sha256:58bbc74035daa4c104c2ac84dd5e3adf5a561da68d20d25ffb69a9f03ac072f5
 redaction_applied: true
 artifact_id: project-summary
 artifact_kind: summary
@@ -117,6 +118,7 @@ for routine work.
 Dependency evidence:
 
 - Root tooling: `package.json` and `package-lock.json`.
+- Angular detail-page behavioral fixtures use an isolated npm package and lockfile under `authoring/evals/detail-page/`.
 - Site tooling: `site/package.json` and `site/package-lock.json`.
 - Site configuration: `site/astro.config.mjs` and `site/tsconfig.json`.
 

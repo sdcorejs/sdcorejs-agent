@@ -198,7 +198,6 @@ test('case-sac-click-host-guidance: Core UI button host bindings stay unchanged 
     '_refs/angular/templates/entity-full-page.md': 6,
     '_refs/angular/templates/example-product.md': 4,
     '_refs/angular/templates/reactive-form-templates.md': 9,
-    '_refs/angular/templates/screen-detail-component.md': 9,
     '_refs/angular/templates/screen-list-component.md': 1,
     '_refs/angular/write-code/actions.md': 6,
   };

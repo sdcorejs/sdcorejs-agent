@@ -2046,11 +2046,13 @@ test('phase 1: angular side-drawer detail rules prefer read-only facts and immut
   assert.match(screenDetail, /one control per CREATE\/UPDATE request\/editable field/);
 
   const screenTemplate = await readFile(new URL('../../_refs/angular/templates/screen-detail-component.md', import.meta.url), 'utf8');
-  assert.match(screenTemplate, /private readonly immutableUpdateFields/);
-  assert.match(screenTemplate, /this\.applyUpdateLocks\(\);/);
-  assert.match(screenTemplate, /Define `toUpdatePayload\(\.\.\.\)` from the API contract/);
-  assert.match(screenTemplate, /Facts list excludes any promoted code\/status fields/);
-  assert.match(screenTemplate, /CREATE\/UPDATE, add one control per request\/editable field/);
+  // The guide allows different form implementations. Exercise generated pages in
+  // authoring/evals/detail-page for the control locks and submitted request bodies.
+  assert.match(screenTemplate, /immutable field locks.*whole-form enable/i);
+  assert.match(screenTemplate, /partial update.*excludes the business key/i);
+  assert.match(screenTemplate, /full command.*from the loaded record/i);
+  assert.match(screenTemplate, /omit.*promoted facts from the body/i);
+  assert.match(screenTemplate, /each editable request field/i);
 
   const sdlcAngular = await readFile(new URL('../../_refs/sdlc/angular.md', import.meta.url), 'utf8');
   assert.match(sdlcAngular, /Quick create\/update drawer plus compact read-only detail facts/);
