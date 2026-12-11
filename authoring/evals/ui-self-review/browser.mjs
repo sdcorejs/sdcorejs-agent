@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { evaluateUiHandoffEvidence, evaluateUiSelfReview } from '../../../_refs/shared/validation-map.mjs';
 import { editorAndAccess, invoicesAndStates, catalogAndSpacing, groupsAndForm, searchFocus } from './browser-probes.mjs';
+import limits from './product-field-limits.json' with { type: 'json' };
 
 const { SDCOREJS_PLAYWRIGHT_MODULE: modulePath, SDCOREJS_CHROMIUM_PATH: executablePath } = process.env;
 assert.ok(process.argv[2] && modulePath && executablePath, 'Supply a new output directory, SDCOREJS_PLAYWRIGHT_MODULE and SDCOREJS_CHROMIUM_PATH');
@@ -12,21 +13,11 @@ const mode = process.argv[3];
 assert.ok(process.argv.length <= 4 && (!mode || mode === '--control-focus'), 'Optional mode: --control-focus');
 const output = resolve(process.argv[2]);
 await mkdir(output);
-const [template, fixtureBytes, model] = await Promise.all([
+const [template, fixtureBytes] = await Promise.all([
   readFile(new URL('./browser-app.html', import.meta.url), 'utf8'),
   readFile(new URL('./browser-data.json', import.meta.url), 'utf8'),
-  readFile(new URL('../../../_refs/angular/templates/example-product.md', import.meta.url), 'utf8'),
 ]);
 const data = JSON.parse(fixtureBytes);
-const modelSource = '_refs/angular/templates/example-product.md';
-function fieldLimit(field) {
-  const binding = model.indexOf(`[model]="entity.${field}"`);
-  assert.notEqual(binding, -1, field);
-  const limit = model.slice(binding).split('>')[0].match(/maxlength="(\d+)"/u);
-  assert.ok(limit, `No installed example field limit for ${field}`);
-  return Number(limit[1]);
-}
-const limits = { code: fieldLimit('code'), name: fieldLimit('name') };
 function validProduct({ code, name, price }) {
   return code.length > 0 && code.length <= limits.code && name.length > 0 && name.length <= limits.name && Number.isFinite(price) && price >= 0;
 }
@@ -159,7 +150,7 @@ try {
   const report = {
     scope: 'Routed synthetic HTML in Chromium, public UI evidence evaluators, desktop',
     browser: browser.version(), viewport, invocation: ['node', 'authoring/evals/ui-self-review/browser.mjs', ...process.argv.slice(2)],
-    field_contract: { source: modelSource, limits, rejected_name_length: overLimit.name.length },
+    field_contract: { source: 'authoring/evals/ui-self-review/product-field-limits.json', limits, rejected_name_length: overLimit.name.length },
     captures: captures.length, reviews, checks, fidelity,
   };
   await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n');

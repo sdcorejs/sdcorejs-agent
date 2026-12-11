@@ -331,7 +331,7 @@ export async function catalogAndSpacing({ page, open, deploy, capture, check, da
     const catalog = target('catalog', 'Choose a product', '/catalog', 'filters expanded and product selected',
       'Identify the correct reel length and select its product code.',
       { 'reels-visible': true, 'selected-displayed-code': true, 'panel-inset': inset, 'action-gap': gap },
-      pairedFixtures('Two short catalog names within the installed example model limits.', 'Two valid long catalog names differ only in the final 100 m and 305 m reel lengths.'));
+      pairedFixtures('Two short catalog names within the fixture field limits.', 'Two valid long catalog names differ only in the final 100 m and 305 m reel lengths.'));
     const control = target('purchase-requests', 'Purchase requests', '/purchase-requests', 'no pending requests',
       'Read the status of pending requests at the approved content inset.', { 'panel-inset': inset },
       fixedFixture('The purchase queue has no pending requests; its baseline inset is shared with the catalog.'));
