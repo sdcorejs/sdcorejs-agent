@@ -21,8 +21,15 @@ export const CANONICAL_EXECUTABLE_REFERENCE_FILES = Object.freeze([
   '_refs/angular/templates/entity-skeleton.md',
   '_refs/angular/templates/example-product.md',
   '_refs/angular/templates/reactive-form-templates.md',
-  '_refs/angular/templates/screen-detail-component.md',
-  '_refs/angular/write-code/screen-detail.md',
+  '_refs/angular/templates/list.md',
+  '_refs/angular/templates/detail.md',
+  '_refs/angular/templates/create.md',
+  '_refs/angular/templates/update.md',
+  '_refs/angular/templates/routes.md',
+  '_refs/angular/templates/model.md',
+  '_refs/angular/templates/service.md',
+  '_refs/angular/write-code/form-sections.md',
+  '_refs/angular/write-code/service-providers.md',
 ]);
 export const CANONICAL_NEXTJS_EXECUTABLE_REFERENCE_FILES = Object.freeze([
   '_refs/nextjs/build-website/audit-existing-site.md',

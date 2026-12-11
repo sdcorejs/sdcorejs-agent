@@ -150,28 +150,25 @@ test('default portal shell has no sample dependency, route or menu entry', async
   }
 });
 
-test('greenfield detail templates use the feature root', async () => {
-  for (const file of ['templates/screen-detail-component.md', 'write-code/screen-detail.md']) {
-    const source = await readFile(path.join(repoRoot, '_refs/angular', file), 'utf8');
-    assert.ok(source.includes('src/libs/<module>/features/<entity>/pages/detail/detail.component.ts'), file);
+test('Angular dispatch reaches the per-file guides and their internal links resolve', async () => {
+  const read = file => readFile(path.join(repoRoot, file), 'utf8');
+  const skill = await read('skills/tracks/angular/sdcorejs-angular.md');
+  const orchestrator = await read('_refs/angular/orchestrator-generation.md');
+  for (const name of ['list', 'detail', 'create', 'update', 'routes', 'model', 'service']) {
+    const file = '_refs/angular/templates/' + name + '.md';
+    const guide = await read(file);
+    assert.ok(skill.includes(file), name);
+    assert.ok(orchestrator.includes('(templates/' + name + '.md)'), name);
+    for (const [, link] of guide.matchAll(/\]\(([^)#]+\.md)(?:#[^)]+)?\)/gu)) {
+      await read(path.join(path.dirname(file), link));
+    }
+    for (const [, label, body] of guide.matchAll(/^```([^\n]+)\n([\s\S]*?)^```/gmu)) {
+      assert.match(label, /executable-reference=partial-example/u);
+      assert.doesNotMatch(body, /@Component\(|class \w+Component|<sd-page[ >]/u);
+    }
   }
-});
-
-test('detail page guidance is navigable and its code is illustrative', async () => {
-  const readRef = file => readFile(path.join(repoRoot, '_refs/angular', file), 'utf8');
-  const guide = await readRef('templates/screen-detail-component.md');
-  const workflow = await readRef('write-code/screen-detail.md');
-  const anchors = new Set([...guide.matchAll(/^#{2,4} (.+)$/gmu)].map(([, heading]) =>
-    heading.toLowerCase().replace(/[^a-z0-9 -]/gu, '').replaceAll(' ', '-')));
-  const links = [...workflow.matchAll(/screen-detail-component\.md#([a-z0-9-]+)/gu)];
-  assert.ok(links.length > 0);
-  for (const [, anchor] of links) assert.ok(anchors.has(anchor), anchor);
-
-  const examples = [...guide.matchAll(/^```([^\n]+)\n([\s\S]*?)^```/gmu)];
-  for (const [, label, body] of examples) {
-    assert.match(label, /executable-reference=partial-example/u);
-    assert.doesNotMatch(body, /@Component\(|class \w+Component|<sd-page[ >]/u);
-  }
+  const detail = await read('_refs/angular/templates/detail.md');
+  assert.ok(detail.includes('src/libs/<module>/features/<entity>/pages/detail/detail.component.ts'));
 });
 
 test('Core UI templates use the published directive name and the project-selected import prefix', async () => {

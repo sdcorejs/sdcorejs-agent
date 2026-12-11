@@ -1,6 +1,6 @@
 # Write-Code Orchestrator — Step Examples
 
-Walkthrough examples referenced from [`write-code.md`](../../write-code.md) (the `sdcorejs-angular` orchestrator). The skill body owns the dispatch table, TDD gate, input resolution, semantic inference rules, and the file/naming conventions; these examples show what the on-demand reference packs it loads (`init-entity`, `screen-list`, etc.) ultimately produce. Use them when you want to picture the end shape, or when explaining the flow to someone reading the orchestrator for the first time.
+Walkthrough examples referenced from [the generation workflow](../orchestrator-generation.md) (the `sdcorejs-angular` orchestrator). The skill body owns the dispatch table, TDD gate, input resolution, semantic inference rules, and the file/naming conventions; these examples show what the on-demand reference packs it loads (entity setup and the per-file guides) ultimately produce. Use them when you want to picture the end shape, or when explaining the flow to someone reading the orchestrator for the first time.
 
 For the canonical entity-skeleton + tests + product example actually used by the init-entity pack, see the sibling refs [`entity-skeleton.md`](./entity-skeleton.md), [`entity-tests.md`](./entity-tests.md), and [`example-product.md`](./example-product.md).
 
@@ -226,7 +226,7 @@ export const PROMOTION_SEED_DATA: PromotionDTO[] = [
 
 ## Step 4 — Generate Routes (`product.routes.ts`)
 
-Lazy-load components. This example registers the feature-owned mock service at
+Use the [routes guide](routes.md) to implement the example guard and its handoff. The guard authorizes the mode and loads the record, and the resolver returns that same record. Lazy-load components. This example registers the feature-owned mock service at
 the route so its mutable state lifecycle follows the feature. Omit the route
 provider only when the approved architecture selects an app/root-provided
 stateless service. Lib-scoped configuration tokens remain wired by
@@ -236,6 +236,7 @@ stateless service. Lib-scoped configuration tokens remain wired by
 ```typescript
 import { Routes } from '@angular/router';
 import { ProductService } from './services/product.service';
+import { productEntryGuard, guardedProduct } from './product-entry';
 
 export const productRoutes: Routes = [
   {
@@ -243,9 +244,9 @@ export const productRoutes: Routes = [
     providers: [ProductService],
     children: [
       { path: '', loadComponent: () => import('./pages/list/list.component').then(m => m.ListComponent) },
-      { path: 'create', loadComponent: () => import('./pages/detail/detail.component').then(m => m.DetailComponent) },
-      { path: 'detail/:id', loadComponent: () => import('./pages/detail/detail.component').then(m => m.DetailComponent) },
-      { path: 'update/:id', loadComponent: () => import('./pages/detail/detail.component').then(m => m.DetailComponent) }
+      { path: 'create', data: { mode: 'CREATE' }, loadComponent: () => import('./pages/detail/detail.component').then(m => m.DetailComponent) },
+      { path: 'detail/:id', data: { mode: 'DETAIL' }, canActivate: [productEntryGuard], resolve: { record: guardedProduct }, loadComponent: () => import('./pages/detail/detail.component').then(m => m.DetailComponent) },
+      { path: 'update/:id', data: { mode: 'UPDATE' }, canActivate: [productEntryGuard], resolve: { record: guardedProduct }, loadComponent: () => import('./pages/detail/detail.component').then(m => m.DetailComponent) }
     ]
   }
 ];
@@ -258,8 +259,8 @@ columns, filters, actions, `CREATE/UPDATE/DETAIL` state, form sections, child
 collections), defer to the screen reference packs the orchestrator loads on
 demand:
 
-- List page → see [`screen-list.md`](../write-code/screen-list.md)
-- Detail component (shell + CREATE / UPDATE / DETAIL states + form refinement) → see [`screen-detail.md`](../write-code/screen-detail.md)
+- List page → see [`list.md`](list.md)
+- Routed pages → see [create](create.md), [detail](detail.md) and [update](update.md)
 - Action buttons layered on top (workflow / bulk / custom side-effects) → see [`actions.md`](../write-code/actions.md)
 - Architecture-driven page/child/collaborator/test templates → see
   [`feature-component-boundaries.md`](./feature-component-boundaries.md)
@@ -284,8 +285,8 @@ demand:
 7. Generate `employee.mock-data.ts` (Step 3)
 8. Generate `employee.service.ts` (Step 3)
 9. Generate `employee.routes.ts` (Step 4)
-10. Generate the list route/page container and any feature-local children approved for cohesive list responsibilities (Step 5 — using the `screen-list` reference pack)
-11. Generate the detail route/page container and any approved form, workflow, or child-collection boundaries (Step 6 — using the `screen-detail` reference pack, all CREATE/UPDATE/DETAIL states)
+10. Generate the list route/page container and any feature-local children approved for cohesive list responsibilities (Step 5 — using the list guide)
+11. Generate the detail route/page container and any approved form, workflow, or child-collection boundaries (Step 6 — using the guides for the requested modes)
 12. Verify all files compile without errors
 13. Return complete code package ready to add to module
 

@@ -19,12 +19,12 @@ Workflow actions are just one shape of action — the placement / confirm / perm
 ## When to use
 
 - User asks "<localized text>", "custom action", "approve flow", "workflow", "bulk approve", "export excel", "<localized text>", "<localized text>", "<localized text>", "<localized text>", "<localized text>"
-- After [`./screen-detail.md`](./screen-detail.md) or [`./screen-list.md`](./screen-list.md) generated the base screen and you need to add side-effects on top
+- After [[detail](../templates/detail.md)](../templates/detail.md) or [[list](../templates/list.md)](../templates/list.md) generated the base screen and you need to add side-effects on top
 - When a single button needs to combine validation + save + workflow transition (the "save and submit" pattern)
 
 Defer to:
-- [`./screen-detail.md`](./screen-detail.md) when the request is about the form / state machine itself (CREATE / UPDATE / DETAIL), not the side-effect buttons
-- [`./screen-list.md`](./screen-list.md) when the request is about table columns / paging / filters (NOT the row / bulk action buttons)
+- [[detail](../templates/detail.md)](../templates/detail.md) when the request is about the form / state machine itself (CREATE / UPDATE / DETAIL), not the side-effect buttons
+- [[list](../templates/list.md)](../templates/list.md) when the request is about table columns / paging / filters (NOT the row / bulk action buttons)
 
 ## Placement matrix
 
@@ -278,7 +278,7 @@ onExport = async () => {
 
 ## Related references
 
-- [`./screen-detail.md`](./screen-detail.md) — the detail component the action buttons attach to
-- [`./screen-list.md`](./screen-list.md) — the list component for `selector.actions` + row action column
+- [[detail](../templates/detail.md)](../templates/detail.md) — the detail component the action buttons attach to
+- [[list](../templates/list.md)](../templates/list.md) — the list component for `selector.actions` + row action column
 - [`./init-entity.md`](./init-entity.md) — when service methods (`approve`, `reject`, `bulkSubmit`, `exportExcel`) don't exist yet
 - [`./reuse-existing-entities.md`](./reuse-existing-entities.md) — relation model/service reuse before creating service calls

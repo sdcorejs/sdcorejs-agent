@@ -48,6 +48,13 @@ jobs:
           "$driver/node_modules/.bin/playwright-core" install --with-deps chromium
           chromium="$(node -e 'process.stdout.write(require(process.argv[1]).chromium.executablePath())' "$driver/node_modules/playwright-core")"
           printf 'SDCOREJS_PLAYWRIGHT_MODULE=%s/node_modules/playwright-core/index.mjs\nSDCOREJS_CHROMIUM_PATH=%s\n' "$driver" "$chromium" >> "$GITHUB_ENV"
+      - name: Verify Angular entity route entry in Chromium
+        working-directory: authoring/evals/detail-page
+        run: |
+          npm ci --no-audit --no-fund
+          export CHROME_BIN="$SDCOREJS_CHROMIUM_PATH"
+          node route-entry/verify.mjs
+          node --test route-entry/mutation.test.mjs
       - name: Exercise UI acceptance and installed Angular Core consumers
         shell: bash
         run: |

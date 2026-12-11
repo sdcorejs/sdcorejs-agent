@@ -1,6 +1,6 @@
 # Angular Feature Component Boundary Templates
 
-Literal boundary templates used by `screen-list.md`, `screen-detail.md`, and
+Literal boundary templates used by `list.md`, `detail.md`, and
 `init-entity.md` after `_refs/shared/frontend-architecture.md` is complete.
 These are composable examples, not a fixed file tree. Materialize only the units
 present in the approved component tree and adapt names, paths, Core UI imports,
@@ -196,7 +196,7 @@ sections receive typed subgroups; they do not create another source of truth.
   `,
 })
 export class [Entity]DetailPageComponent {
-  // Route state, load/save orchestration, and the single overall form live here.
+  // Consume the guarded route record. The page owns the draft and save workflow.
   readonly form = create[Entity]Form();
   readonly isDetail = computed(() => this.state() === 'DETAIL');
 }

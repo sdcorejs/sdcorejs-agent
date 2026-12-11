@@ -392,8 +392,8 @@ Core UI components accept an `autoId` input, emitted as `data-autoId` / `data-au
 - Permission directive on Create / Delete buttons
 
 ### Detail page
-- Implements 3-state pattern (`CREATE | UPDATE | DETAIL`) with explicit branches
-- Stale-id recovery: catches `detail(id)` errors, navigates back to list with notify
+- Each supported route implements the matching create, update or detail behavior, whether the feature uses a shared page or separate pages.
+- For routed DETAIL and UPDATE, verify the guard authorizes and loads once before activation. Check typed handoff, status-specific feature/global redirects and canceled navigation against the [routes guide](templates/routes.md).
 - Form fields render with `[viewed]="state() === 'DETAIL'"` for read-only state
 - File uploads happen BEFORE save call
 

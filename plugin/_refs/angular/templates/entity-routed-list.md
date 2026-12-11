@@ -18,8 +18,8 @@ import {
   SdTableOption,
 } from '<CORE_UI_PACKAGE_NAME>/components';
 
-import { [Entity]DTO } from '../services/[entity].model';
-import { [Entity]Service } from '../services/[entity].service';
+import { [Entity]DTO } from '../../services/[entity].model';
+import { [Entity]Service } from '../../services/[entity].service';
 
 @Component({
   selector: '[entity]-list',

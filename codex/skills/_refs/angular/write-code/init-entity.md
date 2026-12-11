@@ -1,8 +1,8 @@
 > **Reference for the `sdcorejs-angular` orchestrator.** Loaded on demand when the
 > confirmed plan adds a new entity with full CRUD pages (model + service + routes + list +
 > detail). Not a standalone skill — the orchestrator reads this file when its dispatch table
-> routes a step here. For list-only refinement see `./screen-list.md`; for detail/form work see
-> `./screen-detail.md`; for action buttons see `./actions.md`.
+> routes a step here. For list-only refinement see [list](../templates/list.md); for detail/form work see
+> [detail](../templates/detail.md); for action buttons see `./actions.md`.
 
 # Init Entity — Entity CRUD Module
 
@@ -140,7 +140,7 @@ Before writing formatter, validator, mapper, pipe helper, mock-data helper, pagi
   mutable feature state, component scope for overlay coordinators, and pure
   functions for stateless collaborators when appropriate
 - Use `FormGroup` for all forms with validation
-- Implement 3-state pattern (CREATE/UPDATE/DETAIL) for detail component
+- Implement the approved create, update and detail modes using the feature's page boundaries. Apply [routes](../templates/routes.md) to each routed ID mode.
 - Use `@SdTabComponent` decorator on list components
 - Lazy-load child routes with `loadComponent()`
 - Use two-way binding: `[(model)]="entity.field"` with `[form]="form"`
@@ -198,13 +198,13 @@ Before writing formatter, validator, mapper, pipe helper, mock-data helper, pagi
   - `AdaptiveSplitDetail`: CREATE/UPDATE use editable split layout, DETAIL uses a different read-only split layout (like dashboard cards/sections)
 - For `AdaptiveSplitDetail`, DETAIL screen should prefer `sd-section` + `sd-section-item` for read-only display blocks instead of editable form controls
 - Regardless of DETAIL rendering style (`sd-section-item` or viewed controls), code/name must always render in DETAIL state
-- In DETAIL load flow, when entity ID is stale/not found, show a warning and navigate back to list instead of leaving empty placeholders
+- Load the detail DTO in the route guard before entering DETAIL or UPDATE. Resolve failures using the registered status-specific feature or application destination.
 - When the request does not clearly define expected detail layout, ask one clarification question before final generation:
   - "<localized text>"
 - Reserve extension points for workflow actions in both list and detail (wired by `./actions.md`)
 - Every routed list/detail screen must have a route/page container. That shell is
   the minimum boundary, not the maximum component count:
-  - keep route/query parameters, navigation, load/save orchestration, overall
+  - keep route/query bindings, navigation, save orchestration, overall
     form or query state, and screen composition in the page container;
   - extract summary, filter, table, bulk-action, form-section, line-item,
     workflow, modal/drawer, or other regions when they own a cohesive contract,
@@ -415,7 +415,7 @@ Before writing formatter, validator, mapper, pipe helper, mock-data helper, pagi
 - Generate placeholder specs with `// TODO add tests` or similar; all specs must be runnable and pass on first `ng test`
 - Render long multi-section page forms without anchor navigation when `sd-anchor` is already available
 - Use editable inputs in DETAIL read-only summary sections when `AdaptiveSplitDetail` layout is selected
-- Leave DETAIL page in broken state when `detail(id)` fails (`Entity not found`) without user feedback or recovery navigation
+- Activate DETAIL or UPDATE after a failed guard read, or start a second detail request from the component
 - Ignore provided mock API/OpenAPI/Postman/cURL contract or PRD image when they define API fields or UI sections
 - Switch from mock-first prototype mode to live API integration from contract text alone; require runnable endpoint/configuration and project convention evidence
 - Add UI-only fields (`checked`, `selected`, `disabled`, `expanded`, `children`, `label`, `displayName`, etc.) directly to `<Entity>SaveReq` or `<Entity>DTO` when the Service does not accept/return/derive them
@@ -424,15 +424,9 @@ Before writing formatter, validator, mapper, pipe helper, mock-data helper, pagi
 
 ## 4. Templates and code samples
 
-All `.ts` code templates this reference emits live in template files — this file stays slim by linking out:
+Select the guidance for the file being written. Read [model](../templates/model.md), [service](../templates/service.md) and [routes](../templates/routes.md) for the data and activation contract. For screens use [list](../templates/list.md), [create](../templates/create.md), [detail](../templates/detail.md) and [update](../templates/update.md). Use [form sections](form-sections.md) for a complex form or child collection.
 
-- **Common entity contracts** — `_refs/angular/templates/entity-skeleton.md`.
-  Apply its field, service, permission, test and layout rules first. For a list
-  with embedded drawer, use [drawer and single route](../templates/entity-drawer.md).
-  For separate pages, load the [routed list](../templates/entity-routed-list.md)
-  when writing the list and [full-page detail](../templates/entity-full-page.md)
-  when writing the detail page.
-
+- **Common entity conventions** — [entity skeleton](../templates/entity-skeleton.md). Select the [embedded drawer](../templates/entity-drawer.md) for a single-route design. The [routed list](../templates/entity-routed-list.md) and [full-page layout](../templates/entity-full-page.md) illustrate layout choices when the feature uses separate routes.
 - **Architecture-driven feature boundary templates** —
   `_refs/angular/templates/feature-component-boundaries.md`
   - route/page orchestration shell with standalone child imports
@@ -446,7 +440,7 @@ All `.ts` code templates this reference emits live in template files — this fi
   - `[module]-[entity].routes.spec.ts` permission validation tests
 
 - **Worked example (Product entity)** — `_refs/angular/templates/example-product.md`
-  - Reference output to verify shape and conventions; do NOT copy-paste — emit the parameterized templates above with the user's confirmed inputs.
+  - Use the example to check the file relationships. Derive fields, APIs, routes and bindings from the target project.
 
 Load the relevant ref file ON DEMAND when the corresponding sub-step runs; do NOT pre-load all of them.
 

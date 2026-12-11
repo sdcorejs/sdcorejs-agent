@@ -56,7 +56,7 @@ not as a freeform new app design.
   component conventions in place. Do not create a second shell or detached demo
   app beside it.
 - Domain UI is customized through the normal `init-module`, `init-entity`,
-  `screen-list`, `screen-detail`, and `actions` refs. Change fields, data,
+  [list](../templates/list.md), [detail](../templates/detail.md), and [actions](actions.md) references. Change fields, data,
   validators, routes, labels, and workflow behavior; do not replace the Core UI
   starter template with a new layout system.
 - Do not design a custom portal shell, bespoke sidebar/header/menu, standalone
@@ -193,7 +193,7 @@ Angular refs:
    explicitly approved.
 5. `init-module.md` when the module does not exist.
 6. `init-entity.md` for model/service/mock-data/routes/list/detail.
-7. `screen-list.md`, `screen-detail.md`, and `actions.md` for refinements.
+7. `list.md`, `detail.md`, and `actions.md` for refinements.
 8. Finish gate and tail chain from the main Angular skill.
 
 ## Final response requirements

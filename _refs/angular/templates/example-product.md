@@ -2,7 +2,7 @@
 
 <!-- executable-reference-default: partial-example -->
 
-Reference output from a complete init-entity run (the `sdcorejs-angular` orchestrator with the [`init-entity.md`](../write-code/init-entity.md) pack) against `product`. Use this to verify the shape and conventions of the generated bundle; do NOT copy-paste — let the orchestrator emit the parameterized templates from `entity-skeleton.md`.
+Reference output from a complete init-entity run (the `sdcorejs-angular` orchestrator with the [`init-entity.md`](../write-code/init-entity.md) pack) against `product`. Use this example to compare the shapes of the files. Select the per-file guides and the target feature’s contracts when generating code.
 
 ## Contents
 - `libs/sample/features/product/services/product.model.ts`
@@ -66,7 +66,7 @@ export class ProductService extends BaseService {
 ### File: `libs/sample/features/product/pages/list/list.component.ts`
 ```typescript
 import { ChangeDetectionStrategy, Component, OnInit, ViewChild, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import {
   SdButton,
@@ -79,8 +79,8 @@ import {
   SdTabComponent,
 } from '<CORE_UI_PACKAGE_NAME>/components';
 
-import { ProductDTO, PRODUCT_CATEGORIES } from '../services/product.model';
-import { ProductService } from '../services/product.service';
+import { ProductDTO, PRODUCT_CATEGORIES } from '../../services/product.model';
+import { ProductService } from '../../services/product.service';
 
 @Component({
   selector: 'product-list',
@@ -128,6 +128,7 @@ export class ListComponent implements OnInit {
   @ViewChild(SdTable) table!: SdTable<ProductDTO>;
 
   readonly #router = inject(Router);
+  readonly #activatedRoute = inject(ActivatedRoute);
   readonly #productService = inject(ProductService);
 
   readonly tableOption = signal<SdTableOption<ProductDTO> | null>(null);
@@ -188,7 +189,7 @@ export class ListComponent implements OnInit {
   }
 
   onCreate(): void {
-    this.#router.navigate(['create']);
+    this.#router.navigate(['create'], { relativeTo: this.#activatedRoute });
   }
 
   async onChangeIsActivated(item: ProductDTO): Promise<void> {
@@ -197,254 +198,19 @@ export class ListComponent implements OnInit {
   }
 
   #onDetail(id: string): void {
-    this.#router.navigate(['detail', id]);
+    this.#router.navigate(['detail', id], { relativeTo: this.#activatedRoute });
   }
 }
 ```
 
 ### File: `libs/sample/features/product/pages/detail/detail.component.ts`
-```typescript
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
-import { FormGroup, ReactiveFormsModule } from '@angular/forms';
-import {
-  SdButton,
-  SdInput,
-  SdInputNumber,
-  SdPageComponent,
-  SdPermissionDirective,
-  SdSection,
-  SdSelect,
-  SdSwitch,
-  SdTextarea,
-  SdUploadFile,
-} from '<CORE_UI_PACKAGE_NAME>/components';
-import { ActivatedRoute, Router } from '@angular/router';
-import { ProductDTO, ProductSaveReq, PRODUCT_CATEGORIES } from '../services/product.model';
-import { ProductService } from '../services/product.service';
 
-@Component({
-  selector: 'product-detail',
-  standalone: true,
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    ReactiveFormsModule,
-    SdButton,
-    SdInput,
-    SdInputNumber,
-    SdPageComponent,
-    SdPermissionDirective,
-    SdSection,
-    SdSelect,
-    SdSwitch,
-    SdTextarea,
-    SdUploadFile,
-  ],
-  template: `
-    <sd-page [title]="pageTitle()">
-      <div class="d-flex gap-8" role="toolbar" headerRight>
-        @if (state() === 'UPDATE') {
-          <sd-button
-            *sdPermission="'SAMPLE_PRODUCT_DELETE'"
-            title="<localized text>"
-            aria-label="<localized text>"
-            type="fill"
-            color="error"
-            prefixIcon="delete"
-            (click)="onDelete()">
-          </sd-button>
-        }
-        @if (state() === 'CREATE' || state() === 'UPDATE') {
-          <sd-button
-            title="<localized text>"
-            aria-label="<localized text>"
-            type="fill"
-            prefixIcon="save"
-            (click)="onSave()">
-          </sd-button>
-        }
-        <sd-button
-          title="<localized text>"
-          aria-label="<localized text>"
-          type="outline"
-          prefixIcon="arrow_back"
-          (click)="onBack()">
-        </sd-button>
-      </div>
+For this feature, the [routes](routes.md) identify create, detail and update. On an ID route the guard checks permission and reads the product once before entry. The screen uses that record to display facts or initialize a separate edit draft.
 
-      <div class="p-8">
-        <sd-section>
-          <sd-input
-            label="<localized text>"
-            [model]="entity.code"
-            (modelChange)="onEntityFieldChange('code', $event)"
-            [form]="form"
-            required
-            maxlength="32"
-            [viewed]="isDetail()">
-          </sd-input>
+| Mode | Product behavior |
+| --- | --- |
+| [Create](create.md) | Start with confirmed defaults, allow a new code, validate and map the product create request. Resolve uploaded file IDs before saving. |
+| [Detail](detail.md) | Show the product code, name, category, status and other approved facts. Offer Edit only to an authorized user. |
+| [Update](update.md) | Lock the existing code, allow edits to approved fields, and send the routed product ID. Omit code for a partial update, or use the original code when the service requires a full command. Exclude audit fields from the draft payload. |
 
-          <sd-input
-            label="<localized text>"
-            [model]="entity.name"
-            (modelChange)="onEntityFieldChange('name', $event)"
-            [form]="form"
-            required
-            maxlength="255"
-            [viewed]="isDetail()">
-          </sd-input>
-
-          <sd-textarea
-            label="<localized text>"
-            [model]="entity.description"
-            (modelChange)="onEntityFieldChange('description', $event)"
-            [form]="form"
-            maxlength="1000"
-            [viewed]="isDetail()">
-          </sd-textarea>
-
-          <sd-input-number
-            label="<localized text>"
-            [model]="entity.price"
-            (modelChange)="onEntityFieldChange('price', $event)"
-            [form]="form"
-            required
-            [viewed]="isDetail()">
-          </sd-input-number>
-
-          <sd-input-number
-            label="<localized text>"
-            [model]="entity.stock"
-            (modelChange)="onEntityFieldChange('stock', $event)"
-            [form]="form"
-            required
-            [viewed]="isDetail()">
-          </sd-input-number>
-
-          <sd-select
-            label="<localized text>"
-            [model]="entity.category"
-            (modelChange)="onEntityFieldChange('category', $event)"
-            [form]="form"
-            required
-            [items]="PRODUCT_CATEGORIES"
-            valueField="value"
-            displayField="display"
-            [viewed]="isDetail()">
-          </sd-select>
-
-          <sd-switch
-            label="<localized text>"
-            [model]="entity.isActivated"
-            (modelChange)="onEntityFieldChange('isActivated', $event)"
-            [form]="form"
-            [viewed]="isDetail()">
-          </sd-switch>
-
-          @if (!isDetail()) {
-            <sd-upload-file
-              label="<localized text>"
-              #uploadFiles
-              multiple>
-            </sd-upload-file>
-          }
-        </sd-section>
-      </div>
-    </sd-page>
-  `,
-})
-export class DetailComponent implements OnInit {
-  form = new FormGroup({});
-  readonly state = signal<'CREATE' | 'UPDATE' | 'DETAIL'>('CREATE');
-  entity: Partial<ProductSaveReq & { id?: string }> = {};
-  readonly pageTitle = computed(() => {
-    if (this.state() === 'CREATE') return '<localized text>';
-    return this.state() === 'DETAIL' ? '<localized text>' : '<localized text>';
-  });
-  readonly isDetail = computed(() => this.state() === 'DETAIL');
-  readonly PRODUCT_CATEGORIES = PRODUCT_CATEGORIES;
-
-  @ViewChild('uploadFiles') uploadFiles!: SdUploadFile;
-
-  readonly #activatedRoute = inject(ActivatedRoute);
-  readonly #router = inject(Router);
-  readonly #productService = inject(ProductService);
-  readonly #cdr = inject(ChangeDetectorRef);
-
-  ngOnInit(): void {
-    const url = this.#router.url;
-    const id = this.#activatedRoute.snapshot.paramMap.get('id');
-
-    if (url.includes('update') && id) {
-      this.state.set('UPDATE');
-      this.#detail(id);
-    } else if (url.includes('detail') && id) {
-      this.state.set('DETAIL');
-      this.#detail(id);
-    } else {
-      this.state.set('CREATE');
-    }
-  }
-
-  onEntityFieldChange<K extends keyof ProductSaveReq>(key: K, value: ProductSaveReq[K]): void {
-    this.entity = { ...this.entity, [key]: value };
-  }
-
-  async onSave(): Promise<void> {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-
-    if (this.uploadFiles?.getUploadedFileInfos?.()?.length) {
-      const fileIds = await Promise.all(
-        this.uploadFiles.getUploadedFileInfos().map((f: any) => f.upload())
-      );
-      this.entity = { ...this.entity, fileIds: fileIds.filter(Boolean) };
-    }
-
-    try {
-      const { id, ...payload } = this.entity;
-
-      if (id) {
-        await this.#productService.update(id, payload as ProductSaveReq);
-      } else {
-        const newEntity = await this.#productService.create(payload as ProductSaveReq);
-        this.entity = newEntity;
-        this.state.set('UPDATE');
-        this.#cdr.markForCheck();
-      }
-      this.#router.navigate(['..'], { relativeTo: this.#activatedRoute });
-    } catch (error) {
-      console.error(error);
-    }
-  }
-
-  async onDelete(): Promise<void> {
-    const currentEntity = this.entity;
-
-    if (confirm('<localized text>') && currentEntity.id) {
-      try {
-        await this.#productService.remove(currentEntity.id);
-        this.#router.navigate(['..'], { relativeTo: this.#activatedRoute });
-      } catch (error) {
-        console.error(error);
-      }
-    }
-  }
-
-  onBack(): void {
-    this.#router.navigate(['..'], { relativeTo: this.#activatedRoute });
-  }
-
-  async #detail(id: string): Promise<void> {
-    try {
-      this.entity = await this.#productService.detail(id);
-      this.#cdr.markForCheck();
-    } catch (error) {
-      console.error(error);
-    }
-  }
-}
-```
-
----
+An unavailable product goes to the registered error destination without constructing this page. A category lookup failure leaves the product available. Back and successful saves follow the destinations declared for this feature.

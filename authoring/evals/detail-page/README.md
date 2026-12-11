@@ -2,7 +2,7 @@
 
 Two isolated fixture applications share tooling. Catalog uses typed reactive controls, Observable services, a rename request containing only the name, and list navigation. Ledger uses template-driven controls, Promise services, a full correction command with the original code and revision, and record navigation. Both use native labeled controls. They exercise route, form and API conventions. Installed SDCoreJS widgets, uploads and child tables are outside these two fixtures.
 
-Each fresh Codex agent received the same task, its own feature sources, and one version of the guide. It could write only `item-page.ts`. Under `baseline/` are the two results generated using the guide at tag `1.1.6`. The pages beside each feature were generated using the revised guide. These four files are observed outputs of the exercise. They are not templates distributed to skill users.
+Each fresh Codex agent received the same task, its own feature sources, and one version of the guide. It could write only `item-page.ts`. Under `baseline/` are the two results generated using the guide at tag `1.1.6`. The pages beside each feature were generated using the guide at commit `7d4de8c`. These four files are observed outputs of the exercise. They are not templates distributed to skill users.
 
 From this directory, use the lockfile and a local Chromium installation:
 
@@ -15,6 +15,8 @@ node --test mutation.test.mjs
 ```
 
 The verifier compiles each app with Angular AOT and strict template checking, bundles it, and serves it to Chromium. On each screen it follows the actual routes and checks guest access on view and direct edit routes, healthy suggestions, invalid create, the exact create and update requests, lookup failure, successful navigation and missing-record history replacement. The mutation test keeps both apps buildable, sends an extra immutable field from Catalog and a wrong revision from Ledger, and expects only the affected update cases to fail.
+
+The current per-file guides supersede this historical component-owned entry behavior. See the [route-entry evaluation](route-entry/) for guard-driven navigation.
 
 ## Observed runs
 

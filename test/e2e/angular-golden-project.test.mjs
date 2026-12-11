@@ -45,9 +45,9 @@ test('Angular golden renders the canonical list activation cell and pins its Cor
   const version = pin.match(/^- currentVersion: `([^`]+)`/mu)[1];
   const manifest = JSON.parse(await readFile(path.join(output, 'package.json'), 'utf8'));
   assert.equal(manifest.dependencies[name], version);
-  const source = await readFile(new URL('../../_refs/angular/templates/screen-list-component.md', import.meta.url), 'utf8');
-  const canonicalCell = source.match(/<ng-template sdTableCellDef="isActivated"[\s\S]*?<\/ng-template>/u)[0];
+  const source = await readFile(new URL('../../_refs/angular/generator/fixtures/list-activation-cell.html', import.meta.url), 'utf8');
+  const canonicalCell = source.trim();
   const rendered = await readFile(path.join(output, 'src/app/app.html'), 'utf8');
   assert.ok(rendered.includes(canonicalCell));
-  assert.equal(generated.cell_template, 'templates/screen-list-component.md');
+  assert.equal(generated.cell_template, 'generator/fixtures/list-activation-cell.html');
 });

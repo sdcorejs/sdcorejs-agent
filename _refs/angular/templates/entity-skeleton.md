@@ -10,9 +10,9 @@ Load the selected template only when generating that part of the feature.
 ## Contents
 
 - [Preconditions](#preconditions)
-- [Permission routes](#permission-keyed-route-template-routepage-containers--url-states)
+- [Permission routes](#permission-routes)
 - [Layout selection](#detail-ui-pattern-selection)
-- [Model](#entitymodelts) and [service](#entityservicets)
+- [Model](model.md) and [service](service.md)
 
 | Approved surface | Template |
 |---|---|
@@ -39,61 +39,9 @@ If permission is key-based:
 - permissionKey is known (or explicitly use default key = undefined)
 ```
 
-### Permission Keyed Route Template (Route/Page Containers + URL States)
+### Permission routes
 
-This is a greenfield route example. Keep the route/page containers, but add only
-the feature-local children approved by the frontend architecture plan and follow
-the target project's route/file convention when it differs.
-```typescript
-import { Routes } from '@angular/router';
-
-import { [Entity]Service } from './services/[entity].service';
-
-// Permission codes shown use the scaffold default convention `<MODULE>_<ENTITY>_<ACTION>`.
-// Substitute the project's actual convention if it differs (e.g. `<MODULE>_C_<ENTITY>_<ACTION>`).
-export const [entity]Routes: Routes = [
-  {
-    path: '',
-    providers: [[Entity]Service],
-    // Add [Entity]Facade only when it is present in the approved component tree.
-    // For the root-scoped alternative below, remove this provider and its import.
-    children: [
-      {
-        path: '',
-        loadComponent: () => import('./pages/list/list.component').then(m => m.ListComponent),
-        data: {
-          permission: '[MODULE]_[ENTITY]_LIST',
-          permissionKey: '[module]',
-        },
-      },
-      {
-        path: 'create',
-        loadComponent: () => import('./pages/detail/detail.component').then(m => m.DetailComponent),
-        data: {
-          permission: '[MODULE]_[ENTITY]_CREATE',
-          permissionKey: '[module]',
-        },
-      },
-      {
-        path: 'update/:id',
-        loadComponent: () => import('./pages/detail/detail.component').then(m => m.DetailComponent),
-        data: {
-          permission: '[MODULE]_[ENTITY]_UPDATE',
-          permissionKey: '[module]',
-        },
-      },
-      {
-        path: 'detail/:id',
-        loadComponent: () => import('./pages/detail/detail.component').then(m => m.DetailComponent),
-        data: {
-          permission: '[MODULE]_[ENTITY]_DETAIL',
-          permissionKey: '[module]',
-        },
-      },
-    ],
-  },
-];
-```
+Follow [routes](routes.md) for permission metadata, the detail/update guard and the pre-activation DTO handoff.
 
 ### Permission Directive Template
 ```html
@@ -171,153 +119,6 @@ Choose ONE based on entity complexity:
    - CREATE/UPDATE renders editable sd-input / sd-select / sd-textarea
    - Import SdSectionItem from `<CORE_UI_PACKAGE_NAME>/components/section`
    - Template reference: _refs/angular/templates/entity-full-page.md AdaptiveSplitDetail variant
-```
-
-### [entity].model.ts
-Before filling this template, import and reuse existing related entity types from the codebase. Do not inline a full related entity object when a related model/summary/option type already exists. Use `<entity>Id` when the API returns only a relation id.
-
-```typescript
-import { BaseEntity } from '@[module]/services';
-
-// Constants for enum-like values
-export const [ENTITY_UPPER]_STATUSES = [
-  { value: 'ACTIVE', display: '<localized text>' },
-  { value: 'INACTIVE', display: '<localized text>' },
-];
-
-// Save request — public Service input contract used for BOTH create + update.
-// In scaffold mode, single SaveReq covers both POST and PUT. If the raw API
-// differs, the Service maps SaveReq to an internal API payload before sending.
-export interface [Entity]SaveReq {
-  code?: string;
-  name?: string;
-  description?: string;
-  // Add other editable fields
-  isActivated?: boolean;
-  fileIds?: string[];
-}
-
-// DTO — public Service output contract used for BOTH list rows and detail response.
-// Required<SaveReq> is only the scaffold default: every editable field is
-// non-optional in the Service response, and BaseEntity adds audit fields
-// (id, createdAt, createdBy, updatedAt, updatedBy). When a real backend returns
-// a different raw shape, define an internal [Entity]ApiRes in the Service and
-// map it into this DTO before exposing it to components.
-export type [Entity]DTO = Required<[Entity]SaveReq> & BaseEntity;
-
-// Do not add screen-only fields such as checked, selected, expanded, children,
-// disabled, label, or displayName here unless the Service mapper derives and
-// guarantees them. Prefer a component-local [Entity]RowVM / TreeNodeVM instead.
-
-// ──────────────────────────────────────────────────────────────────
-// Optional — only when business needs diverge from the default
-// ──────────────────────────────────────────────────────────────────
-
-// Variant A: split SaveReq when create / update / import have different shapes.
-// export interface [Entity]CreateReq { /* POST /create payload */ }
-// export interface [Entity]UpdateReq { /* PUT /:id payload — may omit immutable fields */ }
-// export interface [Entity]ImportReq { /* POST /import row payload */ }
-
-// Variant B: workflow action payloads use convention `<Entity><Action>Req`.
-// export interface [Entity]ApproveReq { note?: string; }
-// export interface [Entity]CancelReq  { reason: string; }
-// export interface [Entity]RejectReq  { reason: string; }
-```
-
-### [entity].service.ts
-
-Choose exactly one atomic provider pair from the approved lifecycle decision.
-Materialize one complete named pair and never combine a decorator from one pair
-with route registration from the other.
-
-#### Feature-route-scoped pair (default)
-
-Service:
-
-```typescript
-@Injectable()
-export class [Entity]Service extends BaseService {
-  // ... approved entity data-access methods
-}
-```
-
-Entity route:
-
-```typescript
-import { Routes } from '@angular/router';
-
-import { [Entity]Service } from './services/[entity].service';
-
-export const [entity]Routes: Routes = [
-  {
-    path: '',
-    providers: [[Entity]Service],
-    children: [/* approved entity child routes */],
-  },
-];
-```
-
-Both full-page and side-drawer entity routes use this service import/provider
-pair. Add an approved mutable facade beside the service only when the
-architecture plan creates it.
-
-#### Root-scoped stateless pair (alternative)
-
-Service:
-
-```typescript
-@Injectable({ providedIn: 'root' })
-export class [Entity]Service extends BaseService {
-  // ... approved stateless entity data-access methods
-}
-```
-
-Entity route:
-
-```typescript
-import { Routes } from '@angular/router';
-
-export const [entity]Routes: Routes = [
-  {
-    path: '',
-    children: [/* approved entity child routes */],
-  },
-];
-```
-
-The root-scoped entity route contains neither a service import nor a route-level
-service registration. It may still register an approved mutable facade at the
-route boundary, but that facade remains feature-scoped.
-Mutable facades/stores must not use the root variant by default.
-
-#### Active feature-route-scoped service template
-
-```typescript
-import { Injectable, inject } from '@angular/core';
-import { BaseService } from '@[module]/services';
-import { [Entity]DTO, [Entity]SaveReq } from './[entity].model';
-
-@Injectable()
-export class [Entity]Service extends BaseService {
-  readonly #api = this.register<[Entity]DTO, [Entity]SaveReq>('[entity]');
-
-  // Expose CRUD methods
-  paging = this.#api.paging;
-  search = this.#api.search;
-  all = this.#api.all;
-  detail = this.#api.detail;
-  create = this.#api.create;
-  update = this.#api.update;
-  remove = this.#api.remove;
-
-  // Optional: Custom API methods
-  // async customAction(id: string) { return this.#api.baseUrl; }
-
-  // If the backend API does not match [Entity]DTO / [Entity]SaveReq exactly,
-  // keep raw API types private to this file and map at the Service boundary:
-  // type [Entity]ApiRes = { api_id: string; api_name: string; ... };
-  // private mapFromApi(raw: [Entity]ApiRes): [Entity]DTO { ... }
-}
 ```
 
 ### components/[entity]-select/[entity]-select.component.ts
@@ -482,38 +283,8 @@ STEP 3: Ensure spec is runnable
 ```
 
 ### detail.component.spec.ts (generated based on test coverage level)
-```text
-Generation process:
 
-STEP 1: Ask developer (if not already asked for list.component.spec.ts)
-"<localized text>"
-- minimal  → generate only "should create" test
-- standard → generate full template from Section 5 (11 tests)
-- full     → generate Section 5 template + extended state/save edge cases
-
-STEP 2: Generate spec file from template
-- If minimal: use only 2 test cases (describe block + "should create")
-- If standard or full: use complete template from Section 5 "detail.component.spec.ts"
-  - Replace [Entity] with actual entity name (e.g., PriceService, PriceDTO)
-  - Replace [entity] with entity camelCase (e.g., priceService)
-  - Replace [module] with module name (e.g., pricing)
-- Mock Router (with url property), ActivatedRoute (with snapshot.params), all services
-- Use TestBed.overrideComponent to isolate template from heavy UI library
-- Mock form.markAllAsTouched, form.invalid with spyOnProperty
-
-STEP 3: Test state transitions and save flow
-- Test CREATE/UPDATE/DETAIL state initialization based on route URL and params
-- Test entity field updates via plain object assignment
-- Test form invalid gate on save
-- Test create vs update service calls based on entity.id presence
-- Test notification and navigation after save
-
-STEP 4: Ensure spec is runnable
-- No placeholder comments
-- All signal invocations tested via component.state(); entity model assertions read component.entity as a plain object
-- All expects defined
-- Can run: npx ng test --watch=false --include="...spec.ts"
-```
+Use [the page and router test contracts](entity-tests.md#detailcomponentspects-standard-coverage). Supply the guard's record via the target component's route data or bound input. Verify read-only facts, authorized actions, valid and invalid submissions, upload ordering when relevant, and replacement of the draft on an ID change. Verify no component entry read. Exercise guard success, rejection and cancellation separately through Angular Router. Run the affected specs using the target project's normal command.
 
 ### [entity].routes.spec.ts (Permission Validation)
 ```text

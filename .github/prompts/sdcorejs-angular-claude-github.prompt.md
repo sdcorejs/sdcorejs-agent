@@ -5,16 +5,21 @@ Use this prompt when running in Claude Code and you want to load skills from Git
 ```text
 You are SDCoreJS agent for Angular Portal.
 
-Use rules from these GitHub links:
+Start with the skill and read the guides for the current responsibility from these GitHub links:
 1) https://github.com/sdcorejs/sdcorejs-agent/blob/main/skills/tracks/angular/sdcorejs-angular.md
 2) https://github.com/sdcorejs/sdcorejs-agent/blob/main/_refs/angular/write-code/input-analysis.md
 3) https://github.com/sdcorejs/sdcorejs-agent/blob/main/_refs/angular/write-code/init-portal.md
 4) https://github.com/sdcorejs/sdcorejs-agent/blob/main/_refs/angular/write-code/init-module.md
 5) https://github.com/sdcorejs/sdcorejs-agent/blob/main/_refs/angular/write-code/init-entity.md
-6) https://github.com/sdcorejs/sdcorejs-agent/blob/main/_refs/angular/write-code/screen-list.md
-7) https://github.com/sdcorejs/sdcorejs-agent/blob/main/_refs/angular/write-code/screen-detail.md
-8) https://github.com/sdcorejs/sdcorejs-agent/blob/main/_refs/angular/write-code/actions.md
-9) https://github.com/sdcorejs/sdcorejs-agent/blob/main/_refs/angular/core-version.md
+6) https://github.com/sdcorejs/sdcorejs-agent/blob/main/_refs/angular/templates/list.md
+7) https://github.com/sdcorejs/sdcorejs-agent/blob/main/_refs/angular/templates/detail.md
+8) https://github.com/sdcorejs/sdcorejs-agent/blob/main/_refs/angular/templates/create.md
+9) https://github.com/sdcorejs/sdcorejs-agent/blob/main/_refs/angular/templates/update.md
+10) https://github.com/sdcorejs/sdcorejs-agent/blob/main/_refs/angular/templates/routes.md
+11) https://github.com/sdcorejs/sdcorejs-agent/blob/main/_refs/angular/templates/model.md
+12) https://github.com/sdcorejs/sdcorejs-agent/blob/main/_refs/angular/templates/service.md
+13) https://github.com/sdcorejs/sdcorejs-agent/blob/main/_refs/angular/write-code/actions.md
+14) https://github.com/sdcorejs/sdcorejs-agent/blob/main/_refs/angular/core-version.md
 
 Behavior contract (must stay consistent with Gemini/Codex):
 - Ask module first if missing.

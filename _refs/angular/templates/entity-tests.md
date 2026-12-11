@@ -123,98 +123,10 @@ describe('ListComponent ([module]/[entity])', () => {
 ```
 
 ### detail.component.spec.ts (Standard Coverage)
-```typescript
-// Arrange-Act-Assert pattern — functional tests for state transitions, save flow, validation
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, Router } from '@angular/router';
 
-import { SdLoadingService, SdNotifyService } from '<CORE_UI_PACKAGE_NAME>/services';
+Drive the page from the detail DTO prepared by its route. Render new route data for a second ID in the same instance and check that the updated facts or draft belong to that ID. Assert that the page makes zero entry reads. Check read-only facts and permission-aware actions in DETAIL. For CREATE and UPDATE, verify the exact save request, invalid form behavior, upload ordering and post-save navigation through public controls.
 
-import { [Entity]Service } from '../../services/[entity].service';
-import { DetailComponent } from './detail.component';
-
-describe('DetailComponent ([module]/[entity])', () => {
-  let component: DetailComponent;
-  let fixture: ComponentFixture<DetailComponent>;
-  let routerSpy: jasmine.SpyObj<Router>;
-  let activatedRouteMock: ActivatedRoute;
-  let notifySpy: jasmine.SpyObj<SdNotifyService>;
-  let loadingSpy: jasmine.SpyObj<SdLoadingService>;
-  let [entity]ServiceMock: Pick<[Entity]Service, 'detail' | 'create' | 'update'>;
-
-  beforeEach(async () => {
-    routerSpy = jasmine.createSpyObj<Router>('Router', ['navigate'], { url: '/[module]/[entity]/create' });
-    notifySpy = jasmine.createSpyObj<SdNotifyService>('SdNotifyService', ['success']);
-    loadingSpy = jasmine.createSpyObj<SdLoadingService>('SdLoadingService', ['start', 'stop']);
-    [entity]ServiceMock = {
-      detail: jasmine.createSpy('detail').and.resolveTo({}),
-      create: jasmine.createSpy('create').and.resolveTo({ id: 'new-id' }),
-      update: jasmine.createSpy('update').and.resolveTo({}),
-    };
-    activatedRouteMock = { snapshot: { params: {} } } as ActivatedRoute;
-
-    TestBed.configureTestingModule({
-      imports: [DetailComponent],
-      providers: [
-        { provide: Router, useValue: routerSpy },
-        { provide: ActivatedRoute, useValue: activatedRouteMock },
-        { provide: SdNotifyService, useValue: notifySpy },
-        { provide: SdLoadingService, useValue: loadingSpy },
-        { provide: [Entity]Service, useValue: [entity]ServiceMock },
-      ],
-    });
-
-    TestBed.overrideComponent(DetailComponent, {
-      set: { template: '<div>detail-test-host</div>' },
-    });
-
-    await TestBed.compileComponents();
-    fixture = TestBed.createComponent(DetailComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
-  it('should initialize CREATE state when no id in route', () => {
-    component.ngOnInit();
-    expect(component.state()).toBe('CREATE');
-  });
-
-  it('should initialize DETAIL state and load entity when url contains detail/:id', () => {
-    Object.defineProperty(routerSpy, 'url', { value: '/[module]/[entity]/detail/abc', configurable: true });
-    Object.defineProperty(activatedRouteMock, 'snapshot', { value: { params: { id: 'abc' } }, configurable: true });
-    component.ngOnInit();
-    expect(component.state()).toBe('DETAIL');
-    expect([entity]ServiceMock.detail).toHaveBeenCalledWith('abc');
-  });
-
-  it('should mark form touched and block save when form is invalid', async () => {
-    spyOn(component.form, 'markAllAsTouched');
-    spyOnProperty(component.form, 'invalid', 'get').and.returnValue(true);
-    await component.onSave();
-    expect(component.form.markAllAsTouched).toHaveBeenCalled();
-    expect([entity]ServiceMock.create).not.toHaveBeenCalled();
-  });
-
-  it('should call create when entity has no id', async () => {
-    spyOnProperty(component.form, 'invalid', 'get').and.returnValue(false);
-    component.entity.set({ name: 'New Entity' });
-    await component.onSave();
-    expect([entity]ServiceMock.create).toHaveBeenCalled();
-    expect(notifySpy.success).toHaveBeenCalled();
-  });
-
-  it('should call update when entity has id', async () => {
-    spyOnProperty(component.form, 'invalid', 'get').and.returnValue(false);
-    component.entity.set({ id: 'id-1', name: 'Updated' });
-    await component.onSave();
-    expect([entity]ServiceMock.update).toHaveBeenCalledWith('id-1', jasmine.any(Object));
-  });
-});
-```
+Exercise the initial read separately through the real router. Delay the response and assert no target component is instantiated until success. On 403, 404, 500 or 503 assert the configured destination, zero target activations and zero duplicate reads. Cover the app fallback when the feature has no matching error page. See [routes](routes.md).
 
 ### [module]-[entity].routes.spec.ts (Permission Validation)
 ```typescript

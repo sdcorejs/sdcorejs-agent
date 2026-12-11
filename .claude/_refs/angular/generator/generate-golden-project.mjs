@@ -392,20 +392,21 @@ export async function generateAngularGoldenProject({ output, outputRoot, force =
   if (force) {
     throw new Error('force overwrite is intentionally unsupported for the golden generator');
   }
-  const [coreVersion, screenList] = await Promise.all([
+  const [coreVersion, activationSource, importSource] = await Promise.all([
     readFile(new URL('../core-version.md', import.meta.url), 'utf8'),
-    readFile(new URL('../templates/screen-list-component.md', import.meta.url), 'utf8'),
+    readFile(new URL('./fixtures/list-activation-cell.html', import.meta.url), 'utf8'),
+    readFile(new URL('./fixtures/list-activation-imports.ts.tpl', import.meta.url), 'utf8'),
   ]);
   const corePackage = coreVersion.match(/^- packageName: `([^`]+)`/mu)?.[1];
   const version = coreVersion.match(/^- currentVersion: `([^`]+)`/mu)?.[1];
-  const activationCell = screenList.match(/<ng-template sdTableCellDef="isActivated"[\s\S]*?<\/ng-template>/u)?.[0];
-  const cellImports = screenList.match(/^import [^\n]+ from '<CORE_UI_PACKAGE_NAME>\/(?:components\/table|forms\/switch)';$/gmu);
-  if (!corePackage || !version || !activationCell || cellImports?.length !== 2) {
-    throw new Error('Missing Core UI package pin, activation cell, or its imports in the canonical Angular references');
+  const activationCell = activationSource.trim();
+  const cellImports = importSource.trim();
+  if (!corePackage || !version || !activationCell || !cellImports) {
+    throw new Error('Missing Core UI package pin or golden activation-cell fixture');
   }
   for (const [relativeFile, template] of Object.entries(files)) {
     const content = template.replace('<ACTIVATION_CELL>', () => activationCell)
-      .replace('<CELL_IMPORTS>', () => cellImports.join('\n'))
+      .replace('<CELL_IMPORTS>', () => cellImports)
       .replaceAll('<CORE_UI_PACKAGE_NAME>', corePackage).replaceAll('<CORE_VERSION>', version);
     const target = path.join(resolvedOutput, relativeFile);
     await mkdir(path.dirname(target), { recursive: true });
@@ -415,7 +416,7 @@ export async function generateAngularGoldenProject({ output, outputRoot, force =
     project_root: resolvedOutput,
     files: Object.keys(files).sort(),
     angular_version: '20.3.27',
-    cell_template: 'templates/screen-list-component.md',
+    cell_template: 'generator/fixtures/list-activation-cell.html',
     fixture_kind: 'generated-real-angular',
   };
 }
