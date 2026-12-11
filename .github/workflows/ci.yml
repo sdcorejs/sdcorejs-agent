@@ -54,7 +54,7 @@ jobs:
           npm ci --no-audit --no-fund
           export CHROME_BIN="$SDCOREJS_CHROMIUM_PATH"
           node route-entry/verify.mjs
-          node --test route-entry/mutation.test.mjs
+          node --test route-entry/mutation.test.mjs route-entry/portal.test.mjs
       - name: Exercise UI acceptance and installed Angular Core consumers
         shell: bash
         run: |

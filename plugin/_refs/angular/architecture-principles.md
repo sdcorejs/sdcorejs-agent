@@ -129,10 +129,11 @@ Use RxJS at **boundaries** only:
 - HTTP via `HttpClient` (returns Observable; convert to signal in service)
 - Form valueChanges (sometimes signal-incompatible; OK to subscribe + manage)
 - 3rd-party libs that ship Observable APIs
+- One-off domain events between live components (for example, a confirmed save invalidates a retained list tab). Expose a read-only stream from the shared service.
 
 **Why**: signals are change-detection-friendly (OnPush works automatically), readable in templates (`{{ entity().name }}`), and free of subscription leaks. RxJS is powerful but easy to abuse.
 
-**Migration rule**: when refactoring legacy code, convert `BehaviorSubject` → `signal`, `combineLatest` → `computed`, `subscribe` → `effect` (or stream-end via `takeUntilDestroyed`).
+For legacy state, use signals and computed values where they preserve observable behavior. Keep one-off event streams and their delivery semantics. Bind subscriptions to the consumer lifetime, for example with `takeUntilDestroyed`.
 
 ---
 

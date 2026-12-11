@@ -1,6 +1,6 @@
 # Entity model
 
-Locate the domain types, transport DTOs, endpoint schema and existing consumers before adding a declaration. Reuse or extend existing contracts. Keep types beside the owning feature using its file naming and export conventions.
+Locate the domain types, transport DTOs, endpoint schema and existing consumers before adding a declaration. Reuse or extend existing contracts. Keep types beside the owning feature using its file naming and export conventions. In a monorepo, the domain that owns the data owns these types. Expose a DTO or a small event contract through its public package entry point when another remote actually consumes it. For independently deployed consumers, preserve compatibility with versions still in use.
 
 | Contract | What to establish |
 | --- | --- |

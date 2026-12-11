@@ -2,18 +2,22 @@ import { execFileSync } from 'node:child_process';
 import { copyFile, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pilot = dirname(here);
 
-export async function bundle({ historical, mutate }) {
+export async function bundle({ historical, mutate, portal = false }) {
   const dir = await mkdtemp(join(tmpdir(), 'angular-route-entry-'));
   try {
     await symlink(join(pilot, 'node_modules'), join(dir, 'node_modules'), 'dir');
-    if (historical) {
+    if (portal) {
+      for (const file of ['main.ts', 'shell.ts', 'billing.ts']) {
+        await copyFile(join(here, 'portal', file), join(dir, file));
+      }
+    } else if (historical) {
       for (const file of ['feature.ts', 'item-page.ts']) {
         await copyFile(join(pilot, 'catalog', file), join(dir, file));
       }
@@ -34,8 +38,11 @@ export async function bundle({ historical, mutate }) {
     execFileSync(process.execPath, [
       join(pilot, 'node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js'), '-p', dir,
     ], { stdio: 'inherit' });
-    const result = await build({ entryPoints: [join(dir, 'dist/main.js')], bundle: true, write: false });
-    return result.outputFiles[0].contents;
+    const result = await build({
+      entryPoints: { bundle: join(dir, 'dist/main.js') },
+      bundle: true, format: 'esm', splitting: portal, outdir: join(dir, 'assets'), write: false,
+    });
+    return new Map(result.outputFiles.map(file => ['/' + basename(file.path), file.contents]));
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -43,7 +50,7 @@ export async function bundle({ historical, mutate }) {
 
 // A fresh origin, request log and response plan per browser case. An intercepted
 // request remains pending until the test releases it, including after router cancellation.
-export async function serve(script) {
+export async function serve(assets) {
   const reads = [];
   const pending = new Map();
   const statuses = new Map();
@@ -61,9 +68,12 @@ export async function serve(script) {
       res.writeHead(status, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify(status === 200 ? { id, name: 'Item ' + id } : { status }));
       gate?.finished.resolve();
-    } else if (path === '/bundle.js') {
+    } else if (assets.has(path)) {
       res.writeHead(200, { 'Content-Type': 'text/javascript' });
-      res.end(script);
+      res.end(assets.get(path));
+    } else if (path.endsWith('.js')) {
+      res.writeHead(404);
+      res.end();
     } else {
       res.writeHead(200, { 'Content-Type': 'text/html' });
       res.end('<!doctype html><base href="/"><app-root></app-root><script type="module" src="/bundle.js"></script>');

@@ -10,6 +10,12 @@ Read the feature route tree, incoming list links, parameter names, existing acce
 
 Apply this rule to the browser URL only. The [service](service.md) follows the HTTP contract independently, so `/invoice` can use `/api/invoices`.
 
+## When the feature runs in a microfrontend
+
+Read both the shell's mount route and the remote's public entry point. The shell owns the mount (for example, `/billing`), session and module access. The remote owns relative children such as `invoices/:id/edit`, action permissions and the guarded detail read. A new remote in an existing portal preserves its published deep links and local spelling. Inside the remote, navigate relative to the mount. Across remotes, use a published URL or the owning feature's public link builder.
+
+Handle a failed remote manifest or bundle in the shell, with a recovery view and a working link outside that remote. Once the remote loads, apply the [HTTP failure destinations](#failure-destinations) to entity requests. Keep the DTO handoff scoped to the navigation, identity and tenant when applicable. Verify a direct URL and a full browser reload through the shell, then make the remote entry unavailable and verify the shell still offers a way back.
+
 ## Route entry
 
 | Route | Before page activation |

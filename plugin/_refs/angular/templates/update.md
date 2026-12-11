@@ -8,7 +8,7 @@ Give each editable request field its local form binding and validators. A busine
 
 Map the draft against the [update request type](model.md). For a partial update that excludes the business key, send only the accepted editable fields. For a full command, take required immutable values and any revision from the loaded record. Disabled controls alone cannot enforce this boundary.
 
-Validate parent and child inputs, resolve required uploads to IDs, and send one update for the routed record. Keep the draft on failure. Use the feature's concurrency handling when a revision conflict occurs. After success, follow the existing notification and navigation contract. Consult [form sections](../write-code/form-sections.md) for controls and repeated rows.
+Validate parent and child inputs, resolve required uploads to IDs, and send one update for the routed record. Keep the draft on failure. Use the feature's concurrency handling when a revision conflict occurs. After success, follow the existing notification and navigation contract. If another tab keeps the list open, use the [service's confirmed-save event](service.md#sharing-state-and-save-events). The editor leaves publication to the write owner so one save produces one invalidation. Consult [form sections](../write-code/form-sections.md) for controls and repeated rows.
 
 ## Verify
 
