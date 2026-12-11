@@ -1,0 +1,209 @@
+{
+  "evaluator": "NVIDIA SkillEvaluator 0.9.0",
+  "harbor": "0.25.0",
+  "scope": "Native Codex entries for independent review (primary) and design author self-critique (secondary). Tier 1 covers each entry directory; Tier 2 compares internal entry content and all 25 published skill descriptions. These tiers do not score visual behavior.",
+  "tier1": "Keyless static checks (--no-llm); all four scanner executables passed readiness. Advisory headings and missing version/tags were unchanged. The optional LLM rubric and LLM security assessments were not run.",
+  "tier2": "OpenAI text-embedding-3-small with gpt-4.1-mini-2025-04-14 for candidate duplicate-cluster judging; default thresholds 0.80 intra-skill and 0.75 inter-skill.",
+  "baseline": {
+    "revision": "56d99b48cafc4ecaa7c1f0e81ed251e93c35d6c9",
+    "catalogEntries": 25,
+    "targets": {
+      "sdcorejs-review": {
+        "entrySha256": "d714756ed69fcb9d7232fc27fd6163c419dc44d973d74e8bdbdfe9de729b8773",
+        "tier1": {
+          "status": "passed",
+          "exitCode": 0,
+          "reportSha256": "8908dc21edca78df8b7543b56be2f24c2557fd80474013468721f0dd0fe9c7c2",
+          "findings": {
+            "critical": 0,
+            "high": 0,
+            "medium": 4,
+            "low": 4
+          },
+          "quality": 91.5,
+          "grade": "A"
+        },
+        "tier2": {
+          "status": "passed",
+          "exitCode": 0,
+          "reportSha256": "af24c6497def9407aeb119f2850236135db4d4b80230af699457c7ede220289b",
+          "findings": {
+            "critical": 0,
+            "high": 0,
+            "medium": 1,
+            "low": 0
+          },
+          "note": "One medium catalog match to sdcorejs-repair-loop (0.7933) and zero internal clusters."
+        }
+      },
+      "sdcorejs-design": {
+        "entrySha256": "ccc88cd8901fb440c7e5cd49b63fe8c2049f6fac17507ae68d67304a7860f805",
+        "tier1": {
+          "status": "passed",
+          "exitCode": 0,
+          "reportSha256": "447225f3b610389b976c660dac003c7b8d8acfe2f23610656510d46b19462f08",
+          "findings": {
+            "critical": 0,
+            "high": 0,
+            "medium": 4,
+            "low": 6
+          },
+          "quality": 88.5,
+          "grade": "B"
+        },
+        "tier2": {
+          "status": "passed",
+          "exitCode": 0,
+          "reportSha256": "a7f1099d7707bc0a81e18eea39f6b7ede434e36e171ef32e311f758e8bcce1ad",
+          "findings": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 0
+          },
+          "note": "No catalog or internal duplicate findings. One internal cluster was judged RELATED_BUT_DISTINCT."
+        }
+      }
+    }
+  },
+  "candidate": {
+    "revision": "9b59f4590cf9d25fbb022dd54590e3074e28cdff",
+    "catalogEntries": 25,
+    "targets": {
+      "sdcorejs-review": {
+        "entrySha256": "9b9bd3e9523ca97c69d94b4618766363ef6b6f93ff2e2bdb4076d3116783ebd9",
+        "tier1": {
+          "status": "passed",
+          "exitCode": 0,
+          "reportSha256": "fe74551d3c290e335fb20878828a6f15ff01469cb3fbd1402e434c5f1002e63e",
+          "findings": {
+            "critical": 0,
+            "high": 0,
+            "medium": 4,
+            "low": 4
+          },
+          "quality": 91.5,
+          "grade": "A"
+        },
+        "tier2": {
+          "status": "passed",
+          "exitCode": 0,
+          "reportSha256": "d9de39d6a535e98ceca4613cb5bc29d26600424df212802bfdc21356c834ebf0",
+          "findings": {
+            "critical": 0,
+            "high": 0,
+            "medium": 1,
+            "low": 0
+          },
+          "note": "One medium catalog match to sdcorejs-repair-loop (0.7933) and zero internal clusters."
+        }
+      },
+      "sdcorejs-design": {
+        "entrySha256": "ccc88cd8901fb440c7e5cd49b63fe8c2049f6fac17507ae68d67304a7860f805",
+        "evidenceReuse": "Entry bytes and all 25 catalog names/descriptions match 27e0fbedcc1a528709674a58c9a81436e6b38fef. Tier 1/2 evidence reused for this unchanged secondary entry.",
+        "tier1": {
+          "status": "passed",
+          "exitCode": 0,
+          "reportSha256": "523758ae36d58e99c5bc7fdb72eec22dd214200fa3defade480db5dd5c73ef06",
+          "findings": {
+            "critical": 0,
+            "high": 0,
+            "medium": 4,
+            "low": 6
+          },
+          "quality": 88.5,
+          "grade": "B"
+        },
+        "tier2": {
+          "status": "passed",
+          "exitCode": 0,
+          "reportSha256": "f07947bc649f4821e5d23084e5f0a4df0350fe8639e8ab3e9f589e800bbc5cb3",
+          "findings": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 0
+          },
+          "note": "No catalog or internal duplicate findings. One internal cluster was judged RELATED_BUT_DISTINCT."
+        }
+      }
+    }
+  },
+  "newGuide": {
+    "path": "codex/skills/_refs/shared/review-design.md",
+    "sha256": "771d7ab75d0fa11a32cd9dd6023ea3b07ffa7bfe4d25d5cad8981c72af6763ac",
+    "checks": {
+      "security-scan": {
+        "status": "passed",
+        "exitCode": 0,
+        "uniqueFindings": 0,
+        "reportSha256": "aedce7eb7b76ff8e19af655b5afffa9cc219a4405734b7a9705b81dac4b4922f"
+      },
+      "pii-scan": {
+        "status": "passed",
+        "exitCode": 0,
+        "uniqueFindings": 0,
+        "reportSha256": "42f091f16ffbda7fcee21c3e61d0313bc63adeff31f6a801e6d06bf0cb87da1a"
+      }
+    }
+  },
+  "tier3": {
+    "verdict": "INCOMPLETE",
+    "score": null,
+    "scoredTrials": 0,
+    "providerRequests": 0,
+    "evaluatedFixtureRevision": "27e0fbedcc1a528709674a58c9a81436e6b38fef",
+    "infrastructureEvidenceReuse": "The final revision reused the prior infrastructure failure. No additional Tier 3 run was attempted.",
+    "datasetStrictValidationExit": 0,
+    "positiveCases": 2,
+    "negativeCases": 1,
+    "datasetSufficiency": "provisional",
+    "datasetSha256": "133d3145c8696af1b0df0d3b34b8be4a6ccb85bdcd8586161960fd5748785329",
+    "localEvaluateExit": 1,
+    "localEvaluateVerdict": "UNKNOWN",
+    "local": "Bubblewrap cannot set up its UID map (read-only filesystem).",
+    "dockerDoctorExit": 0,
+    "docker": "Daemon and agent pass general readiness. Harbor refuses the required network allowlist. Its pinned image probe for CONFIG_NFT_FIB_INET exits 1.",
+    "otherBackendReadiness": {
+      "kata": "exit 1, /dev/kvm missing",
+      "singularity": "exit 1, CLI absent",
+      "apple-container": "exit 1, Apple silicon required"
+    },
+    "limits": "No official agent run completed. The default generated Docker task has public networking. Native agent-cost limits measure completed attempts and exclude judges. No actual provider credential was passed to a trial.",
+    "dockerEvaluateExit": 1,
+    "dockerEvaluateVerdict": "INCOMPLETE",
+    "dockerResultSha256": "3e3ab07f62e133a98ccd6820152867acecbe621bfa143ec47222351d25b91868",
+    "dockerScoredAttempts": 0,
+    "dockerExpectedAttempts": 2,
+    "dockerJobError": "Harbor completed with zero trials in both arms. The independently executed backend network-policy check rejected the allowlist."
+  },
+  "publicationStatus": "incomplete",
+  "metering": {
+    "allAttemptsIncludingIntermediate": true,
+    "embeddingCalls": 21,
+    "embeddingInputTokens": 21284,
+    "embeddingUsdPerMillion": 0.02,
+    "chatCalls": 3,
+    "chatInputTokens": 2940,
+    "chatOutputTokens": 332,
+    "chatInputUsdPerMillion": 0.4,
+    "chatOutputUsdPerMillion": 1.6,
+    "costUsd": 0.00213288,
+    "hardBudgetUsd": 0.76,
+    "capMethod": "Only broker process held the real key. Upstream model/operation allowlist, persisted pre-dispatch reservations across retries and an output-token cap. Embeddings bound $0.01 and chat bound $0.75."
+  },
+  "commands": {
+    "tiers1And2": [
+      "skillevaluator health-check --tier 1 --timeout 45",
+      "skillevaluator tier1 <skill> --no-llm -r json,markdown -o <reports>",
+      "skillevaluator similarity-check <catalog-root> --save-catalog <catalog.json> --max-entries 25 -r json -o <reports>",
+      "skillevaluator tier2 <skill> --catalog <catalog.json> -r json -o <reports>"
+    ],
+    "tier3": [
+      "skillevaluator doctor --tier 3 --env-mode <docker|local|kata|singularity|apple-container> -a codex",
+      "skillevaluator tier3 validate <fixture> --strict --json",
+      "skillevaluator tier3 evaluate <fixture> -a codex --env-mode local --max-cases 1 --n-attempts 1 --n-concurrent 1 --max-agents 1 --max-attempts-total 2 --max-agent-tokens 4000 --max-judge-calls 2 --results-dir <reports> --progress off",
+      "skillevaluator tier3 evaluate <native-fixture> -a codex --agent-model codex=gpt-4.1-mini-2025-04-14 --env-mode docker --max-cases 1 --n-attempts 1 --n-concurrent 1 --max-agents 1 --max-attempts-total 2 --max-agent-tokens 4000 --max-judge-calls 2 --results-dir <reports> --progress off --harbor-keep-jobs --timeout-multiplier 0.5"
+    ]
+  }
+}

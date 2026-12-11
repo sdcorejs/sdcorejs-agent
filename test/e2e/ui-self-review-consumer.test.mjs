@@ -89,6 +89,63 @@ test('a linked skill command still rejects missing proof', async t => {
   assert.equal(JSON.parse(result.stdout).status, 'partial');
 });
 
+test('the installed verifier reads a large valid observer request from a pipe', () => {
+  const command = resolve(root, '_refs/harness/verify-ui.mjs');
+  const revision = 'a'.repeat(40);
+  const payload = { current: { revision, associated_HEAD_or_diff: revision, dirty: false,
+    changed_paths: ['README.md'] } };
+  const input = JSON.stringify(payload, null, 2) + ' '.repeat(1024 * 1024);
+  const result = spawnSync(process.execPath, [command], { input, encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(JSON.parse(result.stdout).status, 'complete');
+});
+
+test('installed review requires an app observation independent of approved handoff inputs', async t => {
+  const revision = 'a'.repeat(40);
+  const original = 'design/approved.png';
+  const directory = await mkdtemp(resolve(tmpdir(), 'sdcorejs-ui-source-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const approved = resolve(directory, 'approved.png');
+  const alias = resolve(directory, 'latest.png');
+  await writeFile(approved, 'synthetic capture');
+  const aliasCases = [];
+  try {
+    const { symlink } = await import('node:fs/promises');
+    await symlink(approved, alias, 'file');
+    aliasCases.push([alias, 1, approved]);
+  } catch (error) {
+    if (error.code !== 'EPERM' && error.code !== 'EACCES') throw error;
+    t.diagnostic('Creating a local symlink is unavailable on this host');
+  }
+  for (const [evidenceRef, expected, source = original] of [
+    [original, 1],
+    ['./design/approved.png#frame-one', 1],
+    ['.sdcorejs/design/exports/png/editor.png', 1],
+    ['captures/fresh-app.png', 0],
+    ['capture://sha256:v1:' + 'a'.repeat(64), 0],
+    ['capture://sha256:v1:' + 'b'.repeat(64), 1, 'capture://sha256:v1:' + 'b'.repeat(64)],
+    [resolve(original), 1],
+    ['design//approved.png', 1],
+    [pathToFileURL(resolve(original)).href + '?view=preview', 1],
+    ['https://evidence.invalid/approved%2Dframe.png', 1, 'https://evidence.invalid/approved-frame.png'],
+    ['https://evidence.invalid/capture?id=actual', 0, 'https://evidence.invalid/capture?id=approved'],
+    ...aliasCases,
+  ]) {
+    const { current, target, review } = editorSelfReview({ associated_HEAD_or_diff: revision }, '/editor', true, evidenceRef);
+    // Independent captures can legitimately have exactly the same pixels as the design.
+    const sourceHash = current.ui_captures[0].evidence_hash;
+    current.ui_handoff_sources = { [source]: sourceHash };
+    current.validation_map = [{ ui_self_review: [target], ui_handoff: {
+      source_ref: source, source_hash: sourceHash, targets: [target],
+    } }];
+    Object.assign(current, { revision, dirty: false, changed_paths: ['app/editor/page.tsx'] });
+    const result = spawnSync(process.execPath, [resolve(root, '_refs/harness/verify-ui.mjs')], {
+      input: JSON.stringify({ current, test_evidence: { ui_self_review: [review], ui_handoff: [{ ...review, source_hash: sourceHash }] } }), encoding: 'utf8',
+    });
+    assert.equal(result.status, expected, evidenceRef + ' ' + result.stdout);
+  }
+});
+
 test('a separately supplied observer record controls terminal UI verification', async t => {
   const directory = await mkdtemp(resolve(tmpdir(), 'sdcorejs-ui-observer-'));
   t.after(() => rm(directory, { recursive: true, force: true }));

@@ -50,8 +50,8 @@ For a pinned Claude ZIP or an older marketplace cache, see the
 From the target project directory, preview the install and then apply it.
 
 ```sh
-npx sdcorejs-agent@1.1.6 install --agent codex --scope project --dry-run
-npx sdcorejs-agent@1.1.6 install --agent codex --scope project
+npx sdcorejs-agent@1.1.7 install --agent codex --scope project --dry-run
+npx sdcorejs-agent@1.1.7 install --agent codex --scope project
 ```
 
 Use `--agent opencode` for OpenCode or `--agent claude-code` for Claude Code
@@ -65,7 +65,7 @@ your host.
 
 ```bash
 git submodule add https://github.com/sdcorejs/sdcorejs-agent.git .sdcorejs-agent
-git -C .sdcorejs-agent checkout 1.1.6
+git -C .sdcorejs-agent checkout 1.1.7
 git add .sdcorejs-agent
 ```
 

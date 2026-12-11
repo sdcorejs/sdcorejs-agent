@@ -1,6 +1,6 @@
 {
   "name": "sdcorejs-agent",
-  "version": "1.1.6",
+  "version": "1.1.7",
   "description": "Engineering-focused SDLC skill pack for developers and technical teams, with generated mirrors for Claude Code, Codex, Cursor, and Copilot.",
   "license": "MIT",
   "private": true,
