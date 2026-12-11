@@ -142,7 +142,7 @@ test('portal samples require explicit feature scope independently of seed data',
 
 test('default portal shell has no sample dependency, route or menu entry', async () => {
   const source = await readFile(path.join(repoRoot, '_refs/angular/templates/init-portal-templates.md'), 'utf8');
-  for (const heading of ['app.routes.ts', 'main.ts', 'layout.configuration.ts']) {
+  for (const heading of ['app.routes.ts', 'main.ts', 'Shell menu']) {
     const example = starterSnippet(source, heading);
     const baseline = example.replace(/^[ \t]*\/\/ \{\{#SAMPLE_ENTITIES\}\}[\s\S]*?\/\/ \{\{\/SAMPLE_ENTITIES\}\}[^\n]*/gmu, '');
     assert.doesNotMatch(baseline, /@sample|SampleModule|['"](?:\/?sample(?:\/|['"])|\.\.\/libs\/sample)/u, heading);
@@ -209,12 +209,49 @@ test('starter boots on the layout home and protects the sample and standalone mo
   assert.match(routes, /canActivateChild: \[SdPermissionGuard\]/u);
   const layout = starterSnippet(portal, 'layout.configuration.ts');
   assert.doesNotMatch(layout, /^\s*homeUrl\s*=/mu, 'Core UI renders its home when no redirect is configured');
-  const sample = starterSnippet(portal, 'sample/routes.ts');
+  // Evaluate the public examples without loading components. This checks actual
+  // route ownership and menu grants and also catches drift in the route export.
+  const readExports = (heading) => {
+    const { outputText } = ts.transpileModule(starterSnippet(portal, heading), {
+      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
+    });
+    const exports = {};
+    Function('exports', outputText)(exports);
+    return exports;
+  };
+  const { sampleRoutes } = readExports('sample/routes.ts');
+  const { menus } = readExports('Shell menu');
+  assert.match(routes, /then\(m => m\.sampleRoutes\)/u);
   for (const entity of ['order', 'customer']) {
-    const permission = `SAMPLE_${entity.toUpperCase()}_LIST`;
-    assert.ok(sample.includes(`permission: '${permission}'`), `deep links to ${entity} require its grant`);
-    assert.ok(layout.includes(`permission: '${permission}'`), `menu entry for ${entity} requires its grant`);
+    const mount = sampleRoutes.find(route => route.path === entity);
+    const list = mount.children.find(route => route.path === '' && route.pathMatch === 'full');
+    const menu = menus.find(item => item.path === '/sample/' + entity);
+    assert.equal(mount.data?.permission, undefined, 'sibling actions can have independent grants');
+    assert.equal(list.data.permission, 'SAMPLE_' + entity.toUpperCase() + '_LIST');
+    assert.equal(menu.permission, list.data.permission);
+    assert.equal(list.data.permissionKey, undefined, 'starter registers the default permission domain');
+    assert.equal(menu.permissionKey, list.data.permissionKey);
+    assert.equal(typeof list.loadComponent, 'function');
   }
-  assert.match(starterSnippet(module, 'guards/[module].guard.ts'), /SdPermissionGuard as \[module\]Guard/u);
-  assert.match(starterSnippet(module, 'routes.ts'), /canActivateChild: \[\[module\]Guard\]/u);
+  assert.doesNotMatch(layout, /^\s*menu\s*=/mu);
+  assert.match(portal.toString(), /<sd-layout \[menus\]="menus">/u);
+  assert.doesNotMatch(starterSnippet(portal, 'main.ts'), /provideHttpClient\(/u);
+  assert.match(starterSnippet(module, 'guards/[module].guard.ts'), /SdPermissionGuard as \[moduleCamel\]Guard/u);
+  assert.match(starterSnippet(module, 'routes.ts'), /canActivateChild: \[\[moduleCamel\]Guard\]/u);
+});
+
+test('worked entity examples preserve ID entry, sparse rows and confirmed-write ownership', async () => {
+  const guide = name => readFile(path.join(repoRoot, '_refs/angular/templates', name + '.md'), 'utf8');
+  const [drawer, forms, routes, service, product] = await Promise.all(
+    ['entity-drawer', 'reactive-form-templates', 'routes', 'service', 'example-product'].map(guide),
+  );
+  assert.match(drawer, /row is partial or stale, load the full record/u);
+  assert.match(drawer, /invalid ID stops the update/u);
+  assert.match(forms, /Detail with ID[^\n]*read-only[^\n]*Omit save controls/u);
+  assert.match(routes, /cold Observable[^.]*router subscribes and can cancel/u);
+  assert.match(service, /Separate browser tabs or windows have separate memory/u);
+  assert.match(product, /retained list reloads its current query once/u);
+  for (const source of [drawer, forms, product]) {
+    assert.doesNotMatch(source, /@Component\(|console\.log\(payload\)|isDetail\s*=\s*computed\(\(\) => false/u);
+  }
 });

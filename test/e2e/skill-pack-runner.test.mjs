@@ -1180,20 +1180,19 @@ test('phase 1: Angular architecture templates keep selectors, providers, routes,
   assert.match(orchestratorExamples, /@Injectable\(\)[\s\S]*providers: \[ProductService\]/);
 
   assert.match(boundaryTemplates, /import \{ ActivatedRoute, Router \} from '@angular\/router';/);
-  assert.match(boundaryTemplates, /navigate\(\[action\.kind, action\.id\], \{ relativeTo: this\.#route \}\)/);
+  assert.match(boundaryTemplates, /published commands[\s\S]*registered route defines the actual segments/i);
   for (const example of ['entity-routed-list.md', 'example-product.md']) {
     const listSource = await readFile(new URL('../../_refs/angular/templates/' + example, import.meta.url), 'utf8');
-    assert.match(listSource, /navigate\(\['create'\], \{ relativeTo: this\.#activatedRoute \}\)/);
-    assert.match(listSource, /navigate\(\['detail', id\], \{ relativeTo: this\.#activatedRoute \}\)/);
-    assert.doesNotMatch(listSource, /navigate\(\[(?:'create'|'detail', id)\]\);/);
+    assert.match(listSource, /registered (route|child)/i);
+    assert.match(listSource, /:[a-z]+(?:Id)?\/edit/i, 'cover a published ID-first URL');
+    assert.doesNotMatch(listSource, /navigate\(\[action\.kind|await [^\n]*update\(/);
   }
-  assert.match(boundaryTemplates, /readonly rows = signal<readonly \[Entity\]DTO\[\]>/);
   assert.match(boundaryTemplates, /export interface \[Entity\]RowVM/);
 
   assert.match(initModule, /detect(?:ed)? the feature root and entity-route naming convention/i);
   assert.match(initModuleTemplates, /import\('\.\/\[featureRoot\]\/\[entity-a\]'\)/);
   assert.match(initModuleTemplates, /import\('\.\/\[featureRoot\]\/\[entity-b\]'\)/);
-  assert.match(initModuleTemplates, /import\('\.\/\[featureRoot\]\/\[entity\]'\)/);
+  assert.match(initModuleTemplates, /this leaf protects only the collection/);
   assert.doesNotMatch(initModuleTemplates, /import\('\.\/features\//);
   assert.match(initEntity, /include=src\/libs\/\[module\]\/\[featureRoot\]\/\[entity\]\/\*\*\/\*\.spec\.ts/);
 

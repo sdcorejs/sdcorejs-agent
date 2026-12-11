@@ -38,18 +38,18 @@ Read the installed table API and field roles before choosing columns. Match text
 - In explicit technical-prototype mode, generate only approved
   search/filter/sort/paging behavior. Render seed data from a mock service only
   when both `mock-service` and `seed-data` are approved.
-- External filters live in `tableOption.filter.externalFilters`, not as custom controls above the table (see [entity setup](../write-code/init-entity.md) §external-filters).
+- If the installed table owns external filters, use its supported configuration such as `tableOption.filter.externalFilters` (see [entity setup](../write-code/init-entity.md) §external-filters).
 - When the approved architecture extracts a filter component, it emits a typed
   filter change to the page; the page maps it into the project's table/query
   contract. Do not let the child call the API directly.
-- Audit columns (`createdAt`, `createdBy`, `updatedAt`, `updatedBy`) go at the END of the column array on primary list pages. Skip when the table is embedded, a lookup table, or in a compact drawer.
+- Show the audit fields the collection supplies and the screen needs. Follow local placement and formatting.
 - Show only actions the feature supports and the user may perform. Link Edit and Detail to the registered feature routes. Use the existing confirmation and reload flow for approved row or bulk deletion.
 - Bind the Create button with `*sdPermission`; do not duplicate the route-level permission guard inside the component.
 - Use `@SdTabComponent` so the list opens as a named tab when the host shell uses the tab router pattern.
 - When an editor and list stay open in separate in-app tabs, subscribe once to the [domain service's save event](service.md#sharing-state-and-save-events) or existing invalidation stream. On a matching save, reload the current filters, sort and page. A suspended list can mark itself stale and refresh once when reactivated. Tear down the subscription on destruction (for example with `takeUntilDestroyed`) and keep one refresh path when navigation or the tab shell also refreshes the list.
 - When a column/filter/select references another entity, read [entity reuse](../write-code/reuse-existing-entities.md), reuse the existing related model/summary type and service, and avoid creating duplicate API logic for that related entity.
 - Before adding local formatting, filtering, search, paging, query-param, or copy/download helper code, read `_refs/shared/sdcorejs-utils.md` and reuse `@sdcorejs/utils` (`DateUtilities`, `NumberUtilities`, `ArrayUtilities`, `FilterUtilities`, `Utilities`, `BrowserUtilities`) when applicable.
-- Add `changeDetection: ChangeDetectionStrategy.OnPush` to the component and import `ChangeDetectionStrategy` from `@angular/core`.
+- Use the project’s change-detection strategy. Follow the installed Angular version and comparable list pages when declaring OnPush.
 - Keep table option, loading flags, selected rows, and other mutable UI state in `signal()` where practical; use `computed()` for derived title, visibility, disabled state, counts, and class/color values.
 - Assign each state value one owner. Do not mirror filter/query/selection state
   in the route page, child component, and facade simultaneously.

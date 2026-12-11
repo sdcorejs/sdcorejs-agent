@@ -19,12 +19,12 @@ Workflow actions are just one shape of action — the placement / confirm / perm
 ## When to use
 
 - User asks "<localized text>", "custom action", "approve flow", "workflow", "bulk approve", "export excel", "<localized text>", "<localized text>", "<localized text>", "<localized text>", "<localized text>"
-- After [[detail](../templates/detail.md)](../templates/detail.md) or [[list](../templates/list.md)](../templates/list.md) generated the base screen and you need to add side-effects on top
+- After [detail](../templates/detail.md) or [list](../templates/list.md) generated the base screen and you need to add side-effects on top
 - When a single button needs to combine validation + save + workflow transition (the "save and submit" pattern)
 
 Defer to:
-- [[detail](../templates/detail.md)](../templates/detail.md) when the request is about the form / state machine itself (CREATE / UPDATE / DETAIL), not the side-effect buttons
-- [[list](../templates/list.md)](../templates/list.md) when the request is about table columns / paging / filters (NOT the row / bulk action buttons)
+- [detail](../templates/detail.md) when the request is about the form / state machine itself (CREATE / UPDATE / DETAIL), not the side-effect buttons
+- [list](../templates/list.md) when the request is about table columns / paging / filters (NOT the row / bulk action buttons)
 
 ## Placement matrix
 
@@ -57,12 +57,12 @@ The decisive question for placement: **does the action operate on the current re
 - Show actions **conditionally on state** (`CREATE` / `UPDATE` / `DETAIL`) + business flags (`approvable`, `editable`, `exportable`, `status === 'PENDING'`, etc.). Business flags used in template must be `computed()` signals or precomputed view-model fields, not component methods/getters.
 - Use the project's confirmation service for destructive or sensitive actions (`approve` / `reject` / `delete` / `bulk-*`)
 - For workflow transitions that need a reason, use the **confirm-with-input** variant — operator types a note before submitting
-- After a successful transition: notify success → reload the list / re-load the detail (so workflow status updates in UI)
+- After a successful transition: notify success and invalidate affected data once through the view’s refresh owner
 - Gate every action with `*sdPermission` matching the project's chosen permission code shape
 - Keep button titles **task-oriented and domain-consistent** ("<localized text>" not "OK"; "<localized text>" not "Action")
 - For Vietnamese portals: full diacritics on button titles + confirm prompts; permission codes stay English
 - For combined save + transition ("<localized text>"): route through the **same validation gate** as plain save (`form.invalid` → `markAllAsTouched()` → notify), then call `service.create/update` first, then `service.submit/...` on the returned id
-- For bulk actions: confirm with row count in the message (`"<localized text>"`), call `bulkXxx(ids)` in one round-trip, then reload the table
+- For bulk actions: confirm with row count in the message (`"<localized text>"`), call `bulkXxx(ids)` when supported, then invalidate the active query once
 - In explicit technical-prototype mode, an approved workflow/custom button is
   mock-first only when `mock-service` is approved; otherwise follow the
   approved service contract. Never infer extra actions from prototype mode.
@@ -103,7 +103,7 @@ The decisive question for placement: **does the action operate on the current re
 
 ## Code templates
 
-The literal HTML / TypeScript snippets for action wiring live in this reference body (they are short — no separate templates file). Use them as patterns; substitute domain-specific bits.
+These optional markup examples illustrate action placement. Match the actual grants, modes, event bindings and installed control APIs.
 
 ### Detail headerRight — full state-aware example
 
@@ -169,85 +169,18 @@ selector: {
 }
 ```
 
-### Component methods — workflow + custom side-effect
+### Executing a transition or side-effect
 
-```typescript
-onApprove = () => {
-  this.#confirmService
-    .withInput('<localized text>', {
-      title: '<localized text>',
-      yesTitle: '<localized text>',
-      noTitle: '<localized text>',
-      noButtonColor: 'primary',
-    })
-    .then(note => this.#service.approve(this.entity.id, note))
-    .then(() => {
-      this.#notifyService.success('<localized text>');
-      return this.loadEntityData(this.entity.id);
-    });
-};
+Use the existing [service contract](../templates/service.md) and the published [routes](../templates/routes.md). Await a Promise, or consume a one-shot Observable according to the project. Confirm a business write before showing success, closing a form or publishing a saved event. Keep one refresh owner per affected view.
 
-onReject = () => {
-  this.#confirmService
-    .withInput('<localized text>', {
-      title: '<localized text>',
-      yesTitle: '<localized text>',
-      noTitle: '<localized text>',
-      noButtonColor: 'primary',
-    })
-    .then(note => this.#service.reject(this.entity.id, note))
-    .then(() => {
-      this.#notifyService.success('<localized text>');
-      return this.loadEntityData(this.entity.id);
-    });
-};
+| Intent | Execution and recovery |
+| --- | --- |
+| Save and submit a draft | In explicit CREATE or UPDATE, validate and map the allow-listed request. Use the created ID returned by the API, or the existing ID for update (including a void response). If save fails, preserve the draft and skip submit. If save succeeds but submit fails, retain the persisted ID and retry only the transition. |
+| Submit, approve or reject an existing record | Use the selected record's verified ID, current permission and allowed workflow state. DETAIL is read-only. A transition on an existing record never creates a new one. |
+| Bulk action | Confirm the selection and eligible IDs. Reconcile the confirmed successes when the API returns partial results. Refresh the active query once per completed batch. |
+| Export | Use the existing read contract, handle failure and release busy state. A download does not publish a saved event. |
 
-onSaveAndSubmit = async () => {
-  if (this.form.invalid) {
-    this.form.markAllAsTouched();
-    this.#notifyService.error('<localized text>');
-    return;
-  }
-  this.saving.set(true);
-  try {
-    this.#loadingService.show();
-    const payload = this.form.getRawValue();
-    const saved = this.state() === 'UPDATE'
-      ? await this.#service.update(this.entity.id, payload)
-      : await this.#service.create(payload);
-    await this.#service.submit(saved.id);
-    this.#notifyService.success('<localized text>');
-    this.#router.navigate(['..'], { relativeTo: this.#route });
-  } catch (err) {
-    this.#notifyService.error('<localized text>');
-  } finally {
-    this.saving.set(false);
-    this.#loadingService.hide();
-  }
-};
-
-onBulkSubmit = (rows: EntityDTO[]) => {
-  const ids = rows.map(r => r.id);
-  this.#confirmService
-    .confirm(`<localized text>`)
-    .then(() => this.#service.bulkSubmit(ids))
-    .then(() => {
-      this.#notifyService.success('<localized text>');
-      this.table.reload();
-    });
-};
-
-// Custom side-effect — export to Excel (no confirm needed; it's read-only output)
-onExport = async () => {
-  this.#loadingService.show();
-  try {
-    const blob = await this.#service.exportExcel(this.entity.id);
-    saveAs(blob, `${this.entity.code}.xlsx`);
-  } finally {
-    this.#loadingService.hide();
-  }
-};
-```
+Choose the post-action destination from the feature contract, including its host mount. If a retained list already listens to confirmed writes, route the refresh through that mechanism. Prevent duplicate submission while a request is pending.
 
 ## Implementation checklist
 
@@ -258,9 +191,9 @@ onExport = async () => {
 - [ ] Workflow transition that needs a note → confirm-with-input
 - [ ] Service method exists (create one if missing — single-record + bulk where applicable)
 - [ ] Existing related entity services/models are reused or minimally extended before any new service/model is created
-- [ ] Notify on success + reload list / detail
+- [ ] Notify on confirmation and refresh affected data through its owner
 - [ ] `*sdPermission` directive on the button (defense in depth even if route guard exists)
-- [ ] For "Save and Submit": routes through validation gate before either call; rollback on partial failure documented
+- [ ] For "Save and Submit": routes through validation gate before either call; retry a failed transition against the already-saved record
 - [ ] Button title task-oriented + bilingual (VI portal → diacritics)
 - [ ] Loading state via `[loading]="saving()"` or `SdLoadingService.show/hide` to prevent double-clicks
 
@@ -278,7 +211,7 @@ onExport = async () => {
 
 ## Related references
 
-- [[detail](../templates/detail.md)](../templates/detail.md) — the detail component the action buttons attach to
-- [[list](../templates/list.md)](../templates/list.md) — the list component for `selector.actions` + row action column
+- [detail](../templates/detail.md) — the detail component the action buttons attach to
+- [list](../templates/list.md) — the list component for `selector.actions` + row action column
 - [`./init-entity.md`](./init-entity.md) — when service methods (`approve`, `reject`, `bulkSubmit`, `exportExcel`) don't exist yet
 - [`./reuse-existing-entities.md`](./reuse-existing-entities.md) — relation model/service reuse before creating service calls

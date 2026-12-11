@@ -114,7 +114,7 @@ Before finalizing `EntitySchema`, identify the primary entity and every related 
 
 Before outputting code, present a short reuse summary: existing model/service found, imports to reuse, files to extend, files to create, and why duplicate contracts are not being created.
 
-For two worked examples (user-supplied Product fields + inferred Promotion schema), see [`_refs/angular/templates/orchestrator-step-examples.md#step-1--build-entityschema`](_refs/angular/templates/orchestrator-step-examples.md#step-1--build-entityschema).
+For two worked examples (user-supplied Product fields and missing Promotion evidence), see [`_refs/angular/templates/orchestrator-step-examples.md#step-1--build-entityschema`](templates/orchestrator-step-examples.md#step-1--build-entityschema).
 
 ### Step 2: Generate per the dispatched reference
 
@@ -238,4 +238,4 @@ Before returning generated code:
 
 ## Example: Complete Employee Entity Generation
 
-A worked end-to-end example (user request → EntitySchema → final file tree, following `init-entity.md`) lives in [`_refs/angular/templates/orchestrator-step-examples.md#worked-end-to-end--employee-entity`](_refs/angular/templates/orchestrator-step-examples.md#worked-end-to-end--employee-entity). Read it when you want to see how the dispatch table cashes out on a real request.
+A worked end-to-end example (user request → EntitySchema → final file tree, following `init-entity.md`) lives in [`_refs/angular/templates/orchestrator-step-examples.md#worked-end-to-end--employee-entity`](templates/orchestrator-step-examples.md#worked-end-to-end--employee-entity). Read it when you want to see how the dispatch table cashes out on a real request.

@@ -48,7 +48,7 @@ Use this order when deriving screens and data:
 Technical prototypes must be built on an approved Core UI application baseline,
 not as a freeform new app design.
 
-- New portal: run `init-portal.md` first, render the Core UI starter template,
+- New portal: run `init-portal.md` first, apply the Core UI starter’s shell, branding and access contracts,
   keep its app shell/layout/sidebar/permission bootstrap, and then add only the
   approved module, entity, list, detail, create/update, and action changes inside
   that baseline.
@@ -147,7 +147,7 @@ seed data, admin, auth, or extra screens merely as defaults.
 - Search/filter/sort/paging exist only when approved.
 - Derive validators from approved requirements/API contracts; do not invent
   common-business-rule validators.
-- Use a side-drawer for simple 5-6 field create/update/detail flows.
+- Use the established route for a deep link or an embedded drawer for a list-owned workflow.
 - Use a full page for complex, multi-section, workflow-heavy, or child-collection
   detail screens.
 - Workflow actions such as submit, approve, reject, cancel, export, and sync

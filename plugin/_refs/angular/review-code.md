@@ -387,7 +387,7 @@ Core UI components accept an `autoId` input, emitted as `data-autoId` / `data-au
 
 ### List page
 - Uses `SdTable` with `type: 'server'` and pagination
-- Columns include 4 audit columns (`createdAt`, `createdBy`, `updatedAt`, `updatedBy`) — unless skip condition applies (embedded table, lookup entity, dialog)
+- Verify displayed audit facts exist on the approved collection contract or its mapper.
 - External filters in `tableOption.filter.externalFilters`, not custom controls above the table
 - Permission directive on Create / Delete buttons
 

@@ -111,7 +111,7 @@ When this reference is used from an explicitly approved `technical-prototype`:
 **Source:** Render every unconditional file plus only the conditional selector
 files approved by the frontend architecture plan. Include the sample module, its routes, providers,
 aliases, menu entries and selectors only when the approved feature set includes
-`sample-entities`. Apply the sample markers in the literal templates before writing. Portal-shell files come from
+`sample-entities`. Use the marked snippets to identify the scope of that opt-in. Portal-shell files come from
 [`_refs/angular/templates/init-portal-templates.md`](_refs/angular/templates/init-portal-templates.md);
 approved sample module/entity files come from `init-module.md` and `init-entity.md`.
 Substitute `<CORE_UI_PACKAGE_NAME>` / `<CORE_VERSION>` before writing.
@@ -339,7 +339,7 @@ All file-content templates referenced by the Generation Steps above live in [`_r
 |---|---|
 | `package.json` | [`#packagejson`](_refs/angular/templates/init-portal-templates.md#packagejson) |
 | `src/app/app.routes.ts` | [`#approutests`](_refs/angular/templates/init-portal-templates.md#approutests) |
-| `src/main.ts` | [`#maints`](_refs/angular/templates/init-portal-templates.md#maints) — most rationale-heavy; preserve the inline `// Why ...` comments verbatim |
+| `src/main.ts` | [`#maints`](_refs/angular/templates/init-portal-templates.md#maints) — identify the root router, HTTP chain and Core UI providers supported by the installed version |
 | `src/app/configurations/permission.configuration.ts` | [`#permissionconfigurationts-starter-default`](_refs/angular/templates/init-portal-templates.md#permissionconfigurationts-starter-default) |
 | `src/app/configurations/layout.configuration.ts` | [`#layoutconfigurationts`](_refs/angular/templates/init-portal-templates.md#layoutconfigurationts) — wires `sidebar.logoUrl: '/logo.png'` |
 | `public/logo.png` | copy raw bytes from [`_refs/angular/assets/logo.png`](_refs/angular/assets/logo.png) (no substitution) |
@@ -377,7 +377,7 @@ After generation:
 For an approved sample scaffold, verify the following:
 
 - [ ] `tsconfig.json` has `"baseUrl": "./"` + `"@sample": ["./src/libs/sample"]` + `"@sample/*": ["./src/libs/sample/*"]`
-- [ ] `app.routes.ts` lazy-loads sample lib + Core UI layout
+- [ ] `app.routes.ts` lazy-loads the Core UI layout and only approved feature mounts
 - [ ] `SampleModule.useValue({ host: environment.sampleBackendUrl })` wired at root in `main.ts` (no route-level providers)
 - [ ] Sample lib contains exactly the approved entities under the feature root (`src/libs/sample/features/` for greenfield; the discovered coherent root for established projects):
   - [ ] For the Order example, `order/` contains list + detail; customer selection follows the recorded reuse/feature-local/inline decision

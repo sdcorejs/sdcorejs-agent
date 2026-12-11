@@ -191,21 +191,20 @@ test('case-sac-review-advisory: review guidance stays advisory and keeps stronge
   assert.match(security, /keep AG-3 severity/u, 'analyzer mapping must keep AG-3 severity');
 });
 
-test('case-sac-click-host-guidance: Core UI button host bindings stay unchanged and guidance blocks double-fire fixes', async () => {
-  const baseline = {
-    '_refs/angular/templates/entity-routed-list.md': 1,
-    '_refs/angular/templates/entity-drawer.md': 4,
-    '_refs/angular/templates/example-product.md': 1,
-    '_refs/angular/templates/reactive-form-templates.md': 4,
-    '_refs/angular/write-code/actions.md': 6,
+test('case-sac-click-host-guidance: Core UI button hosts delegate keyboard activation to the control', async () => {
+  const checkHost = (tag) => {
+    assert.doesNotMatch(tag, /\((?:keydown|keyup)(?:\.[^)]+)?\)\s*=|\b(?:tabindex|role)\s*=|\[(?:attr\.)?(?:tabindex|role)\]\s*=/iu);
   };
-  const observed = {};
+  let checked = 0;
   for (const file of await listFiles('_refs/angular', ['.md'])) {
-    const elements = (await read(file)).match(/<sd-button\b[\s\S]*?<\/sd-button>/gu) ?? [];
-    const count = elements.filter((element) => /\(click\)=/u.test(element)).length;
-    if (count > 0) observed[file] = count;
+    const tags = (await read(file)).match(/<sd-button\b(?:[^>"']|"[^"]*"|'[^']*')*>/gu) ?? [];
+    for (const tag of tags.filter(tag => /\(click\)\s*=/u.test(tag))) {
+      checkHost(tag);
+      checked++;
+    }
   }
-  assert.deepEqual(observed, baseline, 'INV-002: Core UI button host click bindings must not change');
+  assert.ok(checked > 0, 'exercise actual public button examples');
+  assert.throws(() => checkHost('<sd-button (click)="save()" (keydown.enter)="save()">'));
 
   const ref = await read(SHARED_REF);
   assert.match(ref, /keydown\.enter/u);

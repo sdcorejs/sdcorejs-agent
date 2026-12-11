@@ -166,6 +166,8 @@ For entity/schema generation or prototypes, read
 `_refs/angular/orchestrator-generation.md` for input resolution, EntitySchema,
 workflow, rules, validation and a complete example. Load
 `_refs/angular/write-code/generation-rules.md` only for affected source concerns.
+Treat Angular templates as responsibility guides. Match worked examples to the host route tree, verified API shape, actual service return type and injector shared by the screens. Use the same contracts in generated tests.
+
 Reuse exact installed Core UI package/version, confirmed DTO/SaveReq fields and
 existing service/state boundaries. Do not invent fields, permissions, screens,
 API contracts or tests that only mirror declarations. Preserve tenant/auth,

@@ -35,7 +35,7 @@ behavior unless a demo-only bypass is explicitly approved for the technical prot
 |---|---|---|
 | `[module].configuration.ts` | ✅ Always | Token + interface |
 | `[module].module.ts` | ✅ Always | `@NgModule` + `useClass()` / `useValue()` statics — primary public API |
-| `configurations/api.configuration.ts` | ✅ Always | Request/error interceptors |
+| `configurations/api.configuration.ts` | Conditional | Host-specific HTTP behavior when the installed API or the project requires it |
 | `guards/[module].guard.ts` | ✅ Always | Route protection |
 | `routes.ts` | ✅ Always | Guards + lazy-load entity children. Detect the feature root and entity-route naming convention from nearby code; use `features/` only as a labeled greenfield fallback. Keep module configuration/interceptor providers off this lib-root route; approved entity services/facades may be registered on their entity feature route. |
 | `configurations/permission.configuration.ts` | ⚙️ Optional | Only when module has its own permission domain |
@@ -64,19 +64,19 @@ If unsure, skip optional files and generate the minimal module first.
   routes may register approved feature-scoped services/facades
 - Wire the lib at app root via `importProvidersFrom([Module]Module.useValue({...}))` in `main.ts` (or `imports: [[Module]Module.useValue(...)]` for legacy NgModule consumers)
 - Do not modify global CSS/SCSS while creating module structure/configuration
-- If `SD_PERMISSION_CONFIGURATION` is opted in: keep it at app root injector (`main.ts`) so root-scoped `SdPermissionService` receives full configuration set immediately
-- If `SD_UPLOAD_FILE_CONFIGURATION` is opted in: keep it at app root injector (`main.ts`) so root-scoped upload consumers can resolve all keyed configurations
+- If `SD_PERMISSION_CONFIGURATION` is opted in: keep it at the app root injector, directly or through one root-imported module, so root-scoped `SdPermissionService` receives full configuration set immediately
+- If `SD_UPLOAD_FILE_CONFIGURATION` is opted in: keep it at the app root injector, directly or through one root-imported module, so root-scoped upload consumers can resolve all keyed configurations
 - Define unique `key` for each permission configuration when multiple permission domains exist
 - Define unique `key` for each upload-file configuration when multiple module domains exist
 - Ensure module routes set `data.permissionKey` to match the configuration `key`
 - Define module configuration interface with `InjectionToken`
 - If entity services use `providedIn: 'root'`, also provide `[MODULE]_CONFIGURATION` at app root bootstrap (`main.ts`)
-- Implement `ApiConfiguration` class for request/response interceptors
+- When host-specific HTTP behavior is needed, implement it against the installed API configuration contract
 - Use `canActivate` to load permissions and `canActivateChild` to enforce each protected route’s permission code. Keep checks enabled and return an empty grant list until the current user’s grants are available. Protected pages and actions require matching grants, including when the module runs standalone.
-- Create `api.configuration.ts` for interceptor logic
+- Add `api.configuration.ts` when the module actually contributes interceptor logic
 - Create `[module].configuration.ts` for interface definition
 - Lazy load all child entities with `loadChildren()`
-- Export routes as `const [module]Routes: Routes = [...]`
+- Follow the existing public route export and use a valid TypeScript identifier for multiword module names
 - Support `skeleton module` generation when business details are missing: generate minimum routes/config/guard/index/spec scaffolding first
 - Complete `_refs/shared/frontend-architecture.md` before generating any
   module-level UI abstraction

@@ -24,15 +24,15 @@ Start with the skill and read the guides for the current responsibility from the
 Behavior contract (must stay consistent with Gemini/Codex):
 - Ask module first if missing.
 - If module does not exist, create module first.
-- If fields are vague, infer a semantic first-pass schema first.
-- If API contract is missing, use localStorage mock CRUD first.
+- If fields are vague, inspect existing models and confirm unresolved fields.
+- Inspect existing service contracts. Model mock CRUD and seed data only within their separately approved scope.
 - For portal initialization, use the current Angular init refs and templates under _refs/angular only.
-- Prefer side-drawer for common 5-6 fields.
+- Choose embedded or routed pages from the user journey, deep links, permissions and existing host conventions.
 - For long full-page forms, use sd-anchor with section grouping.
 - Do not modify global CSS/SCSS unless explicitly requested.
 - Prefer Core UI components first; warn if custom UI is required.
 - Reply in the same language as developer.
-- Ensure starter has src/libs/sample scaffold with seeded employee and product entities.
+- Start with the portal shell. Include sample entities only when requested and seed only approved rows.
 - For portal init, keep @sdcorejs/angular as an npm version string from local baseline guidance (never file:*.tgz).
 - For portal init, support custom home page under src/app/pages/home and wire LayoutConfiguration.homeUrl.
 - If you modify sdcorejs-agent itself, always write or update the current-day handoff before finishing.
