@@ -122,6 +122,8 @@ test('installed review requires an app observation independent of approved hando
     ['./design/approved.png#frame-one', 1],
     ['.sdcorejs/design/exports/png/editor.png', 1],
     ['captures/fresh-app.png', 0],
+    ['capture://sha256:v1:' + 'a'.repeat(64), 0],
+    ['capture://sha256:v1:' + 'b'.repeat(64), 1, 'capture://sha256:v1:' + 'b'.repeat(64)],
     [resolve(original), 1],
     ['design//approved.png', 1],
     [pathToFileURL(resolve(original)).href + '?view=preview', 1],

@@ -149,6 +149,9 @@ function currentProof(records, current) {
 // Match artifact identity, not pixel hashes: an independent app can render the design exactly.
 function artifactLocation(ref) {
   if (!isUiText(ref)) return null;
+  // Installed browser observers also emit content-addressed capture identifiers.
+  const digest = /^capture:\/\/(sha256:v1:[a-f0-9]{64})(?:#.*)?$/u.exec(ref);
+  if (digest) return 'capture://' + digest[1];
   try {
     const path = ref.replaceAll('\\', '/');
     const base = pathToFileURL(process.cwd() + '/');
