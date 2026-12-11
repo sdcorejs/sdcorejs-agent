@@ -1,3 +1,5 @@
+import { pathToFileURL } from 'node:url';
+
 // The caller supplies observations from the running app and an independent final diff scope.
 export const uiSurfaceFields = ['screen', 'route', 'device', 'state'];
 export const uiFreshnessFields = ['associated_HEAD_or_diff', 'config_fingerprint', 'environment_fingerprint'];
@@ -81,7 +83,7 @@ export function validateUiReviewTargets(targets, path, seen = new Set()) {
 }
 
 const stylePath = /\.(?:css|scss|sass|less|styl)$/iu;
-const routePath = /(?:^|\/)(?:app\/(?:.*\/)?(?:page|layout)\.[jt]sx?|pages\/.+\.(?:[jt]sx?|vue)|routes\/(?:.*\/)?\+page\.svelte)$/iu;
+const routePath = /(?:^|\/)(?:app\/(?:.*\/)?(?:page|layout)\.[jt]sx?|pages\/.+\.(?:[jt]sx?|vue|astro)|routes\/(?:.*\/)?\+page\.svelte)$/iu;
 const apiPath = /(?:^|\/)(?:pages\/api\/|app\/(?:.*\/)?route\.[jt]s$)/iu;
 const uiPath = /\.(?:html?|tsx|jsx|vue|svelte|astro|razor|xaml|cshtml)$|\.(?:component|view|screen)\.[jt]s$/iu;
 const auxiliaryPath = /(?:^|\/)(?:node_modules|__tests__|__fixtures__|fixtures|e2e|tests?|stories)(?:\/|$)|\.(?:test|spec|stories)\.[^.]+$/iu;
@@ -100,7 +102,7 @@ function inspectPaths(changes) {
     const route = routePath.test(path);
     if (documentationRoot.test(path)) {
       const projectPrefix = path.split(/\/(?:app|pages|routes)\//iu)[0];
-      if (!route || auxiliaryPath.test(projectPrefix)) continue;
+      if ((!route && !angularRoutes.test(path)) || auxiliaryPath.test(projectPrefix)) continue;
     }
     if (!route && auxiliaryPath.test(path)) continue;
     const visiblePath = route || angularRoutes.test(path) || uiPath.test(path) || stylePath.test(path);
@@ -146,10 +148,15 @@ function currentProof(records, current) {
 function artifactLocation(ref) {
   if (!isUiText(ref)) return null;
   try {
-    const url = new URL(ref.replaceAll('\\', '/'), 'file:///');
-    url.search = '';
+    const path = ref.replaceAll('\\', '/');
+    const base = pathToFileURL(process.cwd() + '/');
+    const url = new URL(/^[a-z]:\//iu.test(path) ? 'file:///' + path : path, base);
     url.hash = '';
-    return url.href;
+    // Query parameters can identify different assets served by the same endpoint.
+    return url.href.replace(/%[\da-f]{2}/giu, encoded => {
+      const decoded = String.fromCharCode(parseInt(encoded.slice(1), 16));
+      return /[a-z0-9._~-]/iu.test(decoded) ? decoded : encoded.toUpperCase();
+    });
   } catch {
     return null;
   }

@@ -969,10 +969,10 @@ test('UI scope reconciles old, direct and approved work proportionately', () => 
   const { current, review, target } = editorSelfReview(currentState());
   const direct = (changes, scope) => evaluateChangeUiSelfReview({ current: { ...currentState(), ui_self_review: scope }, changedPaths: changes });
   const minor = { impact: 'minor', reason: 'Correct one local spelling, the entire label remains visible.', targets: [] };
-  for (const path of ['backend/controller.ts', 'test/e2e/checkout.tsx', 'docs/form.html', 'pages/api/invoices.ts', 'src/app/api/invoices/route.ts']) {
+  for (const path of ['backend/controller.ts', 'test/e2e/checkout.tsx', 'docs/form.html', 'docs/fixtures/app/editor/page.tsx', 'pages/api/invoices.ts', 'src/app/api/invoices/route.ts']) {
     assert.equal(direct([path]).status, 'NOT_APPLICABLE', path);
   }
-  for (const path of ['docs/app/checkout/page.tsx', 'documentation/pages/lookup.tsx', 'src/pages/orders.tsx', 'src/orders.component.ts', 'src/colors.scss', 'app/editor/page.js', 'src/app/docs/page.tsx', 'src/app/stories/page.tsx', 'src/app/fixtures/page.tsx', 'src/app/app.routes.ts', 'views/Card.vue', 'src/routes/+page.svelte']) {
+  for (const path of ['docs/app/checkout/page.tsx', 'documentation/pages/lookup.tsx', 'docs/src/app/app.routes.ts', 'docs/src/pages/users.astro', 'src/pages/orders.tsx', 'src/orders.component.ts', 'src/colors.scss', 'app/editor/page.js', 'src/app/docs/page.tsx', 'src/app/stories/page.tsx', 'src/app/fixtures/page.tsx', 'src/app/app.routes.ts', 'views/Card.vue', 'src/routes/+page.svelte']) {
     assert.equal(direct([path]).status, 'UNVERIFIED', path);
   }
   assert.equal(evaluateChangeUiSelfReview({ validation_map: [{ levels: ['browser-e2e'] }],

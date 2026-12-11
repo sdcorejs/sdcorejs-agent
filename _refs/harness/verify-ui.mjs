@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { isatty } from 'node:tty';
 import { isDeepStrictEqual } from 'node:util';
 import { evaluateImplementationCompletion } from './communication-economy.mjs';
 
@@ -16,7 +17,7 @@ export function runUiVerification(args) {
     return 0;
   }
   const separateObserver = args.length === 2 && args[0] === '--current' && args[1] !== '';
-  if ((args.length && !separateObserver) || process.stdin.isTTY) {
+  if ((args.length && !separateObserver) || isatty(0)) {
     console.error(usage);
     return 2;
   }

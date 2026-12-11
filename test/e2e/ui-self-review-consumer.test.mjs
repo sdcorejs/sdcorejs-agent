@@ -89,21 +89,35 @@ test('a linked skill command still rejects missing proof', async t => {
   assert.equal(JSON.parse(result.stdout).status, 'partial');
 });
 
+test('the installed verifier reads a large valid observer request from a pipe', () => {
+  const command = resolve(root, '_refs/harness/verify-ui.mjs');
+  const revision = 'a'.repeat(40);
+  const payload = { current: { revision, associated_HEAD_or_diff: revision, dirty: false,
+    changed_paths: ['README.md'] } };
+  const input = JSON.stringify(payload, null, 2) + ' '.repeat(1024 * 1024);
+  const result = spawnSync(process.execPath, [command], { input, encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(JSON.parse(result.stdout).status, 'complete');
+});
+
 test('installed review requires an app observation independent of approved handoff inputs', () => {
   const revision = 'a'.repeat(40);
   const original = 'design/approved.png';
-  for (const [evidenceRef, expected] of [
+  for (const [evidenceRef, expected, source = original] of [
     [original, 1],
     ['./design/approved.png#frame-one', 1],
     ['.sdcorejs/design/exports/png/editor.png', 1],
     ['captures/fresh-app.png', 0],
+    [resolve(original), 1],
+    ['https://evidence.invalid/approved%2Dframe.png', 1, 'https://evidence.invalid/approved-frame.png'],
+    ['https://evidence.invalid/capture?id=actual', 0, 'https://evidence.invalid/capture?id=approved'],
   ]) {
     const { current, target, review } = editorSelfReview({ associated_HEAD_or_diff: revision }, '/editor', true, evidenceRef);
     // Independent captures can legitimately have exactly the same pixels as the design.
     const sourceHash = current.ui_captures[0].evidence_hash;
-    current.ui_handoff_sources = { [original]: sourceHash };
+    current.ui_handoff_sources = { [source]: sourceHash };
     current.validation_map = [{ ui_self_review: [target], ui_handoff: {
-      source_ref: original, source_hash: sourceHash, targets: [target],
+      source_ref: source, source_hash: sourceHash, targets: [target],
     } }];
     Object.assign(current, { revision, dirty: false, changed_paths: ['app/editor/page.tsx'] });
     const result = spawnSync(process.execPath, [resolve(root, '_refs/harness/verify-ui.mjs')], {

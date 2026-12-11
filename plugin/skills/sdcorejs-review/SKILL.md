@@ -30,17 +30,21 @@ Resolve `track` and its durable `review_profile` from
 `../../_refs/shared/review-contract.mjs`. Do not maintain a separate first-class
 track enum in this skill.
 
+## Design artifact review
+
+When the user supplies a frame or prototype and asks for design findings, start with the artifact and `../../_refs/shared/review-design.md`. This bounded route can answer from the brief and supplied frame alone. Load a UI/UX topic when the finding needs an applicable external rule. Open the governed workflow for a change gate, formal score or durable report, and the running-app review when implementation fidelity is in scope.
+
 ## Bounded code review
 
 For a direct, single-repository code diff with an identifiable owner and no governed change, start with the current diff, touched files, relevant callers/tests and applicable local rules. Read the matching section of the project's summary or convention registry if it bears on the change. Use `../../_refs/shared/runtime-protocols.md` for runtime duties and `../../_refs/shared/review-code.md` for the risk baseline. Compare naming and behavior with a representative peer even on a one-line change. Compare the implementation with the actual assertions that would catch a regression.
 
-Use `../../_refs/shared/review-workflow.md` for a governed change, framework/profile rules, UI, authorization, data boundaries, cross-module ownership, a requested audit/score, or unclear scope. Open the richer reference for a newly discovered risk as soon as the evidence warrants it. A caller naming an approved plan/spec, decision, invariant, validation obligation or convergence gate activates governed review. An expected record that is missing, stale or mutated is a verification gap. Preserve its reference and report the affected gate. Read `../../_refs/shared/decision-coverage.md` and `../../_refs/shared/validation-map.md` for the activated contracts. A local diff with no such contract can proceed on current evidence.
+Use `../../_refs/shared/review-workflow.md` for a governed change, framework/profile rules, implemented UI, authorization, data boundaries, cross-module ownership, a requested audit/score, or unclear scope. Open the richer reference for a newly discovered risk as soon as the evidence warrants it. A caller naming an approved plan/spec, decision, invariant, validation obligation or convergence gate activates governed review. An expected record that is missing, stale or mutated is a verification gap. Preserve its reference and report the affected gate. Read `../../_refs/shared/decision-coverage.md` and `../../_refs/shared/validation-map.md` for the activated contracts. A local diff with no such contract can proceed on current evidence.
 
 Keep full risk rows with their evidence, revision and limitations in the authoritative context. Show actionable findings and verification gaps; include empty categories only when a requested report needs them. Use `../../_refs/shared/review-output.md` for a downstream handoff, saved report, scored output, or an expressly requested table. Compact reporting never changes which risks the reviewer must assess.
 
 ## Select scope
 
-For a design frame, screenshot or prototype, use `../../_refs/shared/review-design.md` to judge each requested criterion from visible evidence. Keep met criteria, observed defects and outstanding interaction checks distinct. For running UI implementation scope, reopen the rendered screen against `../../_refs/shared/ui-self-review.md`.
+For running UI implementation scope, reopen the rendered screen against `../../_refs/shared/ui-self-review.md`.
 
 Honor explicit file and dimension limits. Use the registry's durable review profile; distinguish installed Core UI from plain frameworks. Preserve `resolveConsistencyScope` for the requested dimensions. For a governed or expanded review, run the project and convention preflights in the workflow reference, inspect the current contract, and preserve `decision_coverage`, `goal_backward_review`, `architecture_context`, `architecture_gate`, `validation_map` and applicable `convergence_findings`. Run `assessReadOnlyOpportunity` where substantial independent scopes and host permissions allow it.
 
