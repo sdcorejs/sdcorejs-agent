@@ -9,7 +9,9 @@ import { parseTag, verifyRelease, buildRelease, findReleasePython, runNpm } from
 import { parse } from 'yaml';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
-const temporary = () => mkdtempSync(path.join(tmpdir(), 'sdcorejs-release-test-'));
+// Windows runners can expose TEMP as an 8.3 alias. Create the fixture under
+// its physical parent so mirror writes retain the production redirect check.
+const temporary = () => mkdtempSync(path.join(realpathSync.native(tmpdir()), 'sdcorejs-release-test-'));
 const json = file => JSON.parse(readFileSync(file, 'utf8'));
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
@@ -480,6 +482,7 @@ test('Claude install documentation survives tagged ZIP staging and stale package
 test('Claude install documentation and startup hook drift are found and repaired by the mirror generator', { skip: sourceCheckoutSkip(root) }, (t) => {
   const repo = temporary();
   t.after(() => rmSync(repo, { recursive: true, force: true }));
+  assert.ok(repo === realpathSync.native(repo), 'Mirror writes require a physical fixture root, including on Windows with short TEMP paths.');
   git(repo, 'clone', '--quiet', '--shared', root, '.');
   for (const file of ['scripts/sync-skills.mjs', 'scripts/release.mjs', 'scripts/release-claude-readme.md', '_refs/harness/session-start.mjs.tpl', '_refs/harness/skill-resource-paths.mjs', 'CHANGELOG.md']) {
     cpSync(path.join(root, file), path.join(repo, file));
