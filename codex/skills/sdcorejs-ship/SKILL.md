@@ -23,6 +23,8 @@ metadata:
 If the receipt covers an earlier revision, invalidate the affected result and rerun the scoped check when authorized. Otherwise leave readiness open. If verification changes a tracked file, recheck the diff and repeat the final read-only assessment.
 Read `../_refs/shared/git-disposition.md` and `../_refs/shared/session-authority.md` before artifact handoff. Keep acceptance disposition separate from hygiene.
 At completion/merge boundaries, run `sdcorejs-cleanup (lifecycle-assess)` before handoff: present its `offer` once, pass every authorized ID to the post-merge owner under the existing grant, and copy its result unchanged into `resource_cleanup_context` with exact status fields.
+For a GitLab task, call `recoverGitLabMerges` in `../_refs/cleanup/resource-lifecycle.mjs` with the current provider observation and the shared owner handoff. Record the assessment ID or the exact pending reason for each repository.
+
 ## Purpose And Boundary
 
 `sdcorejs-ship` decides readiness by verifying the agreed contract and current branch hygiene.

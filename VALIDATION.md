@@ -1193,13 +1193,13 @@ covers the separate runtime comparison.
 
 | Measure | Baseline | Current working tree |
 |---|---:|---:|
-| Always-loaded bootstrap UTF-8 bytes | 20,173 | 19,806 |
-| Always-loaded bootstrap words | 2,361 | 2,234 |
-| Aggregate just-in-time scenario bytes | 514,603 | 720,379 |
+| Always-loaded bootstrap UTF-8 bytes | 20,173 | 19,887 |
+| Always-loaded bootstrap words | 2,361 | 2,244 |
+| Aggregate just-in-time scenario bytes | 514,603 | 721,092 |
 | Aggregate visible output bytes | 42,558 | 2,802 |
 | Aggregate visible output words | 3,961 | 337 |
 | Portable fallback handoff bytes | 0 | 25,383 |
 | Supported runtime context channel bytes | 0 | 1,819 |
 | Repeated-block bytes | 2,319 | 0 |
-| Total measured communication bytes | 577,334 | 770,189 |
+| Total measured communication bytes | 577,334 | 770,983 |
 | Consumer-required authoritative fields | 361 | 361 preserved |

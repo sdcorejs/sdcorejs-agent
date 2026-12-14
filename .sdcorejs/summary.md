@@ -43,7 +43,7 @@ evidence:
     - site/src/pages/index.astro
 fingerprints:
   workspace_structure: sha256:44d9390379118559369560c6f65c59fc20d8bfb8a059a73a888912f301acd753
-  dependency_manifests: sha256:4a6af3ac6ff1d3a0b2be0b887bf37b97bdce2c7e585dcb0d743b790453736be7
+  dependency_manifests: sha256:8787a450f0d0dd71149a36603d07d6c3fc187562e06693442f54db4235443f0a
   source_roots: sha256:508baa56dd6505fd53a32eda54b77fa80c253c0d67e29f6b93e939bafa41cad2
   entrypoint_contract: sha256:bf04a886d07f26be4a6a730be9864b4039240aa0472457445dab8906ddc1646b
 redaction_applied: true

@@ -75,7 +75,9 @@ trusted context and copy its result unchanged into `resource_cleanup_context`.
 Keep `.status` and `.completion.status` verbatim in enclosing handoff fields;
 localize explanatory prose, not the typed assessment. Use its
 completion/offer/authority result instead of deriving safety from task-status
-labels. An `offered` result needs one consumer analysis proposal; an existing
+labels. For GitLab use `recoverGitLabMerges` with the trusted host handoff
+described in the lifecycle guide. A replay carries no executable grant.
+An `offered` result needs one consumer analysis proposal; an existing
 covered grant needs fresh revalidation rather than another approval question.
 Carry the full returned result in runtime context. Presenting its analysis
 choice and handing authorized IDs to the native owner are separate steps;

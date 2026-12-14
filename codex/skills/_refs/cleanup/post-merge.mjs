@@ -1,11 +1,11 @@
 import path from 'node:path';
-import { cleanupFingerprint } from './cleanup-contract.mjs';
+import { cleanupFingerprint, localResourcePath } from './cleanup-contract.mjs';
 
 const SHA = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/u;
 const DIGEST = /^sha256:v1:[a-f0-9]{64}$/u;
 const text = value => typeof value === 'string' && value.trim().length > 0;
 const empty = value => Array.isArray(value) && value.length === 0;
-const absolute = value => text(value) && !/[\0\r\n]/u.test(value) && path.isAbsolute(value) && path.normalize(value) === value;
+const absolute = value => text(value) && localResourcePath(value) === value;
 const within = (parent, child) => {
   const relative = path.relative(parent, child);
   return relative === '' || relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
@@ -27,14 +27,25 @@ function globalBlockers({ repository: repo, task, merge } = {}) {
       && merge.merge_is_ancestor === true && receipt?.source === 'provider' && text(receipt.reference)
       && receipt.repository === repo?.common_dir && receipt.task_id === task?.id
       && receipt.source_sha === task?.source_sha && receipt.target_ref === repo?.target_ref && receipt.merge_sha === merge.merge_sha;
-  if (!bound || !merged) blockers.push('exact-task-result-not-proven-merged');
+  const gitlab = repo?.gitlab_project_id !== undefined || task?.merge_request_iid !== undefined;
+  if (!bound || !merged || (gitlab && (merge.kind !== 'provider' ||
+    !Number.isSafeInteger(repo.gitlab_project_id) || repo.gitlab_project_id <= 0 ||
+    !Number.isSafeInteger(task.merge_request_iid) || task.merge_request_iid <= 0 ||
+    receipt.project_id !== repo.gitlab_project_id || receipt.iid !== task.merge_request_iid ||
+    receipt.pipeline_status !== 'success' || ![task.source_sha, merge.merge_sha].includes(receipt.pipeline_sha)))) {
+    blockers.push('exact-task-result-not-proven-merged');
+  }
   return blockers;
 }
+
+// Ref aliases can collide in a case-insensitive ref store. Only widen holds.
+const refCollision = (a, b) => text(a) && text(b) && a.toUpperCase() === b.toUpperCase();
 
 function protectedRef(repo, value) {
   // Protect the target even when it was resolved through a remote-tracking ref.
   const targetLocal = repo?.target_ref?.replace(/^refs\/remotes\/[^/]+\//u, 'refs/heads/');
-  return value === repo?.target_ref || value === targetLocal || repo?.protected_refs?.includes(value);
+  return refCollision(value, repo?.target_ref) || refCollision(value, targetLocal) ||
+    (Array.isArray(repo?.protected_refs) && repo.protected_refs.some(item => refCollision(value, item)));
 }
 
 function resourceAction(snapshot, resource, index, global) {
@@ -44,16 +55,19 @@ function resourceAction(snapshot, resource, index, global) {
   const state = knownState ? resource.state : {};
   const blockers = [...global];
   if (!knownState) blockers.push('resource-state-unknown');
+  if ([ownership, state].some(value => value && Object.hasOwn(value, 'shared') && value.shared !== false)) blockers.push('resource-shared-or-unknown');
   if (ownership?.task_id !== task?.id || ownership?.created_by_task !== true || !text(ownership?.evidence)) blockers.push('task-creation-ownership-unknown');
   if (producer?.state !== 'quiescent' || !text(producer?.evidence)) blockers.push('producer-or-consumer-active-or-unknown');
   if (!['recreate', 'verified-backup'].includes(recovery?.strategy) || !text(recovery?.evidence)) blockers.push('recovery-not-established');
   if (!empty(unknowns)) blockers.push('unresolved-resource-evidence');
   let command = null;
   if (kind === 'worktree') {
+    if (state.shared !== false) blockers.push('worktree-shared-or-unknown');
+    if (state.submodules === true) blockers.push('worktree-has-submodules');
     const overlaps = snapshot.resources.some(other => other !== resource && other.kind === 'worktree'
       && absolute(identity) && absolute(other.identity) && (within(identity, other.identity) || within(other.identity, identity)));
     if (!absolute(identity) || identity !== state.physical_path || identity === repo?.root
-      || absolute(identity) && absolute(repo?.root) && within(identity, repo.root) || overlaps
+      || absolute(identity) && absolute(repo?.root) && (within(identity, repo.root) || within(repo.root, identity)) || overlaps
       || state.head_sha !== task?.source_sha || !ref(state.branch_ref) || !state.branch_ref.startsWith('refs/heads/') || protectedRef(repo, state.branch_ref)
       || state.boundary_verified !== true
       || ['is_primary', 'is_current', 'locked', 'dirty', 'untracked', 'submodules', 'nested_repositories', 'contains_needed_evidence'].some(key => state[key] !== false)
@@ -63,7 +77,8 @@ function resourceAction(snapshot, resource, index, global) {
   } else if (kind === 'branch') {
     if (!ref(identity) || !identity.startsWith('refs/heads/') || protectedRef(repo, identity)
       || state.is_protected !== false || state.sha !== task?.source_sha || state.symbolic_target !== null || !empty(state.checked_out_paths)
-      || snapshot.resources.some(other => other.kind === 'worktree' && other.state?.branch_ref === identity)) blockers.push('branch-protected-moved-or-checked-out');
+      || snapshot.checked_out_refs?.some(value => refCollision(value, identity))
+      || snapshot.resources.some(other => other.kind === 'worktree' && refCollision(other.state?.branch_ref, identity))) blockers.push('branch-protected-moved-or-checked-out');
     // Compare-and-delete the exact approved tip, including squash/rebase cases.
     command = ['git', '-C', repo?.root, 'update-ref', '--no-deref', '-d', identity, state.sha];
   } else if (['docker-container', 'docker-image'].includes(kind)) {
@@ -92,11 +107,18 @@ export function planPostMergeCleanup(snapshot = {}) {
   if (!Array.isArray(snapshot.resources)) throw new Error('POST_MERGE_RESOURCES_REQUIRED');
   const blockers = globalBlockers(snapshot);
   const identities = new Set();
+  const branchKeys = new Set();
   for (const resource of snapshot.resources) {
     if (!resource || !text(resource.kind) || !text(resource.identity)) throw new Error('POST_MERGE_RESOURCE_IDENTITY_REQUIRED');
     // A resource cannot be repeated under another kind to bypass ownership or accounting.
     if (identities.has(resource.identity)) throw new Error('POST_MERGE_DUPLICATE_RESOURCE');
     identities.add(resource.identity);
+    if (resource.kind === 'branch') {
+      // Reject ambiguous ownership even when the conflicting alias is held.
+      const key = resource.identity.toUpperCase();
+      if (branchKeys.has(key)) throw new Error('POST_MERGE_DUPLICATE_RESOURCE');
+      branchKeys.add(key);
+    }
   }
   const actions = snapshot.resources.map((resource, index) => resourceAction(snapshot, resource, index, blockers));
   const payload = { schema_version: 1, mode: 'post-merge-cleanup', root_id: snapshot.repository?.root ?? null,
@@ -126,7 +148,9 @@ export function revalidatePostMergeAction({ plan, action_id, approval, current }
   validatePlan(plan);
   if (approval?.source !== 'conversation' || approval.authority !== 'post-merge-resources'
     || approval.plan_id !== plan.plan_id || approval.root_id !== plan.root_id || approval.task_id !== plan.task_id
-    || !approval.action_ids?.includes(action_id)) throw new Error('POST_MERGE_AUTHORITY_REQUIRED');
+    || !Array.isArray(approval.action_ids) || !approval.action_ids.includes(action_id)
+    || new Set(approval.action_ids).size !== approval.action_ids.length
+    || !approval.action_ids.every(id => plan.actions.some(a => a.id === id && a.status === 'ready'))) throw new Error('POST_MERGE_AUTHORITY_REQUIRED');
   const action = plan.actions.find(a => a.id === action_id);
   const fresh = planPostMergeCleanup(current).actions.find(a => a.kind === action?.kind && a.identity === action?.identity);
   if (!action || action.status !== 'ready' || fresh?.status !== 'ready'

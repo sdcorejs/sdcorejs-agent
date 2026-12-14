@@ -157,7 +157,9 @@ def inventory(root, excludes=(), budget=0, output=None, workspace_metadata=False
                                 data['excluded'].append(e.path); complete=False; data['status']='partial'
                                 boundaries.add('excluded-path')
                             continue
-                        st=e.stat(follow_symlinks=False)
+                        # Windows directory enumeration caches zero device, inode and
+                        # link counts. Get the identity without following reparse points.
+                        st=os.lstat(e.path) if os.name == 'nt' and workspace_metadata else e.stat(follow_symlinks=False)
                         if e.is_symlink() or getattr(st,'st_file_attributes',0)&0x400:
                             links+=1; data['skipped_reparse_count']+=1
                             if len(data['skipped_reparse_sample'])<100: data['skipped_reparse_sample'].append(e.path)
@@ -167,7 +169,7 @@ def inventory(root, excludes=(), budget=0, output=None, workspace_metadata=False
                             complete=False; data['status']='partial'; continue
                         if workspace_metadata and e.name.lower() in MANIFESTS | {'.git'}:
                             markers.add(e.name.lower())
-                        if e.is_dir(follow_symlinks=False):
+                        if stat.S_ISDIR(st.st_mode):
                             role = data_role(Path(e.path), current_role, True) if workspace_metadata else None
                             s,c,x,l,sub_complete,sub_newest,sub_kinds,sub_boundaries,sub_allocation=walk(
                                 Path(e.path),depth+1,owner,next_module_owner,role,st)

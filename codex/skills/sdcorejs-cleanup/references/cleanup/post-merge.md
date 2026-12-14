@@ -28,7 +28,7 @@ Never remove the workspace needed to finish tests, review, push or merge.
    policy may authorize retirement after merge without another prompt, but it
    must identify repository, task, original creation run, exact resource
    identities, permitted operations, target, recovery and inactivity conditions.
-   A pattern such as "delete all old branches" is insufficient. The ordinary
+   A branch age filter cannot identify an approved task or tip. The ordinary
    pre-merge `task-tail-low` policy never covers these resources. Do not persist
    policy or creation records without the existing owner's persistence authority.
 6. All known writers, consumers, editors, watchers and child processes must have
@@ -182,7 +182,7 @@ documentation before any separately scoped cache GC or host disk compaction.
 
 Worktree state requires `physical_path`, `head_sha`, `branch_ref`,
 `boundary_verified: true`, the reviewed `inventory`, and explicit false values
-for `is_primary`, `is_current`, `locked`, `dirty`, `untracked`, `submodules`,
+for `is_primary`, `is_current`, `shared`, `locked`, `dirty`, `untracked`, `submodules`,
 `nested_repositories`, `contains_needed_evidence`. Branch state requires `sha`,
 `checked_out_paths: []`, `is_protected: false`, and an explicitly observed
 `symbolic_target: null`. Container state requires `status`,

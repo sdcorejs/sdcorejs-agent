@@ -74,6 +74,7 @@ route to `sdcorejs-brainstorming`. It is not confirmed implementation.
 At real project entry/resume, run `sdcorejs-cleanup (lifecycle-assess)` via
 `../_refs/cleanup/resource-lifecycle.md` once for bounded legacy proposals.
 Share offer suppression; bootstrap/Q&A starts no scan.
+On resume, call `recoverGitLabMerges` for pending requests before legacy offers.
 
 ## Governed Workflow
 

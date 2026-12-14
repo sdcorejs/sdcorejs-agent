@@ -33,7 +33,6 @@ import { get as httpsGet } from 'node:https';
 import { mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, dirname, isAbsolute, normalize, relative, resolve, sep } from 'node:path';
-import { pathToFileURL } from 'node:url';
 
 const SITE = 'https://sdcorejs.github.io/sdcorejs-angular/docs';
 const SITE_ORIGIN = new URL(SITE).origin;
@@ -499,7 +498,7 @@ async function main() {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (import.meta.main) {
   main().catch(err => {
     process.stderr.write(`[core-docs-fetch] failed: ${err.message}\n`);
     if (installedApi === undefined) process.stderr.write('Run from the target Angular project or pass --cwd <target-project>. If remote docs are unavailable, seed the cache or use local project evidence.\n');
