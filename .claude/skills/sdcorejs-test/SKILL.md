@@ -13,6 +13,23 @@ metadata:
 
 # Test Track
 
+## Worked example
+
+**Request** — “Add and run a regression test for the Save action when a request is already pending.”
+
+**Expected response** — Exercise the public form. Trigger two rapid submissions and assert one request, disabled state during the request and recovery after rejection. Repeat with a denied user and assert no request. Report the actual case names and command exit status.
+
+### Related requests
+
+- “Run only the existing authentication tests.” Use the repository filter and report selected cases and failures. Do not edit the tests.
+- “Write a UAT checklist for the refund limit.” Return input amounts below, at and above the threshold with the expected visible result for each role.
+
+### Troubleshooting
+
+- A test filter selects zero cases. Compare the configured test root with the supplied path, list the package tests and rerun the exact selected case. Confirm its name appears in the result.
+- A browser fixture opens the login page. Verify the target origin and authorized fixture role. Request fresh authorized setup if unavailable. Keep the protected behavior unverified.
+- A rapid-click case times out. Record the last observed state and pending request count. Run the isolated case with the same timeout to distinguish a setup failure from an application failure. Preserve the assertion.
+
 ## Purpose and ownership
 
 Choose the requested test action and scope before loading its references. Localize results to the user. Keep commands, identifiers and schema keys exact. Test must not invoke Git without separate scoped authority.
@@ -62,6 +79,16 @@ Before running, retain `test_context` v2 with the observed owner, revision/diff,
 Classify the first useful failure from the sanitized input. Quote the failing case or assertion and identify missing context. Leave execution `not-run` for this action. Attribute any prior output to its source. Missing command, exit, environment or revision stays unknown. Do not run commands, start the app, edit files or create a delivery claim. If the user asks for a fix, transfer the available evidence to Debug.
 
 ## Planning, delivery and other test work
+
+For UI controls, use `../../_refs/shared/ui-reuse.md` to compare permissions, timing,
+focus and interaction behavior before and after replacement.
+
+For example, after changing a submit control, compare event order and
+propagation, native form submission, single and rapid activations, pending
+and disabled states, keyboard input, focus return, access checks and audit
+counts. A second save is a failure. Reproduce it with the original
+assertions and withhold acceptance until the cause is fixed and retested.
+State which failing test and assertion must remain intact in the handoff.
 
 For material UI work, verify the running screen against `../../_refs/shared/ui-self-review.md`.
 

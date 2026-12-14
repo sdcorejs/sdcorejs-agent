@@ -6,6 +6,16 @@ required-actions: artifact.read, artifact.write, context.pass, verification.run,
 
 # Architecture
 
+## Worked example
+
+**Request** — “The approved spec adds retryable order events across billing and fulfillment. Do we need a design decision?”
+
+**Expected response** — Yes. A retry crosses owners and can charge twice. Record the event identity, owner of deduplication, replay policy, compatibility window and a duplicate-delivery acceptance check. Compare a consumer ledger with the existing outbox before recommending a choice.
+
+### Troubleshooting
+
+If the spec hash differs from the approved snapshot, stop and request the current approved version. If neither service owns replay, record that open decision and obtain an owner before handing a contract to planning.
+
 ## Shared protocols
 
 Read `_refs/shared/session-authority.md`, `_refs/shared/runtime-protocols.md`, `_refs/shared/project-context.md`,
@@ -152,6 +162,14 @@ architecture_context:
 Required architecture has at least one testable invariant and validation
 obligation. Validate every typed reference with `validateArchitectureContext`.
 Do not invent file/task steps or record executed evidence here.
+
+For controls, check project wrapper ownership, composition and dependency
+direction against `_refs/shared/ui-reuse.md` before creating a shared API.
+
+For example, when existing controls and supported extensions cannot
+express the required input gestures, recommend a feature-local custom
+control. Record the gap, keyboard alternative, maintenance owner and tests.
+Distinguish a sound design decision from authority to implement it.
 
 Reuse `_refs/shared/frontend-architecture.md` and
 `plan_context.frontend_architecture` for frontend component/state/provider/file

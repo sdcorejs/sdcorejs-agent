@@ -13,6 +13,21 @@ metadata:
 
 # Parallel Dispatch
 
+## Worked example
+
+**Request** — “Audit the public API and documentation independently. Report findings only.”
+
+**Expected response** — Give one authorized reader the current API surface and another the published examples. Pin both to the same revision. Request evidence by path and merge findings by operation. Preserve conflicting observations for inspection. Do not grant either reader write access.
+
+### Related requests
+
+- “Review access rules and localization independently.” Assign separate read-only scopes with the same revision. Require each reviewer to cite the evidence for its findings.
+- “Fix these overlapping handlers at the same time.” Use one writer for overlapping changes. Independent investigation may continue only within the granted scope.
+
+### Troubleshooting
+
+If a worker times out, report the uncovered scope and retry only that unit when permitted. If the host cannot delegate, perform the permitted checks sequentially and identify the missing independent coverage. Do not claim parallel execution.
+
 ## Shared Protocols
 
 Read `../../_refs/shared/runtime-protocols.md` and the complete

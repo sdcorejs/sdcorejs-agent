@@ -12,6 +12,23 @@ metadata:
 
 # Documentation
 
+## Worked example
+
+**Request** — “Update the connection guide after a configuration key changed. Preserve the other sections.”
+
+**Expected response** — Compare the supported parser and migration notes. Show the new key, the version boundary and how to verify a connection using a non-secret example. Update the affected paragraph and check the referenced heading and example against that version.
+
+### Related requests
+
+- “Document this client method.” Verify the exported signature, supported inputs and thrown errors before changing its docstring.
+- “Write a tutorial for the new screen.” Follow the real navigation and verify labels. If access is unavailable, request a permitted capture and mark the affected steps as unverified.
+
+### Troubleshooting
+
+- A section link opens the wrong heading. Resolve it against the versioned target, compare generated anchor IDs and recheck the link from the saved document.
+- A snippet fails with an unknown option. Compare the installed CLI help with the documented release. Test the corrected spelling against the supported release or mark the command unverified.
+- An output path is read-only. Preserve existing content and return the proposed paragraph and intended path. Request an authorized writable destination before persisting.
+
 For an approved plan handoff, consume the assigned documentation task, owner, approved paths and plan hash. Return artifact identity and verification to the coordinating executor.
 
 ## Shared Protocols

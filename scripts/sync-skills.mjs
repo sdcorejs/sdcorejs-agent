@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { createHash } from 'node:crypto';
 import { constants as fsConstants } from 'node:fs';
-import { access, cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, cp, mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -193,7 +193,7 @@ async function mirrorRefs(targets) {
 
 async function mirrorClaudeSkill(skill, roots, adapter) {
   const generated = toClaudeSkill(skill, adapter);
-  for (const root of roots) await writeSkill(root, skill.name, generated);
+  for (const root of roots) await writeSkill(root, skill.name, generated, '../../_refs');
 }
 
 function toClaudeSkill(skill, adapter) {
@@ -220,37 +220,61 @@ const CLAUDE_PATH_RESOLUTION =
   '**Path resolution:** Resolve `../../_refs/...` relative to this `SKILL.md`. Resolve another SDCoreJS skill by opening the sibling folder `../<skill-name>/SKILL.md`.';
 
 async function mirrorCodexSkill(sourceText, name, root) {
-  await writeSkill(root, name, toCodexSkill(sourceText));
+  await writeSkill(root, name, toCodexSkill(sourceText), '../_refs');
 }
 
-async function writeSkill(root, name, text) {
+async function writeSkill(root, name, text, packRefs) {
   const dir = path.join(root, name);
   await ensureDir(dir);
+  if (mode !== 'check' && path.relative(dir, await realpath(dir))) {
+    throw new Error('Refusing redirected mirror directory: ' + relative(dir));
+  }
   const tags = name === 'sdcorejs-simplify' ? '\n  tags: refactoring' : '';
   text = text.replace('\n---\n', () => `\nmetadata:\n  author: ${publisherContact}${tags}\n---\n`);
-  if (name === 'sdcorejs-simplify') {
-    const guide = 'simplify/before-writing-code.md';
-    text = text.replace(/(?:\.\.\/)+_refs\/simplify\/before-writing-code\.md/g, `references/${guide}`);
-    await copySimplifyGuides(path.join(dir, 'references'), new Set([guide]));
-  }
+  // Installed reference links should open inside the skill. Runtime code,
+  // registry data and other package resources retain their pack-relative paths.
+  const guides = new Set();
+  text = text.replace(/(\]\()(?:\.\.\/)+_refs\/([^#)\s]+\.md)(?=[)#])/gu, (_, open, file) => {
+    guides.add(file);
+    return open + 'references/' + file;
+  });
+  // An empty set removes obsolete generated guides when the last link disappears.
+  await copyLinkedGuides(path.join(dir, 'references'), guides, packRefs);
   await writeFile(path.join(dir, 'SKILL.md'), text, 'utf8');
 }
 
-// A single skill directory supports ordinary coding. Dedicated refactors use
-// the executable contracts from the full pack's shared reference directory.
-async function copySimplifyGuides(destination, files) {
-  await rm(destination, { recursive: true, force: true });
+// Preserve relative guide links and anchors. Link runtime files and binary
+// assets back to their single installed copy in the shared resource tree.
+async function copyLinkedGuides(destination, files, packRefs) {
+  const guides = new Map();
+  const sourceRoot = await realpath(refsRoot);
   for (const file of files) {
-    const text = await readFile(path.join(refsRoot, file), 'utf8');
+    if (!/^[\w.-]+(?:\/[\w.-]+)*\.md$/u.test(file) || file.split('/').some(part => part === '.' || part === '..')) {
+      throw new Error('Outside shared Markdown resources: ' + file);
+    }
+    const source = path.join(sourceRoot, file);
+    if (await realpath(source) !== source) throw new Error('Unexpected linked guide symlink: ' + file);
+    const text = await readFile(source, 'utf8');
+    const folder = path.posix.dirname(file);
+    const contents = text.replace(/\]\((?![a-z]+:)([^)#\s]+)(?=[)#])/gi, (open, link) => {
+      const target = path.posix.join(folder, link);
+      if (path.posix.isAbsolute(link) || target.startsWith('../') || target === '..' || link.includes('\\')) {
+        throw new Error('Outside shared resources: ' + file + ' -> ' + link);
+      }
+      if (target.endsWith('.md')) {
+        files.add(target);
+        return open;
+      }
+      const prefix = '../'.repeat(path.posix.join('references', folder).split('/').length);
+      return '](' + prefix + packRefs + '/' + target;
+    });
+    guides.set(file, contents);
+  }
+  await rm(destination, { recursive: true, force: true });
+  for (const [file, text] of guides) {
     const output = path.join(destination, file);
     await ensureDir(path.dirname(output));
     await writeFile(output, text, 'utf8');
-    const links = /\]\((?![a-z]+:)([^)#\s]+)(?:#[^)]*)?\)/gi;
-    for (const [, link] of text.matchAll(links)) {
-      const target = path.posix.join(path.posix.dirname(file), link);
-      if (target.startsWith('../') || path.isAbsolute(link)) throw new Error(`Outside shared resources: ${file} -> ${link}`);
-      files.add(target);
-    }
   }
 }
 

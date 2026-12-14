@@ -2,6 +2,10 @@
 
 ## Before editing
 
+For changed controls, apply [project UI reuse](ui-reuse.md) before editing
+and reconcile the actual result through the [source audit](validation-map.md#ui-reuse-evidence),
+including fast fixes and direct generic work.
+
 At material UI task entry, give the implementation session the [implementation brief](ui-implementation-brief.md) once. Hosts can load the same text with `sdcorejs-agent review-ui --guide`. It uses the project's authorized task and existing code and applies across models and editing tools.
 
 Trace the change through routes, child components and shared styles. Review the running app for a new screen or flow step, or a material change to layout, hierarchy, rows, actions or states. This applies on direct and generic execution, even with a reused pattern. Check a local typo in place. Escalate if a longer label obscures a choice or a shared rule changes another screen. Backend, test and documentation work with no visible effect keeps its usual checks.

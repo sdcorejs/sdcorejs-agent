@@ -12,6 +12,21 @@ metadata:
 
 # Cleanup
 
+## Worked example
+
+**Request** — “What is taking space in my workspace? Show candidates only.”
+
+**Expected response** — Perform a read-only inventory of the requested roots. For example, list a reproducible cache separately from an active worktree and report measured bytes, ownership and uncertainty. Leave both in place. A request to inspect space grants no deletion authority.
+
+### Related requests
+
+- “Delete only the approved build output.” Check the exact plan, root and current fingerprint again. If any differ, leave the output in place and report the stale entry.
+- “Restore my quarantined folder.” Require the verified receipt and separate restore authorization. Preserve both copies if the destination is occupied.
+
+### Troubleshooting
+
+If a root is inaccessible, record the missing coverage and continue on accessible roots. For a stale fingerprint during an approved operation, preserve the changed file, rescan and obtain a new exact decision. Stop an unsupported native operation and report the failed capability.
+
 ## Shared protocols and ownership
 
 Read `../_refs/shared/runtime-protocols.md`, then apply Project Context Preflight
@@ -28,21 +43,21 @@ consolidating docs belongs to `sdcorejs-documentation`. A candidate requiring
 imports, public API or code changes is a finding/handoff to its existing owner.
 
 For disk-space or dependency-size requests, select `storage-audit` and load
-[`../_refs/cleanup/storage-audit.md`](../_refs/cleanup/storage-audit.md).
+[`../_refs/cleanup/storage-audit.md`](references/cleanup/storage-audit.md).
 It inventories explicit local roots by metadata without reading VM contents
 or hashing millions of files. Whole-machine inspection includes accessible
 fixed local volumes, not network/removable drives unless requested. Analysis
 does not authorize cache cleaning, dependency pruning or Docker changes.
 
 For workspace inventory by project and age or "delete items over 20 days",
-load [workspace-inventory.md](../_refs/cleanup/workspace-inventory.md).
+load [workspace-inventory.md](references/cleanup/workspace-inventory.md).
 Run the dated storage audit, describe contents and coverage, and present a
 review list. Freeze exact supported scopes with `workspace-plan` and use
 `workspace-apply` only after matching batch authority. Existing file, Git,
 producer and recovery boundaries apply to every unit.
 
 For completed-and-merged task resources, select `post-merge-cleanup` and load
-[`../_refs/cleanup/post-merge.md`](../_refs/cleanup/post-merge.md). This is a
+[`../_refs/cleanup/post-merge.md`](references/cleanup/post-merge.md). This is a
 separate post-merge workflow using exact native Git/Docker operations; the
 read-only planner never runs commands. It can reclaim dependency trees inside
 an approved disposable worktree. A completion message or PR closure alone is
@@ -50,7 +65,7 @@ not merge evidence. Reuse exact task-resource authority already granted in the
 conversation; the pre-merge LOW file policy does not cover these operations.
 
 For legacy resources or automatic lifecycle proposals, load
-[`../_refs/cleanup/resource-lifecycle.md`](../_refs/cleanup/resource-lifecycle.md).
+[`../_refs/cleanup/resource-lifecycle.md`](references/cleanup/resource-lifecycle.md).
 `resource-audit` observes registered worktrees/local branches without requiring
 old task records; Docker needs an explicit context and repository-label scope.
 Unknown original ownership stays review-only, including after audit acceptance.
@@ -65,13 +80,14 @@ Carry the full returned result in runtime context. Presenting its analysis
 choice and handing authorized IDs to the native owner are separate steps;
 describing an offer as "ready" does not present that choice to the consumer.
 
-Load [`../_refs/cleanup/workflow.md`](../_refs/cleanup/workflow.md) for the
+Load [`../_refs/cleanup/workflow.md`](references/cleanup/workflow.md) for the
 runtime scope, offer and task-tail contract. Use the single engine
 [`../_refs/cleanup/cleanup-engine.mjs`](../_refs/cleanup/cleanup-engine.mjs)
 and its pure policy
 [`../_refs/cleanup/cleanup-contract.mjs`](../_refs/cleanup/cleanup-contract.mjs).
 The storage helpers are read-only observation tools, not a second mutation
-engine. Do not implement another cleanup executor or run `git clean -fdx`.
+engine. Use only the approved cleanup executor. Never run `git clean` with the
+`-fdx` flags, including equivalent combinations that remove ignored files.
 
 ## Select one action
 

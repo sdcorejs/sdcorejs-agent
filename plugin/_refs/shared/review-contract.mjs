@@ -1,3 +1,4 @@
+import { uiOpportunities, validUiCapabilities } from './ui-reuse-policy.mjs';
 import {
   CONSISTENCY_FINDING_KINDS,
   validateConsistencyFinding,
@@ -98,6 +99,8 @@ export function evaluateReviewContract(context) {
   // narrow request is never widened into a full audit behind the user's back.
   const consistencyReportingAllowed = consistency.scope !== 'none';
 
+  const capabilities = ['complete','applicable'].includes(consistency.scope) ? context?.ui_capabilities : undefined;
+  if (capabilities !== undefined && !validUiCapabilities(capabilities)) blockers.push('invalid UI capability scope');
   const findings = [];
   let sequence = 1;
   for (const item of context?.reported_findings ?? []) {
@@ -312,6 +315,7 @@ export function evaluateReviewContract(context) {
     requested_dimensions: [...requestedDimensions],
     consistency_scope: consistency.scope,
     consistency_scope_reason: consistency.reason,
+    ...(capabilities && { ui_opportunities: uiOpportunities(capabilities) }),
     risk_coverage: riskAssessment.coverage,
     risk_gaps: riskAssessment.gaps,
     convention_context_read_only:

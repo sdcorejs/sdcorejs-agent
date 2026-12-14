@@ -199,6 +199,12 @@ code_context:
 
 Keep it bounded. Do not load or display thousands of nodes.
 
+For UI scope, pass explicit product paths and targeted [UI discovery](ui-reuse.md)
+inputs under `ui`. The optional `project_context.ui_capabilities` map contains
+intent checks, candidate symbols, public entry and feature hints, peer and
+source locators, package versions, search limitations and a fingerprint.
+Use one owning package per call. For a small fix run the scoped helper alone.
+
 ## Step 5 - Select Related Artifacts
 
 Read artifact frontmatter first and follow `change_ref`, `source_spec`,

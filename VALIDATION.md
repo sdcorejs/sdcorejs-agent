@@ -1183,3 +1183,23 @@ These ten deterministic scenarios measure UTF-8 source loads, rendered output an
 | Supported runtime context channel bytes | 0 | 1,819 |
 | Repeated-block bytes | 2,319 | 0 |
 | Total measured communication bytes | 577,334 | 746,105 |
+
+## UI capability discovery measurements
+
+The ten existing scenarios in `npm run report:communication-economy` measure
+selected text and synthetic handoffs. They exclude a live provider and the
+task-specific map. [UI reuse evaluation](authoring/evals/ui-reuse/README.md)
+covers the separate runtime comparison.
+
+| Measure | Baseline | Current working tree |
+|---|---:|---:|
+| Always-loaded bootstrap UTF-8 bytes | 20,173 | 19,806 |
+| Always-loaded bootstrap words | 2,361 | 2,234 |
+| Aggregate just-in-time scenario bytes | 514,603 | 720,379 |
+| Aggregate visible output bytes | 42,558 | 2,802 |
+| Aggregate visible output words | 3,961 | 337 |
+| Portable fallback handoff bytes | 0 | 25,383 |
+| Supported runtime context channel bytes | 0 | 1,819 |
+| Repeated-block bytes | 2,319 | 0 |
+| Total measured communication bytes | 577,334 | 770,189 |
+| Consumer-required authoritative fields | 361 | 361 preserved |

@@ -6,6 +6,21 @@ required-actions: artifact.read, artifact.write, context.pass, verification.run,
 
 # 07 — Write Code (Orchestrator)
 
+## Worked example
+
+**Request** — “Add a secondary export action beside the existing primary action on the approved Orders screen.”
+
+**Expected response** — Inspect the installed Core UI exports, declarations and a peer screen. If the pinned version supports projected actions, reuse the existing button and its item projection. Keep the primary click direct. Test keyboard access, disabled state and the original permission check.
+
+### Related requests
+
+- “Build a plain Angular page.” Check dependencies and a nearby page first. A plain Angular project without Core UI stays on its existing library. Describe any feature gap before introducing a package.
+- “Fix one misaligned label.” Inspect the local field layout and theme spacing. A small styling request does not authorize rebuilding the form.
+
+### Troubleshooting
+
+If declarations disagree with the peer, compare their package versions and public exports. Report the exact missing capability. Use a verified local fallback or request a dependency decision. Never suggest an unverified input or event name.
+
 ## Approval preflight — first action, fail closed
 
 First classify scope and risk using `_refs/shared/session-authority.md` and
@@ -82,6 +97,19 @@ states, copy, and visual direction are settled before code generation.
 For direct and planned UI work, apply `_refs/shared/ui-self-review.md` before
 editing. Use `_refs/shared/ui-implementation-brief.md` to plan the first runnable
 change, then exercise that change in the browser.
+
+Apply `_refs/shared/ui-reuse.md` to project wrappers first. Check projected
+children and services in the installed Core declarations.
+
+For example, compare a flat mockup with a visible primary action and
+projected secondary items for infrequent commands. Explain which fits
+frequency and keyboard access. Preserve any explicit design constraint.
+Verify the editor's read-only flag and content input separately. When docs
+are offline, inspect pinned exports, declarations and a local caller or
+story. Keep search terms separate from confirmed API names. Omit guessed
+bindings and identify missing evidence. Use only names from actual project
+evidence in proposed code. A visual mockup alone does not mandate a particular
+component, literal styles or three equally prominent commands.
 
 In a Core app, before the first edit, read the action's handler and state
 owner. Search the installed package by capability, then open the matching

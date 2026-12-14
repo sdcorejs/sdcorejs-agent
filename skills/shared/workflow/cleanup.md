@@ -13,6 +13,21 @@ required-actions: artifact.read, artifact.write, context.pass, verification.run,
 
 # Cleanup
 
+## Worked example
+
+**Request** — “What is taking space in my workspace? Show candidates only.”
+
+**Expected response** — Perform a read-only inventory of the requested roots. For example, list a reproducible cache separately from an active worktree and report measured bytes, ownership and uncertainty. Leave both in place. A request to inspect space grants no deletion authority.
+
+### Related requests
+
+- “Delete only the approved build output.” Check the exact plan, root and current fingerprint again. If any differ, leave the output in place and report the stale entry.
+- “Restore my quarantined folder.” Require the verified receipt and separate restore authorization. Preserve both copies if the destination is occupied.
+
+### Troubleshooting
+
+If a root is inaccessible, record the missing coverage and continue on accessible roots. For a stale fingerprint during an approved operation, preserve the changed file, rescan and obtain a new exact decision. Stop an unsupported native operation and report the failed capability.
+
 ## Shared protocols and ownership
 
 Read `_refs/shared/runtime-protocols.md`, then apply Project Context Preflight
@@ -72,7 +87,8 @@ runtime scope, offer and task-tail contract. Use the single engine
 and its pure policy
 [`_refs/cleanup/cleanup-contract.mjs`](../../../_refs/cleanup/cleanup-contract.mjs).
 The storage helpers are read-only observation tools, not a second mutation
-engine. Do not implement another cleanup executor or run `git clean -fdx`.
+engine. Use only the approved cleanup executor. Never run `git clean` with the
+`-fdx` flags, including equivalent combinations that remove ignored files.
 
 ## Select one action
 

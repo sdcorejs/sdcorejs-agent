@@ -1,7 +1,3 @@
-> **Reference for the `sdcorejs-nextjs` orchestrator.** Loaded on demand when the
-> confirmed plan routes a step here. Not a standalone skill — the orchestrator reads this file via
-> its dispatch table. Sibling reference packs live in the same dir; track-level refs under `_refs/nextjs/build-website/`.
-
 # Build Website — Contact Form (REAL)
 
 <!-- executable-reference-default: copy-ready -->
@@ -42,7 +38,7 @@ Prerequisites:
 
 Before adding custom validation helpers, string helpers, regex constants, phone/email helpers, query-param helpers, or normalization utilities, read `_refs/shared/sdcorejs-utils.md`. Keep zod as the runtime request contract, but reuse `@sdcorejs/utils` constants/helpers such as `ValidationUtilities` and `VALIDATION_PATTERNS` when they fit. Custom helpers such as HTML escaping are allowed only when the package does not provide the required behavior.
 
-Render `src/lib/contact-schema.ts` with the contact form renderer in Step 6. Its canonical [Zod schema](_refs/nextjs/build-website/templates/contact-schema.ts) defines field limits, error codes and the shared `ContactPayload` type.
+Render `src/lib/contact-schema.ts` with the contact form renderer in Step 6. Its canonical [Zod schema](../templates/contact-schema.ts) defines field limits, error codes and the shared `ContactPayload` type.
 
 
 Error codes (`name_short`, `email_invalid`, …) map to i18n message keys — never embed user-facing strings in the schema.

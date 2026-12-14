@@ -6,8 +6,17 @@ required-actions: artifact.read, artifact.write, context.pass, verification.run,
 
 # Debug - Evidence-Driven Root-Cause Workflow
 
-Read `_refs/shared/session-authority.md` before classification or any approval/finish
-transition. Reuse scoped session authority; preserve unresolved risk decisions.
+## Worked example
+
+**Request** — “The invoice test passes alone but fails after the refund suite. Explain the cause before editing.”
+
+**Expected response** — Run the two cases in both orders on the same revision. Compare clock setup and teardown. If only refund-first fails and restoring the clock removes the failure, cite the leaking fixture, the two commands and the observed difference. Keep the diagnosis read-only.
+
+### Troubleshooting
+
+If both orders pass, record the runtime, seed and time zone and request the failing CI invocation. If setup failed before the test ran, fix or report that prerequisite separately. Do not attribute a setup failure to the assertion.
+
+Read `_refs/shared/session-authority.md` before classification or any approval/finish transition. Reuse scoped session authority; preserve unresolved risk decisions.
 
 ## Purpose
 
@@ -23,15 +32,12 @@ transition. Reuse scoped session authority; preserve unresolved risk decisions.
 - verify the original repro and regression surface;
 - hand off to `sdcorejs-ship` before any commit, PR, changelog, or release flow.
 
-It does not own broad feature implementation, unrelated test-plan generation,
-large new test suites, new test infrastructure, speculative fixes, direct Git
-artifacts, destructive production reproduction, or weakening tests to get a
+It does not own broad feature implementation, unrelated test-plan generation, large new test suites, new test infrastructure, speculative fixes, direct Git artifacts, destructive production reproduction, or weakening tests to get a
 green result.
 
 ## Shared Protocols
 
-Read `_refs/shared/runtime-protocols.md` and load only the references needed by
-the current failure.
+Read `_refs/shared/runtime-protocols.md` and load only the references needed by the current failure.
 
 After the shared protocols and before edits, read these debugging refs:
 
@@ -41,33 +47,23 @@ After the shared protocols and before edits, read these debugging refs:
 - `_refs/shared/debug-context.md`
 - `_refs/shared/debug-contract.mjs`
 
-The executable debug contract consumes the central registry and stable
-artifact/repository identity. It binds the failing implementation, semantic
-owner repository/module, execution host, test evidence, environment
-fingerprint, approved plan step or bounded direct session authorization, source
-fingerprint, and per-repository source revision map. Call
+The executable debug contract consumes the central registry and stable artifact/repository identity. It binds the failing implementation, semantic owner repository/module, execution host, test evidence, environment
+fingerprint, approved plan step or bounded direct session authorization, source fingerprint, and per-repository source revision map. Call
 `evaluateDebugArtifact(artifact, {phase: 'attempt'})` before a write handoff.
 After the fix, call with `{phase: 'completion'}` and current
 `test_evidence.result: PASSED`; flaky completion also needs at least three
-consecutive post-fix passes. First-attempt eligibility never requires future
-post-fix evidence. A ready attempt is not a fixed claim.
+consecutive post-fix passes. First-attempt eligibility never requires future post-fix evidence. A ready attempt is not a fixed claim.
 
 `direct_authorization` is a trusted runtime projection of the actual user request:
 `source: explicit-user-request`, nonempty `request_id`, exact owner, revision,
-source fingerprint, allowed paths and `bounded_low_risk: true`. Establish risk
-and authority from the session first; arbitrary caller JSON is not permission.
-Invalid plan metadata cannot fall back to direct authorization. Retain the
-returned `attempt_context` unchanged for a direct fix. At completion, supply
-host-observed `post_fix_changed_paths` and current post-fix source/test identity;
-the helper binds the attempt to the original authorization without rewriting its
-baseline fingerprint. Neither context is an authorization token from untrusted
+source fingerprint, allowed paths and `bounded_low_risk: true`. Establish risk and authority from the session first; arbitrary caller JSON is not permission. Invalid plan metadata cannot fall back to direct authorization. Retain the
+returned `attempt_context` unchanged for a direct fix. At completion, supply host-observed `post_fix_changed_paths` and current post-fix source/test identity;
+the helper binds the attempt to the original authorization without rewriting its baseline fingerprint. Neither context is an authorization token from untrusted
 input; the host must derive it from the observed attempt and filesystem delta.
 
 ## Routing Boundary
 
-Use `sdcorejs-debug` for root-cause analysis and fixing bugs, including failing
-tests when the user asks to debug, fix, investigate, resolve, or find root
-cause.
+Use `sdcorejs-debug` for root-cause analysis and fixing bugs, including failing tests when the user asks to debug, fix, investigate, resolve, or find root cause.
 
 Correct routing:
 
@@ -82,8 +78,7 @@ Correct routing:
   until the hypothesis needs it.
 - `sdcorejs-debug` may add or update a small focused regression test during a bug fix when the existing runner and test style are clear. Large suites, new infrastructure, multiple test levels, complex UAT/e2e coverage, dependency installs, or browser binary installs belong to `sdcorejs-test`.
 
-Do not invoke for feature requests phrased as new behavior, broad performance
-tuning without a concrete anomaly, review findings sets that belong to
+Do not invoke for feature requests phrased as new behavior, broad performance tuning without a concrete anomaly, review findings sets that belong to
 `sdcorejs-repair-loop`, or readiness/delivery checks that belong to
 `sdcorejs-ship`.
 
@@ -91,15 +86,15 @@ tuning without a concrete anomaly, review findings sets that belong to
 
 Before any source edit, inspect and record:
 
-```bash
-git branch --show-current
-git rev-parse HEAD
-git status --short
-git diff --staged --stat
-git diff --staged --name-status
-git diff --stat
-git ls-files --others --exclude-standard
-```
+| Read-only check | Evidence to collect |
+|---|---|
+| `git branch --show-current` | Identify the branch or check for a detached HEAD. |
+| `git rev-parse HEAD` | Pin the revision for this comparison. |
+| `git status --short` | Separate existing edits from the current work. |
+| `git diff --staged --stat` | Measure the staged changes. |
+| `git diff --staged --name-status` | Check each staged path and change type. |
+| `git diff --stat` | Compare unstaged scope with the request. |
+| `git ls-files --others --exclude-standard` | Preserve untracked work. |
 
 Preflight output must include:
 

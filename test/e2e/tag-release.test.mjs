@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, existsSync, writeFileSync, mkdirSync, realpathSync, symlinkSync, rmSync, readdirSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, renameSync, existsSync, writeFileSync, mkdirSync, realpathSync, symlinkSync, rmSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -491,6 +491,9 @@ test('Claude install documentation and startup hook drift are found and repaired
   const hook = path.join(repo, 'plugin/hooks/session-start.mjs');
   const expectedHook = readFileSync(path.join(repo, '_refs/harness/session-start.mjs.tpl'));
   assert.deepEqual(readFileSync(hook), expectedHook);
+  const obsolete = path.join(repo, 'codex/skills/sdcorejs-review/references');
+  mkdirSync(obsolete, { recursive: true });
+  writeFileSync(path.join(obsolete, 'old-guide.md'), '# Previously linked guide');
   writeFileSync(hook, '// stale isolated hook fixture');
   writeFileSync(target, 'edited in this isolated mirror fixture');
   const drift = sync('--check');
@@ -499,8 +502,22 @@ test('Claude install documentation and startup hook drift are found and repaired
   assert.match(drift.stderr, /plugin\/hooks\/session-start\.mjs is OUT OF SYNC/u);
   assert.equal(readFileSync(hook, 'utf8'), '// stale isolated hook fixture');
   assert.equal(readFileSync(target, 'utf8'), 'edited in this isolated mirror fixture');
+  assert.ok(existsSync(obsolete), '--check must preserve the stale guide');
   assert.equal(sync('--clean').status, 0);
+  assert.equal(existsSync(obsolete), false, 'no guides remain after removing the last link');
   assert.deepEqual(readFileSync(target), readFileSync(path.join(repo, 'CHANGELOG.md')));
   assert.deepEqual(readFileSync(hook), expectedHook);
   assert.equal(sync('--check').status, 0);
+
+  const skillDir = path.dirname(obsolete);
+  const outside = path.join(repo, 'outside-mirror');
+  renameSync(skillDir, outside);
+  symlinkSync(outside, skillDir, process.platform === 'win32' ? 'junction' : 'dir');
+  const sentinel = path.join(outside, 'references', 'preserve.md');
+  mkdirSync(path.dirname(sentinel));
+  writeFileSync(sentinel, 'unmanaged');
+  const redirected = sync();
+  assert.equal(redirected.status, 1);
+  assert.match(redirected.stderr, /redirected mirror directory/iu);
+  assert.equal(readFileSync(sentinel, 'utf8'), 'unmanaged');
 });

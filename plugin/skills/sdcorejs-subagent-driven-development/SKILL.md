@@ -13,6 +13,21 @@ metadata:
 
 # Subagent-Driven Development
 
+## Worked example
+
+**Request** — “Delegate the two independent implementation tasks in the approved plan.”
+
+**Expected response** — Check both task boundaries, dependencies and host permissions. Give each fresh worker its own files, approved inputs and verification target. Review the actual changes against the task, integrate in dependency order and run the shared regression checks.
+
+### Related requests
+
+- “Have another worker verify the export implementation.” Give a fresh reviewer the approved scope and actual diff without the author’s conclusion. Require an independent verdict.
+- “Implement the dependent migration next.” Check the prerequisite receipt first. If the schema owner is still working, wait for the bound output.
+
+### Troubleshooting
+
+If workers need the same file, stop concurrent writes and assign a single integration owner. If a worker returns no test evidence, request the missing result or verify it locally. Record any unavailable independent review as pending.
+
 ## Purpose
 
 Own how an approved plan is executed through fresh worker contexts. Keep worker

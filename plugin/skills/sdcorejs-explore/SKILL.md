@@ -13,6 +13,16 @@ metadata:
 
 # Explore
 
+## Worked example
+
+**Request** — “Where is a saved search restored on startup? Trace the flow without edits.”
+
+**Expected response** — Follow the public entry point into the settings reader and its storage adapter. Report the observed caller chain, the key used and a test covering reload. Distinguish the read path from the code that originally saves the setting.
+
+### Troubleshooting
+
+If two adapters match, inspect the active profile and registration. When the binding is generated or absent, list both candidates, cite the missing evidence and request the active configuration. Leave source and project records unchanged.
+
 ## Purpose
 
 `sdcorejs-explore` is the canonical producer of project context, stack profile evidence, and safe exploration output for downstream SDCoreJS skills.
@@ -59,6 +69,13 @@ Use `../../_refs/shared/system-registry.json` for every track/profile classifica
 and `../../_refs/shared/explore-contract.mjs` for write authority and read-only
 repository-topology discovery. Never reproduce their enums in prompts.
 
+For UI work, resolve only missing or stale intents and comparable screens
+through `../../_refs/shared/ui-reuse.md`. Pass `ui_capabilities` to the next owner.
+
+For example, a missing split button may still have a viable trigger and
+item composition. Follow the consuming app's public entry and a peer.
+Report an unresolved binding when the declaration cannot be verified.
+
 Project-context must never recursively invoke `sdcorejs-explore` while
 `sdcorejs-explore` is already running.
 
@@ -76,7 +93,7 @@ anything:
 | `code-map-readonly` | Map architecture, reusable paths, modules, routes, services, or code ownership after targeted reads are insufficient | Return a task-scoped map. Query an existing graph/index provider read-only when available. No map or cache writes. |
 | `code-map-write-approved` | User explicitly requests a durable, task-scoped code map and approves its exact owner/path | Explore may write only that bounded map after topology, authoring-repo, redaction, and artifact gates. Never write a repository-wide codegraph. |
 | `trace-flow-readonly` | Trace one behavior, feature, route, job, command, or test flow | Read-only trace output. No diagram/file writes unless the user separately asks. |
-| `env-setup-readonly` | Explain local setup, prerequisites, scripts, env keys, or first-run steps | Read README/config/examples and output instructions. No env/config writes. |
+| `env-setup-readonly` | Explain local setup, prerequisites, scripts, env keys, or first-run steps | Summarize setup steps from the README, configuration and examples. No env/config writes. |
 | `env-setup-write-approved` | User explicitly approves safe env file creation from an example | May create a missing env file with placeholders only. Never overwrite existing env files. |
 | `runtime-check-readonly` | Inspect whether the relevant local project is running and ready | Read-only probes; report missing, unknown, unhealthy or conflicting runtime. |
 | `runtime-start-authorized` | Run/setup request or authorized implementation/test work requires a local runtime | Execute verified local commands and check readiness; reuse scoped session authority. No durable artifact writes. |

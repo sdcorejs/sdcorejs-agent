@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-nestjs
-description: NestJS code executor for approved/direct backend work with confirmed requirements. Use after execute-plan or for project/admin/module/entity CRUD, explicit endpoints, workflows, bulk operations, exports, or reuse of @sdcorejs/utils. Loads the canonical NestJS manifest and only the packs required for the resolved profile. Not for spec, plan, review, or unresolved requests. Runs the mandatory finish tail. Runtime-localized.
+description: Use when implementing confirmed NestJS backend changes, including modules, entities, controllers, endpoints, CRUD, workflows, bulk operations and exports. Applies after execute-plan or a direct scoped request, with or without @sdcorejs/utils. Route unresolved requirements, planning and review to their owners.
 metadata:
   author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---
@@ -11,6 +11,23 @@ metadata:
 
 
 # SDCoreJS NestJS Executor
+
+## Worked example
+
+**Request** — “Implement the confirmed paginated invoice endpoint in this existing NestJS module.”
+
+**Expected response** — Resolve the backend profile and existing module, DTO validation, authorization guard and query service. Reuse the project pagination contract. Verify an allowed request, rejected page size, denied caller and tenant isolation through the public controller.
+
+### Related requests
+
+- “Add a new endpoint to the existing admin module.” Locate its controller, route prefix and permission guard before extending the module. Prove the denied route stays inaccessible.
+- “Create an export that uses the approved list filter.” Reuse the query policy and tenant boundary. Check the selected columns and empty-result response. A request to investigate a failing export belongs to Debug.
+
+### Troubleshooting
+
+- For a dependency resolution error, map the constructor position to the provider token. Check that the owning module exports that token and the consuming module imports it. Verify by bootstrapping the affected testing module.
+- For a 400 before the handler, compare the failing payload with the public DTO and active validation pipe. Add a failing case for the mismatched field and keep unknown fields rejected.
+- For a 403, verify the caller fixture, route metadata and guard decision. Test permitted and denied roles through HTTP. Preserve the guard.
 
 Read `../_refs/shared/session-authority.md` before classification or any approval/finish
 transition. Reuse scoped session authority; preserve unresolved risk decisions.
