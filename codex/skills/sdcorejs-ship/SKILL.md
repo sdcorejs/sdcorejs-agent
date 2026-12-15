@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-ship
-description: Final delivery and dependency-update gate. Use for verify-before-done, branch readiness, ready-to-merge, ship/push, release or tag readiness, update dependencies, update package, bump package, npm outdated, audit fix, or consistency checks before handoff. Owns verify-before-done, branch-ready, ship, dependency-update, and release-ready modes; delegates git artifacts to sdcorejs-git. Applies to all tracks and this repo. Runtime-localized.
+description: Check consistency before delivery. Use for verify-before-done, branch-ready, ship, push, merge, release or tag readiness, dependency updates, npm outdated and audit fix. Route Git to sdcorejs-git.
 metadata:
   author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---

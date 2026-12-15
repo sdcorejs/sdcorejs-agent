@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-test
-description: Requirement-driven test executor for planning, authoring, running, TDD, UAT, test coverage analysis, authenticated browser testing, and verified UI evidence across existing project stacks. Use for direct test work, including requests to add a test and confirm the file change without running it; route product requirement/traceability coverage without test work to sdcorejs-product, debugging fixes to sdcorejs-debug, and guide or screenshot documentation to sdcorejs-documentation. Runtime-localized.
+description: Use to plan, write or run tests, including write-only requests, TDD, UAT, coverage analysis, authenticated browser tests and verified UI evidence. Route failure diagnosis to sdcorejs-debug.
 metadata:
   author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---
