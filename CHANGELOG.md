@@ -7,6 +7,14 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+## 1.1.8 — 2026-12-15
+
+- Codex and Claude Code are the two hosts in scope for this release. The 25 public skills keep their existing permissions. Shorter descriptions leave room in both host catalogs.
+- Cleanup returns JSON through Windows junctions and checks the physical Git root before inspecting worktrees. When ownership or use is unclear, it keeps the worktree and asks whether to leave it alone or recheck it read-only.
+- On resume, Cleanup checks the GitLab merge request, head pipeline and target against the local checkout. A repeated observation reuses the assessment. Removal still needs separate authority and fresh evidence.
+- UI work checks existing components and patterns before adding controls. Review connects each reuse decision to the affected states, viewports and running application.
+- [Release checks and known limits](https://github.com/sdcorejs/sdcorejs-agent/issues/132) distinguish automated tests, Full E2E and live host observations. Other hosts are outside the live validation scope for 1.1.8.
+
 ## 1.1.7 — 2026-12-11
 
 - Angular entity guides now describe each file's responsibilities and preserve existing route conventions. Guards authorize and load detail before routed detail/update entry. Services can share confirmed saves with retained lists, including across microfrontend boundaries where the host provides a shared scope.

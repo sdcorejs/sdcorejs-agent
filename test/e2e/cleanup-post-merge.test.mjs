@@ -108,6 +108,33 @@ test('completed task cannot retire a shared or active worktree with submodules',
   }
 });
 
+test('clarifying use or ownership cannot grant worktree removal, even after a clean recheck', () => {
+  for (const missing of ['producer', 'ownership']) {
+    const snapshot = fixture();
+    const [worktree] = snapshot.resources;
+    snapshot.resources = [worktree];
+    const original = worktree[missing];
+    worktree[missing] = null;
+    const held = planPostMergeCleanup(snapshot);
+    const [action] = held.actions;
+    assert.equal(action.status, 'held');
+    assert.equal(action.command, null);
+    assert.throws(() => grant(held, [action.id]), /POST_MERGE_APPROVAL_SCOPE/u);
+
+    worktree[missing] = original;
+    const rechecked = planPostMergeCleanup(snapshot);
+    assert.equal(rechecked.actions[0].status, 'ready');
+    assert.equal(rechecked.mutation_authorized, false);
+    for (const decision of [undefined, 'keep', 'yes', 'recheck']) {
+      const reply = { source: 'conversation', decision, authority: 'post-merge-resources', action_ids: [action.id] };
+      assert.throws(() => approvePostMergePlan(rechecked, reply), /POST_MERGE_AUTHORITY_REQUIRED/u);
+      assert.throws(() => revalidatePostMergeAction({
+        plan: rechecked, action_id: action.id, approval: reply, current: snapshot,
+      }), /POST_MERGE_AUTHORITY_REQUIRED/u);
+    }
+  }
+});
+
 test('post-merge planning is read-only and produces exact native argv without force/prune', () => {
   const snapshot = fixture(), before = structuredClone(snapshot);
   const plan = planPostMergeCleanup(snapshot);

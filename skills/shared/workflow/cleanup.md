@@ -56,11 +56,10 @@ Use `_refs/shared/tasklist.md` for non-trivial work and
 `_refs/shared/user-choice-prompt.md` before a decision. Keep reusable source
 English; localize runtime prose and preserve exact paths, hashes and commands.
 
-This utility owns filesystem hygiene, not an implementation track. Source
-refinement belongs to `sdcorejs-simplify`; tests and data teardown belong to
-`sdcorejs-test`; quality assessment belongs to `sdcorejs-review`; rewriting or
-consolidating docs belongs to `sdcorejs-documentation`. A candidate requiring
-imports, public API or code changes is a finding/handoff to its existing owner.
+Cleanup owns filesystem hygiene. Route source refinement to `sdcorejs-simplify`,
+test/data teardown to `sdcorejs-test`, quality assessment to `sdcorejs-review`
+and doc rewrites to `sdcorejs-documentation`. Hand off import, API or code
+changes to their owner.
 
 For disk-space or dependency-size requests, select `storage-audit` and load
 [`_refs/cleanup/storage-audit.md`](../../../_refs/cleanup/storage-audit.md).
@@ -76,13 +75,17 @@ review list. Freeze exact supported scopes with `workspace-plan` and use
 `workspace-apply` only after matching batch authority. Existing file, Git,
 producer and recovery boundaries apply to every unit.
 
-For completed-and-merged task resources, select `post-merge-cleanup` and load
-[`_refs/cleanup/post-merge.md`](../../../_refs/cleanup/post-merge.md). This is a
-separate post-merge workflow using exact native Git/Docker operations; the
-read-only planner never runs commands. It can reclaim dependency trees inside
-an approved disposable worktree. A completion message or PR closure alone is
-not merge evidence. Reuse exact task-resource authority already granted in the
-conversation; the pre-merge LOW file policy does not cover these operations.
+For completed and merged tasks use `post-merge-cleanup` and
+[`_refs/cleanup/post-merge.md`](../../../_refs/cleanup/post-merge.md).
+Completion or PR closure alone cannot prove merge. The read-only planner
+never executes native Git/Docker commands. Removal can include dependencies
+inside an approved worktree. Reuse exact conversation grants. Pre-merge LOW
+policy never applies.
+
+Unclear ownership or use? Keep the worktree. In a requested review, name it,
+explain the gap and ask once: “Keep it (default) or recheck read-only?”
+Silence or ambiguity means keep. A reply proves neither inactivity nor
+removal authority. Respect pending choices and suppression.
 
 For legacy resources or automatic lifecycle proposals, load
 [`_refs/cleanup/resource-lifecycle.md`](../../../_refs/cleanup/resource-lifecycle.md).
@@ -93,15 +96,12 @@ Select `lifecycle-assess` at these boundaries: run the coordinator on current
 trusted context and copy its result unchanged into `resource_cleanup_context`.
 Copy the top-level `status` and the `status` field inside `completion`
 verbatim into the enclosing handoff. Localize only the explanatory prose.
-Use the returned completion, offer and authority fields to decide the next
-step. Task labels alone cannot establish safety.
+Follow the returned completion, offer and authority fields, never task labels alone.
 For GitLab use `recoverGitLabMerges` with the trusted host handoff
 described in the lifecycle guide. A replay carries no executable grant.
-An `offered` result needs one consumer analysis proposal; an existing
-covered grant needs fresh revalidation rather than another approval question.
-Carry the full returned result in runtime context. Presenting its analysis
-choice and handing authorized IDs to the native owner are separate steps;
-describing an offer as "ready" does not present that choice to the consumer.
+Present an `offered` analysis choice once to the consumer. Separately hand
+authorized IDs to the native owner for fresh revalidation. Reuse only
+exact, current grants.
 
 Load [`_refs/cleanup/workflow.md`](../../../_refs/cleanup/workflow.md) for the
 runtime scope, offer and task-tail contract. Use the single engine

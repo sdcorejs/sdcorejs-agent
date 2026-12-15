@@ -5,6 +5,20 @@ resources behind. This existing-skill mode owns resource retirement after merge;
 `task-tail-cleanup` still owns bounded file hygiene before branch readiness.
 Never remove the workspace needed to finish tests, review, push or merge.
 
+## When ownership or use is unclear
+
+Keep the worktree. In a requested review, the owner names the exact worktree,
+explains the missing evidence and asks the user once whether to keep it
+(default) or recheck it read-only. Use the existing choice surface or ask in
+plain text. Silence, a vague “yes” or a request to keep it ends the check.
+Do not contact collaborators or stop processes.
+
+On an explicit recheck, refresh only the relevant observations. A user's
+answer cannot replace creation records, current activity evidence or merge
+proof. Retain busy, dirty, shared or protected worktrees. If the hold clears,
+show the current plan and require separate exact authority and fresh
+revalidation before removal. Never turn a clarification into a grant.
+
 ## Entry, authority and lifecycle
 
 1. Resolve the surviving integration checkout and exact task identity. Obtain

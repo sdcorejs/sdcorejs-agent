@@ -56,6 +56,14 @@ revalidation from the surviving checkout before any native operation.
 `lifecycle-assess` itself stays read-only. The orchestration owner records actual
 user-choice and retirement handoff outcomes separately from its copied result.
 
+When the user requests a worktree review and ownership or use is uncertain,
+follow [the clarification procedure](post-merge.md#when-ownership-or-use-is-unclear).
+Keep the original hold and assessment ID. The owner asks once for the affected
+worktrees together. Reuse a pending choice. Do not issue a second offer,
+repeat a declined question, bypass disabled offers or prompt again on replay.
+Workers report the uncertainty to the owner. A recheck updates observations
+only and never consumes a new merge assessment or grants removal.
+
 `completion` carries `task_id`, `repository_id` (the Git common directory),
 `source_sha`, `disposition`, `unresolved`, and
 current `verification`, `review`, `durable` entries. Each entry binds the same
