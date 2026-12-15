@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -250,7 +250,15 @@ test('O · exclude examples, strings, generated and third-party code, preserve i
     'src/file.html':'<input type="file" aria-label="Choose"/>', 'src/privacy.ts':'// no component here' };
   for(const file of ['docs/demo.html','src/Edit.stories.tsx','src/Edit.spec.tsx','fixtures/row.html','generated/edit.html','vendor/edit.html','node_modules/ui/view.html']) files[file]=button;
   const { read, root }=await project(t,files);
-  await symlink(join(root,'docs'),join(root,'src','linked'),'dir');
+  const linked = join(root,'src','linked');
+  try {
+    await symlink(join(root,'docs'),linked,'dir');
+  } catch (error) {
+    if (process.platform !== 'win32' || error.code !== 'EPERM' || error.syscall !== 'symlink') throw error;
+    await symlink(join(root,'docs'),linked,'junction');
+    t.diagnostic('Native directory symlink NOT_RUN (Windows EPERM). Exercising a directory junction.');
+  }
+  assert.ok((await lstat(linked)).isSymbolicLink());
   const map=await read([...Object.keys(files),'src/linked/demo.html']);
   assert.deepEqual(map?.checks.map(r => r.intent),['input']);
   assert.equal(audit(map).run().status,'complete');

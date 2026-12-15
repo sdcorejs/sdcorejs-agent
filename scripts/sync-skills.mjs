@@ -229,7 +229,8 @@ async function writeSkill(root, name, text, packRefs) {
   if (mode !== 'check' && path.relative(dir, await realpath(dir))) {
     throw new Error('Refusing redirected mirror directory: ' + relative(dir));
   }
-  const tags = name === 'sdcorejs-simplify' ? '\n  tags: refactoring' : '';
+  const topic = { 'sdcorejs-simplify': 'refactoring', 'sdcorejs-cleanup': 'cleanup' }[name];
+  const tags = topic ? '\n  tags: ' + topic : '';
   text = text.replace('\n---\n', () => `\nmetadata:\n  author: ${publisherContact}${tags}\n---\n`);
   // Installed reference links should open inside the skill. Runtime code,
   // registry data and other package resources retain their pack-relative paths.

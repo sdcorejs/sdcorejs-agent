@@ -1,26 +1,34 @@
+#!/usr/bin/env python3
 """Read-only, metadata-first storage inventory. No content hashing or deletion."""
-import argparse, ctypes, heapq, json, math, os, shutil, sys, time
-import stat
-from collections import Counter
+import argparse, json, os, stat, sys
 from pathlib import Path
+
+POSIX_BLOCK_BYTES = 512
+WINDOWS_INVALID_FILE_SIZE = 0xffffffff
+LARGE_FILE_BYTES = 100_000_000
+LARGE_FILE_LIMIT = 100
+REPARSE_SAMPLE_LIMIT = 100
+ERROR_SAMPLE_LIMIT = 200
+PROGRESS_INTERVAL_SECONDS = 25
 
 def allocation(path):
     if os.name != 'nt':
         try: st=os.stat(path,follow_symlinks=False)
         except OSError: return None
-        return getattr(st,'st_blocks',0)*512 if hasattr(st,'st_blocks') else None
+        return getattr(st,'st_blocks',0)*POSIX_BLOCK_BYTES if hasattr(st,'st_blocks') else None
+    import ctypes
     api=ctypes.WinDLL('kernel32',use_last_error=True)
     fn=api.GetCompressedFileSizeW
     fn.argtypes=[ctypes.c_wchar_p,ctypes.POINTER(ctypes.c_ulong)]
     fn.restype=ctypes.c_ulong
     hi=ctypes.c_ulong(); ctypes.set_last_error(0)
     lo=fn(str(path),ctypes.byref(hi))
-    if lo==0xffffffff and ctypes.get_last_error(): return None
+    if lo==WINDOWS_INVALID_FILE_SIZE and ctypes.get_last_error(): return None
     return (hi.value<<32)|lo
 
 def is_redirect(path):
     st=os.lstat(path)
-    return os.path.islink(path) or bool(getattr(st,'st_file_attributes',0)&0x400)
+    return os.path.islink(path) or bool(getattr(st,'st_file_attributes',0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
 
 def validate_report_target(root, output):
     root=Path(os.path.abspath(root)); output=Path(os.path.abspath(output))
@@ -97,6 +105,7 @@ def data_role(path, inherited, directory):
     return inherited or 'other'
 
 def source_birth(st):
+    import math
     birth = getattr(st, 'st_birthtime', None)
     # Python 3.11 Windows exposes creation time as st_ctime.
     if birth is None and os.name == 'nt':
@@ -105,6 +114,8 @@ def source_birth(st):
 
 def inventory(root, excludes=(), budget=0, output=None, workspace_metadata=False, measure_allocation=False,
               classification_root=None):
+    import heapq, math, shutil, time
+    from collections import Counter
     root=Path(os.path.abspath(root))
     if not math.isfinite(budget) or budget<0: raise ValueError('Traversal budget must be finite and nonnegative')
     for p in (root,*root.parents):
@@ -142,74 +153,90 @@ def inventory(root, excludes=(), budget=0, output=None, workspace_metadata=False
         direct_bytes = direct_files = 0
         boundaries = set()
         allocated = 0
-        try:
-            if workspace_metadata:
-                current = os.lstat(path)
-                if (current.st_dev, current.st_ino) != (info.st_dev, info.st_ino) or is_redirect(path):
-                    raise OSError('Directory identity changed')
-            with os.scandir(path) as entries:
-                for e in entries:
-                    if budget and time.perf_counter()-start>=budget:
-                        timed_out=True; complete=False; data['status']='partial'; break
-                    try:
-                        if os.path.normcase(os.path.abspath(e.path)) in ex:
-                            if not output or os.path.normcase(e.path)!=os.path.normcase(os.path.abspath(output)):
-                                data['excluded'].append(e.path); complete=False; data['status']='partial'
-                                boundaries.add('excluded-path')
-                            continue
-                        # Windows directory enumeration caches zero device, inode and
-                        # link counts. Get the identity without following reparse points.
-                        st=os.lstat(e.path) if os.name == 'nt' and workspace_metadata else e.stat(follow_symlinks=False)
-                        if e.is_symlink() or getattr(st,'st_file_attributes',0)&0x400:
-                            links+=1; data['skipped_reparse_count']+=1
-                            if len(data['skipped_reparse_sample'])<100: data['skipped_reparse_sample'].append(e.path)
-                            complete=False; data['status']='partial'; continue
-                        if workspace_metadata and st.st_dev != root_device:
-                            boundaries.add('different-filesystem')
-                            complete=False; data['status']='partial'; continue
-                        if workspace_metadata and e.name.lower() in MANIFESTS | {'.git'}:
-                            markers.add(e.name.lower())
-                        if stat.S_ISDIR(st.st_mode):
-                            role = data_role(Path(e.path), current_role, True) if workspace_metadata else None
-                            s,c,x,l,sub_complete,sub_newest,sub_kinds,sub_boundaries,sub_allocation=walk(
-                                Path(e.path),depth+1,owner,next_module_owner,role,st)
-                            size+=s; count+=c; errs+=x; links+=l
-                            complete=complete and sub_complete
-                            if workspace_metadata:
-                                kinds.update(sub_kinds)
-                                boundaries.update(sub_boundaries)
-                                if sub_newest is not None and (newest is None or sub_newest > newest):
-                                    newest = sub_newest
-                            if measure_allocation and allocated is not None:
-                                allocated = None if sub_allocation is None else allocated + sub_allocation
-                        else:
-                            if workspace_metadata and not stat.S_ISREG(st.st_mode):
-                                boundaries.add('special-file')
-                                complete=False; data['status']='partial'; continue
-                            if workspace_metadata:
-                                role = data_role(Path(e.path), current_role, False)
-                                kinds[role] += st.st_size
-                                direct_kinds[role] += st.st_size
-                                direct_files += 1
-                                direct_bytes += st.st_size
-                                direct_newest = st.st_mtime if direct_newest is None else max(direct_newest, st.st_mtime)
-                                newest = st.st_mtime if newest is None else max(newest, st.st_mtime)
-                                if st.st_nlink > 1:
-                                    boundaries.add('hardlink-allocation-shared')
-                            if measure_allocation and allocated is not None:
-                                observed = allocation(e.path) if st.st_nlink == 1 else None
-                                allocated = None if observed is None else allocated + observed
-                            size+=st.st_size; count+=1; data['files']+=1
-                            if st.st_size>=100_000_000:
-                                item=(st.st_size,e.path,st.st_mtime)
-                                if len(large)<100: heapq.heappush(large,item)
-                                elif item>large[0]: heapq.heapreplace(large,item)
-                    except OSError as exc:
-                        errs+=1; complete=False; data['error_count']+=1; data['status']='partial'
-                        if len(data['errors'])<200: data['errors'].append({'path':e.path,'error':str(exc)})
-        except OSError as exc:
-            errs+=1; complete=False; data['error_count']+=1; data['status']='partial'
-            if len(data['errors'])<200: data['errors'].append({'path':str(path),'error':str(exc)})
+
+        def record_error(target, exc):
+            nonlocal errs,complete
+            errs+=1
+            complete=False
+            data['error_count']+=1
+            data['status']='partial'
+            if len(data['errors'])<ERROR_SAMPLE_LIMIT:
+                data['errors'].append({'path':str(target),'error':str(exc)})
+
+        def children():
+            nonlocal timed_out,complete
+            try:
+                if workspace_metadata:
+                    current = os.lstat(path)
+                    if (current.st_dev, current.st_ino) != (info.st_dev, info.st_ino) or is_redirect(path):
+                        raise OSError('Directory identity changed')
+                with os.scandir(path) as entries:
+                    for entry in entries:
+                        if budget and time.perf_counter()-start>=budget:
+                            timed_out=True
+                            complete=False
+                            data['status']='partial'
+                            return
+                        yield entry
+            except OSError as exc:
+                record_error(path,exc)
+
+        for e in children():
+            try:
+                if os.path.normcase(os.path.abspath(e.path)) in ex:
+                    if not output or os.path.normcase(e.path)!=os.path.normcase(os.path.abspath(output)):
+                        data['excluded'].append(e.path); complete=False; data['status']='partial'
+                        boundaries.add('excluded-path')
+                    continue
+                # Windows directory enumeration caches zero device, inode and
+                # link counts. Get the identity without following reparse points.
+                st=os.lstat(e.path) if os.name == 'nt' and workspace_metadata else e.stat(follow_symlinks=False)
+                if e.is_symlink() or getattr(st,'st_file_attributes',0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+                    links+=1; data['skipped_reparse_count']+=1
+                    if len(data['skipped_reparse_sample'])<REPARSE_SAMPLE_LIMIT: data['skipped_reparse_sample'].append(e.path)
+                    complete=False; data['status']='partial'; continue
+                if workspace_metadata and st.st_dev != root_device:
+                    boundaries.add('different-filesystem')
+                    complete=False; data['status']='partial'; continue
+                if workspace_metadata and e.name.lower() in MANIFESTS | {'.git'}:
+                    markers.add(e.name.lower())
+                if stat.S_ISDIR(st.st_mode):
+                    role = data_role(Path(e.path), current_role, True) if workspace_metadata else None
+                    s,c,x,l,sub_complete,sub_newest,sub_kinds,sub_boundaries,sub_allocation=walk(
+                        Path(e.path),depth+1,owner,next_module_owner,role,st)
+                    size+=s; count+=c; errs+=x; links+=l
+                    complete=complete and sub_complete
+                    if workspace_metadata:
+                        kinds.update(sub_kinds)
+                        boundaries.update(sub_boundaries)
+                        if sub_newest is not None and (newest is None or sub_newest > newest):
+                            newest = sub_newest
+                    if measure_allocation and allocated is not None:
+                        allocated = None if sub_allocation is None else allocated + sub_allocation
+                else:
+                    if workspace_metadata and not stat.S_ISREG(st.st_mode):
+                        boundaries.add('special-file')
+                        complete=False; data['status']='partial'; continue
+                    if workspace_metadata:
+                        role = data_role(Path(e.path), current_role, False)
+                        kinds[role] += st.st_size
+                        direct_kinds[role] += st.st_size
+                        direct_files += 1
+                        direct_bytes += st.st_size
+                        direct_newest = st.st_mtime if direct_newest is None else max(direct_newest, st.st_mtime)
+                        newest = st.st_mtime if newest is None else max(newest, st.st_mtime)
+                        if st.st_nlink > 1:
+                            boundaries.add('hardlink-allocation-shared')
+                    if measure_allocation and allocated is not None:
+                        observed = allocation(e.path) if st.st_nlink == 1 else None
+                        allocated = None if observed is None else allocated + observed
+                    size+=st.st_size; count+=1; data['files']+=1
+                    if st.st_size>=LARGE_FILE_BYTES:
+                        item=(st.st_size,e.path,st.st_mtime)
+                        if len(large)<LARGE_FILE_LIMIT: heapq.heappush(large,item)
+                        elif item>large[0]: heapq.heapreplace(large,item)
+            except OSError as exc:
+                record_error(e.path,exc)
         rec={'path':str(path),'logical_bytes':size,'files':count,'errors':errs,'skipped_reparse':links,'coverage':'complete' if complete else 'partial'}
         if workspace_metadata:
             if links:
@@ -225,10 +252,10 @@ def inventory(root, excludes=(), budget=0, output=None, workspace_metadata=False
                 data['root_files'] = {'path':str(path),'depth':0,'logical_bytes':direct_bytes,
                     'files':direct_files,'latest_write_observed_epoch':direct_newest,
                     'content_bytes':dict(direct_kinds),'coverage':rec['coverage'],'boundaries':rec['boundaries']}
-        if depth<=3 or size>=100_000_000 or workspace_metadata and (markers and not current_role in PROTECTED_ROLES): data['records'].append(rec)
+        if depth<=3 or size>=LARGE_FILE_BYTES or workspace_metadata and (markers and not current_role in PROTECTED_ROLES): data['records'].append(rec)
         if kind: data['candidates'].append({**rec,'kind':kind,'decision':'inspect'})
         if module_root: data['dependency_roots'].append({**rec,'kind':'node_modules','decision':'inspect'})
-        if time.perf_counter()-last>=25:
+        if time.perf_counter()-last>=PROGRESS_INTERVAL_SECONDS:
             print(json.dumps({'elapsed_seconds':round(time.perf_counter()-start),'files':data['files'],'current':str(path)}),file=sys.stderr,flush=True)
             last=time.perf_counter()
         return size,count,errs,links,complete,newest,kinds,boundaries,allocated if complete else None

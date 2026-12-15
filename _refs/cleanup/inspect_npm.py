@@ -1,31 +1,54 @@
+#!/usr/bin/env python3
 """Inspect npm recovery metadata without installing packages or authorizing deletion."""
 import argparse, hashlib, json, os, platform, re, stat, sys
-from importlib.util import find_spec
 from pathlib import Path
-from urllib.parse import urlparse
 sys.dont_write_bytecode=True
+MAX_ENGINE_LENGTH=200
 
 def regular_single_file(info):
     return (stat.S_ISREG(info.st_mode) and info.st_nlink==1
             and not (getattr(info,'st_file_attributes',0) & stat.FILE_ATTRIBUTE_REPARSE_POINT))
 
-# Isolated Python omits the script directory. Only accept the installed sibling,
-# without giving the inspected workspace or a shadow package import priority.
+# Isolated Python omits the script directory. Reject competing packages, native
+# extensions and foreign module-cache entries before importing the sibling.
 _sibling=Path(__file__).resolve().with_name('storage_inventory.py')
+_loaded=sys.modules.get('storage_inventory')
+if ('storage_inventory' in sys.modules and (getattr(_loaded,'__file__',None)!=str(_sibling)
+        or getattr(getattr(_loaded,'__spec__',None),'origin',None)!=str(_sibling))):
+    raise ImportError('UNSAFE_STORAGE_INVENTORY')
+if not regular_single_file(_sibling.lstat()):
+    raise ImportError('UNSAFE_STORAGE_INVENTORY')
+with os.scandir(_sibling.parent) as _entries:
+    for _entry in _entries:
+        if _entry.name!=_sibling.name and _entry.name.casefold().partition('.')[0]==_sibling.stem:
+            raise ImportError('UNSAFE_STORAGE_INVENTORY')
 _original_path=sys.path
 try:
-    sys.path=[*sys.path,str(_sibling.parent)]
-    _spec=find_spec('storage_inventory')
-    if (not _spec or not _spec.origin or Path(_spec.origin)!=_sibling
-            or not regular_single_file(_sibling.lstat())):
-        raise ImportError('UNSAFE_STORAGE_INVENTORY')
+    # Only resolve the sibling here. Its shared report functions use modules
+    # already imported above. Inventory-only imports wait until path restoration.
+    sys.path=[str(_sibling.parent)]
     import storage_inventory as _inventory
 finally:
     sys.path=_original_path
 is_redirect=_inventory.is_redirect
 
+def registry_artifact(value):
+    # Only direct npm tarball locations are recovery evidence. Reject userinfo,
+    # alternate ports, traversal, redirects expressed as parameters and fragments.
+    if not isinstance(value,str): return False
+    base,separator,path=value.partition('://')
+    if not separator or base.lower()!='https': return False
+    host,_,resource=path.partition('/')
+    if host.lower() not in ('registry.npmjs.org','registry.npmjs.org:443'): return False
+    parts=resource.split('/')
+    if len(parts)==4 and parts[0].startswith('@'): parts=parts[1:]
+    elif len(parts)!=3: return False
+    return (parts[1]=='-' and parts[2].endswith('.tgz') and
+            all(part and part not in ('.','..') and re.fullmatch(r'[@a-zA-Z0-9_.+~-]+',part)
+                for part in resource.split('/')))
+
 def node_range(value):
-    if not isinstance(value,str) or not value.strip() or len(value)>200: return None
+    if not isinstance(value,str) or not value.strip() or len(value)>MAX_ENGINE_LENGTH: return None
     # Recognize common npm ranges conservatively without evaluating runtime
     # compatibility. Reject malformed operators and numeric identifiers.
     number=r'(?:0|[1-9][0-9]*)'
@@ -134,8 +157,7 @@ def inspect(root):
     for key,entry in sp.items():
         if not key: continue
         if not isinstance(entry,dict): holds.append('invalid-package-map'); break
-        u=urlparse(entry.get('resolved',''))
-        if entry.get('link') or u.scheme!='https' or u.hostname!='registry.npmjs.org' or u.username or u.password or not entry.get('integrity'):
+        if entry.get('link') or not registry_artifact(entry.get('resolved')) or not entry.get('integrity'):
             holds.append('non-public-or-local-dependency'); break
     source_keys=set(sp)-{''}; installed_keys=set(ip)-{''}
     result['scoped_package_visibility_unverified']=sorted({k.rsplit('node_modules/',1)[-1] for k in source_keys if k.rsplit('node_modules/',1)[-1].startswith('@')})

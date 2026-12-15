@@ -230,6 +230,59 @@ runpy.run_path(sys.argv[0], run_name='__main__')
             self.assertIn('UNSAFE_STORAGE_INVENTORY',p.stderr)
             self.assertNotIn('linked module executed',p.stderr)
 
+    def test_inspector_refuses_shadow_package_and_foreign_preloaded_module(self):
+        import runpy
+        from types import ModuleType
+        from unittest.mock import patch
+        before=sys.path.copy()
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t)
+            for name in ('inspect_npm.py','storage_inventory.py'):
+                (root/name).write_bytes((TOOLS/name).read_bytes())
+            foreign=ModuleType('storage_inventory')
+            foreign.__file__=str(root/'foreign.py')
+            with patch.dict(sys.modules,storage_inventory=foreign):
+                with self.assertRaisesRegex(ImportError,'UNSAFE_STORAGE_INVENTORY'):
+                    runpy.run_path(str(root/'inspect_npm.py'))
+            self.assertEqual(sys.path,before)
+            shadow=root/'storage_inventory'
+            shadow.mkdir()
+            (shadow/'__init__.py').write_text("raise AssertionError('shadow package executed')\n")
+            p=subprocess.run([sys.executable,'-I','-S','-B',str(root/'inspect_npm.py'),'--help'],
+                             capture_output=True,text=True)
+            self.assertNotEqual(p.returncode,0)
+            self.assertIn('UNSAFE_STORAGE_INVENTORY',p.stderr)
+            self.assertNotIn('shadow package executed',p.stderr)
+
+    def test_inspector_does_not_load_adjacent_standard_library_shadows(self):
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t)
+            self.module_fixture(root)
+            for name in ('inspect_npm.py','storage_inventory.py'):
+                (root/name).write_bytes((TOOLS/name).read_bytes())
+            for name in ('ctypes.py','heapq.py','math.py','shutil.py'):
+                (root/name).write_text("raise AssertionError('unexpected peer import')\n")
+            data=self.run_tool(root/'inspect_npm.py','--workspace',root)
+            self.assertTrue(data['recovery_metadata_matches'])
+
+    def test_inspector_accepts_only_direct_registry_artifact_locations(self):
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t)
+            _,lock=self.module_fixture(root)
+            origin='https://registry.npmjs.org'
+            tarball='/x/-/x-1.0.0.tgz'
+            for url in (origin+':8443'+tarball,origin+tarball+'?fixture',origin+tarball+'#fragment',
+                        origin+'/../x.tgz',origin+'.invalid'+tarball,origin,origin+tarball+'\n',
+                        'https://@registry.npmjs.org'+tarball, 'http://registry.npmjs.org'+tarball):
+                with self.subTest(url=url):
+                    lock['packages']['node_modules/x']['resolved']=url
+                    for f in (root/'package-lock.json',root/'node_modules'/'.package-lock.json'):
+                        f.write_text(json.dumps(lock))
+                    data=self.run_tool('inspect_npm.py','--workspace',root)
+                    self.assertIn('non-public-or-local-dependency',data['holds'])
+                    self.assertFalse(data['recovery_metadata_matches'])
+                    self.assertNotIn(url,json.dumps(data))
+
     def test_mismatch_and_private_dependency_hold(self):
         with tempfile.TemporaryDirectory() as t:
             root=Path(t); pkg,lock=self.module_fixture(root)
@@ -327,6 +380,30 @@ runpy.run_path(sys.argv[0], run_name='__main__')
         module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
         with patch.object(module.os,'name','posix'), patch.object(module.os,'stat',side_effect=FileNotFoundError('disappeared')):
             self.assertIsNone(module.allocation('synthetic-file'))
+
+    def test_directory_enumeration_failure_keeps_observed_files_and_marks_partial(self):
+        import runpy
+        from unittest.mock import patch
+        inventory=runpy.run_path(str(TOOLS/'storage_inventory.py'))['inventory']
+        scandir=os.scandir
+        class Interrupted:
+            def __init__(self,path): self.handle=scandir(path)
+            def __enter__(self): return self
+            def __exit__(self,*_): self.handle.close()
+            def __iter__(self):
+                yield next(self.handle)
+                raise PermissionError('synthetic interruption')
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t)
+            (root/'fixture').write_bytes(b'abc')
+            with patch.object(os,'scandir',Interrupted):
+                data=inventory(root,workspace_metadata=True)
+            self.assertEqual(data['status'],'partial')
+            self.assertEqual(data['files'],1)
+            self.assertEqual(data['logical_bytes'],3)
+            self.assertEqual(data['error_count'],1)
+            self.assertEqual(data['errors'][0]['path'],str(root))
+            self.assertIn('unreadable-or-changed',data['root_files']['boundaries'])
 
     def test_node_engine_operator_validation_and_spaced_comparators(self):
         with tempfile.TemporaryDirectory() as t:
