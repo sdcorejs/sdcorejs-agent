@@ -2,6 +2,11 @@
 
 ## Runtime Envelope
 
+For UI work, pass the scoped `ui_capabilities` projection across native and
+portable consumers, including Simplify and Review. Carry choices in `ui_reuse`
+(fingerprint and decisions). Match the refreshed map and source audit before
+final completion. See [UI reuse](../shared/ui-reuse.md).
+
 Keep three separate layers:
 
 1. **Authoritative runtime context.** Preserve complete typed fields required

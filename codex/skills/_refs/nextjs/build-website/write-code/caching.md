@@ -1,7 +1,3 @@
-> **Reference for the `sdcorejs-nextjs` orchestrator.** Loaded on demand when the
-> confirmed plan routes a step here. Not a standalone skill — the orchestrator reads this file via
-> its dispatch table. Sibling reference packs live in the same dir; track-level refs under `_refs/nextjs/build-website/`.
-
 # Build Website — Caching Strategy
 
 ## Purpose
@@ -21,7 +17,7 @@ For a landing site, **ISR 30 min** is the standard recommendation because:
 - **Standard everywhere**: Aligns with Vercel's official recommendation for landing pages and matches industry baselines.
 - **One knob**: Same number on every page = predictable, easy to reason about, easy to scale up/down later.
 
-When `caching` is approved, pass it to `renderNextConfig(profile, approvedFeatures)`. On Next.js 16 this emits `cacheComponents: true`, which enables the `'use cache'` directive and stable `cacheLife` API. Both the basic and i18n profiles can opt into caching. Use [the public page template](_refs/nextjs/build-website/templates/cached-page.tsx) for a cacheable page and replace its content with the approved page composition. A page with mixed data can instead apply this directive inside its public content loader.
+When `caching` is approved, pass it to `renderNextConfig(profile, approvedFeatures)`. On Next.js 16 this emits `cacheComponents: true`, which enables the `'use cache'` directive and stable `cacheLife` API. Both the basic and i18n profiles can opt into caching. Use [the public page template](../templates/cached-page.tsx) for a cacheable page and replace its content with the approved page composition. A page with mixed data can instead apply this directive inside its public content loader.
 
 The template uses 1800 seconds for both the revalidation interval and the client stale time. Choose the policy for each approved cached scope. Keep request-specific work outside that scope. See the [Next.js cache directive contract](https://nextjs.org/docs/app/api-reference/directives/use-cache).
 

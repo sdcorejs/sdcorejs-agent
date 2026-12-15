@@ -11,6 +11,21 @@ metadata:
 
 
 # 03 - Plan
+
+## Worked example
+
+**Request** — “Plan the approved change to make an export resumable.”
+
+**Expected response** — Bind the approved inputs. Put the cursor contract before persistence and UI work. Give each task an owner, allowed files, dependencies, acceptance checks and the command that proves them. Include resume after interruption and duplicate-page tests.
+
+### Related requests
+
+- “Break the payment work into steps.” If no approved inputs exist, identify the missing spec decision before offering an executable plan.
+- “Update the plan for the new API version.” Locate affected tasks and consumer checks. Preserve the approved snapshot and submit the revision for approval.
+
+### Troubleshooting
+
+If two tasks both own the same migration, assign a single owner and order the consumers. If the required architecture decision is missing, return that dependency to architecture and defer affected tasks instead of inventing a schema.
 Read `../_refs/shared/session-authority.md` before classification or any approval/finish
 transition. Reuse scoped session authority; preserve unresolved risk decisions.
 
@@ -92,6 +107,13 @@ Keep the approved spec as the `what`, `why`, constraints, and acceptance source
 of truth. The plan references its path/hash and carries only the short scope
 delta needed to explain the `how`, order, commands, and file-level changes; it
 must not copy the full spec body.
+
+For affected controls, carry the `../_refs/shared/ui-reuse.md` mapping, public
+entry and behavior checks. Include `ui-reuse` on relevant UI targets.
+
+For example, pair a shared selector change with a caller test for
+clearing the value. If the installed version lacks that event, resolve
+the contract before scheduling the dependent edit.
 
 For visible changes, use `../_refs/shared/ui-self-review.md` to plan the affected
 tasks, screens, states and fixtures on the relevant validation rows.

@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-repair-loop
-description: Bounded owner-scoped repair workflow for selected findings from sdcorejs-review, external human/PR/agent feedback, sdcorejs-ship, supported implementation tracks, simplify output, and product/design/test/documentation/workflow artifacts. Verifies claims, authority, and evidence, repairs within registry-supported scope, re-runs source-specific validation, and escalates at the attempt cap. Runtime-localized.
+description: Use when asked to fix selected review findings, resolve PR feedback or repair a verified failure from a ship gate, skill or project artifact. Covers code, documentation, product, design and test corrections with scoped write authority. Review-only requests stay read-only. Diagnose an unexplained failing test with sdcorejs-debug.
 allowed-tools: Agent, AskUserQuestion, Bash, Edit, Glob, Grep, Read, TodoWrite, Write
 metadata:
   author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
@@ -13,6 +13,21 @@ metadata:
 
 # Repair Loop
 
+## Worked example
+
+**Request** — “Repair the selected finding about duplicate invoice submissions. Leave the rest of the review untouched.”
+
+**Expected response** — Bind the finding, actor, revision and authorized scope. Reproduce the double submission at the public caller. For a valid authorized finding, change the owning path, rerun the rapid-click and retry cases, then report the evidence and remaining findings to the reviewer.
+
+### Related requests
+
+- “The reviewer says the count ignores archived orders.” If current acceptance criteria exclude archives and a test proves it, cite the criterion and test. Record technical disagreement and leave the code unchanged.
+- “Fix the selected stale documentation link.” Check the current anchor and authorized document. Update only the affected reference, then resolve the resulting link and return the checked location.
+
+### Troubleshooting
+
+If the cited handler changed, inspect the current caller and classify stale feedback before any edit. If a fix requires a broader API change, pause for that decision. At the attempt limit return the failure evidence and stop.
+
 
 Read `../../_refs/shared/session-authority.md` before classification or any approval/finish
 transition. Reuse scoped session authority; preserve unresolved risk decisions.
@@ -22,7 +37,7 @@ transition. Reuse scoped session authority; preserve unresolved risk decisions.
 Read `../../_refs/shared/runtime-protocols.md` and load only the references needed by
 the scoped finding.
 
-Thin dispatch skill for applying findings and re-verifying them. The detailed loop lives in `../../_refs/orchestration/tail/repair-loop.md`.
+Route verified findings to the responsible owner and recheck each repair. The detailed loop lives in `../../_refs/orchestration/tail/repair-loop.md`.
 
 Resolve supported tracks from `../../_refs/shared/system-registry.json`; do not keep a
 framework-only enum. Validate every repair with

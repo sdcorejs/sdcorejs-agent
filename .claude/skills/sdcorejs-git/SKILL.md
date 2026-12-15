@@ -13,9 +13,20 @@ metadata:
 
 # Git
 
-Read `../../_refs/shared/git-disposition.md` and `../../_refs/shared/session-authority.md`
-before artifact handoff. Keep acceptance disposition separate from hygiene.
+## Worked example
+
+**Request** — “Commit the verified invoice fix only. Keep my unrelated drafts local.”
+
+**Expected response** — Check the repository, branch and matching ship receipt. Compare the authorized path list with the worktree and index. If only the approved fix and required artifacts are ready, inspect their exact staged diff, create the scoped commit and report its ID. Leave push and publication untouched.
+
+### Troubleshooting
+
+If an unrelated file is already staged, pause and identify the conflict. Preserve the index and ask how to isolate the changes. If the revision moved, obtain renewed verification before creating the artifact.
+
+Read `../../_refs/shared/git-disposition.md` and `../../_refs/shared/session-authority.md` before artifact handoff. Keep acceptance disposition separate from hygiene.
 After Git artifacts or observed merge, invoke read-only `sdcorejs-cleanup (lifecycle-assess)`; carry its pending-merge/verified assessment without new Git authority.
+
+For GitLab, route a merge response or later observation through `recoverGitLabMerges` in `../../_refs/cleanup/resource-lifecycle.mjs`. Reload the MR, pipeline and target before assessment, including after a timeout. A remote merge fires no local Git hook.
 
 ## Purpose
 
@@ -30,8 +41,7 @@ One skill for Git artifacts:
 Readiness and final delivery gates live in `sdcorejs-ship`.
 
 `sdcorejs-git` creates artifacts only. It is not the readiness gate, it must not
-repair source files, and it must not create commits, pushes, or PRs as a
-substitute for verification.
+repair source files, and it must not create commits, pushes, or PRs as a substitute for verification.
 
 ## Shared Protocols
 
@@ -54,28 +64,21 @@ If multiple modes match, choose the narrowest explicit artifact request:
 delivery, dependency updates, release readiness, and "is this ready" belong to
 `sdcorejs-ship`.
 
-An explicit worktree/isolation request is not an artifact mode. Forward it to
-the canonical `workspace.isolate` owner in
+An explicit worktree/isolation request is not an artifact mode. Forward it to the canonical `workspace.isolate` owner in
 `../../_refs/orchestration/workspace-isolation.md`, then return the resulting
-workspace identity to the execution caller. Do not perform commit, PR, push, or
-changelog or tag work during that handoff.
+workspace identity to the execution caller. Do not perform commit, PR, push, or changelog or tag work during that handoff.
 
 ## Mode Precedence Guard
 
 Before any artifact mode, classify the user's intent.
 
-Delegate to `sdcorejs-ship` first when the prompt includes readiness or delivery
-intent such as ship, ready, done, push, merge, release, create PR, open PR,
-submit PR, or ready to merge and current ship evidence is missing or stale for
+Delegate to `sdcorejs-ship` first when the prompt includes readiness or delivery intent such as ship, ready, done, push, merge, release, create PR, open PR, submit PR, or ready to merge and current ship evidence is missing or stale for
 the current `HEAD` or diff.
 
-Use the shared Git disposition table for every artifact action. Artifact-only
-intent is authorization for that action, not an exemption from read-only hygiene
-or artifact closure. Verified delivery consumes current Ship evidence; explicit
-acceptance deferral permits only the table's local/draft actions with a risk note.
+Use the shared Git disposition table for every artifact action. Artifact-only intent is authorization for that action, not an exemption from read-only hygiene
+or artifact closure. Verified delivery consumes current Ship evidence; explicit acceptance deferral permits only the table's local/draft actions with a risk note.
 
-When `ship_context` is available, consume it before artifact creation. Git
-handoff is allowed only when `ship_context.git_handoff_allowed` is true, the
+When `ship_context` is available, consume it before artifact creation. Git handoff is allowed only when `ship_context.git_handoff_allowed` is true, the
 `associated_HEAD_or_diff` matches the current `HEAD` or dirty diff,
 `writes_after_branch_ready` is empty, and `branch_ready_evidence` is current.
 For governed-plan delivery, missing, blocked, deferred, or stale convergence always refuses handoff; so does unreceipted, vacuous, or plan-mismatched convergence.
@@ -83,8 +86,7 @@ When cleanup occurred, pass the exact runtime `cleanup`, mapped `evidence`, and
 `branch_ready_cleanup_receipt_ids` to repository closure. Apply and restore have
 separate sealed event identities; stale or unverified cleanup blocks staging.
 
-Do not create commits, pushes, or PRs as a substitute for verification. If the
-prompt is delivery-oriented and evidence is absent or stale, stop and delegate:
+Do not create commits, pushes, or PRs as a substitute for verification. If the prompt is delivery-oriented and evidence is absent or stale, stop and delegate:
 "Run `sdcorejs-ship` first so verify-before-done and branch-ready evidence can
 be tied to the current `HEAD` or diff."
 
@@ -100,13 +102,13 @@ be tied to the current `HEAD` or diff."
 
 Run relevant read-only checks first:
 
-```bash
-git rev-parse --show-toplevel
-git branch --show-current
-git rev-parse HEAD
-git status --short
-git remote -v
-```
+| Read-only check | Evidence to collect |
+|---|---|
+| `git rev-parse --show-toplevel` | Check the repository against the requested owner. |
+| `git branch --show-current` | Identify the branch or check for a detached HEAD. |
+| `git rev-parse HEAD` | Pin the revision for this comparison. |
+| `git status --short` | Separate existing edits from the current work. |
+| `git remote -v` | Verify the destination and redact any embedded credentials. |
 
 Protected branches are hard stops for commit, PR, and push modes:
 
@@ -118,9 +120,7 @@ Protected branches are hard stops for commit, PR, and push modes:
 - `release/*`
 - any repo- or user-named protected branch convention
 
-Never commit directly from main, master, trunk, production, stable, or
-release/* by default. Never create a PR directly from those branches. Do not ask
-the user whether to continue directly on a protected branch.
+Never commit directly from main, master, trunk, production, stable, or release/* by default. Never create a PR directly from those branches. Do not ask the user whether to continue directly on a protected branch.
 
 Offer only safe choices:
 
@@ -152,11 +152,11 @@ Rules:
 
 Run this read-only workflow before staging, commit, or any push:
 
-```bash
-git status --short -- .sdcorejs
-git diff --name-status -- .sdcorejs
-git diff --cached --name-status -- .sdcorejs
-```
+| Read-only check | Evidence to collect |
+|---|---|
+| `git status --short -- .sdcorejs` | Identify pending project records. |
+| `git diff --name-status -- .sdcorejs` | Locate unstaged artifact changes. |
+| `git diff --cached --name-status -- .sdcorejs` | Check which records are already staged. |
 
 Use `../../_refs/shared/artifact-lifecycle.md` as the normative contract. When the
 mirrored helper is available, the following produces a deterministic
@@ -286,15 +286,15 @@ session state.
 
 1. Inspect:
 
-```bash
-git branch --show-current
-git rev-parse HEAD
-git status --short
-git diff --stat
-git diff --staged --stat
-git diff --staged --name-status
-git log -5 --oneline
-```
+| Read-only check | Evidence to collect |
+|---|---|
+| `git branch --show-current` | Identify the branch or check for a detached HEAD. |
+| `git rev-parse HEAD` | Pin the revision for this comparison. |
+| `git status --short` | Separate existing edits from the current work. |
+| `git diff --stat` | Compare unstaged scope with the request. |
+| `git diff --staged --stat` | Measure the staged changes. |
+| `git diff --staged --name-status` | Check each staged path and change type. |
+| `git log -5 --oneline` | Check recent subject conventions. |
 
 2. Apply the protected branch hard stop before staging or committing.
 3. Run the secret redaction protocol before printing diff details.

@@ -5,7 +5,7 @@ import {
   verifyDecisionCoverageApproval,
 } from './decision-coverage.mjs';
 import {
-  currentBrowserCaptures, evaluateUiSelfReview, appEvidenceFilter, validateUiReviewTargets,
+  currentBrowserCaptures, evaluateUiSelfReview, appEvidenceFilter, reconcilesUiReuse, validateUiReviewTargets,
   uiSurfaceFields as UI_SAMPLE_TEXT_FIELDS, uiFreshnessFields as UI_FRESHNESS_FIELDS,
   isUiText as oneLine, isUiObservation as observable, isUiFingerprint as uiFingerprint,
 } from './ui-self-review.mjs';
@@ -787,6 +787,9 @@ export function evaluateChangeUiSelfReview({ validation_map = [], test_evidence,
   const uiSignal = visual || ((browser || requireImpactClassification) && 'browser');
   const review = evaluateUiSelfReview({ planned, scope: current?.ui_self_review, reviews: test_evidence?.ui_self_review,
     current, changedPaths: changedPaths === undefined ? current?.changed_paths : changedPaths, uiSignal });
+  if (![current, test_evidence].every(p => reconcilesUiReuse(p, current, test_evidence?.ui_self_review))) {
+    review.blockers.push(issue('UI_REVIEW_SOURCE_UNVERIFIED', 'ui_reuse', 'Reconcile UI decisions with the current source audit.'));
+  }
   const handoffs = rows.flatMap(row => row?.ui_handoff ? [row.ui_handoff] : []);
   const isCurrent = record => UI_FRESHNESS_FIELDS.every(k => oneLine(current?.[k]) && record?.[k] === current[k]);
   if (!current?.ui_self_review?.targets?.length &&

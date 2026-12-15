@@ -140,9 +140,9 @@ Before writing formatter, validator, mapper, pipe helper, mock-data helper, pagi
 - Match each control to its supported binding, with one owner for the draft.
 - Define table columns with explicit type and width
 - Use server-side pagination when the collection API pages results.
-- Prioritize Core UI components first for all generated screens/forms/tables/actions
-- If a required UI piece has no Core UI equivalent, explicitly mark it as custom and warn developer in generation summary
-- Style utility-first per [`_refs/angular/styling.md`](../styling.md): put Core UI utility classes (`d-flex`, `gap-16`, `col-md-6`, `text-primary`, `T14M`, `rounded-8`) on templates; keep component `.scss` near-empty. Use Tailwind instead only if the consumer app ships it. Spacing/sizing is px-based 0–200 (multiples of 4). Custom `.scss` only when no utility fits — token-based (`var(--sd-*)`), with a `// why:`. Fetch the full class list on demand: `node _refs/angular/core-docs-fetch.mjs --print assets/STYLE-GUIDE`.
+- Preserve compatible project wrappers and compose installed Core UI for screens/forms/tables/actions
+- If no approved project owner or Core UI composition fits, explain the custom gap and risk in the generation summary.
+- Style utility-first per [`_refs/angular/styling.md`](../styling.md): put Core UI utility classes (`d-flex`, `gap-16`, `col-md-6`, `text-primary`, `T14M`, `rounded-8`) on templates; keep component `.scss` near-empty. Use Tailwind instead only if the consumer app ships it. Spacing/sizing is px-based 0–200 (multiples of 4). Custom `.scss` only when no utility fits — token-based (`var(--sd-*)`), with a `// why:`. Fetch the full class list on demand: `node _refs/angular/core-docs-fetch.mjs --cwd <target-project> --require-installed --exact-version --print assets/STYLE-GUIDE`.
 - Do not modify global CSS/SCSS during entity generation (`src/styles.scss` and shared global theme files are out of scope)
 - Attach the verified permission metadata to each protected action and exercise it via the active guard. A grouping route may have its own grant where the access policy requires it.
 - When module uses keyed permission configuration, add the matching `data.permissionKey` where an action permission is evaluated and keep it consistent inside the same module flow
@@ -196,7 +196,7 @@ Before writing formatter, validator, mapper, pipe helper, mock-data helper, pagi
   - a simple drawer with a few fields, no independent async region, and no child
     collection may remain one cohesive component with no facade/store.
 - Follow [routes.md](../templates/routes.md) for published URL segments, parameter names and the host mount. Bind CREATE, UPDATE and read-only DETAIL to the configured routes. Guard ID-based entries before activation and hand the typed result to the page. Embedded editors use the corresponding authorized open action.
-- If required UI is not available in Core UI, generate a custom UI skeleton instead of skipping:
+- If neither project controls nor installed Core UI can cover the requirement, generate a custom UI skeleton instead of skipping:
   - add `// CUSTOM_UI: <reason>` comment in component
   - render placeholder block for that UI area
   - render its actions disabled with a `<localized label>` hint that the action is not implemented yet (no alert calls or TODO tags)

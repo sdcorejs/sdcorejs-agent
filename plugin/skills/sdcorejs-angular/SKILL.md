@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-angular
-description: Angular Core UI executor for approved implementation in new or existing @sdcorejs/angular and @sd-angular/core apps, covering portal init, CRUD/list/detail/form/action scope, explicit technical prototypes, or approved migration. Optional admin/auth packs require approved scope. Bounded authorized fixes use the shared fast-fix policy. Do not use Core UI generation for plain Angular apps or non-trivial work without verified scope; route those through the governed workflow first. Runtime-localized.
+description: Use for approved Core UI work in @sdcorejs/angular or @sd-angular/core apps, portal setup, CRUD, forms, prototypes and migrations. Exclude plain Angular. Admin and auth require approval.
 allowed-tools: AskUserQuestion, Bash, Edit, Glob, Grep, Read, TodoWrite, WebFetch, Write
 metadata:
   author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
@@ -12,6 +12,21 @@ metadata:
 
 
 # 07 — Write Code (Orchestrator)
+
+## Worked example
+
+**Request** — “Add a secondary export action beside the existing primary action on the approved Orders screen.”
+
+**Expected response** — Inspect the installed Core UI exports, declarations and a peer screen. If the pinned version supports projected actions, reuse the existing button and its item projection. Keep the primary click direct. Test keyboard access, disabled state and the original permission check.
+
+### Related requests
+
+- “Build a plain Angular page.” Check dependencies and a nearby page first. A plain Angular project without Core UI stays on its existing library. Describe any feature gap before introducing a package.
+- “Fix one misaligned label.” Inspect the local field layout and theme spacing. A small styling request does not authorize rebuilding the form.
+
+### Troubleshooting
+
+If declarations disagree with the peer, compare their package versions and public exports. Report the exact missing capability. Use a verified local fallback or request a dependency decision. Never suggest an unverified input or event name.
 
 ## Approval preflight — first action, fail closed
 
@@ -90,10 +105,23 @@ For direct and planned UI work, apply `../../_refs/shared/ui-self-review.md` bef
 editing. Use `../../_refs/shared/ui-implementation-brief.md` to plan the first runnable
 change, then exercise that change in the browser.
 
+Apply `../../_refs/shared/ui-reuse.md` to project wrappers first. Check projected
+children and services in the installed Core declarations.
+
+For example, compare a flat mockup with a visible primary action and
+projected secondary items for infrequent commands. Explain which fits
+frequency and keyboard access. Preserve any explicit design constraint.
+Verify the editor's read-only flag and content input separately. When docs
+are offline, inspect pinned exports, declarations and a local caller or
+story. Keep search terms separate from confirmed API names. Omit guessed
+bindings and identify missing evidence. Use only names from actual project
+evidence in proposed code. A visual mockup alone does not mandate a particular
+component, literal styles or three equally prominent commands.
+
 In a Core app, before the first edit, read the action's handler and state
 owner. Search the installed package by capability, then open the matching
 public declaration. On a miss, retry with a public subpath. Follow the
-[Core-first policy](../../_refs/angular/write-code/input-analysis.md#core-first-implementation-policy).
+[Core-first policy](references/angular/write-code/input-analysis.md#core-first-implementation-policy).
 Wire the first working slice through that owner, preserving its callers and
 Angular bootstrap. Exercise the action and read back the result, including
 after reload when it must persist.
@@ -127,23 +155,23 @@ For each scope item in the approved plan dispatched by
 
 | Scope item | Reference pack to read |
 |---|---|
-| New portal (no existing project yet) | [`../../_refs/angular/write-code/init-portal.md`](../../_refs/angular/write-code/init-portal.md) (template baseline; run FIRST before any module work) |
-| Approved admin/auth/account/role/permission scope only | [`../../_refs/angular/write-code/admin-screens.md`](../../_refs/angular/write-code/admin-screens.md) (conditional; never a portal default) |
-| New module (`src/libs/<module>/`) | [`../../_refs/angular/write-code/init-module.md`](../../_refs/angular/write-code/init-module.md) |
-| New entity with full CRUD (domain/data contracts + data-access services and justified collaborators + routes/page containers + architecture-derived feature components) | [`../../_refs/angular/write-code/init-entity.md`](../../_refs/angular/write-code/init-entity.md) |
-| Shared frontend architecture preflight before non-trivial UI generation | [`../../_refs/shared/frontend-architecture.md`](../../_refs/shared/frontend-architecture.md) |
-| Image/PRD/UI reuse preflight before UI-affecting work | [`../../_refs/angular/write-code/input-analysis.md`](../../_refs/angular/write-code/input-analysis.md) |
-| Explicitly approved `technical-prototype` profile | [`../../_refs/angular/write-code/po-ba-prototype.md`](../../_refs/angular/write-code/po-ba-prototype.md) |
-| Mock API/OpenAPI/Postman/cURL contract to UI/service mapping | [`../../_refs/angular/write-code/mock-api-input.md`](../../_refs/angular/write-code/mock-api-input.md) |
-| Entity/model/service reuse preflight before generating or extending entity contracts | [`../../_refs/angular/write-code/reuse-existing-entities.md`](../../_refs/angular/write-code/reuse-existing-entities.md) |
-| List and collection query | [`../../_refs/angular/templates/list.md`](../../_refs/angular/templates/list.md) |
-| Create a new record | [`../../_refs/angular/templates/create.md`](../../_refs/angular/templates/create.md) |
-| Read-only record view and parent detail-scoped child CRUD | [`../../_refs/angular/templates/detail.md`](../../_refs/angular/templates/detail.md) |
-| Update an existing record | [`../../_refs/angular/templates/update.md`](../../_refs/angular/templates/update.md) |
-| Route declarations, permissions, record guards and status redirects | [`../../_refs/angular/templates/routes.md`](../../_refs/angular/templates/routes.md) |
-| Entity models, DTOs and request types | [`../../_refs/angular/templates/model.md`](../../_refs/angular/templates/model.md) |
-| Entity service and transport mapping | [`../../_refs/angular/templates/service.md`](../../_refs/angular/templates/service.md) |
-| Action buttons — workflow transitions, bulk operations, custom side-effects (export, re-sync, etc.) | [`../../_refs/angular/write-code/actions.md`](../../_refs/angular/write-code/actions.md) |
+| New portal (no existing project yet) | [`../../_refs/angular/write-code/init-portal.md`](references/angular/write-code/init-portal.md) (template baseline; run FIRST before any module work) |
+| Approved admin/auth/account/role/permission scope only | [`../../_refs/angular/write-code/admin-screens.md`](references/angular/write-code/admin-screens.md) (conditional; never a portal default) |
+| New module (`src/libs/<module>/`) | [`../../_refs/angular/write-code/init-module.md`](references/angular/write-code/init-module.md) |
+| New entity with full CRUD (domain/data contracts + data-access services and justified collaborators + routes/page containers + architecture-derived feature components) | [`../../_refs/angular/write-code/init-entity.md`](references/angular/write-code/init-entity.md) |
+| Shared frontend architecture preflight before non-trivial UI generation | [`../../_refs/shared/frontend-architecture.md`](references/shared/frontend-architecture.md) |
+| Image/PRD/UI reuse preflight before UI-affecting work | [`../../_refs/angular/write-code/input-analysis.md`](references/angular/write-code/input-analysis.md) |
+| Explicitly approved `technical-prototype` profile | [`../../_refs/angular/write-code/po-ba-prototype.md`](references/angular/write-code/po-ba-prototype.md) |
+| Mock API/OpenAPI/Postman/cURL contract to UI/service mapping | [`../../_refs/angular/write-code/mock-api-input.md`](references/angular/write-code/mock-api-input.md) |
+| Entity/model/service reuse preflight before generating or extending entity contracts | [`../../_refs/angular/write-code/reuse-existing-entities.md`](references/angular/write-code/reuse-existing-entities.md) |
+| List and collection query | [`../../_refs/angular/templates/list.md`](references/angular/templates/list.md) |
+| Create a new record | [`../../_refs/angular/templates/create.md`](references/angular/templates/create.md) |
+| Read-only record view and parent detail-scoped child CRUD | [`../../_refs/angular/templates/detail.md`](references/angular/templates/detail.md) |
+| Update an existing record | [`../../_refs/angular/templates/update.md`](references/angular/templates/update.md) |
+| Route declarations, permissions, record guards and status redirects | [`../../_refs/angular/templates/routes.md`](references/angular/templates/routes.md) |
+| Entity models, DTOs and request types | [`../../_refs/angular/templates/model.md`](references/angular/templates/model.md) |
+| Entity service and transport mapping | [`../../_refs/angular/templates/service.md`](references/angular/templates/service.md) |
+| Action buttons — workflow transitions, bulk operations, custom side-effects (export, re-sync, etc.) | [`../../_refs/angular/write-code/actions.md`](references/angular/write-code/actions.md) |
 
 Read ON DEMAND only. Select the guide for the responsibility being changed. Use its evidence and verification steps to adapt the implementation to the target feature.
 

@@ -1,10 +1,25 @@
 ---
 name: sdcorejs-nextjs
-description: Next.js website code executor for approved site/module work with confirmed requirements and an explicit feature set. Use for approved bootstrap, theme, pages/sections, SEO/OG, i18n, caching/ISR, responsive, contact, analytics, CMS, or content-quality scope. Basic sites do not imply i18n or contact. Loads only approved reference packs; use sdcorejs-review for existing-site audits. Runs mandatory finish tail. Runtime-localized.
+description: Use for approved Next.js site bootstrap, theme, responsive pages and sections, SEO, caching/ISR, analytics or CMS. Basic sites omit i18n and contact unless approved. Route audits to sdcorejs-review.
 required-actions: artifact.read, artifact.write, context.pass, verification.run, progress.create, progress.update, user.choose, user.approve, web.fetch, visual.present
 ---
 
 # Build Website — Write Code Orchestrator
+
+## Worked example
+
+**Request** — “Add a sortable customer table with a per-row action menu in the approved App Router page.”
+
+**Expected response** — Keep data access in the existing server path. Use the project table and compose its action cell with the existing button and dropdown. Let the menu own its open state, focus return and Escape behavior. Verify sorting, permissions and hydration on the rendered page.
+
+### Related requests
+
+- “Add French metadata to the product route.” Resolve the current locale and canonical route in the server metadata path. Test alternates for both locales.
+- “Why does a client import break the build?” Send the concrete failure to Debug with the import trace. Keep the server-only dependency out of the browser bundle.
+
+### Troubleshooting
+
+For a hydration mismatch, compare server markup and the initial client render before changing the boundary. If a menu API is missing, verify the installed exports and inspect a peer before choosing a fallback. Avoid a second state machine.
 
 
 For unresolved visual decisions, apply `_refs/sdlc/visual-offer-policy.md`;
@@ -72,6 +87,15 @@ Before writing any helper, formatter, validator, mapper, paging/filter helper, r
 Run `node _refs/harness/check.mjs nextjs-execution --input site-execution.json` with the current workflow input. Use `nextjs-execution --help` on the same CLI for its JSON shape.
 
 ## Dispatch table
+
+Apply `_refs/shared/ui-reuse.md` to local UI exports, compound components,
+hooks and tokens within the appropriate Server/Client boundary.
+
+For example, render row commands through the shared table's cell API.
+Compose the existing trigger and menu. Confirm who owns open state,
+positioning, dismissal and focus before adding client code. Leave out
+duplicate state and document listeners. If the menu contract is unclear,
+inspect a working caller before building a fallback.
 
 For approved UI work, read `_refs/design/uiux/index.md` and select only the
 surface/topics being implemented. Load the material UI brief in `_refs/shared/ui-self-review.md`

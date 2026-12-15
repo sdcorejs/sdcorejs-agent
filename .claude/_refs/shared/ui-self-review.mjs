@@ -1,6 +1,8 @@
 import { realpathSync } from 'node:fs';
 import { normalize } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
+import { apiPath, routePath, coversUiChanges, uiReuseOutcome, validUiReuseHandoff } from './ui-reuse-policy.mjs';
 
 // The caller supplies observations from the running app and an independent final diff scope.
 export const uiSurfaceFields = ['screen', 'route', 'device', 'state'];
@@ -43,7 +45,7 @@ const fixtureExpectation = (fixture, checkpoint) => {
   return override ? override.expected : checkpoint.expected;
 };
 
-const sourceKinds = new Set(['core-reuse', 'css-scope']);
+const sourceKinds = new Set(['core-reuse', 'css-scope', 'ui-reuse']);
 const coreProfiles = new Set(['core-ui-angular', 'legacy-core-ui-angular']);
 export const isCoreUiProfile = profile => coreProfiles.has(profile);
 const point = (code, path, message) => ({ code, path, message });
@@ -85,8 +87,6 @@ export function validateUiReviewTargets(targets, path, seen = new Set()) {
 }
 
 const stylePath = /\.(?:css|scss|sass|less|styl)$/iu;
-const routePath = /(?:^|\/)(?:app\/(?:.*\/)?(?:page|layout)\.[jt]sx?|pages\/.+\.(?:[jt]sx?|vue|astro)|routes\/(?:.*\/)?\+page\.svelte)$/iu;
-const apiPath = /(?:^|\/)(?:pages\/api\/|app\/(?:.*\/)?route\.[jt]s$)/iu;
 const uiPath = /\.(?:html?|tsx|jsx|vue|svelte|astro|razor|xaml|cshtml)$|\.(?:component|view|screen)\.[jt]s$/iu;
 const auxiliaryPath = /(?:^|\/)(?:node_modules|__tests__|__fixtures__|fixtures|e2e|tests?|stories)(?:\/|$)|\.(?:test|spec|stories)\.[^.]+$/iu;
 const documentationRoot = /^(?:docs?|documentation)\//iu;
@@ -194,6 +194,19 @@ export function appEvidenceFilter(current, sourceRef) {
   };
 }
 
+// Interim decisions may evolve. At completion every supplied projection must match the final audit.
+export function reconcilesUiReuse(projection, current, reviews) {
+  if (projection?.ui_capabilities !== undefined &&
+      !isDeepStrictEqual(projection.ui_capabilities, current?.ui_capabilities)) return false;
+  const decision = projection?.ui_reuse;
+  if (decision === undefined) return true;
+  if (!validUiReuseHandoff(current?.ui_capabilities, decision) || !Array.isArray(reviews)) return false;
+  const audits = currentProof(reviews, current).filter(r => r.kind === 'source-review' && r.check_id === 'ui-reuse');
+  const audit = audits[0];
+  return audits.length === 1 && audit.fingerprint === decision.fingerprint && Array.isArray(audit.decisions) &&
+    decision.decisions.every(d => audit.decisions.some(actual => isDeepStrictEqual(actual, d)));
+}
+
 export function currentBrowserCaptures(current) {
   if (current?.ui_captures === undefined) return [];
   const manifest = projectUiCaptureManifest(current.ui_captures);
@@ -256,12 +269,14 @@ function reviewSample(target, fixture, records, captures) {
   return compareSample(target, fixture, record, observations);
 }
 
-function reviewSource(kind, records) {
+function reviewSource(kind, records, capabilities, changedPaths) {
   const path = 'ui_self_review.' + kind;
   const matches = records.filter(r => r.kind === 'source-review' && r.check_id === kind);
   const [record] = matches;
   if (matches.length !== 1 || !attributable(record) || !isUiText(record.source_ref) ||
-      !['pass', 'required-fix', 'unverified'].includes(record.outcome)) {
+      !['pass', 'required-fix', 'unverified'].includes(record.outcome) ||
+      (kind === 'ui-reuse' && (!coversUiChanges(capabilities,record,changedPaths) ||
+        uiReuseOutcome(capabilities, record) !== record.outcome))) {
     return { blockers: [point('UI_REVIEW_SOURCE_UNVERIFIED', path, 'requires one current redacted source audit with an attributable finding')] };
   }
   const result = { pass: 'PASS', 'required-fix': 'FAIL', unverified: 'UNVERIFIED' }[record.outcome];
@@ -287,6 +302,10 @@ export function evaluateUiSelfReview({
   const manifest = current?.ui_captures === undefined ? [] : projectUiCaptureManifest(current.ui_captures);
   if (!manifest) return invalid('UI_REVIEW_CAPTURE_UNVERIFIED', 'capture manifests require explicitly redacted observation values and references');
   const paths = inspectPaths(changedPaths);
+  const reuse = current?.ui_capabilities !== undefined || reviews.some(r => r.check_id === 'ui-reuse');
+  if (reuse && (!scope || scope.impact === 'none')) {
+    return invalid('UI_REVIEW_SCOPE_REQUIRED', 'Reconcile UI capability evidence with the affected controls.');
+  }
   if (scope === undefined) {
     if ((uiSignal && !(uiSignal === 'browser' && paths.onlyKnownNonVisual)) || paths.visible || planned.length || reviews.length) {
       return invalid('UI_REVIEW_SCOPE_REQUIRED', 'reconcile visible impact and targets against the actual change');
@@ -309,6 +328,7 @@ export function evaluateUiSelfReview({
   }
   const sourceKindsInScope = new Set([...(scope.source_checks ?? []), ...scope.targets.flatMap(t => t.source_checks ?? [])]);
   if (scope.impact !== 'none') {
+    if (reuse) sourceKindsInScope.add('ui-reuse');
     if (paths.style) sourceKindsInScope.add('css-scope');
     if (scope.impact === 'substantial' && coreProfiles.has(current?.stack_profile)) sourceKindsInScope.add('core-reuse');
   }
@@ -327,7 +347,7 @@ export function evaluateUiSelfReview({
     }
   }
   for (const k of sourceKindsInScope) {
-    const { blockers: issues, source } = reviewSource(k, records);
+    const { blockers: issues, source } = reviewSource(k, records, current?.ui_capabilities, changedPaths);
     blockers.push(...issues);
     if (source) source_checks.push(source);
   }

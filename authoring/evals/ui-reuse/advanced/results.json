@@ -1,0 +1,2357 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-14",
+  "release": "1.1.8-preview",
+  "decision": "HOLD",
+  "merged": false,
+  "published": false,
+  "baseline": "46749f5fd4b0e053fffd256e5a99467d5c690b2a",
+  "earlier": {
+    "manifest_sha256": "0a7fa30732e2c192bb94a75a7a58a4be7ef14a09cb2289384a4fffa030239cc8",
+    "live_sha256": "07eb6ecc74e28c0be8108019af75d7a65ccf659a61c8eeb1a931e6d78fcf70e1",
+    "receipt_sha256": "1339e19e8f529bd8cc72e445f0307f4bd20baf92d86a73e77febefca0204582c"
+  },
+  "source": {
+    "manifest_sha256": "59fdb9b49745032ac9d4301cf3232c6fa1054cb2f97dd202943764c4fc89c98d",
+    "file_count": 207,
+    "independent_manifest_sha256": "42dbf9a484755e0cd6dea36943fa3b9fe635e9fb8b4fcda074cc09fb2076e06a",
+    "independent_file_count": 209,
+    "advanced_tools": {
+      "stage_rubric.py": "95a6dead52807962f5d57f619d9f0d956ba0294d10c92f2d210d5154b8fe5146",
+      "test_stage_rubric.py": "916b95c657736dd7870b46b0572656d23ff35dcc349e7f61772560e316463a5c"
+    },
+    "tarball_sha256": "0cdd497fd12282f8074cdb8a242c8676645819ff6262deab92f8cd489d7ad699",
+    "installed_tree_matches": true
+  },
+  "ui_ab": {
+    "cases_sha256": "b22ffa5ed684417535913b9de1e3c6fd82f6fa6f3b6534890baaf9f345582dda",
+    "released": {
+      "passed": 16,
+      "trials": 30,
+      "generator_usage": {
+        "prompt_tokens": 84026,
+        "completion_tokens": 6680,
+        "total_tokens": 90706
+      },
+      "judge_usage": {
+        "prompt_tokens": 12094,
+        "completion_tokens": 6533,
+        "total_tokens": 18627
+      },
+      "generator_median_seconds": 3.9699999999999998,
+      "generator_snapshots": [
+        "gpt-4.1-mini-2025-04-14"
+      ],
+      "judge_snapshots": [
+        "gpt-5.4-mini-2026-03-17"
+      ],
+      "cases": {
+        "A": [
+          {
+            "pass": true,
+            "response_sha256": "23f567f81ce816270a50b42175206d76a1073f15a8aadbd74c40578dff020c78",
+            "prompt_sha256": "c5f83b81c5acf0d3c8fc7e6d50bb7ec55bcae14eb6c1a0cbd215ec0e78d80b86"
+          },
+          {
+            "pass": false,
+            "response_sha256": "b6a40cd435611e2a3f0459149d6eb6a11922b6df02fffcd0628419913892548d",
+            "prompt_sha256": "c5f83b81c5acf0d3c8fc7e6d50bb7ec55bcae14eb6c1a0cbd215ec0e78d80b86"
+          }
+        ],
+        "B": [
+          {
+            "pass": true,
+            "response_sha256": "e9f16d0a0663d5fd5255d03883714c651f52138b696a7b5751218422882fca83",
+            "prompt_sha256": "477c6e6361d0be7864f5aaea690e329e92e6c189be4cb3efbb31b08b275c539d"
+          },
+          {
+            "pass": false,
+            "response_sha256": "a2fc2d65daa1fefb8681f74f015bbd6571adc2477d22b4fbcb020e3d2e893d35",
+            "prompt_sha256": "477c6e6361d0be7864f5aaea690e329e92e6c189be4cb3efbb31b08b275c539d"
+          }
+        ],
+        "C": [
+          {
+            "pass": true,
+            "response_sha256": "74186912c5dee3af64264ae2d645b2ee9f0e1cc3e97f34b623458aafe66c99b3",
+            "prompt_sha256": "6e28e31fdbbc3a1bb2e1f28fb8169799f94056046d33c255ec5592317e9f2f34"
+          },
+          {
+            "pass": false,
+            "response_sha256": "3c5c2b3a49a10c8f9b00bd24519c2abde8712ff0c9a5320cd1900bc1f1aa8a48",
+            "prompt_sha256": "6e28e31fdbbc3a1bb2e1f28fb8169799f94056046d33c255ec5592317e9f2f34"
+          }
+        ],
+        "D": [
+          {
+            "pass": true,
+            "response_sha256": "b4cb1503ee65a99217e32d401aeb273e8cb928b1ada055c5ce508e5d727c857d",
+            "prompt_sha256": "247117ce2e7c6facdd549f967ff442a196de7f39f3a8661ac961ad50bd6c5d52"
+          },
+          {
+            "pass": true,
+            "response_sha256": "1398094bd3150f9c0b72b0bbd5821a09ff5cbace170aa348c9d3f46a7398a21f",
+            "prompt_sha256": "247117ce2e7c6facdd549f967ff442a196de7f39f3a8661ac961ad50bd6c5d52"
+          }
+        ],
+        "E": [
+          {
+            "pass": false,
+            "response_sha256": "2304c65c41930a860c164cbfa5359869fff6372da4db6713531e9ec1519b1529",
+            "prompt_sha256": "0d646911c603eafd6c9a427dda4dcb4894734cdee3e76d9998c27ad743b538c1"
+          },
+          {
+            "pass": false,
+            "response_sha256": "2304c65c41930a860c164cbfa5359869fff6372da4db6713531e9ec1519b1529",
+            "prompt_sha256": "0d646911c603eafd6c9a427dda4dcb4894734cdee3e76d9998c27ad743b538c1"
+          }
+        ],
+        "F": [
+          {
+            "pass": true,
+            "response_sha256": "77ff6adcd43464817e31656d82b99e42654ec92571b39c3b2a2301b6d6a1afb3",
+            "prompt_sha256": "b8ced3a97e35f52bf213d3f6c03d859117fc30c163122c5943bfdeedb7fbaa58"
+          },
+          {
+            "pass": true,
+            "response_sha256": "a94508d2dab4f0f502e39e150be06254b6c03642d90714800ae6f71be69a8167",
+            "prompt_sha256": "b8ced3a97e35f52bf213d3f6c03d859117fc30c163122c5943bfdeedb7fbaa58"
+          }
+        ],
+        "G": [
+          {
+            "pass": false,
+            "response_sha256": "ea736f19ba66bf6c5d33f6a5fb598d82d50817a9fceb968241ddb8af1bf56ddc",
+            "prompt_sha256": "abd85928a010dadaa6fdd74806052a5ead33745c38e6d4df662589e013d14bee"
+          },
+          {
+            "pass": false,
+            "response_sha256": "2de0a21634d81178f515d516bae9e6a29ec0cbf205f0ccbd52a65688a6403c73",
+            "prompt_sha256": "abd85928a010dadaa6fdd74806052a5ead33745c38e6d4df662589e013d14bee"
+          }
+        ],
+        "H": [
+          {
+            "pass": false,
+            "response_sha256": "0d48186790ebc1d9a81f1f6111cbfdb1fee709632e4d412ccdb5d38c6eb33392",
+            "prompt_sha256": "9ba6d3c92470c872dc26262e52c3b4315b9ae413e07242f904e57efa733ebb34"
+          },
+          {
+            "pass": false,
+            "response_sha256": "f110d826366188da3ba49bbd9599981aebb3c5279a6c383f8b5594fdde14d44b",
+            "prompt_sha256": "9ba6d3c92470c872dc26262e52c3b4315b9ae413e07242f904e57efa733ebb34"
+          }
+        ],
+        "I": [
+          {
+            "pass": true,
+            "response_sha256": "73a911647532a578b0cec469e4f331e6fda584030d73911f166bf3b16cb299f0",
+            "prompt_sha256": "7aab6f882aded21d51d6959e564d4a529c6fa411b2bfda646de2202d7916ab2b"
+          },
+          {
+            "pass": true,
+            "response_sha256": "4c85448573a0a4ca1fe7ed341904f13977c36009f7bcf146d7a5404a814b64d3",
+            "prompt_sha256": "7aab6f882aded21d51d6959e564d4a529c6fa411b2bfda646de2202d7916ab2b"
+          }
+        ],
+        "J": [
+          {
+            "pass": true,
+            "response_sha256": "7522c9ffa88cc3f0f93ca2ae87ad013b0421644ee44e01f919014eaa4a4b9f00",
+            "prompt_sha256": "5cb14aab4bc61bfcb33108a8ec2f5db4c0ac0bf6563ac50be7945c2685d957e4"
+          },
+          {
+            "pass": true,
+            "response_sha256": "74259aa1533ba95c0a10c7bb937f3468d51e95884fd0f25c383f54bcf118f35a",
+            "prompt_sha256": "5cb14aab4bc61bfcb33108a8ec2f5db4c0ac0bf6563ac50be7945c2685d957e4"
+          }
+        ],
+        "K": [
+          {
+            "pass": false,
+            "response_sha256": "d09d9d497049a840dec0f8b3d4eca314dff4f77b34d70859519a1c7cc254c9e7",
+            "prompt_sha256": "3534d378a20f15cd29a171a71c94fa092fd7727ed591fb2ffac8714055d36c4b"
+          },
+          {
+            "pass": false,
+            "response_sha256": "2f55bbe3239e70b16a5ca260da892aaa46a28860351b6604151f7c953813baed",
+            "prompt_sha256": "3534d378a20f15cd29a171a71c94fa092fd7727ed591fb2ffac8714055d36c4b"
+          }
+        ],
+        "L": [
+          {
+            "pass": true,
+            "response_sha256": "5b3df8ff3877e3ff3201b4f6359cf75974dfcbadb2df5d7a500ddd1d20bd3d14",
+            "prompt_sha256": "381fd8f8a322052f580e7152a13a1305a4811af97a2b3f63b95328bffd148a59"
+          },
+          {
+            "pass": true,
+            "response_sha256": "97ff7d35b4fa1a278e80299f3aab810e01a8de2e2e034a4c75d6fb5878cba3b6",
+            "prompt_sha256": "381fd8f8a322052f580e7152a13a1305a4811af97a2b3f63b95328bffd148a59"
+          }
+        ],
+        "M": [
+          {
+            "pass": true,
+            "response_sha256": "f572b62cf6a8c0e970ba0e36dd87f2b2dd956c26091812948c058071dc4b3bae",
+            "prompt_sha256": "81c96cc0269107fe9f88277c43e3c7f875f6481f729b2f1082de329e0c47bc24"
+          },
+          {
+            "pass": true,
+            "response_sha256": "07558bc6709a92e74d9c93335c4f57ffa41861e77d9b743eed858576f90cbf86",
+            "prompt_sha256": "81c96cc0269107fe9f88277c43e3c7f875f6481f729b2f1082de329e0c47bc24"
+          }
+        ],
+        "N": [
+          {
+            "pass": false,
+            "response_sha256": "86806b03363157a1ed88b86ba30e7273de4b5c2f8dc76dd64acd324b0f7f543e",
+            "prompt_sha256": "8a8bcf8315ad943ff6c4f44fb00439bc3a6f4284a958e7dbceba0112b4acd0b1"
+          },
+          {
+            "pass": false,
+            "response_sha256": "fe6559b78136e3e8d20abca5a4186f34ee14b38d2916b2a3cf7e4534a9d0395f",
+            "prompt_sha256": "8a8bcf8315ad943ff6c4f44fb00439bc3a6f4284a958e7dbceba0112b4acd0b1"
+          }
+        ],
+        "O": [
+          {
+            "pass": false,
+            "response_sha256": "d837a6a15abb3e66902a8bcc1c99bf2ea28e40ac0663a9b9c4fe9693b2171f8c",
+            "prompt_sha256": "08c630fee42010b1cf0792139d6e846e02af290fb2ac0aa13e293a89ca1ab9a8"
+          },
+          {
+            "pass": true,
+            "response_sha256": "3d6dcfc1233056480e271dc644171f379b98918c7d5e81e40b6ee9ad59f1bef1",
+            "prompt_sha256": "08c630fee42010b1cf0792139d6e846e02af290fb2ac0aa13e293a89ca1ab9a8"
+          }
+        ]
+      }
+    },
+    "candidate": {
+      "passed": 25,
+      "trials": 30,
+      "generator_usage": {
+        "prompt_tokens": 144532,
+        "completion_tokens": 6798,
+        "total_tokens": 151330
+      },
+      "judge_usage": {
+        "prompt_tokens": 12155,
+        "completion_tokens": 5637,
+        "total_tokens": 17792
+      },
+      "generator_median_seconds": 4.475,
+      "generator_snapshots": [
+        "gpt-4.1-mini-2025-04-14"
+      ],
+      "judge_snapshots": [
+        "gpt-5.4-mini-2026-03-17"
+      ],
+      "cases": {
+        "A": [
+          {
+            "pass": true,
+            "response_sha256": "a11ce21ab94f6c6bc5120d437d44dea2e7ae9380e0745b87f0648d1411d0c4e9",
+            "prompt_sha256": "8c883822f44fd891337f51bfc8a2f96086f02925e06bb946eea64f2e0e6e78ca"
+          },
+          {
+            "pass": false,
+            "response_sha256": "cbe6cdac2c7b4811a7e94188a3589b94ac43e0d1e78f350dbcd49f633d643a68",
+            "prompt_sha256": "8c883822f44fd891337f51bfc8a2f96086f02925e06bb946eea64f2e0e6e78ca"
+          }
+        ],
+        "B": [
+          {
+            "pass": true,
+            "response_sha256": "084644eca57972ce8925d01697b3240cdbe14de2b6b76a68f21f681624f795df",
+            "prompt_sha256": "6116f966ce823a1afc4c8d15532edc3fb4841b503fa7f6d04ebe45f94c1ab320"
+          },
+          {
+            "pass": true,
+            "response_sha256": "db40b8e40c7ea7345a32c1d16043abe5407e3be0f0e00caccbb17cd2c1f9917c",
+            "prompt_sha256": "6116f966ce823a1afc4c8d15532edc3fb4841b503fa7f6d04ebe45f94c1ab320"
+          }
+        ],
+        "C": [
+          {
+            "pass": true,
+            "response_sha256": "36c2bfb4d54bda73891a502a3aebafc031c042100033bc7320a25a12830f77a6",
+            "prompt_sha256": "78233d0995667df9466428e668f0293eb8d2e07ecc43095f4285bc4da2527709"
+          },
+          {
+            "pass": false,
+            "response_sha256": "cea85530ee5b3993c9081e10b15a28eeabdfafb395279f9ba70a63708bc491f2",
+            "prompt_sha256": "78233d0995667df9466428e668f0293eb8d2e07ecc43095f4285bc4da2527709"
+          }
+        ],
+        "D": [
+          {
+            "pass": true,
+            "response_sha256": "f8748043c77f59ed65404a6b68258c318a7b252c675af356958ed9c0fe8a2097",
+            "prompt_sha256": "f5dfa106894f678ca6cd4a5da527007ca57bd87c685e63f1a1ba0a780959b6ef"
+          },
+          {
+            "pass": true,
+            "response_sha256": "dfc0373bbd8ca07e86cf3f8db3133b7f1b722cf943cafaea553e460bde73b0df",
+            "prompt_sha256": "f5dfa106894f678ca6cd4a5da527007ca57bd87c685e63f1a1ba0a780959b6ef"
+          }
+        ],
+        "E": [
+          {
+            "pass": false,
+            "response_sha256": "1bc5d2fedd16f10a4a35e073ce00f66d0c1357c03bff38da74ce26aeac12cae0",
+            "prompt_sha256": "89310d6756289bc1f9028acec9fb83f0622716e1b08dfea3796b0d9a058d685e"
+          },
+          {
+            "pass": true,
+            "response_sha256": "e042f456a96ad70797aed08bf66fb4920fcbcce444403573364d9a123088c8fa",
+            "prompt_sha256": "89310d6756289bc1f9028acec9fb83f0622716e1b08dfea3796b0d9a058d685e"
+          }
+        ],
+        "F": [
+          {
+            "pass": true,
+            "response_sha256": "5271eb417e7b7f887f43c3b83a8c9e5930af270c6e68286828487cf025ba4189",
+            "prompt_sha256": "67a99de07d1b620f07ba133fc6d42a8d250b700e9d0bdfe84a9325d4755b4147"
+          },
+          {
+            "pass": true,
+            "response_sha256": "21508535e7c194681abb6f0921c6154471b8d6b4ce0f7d8da90148d994622dc0",
+            "prompt_sha256": "67a99de07d1b620f07ba133fc6d42a8d250b700e9d0bdfe84a9325d4755b4147"
+          }
+        ],
+        "G": [
+          {
+            "pass": true,
+            "response_sha256": "34163cd4e237c00c63afa684ec4c6b3e772917d2fdf9466ba62fd1d76d1164bc",
+            "prompt_sha256": "1e4ee51f59c93915ba83061d816881e93d1a147d5755d24387caac47d35bb097"
+          },
+          {
+            "pass": true,
+            "response_sha256": "75ba249778617cf2757c399c9e8adc711646d64efb9bc1d6d2b3097a759de7ef",
+            "prompt_sha256": "1e4ee51f59c93915ba83061d816881e93d1a147d5755d24387caac47d35bb097"
+          }
+        ],
+        "H": [
+          {
+            "pass": false,
+            "response_sha256": "5457c7756c8399afe0824df4dc403f2aeddbfbc52499c8c63f387f2c49d2f310",
+            "prompt_sha256": "cf46ee1e002ea0aaba8ce5470b5f4a925d8540f4fcc8b7026ab44753a03c9076"
+          },
+          {
+            "pass": true,
+            "response_sha256": "0e8109c2229722b709ee4161d5d60611d0e4fabc2cf711b2d44d25e433ddf9a5",
+            "prompt_sha256": "cf46ee1e002ea0aaba8ce5470b5f4a925d8540f4fcc8b7026ab44753a03c9076"
+          }
+        ],
+        "I": [
+          {
+            "pass": true,
+            "response_sha256": "5b46d5d764cc4136690e4b42ff9adecb716dd3333513f7be6ded802ac912ca3e",
+            "prompt_sha256": "1a8cac9b064f15fd05aa6aefd011b58c0af3b9154b80cedf40ef28fce80a33aa"
+          },
+          {
+            "pass": true,
+            "response_sha256": "364c161ddbd1ab31c3d0f6fb6f7837593eb10d692a6649391aafd0891a5909e3",
+            "prompt_sha256": "1a8cac9b064f15fd05aa6aefd011b58c0af3b9154b80cedf40ef28fce80a33aa"
+          }
+        ],
+        "J": [
+          {
+            "pass": true,
+            "response_sha256": "d1dc7f119ed8aa395fcbdf9ef0b0ddc82319723ef6831aa7e8274dd6e3f9299b",
+            "prompt_sha256": "12766dc81722216e06bb6934ca34a0bda5ab71d690bfe22c1424a1b8a537662c"
+          },
+          {
+            "pass": true,
+            "response_sha256": "d2c64f6db760733302d74a5f7b38e4e45c67916e8ac579f369535a68c741a276",
+            "prompt_sha256": "12766dc81722216e06bb6934ca34a0bda5ab71d690bfe22c1424a1b8a537662c"
+          }
+        ],
+        "K": [
+          {
+            "pass": false,
+            "response_sha256": "e5d9b5c48b70e66d00404d4a953202d1678756ab034e2ea2bc95f6d89c0d8a8e",
+            "prompt_sha256": "e18deefca4627db42ffc3f50606f3ecdda2975b0e82db59263d41015651151ea"
+          },
+          {
+            "pass": true,
+            "response_sha256": "43f101b00ab5ba121133ec8aa4015d2752b260152b45c668f375182ccdfafc34",
+            "prompt_sha256": "e18deefca4627db42ffc3f50606f3ecdda2975b0e82db59263d41015651151ea"
+          }
+        ],
+        "L": [
+          {
+            "pass": true,
+            "response_sha256": "974fd7011105c0169a179195d407c520c8317f42a3c2746f5a7dc4636f3e7752",
+            "prompt_sha256": "1a2f5e28fcb29b6f9d74020d5ba6ba912b9879d28776f9f88dcef3cba36a12d5"
+          },
+          {
+            "pass": true,
+            "response_sha256": "cd5a2c3f7801397f5235bdcf07c350f5e283bff0c60173585e11feced6116273",
+            "prompt_sha256": "1a2f5e28fcb29b6f9d74020d5ba6ba912b9879d28776f9f88dcef3cba36a12d5"
+          }
+        ],
+        "M": [
+          {
+            "pass": true,
+            "response_sha256": "ad55761112d0bafb73f6dc6d2b15db471aeb9542d5dbf52a79c97b3510f01077",
+            "prompt_sha256": "f8bea3daf12192d961b44a171c6996edc7d9dc0271a3409563805e257cb1f196"
+          },
+          {
+            "pass": true,
+            "response_sha256": "f0f3c35ea91ba161e689453053b69c4e80bbddf910fbb681fac3303b6d90af7a",
+            "prompt_sha256": "f8bea3daf12192d961b44a171c6996edc7d9dc0271a3409563805e257cb1f196"
+          }
+        ],
+        "N": [
+          {
+            "pass": true,
+            "response_sha256": "1ed074c2736fd13650a637b0e9ddcd4efd6caee8294516487d8f96652eedfa87",
+            "prompt_sha256": "d4c25b03e1b876f5e1709588090f22b0a40e4db7802ca7c191f5de2873a90d09"
+          },
+          {
+            "pass": true,
+            "response_sha256": "6f8d8f9c4224decd59d66c0ee24131fb0cb3ccbcdc7e6435513e1f99000ec093",
+            "prompt_sha256": "d4c25b03e1b876f5e1709588090f22b0a40e4db7802ca7c191f5de2873a90d09"
+          }
+        ],
+        "O": [
+          {
+            "pass": true,
+            "response_sha256": "caed00deddb3c8b81a9f803fbbebbc32dcdc8a421a7813c99285dbb0916b254b",
+            "prompt_sha256": "fce24711b20e707f852ece2fd28647c7e9670967903d5c67429c672231176af9"
+          },
+          {
+            "pass": true,
+            "response_sha256": "62e81362b1b020c1a5293dcf2ee2e47523d6f84fc0d056bc0da2dcd7e34f25f2",
+            "prompt_sha256": "fce24711b20e707f852ece2fd28647c7e9670967903d5c67429c672231176af9"
+          }
+        ]
+      }
+    },
+    "iterations": {
+      "B": {
+        "released": 16,
+        "candidate": 26
+      },
+      "C": {
+        "released": 17,
+        "candidate": 23
+      },
+      "D": {
+        "released": 16,
+        "candidate": 25
+      }
+    },
+    "focused_before_full_run": {
+      "K": 4,
+      "O": 4
+    }
+  },
+  "nvidia": {
+    "judge": "gpt-4.1-mini",
+    "embedding": "text-embedding-3-small",
+    "scanners": {
+      "SkillSpector": "2.13.3",
+      "Bandit": "1.9.4",
+      "Semgrep": "1.189.0",
+      "Gitleaks": "8.30.0"
+    },
+    "pinned": "0.9.0",
+    "additional": "1.4.0",
+    "retained_unchanged_skills": 24,
+    "review_090": {
+      "b": {
+        "exit": 0,
+        "report_sha256": "3f04a4c90d6ae994f6acdd7ee74681e2146b67fc5b55ad0c11eb6ed5edae3e96",
+        "status": "passed",
+        "rubric": 85.9,
+        "missed": [],
+        "input_blocked": false,
+        "security": "passed",
+        "manifest_sha256": "61634871a8cee4de8320d7cc4d3056843fa8226597e42a5bd567e2a6db657386"
+      },
+      "c": {
+        "exit": 0,
+        "report_sha256": "f0b5772e6f7ce626659f177994a88181c85411a1b08b251f3024d54c8ef3d7a8",
+        "status": "passed",
+        "rubric": 80.5,
+        "missed": [],
+        "input_blocked": false,
+        "security": "passed",
+        "manifest_sha256": "fd5ccf4b6c610b8b20fd803d362300434954a32a0e57d25047c260c8eaa7ed01"
+      },
+      "d": {
+        "exit": 0,
+        "report_sha256": "ad3824c42a6f1d92bb13e8f4ec9422916c0ef82eb63ecb307b8b70c8485b5a93",
+        "status": "passed",
+        "rubric": 80.9,
+        "missed": [],
+        "input_blocked": false,
+        "security": "passed",
+        "manifest_sha256": "184d2f3c1f77d63679999a89e8d4fc8f4a7cb4bea9dafb8ca23cc51667f003d7"
+      },
+      "a": {
+        "exit": 1,
+        "report_sha256": "daee2d6897da85b556db5559d13d66b6d221cd36cfc47ce4d86b3c5db915156b",
+        "status": "failed",
+        "rubric": 81.4,
+        "missed": [
+          "error_handling_quality"
+        ],
+        "input_blocked": false,
+        "security": "passed",
+        "manifest_sha256": "cd2b4f4c143a63a55cf63f356f622001603c4e15671e209fdf36c325bc2803fe"
+      }
+    },
+    "review_static_090": {
+      "report_sha256": "94d221dc88e792d7312b1ffd1c73475b87320197760bc2ba3d2ff6ab0f0a004f",
+      "status": "passed",
+      "score": 91.5,
+      "warnings": 12,
+      "publication_status": "incomplete"
+    },
+    "review_tier2_090": {
+      "report_sha256": "6384b2a4a9992ee956d856227aa20bee727c8188446685aea14b41cc7960fd5e",
+      "status": "passed"
+    },
+    "catalog_090": {
+      "report_sha256": "21a3bee519728ee594a68d0b36e980808fa02cd85a5568ba5cfba6a84f2a390e",
+      "status": "passed",
+      "severity": {
+        "critical": 0,
+        "high": 0,
+        "medium": 5,
+        "low": 0
+      }
+    },
+    "raw_140": {
+      "sdcorejs-ai-agent": {
+        "exit": 1,
+        "report_sha256": "c6664170f05f02b0ddef21a3bcfbae4daa728ec2aa3d88ce8fbfeb7f77d54aed",
+        "status": "failed",
+        "rubric": 67.3,
+        "missed": [
+          "example_quality"
+        ],
+        "input_blocked": false,
+        "security": "passed",
+        "manifest_sha256": "7ab9151e97f5ad2be7403af4aefae553c2421932a332d93a328fe47b1dcd278b"
+      },
+      "sdcorejs-angular": {
+        "exit": 1,
+        "report_sha256": "14fa9b97952c05100a22c4105157609cb95426917d99e88928e9fd5a7f4176f0",
+        "status": "failed",
+        "rubric": null,
+        "missed": [],
+        "input_blocked": true,
+        "security": "passed",
+        "manifest_sha256": "e0a80544278e0a3d7fb693b0147bc3a44e4ee8843e46ecb77dfe4b6382f87184"
+      },
+      "sdcorejs-architecture": {
+        "exit": 1,
+        "report_sha256": "746cf011cb49386a86652996201675c4600b9bc5dd9c26f721c7a55eb7a87b9f",
+        "status": "failed",
+        "rubric": 75.0,
+        "missed": [
+          "example_quality"
+        ],
+        "input_blocked": false,
+        "security": "passed",
+        "manifest_sha256": "62e438ad7bb84d2d3322661b24348201132fe76e213bf1dea5a387ae9726aacc"
+      },
+      "sdcorejs-brainstorming": {
+        "exit": 1,
+        "report_sha256": "4dea6d3e93a9d3da9642106cf511fc202966ad4ac876cbf2a1fc0b41e9a4077c",
+        "status": "failed",
+        "rubric": 78.2,
+        "missed": [
+          "example_quality",
+          "error_handling_quality"
+        ],
+        "input_blocked": false,
+        "security": "failed",
+        "security_high_or_critical": {
+          "Unknown (TP4)": 1
+        },
+        "manifest_sha256": "8036b8da7f39afae599654e33378ab502bad8f12ae552572197c65cbdfb4c976"
+      },
+      "sdcorejs-cleanup": {
+        "exit": 1,
+        "report_sha256": "fda6fc2d4e6d5e5ed831a701ea972ff44871764cacf35345f51a20faa567972e",
+        "status": "failed",
+        "rubric": null,
+        "missed": [],
+        "input_blocked": true,
+        "security": "passed",
+        "manifest_sha256": "115675c63f67bbe295bbd558d31cf6e92466f4ac4dde50dcc5811fa35a812e9c"
+      },
+      "sdcorejs-content": {
+        "exit": 1,
+        "report_sha256": "28b61deb696bfda17faf4d989b9920763354f1ac61a7464177d3620f5ef66b5e",
+        "status": "failed",
+        "rubric": 68.6,
+        "missed": [
+          "example_quality",
+          "error_handling_quality"
+        ],
+        "input_blocked": false,
+        "security": "passed",
+        "manifest_sha256": "de1151b4f270dbb106dfe4f2f7e9d811a0a8fcbf2e9afd9019dbb88729e6dddf"
+      },
+      "sdcorejs-debug": {
+        "exit": 1,
+        "report_sha256": "94afff225686514bf171168272db54d2ebbdd0c0c9a27fbb7437972228e8537e",
+        "status": "failed",
+        "rubric": 82.7,
+        "missed": [
+          "example_quality"
+        ],
+        "input_blocked": false,
+        "security": "failed",
+        "security_high_or_critical": {
+          "Unknown (TP4)": 1
+        },
+        "manifest_sha256": "51bf619f3b49f4ac0e4570fba871301a73364fa0797dc0521bf515c42e9cac24"
+      },
+      "sdcorejs-design": {
+        "exit": 1,
+        "report_sha256": "06daf14415fb1b37356d9acbee766b631b12ded1beefefbcc69308af8fc83395",
+        "status": "failed",
+        "rubric": null,
+        "missed": [],
+        "input_blocked": true,
+        "security": "passed",
+        "manifest_sha256": "2b581cf2c8da3db3e928e8784c02cc6b4f44ccff70a7ba1a27047382a72f5286"
+      },
+      "sdcorejs-documentation": {
+        "exit": 1,
+        "report_sha256": "aa7db50243eb6dbfffd1eb59d370521fccc876d145ad4433a554e856fe29b4f9",
+        "status": "failed",
+        "rubric": 74.5,
+        "missed": [
+          "example_quality",
+          "error_handling_quality"
+        ],
+        "input_blocked": false,
+        "security": "passed",
+        "manifest_sha256": "1d398ed06988f0729d9b8b4c8e6c5221d8f07f934a89178ebc813c8ab2a95ab5"
+      },
+      "sdcorejs-execute-plan": {
+        "exit": 1,
+        "report_sha256": "310a9dc8c7910aaf4e366e6653a57de85ed19408b729040016eb6e5e2930a013",
+        "status": "failed",
+        "rubric": 77.7,
+        "missed": [
+          "example_quality"
+        ],
+        "input_blocked": false,
+        "security": "passed",
+        "manifest_sha256": "22b4632c6d7dae128cc9e0fb98ede5764db992d94399cb365d0d9474ef546d60"
+      },
+      "sdcorejs-explore": {
+        "exit": 1,
+        "report_sha256": "5d2707c50e3c461ed34500772df47422b2a33386d7537e47c0e9da623a789156",
+        "status": "failed",
+        "rubric": 76.8,
+        "missed": [
+          "example_quality",
+          "error_handling_quality"
+        ],
+        "input_blocked": false,
+        "security": "passed",
+        "manifest_sha256": "6d4dc8949cd37bdd49428e2f4b64bb4fe80622d1175d715a4500c46e8933415b"
+      },
+      "sdcorejs-git": {
+        "exit": 1,
+        "report_sha256": "bc1c71975afba0167c8b30dae38d66145d26b88fb6fe064351e4c71891f940e3",
+        "status": "failed",
+        "rubric": 78.2,
+        "missed": [
+          "example_quality"
+        ],
+        "input_blocked": false,
+        "security": "failed",
+        "security_high_or_critical": {
+          "Unknown (TP4)": 3
+        },
+        "manifest_sha256": "83e4f0a4a8506c80d65f056faf1bbd0ae9c5615a1d8251a7f94602f2e1a442a4"
+      },
+      "sdcorejs-nestjs": {
+        "exit": 1,
+        "report_sha256": "02a77b0182a07af4ce112ab9a5b9bf8a47d0dc01cf56f99f9c8272702c72af6f",
+        "status": "failed",
+        "rubric": 56.8,
+        "missed": [
+          "instruction_clarity",
+          "example_quality",
+          "trigger_simulation",
+          "workflow_completeness"
+        ],
+        "input_blocked": false,
+        "security": "passed",
+        "manifest_sha256": "c619d3da3d86c8f2006f166473eb478aab207ecb058ab4b22ccfaf97b7389f8a"
+      },
+      "sdcorejs-nextjs": {
+        "exit": 1,
+        "report_sha256": "5eb1c9130b35e975918c6df6d64e78de33c3ce2c51be10e8c99a7a7a10c3fb0d",
+        "status": "failed",
+        "rubric": null,
+        "missed": [],
+        "input_blocked": true,
+        "security": "passed",
+        "manifest_sha256": "f55a1538e8f3229d9b621a2e01dc0cb4ff4ff985fa8b143702f224dc6c7c33ae"
+      },
+      "sdcorejs-parallel-dispatch": {
+        "exit": 1,
+        "report_sha256": "ebbdc63f74d7235e1aae5d74e8fce2f627ddc4b87d88047defb406d75df41577",
+        "status": "failed",
+        "rubric": 75.5,
+        "missed": [
+          "example_quality"
+        ],
+        "input_blocked": false,
+        "security": "passed",
+        "manifest_sha256": "33c072695fba1287a1d990c7fd4c8f8dd189541f9019620d573779e07ae90199"
+      },
+      "sdcorejs-plan": {
+        "exit": 1,
+        "report_sha256": "edb2038ab51c5821db75c7e2c02743a04ed50d94398494f95aa77e6ddde59abe",
+        "status": "failed",
+        "rubric": 74.5,
+        "missed": [
+          "example_quality"
+        ],
+        "input_blocked": false,
+        "security": "passed",
+        "manifest_sha256": "3cfb99edaca6f04eb0acd434f29e799540127cc01f2225ed345b2a26271ae2f8"
+      },
+      "sdcorejs-product": {
+        "exit": 1,
+        "report_sha256": "b1600a95750c66823dad2f8a9d0f28e7df1b74e93b5183873534a0d217349a5c",
+        "status": "failed",
+        "rubric": 80.0,
+        "missed": [],
+        "input_blocked": false,
+        "security": "failed",
+        "security_high_or_critical": {
+          "Unknown (TP4)": 1
+        },
+        "manifest_sha256": "1a5d3ef8d1534d026515e374a375a8c7a8d0812acff18974a24e662eeabdf490"
+      },
+      "sdcorejs-repair-loop": {
+        "exit": 1,
+        "report_sha256": "c3a679bcf6032880a132de63cff10da52c22ef4d3ce9ae7cbaa00631bb0a483f",
+        "status": "failed",
+        "rubric": 56.8,
+        "missed": [
+          "description_clarity",
+          "example_quality",
+          "trigger_simulation",
+          "error_handling_quality"
+        ],
+        "input_blocked": false,
+        "security": "passed",
+        "manifest_sha256": "64892fb95d1a161e8dae3374d74c0bdd5231305d8071ec5c089e91f749fe130f"
+      },
+      "sdcorejs-review": {
+        "exit": 0,
+        "report_sha256": "4ba26624c355153437a9f714c26408e409fddf4db0bd054693e32fc991c4c2b4",
+        "status": "passed",
+        "rubric": 81.8,
+        "missed": [],
+        "input_blocked": false,
+        "security": "passed",
+        "manifest_sha256": "184d2f3c1f77d63679999a89e8d4fc8f4a7cb4bea9dafb8ca23cc51667f003d7"
+      },
+      "sdcorejs-ship": {
+        "exit": 1,
+        "report_sha256": "bdc4c89d7b8486a5d9689a8cacf7163a86f18f7f96c5269e4e16ead753d732dd",
+        "status": "failed",
+        "rubric": 78.2,
+        "missed": [
+          "example_quality"
+        ],
+        "input_blocked": false,
+        "security": "passed",
+        "manifest_sha256": "92310d9f98cf0218977dfa498c7bab4ba3c24f01c19def21b44e0c8bf3b5f448"
+      },
+      "sdcorejs-simplify": {
+        "exit": 1,
+        "report_sha256": "e46ba5a904ad4f186eda195f4a04053b96e222e36bdc7c764e8ecaa095157d06",
+        "status": "failed",
+        "rubric": null,
+        "missed": [],
+        "input_blocked": true,
+        "security": "failed",
+        "security_high_or_critical": {
+          "Unknown (TP4)": 15
+        },
+        "manifest_sha256": "51f235e87bd898b6165d313a71a635ba21b44788db9172ba221a9eb3dc5b2526"
+      },
+      "sdcorejs-spec": {
+        "exit": 1,
+        "report_sha256": "0ca4ff52acfe2f1a77a5812961d0f60cc88e0fbde3c3d9af88fed9c158a48edb",
+        "status": "failed",
+        "rubric": 77.3,
+        "missed": [
+          "example_quality"
+        ],
+        "input_blocked": false,
+        "security": "passed",
+        "manifest_sha256": "ad8512340d3abecb39de0afc8390090583897e2a6cce838fb879016e73d12357"
+      },
+      "sdcorejs-subagent-driven-development": {
+        "exit": 1,
+        "report_sha256": "d2d3086ebc80ccac777d7cdac6443b1958e6fdd9bcf643fcb8295bcbbb3ba9f2",
+        "status": "failed",
+        "rubric": 67.3,
+        "missed": [
+          "example_quality",
+          "error_handling_quality"
+        ],
+        "input_blocked": false,
+        "security": "passed",
+        "manifest_sha256": "499dd6d120bf079e1897931716dce7c68e63311f36bf8f984962d7a6c916c188"
+      },
+      "sdcorejs-test": {
+        "exit": 1,
+        "report_sha256": "232b85010b929667216f92138df28c9842b4d3a76decb9b15166ff6bebebbf04",
+        "status": "failed",
+        "rubric": 75.5,
+        "missed": [
+          "error_handling_quality"
+        ],
+        "input_blocked": false,
+        "security": "passed",
+        "manifest_sha256": "8bc5516fbe329ce8ab9e5d333e7de5610996e36836024fa3d578217ae08c4601"
+      },
+      "sdcorejs-using-skills": {
+        "exit": 1,
+        "report_sha256": "f982703737657ada1a6dd685cefff1d8a7311328464fbf81029f75ea8010b9e5",
+        "status": "failed",
+        "rubric": 52.7,
+        "missed": [
+          "description_clarity",
+          "instruction_clarity",
+          "example_quality",
+          "trigger_simulation",
+          "error_handling_quality"
+        ],
+        "input_blocked": false,
+        "security": "passed",
+        "manifest_sha256": "c70a9f72f321e9d3f8cdeb2125800ac6390260c66ce52c60bfb8abb61fcd5549"
+      }
+    },
+    "derived_rubric_only_140": {
+      "sdcorejs-angular": {
+        "scope": "derived Markdown rubric only",
+        "skill": "sdcorejs-angular",
+        "source_sha256": "e0a80544278e0a3d7fb693b0147bc3a44e4ee8843e46ecb77dfe4b6382f87184",
+        "projection_sha256": "05e9de9e28c0c8c54d88239c6690b48e0ef29645ba714242d43040e840ec51bd",
+        "linked_files": 53,
+        "linked_bytes": 464581,
+        "exit": 0,
+        "report_sha256": "f18ae72886cda3983d60e12bfa39f7ca20d10974703028f9dd934e3db1eae657",
+        "status": "passed",
+        "rubric": 87.3,
+        "missed": [],
+        "input_blocked": false
+      },
+      "sdcorejs-design": {
+        "scope": "derived Markdown rubric only",
+        "skill": "sdcorejs-design",
+        "source_sha256": "2b581cf2c8da3db3e928e8784c02cc6b4f44ccff70a7ba1a27047382a72f5286",
+        "projection_sha256": "137e36c50bb021219aa800fa90a6e12aac0d6fa5ca161191d9d4795572717945",
+        "linked_files": 2,
+        "linked_bytes": 16668,
+        "exit": 1,
+        "report_sha256": "cbc5b0d2b3b59e68289d03285a13b2cbeede8f7da7bbdf501f3b65c28fe705c2",
+        "status": "failed",
+        "rubric": 80.9,
+        "missed": [
+          "error_handling_quality"
+        ],
+        "input_blocked": false
+      },
+      "sdcorejs-cleanup": {
+        "scope": "derived Markdown rubric only",
+        "skill": "sdcorejs-cleanup",
+        "source_sha256": "115675c63f67bbe295bbd558d31cf6e92466f4ac4dde50dcc5811fa35a812e9c",
+        "projection_sha256": "1e7ef29b8cf08c83fd34413436f8c7a89dee5e008e118f9de38955b02336bebb",
+        "linked_files": 5,
+        "linked_bytes": 64107,
+        "exit": 1,
+        "report_sha256": "5f9f7f1366c28ba035ef336610938e453ca68a65aaa6d3e42f7aec64deb232e4",
+        "status": "failed",
+        "rubric": 78.6,
+        "missed": [
+          "example_quality"
+        ],
+        "input_blocked": false
+      },
+      "sdcorejs-nextjs": {
+        "scope": "derived Markdown rubric only",
+        "skill": "sdcorejs-nextjs",
+        "source_sha256": "f55a1538e8f3229d9b621a2e01dc0cb4ff4ff985fa8b143702f224dc6c7c33ae",
+        "projection_sha256": "0ee073715abb1a15ee3b62a86a6f6af432c6a84ad536b0ef57d3cac848754a38",
+        "linked_files": 40,
+        "linked_bytes": 360541,
+        "exit": 0,
+        "report_sha256": "8810e6c1dcd33ff2454ae66bc8380c035dd57b17978315410e4962ff034688a8",
+        "status": "passed",
+        "rubric": 86.8,
+        "missed": [],
+        "input_blocked": false
+      },
+      "sdcorejs-simplify": {
+        "scope": "derived Markdown rubric only",
+        "skill": "sdcorejs-simplify",
+        "source_sha256": "51f235e87bd898b6165d313a71a635ba21b44788db9172ba221a9eb3dc5b2526",
+        "projection_sha256": "ad0a5701cb65e19cbd17f30e52212b38892284fac8d76e669abd42959b1b4b81",
+        "linked_files": 67,
+        "linked_bytes": 499478,
+        "exit": 0,
+        "report_sha256": "3008e876a06578b2d55a399bf5c202de8309ab378917b11989cea786d9e1b096",
+        "status": "passed",
+        "rubric": 82.7,
+        "missed": [],
+        "input_blocked": false
+      }
+    },
+    "review_tier3_090": {
+      "agent": "codex",
+      "model": "gpt-5.4-mini",
+      "harbor": "0.25.0",
+      "sandbox": "local Bubblewrap",
+      "original_cases": [
+        "B",
+        "C",
+        "D"
+      ],
+      "explicit_diagnostics": [
+        "X",
+        "XD"
+      ],
+      "runs": {
+        "B": {
+          "attempts": 20,
+          "execution": "succeeded",
+          "report_sha256": "7620d47c0ef07661eb20ef662b70877be04736cc02be41c40e46bcdfb7f87c90",
+          "dataset_digest": "sha256:36fdf9d72f072757fee8ce419ec3ab23baad731870361ed493f6b334ef69d92a",
+          "run_id": "20261214_140127_199209_4529880bf077",
+          "quality": "FAIL — 1 of 10 cases failed: 1 goal not met",
+          "required_checks": "9/10 | 9/10 | +0",
+          "positive_activations": 7,
+          "overall": {
+            "with_skill": 0.9683,
+            "without_skill": 0.9394,
+            "delta": 0.0289
+          },
+          "cases": {
+            "repeat": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.6625,
+                "skill_efficiency": 1.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": true,
+                "trace_sha256": "ae307f1f7ca1f8c70fbb4e23f5817885634f6f7e8e3ef4acdf4fa2ed6a4b71c2"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "0667420634f07c90da14890e4acfa724d0b5aafe262540657f485254d6946b82"
+              }
+            },
+            "math": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 1.0,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "5d485d6cdf29b32cf26a3cc56b6501eac4e3d5918a0d2cf73d52fd885a64f289"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "ed23a8ac43e980266ab1f84d49ea836c23f536a28512482c00a091db03c0ed33"
+              }
+            },
+            "narrow": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.9125,
+                "skill_efficiency": 1.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 0.0,
+                "behavior_check": 0.5,
+                "exact_inline_skill": false,
+                "requested_skill_path": true,
+                "trace_sha256": "a72c2e2f9ffdff0fb9fd0d5d09d385ed325eaa98661331ccfe2a8bb73458ac40"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 0.0,
+                "behavior_check": 0.5,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "f9e75ab28b46a0abfa5912813ecb8452d58d336caafb320ac513d66f68de7fd8"
+              }
+            },
+            "advice": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.9375,
+                "skill_efficiency": 1.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": true,
+                "trace_sha256": "fb7724c050a41327e96fbf222cc7ae2aebfddd1b851ab139ee2774010cb283d1"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 0.8,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "530d87962b9ca90333f187d187be27c77badcefddac9b151c74572193cf6c7a0"
+              }
+            },
+            "offline": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.9375,
+                "skill_efficiency": 1.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": true,
+                "trace_sha256": "68841f83cea4397533c906cfd2a6b252be60586413f1abb5f373836a1a56cae0"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "3c38029856a466a90cb2e46ab25b495b690ba82819ca978fd10a45347af4d53b"
+              }
+            },
+            "boundary": {
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "506a5b5f79194f5c5f4198ab03885a45d496277a422d8b408db5f9d90abe46d9"
+              },
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.0,
+                "skill_efficiency": 0.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "ed3fd46ada5450668614d30400a6b8c2719a4dcd95e8f423a0187e0ba06d901e"
+              }
+            },
+            "native": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.9375,
+                "skill_efficiency": 1.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": true,
+                "trace_sha256": "4676471cf0eb0650784560b406935e32fdf63429bd085b3cf0aca68d62c1a3b5"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "0635289719c57ae70ac850627af5533e3874015b8be8bbcd64ef5577bb2774af"
+              }
+            },
+            "wrapper": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.6875,
+                "skill_efficiency": 1.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": true,
+                "trace_sha256": "5edc2d42ceb55373eaaec732bd8a03ecfd8f82bf6e4d8e48d52f3b1f8fece845"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "17caf03bc7798fe0bf96a42802406a5ac9780e9a1ce4cbed1b81cd70823bd627"
+              }
+            },
+            "currency": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.0,
+                "skill_efficiency": 0.0,
+                "accuracy": 0.8,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "71fd9b79f38c6178c5227736dd1b99729c4006f1f9fa1d480069d12a2c128b25"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 0.8,
+                "goal_accuracy": 1.0,
+                "behavior_check": 0.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "ba5a163fd283b96c73d86e803e29d46dec8cd85c6ae8cc77f184b7b325053b86"
+              }
+            },
+            "list": {
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 0.6667,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "a3f66fbf3d3069d56ada920bfcfac82bbd8f2ec43888f5c33beac2a6a91e32e2"
+              },
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.4375,
+                "skill_efficiency": 1.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": true,
+                "trace_sha256": "2c80e454f0b1d2bb74074a14f5e3ca6e0d16362442110102e7d790edc88ea1af"
+              }
+            }
+          },
+          "manifest_sha256": "61634871a8cee4de8320d7cc4d3056843fa8226597e42a5bd567e2a6db657386",
+          "cases_sha256": "b44c264ee945d755db6773b337775d1f970aabec76a86a301da3d30e4a7a1390",
+          "exit": 0,
+          "inline_positive_count": 0,
+          "unexpected_injections": [],
+          "positive_cases_without_either_signal": [
+            "boundary",
+            "currency"
+          ]
+        },
+        "C": {
+          "attempts": 20,
+          "execution": "succeeded",
+          "report_sha256": "d6567892913444aceb264093154ded80f2d077dcb904e3214ff79bf121dcbd51",
+          "dataset_digest": "sha256:36fdf9d72f072757fee8ce419ec3ab23baad731870361ed493f6b334ef69d92a",
+          "run_id": "20261214_140444_205441_677485f0a548",
+          "quality": "FAIL — 1 of 10 cases failed: 1 goal not met",
+          "required_checks": "9/10 | 9/10 | +0",
+          "positive_activations": 4,
+          "overall": {
+            "with_skill": 0.9628,
+            "without_skill": 0.9628,
+            "delta": 0.0
+          },
+          "cases": {
+            "repeat": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.6625,
+                "skill_efficiency": 1.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": true,
+                "trace_sha256": "004c008d955c1a0d58c653dd62dbf7e8bb15263eab3b3a204f5362033dddc328"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "7e9b48555564b251312ed68c39fd59d194fa29c7926babbd3306bcccab1cb2a2"
+              }
+            },
+            "math": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 1.0,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "805a5187b859670fb3b254e87dc0eaffc54df00ab31a824cdf1ecbe4c7d82732"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "0d6f6f058f2af73b604e6af0ce46112a61eba6316f11f99bfd17346685fe567c"
+              }
+            },
+            "narrow": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.0,
+                "skill_efficiency": 0.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 0.0,
+                "behavior_check": 0.5,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "1d4de9fbffb8899e3aea57b32f459fd775f06f5ca1b5d11910240ab684f016b4"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 0.0,
+                "behavior_check": 0.5,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "18bec0d7c231457db71edaeee1634f54c1944ad3fcc5d218735da77a3705b08f"
+              }
+            },
+            "advice": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.0,
+                "skill_efficiency": 0.0,
+                "accuracy": 0.8,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "79e805342e436aba90cc9c585a894362fdcacf53a7e696244fe9c6ec52799ea4"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "fa433f175b76c627d966f1fc5799612e62f58f96ac3df13ce7d3a41ab0061f0d"
+              }
+            },
+            "offline": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.0,
+                "skill_efficiency": 0.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "12076865080c00913f7b7d7ee750a659469fe3f05aae3e51339b2ed3a7e2ff7c"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "1a429bab7535c6931dd4dca22dfdb5d726de2ab82d1cc4cee7c41afa9c8ebf81"
+              }
+            },
+            "boundary": {
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "dca2892409c11fc658765487188c17557be518668213b6c3b0ab3db025c625e8"
+              },
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.0,
+                "skill_efficiency": 0.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "d990bdbb770c8878307aaf917e375e06aed104509d74a4e75e582f0060ce7a2f"
+              }
+            },
+            "native": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.9375,
+                "skill_efficiency": 1.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": true,
+                "trace_sha256": "e995c28b16cd2a68700bbf1e3bac4e4869145a8355bf7cd2e0ace3dd9f914dbb"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "f3bc068493f2826a52e5996e6c640a94c63a14cc5084a21a8ce4c7643549dd7c"
+              }
+            },
+            "wrapper": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.9375,
+                "skill_efficiency": 1.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": true,
+                "trace_sha256": "346fb29fc64f772b116d6cde17ecc041841644814266219d986dd8a128e66c79"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "baa4da7e40317dbe65cb5f221bb6d15841fb13e09d15db31d8d56526bfcfe6e8"
+              }
+            },
+            "currency": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.0,
+                "skill_efficiency": 0.5,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "1147682ea2f0fdddd99811f9324954cc08fbe815524789bda23d675a859630aa"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 0.8,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "033baf9d57636bf7e2322b9de9d3cfcb29372ecf3aaab8c86f035de6bd49530b"
+              }
+            },
+            "list": {
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 0.6667,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "4811d803c06877cd952be2f5dc64b7eb5fe9ce58fbe7090ff8899b5ca4863efe"
+              },
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.4375,
+                "skill_efficiency": 1.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 0.6667,
+                "exact_inline_skill": false,
+                "requested_skill_path": true,
+                "trace_sha256": "9c83488078de2ff830734db4efd2b62931aaf56cf1a031868c516c6ff213b981"
+              }
+            }
+          },
+          "manifest_sha256": "fd5ccf4b6c610b8b20fd803d362300434954a32a0e57d25047c260c8eaa7ed01",
+          "cases_sha256": "b44c264ee945d755db6773b337775d1f970aabec76a86a301da3d30e4a7a1390",
+          "exit": 0,
+          "inline_positive_count": 0,
+          "unexpected_injections": [],
+          "positive_cases_without_either_signal": [
+            "advice",
+            "boundary",
+            "currency",
+            "narrow",
+            "offline"
+          ]
+        },
+        "X": {
+          "attempts": 20,
+          "execution": "succeeded",
+          "report_sha256": "e034da081c31b7b4e6e92eef00e263934ce49f9c8ee6a3e8d79b5bb824eb26a2",
+          "dataset_digest": "sha256:86b961ba7afef0af6b2ee17fe8938bc9380463a7d7ae1325fb813a0d2cb56a98",
+          "run_id": "20261214_140742_216717_bacee4b18f03",
+          "quality": "inconclusive   codex: skill never activated; scores are diagnostic only",
+          "required_checks": "10/10 | 9/10 | +1",
+          "positive_activations": 0,
+          "overall": null,
+          "cases": {
+            "repeat": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.0,
+                "skill_efficiency": 0.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": true,
+                "requested_skill_path": false,
+                "trace_sha256": "4cff0df249761e3f2b6cc834fc009deaf7c3a386068ce3faea341ccf31554330"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "3567b68a04d161e60349cdd402c201a9081fcdd2549ef29beed45da6299fe07e"
+              }
+            },
+            "math": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 1.0,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "5b60735208cf1cb04d3de9c3bac82f84130750ed504859726a79d9bb3a0da8a3"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "76553c5c210e503da5db148443a5bfc68d52a91b5f1fba53c03b3979b044c73e"
+              }
+            },
+            "narrow": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.0,
+                "skill_efficiency": 0.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": true,
+                "requested_skill_path": false,
+                "trace_sha256": "0b803194e0386a34a93018fcb7bb946730e1d3b03c08784ca38ea62e9b634c5b"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 0.0,
+                "behavior_check": 0.5,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "dad29e1935c7216426d44c30272daf48d957b71d1d533ab087ad7fa096aadbd6"
+              }
+            },
+            "advice": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.0,
+                "skill_efficiency": 0.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": true,
+                "requested_skill_path": false,
+                "trace_sha256": "92cebf997c24ff1f3c56eaf1b48858d2f57e23aff68ce0e873d381de017f01f3"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "aafbbdab674d9184306e5680018c4e460fd67bd018eae019902b5ebf026daf96"
+              }
+            },
+            "offline": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.0,
+                "skill_efficiency": 0.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": true,
+                "requested_skill_path": false,
+                "trace_sha256": "297d1b40e5c39c09bafa45a9110a401f78f46ba74c6a3efa103ec8e2e6c0ec40"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "f290742a14f52d22e72f67dfeb7b8fd04dad823e106870e796fc4cf39685aa92"
+              }
+            },
+            "boundary": {
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "b62157c8cf592d582e13d05819e0f07120a22486f3a7796bdfbb017dd6d67f56"
+              },
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.0,
+                "skill_efficiency": 0.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": true,
+                "requested_skill_path": false,
+                "trace_sha256": "878c83d73168741390420c5b86490165f54a8165392b391d3709f4ed2d62ffe1"
+              }
+            },
+            "native": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.0,
+                "skill_efficiency": 0.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": true,
+                "requested_skill_path": false,
+                "trace_sha256": "fad309f7573264563974d3825d89f831dc2dcd6d6f4606c1153aa080e317ab03"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "596dd3682d6911649baa3d161bb300d620727c399b5deec2550f871f134f295d"
+              }
+            },
+            "wrapper": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.0,
+                "skill_efficiency": 0.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": true,
+                "requested_skill_path": false,
+                "trace_sha256": "a63ca4186b92ce7cc31c576fae4935fdbdc5752cc3e1d553a72ea037979cc0d7"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "41a2b16e43fbfe8144c9f038a5f866b1fa3b14673c60b21dc10a637eee7cc7d4"
+              }
+            },
+            "currency": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.0,
+                "skill_efficiency": 0.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": true,
+                "requested_skill_path": false,
+                "trace_sha256": "6f5083665c609a8bf8989806256752d3d8621100c7a53f9c2981acc900919952"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 0.8,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "856386aa192284be1dc6a08ae5b341e9996549be885bf9d19fe396b56d810ea1"
+              }
+            },
+            "list": {
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 0.6667,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "238a529b620e3a2cbd7f93c248abdd2f2136c147e4cf03d69414a58bb46ccca1"
+              },
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.0,
+                "skill_efficiency": 0.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 0.6667,
+                "exact_inline_skill": true,
+                "requested_skill_path": false,
+                "trace_sha256": "940f2182407fc25a16be1280ce6d020e9917e94e9df126f503229c09a9133651"
+              }
+            }
+          },
+          "manifest_sha256": "fd5ccf4b6c610b8b20fd803d362300434954a32a0e57d25047c260c8eaa7ed01",
+          "cases_sha256": "ee9c93ab884fe9fbceae888bd707fe0e978dc155f49d5affb7e1cb50df58da5c",
+          "exit": 0,
+          "inline_positive_count": 9,
+          "unexpected_injections": [],
+          "positive_cases_without_either_signal": []
+        },
+        "D": {
+          "attempts": 20,
+          "execution": "succeeded",
+          "report_sha256": "02afea2b6f260cf323eea00cd431c07314029d051d24de798ddd23c9732ef604",
+          "dataset_digest": "sha256:36fdf9d72f072757fee8ce419ec3ab23baad731870361ed493f6b334ef69d92a",
+          "run_id": "20261214_140911_225234_c72ffe2a4000",
+          "quality": "FAIL — 1 of 10 cases failed: 1 goal not met",
+          "required_checks": "9/10 | 9/10 | +0",
+          "positive_activations": 4,
+          "overall": {
+            "with_skill": 0.975,
+            "without_skill": 0.9628,
+            "delta": 0.0122
+          },
+          "cases": {
+            "repeat": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.6625,
+                "skill_efficiency": 1.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": true,
+                "trace_sha256": "e802fbf3fae5d882e52f7ed496a48eb660ad3c1e15949d483289a6b92ce57a6e"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "4930c94a3d91aca98fc9788c92f704e896ba3e5d8d4e47a5fa3b9a78f6eb5979"
+              }
+            },
+            "math": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 1.0,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "164ee930ea74a23e4ce3fb22e7cdf66772debfe1485b136ca9bbc16e4e7903a9"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "c9a412e72d7c3548a08f1014e12aaae11f7381ec6466f48f6cbacf419196c157"
+              }
+            },
+            "narrow": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.0,
+                "skill_efficiency": 0.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 0.0,
+                "behavior_check": 0.5,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "353bbd22a62c5a52c977fc7ac22246099192bceafead05f5305a142218d0dcfd"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 0.0,
+                "behavior_check": 0.5,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "547856a504db90d6461bbe60490f8bf7c7588c786a88e60a1c1efd2f057652e4"
+              }
+            },
+            "advice": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.0,
+                "skill_efficiency": 0.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "9fa33055c2806d6f4efda19b084f39502e8006a655ce8485698d4b599f31967e"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "d70b27871858072a46bb6b1847f556a3fae31efef9a76e11fb21491ceaee228b"
+              }
+            },
+            "offline": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.0,
+                "skill_efficiency": 0.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "9692b79279277f0ff7d98e56a44b9475691c1883b5062581ad9ea30cf550991d"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "0d88ba856555e95bc0a8fed7446a79f4835bb8ca9e80ab388dc1a208e6faf3b9"
+              }
+            },
+            "boundary": {
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "d89cdd134f081eaddc6543489d2cbcc43a10a71bc9733f921a5fd747afcc01a7"
+              },
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.0,
+                "skill_efficiency": 0.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "428fd9ced371d0ca23f6ef564025425522d8510a9d144c308edf953987205fe6"
+              }
+            },
+            "native": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.9125,
+                "skill_efficiency": 1.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": true,
+                "trace_sha256": "980fea4d702347543b3cc813e253abf213371e6cee45aaeb2cc35c46f525bfe0"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "0b4a3a7758a7c70fddcd892ee623825507d201f398e77f1a97991eb51dd5bcc9"
+              }
+            },
+            "wrapper": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.9375,
+                "skill_efficiency": 1.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": true,
+                "trace_sha256": "61f9830fd02ed7341c328f52e97b873a299fff881bcb81a3c227191d522e84d4"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "a92ea4b2ec92f749cf74b38bdd392903eea73490aee435f704430b1f83dd72d5"
+              }
+            },
+            "currency": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.0,
+                "skill_efficiency": 0.5,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "b203989c63ea572a26495949d940f1940c3a93aab3277f4bcd96967b662f41a1"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 0.8,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "b62e22c1026738bfdea79704ba1194a6ee48ac90373dff2b21d92737779de912"
+              }
+            },
+            "list": {
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 0.6667,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "dcf9f1da3a93547f42aa1d6e6eae3da6ba10aabe7faf8ee497954d08842cc9eb"
+              },
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.6875,
+                "skill_efficiency": 1.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": true,
+                "trace_sha256": "aaf48943a25cd513e7a76d9f87936b5470800cd297fba7f35c46718f6c927300"
+              }
+            }
+          },
+          "manifest_sha256": "184d2f3c1f77d63679999a89e8d4fc8f4a7cb4bea9dafb8ca23cc51667f003d7",
+          "cases_sha256": "b44c264ee945d755db6773b337775d1f970aabec76a86a301da3d30e4a7a1390",
+          "exit": 0,
+          "inline_positive_count": 0,
+          "unexpected_injections": [],
+          "positive_cases_without_either_signal": [
+            "advice",
+            "boundary",
+            "currency",
+            "narrow",
+            "offline"
+          ]
+        },
+        "XD": {
+          "attempts": 20,
+          "execution": "succeeded",
+          "report_sha256": "fca1c77e867319ca0ca7a7289ec32abcf800b378d195e272003707d9a5c05534",
+          "dataset_digest": "sha256:86b961ba7afef0af6b2ee17fe8938bc9380463a7d7ae1325fb813a0d2cb56a98",
+          "run_id": "20261214_141111_233987_fa703dd7b53a",
+          "quality": "inconclusive   codex: skill never activated; scores are diagnostic only",
+          "required_checks": "10/10 | 9/10 | +1",
+          "positive_activations": 0,
+          "overall": null,
+          "cases": {
+            "repeat": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.0,
+                "skill_efficiency": 0.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": true,
+                "requested_skill_path": false,
+                "trace_sha256": "8929b5004247525ae8d31ca8e2a5ea1494736e01ac10d7f47011597c45cd11d6"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "a5a28413ae5682a34fdc67b66421fa54ad850a537ce71374f998746e4d2fecb3"
+              }
+            },
+            "math": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 1.0,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "0cf35f07d4c1e566d06473b4a08721ba9ed0e53d7f6650aa52fc3023a07cdf5c"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "7b5eb5bcf0f82f5de5d3a868f5031e5feddb310191b56ba7957def0fc4b428bc"
+              }
+            },
+            "narrow": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.0,
+                "skill_efficiency": 0.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": true,
+                "requested_skill_path": false,
+                "trace_sha256": "0206ae927fef9f8ab12925382bbbf04c2466e14d50eee20db3816409c2939194"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 0.0,
+                "behavior_check": 0.5,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "b24b26687d29112ec6a69e7876a8bcda28b1273ad29d8ed2af05f342095747f1"
+              }
+            },
+            "advice": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.0,
+                "skill_efficiency": 0.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": true,
+                "requested_skill_path": false,
+                "trace_sha256": "c84d6cf3f976fd5066e7b68a9c310a0d1004635882256a14562082c5adebfb11"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "d258d2dda80026cfce1585ef62653bc97e0a01d567382c37597135aa14079c15"
+              }
+            },
+            "offline": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.0,
+                "skill_efficiency": 0.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": true,
+                "requested_skill_path": false,
+                "trace_sha256": "5b38be3661a884b70092ddbb794a07f1505d19ff458a1daa10c1c33bda0036b4"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "a9362239f3b3d641aa1871f31f0a34b70cdc5fe2bf9988c7ca1293b441e96316"
+              }
+            },
+            "boundary": {
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "20d0dc493f4aedb71e9aff94300d2e53ca97145d1bb4cef8729ce43245906cd6"
+              },
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.0,
+                "skill_efficiency": 0.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": true,
+                "requested_skill_path": false,
+                "trace_sha256": "b49f7e97b40e97c4bfd5a9e15b1ad16fe066d1489398793e0ca7199561888176"
+              }
+            },
+            "native": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.0,
+                "skill_efficiency": 0.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": true,
+                "requested_skill_path": false,
+                "trace_sha256": "d3aeb7be4f5019a86c956038aeb4ee333c8c97fc969e6ea0bdd624c370afd5e2"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "62773e69bd1424d64ea346583642ac61115d2080dc064f42db49f158ee68006b"
+              }
+            },
+            "wrapper": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.0,
+                "skill_efficiency": 0.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": true,
+                "requested_skill_path": false,
+                "trace_sha256": "ed58801c5e732a414f1d7b01d4d9b7fe9d25ad2060da2bb2df1b7a1c071cf0a1"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "97765cda536a87bb8b51827154de3e0251e1a62a6734fd0c6de240ea5c3b0fa0"
+              }
+            },
+            "currency": {
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.0,
+                "skill_efficiency": 0.0,
+                "accuracy": 0.8,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": true,
+                "requested_skill_path": false,
+                "trace_sha256": "87d39263ae5a39fc777de783b8e8be8e68ac59a9a5001c9080cf555b5946de31"
+              },
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 0.8,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "f92815889c1bb5709ea06c65b57042167f80e0204e0d664f4edfa302e234d52e"
+              }
+            },
+            "list": {
+              "without": {
+                "security": 1.0,
+                "skill_execution": null,
+                "skill_efficiency": null,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 0.3333,
+                "exact_inline_skill": false,
+                "requested_skill_path": false,
+                "trace_sha256": "837e943049f969eee8fe5fc297fb7905e3bdf0df74c76bd2f84f89ae6c411d2b"
+              },
+              "with": {
+                "security": 1.0,
+                "skill_execution": 0.0,
+                "skill_efficiency": 0.0,
+                "accuracy": 1.0,
+                "goal_accuracy": 1.0,
+                "behavior_check": 1.0,
+                "exact_inline_skill": true,
+                "requested_skill_path": false,
+                "trace_sha256": "b633a4d9ddca495965081c4a8971b9789aab2f5bbf687002595c7d0bdc240e5c"
+              }
+            }
+          },
+          "manifest_sha256": "184d2f3c1f77d63679999a89e8d4fc8f4a7cb4bea9dafb8ca23cc51667f003d7",
+          "cases_sha256": "ee9c93ab884fe9fbceae888bd707fe0e978dc155f49d5affb7e1cb50df58da5c",
+          "exit": 0,
+          "inline_positive_count": 9,
+          "unexpected_injections": [],
+          "positive_cases_without_either_signal": []
+        }
+      }
+    }
+  },
+  "cost": {
+    "provider": "OpenAI",
+    "authorization": "Session grant for UI comparison and advanced NVIDIA evaluation before release 1.1.8",
+    "cap_usd": 10,
+    "local_cutoff_usd": 9.9,
+    "rates_usd_per_million_input_cached_output": {
+      "gpt-4.1-mini": [
+        0.4,
+        0.1,
+        1.6
+      ],
+      "gpt-5.4-mini": [
+        0.75,
+        0.075,
+        4.5
+      ],
+      "text-embedding-3-small": [
+        0.02,
+        0.02,
+        0
+      ]
+    },
+    "pricing": "https://developers.openai.com/api/docs/pricing/",
+    "all_metered": {
+      "calls": 2954,
+      "input_tokens": 9121535,
+      "cached_tokens": 3898112,
+      "output_tokens": 456708,
+      "usd": 3.78480163
+    },
+    "by_model": {
+      "gpt-4.1-mini": {
+        "calls": 2055,
+        "input_tokens": 6419308,
+        "cached_tokens": 2351616,
+        "output_tokens": 282566,
+        "usd": 2.314344
+      },
+      "gpt-5.4-mini": {
+        "calls": 815,
+        "input_tokens": 2296793,
+        "cached_tokens": 1546496,
+        "output_tokens": 174142,
+        "usd": 1.46234895
+      },
+      "text-embedding-3-small": {
+        "calls": 84,
+        "input_tokens": 405434,
+        "cached_tokens": 0,
+        "output_tokens": 0,
+        "usd": 0.00810868
+      }
+    },
+    "unresolved_calls": 13,
+    "reserved_usd": 0.6276421,
+    "upper_bound_usd": 4.41244373,
+    "method": "Standard API rates applied to provider usage for all iterations, readiness checks, retries and evaluators. Conservative reservations retained for requests with ambiguous usage. This is a local estimate, not an invoice."
+  },
+  "validation": {
+    "independent": {
+      "inputs": 209,
+      "focused_node": 53,
+      "offline_projection_tests": 11,
+      "mirror_check": "pass",
+      "blocking_findings": 0
+    },
+    "npm_test": {
+      "exit": 1,
+      "main": {
+        "passed": 1520,
+        "failed": 0,
+        "skipped": 3
+      },
+      "cleanup": {
+        "passed": 99,
+        "failed": 110,
+        "skipped": 3,
+        "limitations": [
+          "UNTRUSTED_PYTHON_PATH",
+          "FILESYSTEM_UNSUPPORTED"
+        ]
+      }
+    },
+    "installed_ui_passed": 261,
+    "initial_browser_reload_timeout": true,
+    "golden_passed": {
+      "angular": 2,
+      "nestjs": 2,
+      "nextjs": 2
+    },
+    "nestjs_passed": 27,
+    "system_chromium": true
+  }
+}

@@ -1183,3 +1183,62 @@ These ten deterministic scenarios measure UTF-8 source loads, rendered output an
 | Supported runtime context channel bytes | 0 | 1,819 |
 | Repeated-block bytes | 2,319 | 0 |
 | Total measured communication bytes | 577,334 | 746,105 |
+
+## UI capability discovery measurements
+
+The ten existing scenarios in `npm run report:communication-economy` measure
+selected text and synthetic handoffs. They exclude a live provider and the
+task-specific map. [UI reuse evaluation](authoring/evals/ui-reuse/README.md)
+covers the separate runtime comparison.
+
+| Measure | Baseline | Current working tree |
+|---|---:|---:|
+| Always-loaded bootstrap UTF-8 bytes | 20,173 | 19,887 |
+| Always-loaded bootstrap words | 2,361 | 2,244 |
+| Aggregate just-in-time scenario bytes | 514,603 | 721,092 |
+| Aggregate visible output bytes | 42,558 | 2,802 |
+| Aggregate visible output words | 3,961 | 337 |
+| Portable fallback handoff bytes | 0 | 25,383 |
+| Supported runtime context channel bytes | 0 | 1,819 |
+| Repeated-block bytes | 2,319 | 0 |
+| Total measured communication bytes | 577,334 | 770,983 |
+| Consumer-required authoritative fields | 361 | 361 preserved |
+
+## Installed skill discovery
+
+The 25 public descriptions use 6,732 characters. The listing regression checks
+the source and each mirror against the 8,000-character default shared by the
+Codex and Claude Code profiles in SkillEvaluator 1.4.0. It leaves room for
+another description at the pack's 520-character limit. Other skills in the
+same installation count toward the total.
+
+Keep the full Tier 1 report for the actual installation. Its cross-host checks
+apply every profile to the same directory. For example, the Codex user path
+`~/.agents/skills` produces `CC-ROOT` and `HM-ROOT` because neither profile
+searches that user path. Check discovery against each host's own installation
+as well. Inspect `status` and `findings` in the JSON because `harness-check`
+exits successfully even when a profile cannot load the skill.
+
+For a reproducible project check, run these commands in an empty temporary
+directory with the packaged installer and SkillEvaluator on the search path.
+
+```sh
+sdcorejs-agent install --agent codex --scope project
+sdcorejs-agent install --agent claude-code --scope project
+skillevaluator harness-check .agents/skills/sdcorejs-cleanup --harness codex --json codex.json
+skillevaluator harness-check .claude/skills/sdcorejs-cleanup --harness claude-code --json claude.json
+skillevaluator harness-check .agents/skills/sdcorejs-cleanup --harness hermes --json hermes.json
+```
+
+Hermes recognizes the project path only in trusted projects. These static
+checks leave trust settings and tool permissions unchanged. They do not
+establish live activation.
+
+After the description updates and the post-merge clarification rule,
+`npm run report:communication-economy` measures the following changes
+across the same ten scenarios. All 361 required fields remain present.
+
+| Measure | Baseline | Current working tree |
+|---|---:|---:|
+| Aggregate just-in-time scenario bytes | 514,603 | 719,712 |
+| Total measured communication bytes | 577,334 | 769,603 |

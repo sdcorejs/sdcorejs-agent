@@ -41,11 +41,15 @@ input, or a missing backend/design artifact.
 
 For a Core UI project, run the discovery step from the main Angular skill before writing markup. For an existing page using a different UI or forms stack, follow the approved stack, installed controls and equivalent local screen. The Core UI bindings and shell slots below apply only to compatible components.
 
-1. `node _refs/angular/core-docs-fetch.mjs --list`
-2. `node _refs/angular/core-docs-fetch.mjs --print assets/STYLE-GUIDE`
-3. Read the exact component docs for every UI need on this screen before generating markup. For a detail screen this normally means page/section, button, form controls, table/grid, modal/drawer when used, permission directive, loading/notify services, and icon support.
+Preserve a compatible project wrapper and its permissions, events and validation.
+Follow [project UI reuse](../../shared/ui-reuse.md) before choosing the underlying
+primitive. Verify the installed package in the consuming application.
 
-The generator must pick an existing Core UI component first. A custom `div`/`table`/CSS implementation is allowed only after the inventory check proves there is no suitable Core UI component, and the final response must explicitly flag the fallback.
+1. `node _refs/angular/core-docs-fetch.mjs --cwd <target-project> --require-installed --exact-version --list`
+2. `node _refs/angular/core-docs-fetch.mjs --cwd <target-project> --require-installed --exact-version --print assets/STYLE-GUIDE`
+3. Check matching component and service docs for each control, including page slots, permissions, icons and loading states. If remote docs are unavailable, follow the [installed API fallback](input-analysis.md#core-first-implementation-policy) and verify local callers.
+
+Compare project controls and supported Core UI composition before custom markup or CSS. Explain any remaining gap and its replacement risks.
 
 | UI need | Default Core UI choice | Do not generate instead |
 |---|---|---|

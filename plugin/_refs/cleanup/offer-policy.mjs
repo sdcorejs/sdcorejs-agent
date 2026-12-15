@@ -90,7 +90,7 @@ export function createCleanupOfferState({ scope_id: scopeId } = {}) {
   return { schema_version: 1, scope_id: scopeId, disabled: false, resolved_ids: [], pending: null };
 }
 
-function stateCopy(state) {
+export function copyCleanupOfferState(state) {
   if (!OBJECT(state) || state.schema_version !== 1 || !TEXT(state.scope_id) ||
       typeof state.disabled !== 'boolean' || !Array.isArray(state.resolved_ids) ||
       state.resolved_ids.some((id) => !HASH.test(id)) ||
@@ -117,7 +117,7 @@ export function coordinateCleanupOffer({
   signals = [], resource_signals: resourceSignals = [], state, boundary = {}, worker_role: workerRole = 'sequential-owner',
   capabilities = {}, failed_surfaces: failedSurfaces = [],
 } = {}) {
-  const next = stateCopy(state);
+  const next = copyCleanupOfferState(state);
   const observations = [...signals.map(normalizeCleanupSignal), ...resourceSignals.map(normalizeResourceCleanupSignal)].filter(Boolean);
   const result = (status, reason, offer = null) => ({ status, reason, state: next, offer });
   if (!OWNERS.has(workerRole)) return result('findings-only', 'only the sequential or fan-in owner presents offers');
@@ -157,7 +157,7 @@ export function coordinateCleanupOffer({
 
 /** Conversation choices accept analysis only; they cannot approve a frozen mutation plan. */
 export function resolveCleanupOffer({ state, offer_id: offerId, response } = {}) {
-  const next = stateCopy(state);
+  const next = copyCleanupOfferState(state);
   if (!next.pending || next.pending.offer_id !== offerId) {
     return { status: 'stale', state: next, analysis_authority: null, mutation_allowed: false };
   }

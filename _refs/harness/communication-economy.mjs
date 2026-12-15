@@ -1,6 +1,7 @@
+import { validUiCapabilities, validUiReuseHandoff } from '../shared/ui-reuse-policy.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { evaluateRiskAssessment } from '../shared/review-risk-contract.mjs';
-import { isCoreUiProfile, isUiFingerprint, isUiText, preservesUiReviewScope, projectUiCaptureManifest } from '../shared/ui-self-review.mjs';
+import { isCoreUiProfile, isUiFingerprint, isUiText, preservesUiReviewScope, reconcilesUiReuse, projectUiCaptureManifest } from '../shared/ui-self-review.mjs';
 import { evaluateChangeUiSelfReview, evaluateUiHandoffEvidence } from '../shared/validation-map.mjs';
 import {
   validateDispatchContext,
@@ -10,6 +11,8 @@ import {
 const PROFILES = new Set(['compact', 'standard', 'detailed']);
 const CAPABILITY_STATUSES = new Set(['supported', 'unsupported', 'unknown']);
 const OPTIONAL_SHARED_RUNTIME_FIELDS = Object.freeze({
+  ui_capabilities: 'object',
+  ui_reuse: 'object',
   cleanup_offer_state: 'object',
   cleanup_signals: 'array',
   cleanup: 'nullable-object',
@@ -1322,6 +1325,13 @@ export function validateRequiredHandoffFields({ contextType, consumer, context, 
     normalizedContext.change.associated_HEAD_or_diff !== currentHeadOrDiff) {
     errors.push('test_context is stale for the current HEAD or diff');
   }
+  if (Object.hasOwn(normalizedContext, 'ui_capabilities') && !validUiCapabilities(normalizedContext.ui_capabilities)) {
+    errors.push(contextType + ' requires a bounded UI capability projection');
+  }
+  if (Object.hasOwn(normalizedContext, 'ui_reuse') &&
+      !validUiReuseHandoff(normalizedContext.ui_capabilities, normalizedContext.ui_reuse)) {
+    errors.push(contextType + ' requires current UI decisions for the selected capabilities');
+  }
   errors.push(...validateContextSemantics(contextType, consumer, normalizedContext));
   return errors;
 }
@@ -1415,7 +1425,8 @@ function executionCompletion(contextType, context, completion, envelopeSource, .
     changedPaths: Array.isArray(changedPaths) && changedPaths.length
       ? [...changedPaths, ...(Array.isArray(context?.files_changed) ? context.files_changed : [])] : changedPaths,
   });
-  if (!preservesUiReviewScope(inventory, current?.ui_self_review)) {
+  if (!reconcilesUiReuse(context, current, input.test_evidence?.ui_self_review) ||
+      !preservesUiReviewScope(inventory, current?.ui_self_review)) {
     receipt.status = 'partial';
     if (receipt.ui_status !== 'FAIL') receipt.ui_status = 'UNVERIFIED';
     receipt.blockers.push({ code: 'UI_REVIEW_SCOPE_REQUIRED', path: 'current.ui_self_review',

@@ -8,6 +8,8 @@ review, exercise the public caller and report its actual result. Continue
 within the original task's scope. Planning and docs/test-only changes stay
 with their owners.
 
+For any UI control, even one button, use [targeted UI discovery](../shared/ui-reuse.md#discover-before-design-or-code) before choosing its owner.
+
 1. Trace the requested behavior from a real entry point. Read the relevant
    implementations, callers, exports and tests, including connected code outside
    the diff. Search by responsibility and input/output, regardless of names such

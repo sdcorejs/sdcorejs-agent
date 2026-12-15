@@ -12,32 +12,35 @@ metadata:
 
 # 02 - Spec
 
+## Worked example
 
-Read `../_refs/shared/session-authority.md` before classification or any approval/finish
-transition. Reuse scoped session authority; preserve unresolved risk decisions.
+**Request** — “Write a specification for the confirmed CSV download. Include the permissions decision.”
+
+**Expected response** — Link the confirmed source and define scope, excluded fields and observable acceptance cases. For example, an unauthorized caller receives no rows and a permitted caller gets exactly the visible columns. Self-review the draft and bind approval to the exact revision before planning.
+
+### Troubleshooting
+
+If the confirmed field list conflicts with a privacy rule, identify the disputed columns and request a decision. A material revision invalidates the old approval. Keep the draft separate and obtain a new approval before handing it to planning.
+
+
+Read `../_refs/shared/session-authority.md` before classification or any approval/finish transition. Reuse scoped session authority; preserve unresolved risk decisions.
 
 ## Shared Protocols
 
 Load `../_refs/shared/output-presentation.md` for a spec draft when the project requests presentation v1.
 
-Read `../_refs/shared/runtime-protocols.md`. Draft and approved spec artifacts
-apply `../_refs/shared/artifact-lifecycle.md` and emit `artifact_context`. Resolve
-track/profile/repository semantics from `../_refs/shared/system-registry.json`.
+Read `../_refs/shared/runtime-protocols.md`. Draft and approved spec artifacts apply `../_refs/shared/artifact-lifecycle.md` and emit `artifact_context`. Resolve track/profile/repository semantics from `../_refs/shared/system-registry.json`.
 Create and verify every approval identity with the executable
 `../_refs/shared/approved-artifact.mjs` helper. Read
 `../_refs/shared/decision-coverage.md`, validate `decision_coverage` at the `spec`
-stage with `../_refs/shared/decision-coverage.mjs`, and preserve its stable IDs,
-revision history, blockers, and future planning gaps.
-Read `../_refs/sdlc/architecture.md` and classify the post-spec conditional gate
+stage with `../_refs/shared/decision-coverage.mjs`, and preserve its stable IDs, revision history, blockers, and future planning gaps. Read `../_refs/sdlc/architecture.md` and classify the post-spec conditional gate
 with `classifyArchitectureGate` from
 `../_refs/shared/architecture-contract.mjs`. The spec records the classification;
 it does not author the architecture artifact.
 
 Preserve `requirement_context.visual_companion` as runtime context through
 `context.pass` (portable `state_delta.visual_companion`), including stable decision/thread identity, scoped responses,
-actual surface and purpose-bound consent. Do not reset it when changing phase,
-persist runtime permission in approved artifacts, or reopen a settled visual
-choice. An unresolved choice returns to its owner under
+actual surface and purpose-bound consent. Do not reset it when changing phase, persist runtime permission in approved artifacts, or reopen a settled visual choice. An unresolved choice returns to its owner under
 `../_refs/sdlc/visual-offer-policy.md`; normal approval/change-control gates remain.
 
 Run `node ../_refs/harness/check.mjs decision-coverage --input spec-coverage.json` with the current workflow input. Use `decision-coverage --help` on the same CLI for its JSON shape.
@@ -47,12 +50,9 @@ Turn the confirmed requirement contract into a durable spec, resolve scoped auth
 
 A spec answers what and why. A plan answers which files and in what order.
 
-For initialization or tracked work, apply `../_refs/shared/governed-delivery.md`.
-Read relevant blueprint decisions and the exact Product snapshot path/hash.
-Preserve external wording and provenance in the snapshot, accepted behavior here,
-and mappings in the Product ledger. Evaluate proposed additional AC and conflicts
-explicitly; do not infer approval from source text or silently expand scope.
-After a source refresh changes meaning, reconcile affected decisions and produce
+For initialization or tracked work, apply `../_refs/shared/governed-delivery.md`. Read relevant blueprint decisions and the exact Product snapshot path/hash.
+Preserve external wording and provenance in the snapshot, accepted behavior here, and mappings in the Product ledger. Evaluate proposed additional AC and conflicts
+explicitly; do not infer approval from source text or silently expand scope. After a source refresh changes meaning, reconcile affected decisions and produce
 a superseding approved spec under the existing scoped authority before execution.
 
 ## Preconditions
@@ -66,9 +66,11 @@ a superseding approved spec under the existing scoped authority before execution
   than the current working directory.
 - For non-trivial code/test generation, do not proceed from an unconfirmed idea.
 
-If these are missing, route back to `sdcorejs-brainstorming`.
-If the semantic owner repository is unavailable or not writable, block. Do not
-write a module spec into the portal as a fallback.
+If these are missing, route back to `sdcorejs-brainstorming`. If the semantic owner repository is unavailable or not writable, block. Do not write a module spec into the portal as a fallback.
+
+For controls, map the requirement to a verified owner, composition or gap
+using `../_refs/shared/ui-reuse.md`. Carry decision and acceptance evidence.
+For a row menu, require keyboard selection and focus return. Cite the trigger or record the unresolved owner.
 
 Before drafting, apply `../_refs/shared/project-context.md` with:
 

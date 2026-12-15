@@ -3,7 +3,8 @@
 Use this contract from `sdcorejs-ship`, `sdcorejs-git`, the finish gate and
 `sdcorejs-using-skills`. The sequential/fan-in owner coordinates one resource
 proposal with the existing file-offer state. Workers report observations only.
-The helpers never execute retirement commands or start a background service.
+Helpers return read-only results to the active owner and exit. They have
+no retirement executor, persistent listener or scheduler.
 
 Resolve `<distribution>` to the absolute root that contains the loaded skill
 references. Run the CLI from that path with the consumer repository as `--root`.
@@ -55,6 +56,14 @@ revalidation from the surviving checkout before any native operation.
 `lifecycle-assess` itself stays read-only. The orchestration owner records actual
 user-choice and retirement handoff outcomes separately from its copied result.
 
+When the user requests a worktree review and ownership or use is uncertain,
+follow [the clarification procedure](post-merge.md#when-ownership-or-use-is-unclear).
+Keep the original hold and assessment ID. The owner asks once for the affected
+worktrees together. Reuse a pending choice. Do not issue a second offer,
+repeat a declined question, bypass disabled offers or prompt again on replay.
+Workers report the uncertainty to the owner. A recheck updates observations
+only and never consumes a new merge assessment or grants removal.
+
 `completion` carries `task_id`, `repository_id` (the Git common directory),
 `source_sha`, `disposition`, `unresolved`, and
 current `verification`, `review`, `durable` entries. Each entry binds the same
@@ -69,11 +78,72 @@ execute retirement. Any authorized write still belongs to the orchestration
 tail and invalidates affected readiness. Post-merge resource operations run
 from the surviving checkout after verification, merge and participant quiescence.
 
-If an exact existing conversation grant covers ready actions, carry that grant
-and use `authorized_action_ids` without asking again. The helper's `authorized`
-status is a handoff, not proof of execution. Reobserve immediately before every
-native operation using `_refs/cleanup/post-merge.md`; preserve held/uncovered
-resources and record actual results. An analysis choice never approves deletion.
+The owner carries the existing conversation grant only for ready actions
+listed in `authorized_action_ids` that the grant covers exactly. The helper's
+`authorized` status records a handoff. Only a verified native receipt proves
+execution. Reobserve immediately before each operation using
+`_refs/cleanup/post-merge.md`. Preserve held or uncovered resources and record
+actual results. An analysis choice never approves deletion.
+
+## GitLab confirmation and recovery
+
+At task completion, after an agent or API merge, and on project resume,
+the integration owner calls `recoverGitLabMerges(tasks, { observe, load, save })`
+from `_refs/cleanup/resource-lifecycle.mjs`. Include every known pending
+repository separately. A merge through the web UI has the same confirmation
+path. A remote event cannot run a local hook. Without an agent, the next
+authorized session must recheck the MR. Immediate observation requires an
+external listener with its own authority.
+
+Each task carries the normal lifecycle input and an event of `task-finished`,
+`merge-observed` or `session-resume`. Bind `snapshot.repository.gitlab_project_id`
+and `snapshot.task.merge_request_iid` at intake. Refresh completion evidence
+and the resource snapshot before each attempt. Never fall back to local
+ancestry when GitLab confirmation is missing.
+
+- `observe(task)` reads the specific GitLab MR and target through a trusted
+  host connection. Return `observed_at` in epoch milliseconds, current branch
+  `target_sha` and `mr` with `target_project_id`, `iid`, `state`, final source
+  `sha`, `target_branch`, `merge_commit_sha`, `squash_commit_sha` and
+  `head_pipeline` with `sha` and `status`. A webhook is only a prompt to read
+  again. Missing or unsuccessful pipeline proof, observations over five
+  minutes old and ambiguous rebases stay pending. Use the actual merge
+  commit or the returned squash result. Require the exact original source
+  and result ancestry on the matching local target. Never infer the merge
+  SHA from a branch tip that may have advanced.
+- `load()` returns the latest trusted offer state for all selected repositories,
+  including `merge_assessments`. `save(prior, next)` must atomically replace
+  that state only if the prior version still matches. Return literal true
+  only on success. Share this store across owners. Use only an already
+  authorized task handoff for cross-session retention. Without that store,
+  reobserve read-only and report that cross-session deduplication is unavailable.
+- The CLI accepts the same projection as `gitlab` on a single
+  `lifecycle-assess` input. It returns the proposed state without saving it.
+  A CLI host must perform the same compare-and-save before forwarding any
+  offer or grant. Only the winning owner may deliver the result. Reload
+  after a conflict, interruption or lost acknowledgement. If `resume_offer`
+  is present, reconcile that analysis choice by its original `offer_id` with
+  the host's presentation receipt. Present it only if still undelivered and
+  save the resolved choice before retrying repositories waiting on it.
+  Only an owner with current completion evidence and an unchanged plan can
+  resume a pending choice. Reconcile an outdated choice with the host before
+  continuing. Never infer consent from a missing or stale receipt.
+
+The common Git directory and merge SHA identify one assessment. An
+unverified result stays `pending-merge`. A verified `merge-observed` event
+enters the coordinator. Incomplete work remains retryable. A completed
+`assessment.status` of `assessed` records proof, target, plan and retained
+reasons even when the plan is `blocked` or the offer is `suppressed`.
+Duplicates return the prior receipt without an offer, command or authorized
+IDs. Reconcile interrupted execution against native receipts and current
+resource state separately. Only a verified native receipt can establish
+`applied`. Never replay a mutation from a saved assessment. Before a
+separately authorized native operation, refresh all inputs, call
+`observeGitLabSnapshot(input)` and supply the returned snapshot as
+`current` to `revalidatePostMergeAction`. An observation error holds the action.
+The observer rechecks completion and native branch checkouts. The host must
+still supply current ownership, activity, file contents and inventory evidence.
+Conflicting spellings of a branch in one plan invalidate the observation.
 
 ## Legacy project preflight
 

@@ -3,7 +3,7 @@
 import { readFile } from 'node:fs/promises';
 import { isDeepStrictEqual } from 'node:util';
 import { evaluateImplementationCompletion } from './communication-economy.mjs';
-import { isUiFingerprint, isUiObservation, isUiText, preservesUiReviewScope, projectUiCaptureManifest,
+import { isUiFingerprint, isUiObservation, isUiText, preservesUiReviewScope, projectUiCaptureManifest, reconcilesUiReuse,
   uiFreshnessFields, uiSurfaceFields } from '../shared/ui-self-review.mjs';
 
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -166,6 +166,11 @@ function actorFeedback(source, findings) {
 
 function matchingScope(prior, current) {
   return preservesUiReviewScope(prior.ui_self_review, current.ui_self_review) &&
+    (prior.ui_reuse === undefined || prior.associated_HEAD_or_diff !== current.associated_HEAD_or_diff ||
+      isDeepStrictEqual(prior.ui_reuse, current.ui_reuse)) &&
+    (!prior.ui_capabilities || (prior.associated_HEAD_or_diff === current.associated_HEAD_or_diff
+      ? isDeepStrictEqual(prior.ui_capabilities, current.ui_capabilities)
+      : Boolean(current.ui_capabilities))) &&
     ['config_fingerprint', 'environment_fingerprint', 'stack_profile', 'ui_handoff_sources', 'validation_map']
       .every(k => isDeepStrictEqual(prior[k], current[k]));
 }
@@ -235,6 +240,11 @@ export async function runUiReviewLoop({ current, test_evidence, repairAllowed = 
     let assessed = receipt(o.current, o.test_evidence, changedPaths);
     if (invalidInput(assessed)) return finish(assessed);
     if (repairs === 0) {
+      const sameSource = test_evidence?.associated_HEAD_or_diff === undefined || test_evidence.associated_HEAD_or_diff === source;
+      if (sameSource && !reconcilesUiReuse(test_evidence, o.current, o.test_evidence?.ui_self_review)) {
+        assessed = partial('UI_REVIEW_SOURCE_UNVERIFIED', 'Reconcile the supplied UI decisions with this observation.',
+          { ...assessed, ui_status: assessed.ui_status === 'FAIL' ? 'FAIL' : 'UNVERIFIED' });
+      }
       assessed = retainBlockers(assessed, startingBlockers);
       if (before.ui_status === 'FAIL') assessed = { ...assessed, status: 'partial', ui_status: 'FAIL',
         evidence_refs: [...new Set([...assessed.evidence_refs, ...before.evidence_refs])] };

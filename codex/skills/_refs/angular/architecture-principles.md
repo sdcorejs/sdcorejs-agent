@@ -255,7 +255,9 @@ Hybrid NgModule + standalone (legacy portal migration): supported but flagged. `
 
 ## 14. Core UI first; custom UI is a flagged exception
 
-Order of preference when picking a UI primitive:
+Keep a compatible project wrapper as the public owner, including its business
+behavior. Apply [project UI reuse](../shared/ui-reuse.md) before choosing the
+underlying primitive:
 1. `@sdcorejs/angular` component fits → use it
 2. Composition of Core UI components fits → use them
 3. No Core UI fit → generate custom with explicit marker:
@@ -266,7 +268,7 @@ Order of preference when picking a UI primitive:
 
 **Why**: Core UI ships consistent a11y, theming, RTL support, and behavior. Custom UI re-litigates these per-component, badly. The flagged exception forces the conversation: "<localized text>"
 
-Run `node _refs/angular/core-docs-fetch.mjs --list` for the full inventory (on-demand; docs not committed).
+Run `node _refs/angular/core-docs-fetch.mjs --cwd <target-project> --require-installed --exact-version --list` for the full inventory (on-demand; docs not committed).
 
 ---
 
@@ -287,7 +289,7 @@ Test coverage defaults to `standard` and the approach defaults to `TDD` (RED-fir
 
 Core UI (`@sdcorejs/angular`) ships a complete SCSS utility system (`assets/scss/sd-core.scss`): flex, grid, spacing, sizing, color, typography, border, elevation. Generated templates style with those classes (`d-flex gap-16`, `col-md-6`, `text-primary`, `T14M`, `rounded-8`, `mat-elevation-z2`); component `.scss` stays near-empty. If the consumer app ships Tailwind, its utilities are equally valid — match the system the existing components already use.
 
-**Why**: a utility class is themed, reviewed, and consistent across the whole portal; a bespoke `display:flex; gap:16px` rule in one component drifts from the design system, bloats files, and trains readers to skim past CSS. Custom `.scss` is reserved for genuine one-offs (computed gradient, off-scale size, animation) — token-based and commented with a `// why:`. The class list is ALWAYS fetched on demand (`node _refs/angular/core-docs-fetch.mjs --print assets/STYLE-GUIDE`) and never committed/hardcoded — a stored copy drifts from the published library; the operational rules (not the class list) live in `_refs/angular/styling.md`.
+**Why**: a utility class is themed, reviewed, and consistent across the whole portal; a bespoke `display:flex; gap:16px` rule in one component drifts from the design system, bloats files, and trains readers to skim past CSS. Custom `.scss` is reserved for genuine one-offs (computed gradient, off-scale size, animation) — token-based and commented with a `// why:`. The class list is ALWAYS fetched on demand (`node _refs/angular/core-docs-fetch.mjs --cwd <target-project> --require-installed --exact-version --print assets/STYLE-GUIDE`) and never committed/hardcoded — a stored copy drifts from the published library; the operational rules (not the class list) live in `_refs/angular/styling.md`.
 
 Gotcha that causes real bugs: Core UI spacing/sizing is **absolute px, integer 0–200** (`mb-16` = 16px), not Bootstrap multipliers — use multiples of 4, never off-scale values.
 
@@ -315,7 +317,7 @@ When a principle here changes, propagate to:
 ## Related references
 
 - `_refs/angular/core-version.md` — pinned `@sdcorejs/angular` version
-- Core UI components inventory — `node _refs/angular/core-docs-fetch.mjs --list` (on-demand; docs not committed)
+- Core UI components inventory — `node _refs/angular/core-docs-fetch.mjs --cwd <target-project> --require-installed --exact-version --list` (on-demand; docs not committed)
 - `_refs/angular/entity-field-types.md` — field-type → form-control mapping
 - `_refs/angular/write-code/reuse-existing-entities.md` — codebase-first model/service/entity reuse preflight
 - `_refs/shared/frontend-architecture.md` — mandatory component, state, service,

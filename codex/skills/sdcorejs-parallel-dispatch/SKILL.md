@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-parallel-dispatch
-description: Use when two or more substantial independent investigations, failure groups, review scopes, or codebase explorations can proceed without shared mutation or sequential dependencies, even without explicit parallel wording. Also handles requested parallel audits and approved-plan wave scheduling/fan-in for execute-plan or subagent-driven-development. Keep debug/review/explore as the task owner; assess independence and authority before dispatch. Runtime-localized.
+description: Use for requested parallel audits or two or more independent investigations, reviews or explorations. Assess authority, state ownership and dependencies for approved plan waves and fan-in.
 metadata:
   author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---
@@ -11,6 +11,21 @@ metadata:
 
 
 # Parallel Dispatch
+
+## Worked example
+
+**Request** — “Audit the public API and documentation independently. Report findings only.”
+
+**Expected response** — Give one authorized reader the current API surface and another the published examples. Pin both to the same revision. Request evidence by path and merge findings by operation. Preserve conflicting observations for inspection. Do not grant either reader write access.
+
+### Related requests
+
+- “Review access rules and localization independently.” Assign separate read-only scopes with the same revision. Require each reviewer to cite the evidence for its findings.
+- “Fix these overlapping handlers at the same time.” Use one writer for overlapping changes. Independent investigation may continue only within the granted scope.
+
+### Troubleshooting
+
+If a worker times out, report the uncovered scope and retry only that unit when permitted. If the host cannot delegate, perform the permitted checks sequentially and identify the missing independent coverage. Do not claim parallel execution.
 
 ## Shared Protocols
 

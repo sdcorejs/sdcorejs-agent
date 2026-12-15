@@ -13,7 +13,11 @@ Windows PowerShell with an existing trusted Python and a directory for reports:
 
 ```powershell
 $cutoff = Get-Date -Format yyyy-MM-dd
-node _refs/cleanup/cli.mjs storage-audit --root 'C:\Users\Admin\Documents\Codex' --python '<absolute-python.exe>' --as-of $cutoff --time-zone '<IANA-time-zone>' --out 'C:\Users\Admin\Documents\codex-inventory.json' --csv 'C:\Users\Admin\Documents\codex-inventory.csv'
+$documents = [Environment]::GetFolderPath('MyDocuments')
+$workspace = Join-Path $documents 'Codex'
+$report = Join-Path $documents 'codex-inventory.json'
+$csv = Join-Path $documents 'codex-inventory.csv'
+node _refs/cleanup/cli.mjs storage-audit --root $workspace --python '<absolute-python.exe>' --as-of $cutoff --time-zone '<IANA-time-zone>' --out $report --csv $csv
 ```
 
 Set the cutoff value explicitly when the requested time zone differs from the

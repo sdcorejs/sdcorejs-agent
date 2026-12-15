@@ -350,3 +350,40 @@ test('Angular selects routed-list, drawer, and full-page templates independently
   }
   for (const guide of ['routes.md', 'model.md', 'service.md']) assert.ok(common.includes('](' + guide + ')'));
 });
+
+test('each installed guide stays local and linked pack assets resolve from the guide', () => {
+  for (const root of [...CLAUDE_LAYOUTS, 'codex/skills']) {
+    const pack = path.resolve(ROOT, root, root === 'codex/skills' ? '_refs' : '../_refs');
+    const guideOwners = new Set();
+    for (const name of skillNames()) {
+      const skill = path.resolve(ROOT, root, name);
+      const docs = new Set([path.join(skill, 'SKILL.md')]);
+      for (const doc of docs) {
+        const source = readFileSync(doc, 'utf8');
+        for (const [, link] of source.matchAll(/\]\((?![a-z]+:)([^)#\s]+)(?:#[^)]*)?\)/gi)) {
+          const target = path.resolve(path.dirname(doc), link);
+          assert.ok(existsSync(target), `${doc} -> ${link}`);
+          if (link.endsWith('.md')) {
+            assert.ok(target.startsWith(path.join(skill, 'references') + path.sep), link);
+            docs.add(target);
+            guideOwners.add(name.slice('sdcorejs-'.length));
+          } else {
+            assert.ok(target.startsWith(pack + path.sep), link);
+          }
+        }
+      }
+    }
+    assert.deepEqual([...guideOwners].sort(), ['angular', 'cleanup', 'design', 'nextjs', 'simplify']);
+  }
+});
+
+test('the structured data example escapes markup before rendering JSON-LD', () => {
+  const source = read('_refs/nextjs/build-website/write-code/seo.md');
+  const expression = source.match(/const jsonLd = (JSON\.stringify\(.*\)\.replace\(.*\));/u)?.[1];
+  assert.equal(expression, String.raw`JSON.stringify([organizationJsonLd(), localBusinessJsonLd()]).replace(/</g, '\\u003c')`);
+  const payload = '</script><span>test</span>';
+  const body = JSON.stringify([{ name: payload }, {}]).replace(/</g, '\\u003c');
+  assert.equal(body.includes('<'), false);
+  assert.equal(JSON.parse(body)[0].name, payload);
+  assert.match(source, /dangerouslySetInnerHTML=\{\{ __html: jsonLd \}\}/u);
+});

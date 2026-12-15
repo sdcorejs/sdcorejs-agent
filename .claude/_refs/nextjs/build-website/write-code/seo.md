@@ -1,7 +1,3 @@
-> **Reference for the `sdcorejs-nextjs` orchestrator.** Loaded on demand when the
-> confirmed plan routes a step here. Not a standalone skill — the orchestrator reads this file via
-> its dispatch table. Sibling reference packs live in the same dir; track-level refs under `_refs/nextjs/build-website/`.
-
 # Build Website — SEO Baseline
 
 <!-- executable-reference-default: copy-ready -->
@@ -205,19 +201,18 @@ export function productJsonLd(p: { name: string; description: string; image: str
 }
 ```
 
-Rendering JSON-LD in a page:
+Serialize structured data before embedding it. Escape every less-than sign so a field cannot close the script element, even when the value comes from an editorial feed.
 ```typescript
 // src/app/[locale]/page.tsx
 import { organizationJsonLd, localBusinessJsonLd } from '@/lib/structured-data';
 
 export default async function HomePage() {
-  // ... cache + content ...
+  const jsonLd = JSON.stringify([organizationJsonLd(), localBusinessJsonLd()]).replace(/</g, '\\u003c');
   return (
     <>
       <script
         type="application/ld+json"
-        // safe: server-rendered, no user input
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([organizationJsonLd(), localBusinessJsonLd()]) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd }}
       />
       <main>{/* page sections */}</main>
     </>

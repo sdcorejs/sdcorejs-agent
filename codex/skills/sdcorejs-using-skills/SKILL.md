@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-using-skills
-description: Session bootstrap and dispatch for sdcorejs skills. Use at session start, onboarding/help/list-skill requests, or matching skill intent. Routes Q&A, bounded fast-fixes and governed execution with approval, verification and finish gates. Runtime-localized.
+description: Use at session start, for onboarding, skill lists, help or sdcorejs routing. Match questions, fast fixes and governed workflows. Explaining a workflow grants no execution authority.
 metadata:
   author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---
@@ -15,13 +15,25 @@ metadata:
 Read `../_refs/shared/session-authority.md` before classification or any approval/finish
 transition. Reuse scoped session authority; preserve unresolved risk decisions.
 
+## Examples
+
+- “Map callers.” Use sdcorejs-explore. Return call sites without editing.
+- “Diagnose a failing build.” Use sdcorejs-debug with the log and revision.
+- “Review only.” Use sdcorejs-review. List findings and stop before repairs.
+- “Build this feature.” With no approved plan, use sdcorejs-brainstorming and clarify scope.
+- “Run approved plan P.” Check its hash, then use sdcorejs-execute-plan unless delegation was explicit.
+
+### Troubleshooting
+
+If edit authority is unclear, ask. Name any missing skill. On hash mismatch, stop and request the approved plan.
+
 ## Bootstrap
 
-Match descriptions before reading bodies. Load `../_refs/shared/runtime-protocols.md`
+Match descriptions first. Load `../_refs/shared/runtime-protocols.md`
 and relevant fields of `../_refs/shared/system-registry.json`. Current evidence
 overrides stored context.
 
-Priority when several skills match:
+Routing priority:
 
 1. Explicit skill named by the user.
 2. Approved plan: `sdcorejs-subagent-driven-development` for explicit
@@ -44,26 +56,25 @@ Before coding, including fast fixes, apply `../_refs/simplify/before-writing-cod
 
 Choose one path:
 
-- Pure Q&A with no authorized write: answer directly.
-- UI only: `../_refs/design/uiux/index.md`. Apply `../_refs/shared/ui-self-review.md` at the first runnable material change.
-- Small, explicit, low-risk fix: targeted context, smallest scoped edit,
-  focused verification, and concise review. Behavior, acceptance criteria,
-  ownership, and verification must already be bounded.
+- Pure Q&A without write authority: answer directly.
+- UI only: `../_refs/design/uiux/index.md`. Apply `../_refs/shared/ui-reuse.md` even on fast fixes. Apply `../_refs/shared/ui-self-review.md` at the first runnable material change.
+- Small explicit low-risk fix: bound behavior, acceptance criteria, ownership
+  and verification first. Use targeted reads, minimal edits, focused checks
+  and concise review.
 - Ambiguous, architectural, cross-cutting, security-sensitive, destructive,
   concurrency-sensitive, or public-contract change: full workflow.
 
 `implement`, `build` and `create` express write intent, not spec or plan approval.
-Apply the selected entry criteria and required artifacts regardless of wording;
-a fixture, lab, benchmark, disposable repository or scoped prompt never waives
-a required approval gate or artifact.
+A fixture, lab, benchmark, disposable repository or scoped prompt never waives
+an approval gate, entry requirement or artifact.
 
 A non-trivial implementation request without a valid approved plan must
-route to `sdcorejs-brainstorming`; it is not confirmed implementation. Do not load a track
-executor as an escape from the governed workflow.
+route to `sdcorejs-brainstorming`. It is not confirmed implementation.
 
 At real project entry/resume, run `sdcorejs-cleanup (lifecycle-assess)` via
 `../_refs/cleanup/resource-lifecycle.md` once for bounded legacy proposals.
 Share offer suppression; bootstrap/Q&A starts no scan.
+On resume, call `recoverGitLabMerges` for pending requests before legacy offers.
 
 ## Governed Workflow
 
@@ -87,43 +98,38 @@ authority, execution-choice and non-recursion gates.
 
 ## Invariants
 
-- Run current verification before claiming pass, fixed, built, or done.
+- Verify before claiming pass, fixed, built, or done.
 - Apply `../_refs/harness/communication-economy.md` just in time for response
   profiles, progress, runtime-context handoff, or related-artifact selection.
   Default routine output to compact professional sentences; expand for
   approval, security, destructive action, ambiguity, failure, or blockers.
-- Keep authoritative typed context available to its exact consumer without
-  echoing it to the user. When `runtime_context_channel` is unsupported or
-  unknown, use the validated portable handoff for `context.pass`.
-- Keep live progress in the runtime, never in `.sdcorejs/**` session files.
+- Send authoritative typed context only to its consumer. For unknown or
+  unsupported `runtime_context_channel`, use validated portable `context.pass`.
+- Track progress in runtime, never in `.sdcorejs/**` session files.
 - Every durable `.sdcorejs/**` producer propagates `artifact_context`.
 - Finish gates, verification-before-done, and no-writes-after-branch-ready stay
   mandatory where the selected workflow requires them.
 - Open user choices, including direct Design: apply
   `../_refs/sdlc/visual-offer-policy.md` before deciding; preserve `visual_companion`
   across routing. Fixed work needs no visual loading or invitation.
-- Use `../_refs/shared/user-choice-prompt.md` only for real decisions. Supported
-  native interaction may be used, but numbered Markdown is always available.
-- Match the user's language at runtime; keep reusable skill/reference prose and
-  identifiers in English.
-- Do not add scope, dependencies, migrations, environment changes, commits,
-  pushes, tags, releases, or new skills without the authority required by the
-  selected contract.
+- Use `../_refs/shared/user-choice-prompt.md` only for decisions. Offer native
+  options where supported or numbered Markdown.
+- Match the user’s language. Keep reusable prose and identifiers in English.
+- Scope changes, dependencies, migrations, environment changes, commits,
+  pushes, tags, releases and new skills require contract authority.
 - Keep `track` (workflow/executor), `stack_profile` (stack), `capability_profile`
   (approved domain), `repository_role` (topology),
   `artifact_owner_repository_id` (durable artifact write owner) and
   `execution_host_repository_id` (execution host/coordinator) separate.
   Never infer artifact ownership from the current working directory.
-- Resolve aliases and unsupported stacks through
-  `../_refs/shared/system-registry.mjs`. Unknown stacks use the declared generic
-  harness fallback; unknown runtime capabilities use the portable fallback
-  from the capability contract.
+- Use `../_refs/shared/system-registry.mjs` for aliases and unsupported stacks.
+  Use the generic harness for unknown stacks and the portable contract
+  fallback for unknown runtime capabilities.
 
 ## Track Map
 
-This display is checked deterministically against
-`../_refs/shared/system-registry.json`; consumers resolve the registry rather than
-copying this table into durable artifacts.
+Resolve `../_refs/shared/system-registry.json` directly. Never copy this
+checked table into durable artifacts.
 
 | Canonical track | Executor |
 |---|---|

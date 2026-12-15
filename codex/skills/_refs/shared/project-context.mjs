@@ -5,7 +5,7 @@ import { execFile } from 'node:child_process';
 import { access, readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { discoverUiCapabilities } from './ui-capabilities.mjs';
 import { collectProjectInstructions } from './project-instructions.mjs';
 import {
   parseConventionDocument,
@@ -83,6 +83,7 @@ export async function assembleProjectContext({
   localRuntimeWritesConsented = false,
   conventionCategories = [],
   conventionModuleIds = [],
+  ui = {},
 } = {}) {
   const targetRoot = path.resolve(root ?? process.cwd());
   const files = await listRepositoryFiles(targetRoot);
@@ -115,8 +116,11 @@ export async function assembleProjectContext({
     targetPaths: explicitFiles.map(target => typeof target === 'string' ? normalizeRelativePath(target) : target),
   });
 
+  const uiCapabilities = await discoverUiCapabilities({ ...ui, root: targetRoot,
+    targets: explicitFiles.map(normalizeRelativePath), instructions: instructions.sources, conventions: conventions.loaded_paths });
   return {
     project_context: {
+      ...(uiCapabilities && { ui_capabilities: uiCapabilities }),
       target_root: targetRoot,
       target_root_kind: targetRootKind,
       request_scope: requestScope,
@@ -1032,11 +1036,7 @@ function parseArgs(argv) {
   return result;
 }
 
-const isDirectRun =
-  process.argv[1] &&
-  pathToFileURL(path.resolve(process.argv[1])).href === pathToFileURL(fileURLToPath(import.meta.url)).href;
-
-if (isDirectRun) {
+if (import.meta.main) {
   main().catch((error) => {
     process.stderr.write(`${error?.stack ?? error}\n`);
     process.exitCode = 1;

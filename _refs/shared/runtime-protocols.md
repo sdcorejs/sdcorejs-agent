@@ -3,23 +3,19 @@
 Load only the references required by the selected task:
 
 - Any executor editing production source: first apply `_refs/simplify/before-writing-code.md`.
-- Non-trivial execution progress: `_refs/shared/tasklist.md`. Keep live state in
-  the runtime; never create a mutable session checkpoint.
-- Response profiles, user projections, runtime-context handoffs, or related
-  artifact selection: `_refs/harness/communication-economy.md`. Keep full typed
-  context for its consumer, default user output to compact professional prose,
-  and expand automatically for approval, security, destructive action,
-  ambiguity, conflict, blockers, or failed verification.
+- Non-trivial progress stays in runtime via `_refs/shared/tasklist.md`.
+- For response profiles, progress, handoffs or artifact selection use
+  `_refs/harness/communication-economy.md`. Preserve typed context. Keep prose
+  compact except for approvals, security, destructive actions, ambiguity,
+  conflicts, blockers and failures.
+- UI controls, including fast fixes: [discover and carry UI capabilities](ui-reuse.md).
 - Project evidence: `_refs/shared/project-context.md`. Prefer explicit/current
   evidence, valid summary sections, then targeted reads.
-- Project persona: `_refs/shared/persona.md` only when one exists and is
-  relevant.
-- Real user decisions and approvals:
-  `_refs/shared/user-choice-prompt.md`.
+- Relevant project persona: `_refs/shared/persona.md`.
+- User decisions and approvals: `_refs/shared/user-choice-prompt.md`.
 - Any `.sdcorejs/**` write, verification, staging, commit, or push:
   `_refs/shared/artifact-lifecycle.md`; propagate `artifact_context`.
-- Operations that create, discover, read, update, migrate, aggregate, export,
-  validate, or close paths below `.sdcorejs/documentation/**`:
+- All operations below `.sdcorejs/documentation/**`:
   `_refs/shared/documentation-layout.md` (JIT only).
 - Delegation after runtime capability checks:
   `_refs/harness/delegation-policy.json` and `_refs/harness/task-brief.md`.

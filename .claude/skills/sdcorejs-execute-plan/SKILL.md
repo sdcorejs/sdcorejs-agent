@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-execute-plan
-description: Execute an approved plan snapshot. Use after sdcorejs-plan approval or when asked to execute, run, generate from, or continue an approved plan for AI-agent, Angular, NestJS, Next.js, React, Node, fullstack, product, design, documentation, workflow, test, or generic/general work. Detects track/profile, preserves contract and write scope, attests runtime capabilities, and routes delegated execution only when safe. Runtime-localized.
+description: Use to execute or resume an approved plan snapshot for Angular, NestJS, Next.js, React, Node, fullstack, AI-agent, product, design, documentation, workflow or test. Check scope and delegation.
 allowed-tools: Agent, AskUserQuestion, Bash, Edit, Glob, Grep, Read, TodoWrite, Write
 metadata:
   author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
@@ -13,8 +13,18 @@ metadata:
 
 # 04 - Execute Plan
 
-For unresolved visual decisions, apply `../../_refs/sdlc/visual-offer-policy.md`;
-forward `requirement_context.visual_companion` through `context.pass`
+## Worked example
+
+**Request** — “Execute the approved task to add a CSV exporter under the billing package.”
+
+**Expected response** — Verify the approved plan and spec identities, owner root, allowed paths and dependencies. Select the matching executor, preserve unrelated edits and run the named export and permission checks. Pass their actual results into the finish gate.
+
+- “Continue task three.” Locate the approved task and verify the first two outputs at the current revision. Resume only after both match.
+- “Implement the approved plain JavaScript task.” Select the generic harness if no specialized executor applies. Check allowed paths before the first edit and verify the public caller afterward.
+
+**Troubleshooting.** If the target resolves outside the approved package, stop before writing and request the corrected boundary. If verification fails, retain the failing case and return it to the owner. Keep later dependent tasks blocked.
+
+For unresolved visual decisions, apply `../../_refs/sdlc/visual-offer-policy.md`; forward `requirement_context.visual_companion` through `context.pass`
 (portable `state_delta.visual_companion`) to the owning workflow.
 
 Apply `../../_refs/shared/session-authority.md` across classification and approval/finish transitions.
@@ -22,8 +32,7 @@ Apply `../../_refs/shared/session-authority.md` across classification and approv
 
 Read `../../_refs/shared/runtime-protocols.md`; UI executors select topics via `../../_refs/design/uiux/index.md` without imposing Core UI on plain stacks. Non-UI units load none. Apply
 `../../_refs/shared/artifact-lifecycle.md` and preserve/merge `artifact_context` from
-the approved spec, plan, and every producer. Use these executable sources of
-truth before any write or dispatch:
+the approved spec, plan, and every producer. Use these executable sources of truth before any write or dispatch:
 
 - `../../_refs/shared/approved-artifact.mjs` for approval identity and parent graph.
 - `../../_refs/shared/system-registry.json` for track/profile routing.
@@ -45,9 +54,7 @@ Run the approved plan as the execution contract. This handoff between planning a
 3. Whether Angular work is Core UI portal work or plain Angular work.
 4. Whether NestJS, Next.js, React, Node/general, migration, product, design, or test work needs a track executor or the generic harness fallback.
 
-The generic harness is write-capable because it is the approved-plan fallback
-executor for unsupported stacks and explicit CREATE/EDIT tasks. Write
-permission is constrained by `plan_context.allowed_paths`,
+The generic harness is write-capable because it is the approved-plan fallback executor for unsupported stacks and explicit CREATE/EDIT tasks. Write permission is constrained by `plan_context.allowed_paths`,
 `plan_context.prohibited_paths`, dependency/env/migration boundaries, and the
 working-tree preflight below.
 ## Preconditions
@@ -57,22 +64,17 @@ working-tree preflight below.
   `prohibited_paths`, dependency/env/migration boundaries, verification
   strategy, and parallel candidates.
 
-For a schema-v2 `plan_context`, `decision_coverage`, `goal_backward_review`,
-and a validated `validation_map` are required, and `architecture_gate` plus
+For a schema-v2 `plan_context`, `decision_coverage`, `goal_backward_review`, and a validated `validation_map` are required, and `architecture_gate` plus
 `architecture_context` are mandatory (`architecture_context: null` only for a
 concrete not-applicable gate). `prepareExecution` accepts
 `approved_architecture` when required and validates their exact
-identity, strict execution-stage readiness, task/path/evidence coverage, and
-critique result plus the spec -> architecture -> plan graph before any write
-authorization. A malformed schema-v2 context must never fall back to schema v1.
+identity, strict execution-stage readiness, task/path/evidence coverage, and critique result plus the spec -> architecture -> plan graph before any write authorization. A malformed schema-v2 context must never fall back to schema v1.
 
 `plan_context` is required. An omitted or null handoff blocks execution. Only a verified
-plan body containing one matching schema-v1 context selects legacy compatibility.
-The approval frontmatter version is independent. Return a missing, duplicate,
+plan body containing one matching schema-v1 context selects legacy compatibility. The approval frontmatter version is independent. Return a missing, duplicate,
 malformed or mismatched block to the plan owner for a newly authorized snapshot.
 
-Return missing or unapproved plans to `sdcorejs-plan`. Before every write, `prepareExecution` verifies
-the spec, required architecture and plan, their exact parent graph, schemas, hashes, tracks, profiles and owners.
+Return missing or unapproved plans to `sdcorejs-plan`. Before every write, `prepareExecution` verifies the spec, required architecture and plan, their exact parent graph, schemas, hashes, tracks, profiles and owners.
 Supply each participating Git root's HEAD in `repository_revision_map`. Its alias `owner_revisions` must agree if supplied together.
 Every protected `repository_revision_baseline` pin must match, including spec, architecture, plan, task, step and integration owners.
 Single-owner plans without pins use their protected `source_revision`. Missing cross-owner pins require a superseding approved plan.
@@ -84,9 +86,7 @@ and `owner_repository_id`; the target must match `allowed_paths` and not
 `prohibited_paths`. Reauthorize every path, including generic-harness writes.
 After final branch-ready, no write is valid until the Finish gate is rerun.
 
-Resolve every step with `resolveExecutionTarget`. If work starts in a portal but
-the step owner is a module, execute in the module repository. Missing,
-unavailable, or unwritable module repositories block execution; never author
+Resolve every step with `resolveExecutionTarget`. If work starts in a portal but the step owner is a module, execute in the module repository. Missing, unavailable, or unwritable module repositories block execution; never author
 module output into the portal. A review finding is not an authorized write
 unless the user or approved repair scope selected it.
 ## Step 0 - Context preflight
@@ -337,7 +337,8 @@ Dispatch by detected track:
 Pass the approved plan as the contract. The executor must not add scope without returning to `sdcorejs-plan`.
 
 ### 6. Generic harness fallback
-Use the generic harness when no track-specific orchestrator matches. For material UI changes, including plain Angular, load the implementation brief in `../../_refs/shared/ui-self-review.md` before editing. At the first runnable change, feed the browser observations back to the same session.
+Use the generic harness when no track-specific orchestrator matches. For all UI executors, apply `../../_refs/shared/ui-reuse.md` before and after changes, even fast fixes. For material UI changes, including plain Angular, load the brief in `../../_refs/shared/ui-self-review.md` before editing. At the first runnable change, feed the browser observations back to the same session.
+For a spacing fix, compare one caller, refresh changed owner evidence and verify the scoped layout.
 
 1. Create a progress checklist with one item per approved task plus finishing steps.
 2. For frontend scope, enforce the shared frontend architecture gate above and

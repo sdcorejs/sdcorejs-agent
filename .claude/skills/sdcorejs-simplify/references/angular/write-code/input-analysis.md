@@ -272,20 +272,18 @@ handled the action. For persistence, reload and read back the value. If the
 route fails to mount, inspect the browser exception and repair it before
 continuing with presentation.
 
-Prefer reuse in this order:
+Apply [project UI reuse](../../shared/ui-reuse.md) first. Preserve compatible
+project wrappers around Core. Inspect patterns, public exports and installed
+declarations together. For secondary actions check `SdButton` projected
+`SdButtonItem` and `SdButtonItemDivider` before inventing a menu. For source
+preview verify `SdCodeEditor` language, viewed mode and copy. Check segmented
+controls for modes and the confirmation service for destructive actions.
+Verify each against the selected version and actual handlers.
+Record a concrete gap before adding a custom primitive and apply the
+[new control states](../../design/uiux/states.md#ux-state-interaction---complete-the-states-of-a-new-control).
 
-1. SDCoreJS Angular Core UI component/service/utility that directly fits, but
-   only for `core-ui-angular`, `legacy-core-ui-angular`, approved migration, or
-   new portal creation.
-2. Existing project core/shared/design-system component, service, validator,
-   pipe, directive, guard, resolver, interceptor, state utility, model, or type.
-3. Feature-specific component or service that composes existing primitives into
-   domain behavior.
-4. Custom primitive only when Core UI and local shared assets do not fit, with a
-   clear reason in the summary. For that primitive, apply the [new control states](../../design/uiux/states.md#ux-state-interaction---complete-the-states-of-a-new-control).
-
-For `plain-angular`, skip step 1 entirely: local/shared/design-system assets are
-first, and installed UI libraries may be used only if they are already
+For `plain-angular`, local/shared/design-system assets are first, and
+installed UI libraries may be used only if they are already
 dependencies. Never add `@sdcorejs/angular`, `@sd-angular/core`, or
 `@angular/material` without explicit approval.
 

@@ -7,6 +7,8 @@ import { promisify } from 'node:util';
 import test from 'node:test';
 import { cleanupFingerprint } from '../../_refs/cleanup/cleanup-contract.mjs';
 import { runCleanupCli } from '../../_refs/cleanup/cli.mjs';
+import { coordinateResourceCleanup } from '../../_refs/cleanup/resource-lifecycle.mjs';
+import { createCleanupOfferState } from '../../_refs/cleanup/offer-policy.mjs';
 import { planPostMergeCleanup, approvePostMergePlan, revalidatePostMergeAction } from '../../_refs/cleanup/post-merge.mjs';
 import { dispatchPrompt, loadSkillPack } from './support/skill-pack-runner.mjs';
 
@@ -29,7 +31,7 @@ function fixture() {
     resources: [
       { kind: 'worktree', identity: sibling, ...structuredClone(owned), state: {
         physical_path: sibling, head_sha: sha, branch_ref: 'refs/heads/task-worktree', is_primary: false, is_current: false,
-        locked: false, dirty: false, untracked: false, submodules: false, nested_repositories: false,
+        locked: false, dirty: false, untracked: false, shared: false, submodules: false, nested_repositories: false,
         contains_needed_evidence: false, boundary_verified: true,
         inventory: { coverage: 'complete', fingerprint: fp, disposal_reviewed: true },
       } },
@@ -49,6 +51,88 @@ function fixture() {
 
 const grant = (plan, ids = plan.actions.filter(a => a.status === 'ready').map(a => a.id)) => approvePostMergePlan(plan, {
   source: 'conversation', decision: 'approve', authority: 'post-merge-resources', action_ids: ids,
+});
+
+test('case aliases cannot bypass protected targets or worktree branch holds', () => {
+  const snapshot = fixture();
+  snapshot.repository.target_ref = snapshot.merge.target_ref = 'refs/remotes/origin/develop';
+  for (const name of ['DeVeLoP', 'MAIN', 'Task-Worktree']) {
+    snapshot.resources[1].identity = 'refs/heads/' + name;
+    assert.equal(planPostMergeCleanup(snapshot).actions[1].status, 'held');
+  }
+});
+
+test('shared resources and non-local worktree identities cannot become commands', () => {
+  const data = fixture();
+  for (const resource of data.resources) resource.state.shared = true;
+  assert.ok(planPostMergeCleanup(data).actions.every(action => action.command === null));
+  if (process.platform === 'win32') {
+    const snapshot = fixture();
+    for (const name of ['\\rooted', '\\\\host\\share\\temp', '\\\\?\\C:\\task', 'C:\\tree:stream']) {
+      snapshot.resources[0].identity = snapshot.resources[0].state.physical_path = name;
+      assert.equal(planPostMergeCleanup(snapshot).actions[0].status, 'held');
+    }
+  }
+});
+
+test('completed task cannot retire a shared or active worktree with submodules', () => {
+  const snapshot = fixture();
+  snapshot.resources = [snapshot.resources[0]];
+  const binding = { task_id: snapshot.task.id, source_sha: sha, repository_id: snapshot.repository.common_dir };
+  const passed = { ...binding, result: 'PASSED', evidence: 'fixture' };
+  const completion = { ...binding, unresolved: [], disposition: 'completed', review: passed, verification: passed,
+    durable: { ...binding, evidence: 'closure', finalized: true } };
+  const assess = approval => coordinateResourceCleanup({ event: 'merge-observed', completion, snapshot, approval,
+    state: createCleanupOfferState({ scope_id: 'fixture' }) });
+  const approval = grant(assess().plan);
+  for (const action_ids of [[], 'post-merge-1', ['post-merge-1', 'unknown'], ['post-merge-1', 'post-merge-1']]) {
+    assert.deepEqual(assess({ ...approval, action_ids }).authorized_action_ids, []);
+  }
+  const worktree = snapshot.resources[0];
+  for (const shared of [true, undefined]) {
+    worktree.state.shared = shared;
+    assert.equal(assess().plan.status, 'blocked');
+  }
+  worktree.state.shared = false;
+  worktree.state.submodules = true;
+  worktree.producer.state = 'active';
+  worktree.ownership = null;
+  const result = assess(approval);
+  assert.equal(result.completion.status, 'completed');
+  assert.equal(result.status, 'suppressed');
+  assert.equal(result.plan.status, 'blocked');
+  assert.deepEqual(result.authorized_action_ids, []);
+  assert.equal(result.plan.actions[0].command, null);
+  for (const reason of ['worktree-has-submodules', 'producer-or-consumer-active-or-unknown', 'task-creation-ownership-unknown']) {
+    assert.ok(result.plan.actions[0].blockers.includes(reason));
+  }
+});
+
+test('clarifying use or ownership cannot grant worktree removal, even after a clean recheck', () => {
+  for (const missing of ['producer', 'ownership']) {
+    const snapshot = fixture();
+    const [worktree] = snapshot.resources;
+    snapshot.resources = [worktree];
+    const original = worktree[missing];
+    worktree[missing] = null;
+    const held = planPostMergeCleanup(snapshot);
+    const [action] = held.actions;
+    assert.equal(action.status, 'held');
+    assert.equal(action.command, null);
+    assert.throws(() => grant(held, [action.id]), /POST_MERGE_APPROVAL_SCOPE/u);
+
+    worktree[missing] = original;
+    const rechecked = planPostMergeCleanup(snapshot);
+    assert.equal(rechecked.actions[0].status, 'ready');
+    assert.equal(rechecked.mutation_authorized, false);
+    for (const decision of [undefined, 'keep', 'yes', 'recheck']) {
+      const reply = { source: 'conversation', decision, authority: 'post-merge-resources', action_ids: [action.id] };
+      assert.throws(() => approvePostMergePlan(rechecked, reply), /POST_MERGE_AUTHORITY_REQUIRED/u);
+      assert.throws(() => revalidatePostMergeAction({
+        plan: rechecked, action_id: action.id, approval: reply, current: snapshot,
+      }), /POST_MERGE_AUTHORITY_REQUIRED/u);
+    }
+  }
 });
 
 test('post-merge planning is read-only and produces exact native argv without force/prune', () => {
@@ -243,7 +327,7 @@ test('native Git removes an approved merged worktree including node_modules, the
   const repo = path.join(dir, 'repo'), wt = path.join(dir, 'task');
   await mkdir(repo);
   const git = async (...args) => (await exec('git', ['-C', repo, ...args], { env: { ...process.env,
-    GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1', GIT_AUTHOR_NAME: 'Fixture', GIT_AUTHOR_EMAIL: 'fixture@example.invalid',
+    GIT_CONFIG_GLOBAL: path.join(dir, 'empty.gitconfig'), GIT_CONFIG_NOSYSTEM: '1', GIT_AUTHOR_NAME: 'Fixture', GIT_AUTHOR_EMAIL: 'fixture@example.invalid',
     GIT_COMMITTER_NAME: 'Fixture', GIT_COMMITTER_EMAIL: 'fixture@example.invalid' } })).stdout.trim();
   await git('init', '-b', 'main');
   await writeFile(path.join(repo, '.gitignore'), 'node_modules/\n');
@@ -291,7 +375,7 @@ test('native no-deref deletion preserves protected main if a task ref becomes sy
   const dir = await mkdtemp(path.join(os.tmpdir(), 'sdcorejs-post-merge-symref-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const git = async (...args) => (await exec('git', ['-C', dir, ...args], { env: { ...process.env,
-    GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1', GIT_AUTHOR_NAME: 'Fixture', GIT_AUTHOR_EMAIL: 'fixture@example.invalid',
+    GIT_CONFIG_GLOBAL: path.join(dir, 'empty.gitconfig'), GIT_CONFIG_NOSYSTEM: '1', GIT_AUTHOR_NAME: 'Fixture', GIT_AUTHOR_EMAIL: 'fixture@example.invalid',
     GIT_COMMITTER_NAME: 'Fixture', GIT_COMMITTER_EMAIL: 'fixture@example.invalid' } })).stdout.trim();
   await git('init', '-b', 'main');
   await git('commit', '--allow-empty', '-m', 'Disposable direct-ref fixture');

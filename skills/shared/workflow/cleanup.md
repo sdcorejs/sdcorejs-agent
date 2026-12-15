@@ -1,19 +1,53 @@
 ---
 name: sdcorejs-cleanup
 description: >-
-  Use for disk pressure, workspace size/age, scoped delete batches,
-  cache/node_modules or machine/Docker/WSL storage audits, legacy worktree audits,
-  post-merge worktree/branch/Docker cleanup and output/asset/doc hygiene.
-  Storage-audit needs CPython on every platform. Portable analysis/planning is read-only.
-  Writes need exact authority. Windows local-drive apply/restore; Linux ext4/macOS APFS need trusted
-  CPython and approved maintenance. Refinement, test teardown and review keep their owners.
-  Runtime-localized.
+  Use for disk pressure, cache, workspace and post-merge worktree or Docker cleanup.
+  Portable analysis and planning. Windows local-drive apply/restore.
+  Storage-audit needs CPython on every platform.
 required-actions: artifact.read, artifact.write, context.pass, verification.run, progress.create, progress.update, user.choose
 ---
 
 # Cleanup
 
-## Shared protocols and ownership
+## Purpose
+
+Audit storage and review task resources. Preserve unapproved items.
+
+## Prerequisites
+
+Use a trusted CPython interpreter. Pass absolute paths in the argument array
+`<python> -I -S -B <script>` followed by these read-only arguments.
+
+| Script | Arguments | Evidence |
+| --- | --- | --- |
+| [storage_inventory.py](../../../_refs/cleanup/storage_inventory.py) | `--root <absolute-root>` | Sizes and coverage |
+| [inspect_npm.py](../../../_refs/cleanup/inspect_npm.py) | `--workspace <absolute-root>` | Recovery holds |
+
+## Limitations
+
+Storage analysis grants no deletion authority. Direct registry tarball
+locations cannot prove package access. Hold recovery if writers may be active.
+
+## Examples
+
+- “Show candidates only.” Report the cache and active worktree separately.
+  Include size, ownership and uncertainty. Leave both intact.
+- “Delete the approved build output.” Recheck plan, root and fingerprint.
+- “Restore my folder.” Verify receipt and authority. Preserve both copies
+  if the destination is occupied.
+
+### Troubleshooting
+
+Report inaccessible roots as gaps. Preserve stale files, rescan and request a
+new decision. Stop unsupported operations and report the failed capability.
+
+## Instructions
+
+1. Identify scope, owner and physical root.
+2. Select one action and collect evidence.
+3. Revalidate before each authorized change and verify its receipt.
+
+### Shared protocols and ownership
 
 Read `_refs/shared/runtime-protocols.md`, then apply Project Context Preflight
 v2 from `_refs/shared/project-context.md`. Read repository instructions and
@@ -22,11 +56,10 @@ Use `_refs/shared/tasklist.md` for non-trivial work and
 `_refs/shared/user-choice-prompt.md` before a decision. Keep reusable source
 English; localize runtime prose and preserve exact paths, hashes and commands.
 
-This utility owns filesystem hygiene, not an implementation track. Source
-refinement belongs to `sdcorejs-simplify`; tests and data teardown belong to
-`sdcorejs-test`; quality assessment belongs to `sdcorejs-review`; rewriting or
-consolidating docs belongs to `sdcorejs-documentation`. A candidate requiring
-imports, public API or code changes is a finding/handoff to its existing owner.
+Cleanup owns filesystem hygiene. Route source refinement to `sdcorejs-simplify`,
+test/data teardown to `sdcorejs-test`, quality assessment to `sdcorejs-review`
+and doc rewrites to `sdcorejs-documentation`. Hand off import, API or code
+changes to their owner.
 
 For disk-space or dependency-size requests, select `storage-audit` and load
 [`_refs/cleanup/storage-audit.md`](../../../_refs/cleanup/storage-audit.md).
@@ -42,13 +75,23 @@ review list. Freeze exact supported scopes with `workspace-plan` and use
 `workspace-apply` only after matching batch authority. Existing file, Git,
 producer and recovery boundaries apply to every unit.
 
-For completed-and-merged task resources, select `post-merge-cleanup` and load
-[`_refs/cleanup/post-merge.md`](../../../_refs/cleanup/post-merge.md). This is a
-separate post-merge workflow using exact native Git/Docker operations; the
-read-only planner never runs commands. It can reclaim dependency trees inside
-an approved disposable worktree. A completion message or PR closure alone is
-not merge evidence. Reuse exact task-resource authority already granted in the
-conversation; the pre-merge LOW file policy does not cover these operations.
+For completed and merged tasks use `post-merge-cleanup` and
+[`_refs/cleanup/post-merge.md`](../../../_refs/cleanup/post-merge.md).
+Completion or PR closure alone cannot prove merge. The read-only planner
+never executes native Git/Docker commands. Removal can include dependencies
+inside an approved worktree. Reuse exact conversation grants. Pre-merge LOW
+policy never applies.
+
+Keep worktrees with unclear ownership or use. For a clarification:
+
+1. Replay, pending choice, silence, ambiguous “yes” or suppressed offer:
+   report retention and stop. **No follow-up question or repeat offer.**
+2. First requested review: name the worktree and missing evidence. Ask the
+   current user once in their language: “Keep it (default) or recheck
+   read-only?” Never refer the question to someone else.
+
+An explicit recheck refreshes evidence only. Neither choice proves
+inactivity or authorizes removal.
 
 For legacy resources or automatic lifecycle proposals, load
 [`_refs/cleanup/resource-lifecycle.md`](../../../_refs/cleanup/resource-lifecycle.md).
@@ -57,14 +100,14 @@ old task records; Docker needs an explicit context and repository-label scope.
 Unknown original ownership stays review-only, including after audit acceptance.
 Select `lifecycle-assess` at these boundaries: run the coordinator on current
 trusted context and copy its result unchanged into `resource_cleanup_context`.
-Keep `.status` and `.completion.status` verbatim in enclosing handoff fields;
-localize explanatory prose, not the typed assessment. Use its
-completion/offer/authority result instead of deriving safety from task-status
-labels. An `offered` result needs one consumer analysis proposal; an existing
-covered grant needs fresh revalidation rather than another approval question.
-Carry the full returned result in runtime context. Presenting its analysis
-choice and handing authorized IDs to the native owner are separate steps;
-describing an offer as "ready" does not present that choice to the consumer.
+Copy the top-level `status` and the `status` field inside `completion`
+verbatim into the enclosing handoff. Localize only the explanatory prose.
+Follow the returned completion, offer and authority fields, never task labels alone.
+For GitLab use `recoverGitLabMerges` with the trusted host handoff
+described in the lifecycle guide. A replay carries no executable grant.
+Present an `offered` analysis choice once to the consumer. Separately hand
+authorized IDs to the native owner for fresh revalidation. Reuse only
+exact, current grants.
 
 Load [`_refs/cleanup/workflow.md`](../../../_refs/cleanup/workflow.md) for the
 runtime scope, offer and task-tail contract. Use the single engine
@@ -72,7 +115,8 @@ runtime scope, offer and task-tail contract. Use the single engine
 and its pure policy
 [`_refs/cleanup/cleanup-contract.mjs`](../../../_refs/cleanup/cleanup-contract.mjs).
 The storage helpers are read-only observation tools, not a second mutation
-engine. Do not implement another cleanup executor or run `git clean -fdx`.
+engine. Use only the approved cleanup executor. Never run `git clean` with the
+`-fdx` flags, including equivalent combinations that remove ignored files.
 
 ## Select one action
 
@@ -95,10 +139,9 @@ unused", and accepting a proactive offer authorize analysis only. Analysis
 authority and mutation authority are separate. Quarantine and archive remove
 active paths and therefore also require mutation authority.
 
-For a disk-space request, default to `storage-audit`. Resolve authority from
-the full conversation: reuse existing matching authorization rather than
-asking again. Broader inspection does not broaden earlier mutation scope;
-existing exact-action/state gates still apply before a supported mutation.
+For disk space use `storage-audit`. Reuse matching conversation grants.
+Broader inspection never expands mutation scope. Always check exact action
+and state before a supported mutation.
 
 ## Evidence before action
 

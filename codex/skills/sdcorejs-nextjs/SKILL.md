@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-nextjs
-description: Next.js website code executor for approved site/module work with confirmed requirements and an explicit feature set. Use for approved bootstrap, theme, pages/sections, SEO/OG, i18n, caching/ISR, responsive, contact, analytics, CMS, or content-quality scope. Basic sites do not imply i18n or contact. Loads only approved reference packs; use sdcorejs-review for existing-site audits. Runs mandatory finish tail. Runtime-localized.
+description: Use for approved Next.js site bootstrap, theme, responsive pages and sections, SEO, caching/ISR, analytics or CMS. Basic sites omit i18n and contact unless approved. Route audits to sdcorejs-review.
 metadata:
   author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---
@@ -11,6 +11,21 @@ metadata:
 
 
 # Build Website — Write Code Orchestrator
+
+## Worked example
+
+**Request** — “Add a sortable customer table with a per-row action menu in the approved App Router page.”
+
+**Expected response** — Keep data access in the existing server path. Use the project table and compose its action cell with the existing button and dropdown. Let the menu own its open state, focus return and Escape behavior. Verify sorting, permissions and hydration on the rendered page.
+
+### Related requests
+
+- “Add French metadata to the product route.” Resolve the current locale and canonical route in the server metadata path. Test alternates for both locales.
+- “Why does a client import break the build?” Send the concrete failure to Debug with the import trace. Keep the server-only dependency out of the browser bundle.
+
+### Troubleshooting
+
+For a hydration mismatch, compare server markup and the initial client render before changing the boundary. If a menu API is missing, verify the installed exports and inspect a peer before choosing a fallback. Avoid a second state machine.
 
 
 For unresolved visual decisions, apply `../_refs/sdlc/visual-offer-policy.md`;
@@ -79,6 +94,15 @@ Run `node ../_refs/harness/check.mjs nextjs-execution --input site-execution.jso
 
 ## Dispatch table
 
+Apply `../_refs/shared/ui-reuse.md` to local UI exports, compound components,
+hooks and tokens within the appropriate Server/Client boundary.
+
+For example, render row commands through the shared table's cell API.
+Compose the existing trigger and menu. Confirm who owns open state,
+positioning, dismissal and focus before adding client code. Leave out
+duplicate state and document listeners. If the menu contract is unclear,
+inspect a working caller before building a fallback.
+
 For approved UI work, read `../_refs/design/uiux/index.md` and select only the
 surface/topics being implemented. Load the material UI brief in `../_refs/shared/ui-self-review.md`
 before editing and review the first runnable change, including direct invocation.
@@ -96,16 +120,16 @@ authorize a feature; the existence of a "full build" sequence does not.
 | User intent / plan item | Reference pack to read | Phase |
 |---|---|---|
 | Approved new-site baseline | the approved subset of the sequence below | Profile build |
-| "Init project only" | [`../_refs/nextjs/build-website/write-code/init-site.md`](../_refs/nextjs/build-website/write-code/init-site.md) | Bootstrap |
-| "Pick / change theme" | [`../_refs/nextjs/build-website/write-code/theme.md`](../_refs/nextjs/build-website/write-code/theme.md) | Tokens |
-| "Add a page" / "add page X" / "add hero / testimonials block" / localized equivalents | [`../_refs/nextjs/build-website/write-code/pages-and-blocks.md`](../_refs/nextjs/build-website/write-code/pages-and-blocks.md) | Composition |
-| "Set up SEO" / "fix meta tags" | [`../_refs/nextjs/build-website/write-code/seo.md`](../_refs/nextjs/build-website/write-code/seo.md) | SEO |
-| "OG preview broken" / "social preview image missing" | [`../_refs/nextjs/build-website/write-code/og-preview.md`](../_refs/nextjs/build-website/write-code/og-preview.md) | OG |
-| "Add English" / "add EN" | [`../_refs/nextjs/build-website/write-code/i18n.md`](../_refs/nextjs/build-website/write-code/i18n.md) | i18n |
-| "Cache duration is too long/short", "ISR settings" | [`../_refs/nextjs/build-website/write-code/caching.md`](../_refs/nextjs/build-website/write-code/caching.md) | Cache |
-| "Responsive layout broken on mobile" | [`../_refs/nextjs/build-website/write-code/responsive.md`](../_refs/nextjs/build-website/write-code/responsive.md) | Responsive |
-| "Contact form does not send email" / "real form" | [`../_refs/nextjs/build-website/write-code/contact-form.md`](../_refs/nextjs/build-website/write-code/contact-form.md) | Form |
-| "Thin content" / "review content" / "language parity" / "Article schema" / localized equivalents | [`../_refs/nextjs/build-website/write-code/content-quality.md`](../_refs/nextjs/build-website/write-code/content-quality.md) | Content |
+| "Init project only" | [`../_refs/nextjs/build-website/write-code/init-site.md`](references/nextjs/build-website/write-code/init-site.md) | Bootstrap |
+| "Pick / change theme" | [`../_refs/nextjs/build-website/write-code/theme.md`](references/nextjs/build-website/write-code/theme.md) | Tokens |
+| "Add a page" / "add page X" / "add hero / testimonials block" / localized equivalents | [`../_refs/nextjs/build-website/write-code/pages-and-blocks.md`](references/nextjs/build-website/write-code/pages-and-blocks.md) | Composition |
+| "Set up SEO" / "fix meta tags" | [`../_refs/nextjs/build-website/write-code/seo.md`](references/nextjs/build-website/write-code/seo.md) | SEO |
+| "OG preview broken" / "social preview image missing" | [`../_refs/nextjs/build-website/write-code/og-preview.md`](references/nextjs/build-website/write-code/og-preview.md) | OG |
+| "Add English" / "add EN" | [`../_refs/nextjs/build-website/write-code/i18n.md`](references/nextjs/build-website/write-code/i18n.md) | i18n |
+| "Cache duration is too long/short", "ISR settings" | [`../_refs/nextjs/build-website/write-code/caching.md`](references/nextjs/build-website/write-code/caching.md) | Cache |
+| "Responsive layout broken on mobile" | [`../_refs/nextjs/build-website/write-code/responsive.md`](references/nextjs/build-website/write-code/responsive.md) | Responsive |
+| "Contact form does not send email" / "real form" | [`../_refs/nextjs/build-website/write-code/contact-form.md`](references/nextjs/build-website/write-code/contact-form.md) | Form |
+| "Thin content" / "review content" / "language parity" / "Article schema" / localized equivalents | [`../_refs/nextjs/build-website/write-code/content-quality.md`](references/nextjs/build-website/write-code/content-quality.md) | Content |
 
 Read ON DEMAND only — load the one pack for the step you are executing. Each pack further links to track-level reference data under `../_refs/nextjs/build-website/`.
 
@@ -213,7 +237,7 @@ its separate action authority; backlog reconciliation requires owner authority.
   `progress.create`, with one item per planned unit and the finishing steps (tests, optional behavior-preserving simplification, review, code-documentation, technical-doc, user-guide).
   Keep one item `in_progress`, call `progress.update` after each unit, and never
   mirror live progress to a repository file.
-- Present the **MANDATORY FINISH GATE** ([`../_refs/shared/finish-gate.md`](../_refs/shared/finish-gate.md)) after EVERY code-gen — standalone trigger or full SDLC flow. It surfaces tests / user-guide / technical-doc / behavior-preserving simplification / review so the user always knows these exist. NEVER silently end after generating code, and NEVER skip the gate because the request was a one-liner.
+- Present the **MANDATORY FINISH GATE** ([`../_refs/shared/finish-gate.md`](references/shared/finish-gate.md)) after EVERY code-gen — standalone trigger or full SDLC flow. It surfaces tests / user-guide / technical-doc / behavior-preserving simplification / review so the user always knows these exist. NEVER silently end after generating code, and NEVER skip the gate because the request was a one-liner.
 - Read the approved plan BEFORE dispatching — never invent scope
 - Resolve `approved_features`, artifact identity, and semantic owner with
   `../_refs/nextjs/execution-contract.mjs`; consume

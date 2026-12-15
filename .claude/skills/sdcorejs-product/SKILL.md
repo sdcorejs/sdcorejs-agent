@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-product
-description: Use when the user asks for Jira/GitHub ticket intake, refresh or delivery, PRDs, stories, AC/UAT traceability, or child tasks with sizing and assignees. Writes Product artifacts, never app code. Standalone TASKID notes belong to Documentation. Runtime-localized.
+description: Use for Jira/GitHub ticket intake, refresh or delivery, PRDs, AC/UAT traceability and sizing child tasks with assignees. Includes read-only project.md validation via Node.js before task breakdown. Route standalone TASKID notes to Documentation.
 allowed-tools: AskUserQuestion, Bash, Edit, Glob, Grep, Read, TodoWrite, WebFetch, Write
 metadata:
   author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
@@ -13,9 +13,19 @@ metadata:
 
 # Product Track
 
+## Examples
+
+- “Draft a refund story.” Link the policy revision and define who can refund. A duplicate request must leave the balance unchanged.
+- “Split this story.” Confirm the project first. Keep tasks local pending approval.
+
+### Troubleshooting
+
+- Ticket returns 403. Request a sanitized export and mark the revision unverified.
+- Task exists. Match its ID and parent before proposing an update. Never retry by creating a duplicate.
+
 ## Shared Protocols
 
-In a skill-library lookup, copy the reference link exactly as printed, including the heading. The library accepts that resource name directly. On disk, resolve a link starting with the `_refs` directory from the pack root and a link starting with `..` from this skill file. If a lookup fails, check the printed link before retrying.
+Use exact links including headings for library lookups. On disk, resolve `_refs` from the pack root and `..` from this skill file. Recheck the link on failure.
 
 Read `../../_refs/shared/runtime-protocols.md`. For a missing or stale project summary, use targeted reads within scope. An in-chat preview works in memory. Before writing or verifying stored artifacts, staging, committing or pushing, read `../../_refs/shared/artifact-lifecycle.md`. List the paths actually written and their commit policy in `artifact_context`. Resolve track/profile in `../../_refs/shared/system-registry.json`, paths in `../../_refs/shared/artifact-paths.mjs` and owners in `../../_refs/shared/repository-contract.mjs`.
 
@@ -25,7 +35,7 @@ Product maintains requirements, traceability and delivery evidence. It does not 
 
 ## When to Use
 
-A ticket key identifies a source. A deadline tells you when it is needed. If the deliverable is unclear, the first action is a direct clarification: ask the user which output they need and stop. Leave the Product mode unset in the route as well as in the reply. Once the user names the deliverable, follow the matching row’s first operation. An explicit request goes straight to that row. Ticket keys identify sources without granting write permission.
+Ticket keys and deadlines do not identify the deliverable. If the deliverable is unclear, the first action is a direct clarification: ask the user which output they need and stop. Leave the Product mode unset in the route as well as in the reply. Once the user names the deliverable, follow the matching row’s first operation. An explicit request goes straight to that row. Ticket keys identify sources without granting write permission.
 
 | Mode | Example request | First outcome |
 |---|---|---|
@@ -59,7 +69,7 @@ Set `owner_root` to the confirmed owner's absolute path. Run Node.js from the in
 
 ### Examples for `project.md`
 
-After project selection, validate `project.md` on stdin before saving.
+After selecting the project, pass the draft to this read-only task-breakdown check on stdin. A clean exit validates the draft without saving or contacting the tracker.
 
 ```sh
 node ../../_refs/product/task-breakdown/check.mjs project - --kind project --root "$owner_root"
