@@ -1234,11 +1234,11 @@ Hermes recognizes the project path only in trusted projects. These static
 checks leave trust settings and tool permissions unchanged. They do not
 establish live activation.
 
-After shortening the descriptions, `npm run report:communication-economy`
-measures the following changes across the same ten scenarios. All 361
-required fields remain present.
+After the description updates and the post-merge clarification rule,
+`npm run report:communication-economy` measures the following changes
+across the same ten scenarios. All 361 required fields remain present.
 
 | Measure | Baseline | Current working tree |
 |---|---:|---:|
-| Aggregate just-in-time scenario bytes | 514,603 | 719,456 |
-| Total measured communication bytes | 577,334 | 769,347 |
+| Aggregate just-in-time scenario bytes | 514,603 | 719,712 |
+| Total measured communication bytes | 577,334 | 769,603 |
