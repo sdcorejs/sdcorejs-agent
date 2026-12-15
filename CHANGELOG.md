@@ -180,7 +180,7 @@ Node workspace is not distributed through npm.
 - The matched native OpenAI benchmark compared two development previews. Both
   passed strict final acceptance on 8 of 9 tasks. Explicit final browser observations rose
   from 5 to 8 of 9. The Luna picker still omitted quantity and availability.
-  [Benchmark results and scope](authoring/evals/ui-self-review/ui-field-transfer-results.md)
+  [Benchmark results and scope](https://github.com/sdcorejs/sdcorejs-agent/blob/419efeaae4ccae008c060a191c8727ca5e756ea2/authoring/evals/ui-self-review/ui-field-transfer-results.md)
 - GitHub Release downloads now include every file listed in `SHA256SUMS`.
 
 ## 1.1.0 — 2026-11-25

@@ -244,6 +244,14 @@ test('real archives carry tag versions, all public skills and refs, without auth
   // Claude invokes the polyglot wrapper through the platform shell.
   const claudeRoot = path.join(work, 'claude-installed'); mkdirSync(claudeRoot);
   python.run(['-c', 'import zipfile,sys,os; z=zipfile.ZipFile(sys.argv[1]); z.extractall(sys.argv[2]); [(os.chmod(os.path.join(sys.argv[2],i.filename), i.external_attr >> 16)) for i in z.infolist()]', path.join(work, 'first', 'sdcorejs-agent-claude-1.0.0.zip'), claudeRoot]);
+  // The published ZIP omits authoring material referenced by historical entries.
+  const changelog = readFileSync(path.join(claudeRoot, 'CHANGELOG.md'), 'utf8');
+  for (const [, href] of changelog.matchAll(/\]\(([^\s)]+)\)/gu)) {
+    if (/^(?:https?:\/\/|#)/u.test(href)) continue;
+    const target = path.resolve(claudeRoot, decodeURIComponent(href.split(/[?#]/u)[0]));
+    assert.ok(target.startsWith(claudeRoot + path.sep) && existsSync(target),
+      `Claude ZIP is missing the changelog target ${href}`);
+  }
   const hookOptions = { cwd: claudeRoot, encoding: 'utf8', env: { ...process.env, CLAUDE_PLUGIN_ROOT: claudeRoot } };
   const bootstrap = process.platform === 'win32'
     ? execFileSync(process.env.ComSpec || 'cmd.exe', ['/d', '/c', 'hooks\\run-hook.cmd', 'session-start'], hookOptions)
