@@ -26,7 +26,7 @@ function taskContext() {
       source_is_ancestor: true, evidence: 'fixture://current-exact-source-target-ancestry/exit-0' },
     resources: [{ kind: 'worktree', identity: tree, ...owned, state: { physical_path: tree, head_sha: source,
       branch_ref: 'refs/heads/task-worktree', is_primary: false, is_current: false, locked: false, dirty: false, untracked: false,
-      submodules: false, nested_repositories: false, contains_needed_evidence: false, boundary_verified: true,
+      shared: false, submodules: false, nested_repositories: false, contains_needed_evidence: false, boundary_verified: true,
       inventory: { coverage: 'complete', fingerprint: fp, disposal_reviewed: true } } }],
   };
   return { event: 'task-finished', repository: { root, common_dir: path.join(root, '.git') }, completion, snapshot, audit: null, approval: null,

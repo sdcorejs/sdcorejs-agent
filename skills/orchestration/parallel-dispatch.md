@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-parallel-dispatch
-description: Use when two or more substantial independent investigations, failure groups, review scopes, or codebase explorations can proceed without shared mutation or sequential dependencies, even without explicit parallel wording. Also handles requested parallel audits and approved-plan wave scheduling/fan-in for execute-plan or subagent-driven-development. Keep debug/review/explore as the task owner; assess independence and authority before dispatch. Runtime-localized.
+description: Use for requested parallel audits or two or more independent investigations, reviews or explorations. Assess authority, state ownership and dependencies for approved plan waves and fan-in.
 required-actions: artifact.read, artifact.write, context.pass, verification.run, progress.create, progress.update, user.choose, agent.dispatch, agent.resume, agent.interrupt, workspace.isolate
 ---
 

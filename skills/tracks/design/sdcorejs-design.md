@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-design
-description: Design-track executor for UI/UX design and improvements, mobile app/mobile web design, wireframes, mockups, screen flows, PNG previews, and frontend handoff from product stories. Use for new or existing UI design; independent audits/findings belong to sdcorejs-review and production code to the implementation executor. Writes existing .sdcorejs/design/ artifacts and .sdcorejs/docs/design/ traceability. Runtime-localized.
+description: Use for UI/UX design, mobile app and web flows, wireframes, mockups, PNG previews or frontend handoff from product stories. Route an independent audit to sdcorejs-review and code to the executor.
 required-actions: artifact.read, artifact.write, context.pass, verification.run, progress.create, progress.update, user.choose, user.approve, visual.present, visual.session.start, visual.session.publish, visual.session.read, visual.session.stop
 ---
 

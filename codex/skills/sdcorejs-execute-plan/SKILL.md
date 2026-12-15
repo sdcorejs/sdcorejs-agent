@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-execute-plan
-description: Execute an approved plan snapshot. Use after sdcorejs-plan approval or when asked to execute, run, generate from, or continue an approved plan for AI-agent, Angular, NestJS, Next.js, React, Node, fullstack, product, design, documentation, workflow, test, or generic/general work. Detects track/profile, preserves contract and write scope, attests runtime capabilities, and routes delegated execution only when safe. Runtime-localized.
+description: Use to execute or resume an approved plan snapshot for Angular, NestJS, Next.js, React, Node, fullstack, AI-agent, product, design, documentation, workflow or test. Check scope and delegation.
 metadata:
   author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---

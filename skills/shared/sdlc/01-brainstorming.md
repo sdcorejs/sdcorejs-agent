@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-brainstorming
-description: Discovery and requirement-confirmation gate before spec. Use for open-ended ideas, compare approaches, missing blockers, or CRUD/entity/screen/module/backend/site/AI-agent/test/product/design/doc/workflow requests across Angular, NestJS, Next.js, React, Node, fullstack, AI-agent, documentation, workflow, test, product, design, and generic/general tracks. Detects track/profile, explores only when unsettled, then confirms minimum inputs for spec. Runtime-localized.
+description: Compare approaches before spec for new or open-ended ideas, missing inputs or blockers in Angular, NestJS, Next.js, React, Node, fullstack, AI-agent, documentation, workflow, test, product or design.
 required-actions: artifact.read, context.pass, web.fetch, verification.run, user.choose, visual.present, visual.session.start, visual.session.publish, visual.session.read, visual.session.stop
 ---
 

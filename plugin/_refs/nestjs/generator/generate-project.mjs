@@ -69,7 +69,7 @@ export async function generateProject(rawOptions) {
   };
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (import.meta.main) {
   generateProject(parseArgs(process.argv.slice(2)))
     .then((result) => process.stdout.write(`${JSON.stringify(result)}\n`))
     .catch((error) => {

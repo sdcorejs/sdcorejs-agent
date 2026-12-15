@@ -1,7 +1,5 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { scanSensitiveArtifactContent, scanSensitiveArtifactPath } from './artifact-lifecycle.mjs';
 
 const OBJECT_ID = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/u;
@@ -44,7 +42,7 @@ export function screenStagedChanges(root, base, head) {
   }
 }
 
-if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+if (import.meta.main) {
   const result = screenStagedChanges(process.cwd(), process.argv[2], process.argv[3]);
   process.stdout.write(JSON.stringify(result) + '\n');
   process.exitCode = result.status === 'clear' ? 0 : 1;

@@ -172,16 +172,31 @@ test('each installed catalog is matched independently of automatic before-code d
 });
 
 test('candidate links and special files never reach verifier overlays', async t => {
-  const { symlink } = await import('node:fs/promises');
+  const { lstat, symlink } = await import('node:fs/promises');
   const { unsafeEntries } = await import('./comparison-runtime.mjs');
   const project = await temp(t);
   await mkdir(path.join(project,'src'));
   await writeFile(path.join(project,'src','real.ts'),'export {};');
   assert.deepEqual(unsafeEntries(await inventory(project)), []);
-  await symlink('src',path.join(project,'alias'));
-  await symlink('real.ts',path.join(project,'src','alias.ts'));
+  const alias = path.join(project,'alias');
+  const nested = path.join(project,'src','alias.ts');
+  // Keep the native file and directory cases wherever the OS permits them.
+  // A Windows junction with a source-like name must also stop the verifier.
+  for (const [target, link, type] of [['src',alias,'dir'], ['real.ts',nested,'file']]) {
+    try {
+      await symlink(target,link,type);
+    } catch (error) {
+      if (process.platform !== 'win32' || error.code !== 'EPERM' || error.syscall !== 'symlink') throw error;
+      const outside = await temp(t);
+      await writeFile(path.join(outside,'hidden.ts'),'export {};');
+      await symlink(outside,link,'junction');
+      t.diagnostic(`Native ${type} symlink NOT_RUN (Windows EPERM). Exercising a directory junction.`);
+    }
+    assert.ok((await lstat(link)).isSymbolicLink());
+  }
   const files = await inventory(project);
-  assert.deepEqual(unsafeEntries(files), ['alias','src/alias.ts']);
+  assert.deepEqual(unsafeEntries(files), ['alias',path.join('src','alias.ts')]);
+  assert.equal(Object.keys(files).length,4);
   const {verifyGithubProject} = await import('./github/verification.mjs');
   assert.deepEqual(await verifyGithubProject({files}, () => assert.fail('A verifier ran')), {integrity:false});
 });

@@ -1599,9 +1599,10 @@ test('phase 1: long references expose a top-of-file contents map', async () => {
   }
 });
 
+const maxDescriptionChars = 520;
+
 test('phase 1: skill metadata stays concise and production scope stays explicit', async () => {
   const pack = await loadSkillPack(new URL('../..', import.meta.url));
-  const maxDescriptionChars = 520;
 
   for (const skill of pack.sourceSkills) {
     assert.ok(
@@ -1615,6 +1616,36 @@ test('phase 1: skill metadata stays concise and production scope stays explicit'
   assert.match(agents, /Do \*\*not\*\* add new production-SDLC skills or refs/);
 
   assert.match(agents, /developers and technical teams/i);
+});
+
+test('skill descriptions fit the shared Codex and Claude Code listing budget', async () => {
+  const pack = await loadSkillPack(new URL('../..', import.meta.url));
+  // SkillEvaluator counts decoded characters across the entire installation.
+  // Leave space for another skill with a description at the pack's per-skill limit.
+  const listingBudget = 8000;
+  const descriptions = skills => Object.fromEntries(skills.map(skill => [skill.name, skill.description]));
+  const source = descriptions(pack.sourceSkills);
+  for (const key of ['sourceSkills', 'codexMirrorSkills', 'claudeMirrorSkills', 'pluginMirrorSkills']) {
+    const skills = pack[key];
+    assert.deepEqual(descriptions(skills), source, key);
+    const used = skills.reduce((total, skill) => total + [...skill.description].length, 0);
+    assert.ok(used + maxDescriptionChars <= listingBudget, `${key} uses ${used} description characters before peers`);
+  }
+});
+
+test('concise descriptions retain routing for short requests', async () => {
+  const pack = await loadSkillPack(new URL('../..', import.meta.url));
+  for (const [prompt, owner] of [
+    ['Please summarize our user manuals.', 'documentation'],
+    ['Run two independent read-only audits in parallel.', 'parallel-dispatch'],
+    ['What are the missing blockers?', 'brainstorming'],
+    ['Apply the approved Next.js theme', 'nextjs'],
+    ['Build the responsive site', 'nextjs'],
+    ['Check consistency before delivery', 'ship'],
+    ['Proceed with the approved snapshot', 'execute-plan'],
+  ]) {
+    assert.equal(dispatchPrompt(pack, prompt)?.name, `sdcorejs-${owner}`, prompt);
+  }
 });
 
 test('phase 1: explore encodes read-only-safe context production invariants', async () => {

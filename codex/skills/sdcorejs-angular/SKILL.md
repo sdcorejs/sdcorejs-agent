@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-angular
-description: Angular Core UI executor for approved implementation in new or existing @sdcorejs/angular and @sd-angular/core apps, covering portal init, CRUD/list/detail/form/action scope, explicit technical prototypes, or approved migration. Optional admin/auth packs require approved scope. Bounded authorized fixes use the shared fast-fix policy. Do not use Core UI generation for plain Angular apps or non-trivial work without verified scope; route those through the governed workflow first. Runtime-localized.
+description: Use for approved Core UI work in @sdcorejs/angular or @sd-angular/core apps, portal setup, CRUD, forms, prototypes and migrations. Exclude plain Angular. Admin and auth require approval.
 metadata:
   author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---

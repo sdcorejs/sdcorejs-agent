@@ -2,8 +2,10 @@
 import argparse
 import hashlib
 import json
+import os
 import posixpath
 import re
+import stat
 from pathlib import Path
 
 from skillevaluator.validators.markdown import markdown_link_targets, normalized_local_path
@@ -14,15 +16,27 @@ LIMIT = 1024 * 1024
 SHARED = re.compile(rb"(\]\()\.\./(?=_refs/[^\s)#?]+\.md(?:[)#?]))")
 
 
+def checked_entry(path):
+    info = path.lstat()
+    if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+        raise ValueError(f"Redirect in Markdown graph: {path}")
+    return info
+
+
 def read_doc(base, relative, remaining):
     path = base
-    for part in Path(relative).parts:
+    name = Path(relative)
+    if not name.parts or name.anchor or ".." in name.parts:
+        raise ValueError("Expected a relative document within the selected root")
+    for part in name.parts:
         path /= part
-        if path.is_symlink():
-            raise ValueError(f"Symlink in Markdown graph: {path}")
-    if path.stat().st_size > remaining or not path.is_file():
-        raise ValueError(f"Oversized or non-regular input: {path}")
+        info = checked_entry(path)
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > remaining:
+        raise ValueError(f"Oversized, linked or non-regular input: {path}")
     with path.open("rb") as stream:
+        opened = os.fstat(stream.fileno())
+        if not os.path.samestat(info, opened) or opened.st_nlink != 1:
+            raise ValueError(f"Markdown input changed: {path}")
         data = stream.read(remaining + 1)
     if len(data) > remaining:
         raise ValueError(f"Markdown budget exceeded at {path}")
@@ -49,8 +63,9 @@ def relocate(data):
 
 def project(skill):
     """Follow the same local Markdown links as SkillEvaluator 1.4.0."""
-    if skill.is_symlink() or not re.fullmatch(r"sdcorejs-[a-z0-9-]+", skill.name):
+    if not re.fullmatch(r"sdcorejs-[a-z0-9-]+", skill.name) or not stat.S_ISDIR(checked_entry(skill).st_mode):
         raise ValueError("Expected an installed SDCoreJS directory")
+    checked_entry(skill.parent)
     source = read_doc(skill, "SKILL.md", LIMIT)
     docs = {}
     pending = ["SKILL.md"]

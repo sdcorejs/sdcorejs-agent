@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { normalizeRepositoryPath } from '../shared/documentation-layout.mjs';
 
@@ -156,4 +157,16 @@ export function approveCleanupRestore(receipt, { source, decision, authority, po
   if (posix_boundary) validateCleanupPosixBoundary(posix_boundary, receipt.root_id);
   return { authority, source, receipt_id: receipt.receipt_id, root_id: receipt.root_id,
     ...(posix_boundary ? { posix_boundary: structuredClone(posix_boundary), posix_boundary_fingerprint: cleanupFingerprint(posix_boundary) } : {}) };
+}
+
+// Git for Windows prints forward slashes. Only the drive designator is
+// case-insensitive here. A directory can have case-sensitive children on NTFS.
+export function localResourcePath(value) {
+  if (typeof value !== 'string' || /[\0\r\n]/u.test(value) || !path.isAbsolute(value) || value.startsWith('//')) return null;
+  if (process.platform === 'win32') {
+    if (!/^[A-Za-z]:[\\/]/u.test(value) || value.slice(2).includes(':')) return null;
+    value = value[0].toUpperCase() + value.slice(1).replaceAll('/', '\\');
+  }
+  if (value.split(path.sep).some(part => part === '..' || part === '.')) return null;
+  return path.resolve(value);
 }

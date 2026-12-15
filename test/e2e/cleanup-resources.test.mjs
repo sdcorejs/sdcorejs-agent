@@ -71,6 +71,12 @@ test('lifecycle-assess CLI invokes the coordinator read-only with exact root bin
   assert.equal(result.offer.analysis_only, true);
   await assert.rejects(runCleanupCli(['lifecycle-assess', '--root', base, '--input', input]), /RESOURCE_LIFECYCLE_ROOT_MISMATCH/u);
   await assert.rejects(runCleanupCli(['lifecycle-assess', '--root', repo, '--input', input, '--scope', 'dist']), /INVALID_ARGUMENTS/u);
+  for (const args of [
+    ['--root', 'resource-fixture', '--input', input],
+    ['--root', repo + path.sep + 'child' + path.sep + '..', '--input', input],
+    ['--root', base, '--root', repo, '--input', input],
+    ['--root', repo, '--input', input, '--input', input],
+  ]) await assert.rejects(runCleanupCli(['lifecycle-assess', ...args]));
 });
 
 test('commit, push and PR creation do not establish completion or merge', () => {

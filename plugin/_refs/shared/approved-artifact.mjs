@@ -2,7 +2,6 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 
 const registry = JSON.parse(
   readFileSync(new URL('./system-registry.json', import.meta.url), 'utf8'),
@@ -384,10 +383,7 @@ async function runCli() {
   process.stdout.write(`${JSON.stringify(result)}\n`);
 }
 
-const isCli =
-  typeof process.argv[1] === 'string' &&
-  pathToFileURL(process.argv[1]).href === import.meta.url;
-if (isCli) {
+if (import.meta.main) {
   runCli().catch((error) => {
     process.stderr.write(`${error?.message ?? String(error)}\n`);
     process.exitCode = 1;

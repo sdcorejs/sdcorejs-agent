@@ -25,6 +25,8 @@ If an unrelated file is already staged, pause and identify the conflict. Preserv
 Read `../_refs/shared/git-disposition.md` and `../_refs/shared/session-authority.md` before artifact handoff. Keep acceptance disposition separate from hygiene.
 After Git artifacts or observed merge, invoke read-only `sdcorejs-cleanup (lifecycle-assess)`; carry its pending-merge/verified assessment without new Git authority.
 
+For GitLab, route a merge response or later observation through `recoverGitLabMerges` in `../_refs/cleanup/resource-lifecycle.mjs`. Reload the MR, pipeline and target before assessment, including after a timeout. A remote merge fires no local Git hook.
+
 ## Purpose
 
 One skill for Git artifacts:

@@ -686,6 +686,7 @@ async function runDetachedServer() {
     process.exitCode = 1;
     return;
   }
+  const { token, host, port } = config;
   const stateDir = String(config.state_dir);
   const recordFailure = (code, detail) => {
     try {
@@ -702,9 +703,9 @@ async function runDetachedServer() {
     session = createCompanionServer({
       sessionId: config.session_id,
       instanceId: config.instance_id,
-      token: config.token,
-      host: config.host,
-      port: config.port,
+      token,
+      host,
+      port,
       contentDir: config.content_dir,
       stateDir,
       locale: config.locale ?? 'en',
@@ -720,7 +721,7 @@ async function runDetachedServer() {
 
   let boundPort;
   try {
-    boundPort = await session.listen(config.port, config.host);
+    boundPort = await session.listen(port, host);
   } catch (error) {
     recordFailure(
       error?.code === 'EADDRINUSE' ? ERROR_CODES.PORT_UNAVAILABLE : ERROR_CODES.RUNTIME_UNAVAILABLE,
@@ -736,8 +737,8 @@ async function runDetachedServer() {
       protocol_version: PROTOCOL_VERSION,
       session_id: config.session_id,
       instance_id: config.instance_id,
-      token: config.token,
-      host: config.host,
+      token,
+      host,
       port: boundPort,
       pid: process.pid,
       location: config.location ?? 'project',
@@ -810,9 +811,9 @@ async function main(argv) {
   emit(await runCommand(parsed.command, parsed.flags));
 }
 
-const isDirectRun =
-  process.argv[1] &&
-  pathToFileURL(path.resolve(process.argv[1])).href === pathToFileURL(SELF).href;
+// Keep the standalone Node 18 launcher compatible.
+const isDirectRun = import.meta.main ?? (process.argv[1] &&
+  pathToFileURL(path.resolve(process.argv[1])).href === pathToFileURL(SELF).href);
 
 if (isDirectRun) {
   await main(process.argv.slice(2)).catch((error) => {

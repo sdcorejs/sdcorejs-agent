@@ -66,6 +66,43 @@ test('storage CLI requires an explicitly selected absolute Python runtime', asyn
   await assert.rejects(runCleanupCli(['storage-audit', '--root', root, '--python', 'python']), /ABSOLUTE_PYTHON_REQUIRED/u);
 });
 
+test('cleanup guidance documents prerequisites, examples and limitations without tool preapproval', async () => {
+  const card = await readFile(path.join(root, 'codex/skills/sdcorejs-cleanup/SKILL.md'), 'utf8');
+  for (const heading of ['Purpose', 'Prerequisites', 'Instructions', 'Examples', 'Limitations']) {
+    assert.ok(card.includes('## ' + heading + '\n'), heading);
+  }
+  assert.match(card, /^  tags: cleanup/mu);
+  assert.doesNotMatch(card, /^(allowed-tools|permissions):/mu);
+  assert.ok(card.match(/^description: (.+)$/mu)[1].length <= 200);
+});
+
+test('isolated read-only evaluation uses the actual helpers and never changes installed permissions', native, async t => {
+  const dir = await fixture(t);
+  const profile = path.join(root, 'authoring/evals/cleanup/inspection_profile.py');
+  const run = (...args) => exec(python, ['-I', '-S', '-B', profile, ...args]);
+  const bundle = path.join(dir, 'bundle');
+  await run('build', bundle);
+  const skill = path.join(bundle, 'skills/sdcorejs-cleanup');
+  const readCard = p => readFile(path.join(p, 'SKILL.md'), 'utf8');
+  const installed = await readCard(path.join(root, 'codex/skills/sdcorejs-cleanup'));
+  const card = await readCard(skill);
+  assert.match(card, /^---\npermissions: \[file_read\]\n/u);
+  assert.match(card, /inspection driver calls `run_script\(scripts, case\)`/u);
+  assert.equal(card.replace('permissions: [file_read]\n', '').replace(/\nIn this evaluation,.+\n/u, ''), installed);
+  for (const name of ['inspect_npm.py', 'storage_inventory.py']) {
+    const expected = await readFile(path.join(root, '_refs/cleanup', name));
+    assert.ok(card.includes('](../_refs/cleanup/' + name + ')'));
+    assert.deepEqual(await readFile(path.join(skill, 'scripts', name)), expected);
+    assert.deepEqual(await readFile(path.join(bundle, 'skills/_refs/cleanup', name)), expected);
+  }
+  await assert.rejects(run('build', bundle));
+  const receipt = JSON.parse((await run('verify', bundle)).stdout);
+  assert.deepEqual(receipt.inspected, ['inspect_npm.py', 'storage_inventory.py']);
+  assert.deepEqual(receipt.blocked, ['write', 'network', 'process']);
+  await writeFile(path.join(skill, 'SKILL.md'), card.replace('[file_read]', '[file_read, network]'));
+  await assert.rejects(run('verify', bundle), /PROFILE_MISMATCH/u);
+});
+
 test('storage CLI audits dependencies by metadata without changing protected content', native, async (t) => {
   const dir = await fixture(t);
   const modules = path.join(dir, 'app', 'node_modules');

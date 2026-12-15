@@ -9,7 +9,9 @@ import { parseTag, verifyRelease, buildRelease, findReleasePython, runNpm } from
 import { parse } from 'yaml';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
-const temporary = () => mkdtempSync(path.join(tmpdir(), 'sdcorejs-release-test-'));
+// Windows runners can expose TEMP as an 8.3 alias. Create the fixture under
+// its physical parent so mirror writes retain the production redirect check.
+const temporary = () => mkdtempSync(path.join(realpathSync.native(tmpdir()), 'sdcorejs-release-test-'));
 const json = file => JSON.parse(readFileSync(file, 'utf8'));
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
@@ -242,6 +244,14 @@ test('real archives carry tag versions, all public skills and refs, without auth
   // Claude invokes the polyglot wrapper through the platform shell.
   const claudeRoot = path.join(work, 'claude-installed'); mkdirSync(claudeRoot);
   python.run(['-c', 'import zipfile,sys,os; z=zipfile.ZipFile(sys.argv[1]); z.extractall(sys.argv[2]); [(os.chmod(os.path.join(sys.argv[2],i.filename), i.external_attr >> 16)) for i in z.infolist()]', path.join(work, 'first', 'sdcorejs-agent-claude-1.0.0.zip'), claudeRoot]);
+  // The published ZIP omits authoring material referenced by historical entries.
+  const changelog = readFileSync(path.join(claudeRoot, 'CHANGELOG.md'), 'utf8');
+  for (const [, href] of changelog.matchAll(/\]\(([^\s)]+)\)/gu)) {
+    if (/^(?:https?:\/\/|#)/u.test(href)) continue;
+    const target = path.resolve(claudeRoot, decodeURIComponent(href.split(/[?#]/u)[0]));
+    assert.ok(target.startsWith(claudeRoot + path.sep) && existsSync(target),
+      `Claude ZIP is missing the changelog target ${href}`);
+  }
   const hookOptions = { cwd: claudeRoot, encoding: 'utf8', env: { ...process.env, CLAUDE_PLUGIN_ROOT: claudeRoot } };
   const bootstrap = process.platform === 'win32'
     ? execFileSync(process.env.ComSpec || 'cmd.exe', ['/d', '/c', 'hooks\\run-hook.cmd', 'session-start'], hookOptions)
@@ -480,6 +490,7 @@ test('Claude install documentation survives tagged ZIP staging and stale package
 test('Claude install documentation and startup hook drift are found and repaired by the mirror generator', { skip: sourceCheckoutSkip(root) }, (t) => {
   const repo = temporary();
   t.after(() => rmSync(repo, { recursive: true, force: true }));
+  assert.ok(repo === realpathSync.native(repo), 'Mirror writes require a physical fixture root, including on Windows with short TEMP paths.');
   git(repo, 'clone', '--quiet', '--shared', root, '.');
   for (const file of ['scripts/sync-skills.mjs', 'scripts/release.mjs', 'scripts/release-claude-readme.md', '_refs/harness/session-start.mjs.tpl', '_refs/harness/skill-resource-paths.mjs', 'CHANGELOG.md']) {
     cpSync(path.join(root, file), path.join(repo, file));

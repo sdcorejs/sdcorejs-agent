@@ -1,5 +1,8 @@
 """Offline tests for the installed Markdown graph. No model or scanner calls."""
 import hashlib
+import os
+import stat
+import subprocess
 import unittest
 from unittest.mock import patch
 from pathlib import Path
@@ -58,19 +61,72 @@ class ProjectionTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             project(self.skill)
 
+    def native_link(self, path, target, directory=False):
+        try:
+            path.symlink_to(target, target_is_directory=directory)
+        except OSError as error:
+            if os.name != "nt" or getattr(error, "winerror", None) != 1314:
+                raise
+            self.skipTest("Native symlink NOT_RUN: Windows lacks symlink privilege (1314)")
+
+    def test_missing_reference_blocks_staging(self):
+        self.a.unlink()
+        with self.assertRaises(FileNotFoundError):
+            stage(self.skill, self.out)
+        self.assertFalse(self.out.exists())
+
     def test_rejects_symlink_and_missing_reference(self):
         self.a.unlink()
         with self.assertRaises(FileNotFoundError):
             project(self.skill)
-        self.a.symlink_to("b.md")
+        self.native_link(self.a, "b.md")
         with self.assertRaises(ValueError):
             project(self.skill)
 
     def test_rejects_symlinked_directory(self):
         self.refs.rename(self.root / "other")
-        self.refs.symlink_to("other", target_is_directory=True)
+        self.native_link(self.refs, "other", directory=True)
         with self.assertRaises(ValueError):
             project(self.skill)
+
+    def test_rejects_hardlinked_markdown_before_staging(self):
+        outside = self.root.parent / "outside.md"
+        outside.write_text("fixture only")
+        self.a.unlink()
+        self.a.hardlink_to(outside)
+        self.assertGreater(self.a.lstat().st_nlink, 1)
+        with self.assertRaises(ValueError):
+            stage(self.skill, self.out)
+        self.assertFalse(self.out.exists())
+        self.assertEqual(outside.read_text(), "fixture only")
+
+    def test_rejects_different_opened_identity_before_staging(self):
+        other = self.a.stat()
+        with patch("stage_rubric.os.fstat", return_value=other):
+            with self.assertRaisesRegex(ValueError, "Markdown input changed"):
+                stage(self.skill, self.out)
+        self.assertFalse(self.out.exists())
+
+    @unittest.skipUnless(os.name == "nt", "Windows junction fixture")
+    def test_rejects_junction_at_skill_or_shared_directory(self):
+        for folder in (self.refs, self.skill):
+            with self.subTest(folder=folder.name):
+                target = self.root.parent / folder.name
+                destination = self.out / folder.name
+                folder.rename(target)
+                # Create a genuine directory reparse point without elevation.
+                subprocess.run(
+                    ["node", "-e", "require('node:fs').symlinkSync(process.argv[1], process.argv[2], 'junction')",
+                     str(target), str(folder)], check=True,
+                )
+                try:
+                    self.assertTrue(folder.lstat().st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+                    with self.assertRaises(ValueError):
+                        stage(self.skill, destination)
+                    self.assertFalse(destination.exists())
+                finally:
+                    folder.rmdir()
+                    target.rename(folder)
 
     def test_rejects_budget_overflow_without_partial_output(self):
         self.a.write_bytes(b"x" * (1024 * 1024 + 1))

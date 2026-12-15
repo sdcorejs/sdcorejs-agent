@@ -5,7 +5,6 @@ import { createHash } from 'node:crypto';
 import { access, lstat, readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { fileURLToPath, pathToFileURL } from 'node:url';
 import { systemRegistry } from './system-registry.mjs';
 import { classifyTicketArtifactPath, readTicketSnapshot, readTicketDelivery } from '../product/ticket-intake.mjs';
 import {
@@ -1372,11 +1371,7 @@ function parseArgs(argv) {
   return result;
 }
 
-const isDirectRun =
-  process.argv[1] &&
-  pathToFileURL(path.resolve(process.argv[1])).href === pathToFileURL(fileURLToPath(import.meta.url)).href;
-
-if (isDirectRun) {
+if (import.meta.main) {
   main().catch((error) => {
     process.stderr.write(`${error?.stack ?? error}\n`);
     process.exitCode = 1;
