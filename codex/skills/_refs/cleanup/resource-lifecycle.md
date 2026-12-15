@@ -3,7 +3,8 @@
 Use this contract from `sdcorejs-ship`, `sdcorejs-git`, the finish gate and
 `sdcorejs-using-skills`. The sequential/fan-in owner coordinates one resource
 proposal with the existing file-offer state. Workers report observations only.
-The helpers never execute retirement commands or start a background service.
+Helpers return read-only results to the active owner and exit. They have
+no retirement executor, persistent listener or scheduler.
 
 Resolve `<distribution>` to the absolute root that contains the loaded skill
 references. Run the CLI from that path with the consumer repository as `--root`.
@@ -69,11 +70,12 @@ execute retirement. Any authorized write still belongs to the orchestration
 tail and invalidates affected readiness. Post-merge resource operations run
 from the surviving checkout after verification, merge and participant quiescence.
 
-If an exact existing conversation grant covers ready actions, carry that grant
-and use `authorized_action_ids` without asking again. The helper's `authorized`
-status is a handoff, not proof of execution. Reobserve immediately before every
-native operation using `_refs/cleanup/post-merge.md`; preserve held/uncovered
-resources and record actual results. An analysis choice never approves deletion.
+The owner carries the existing conversation grant only for ready actions
+listed in `authorized_action_ids` that the grant covers exactly. The helper's
+`authorized` status records a handoff. Only a verified native receipt proves
+execution. Reobserve immediately before each operation using
+`_refs/cleanup/post-merge.md`. Preserve held or uncovered resources and record
+actual results. An analysis choice never approves deletion.
 
 ## GitLab confirmation and recovery
 

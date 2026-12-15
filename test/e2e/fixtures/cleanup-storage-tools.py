@@ -106,6 +106,130 @@ class ToolsTest(unittest.TestCase):
             self.assertFalse(data['delete_authorized'])
             self.assertEqual(before,{str(p):p.read_bytes() for p in root.rglob('*') if p.is_file()})
 
+    def test_project_npm_config_is_never_opened_by_the_inspector(self):
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t); self.module_fixture(root)
+            (root/'.npmrc').write_text('registry=https://fixture.invalid/\n')
+            # Observe file opens in the child process, including reads used only for hashing.
+            probe="""import os, runpy, sys
+def guard(event, args):
+    if event == 'open' and isinstance(args[0], str) and os.path.basename(args[0]) == '.npmrc':
+        raise AssertionError('inspector opened project npm configuration')
+sys.addaudithook(guard)
+sys.argv = sys.argv[1:]
+runpy.run_path(sys.argv[0], run_name='__main__')
+"""
+            p=subprocess.run([sys.executable,'-I','-S','-B','-c',probe,str(TOOLS/'inspect_npm.py'),
+                              '--workspace',str(root)],capture_output=True,text=True)
+            self.assertEqual(p.returncode,0,p.stderr)
+            self.assertIn('project-npm-config-needs-review',json.loads(p.stdout)['holds'])
+
+    def test_project_npm_config_holds_recipe_and_preserves_lock_diagnostics(self):
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t); self.module_fixture(root)
+            settings=root/'.npmrc'
+            settings.write_text('legacy-peer-deps=true\n')
+            before=self.run_tool('inspect_npm.py','--workspace',root)
+            self.assertNotIn(str(settings),before['config_hashes'])
+            self.assertIn('project-npm-config-needs-review',before['holds'])
+            self.assertFalse(before['recovery_metadata_matches'])
+            self.assertFalse(before['delete_authorized'])
+            self.assertIsNone(before['reinstall_command_template'])
+            settings.write_text('registry=https://fixture.invalid/\n')
+            self.assertEqual(before,self.run_tool('inspect_npm.py','--workspace',root))
+            installed=root/'node_modules'/'.package-lock.json'
+            lock=json.loads(installed.read_text())
+            lock['packages']['node_modules/x']['version']='2.0.0'
+            installed.write_text(json.dumps(lock))
+            drift=self.run_tool('inspect_npm.py','--workspace',root)
+            self.assertIn('installed-lock-drift',drift['holds'])
+            self.assertIn('project-npm-config-needs-review',drift['holds'])
+
+    def test_project_npm_config_alias_cannot_be_read_as_a_version_file(self):
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t); self.module_fixture(root)
+            settings=root/'.npmrc'
+            settings.write_text('22.22.3\n')
+            os.link(settings,root/'.nvmrc')
+            data=self.run_tool('inspect_npm.py','--workspace',root)
+            self.assertFalse(data['recovery_metadata_matches'])
+            self.assertIsNone(data['reinstall_command_template'])
+            self.assertNotIn('.nvmrc',data)
+            self.assertNotIn(str(root/'.nvmrc'),data['config_hashes'])
+
+    def test_recovery_input_linked_outside_the_workspace_is_not_hashed(self):
+        for name in ('.nvmrc','package.json','node_modules/.package-lock.json'):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as t:
+                root=Path(t)/'project'
+                root.mkdir()
+                self.module_fixture(root)
+                target=root/name
+                if not target.exists(): target.write_text('22.22.3\n')
+                os.link(target,Path(t)/'external-settings')
+                data=self.run_tool('inspect_npm.py','--workspace',root)
+                self.assertIn('unsafe-recovery-input-identity',data['holds'])
+                self.assertNotIn(str(target),data['config_hashes'])
+                self.assertFalse(data['recovery_metadata_matches'])
+                self.assertIsNone(data['reinstall_command_template'])
+
+    def test_project_npm_config_unavailable_metadata_blocks_recovery(self):
+        import runpy
+        from unittest.mock import patch
+        inspect=runpy.run_path(str(TOOLS/'inspect_npm.py'))['inspect']
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t); self.module_fixture(root)
+            (root/'.npmrc').touch()
+            with patch.object(Path,'lstat',side_effect=PermissionError('fixture')):
+                data=inspect(root)
+            self.assertIn('project-npm-config-unverified',data['holds'])
+            self.assertFalse(data['recovery_metadata_matches'])
+            self.assertIsNone(data['reinstall_command_template'])
+            self.assertEqual(data['config_hashes'],{})
+
+    def test_manager_settings_hold_recovery_without_blocking_unrelated_dotfiles(self):
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t); self.module_fixture(root)
+            (root/'.eslintrc').touch()
+            (root/'.nvmrc').write_text('22.22.3\n')
+            self.assertTrue(self.run_tool('inspect_npm.py','--workspace',root)['recovery_metadata_matches'])
+            for name in ('.NPMRC','.yarnrc','.yarnrc.yml','.pnpmrc'):
+                with self.subTest(name=name):
+                    settings=root/name
+                    settings.write_text('fixture-only\n')
+                    data=self.run_tool('inspect_npm.py','--workspace',root)
+                    self.assertFalse(data['recovery_metadata_matches'])
+                    self.assertIsNone(data['reinstall_command_template'])
+                    self.assertNotIn(str(settings),data['config_hashes'])
+                    self.assertEqual(data['.nvmrc'],'22.22.3')
+                    settings.unlink()
+
+    def test_unreadable_workspace_listing_cannot_prove_absent_settings(self):
+        import runpy
+        from unittest.mock import patch
+        inspect=runpy.run_path(str(TOOLS/'inspect_npm.py'))['inspect']
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t); self.module_fixture(root)
+            with patch.object(os,'scandir',side_effect=PermissionError('fixture')):
+                data=inspect(root)
+            self.assertIn('project-npm-config-unverified',data['holds'])
+            self.assertFalse(data['recovery_metadata_matches'])
+            self.assertIsNone(data['reinstall_command_template'])
+            self.assertEqual(data['config_hashes'],{})
+
+    def test_inspector_rejects_linked_inventory_code_before_import(self):
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t); self.module_fixture(root)
+            helper=root/'inspect_npm.py'
+            helper.write_bytes((TOOLS/helper.name).read_bytes())
+            sibling=root/'storage_inventory.py'
+            sibling.write_text("raise AssertionError('linked module executed')\n")
+            os.link(sibling,root/'alias.py')
+            p=subprocess.run([sys.executable,'-I','-S','-B',str(helper),'--workspace',str(root)],
+                             capture_output=True,text=True)
+            self.assertNotEqual(p.returncode,0)
+            self.assertIn('UNSAFE_STORAGE_INVENTORY',p.stderr)
+            self.assertNotIn('linked module executed',p.stderr)
+
     def test_mismatch_and_private_dependency_hold(self):
         with tempfile.TemporaryDirectory() as t:
             root=Path(t); pkg,lock=self.module_fixture(root)

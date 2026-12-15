@@ -1,12 +1,27 @@
 """Inspect npm recovery metadata without installing packages or authorizing deletion."""
-import argparse, hashlib, json, os, platform, re, sys
+import argparse, hashlib, json, os, platform, re, stat, sys
+from importlib.util import find_spec
 from pathlib import Path
 from urllib.parse import urlparse
 sys.dont_write_bytecode=True
-import importlib.util
-_spec=importlib.util.spec_from_file_location('cleanup_storage_inventory',Path(__file__).with_name('storage_inventory.py'))
-_inventory=importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_inventory)
+
+def regular_single_file(info):
+    return (stat.S_ISREG(info.st_mode) and info.st_nlink==1
+            and not (getattr(info,'st_file_attributes',0) & stat.FILE_ATTRIBUTE_REPARSE_POINT))
+
+# Isolated Python omits the script directory. Only accept the installed sibling,
+# without giving the inspected workspace or a shadow package import priority.
+_sibling=Path(__file__).resolve().with_name('storage_inventory.py')
+_original_path=sys.path
+try:
+    sys.path=[*sys.path,str(_sibling.parent)]
+    _spec=find_spec('storage_inventory')
+    if (not _spec or not _spec.origin or Path(_spec.origin)!=_sibling
+            or not regular_single_file(_sibling.lstat())):
+        raise ImportError('UNSAFE_STORAGE_INVENTORY')
+    import storage_inventory as _inventory
+finally:
+    sys.path=_original_path
 is_redirect=_inventory.is_redirect
 
 def node_range(value):
@@ -51,6 +66,23 @@ def inspect(root):
             'config_hashes':{},'limitations':['Metadata comparison does not verify installed file contents, registry availability, absence of writers, Git ownership, or backup restoration.']}
     for p in (root,*root.parents):
         if is_redirect(p): holds.append('reparse-boundary'); return result
+    # Inventory package manager settings by name, without reading registry
+    # configuration. Check every match before opening potential aliases.
+    try:
+        with os.scandir(root) as entries:
+            for entry in entries:
+                manager=re.fullmatch(r'\.(npm|pnpm|yarn)rc(?:\.ya?ml)?',entry.name,re.IGNORECASE)
+                if not manager: continue
+                holds.append('project-npm-config-needs-review' if manager[1].lower()=='npm'
+                             else 'package-manager-ownership-needs-review')
+                if not regular_single_file(Path(entry.path).lstat()):
+                    holds.append('unsafe-project-config-identity')
+                    return result
+    except OSError:
+        holds.append('project-npm-config-unverified')
+        return result
+    if holds:
+        result['limitations'].append('Verify non-secret install flags and registry routing separately. Project settings were not read.')
     paths=[root/'package.json',root/'package-lock.json',root/'node_modules'/'.package-lock.json']
     docs=[]
     for p in paths:
@@ -58,6 +90,8 @@ def inspect(root):
             # Never follow a redirected dependency root or metadata file.
             if any(is_redirect(q) for q in (p,p.parent)):
                 holds.append('reparse-boundary'); return result
+            if not regular_single_file(p.lstat()):
+                holds.append('unsafe-recovery-input-identity'); return result
             raw=p.read_bytes(); result['config_hashes'][str(p)]=hashlib.sha256(raw).hexdigest()
             docs.append(json.loads(raw))
         except (OSError,ValueError): holds.append('missing-or-invalid-lock-metadata'); return result
@@ -71,17 +105,20 @@ def inspect(root):
     elif manager is not None: holds.append('invalid-package-manager-requirement')
     if result['package_manager'] and not result['package_manager'].startswith('npm@'):
         holds.append('package-manager-ownership-needs-review')
-    for p in ('.nvmrc','.node-version','.npmrc','npm-shrinkwrap.json','pnpm-lock.yaml','yarn.lock'):
+    for p in ('.nvmrc','.node-version','npm-shrinkwrap.json','pnpm-lock.yaml','yarn.lock'):
         f=root/p
-        if f.exists():
-            if is_redirect(f): holds.append('reparse-boundary'); continue
-            result['config_hashes'][str(f)]=hashlib.sha256(f.read_bytes()).hexdigest()
-            if p in ('.nvmrc','.node-version'):
-                parsed=version_file(f.read_text(encoding='utf-8'))
-                if parsed is not None: result[p]=parsed
-                else: holds.append('invalid-or-unresolved-node-version-file')
-            if p in ('pnpm-lock.yaml','yarn.lock','npm-shrinkwrap.json'): holds.append('package-manager-ownership-needs-review')
-            if p=='.npmrc': result['limitations'].append('Project .npmrc exists; review effective non-secret install flags and registry routing without printing credentials.')
+        try: info=f.lstat()
+        except FileNotFoundError: continue
+        if is_redirect(f): holds.append('reparse-boundary'); return result
+        if not regular_single_file(info):
+            holds.append('unsafe-recovery-input-identity'); return result
+        raw=f.read_bytes()
+        result['config_hashes'][str(f)]=hashlib.sha256(raw).hexdigest()
+        if p in ('.nvmrc','.node-version'):
+            parsed=version_file(raw.decode('utf-8'))
+            if parsed is not None: result[p]=parsed
+            else: holds.append('invalid-or-unresolved-node-version-file')
+        if p in ('pnpm-lock.yaml','yarn.lock','npm-shrinkwrap.json'): holds.append('package-manager-ownership-needs-review')
     if not result['node_requirement'] and not any(k in result for k in ('.nvmrc','.node-version')):
         holds.append('node-requirement-unknown')
     if pkg.get('workspaces'): holds.append('workspace-topology-needs-review')
@@ -112,7 +149,7 @@ def inspect(root):
     result['holds']=sorted(set(holds))
     result['recovery_metadata_matches']=not result['holds']
     result['package_count']=len(source_keys)
-    if 'package-manager-ownership-needs-review' not in holds and 'invalid-package-manager-requirement' not in holds:
+    if not {'project-npm-config-needs-review','package-manager-ownership-needs-review','invalid-package-manager-requirement'}.intersection(holds):
         result['reinstall_command_template']='npm ci (use the verified project flags and runtime; do not infer legacy-peer-deps)'
     return result
 

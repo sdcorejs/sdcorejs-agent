@@ -43,8 +43,10 @@ new authority. Storage reports never bypass these action boundaries.
 
 Use `scanCleanup` -> `freezeCleanupPlan` -> `approveCleanupPlan` or the already
 approved `approveCleanupPolicy` -> `applyCleanupPlan`. Globs may identify
-candidates; frozen actions contain exact files. Never use recursive deletion,
-destructive shell wildcards, or `git clean -fdx` as the engine.
+candidates only. Apply each approved action to the exact file in the frozen
+plan after revalidation. Never substitute recursive deletion, shell wildcards
+or Git working-tree cleanup for the executor. This prohibition includes
+removing untracked directories or ignored files in bulk, even with force flags.
 
 [Workspace batches](workspace-inventory.md) use one frozen engine plan per
 independent scope and one explicit approval over the combined batch identity.

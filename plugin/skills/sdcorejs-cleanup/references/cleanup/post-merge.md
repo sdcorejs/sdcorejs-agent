@@ -213,11 +213,11 @@ unknowns, blockers or missing authority. Do not invoke it with the same stored
 snapshot and call that fresh observation. Commands must execute via argument
 arrays; paths/ref names may contain shell syntax.
 
-Later operations often need new plans: a checked-out branch becomes eligible
-after worktree removal, and an image after its container is removed. Carry the
-same real scoped task-resource grant when it covers these exact operations;
-bind the fresh plan without asking for the same grant again. Newly discovered
-resources, different owners/actions/SHAs or recovery changes need new scope.
+Replan when removing a worktree frees a branch or removing a container frees
+an image. Reuse the existing conversation grant only for exact operations
+it already covers. Bind that grant to the fresh plan and revalidate each
+action. Hold new resources and any change in owner, action, SHA or recovery
+until the user approves the new scope.
 
 ## Verification, receipts and space reporting
 
