@@ -7,11 +7,15 @@ Never remove the workspace needed to finish tests, review, push or merge.
 
 ## When ownership or use is unclear
 
-Keep the worktree. In a requested review, the owner names the exact worktree,
-explains the missing evidence and asks the user once whether to keep it
-(default) or recheck it read-only. Use the existing choice surface or ask in
-plain text. Silence, a vague “yes” or a request to keep it ends the check.
-Do not contact collaborators or stop processes.
+Keep the worktree. If the question was already asked, suppressed or replayed,
+do not ask again. Silence, a vague “yes” or a request to keep it ends the
+check. Report retention and stop. Do not contact collaborators or stop
+processes.
+
+On the first requested review, the owner names the exact worktree and
+explains the missing evidence. Present the two choices once. If the host
+lacks a choice surface, end the reply with the direct question “Keep it
+(default) or recheck read-only?” in the user's language.
 
 On an explicit recheck, refresh only the relevant observations. A user's
 answer cannot replace creation records, current activity evidence or merge

@@ -86,10 +86,10 @@ never executes native Git/Docker commands. Removal can include dependencies
 inside an approved worktree. Reuse exact conversation grants. Pre-merge LOW
 policy never applies.
 
-Unclear ownership or use? Keep the worktree. In a requested review, name it,
-explain the gap and ask once: “Keep it (default) or recheck read-only?”
-Silence or ambiguity means keep. A reply proves neither inactivity nor
-removal authority. Respect pending choices and suppression.
+Unclear ownership or use? Keep it. Never repeat a question on replay or
+after silence, “yes” or suppression. In a first requested review,
+name the worktree and gap. End with “Keep it (default) or recheck read-only?”
+Neither answer proves inactivity or permits removal.
 
 For legacy resources or automatic lifecycle proposals, load
 [`../_refs/cleanup/resource-lifecycle.md`](references/cleanup/resource-lifecycle.md).
