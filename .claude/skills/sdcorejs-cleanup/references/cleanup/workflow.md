@@ -91,9 +91,12 @@ The canonical `_refs/cleanup/safe-file-operation.py` runs with `-I -S -B`.
 Initial profiles require CPython 3.11-3.14, x64/arm64, Linux local read-write
 ext4 with `renameat2(RENAME_NOREPLACE)`, or macOS local read-write APFS with
 `renameatx_np(RENAME_EXCL)`. Network/FUSE/overlay/removable profiles, unknown
-ABI, ignored ownership, unsafe owner/write access, extended ACLs and BSD
-flags are unsupported initially. Exact selected interpreter/helper ancestors
-and all mutation parents are inspected; existing metadata is never changed.
+ABI, ignored ownership, unsafe owner/write access and extended ACLs are
+unsupported. Reject BSD flags on the workspace, descendants, helper and
+interpreter. Only on Darwin, the exact root-owned system directories `/`
+and `/Users` may carry `SF_NOUNLINK` alone as strict ancestors. Verify each
+descriptor against its physical identity and retain owner, mode and ACL checks.
+Inspect all mutation parents. Never change existing metadata.
 
 Display the maintenance prerequisite before asking for mutation authority.
 The trusted harness supplies `maintenance`: exact root/task, current generation,
