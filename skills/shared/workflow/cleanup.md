@@ -82,10 +82,16 @@ never executes native Git/Docker commands. Removal can include dependencies
 inside an approved worktree. Reuse exact conversation grants. Pre-merge LOW
 policy never applies.
 
-Unclear use or ownership? Keep it. Stop on replay, silence, “yes” or
-suppression. On first requested review, name the worktree and gap.
-Ask the user directly in their language: keep (default) or recheck
-read-only? Neither answer proves inactivity or permits removal.
+Keep worktrees with unclear ownership or use. For a clarification:
+
+1. Replay, pending choice, silence, ambiguous “yes” or suppressed offer:
+   report retention and stop. **No follow-up question or repeat offer.**
+2. First requested review: name the worktree and missing evidence. Ask the
+   current user once in their language: “Keep it (default) or recheck
+   read-only?” Never refer the question to someone else.
+
+An explicit recheck refreshes evidence only. Neither choice proves
+inactivity or authorizes removal.
 
 For legacy resources or automatic lifecycle proposals, load
 [`_refs/cleanup/resource-lifecycle.md`](../../../_refs/cleanup/resource-lifecycle.md).
@@ -133,10 +139,9 @@ unused", and accepting a proactive offer authorize analysis only. Analysis
 authority and mutation authority are separate. Quarantine and archive remove
 active paths and therefore also require mutation authority.
 
-For a disk-space request, default to `storage-audit`. Resolve authority from
-the full conversation: reuse existing matching authorization rather than
-asking again. Broader inspection does not broaden earlier mutation scope;
-existing exact-action/state gates still apply before a supported mutation.
+For disk space use `storage-audit`. Reuse matching conversation grants.
+Broader inspection never expands mutation scope. Always check exact action
+and state before a supported mutation.
 
 ## Evidence before action
 
