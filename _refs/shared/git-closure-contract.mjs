@@ -143,6 +143,22 @@ function validateRepositoryIdentity(repository, contract, blockers) {
   }
 }
 
+// Host evidence comes from the write/read-back step, independently of the
+// changed file and its frontmatter. It never stands in for plan approval.
+function memoryEvidenceMatches(repository, entry, receipt) {
+  return receipt?.read_back === true && receipt.path === entry.path &&
+    /^\.sdcorejs\/memories\/(?:[a-z0-9._-]+\/)*[a-z0-9._-]+\.(?:md|json)$/iu.test(entry.path) &&
+    ['task_id','repository_id','thread_id','worktree_id','source_revision'].every(key =>
+      typeof repository[key] === 'string' && repository[key].length > 0 && receipt[key] === repository[key]) &&
+    entry.kind === 'memory' && entry.classification === 'shared_owned' && entry.commit_policy === 'conditional' &&
+    Array.isArray(entry.sensitive_categories) && entry.sensitive_categories.length === 0 &&
+    entry.content_hash === receipt.content_hash &&
+    (receipt.deleted === true
+      ? entry.deleted === true && entry.content_hash === 'absent' &&
+        /^sha256:[a-f0-9]{64}$/u.test(entry.previous_hash) && entry.previous_hash === receipt.previous_hash
+      : !entry.deleted && /^sha256:[a-f0-9]{64}$/u.test(entry.content_hash));
+}
+
 function planRepositoryClosure(repository, contract, convergenceBlockers = []) {
   const blockers = [...convergenceBlockers];
   const includedPaths = [];
@@ -154,6 +170,11 @@ function planRepositoryClosure(repository, contract, convergenceBlockers = []) {
     (repository.plan_exact_paths ?? []).map(normalizePath),
   );
   const seenPaths = new Set();
+  const memories = new Map();
+  for (const receipt of repository.memory_receipts ?? []) {
+    if (!receipt?.path || memories.has(receipt.path)) pushUnique(blockers, 'invalid or duplicate memory receipt');
+    else memories.set(receipt.path, receipt);
+  }
 
   for (const rawEntry of repository.changed_entries ?? []) {
     const entry = {
@@ -162,6 +183,17 @@ function planRepositoryClosure(repository, contract, convergenceBlockers = []) {
     };
     const reasons = [];
     let include = true;
+    const memoryPath = /^\.sdcorejs\/memories\//iu.test(entry.path);
+    const receipt = memories.get(entry.path);
+    if (receipt || memoryPath || entry.kind === 'memory') {
+      if (seenPaths.has(entry.path) || !memoryEvidenceMatches(repository, entry, receipt)) {
+        include = false;
+        reasons.push('missing or stale runtime memory evidence');
+        if (receipt || !['local_only','unrelated'].includes(entry.classification)) {
+          pushUnique(blockers, `unverified project memory: ${entry.path}`);
+        }
+      }
+    }
     seenPaths.add(entry.path);
 
     if (!validRelativePath(entry.path)) {
@@ -238,6 +270,7 @@ function planRepositoryClosure(repository, contract, convergenceBlockers = []) {
     if (
       entry.kind !== 'artifact' &&
       entry.kind !== 'gitlink' &&
+      entry.kind !== 'memory' &&
       !exactPaths.has(entry.path)
     ) {
       include = false;
@@ -253,6 +286,9 @@ function planRepositoryClosure(repository, contract, convergenceBlockers = []) {
     }
   }
 
+  for (const path of memories.keys()) {
+    if (!includedPaths.includes(path)) pushUnique(blockers, `expected project memory missing or excluded: ${path}`);
+  }
   for (const requiredPath of exactPaths) {
     if (!seenPaths.has(requiredPath)) {
       pushUnique(blockers, `active plan path is missing from closure: ${requiredPath}`);
@@ -275,7 +311,7 @@ function planRepositoryClosure(repository, contract, convergenceBlockers = []) {
     included_paths: uniqueIncludedPaths,
     excluded_paths: uniqueExcludedPaths,
     decisions,
-    staging_commands: convergenceBlockers.length === 0
+    staging_commands: blockers.length === 0
       ? uniqueIncludedPaths.map((path) => ['git', 'add', '--', path])
       : [],
   };

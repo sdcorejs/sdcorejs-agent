@@ -159,8 +159,13 @@ classification without staging:
 node <skill-pack-root>/_refs/shared/artifact-lifecycle.mjs \
   --root <target-root> \
   --change-ref <change-ref> \
-  --mode <commit-or-push>
+  --mode <commit-or-push> \
+  --owned-shared <exact-current-task-note>
 ```
+
+Repeat `--owned-shared` per verified note or omit when empty. Match staged
+bytes to receipts, screen and report included or pending counts. Follow
+`_refs/shared/git-commit-scope.md` and preserve dirty worktrees.
 
 Do not print artifact contents during discovery. Consume the caller's
 `artifact_context` first. When Git is invoked from a new thread, reconstruct

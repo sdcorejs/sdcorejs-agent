@@ -141,8 +141,8 @@ propose candidates and the authorized owner performs durable capture.
 11. `_refs/orchestration/tail/auto-task-tracker.md` only when the sequential
    workflow or integration owner is authorized to reconcile the shared durable
    backlog (and unless deferred). Never use it for live progress.
-12. `sdcorejs-explore (memories-read)` when durable knowledge surfaced;
-    persist only with action-specific memory-write authority.
+12. `sdcorejs-explore (memories-write-approved)` for guarded capture under `_refs/shared/explore-memory-actions.md`.
+    Re-run affected checks after changes and carry the exact paths to Git.
 13. `sdcorejs-explore (conventions-sync-write-approved)` only when convention
     candidates or rule updates exist AND the project capture policy or explicit
     workflow authorization permits persistence. It runs after every other

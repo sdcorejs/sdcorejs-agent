@@ -4,6 +4,7 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import { classifyConventionPath } from './convention-paths.mjs';
 import { stableRepositoryId } from './repository-contract.mjs';
+import { planMemoryCapture } from './memory-policy.mjs';
 import { systemRegistry } from './system-registry.mjs';
 import { normalizeCleanupSignal } from '../cleanup/offer-policy.mjs';
 
@@ -77,7 +78,8 @@ export function resolveExploreWriteAuthority({
   approved_initialization: approvedInitialization = false,
   integration_owner_assigned: integrationOwnerAssigned = false,
   convention_capture_mode: conventionCaptureMode = 'disabled',
-  worker_role: workerRole = 'sequential-owner',
+  worker_role: requestedRole,
+  memory_capture: memoryCapture,
 } = {}) {
   if (READ_ONLY_ACTIONS.has(action)) {
     return {
@@ -93,6 +95,14 @@ export function resolveExploreWriteAuthority({
       write_allowed: false,
       reason: 'unknown explore action defaults to read-only',
     };
+  }
+  const workerRole = requestedRole === undefined ? 'sequential-owner' : requestedRole;
+  if (action === 'memories-write-approved' && memoryCapture !== undefined) {
+    const [decision] = memoryCapture?.candidates?.length === 1 && requestedRole &&
+      requestedRole === memoryCapture.context?.worker_role ? planMemoryCapture(memoryCapture) : [];
+    const allowed = Boolean(decision?.write);
+    return { write_allowed: allowed, reason: allowed ? 'bounded project memory capture' : 'memory gate denied',
+      ...(allowed ? { path: decision.write.path, content_hash: decision.write.content_hash } : {}) };
   }
   // A committed `after-review` capture policy is standing project-level
   // authorization, so routine reviews do not re-ask on every run. It is still

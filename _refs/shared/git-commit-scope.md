@@ -92,3 +92,15 @@ Commit Scope Ledger:
   `.sdcorejs/tasks/current-session.md`.
 - If files are unrelated, offer commit task-scoped files, include selected
   additional files, or stop for cleanup/stash.
+
+For each root, pass the host's independent `memory_receipts` from the
+current task alongside `task_id`. Compare each with the current screened
+artifact closure row as `kind: memory`, `classification: shared_owned` and its
+fresh content hash, owner repository, thread, worktree and source revision.
+For an explicit removal, pass `deleted: true`, the original `previous_hash`
+and `content_hash: absent` in both the read-back receipt and the independently
+verified deletion entry. Use the lifecycle API with the receipt in
+`artifactContext.shared_owned` to check the original Git blob and absence.
+Mark unrelated notes `unrelated`. Never derive a receipt from note metadata,
+treat a memory as an approved plan, or rebind stale evidence. After a mutation,
+refresh checks, convergence and branch readiness against the final diff.

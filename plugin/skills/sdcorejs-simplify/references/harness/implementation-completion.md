@@ -1,5 +1,7 @@
 # Implementation completion
 
+For direct fixes too, run guarded `memories-write-approved` under `_refs/shared/explore-memory-actions.md` before final checks. Carry any notice to the final answer.
+
 Before claiming a direct implementation complete, pass the issuer's final checkout, UI scope and redacted evidence to `sdcorejs-agent verify-ui` on standard input. A skill-only installation can run `node <installed _refs>/harness/verify-ui.mjs` with the same input. This read-only command emits a versioned receipt with `status`, `ui_status`, blockers and evidence references. Exit 0 permits the requested completion, 1 leaves it partial, and 2 identifies invalid command input. Continue the usual functional verification. A supplied failed, blocked or unverified required Test result keeps delivery partial, including when the visual checks pass.
 
 When the browser observer and implementer produce separate records, run `sdcorejs-agent verify-ui --current observer.json < review.json`. The observer file supplies the `current` object itself, including `changed_paths`, `ui_captures` and any approved `validation_map`. For an agreed handoff, include its original targets and expected checkpoint values as well as its source hash. The implementer supplies the requested status and `test_evidence`. A competing checkout, path list or changed plan in the review makes the command fail. A trusted host may assemble both records into a single input.

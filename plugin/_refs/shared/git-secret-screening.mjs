@@ -5,7 +5,7 @@ import { scanSensitiveArtifactContent, scanSensitiveArtifactPath } from './artif
 const OBJECT_ID = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/u;
 
 // With no range, inspect the current index. A PR compares immutable commit trees.
-export function screenStagedChanges(root, base, head) {
+export function screenStagedChanges(root, base, head, { customerNames = [] } = {}) {
   const git = args => execFileSync('git', args, {
     cwd: root, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 32 * 1024 * 1024,
   });
@@ -33,7 +33,7 @@ export function screenStagedChanges(root, base, head) {
       if (status === 'D') continue;
       const categories = mode === '160000'
         ? scanSensitiveArtifactPath(path)
-        : scanSensitiveArtifactContent(path, git(['cat-file', 'blob', oid]).toString('utf8'));
+        : scanSensitiveArtifactContent(path, git(['cat-file', 'blob', oid]).toString('utf8'), { customerNames });
       if (categories.length) findings.push({ path, categories });
     }
     return { status: findings.length ? 'blocked' : 'clear', snapshot: createHash('sha256').update(comparison.join('\0') + '\0').update(raw).digest('hex'), findings };

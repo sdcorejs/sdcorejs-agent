@@ -134,3 +134,7 @@ Additional rules:
 `_refs/shared/artifact-lifecycle.mjs` exports `isBinaryArtifactPath`,
 `isLocalOnlyArtifactPath`, and `scanSensitiveArtifactPath` for callers that need
 the same decision.
+
+For project memories, require the exact current task's `ownedSharedPaths`
+and verify the read-back hashes against the staged paths. A common Explore
+owner never proves task ownership. Follow `git-commit-scope.md` across roots.
