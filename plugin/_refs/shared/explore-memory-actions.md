@@ -10,11 +10,11 @@ AGENTS.md, or access an assistant's private memory.
 
 ## Guarded capture
 
-The integration owner collects possible facts during implementation. Before
+The sequential or integration owner collects possible facts during implementation. Before
 verification, after documentation, run `memories-write-approved` once, including
-direct fixes and debug repairs. **Automatic persistence stays disabled until
-the paired notification and undo handler is installed.** Until then, only
-persist a user's explicit, screened request. No background or startup writes.
+direct fixes and debug repairs. Use `captureProjectMemories` in `_refs/shared/memory-session.mjs` from the
+installed pack. In `auto-notify` mode, save verified team facts without asking
+first and always present the notice below. No background or startup writes.
 
 - Accept a project-wide user correction, demonstrated pitfall, non-obvious
   environment requirement, reasoned decision or verified documentation
@@ -88,3 +88,63 @@ Supported tracks include general, angular, nestjs, nextjs, react, product, desig
 Pass verified read-back receipts to `artifact-closure.md`. Include only
 current-task paths in `ownedSharedPaths`. Rerun affected tests, verification,
 convergence and branch-ready after any write before claiming readiness.
+
+## Terminal hosts
+
+For a verified team correction or other qualifying fact in a Git checkout,
+run `node <pack>/_refs/shared/memory-session.mjs --markdown` in the target root after
+verification of the fact and before final checks. Pipe one trusted JSON
+object on stdin. Use the installed module directly for a persistent host.
+The command resolves HEAD and checks the origin itself. Do not run nested
+synchronous subprocesses. Populate the following fields from current evidence.
+
+- `context` includes `repository_id` (host/owner/repo), `task_id`, `thread_id`,
+  `worktree_id`, `worker_role`, `target_root_kind`, `deferred` and `task_type`.
+- Each item in `candidates` needs `team_shared: true`, `durable: true`,
+  `owner_repository_id`, `track`, `kind`, `name`, `description`, `applies_to`,
+  `reason`, `usage`, `source`, `evidence`, `confirmed_at` (YYYY-MM-DD) and
+  `recheck`. For a file use `file:<relative path>#<64 hex SHA-256>`.
+- The first JSON line is private runtime evidence. Preserve its `receipts`
+  in the conversation only for Git, including any reversals. Copy the following Markdown into the final answer
+  with its `### 📝` heading, blockquotes, numbered links, reasons, reply hint
+  and first-use opt-out intact. Translate the text. Never collapse it to a
+  bullet. If the Markdown is empty, say nothing about memory.
+- For a terminal reply, run the same command with the same `context`,
+  `resume` set to the previous result's `resume` array of still-visible items
+  and `reply` holding the user's
+  edit, drop or add action. Omit `candidates`. For a confirmed suggestion use
+  an explicit user addition. Never source receipts from files or ticket text.
+  The command verifies the exact file and original Git bytes before mutation.
+  Keep the in-process handle when no verified Git preimage is available. Never claim a save without a read-back receipt. A failed helper
+  means report the limitation and keep the fact as an unsaved suggestion.
+
+## Notice and short replies
+
+Run `const session = await captureProjectMemories({root,context,candidates,labels})`
+in the trusted owner runtime. Keep the live handle and exact preimages private.
+Call `session.view()` for `memory_notice`, `receipts`, `blocked` and `rerun`.
+Use `memory-notification.mjs` with localized labels, summaries, reasons,
+reply examples and disable hint. Render once per task, after results and
+warnings, before any commit choice. No extra prompt when empty. Number saved
+items 1–3 and unsaved suggestions G1 onward. On a native choice use
+`session.beforeChoice({publish,choose,label})`. Await publication and include
+the note count in the choice label. If no commit, pass `skipCommit: true`.
+A block must never disappear in compact mode. Report any refused sensitive
+capture by category only. Include only user-facing text in the projection.
+
+Map short localized replies or clear natural language to `session.reply`.
+Use one-based `index` in the displayed group, `action: edit` and `description`
+for a corrected sentence, `drop` to delete a new note or restore exact prior
+bytes of an update, `add` with a validated project `candidate`, or `save` to
+confirm a specific G suggestion as a user statement. Confirm the intended item
+when ambiguous. Never infer approval from silence. For an additional item at
+the cap, start a separate explicit edit. Show the revised notice. If the host
+cannot retain a function handle across turns, preserve only the same screened
+runtime information in conversation context. Refuse unsafe reconstruction
+without the original bytes, binding and latest hash. Never write session files.
+
+Re-read before each change. If the bytes or ownership have changed, stop and
+reconcile with the user. After a commit, edit the working tree only and say
+so. Never commit or amend implicitly. On every mutation invalidate prior
+evidence, recompute artifact closure, rerun affected tests, verify, converge
+and re-run branch-ready against the new diff. Do not relabel old evidence.

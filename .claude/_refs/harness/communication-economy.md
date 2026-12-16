@@ -155,3 +155,8 @@ contract. The deterministic report reads baseline schema surfaces from the
 declared source commit and combines them with sanitized scenario inputs; it is
 not a captured live-agent transcript or token-usage result. The helpers perform
 no repository writes and create no server, database, or mutable checkpoint.
+
+Project memory notices from `_refs/shared/explore-memory-actions.md` are
+required in every response profile when present. Pass only the rendered
+`memory_notice` after results and warnings, before next actions and native
+choices. Never include snapshots, raw candidates or private runtime handles.
