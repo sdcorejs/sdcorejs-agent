@@ -18,6 +18,8 @@ import {
   CONVENTION_ROOT,
   classifyConventionPath,
 } from './convention-paths.mjs';
+import { evaluateMemoryRecheck } from './memory-recheck.mjs';
+import { memoryHeader as readNoteFields } from './memory-policy.mjs';
 import { systemRegistry } from './system-registry.mjs';
 
 const execFileAsync = promisify(execFile);
@@ -73,6 +75,7 @@ const ADAPTER_ENTRYPOINT_PATTERN =
 export async function assembleProjectContext({
   root,
   requestScope = '',
+  memoryEvidence = {},
   tracks = [],
   stackProfiles = [],
   explicitFiles = [],
@@ -107,6 +110,15 @@ export async function assembleProjectContext({
     requestScope,
     changeRef,
   });
+  const memoryChecks = [];
+  for (const relative of relatedArtifacts.memories) {
+    const json = relative.endsWith('.json');
+    const prefix = await memoryHeader(path.join(targetRoot, relative), json).catch(() => '');
+    let metadata;
+    try { metadata = json ? JSON.parse(prefix) : readNoteFields(prefix); }
+    catch { metadata = {}; }
+    memoryChecks.push({ path: relative, ...evaluateMemoryRecheck(metadata, memoryEvidence) });
+  }
   const gitEvidence = await readGitEvidence(targetRoot);
   const conventions = await collectConventionProjection(targetRoot, {
     categories: conventionCategories,
@@ -134,7 +146,7 @@ export async function assembleProjectContext({
         invalidated_sections: summaryResult.invalidatedSections,
       },
       related_artifacts: relatedArtifacts,
-      memory_policy: { authority: 'advisory', current_source_precedence: true },
+      memory_policy: { checks: memoryChecks, authority: 'advisory', current_source_precedence: true },
       instructions,
       conventions,
       code_context: codeContext,

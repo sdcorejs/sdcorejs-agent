@@ -17,14 +17,14 @@ const projection = item => ({status:item.status,path:item.receipt.path,
   description:item.note.description,reason:item.note.reason});
 
 /** Single-task owner. Keep this handle in the conversation, never in a file or portable handoff. */
-export async function captureProjectMemories({root,context,candidates=[],labels={},resume=[]}) {
+export async function captureProjectMemories({root,context,candidates=[],labels={},resume=[],reminder}) {
   root=await realpath(root);
   context=structuredClone(context ?? {});
   const saved=[], suggestions=[], blocked=[], reversals=[];
   const active=isMemoryOwner(context) && ['implementation','fix','debug-fix','memory-edit'].includes(context.task_type);
   const mode=active ? await memoryMode(root) : 'disabled';
   const enabled=active && mode!=='disabled';
-  const existing=enabled && candidates.length ? await memoryInventory(root) : [];
+  const existing=enabled && (candidates.length || reminder) ? await memoryInventory(root) : [];
   const first=existing.length===0;
   context.has_workspace=enabled && await lstat(root+'/.sdcorejs').then(stat=>stat.isDirectory(),()=>false);
   const start=context.has_workspace ? await head(root) : null;
@@ -48,10 +48,10 @@ export async function captureProjectMemories({root,context,candidates=[],labels=
     if ((before===null?'absent':digest(before))!==receipt.original_hash) throw new Error('unverified preimage');
     saved.push({before,note,status:before===null?'new':'update',receipt});
   }
-  let changed=false, workingTree=false, undo, initial=true;
+  let changed=false, workingTree=false, undo, initial=true, maintenance=false;
   const view = ({skipCommit=false}={}) => ({
     memory_notice:renderMemoryNotice({saved:saved.map(projection),suggestions,labels,first:first && initial,
-      working_tree_only:workingTree,undo,pending:skipCommit ? saved.length : 0}),
+      working_tree_only:workingTree,maintenance:initial && maintenance,undo,pending:skipCommit ? saved.length : 0}),
     receipts:[...saved.map(item=>item.receipt),...reversals].map(receipt=>({...receipt})), blocked:[...blocked], working_tree_only:workingTree,
     rerun:changed ? [...gates] : [],
   });
@@ -79,6 +79,10 @@ export async function captureProjectMemories({root,context,candidates=[],labels=
       try { saved.push(await persist(decision,inputs)); }
       catch { blocked.push('write-or-readback-failed'); }
     }
+  }
+
+  if (enabled && reminder) {
+    maintenance=reminder(context.repository_id, existing.length+saved.filter(item=>item.status==='new').length);
   }
 
   async function reply({action,index,description,candidate}) {

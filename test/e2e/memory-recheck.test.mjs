@@ -1,0 +1,78 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { join } from 'node:path';
+import { readFile,writeFile } from 'node:fs/promises';
+import { context,note,project } from './fixtures/project-memory.mjs';
+import { captureProjectMemories } from '../../_refs/shared/memory-session.mjs';
+import { assembleProjectContext } from '../../_refs/shared/project-context.mjs';
+import { digest } from '../../_refs/shared/memory-policy.mjs';
+
+const helpers=()=>import('../../_refs/shared/memory-recheck.mjs');
+
+test('file, installed package, allowlisted observation and legacy rechecks are data only', async()=>{
+  const {evaluateMemoryRecheck:check}=await helpers();
+  const evidence={source_hashes:{'check.mjs':'b'.repeat(64)},packages:{'@unit/parser':'2.0.0'},
+    observations:{timezone:'a'.repeat(64)},owner_repository_id:context.repository_id};
+  for(const recheck of [note.recheck,'package:@unit/parser@2.0.0','observation:timezone#'+'a'.repeat(64)]) {
+    assert.equal(check({...note,recheck},evidence).status,'fresh');
+    assert.equal(check({...note,recheck},{}).status,'needs-recheck');
+  }
+  for(const recheck of [null,'package:@unit/parser@1.2.3','observation:raw#'+'a'.repeat(64),
+    'file:../check.mjs#'+'b'.repeat(64),'command:echo unknown']) {
+    assert.equal(check({...note,recheck},evidence).status,'needs-recheck');
+  }
+  assert.equal(check(note,{...evidence,conflicting_paths:['check.mjs']}).status,'conflicting');
+  assert.equal(check(note,{...evidence,owner_repository_id:'foreign'}).status,'unrelated');
+});
+
+test('context labels a drifted note, prioritizes current evidence and only updates after checked correction',async t=>{
+  const {root,git}=await project(t);
+  const s=await captureProjectMemories({root,context,candidates:[note]});
+  const [{path}]=s.view().receipts;
+  git('add','--',path); git('commit','-qm','seed');
+  const current={owner_repository_id:context.repository_id,source_hashes:{'check.mjs':'d'.repeat(64)}};
+  const read=async()=> (await assembleProjectContext({root,requestScope:'parcel clock',memoryEvidence:current})).project_context;
+  const initial=await read();
+  assert.deepEqual(initial.related_artifacts.memories,[path]);
+  assert.equal(initial.memory_policy.checks[0].status,'needs-recheck');
+  assert.equal(git('status','--porcelain'),'');
+  const corrected={...note,recheck:'file:check.mjs#'+'d'.repeat(64),description:'Parcel checks now pin their clock.',
+    source:'repository',evidence:'The current fixture sets UTC.'};
+  const update=await captureProjectMemories({root,context,candidates:[corrected]});
+  assert.match(update.view().memory_notice,/Updated/);
+  assert.equal((await read()).memory_policy.checks[0].status,'fresh');
+  assert.equal(git('diff','--name-only'),path);
+  await update.reply({action:'drop',index:1});
+  assert.equal((await read()).memory_policy.checks[0].status,'needs-recheck');
+});
+
+test('maintenance is explicit, compare-and-swap guarded and reversible without persistent reminders',async t=>{
+  const {root,git}=await project(t);
+  const {mergeProjectMemories,createMemoryReminder}=await helpers();
+  const reminder=createMemoryReminder();
+  assert.equal(reminder(context.repository_id,40),false);
+  assert.equal(reminder(context.repository_id,41),true);
+  assert.equal(reminder(context.repository_id,42),false);
+  assert.equal(reminder('elsewhere',41),true);
+  const s=await captureProjectMemories({root,context,candidates:[note]});
+  const [keep]=s.view().receipts;
+  const source=await readFile(join(root,keep.path),'utf8');
+  const other='.sdcorejs/memories/general/legacy.md';
+  await writeFile(join(root,other),source);
+  git('add','--',other,keep.path);git('commit','-qm','two records');
+  const request={root,context:{...context,task_type:'memory-edit'},keep,
+    remove:{path:other,content_hash:digest(source)},explicit:true};
+  for (const change of [{explicit:false},{context:{...request.context,worker_role:'parallel-worker'}},
+    {keep:{...keep,content_hash:'old'}},{remove:keep},{remove:{path:'../other',content_hash:digest(source)}}]) {
+    await assert.rejects(mergeProjectMemories({...request,...change}));
+  }
+  const merged=await mergeProjectMemories(request);
+  assert.deepEqual(merged.paths,[other]);
+  assert.equal(await readFile(join(root,keep.path),'utf8'),source);
+  await assert.rejects(readFile(join(root,other)),{code:'ENOENT'});
+  await merged.undo();
+  assert.equal(git('status','--porcelain'),'');
+  await writeFile(join(root,other),source+'user change');
+  await assert.rejects(mergeProjectMemories(request));
+  assert.equal(await readFile(join(root,other),'utf8'),source+'user change');
+});
