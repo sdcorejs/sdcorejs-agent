@@ -207,7 +207,7 @@ Read only what changes the questions:
 
 - Directly related `.sdcorejs/docs/<track>/*.md`, selected by request scope and
   artifact metadata rather than recency alone.
-- `.sdcorejs/memories/<track>/*.md` frontmatter; load relevant bodies only.
+- Apply `../../_refs/shared/project-context.md#selective-memory-retrieval` once.
 - Related approved spec/plan frontmatter selected in order by the same
   `contract_id`, `change_ref`, `supersedes` relationship, requirement, exact
   module, or explicit user selection. Recency only breaks a relationship tie.
@@ -463,4 +463,4 @@ or embedding source artifact bodies:
 - `../../_refs/shared/testing-philosophy.md` - test-track principles
 - `sdcorejs-product` - product ledger and traceability review
 - `sdcorejs-spec` - writes and reviews the spec gate
-- `sdcorejs-explore (memories mode)` - durable project preferences
+- `sdcorejs-explore (memories-read)` - shared project knowledge

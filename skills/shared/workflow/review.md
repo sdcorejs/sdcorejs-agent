@@ -27,6 +27,8 @@ against the requested dimension and remove unrelated observations, even
 as advice. Stop here. This route cannot certify a governed gate or
 produce a formal score.
 
+Apply `_refs/shared/project-context.md#selective-memory-retrieval` once for in-scope evidence only, without writing.
+
 **Repository or artifact review.** Follow the applicable procedure below
 within the user's evidence and dimension limits.
 

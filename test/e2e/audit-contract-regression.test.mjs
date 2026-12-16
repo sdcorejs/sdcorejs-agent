@@ -346,7 +346,10 @@ test('F-012 related memories are selectively discoverable as advisory; explicit 
 
 test('F-012 no relevant relationship or request does not select all memories by recency', async () => {
   await memoryFixture(async (root) => {
-    for (const options of [{ requestScope: 'billing', changeRef: 'UNRELATED-0' }, { requestScope: '' }]) {
+    const crossTicket = await assembleProjectContext({ root, requestScope: 'billing', changeRef: 'UNRELATED-0' });
+    assert.deepEqual(crossTicket.project_context.related_artifacts.memories, ['.sdcorejs/memories/nestjs/unrelated-newest.md']);
+    assert.deepEqual(crossTicket.project_context.related_artifacts.docs, []);
+    for (const options of [{ requestScope: 'courier', changeRef: 'UNRELATED-0' }, { requestScope: '' }]) {
       const { project_context: context } = await assembleProjectContext({ root, ...options });
       assert.deepEqual(context.related_artifacts.memories, []);
     }

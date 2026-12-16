@@ -61,6 +61,8 @@ Run `validateArchitecturePrePlanHandoff` before drafting. Required work uses app
 approved architecture -> approved plan; a concrete bypass uses approved spec -> approved plan.
 Missing parents, identity drift, mutation, unknown profiles, or owner mismatch block planning.
 
+Apply `../../_refs/shared/project-context.md#selective-memory-retrieval` once before drafting.
+
 Before drafting, apply `../../_refs/shared/project-context.md` with:
 
 ```text

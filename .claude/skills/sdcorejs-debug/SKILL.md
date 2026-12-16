@@ -91,6 +91,8 @@ Do not invoke for feature requests phrased as new behavior, broad performance tu
 
 ## Step 0 - Working-Tree And Context Preflight
 
+Apply `../../_refs/shared/project-context.md#selective-memory-retrieval` once before forming a diagnostic hypothesis.
+
 Before any source edit, inspect and record:
 
 | Read-only check | Evidence to collect |

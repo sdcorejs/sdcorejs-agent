@@ -520,7 +520,7 @@ If invoked from a finish-gate review, continue in this order:
 3. `_refs/orchestration/tail/auto-docs.md`.
 4. `sdcorejs-documentation (write-user-guide mode)`, if selected.
 5. `_refs/orchestration/tail/auto-task-tracker.md`.
-6. `sdcorejs-explore (memories mode)`, if durable knowledge surfaced.
+6. `sdcorejs-explore (memories-write-approved) only with memory authority`, if durable knowledge surfaced.
 7. `sdcorejs-ship (verify-before-done mode)`.
 8. `sdcorejs-ship (branch-ready mode)` as the final read-only gate over the
    final diff.

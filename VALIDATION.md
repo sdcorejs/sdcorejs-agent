@@ -1242,3 +1242,13 @@ across the same ten scenarios. All 361 required fields remain present.
 |---|---:|---:|
 | Aggregate just-in-time scenario bytes | 514,603 | 719,712 |
 | Total measured communication bytes | 577,334 | 769,603 |
+
+## Project memory measurements
+
+The deterministic communication report covers ten scenarios. It measures
+selected source bytes, not actual token use or live recall.
+
+| Measure | Baseline | Current working tree |
+|---|---:|---:|
+| Aggregate just-in-time scenario bytes | 514,603 | 725,507 |
+| Total measured communication bytes | 577,334 | 775,398 |

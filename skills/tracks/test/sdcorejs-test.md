@@ -25,6 +25,8 @@ required-actions: artifact.read, artifact.write, context.pass, verification.run,
 
 ## Purpose and ownership
 
+Apply `_refs/shared/project-context.md#selective-memory-retrieval` once before selecting coverage.
+
 Choose the requested test action and scope before loading its references. Localize results to the user. Keep commands, identifiers and schema keys exact. Test must not invoke Git without separate scoped authority.
 
 ## Choose an action
