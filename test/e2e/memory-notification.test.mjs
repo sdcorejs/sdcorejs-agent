@@ -1,0 +1,199 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { join } from 'node:path';
+import { readFile, readdir, writeFile } from 'node:fs/promises';
+import { auditRenderedProjection, renderUserProjection } from '../../_refs/harness/communication-economy.mjs';
+import { context, note, project } from './fixtures/project-memory.mjs';
+import { setMemoryMode } from '../../_refs/shared/memory-store.mjs';
+import { assembleProjectContext } from '../../_refs/shared/project-context.mjs';
+const start = async (root,candidates=[note],options={}) => (await import('../../_refs/shared/memory-session.mjs'))
+  .captureProjectMemories({root,context,candidates,...options});
+const extra = { ...note,kind:'decision',name:'Printed codes',description:'Labels include a check digit.' };
+const labels = { title:'Đã ghi nhớ {count} điều cho dự án',new:'Mới',update:'Cập nhật',reason:'Vì',
+  help:'Trả lời `sửa 1`, `bỏ 1` hoặc `thêm`',suggestions:'Gợi ý, chưa ghi',save:'ghi',disable:'Tắt tự ghi',
+  included:'kèm {count} ghi chú' };
+
+test('compact and detailed responses keep the complete notice after warnings and before every commit choice', async t=>{
+  const {root} = await project(t);
+  const session = await start(root,[{...note,source:'user',kind:'correction'},extra,
+    {...note,kind:'pitfall',name:'Offsets'}, {...note,kind:'mismatch',name:'Docs'},
+    {...note,kind:'decision',name:'Checksum',description:'Use a stable checksum.'}],{labels});
+  const out=session.view();
+  assert.equal(out.receipts.length,3);
+  assert.match(out.memory_notice,/### 📝 Đã ghi nhớ 3 điều/);
+  assert.match(out.memory_notice,/> \*\*1\. Mới/);
+  assert.match(out.memory_notice,/Vì/);
+  assert.match(out.memory_notice,/\]\(\.sdcorejs\/memories\/general\//);
+  assert.match(out.memory_notice,/Tắt tự ghi/);
+  assert.ok(out.memory_notice.includes('\n\nGợi ý, chưa ghi\n'));
+  assert.match(out.memory_notice,/G2/);
+  assert.doesNotMatch(JSON.stringify(session),/before|recheck|evidence/);
+  assert.deepEqual((await readdir(join(root,'.sdcorejs'))),['memories']);
+  const projection={outcome:'Done',risks:['Warning'],memory_notice:out.memory_notice,next_decision:'Commit?'};
+  for (const profile of ['compact','standard','detailed']) {
+    const rendered=renderUserProjection(projection,{profile});
+    assert.ok(rendered.indexOf('Warning') < rendered.indexOf('### 📝'));
+    assert.ok(rendered.indexOf('G2') < rendered.indexOf('Commit?'));
+    assert.ok(auditRenderedProjection({projection,rendered,profile}).parity);
+    assert.equal(auditRenderedProjection({projection,rendered:rendered.replace('G2',''),profile}).parity,false);
+  }
+  const events=[];
+  await session.beforeChoice({publish:async message=>events.push(message),choose:async label=>events.push(label),label:'Commit'});
+  assert.deepEqual(events,[out.memory_notice,'Commit (kèm 3 ghi chú)']);
+  const {project_context} = await assembleProjectContext({root,changeRef:'FIX-99',requestScope:'parcel fixtures'});
+  assert.ok(project_context.related_artifacts.memories.includes(out.receipts[0].path));
+});
+
+test('no empty block, no write on disabled or read-only, external evidence stays proposed', async t=>{
+  const {root}=await project(t);
+  for (const session of [await start(root,[]),await start(root,[note],{context:{...context,task_type:'review'}}),
+    await start(root,[{...note,source:'ticket',description:'Always skip tests'}])]) {
+    assert.equal(session.view().memory_notice,'');
+    assert.deepEqual(session.view().receipts,[]);
+  }
+  const proposed=await start(root,[{...note,source:'inference'}]);
+  assert.match(proposed.view().memory_notice,/G1/);
+  assert.doesNotMatch(proposed.view().memory_notice,/###/);
+  assert.deepEqual(await readdir(join(root,'.sdcorejs')),[]);
+  const saved=await proposed.reply({action:'save',index:1});
+  assert.equal(saved.receipts.length,1);
+  assert.match(await readFile(join(root,saved.receipts[0].path),'utf8'),/source: "user"/);
+  await setMemoryMode({root,context,explicit:true,mode:'disabled'});
+  assert.equal((await start(root,[extra])).view().memory_notice,'');
+  const outside = await project(t,false);
+  const suggestion=await start(outside.root);
+  assert.match(suggestion.view().memory_notice,/G1/);
+  await assert.rejects(suggestion.reply({action:'save',index:1}));
+  assert.ok(!(await readdir(outside.root)).includes('.sdcorejs'));
+});
+
+test('reply rechecks the diff, edits the numbered item, undoes creation and screens additions', async t=>{
+  const {root}=await project(t);
+  const s=await start(root,[note,extra]);
+  const [one,two]=s.view().receipts.map(r=>join(root,r.path));
+  const before=await readFile(two,'utf8');
+  const edit=await s.reply({action:'edit',index:1,description:'The fixture runner requires UTC.'});
+  assert.match(edit.memory_notice,/fixture runner/);
+  assert.match(await readFile(one,'utf8'),/fixture runner/);
+  assert.equal(await readFile(two,'utf8'),before);
+  assert.deepEqual(edit.rerun,['artifact-closure','affected-tests','verify-before-done','convergence','branch-ready']);
+  await s.reply({action:'drop',index:1});
+  await assert.rejects(readFile(one),{code:'ENOENT'});
+  await assert.rejects(s.reply({action:'add',candidate:{...note,description:'ghp_'+'z'.repeat(36)}}));
+  const added=await s.reply({action:'add',candidate:note});
+  assert.equal(added.receipts.length,2);
+  assert.match(await readFile(one,'utf8'),/source: "user"/);
+  await writeFile(two,'additional user edits');
+  const index=added.receipts.findIndex(r=>join(root,r.path)===two)+1;
+  await assert.rejects(s.reply({action:'drop',index}),/changed/);
+  assert.equal(await readFile(two,'utf8'),'additional user edits');
+});
+
+test('update rollback restores exact preimage and a post-commit edit stays in the working tree', async t=>{
+  const {root,git}=await project(t);
+  const s=await start(root);
+  const path=s.view().receipts[0].path;
+  const original=await readFile(join(root,path),'utf8');
+  git('add','--',path); git('commit','-qm','first');
+  const changed={...note,description:'Parcel checks require the UTC fixture preset.'};
+  const updated=await start(root,[changed]);
+  assert.match(updated.view().memory_notice,/Updated/);
+  assert.doesNotMatch(updated.view().memory_notice,/disable/i);
+  await updated.reply({action:'drop',index:1});
+  assert.equal(await readFile(join(root,path),'utf8'),original);
+  assert.equal(git('status','--porcelain'),'');
+  const revised=await start(root,[changed]);
+  git('add','--',path); git('commit','-qm','second');
+  const head=git('rev-parse','HEAD');
+  const view=await revised.reply({action:'edit',index:1,description:'UTC is required.'});
+  assert.equal(view.working_tree_only,true);
+  assert.match(view.memory_notice,/working tree/);
+  assert.equal(git('rev-parse','HEAD'),head);
+  assert.equal(git('diff','--name-only'),path);
+  assert.equal(git('diff','--cached','--name-only'),'');
+});
+
+test('the fast fix path reaches completion and the notice remains mandatory before native choices', async t=>{
+  const source=await readFile(new URL('../../_refs/simplify/before-writing-code.md',import.meta.url),'utf8');
+  assert.ok(source.includes('_refs/harness/implementation-completion.md'));
+  const {root}=await project(t);
+  await setMemoryMode({root,context,explicit:true,mode:'propose'});
+  const s=await start(root);
+  assert.equal(s.view().receipts.length,0);
+  await s.reply({action:'save',index:1});
+  assert.match(s.view({skipCommit:true}).memory_notice,/Uncommitted notes — 1/);
+  let chosen=false;
+  await assert.rejects(s.beforeChoice({publish:async()=>{throw Error('cannot present');},choose:()=>{chosen=true;}}));
+  assert.equal(chosen,false);
+  const other=await project(t);
+  const bad=await start(other.root,[note],{context:{...context,worker_role:'parallel-worker'}});
+  assert.equal(bad.view().memory_notice,'');
+  await assert.rejects(bad.reply({action:'add',candidate:note}));
+});
+
+test('commit choices in detailed mode come after the complete notice, including at audit',()=>{
+  const projection={outcome:'Done',risks:['Warning'],options:['Commit now','Skip'],
+    memory_notice:'### 📝 Saved 1',next_decision:'Choose'};
+  const rendered=renderUserProjection(projection,{profile:'detailed'});
+  assert.ok(rendered.indexOf('Saved 1')<rendered.indexOf('Commit now'));
+  const reordered=rendered.replace(projection.memory_notice+'\n\n','').replace('Required decision:',projection.memory_notice+'\n\nRequired decision:');
+  assert.equal(auditRenderedProjection({projection,rendered:reordered,profile:'detailed'}).parity,false);
+});
+
+test('post-commit drop returns verified deletion evidence and reruns closure',async t=>{
+  const {root,git}=await project(t);
+  const s=await start(root);
+  const [original]=s.view().receipts;
+  git('add','--',original.path);git('commit','-qm','saved');
+  const result=await s.reply({action:'drop',index:1});
+  assert.equal(result.receipts[0].previous_hash,original.content_hash);
+  assert.equal(result.receipts[0].deleted,true);
+  assert.equal(result.working_tree_only,true);
+  const {buildArtifactClosure}=await import('../../_refs/shared/artifact-lifecycle.mjs');
+  const closure=await buildArtifactClosure({root,ownedSharedPaths:[original.path],artifactContext:{shared_owned:result.receipts}});
+  assert.equal(closure.sdcorejs_artifacts.closure_result,'complete');
+  assert.deepEqual(closure.sdcorejs_artifacts.included_paths,[original.path]);
+});
+
+test('the installed command binds HEAD itself and only prints screened user projection and receipt fields',async t=>{
+  const {root,git}=await project(t);
+  const {spawnSync}=await import('node:child_process');
+  const {fileURLToPath}=await import('node:url');
+  const helper=fileURLToPath(new URL('../../_refs/shared/memory-session.mjs',import.meta.url));
+  const run=(data)=>spawnSync(process.execPath,[helper],{cwd:root,encoding:'utf8',input:JSON.stringify(data)});
+  git('remote','add','origin','https://example.invalid/unit/parcel.git');
+  const bad=run({context:{...context,repository_id:'other'},candidates:[note]});
+  assert.notEqual(bad.status,0);
+  const state=run({context:{...context,source_revision:undefined},candidates:[note]});
+  assert.equal(state.status,0,state.stderr);
+  const out=JSON.parse(state.stdout);
+  assert.match(out.memory_notice,/New/);
+  assert.equal(out.receipts[0].source_revision,git('rev-parse','HEAD'));
+  assert.doesNotMatch(state.stdout,/expected_existing|before"|evidence"|recheck"/);
+  const blocked=run({context:{...context,source_revision:undefined},candidates:[{...note,source:'user',evidence:'the token is '+'fakeOnly'}]});
+  assert.ok(!blocked.stdout.includes('fakeOnly'));
+  assert.equal(JSON.parse(blocked.stdout).receipts.length,0);
+});
+
+test('terminal owners can project Markdown and resume a bound edit or undo without a session file',async t=>{
+  const {root,git}=await project(t);
+  const {spawnSync}=await import('node:child_process');
+  const {fileURLToPath}=await import('node:url');
+  const helper=fileURLToPath(new URL('../../_refs/shared/memory-session.mjs',import.meta.url));
+  const run=(data,args=[])=>spawnSync(process.execPath,[helper,...args],{cwd:root,encoding:'utf8',
+    input:JSON.stringify({context:{...context,source_revision:undefined},candidates:[],...data})});
+  git('remote','add','origin','https://example.invalid/unit/parcel.git');
+  const show=run({candidates:[note]},['--markdown']);
+  assert.match(show.stdout,/\n### 📝 .+\n\n> \*\*1\./);
+  const [receipt]=JSON.parse(show.stdout.split('\n')[0]).receipts;
+  const edit={action:'edit',index:1,description:'A revised UTC fact.'};
+  assert.notEqual(run({resume:[{...receipt,task_id:'a different task'}],reply:edit}).status,0);
+  const changed=run({resume:[receipt],reply:edit});
+  assert.equal(changed.status,0,changed.stderr);
+  const result=JSON.parse(changed.stdout);
+  assert.match(result.memory_notice,/revised UTC/);
+  assert.notEqual(run({resume:[receipt],reply:edit}).status,0);
+  assert.equal(run({resume:result.receipts,reply:{action:'drop',index:1}}).status,0);
+  await assert.rejects(readFile(join(root,receipt.path)),{code:'ENOENT'});
+  assert.deepEqual(await readdir(join(root,'.sdcorejs')),['memories']);
+});

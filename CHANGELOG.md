@@ -7,6 +7,13 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+- Eligible fixes and implementations in initialized projects now save up to
+  three verified team notes. The final response identifies each note, explains
+  why and offers correction or undo. Ask to propose notes first or disable
+  capture to change the project policy. Read-only work stays read-only.
+- Memory lookup now crosses ticket IDs and recognizes accented search terms.
+  Git requires exact current-task ownership and screens notes before staging.
+
 ## 1.1.8 — 2026-12-15
 
 - Codex and Claude Code are the two hosts in scope for this release. The 25 public skills keep their existing permissions. Shorter descriptions leave room in both host catalogs.

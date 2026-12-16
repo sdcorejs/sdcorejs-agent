@@ -161,6 +161,8 @@ propose candidates and the authorized owner performs durable capture.
 16. `sdcorejs-ship (verify-before-done mode)` (unless deferred).
 17. `sdcorejs-ship (branch-ready mode)` (unless deferred) - final read-only
     gate over the final diff.
+18. Show any `memory_notice` after results and warnings, before any commit
+    choice, following `_refs/shared/explore-memory-actions.md`.
 
 Every producer passes its `artifact_context` to the next step. Ship merges the
 same-change closure and forwards it to `sdcorejs-git` when the user requests a

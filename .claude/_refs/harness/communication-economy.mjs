@@ -487,6 +487,7 @@ const COMMON_PROJECTION_FIELDS = [
   'evidence',
   'risks',
   'skipped_checks',
+  'memory_notice',
   'next_action',
   'next_decision',
 ];
@@ -1688,9 +1689,13 @@ export function renderUserProjection(projection = {}, {
     appendSection(lines, 'Approval scope', value.approval_scope);
     appendSection(lines, 'Acceptance criteria', value.acceptance_criteria);
     appendSection(lines, 'Non-goals', value.non_goals);
-    appendNumberedSection(lines, 'Options', value.options);
   }
 
+  if (value.memory_notice !== undefined) {
+    if (typeof value.memory_notice !== 'string') throw new TypeError('expected a rendered memory notice');
+    lines.push(value.memory_notice);
+  }
+  if (normalizedProfile === 'detailed') appendNumberedSection(lines, 'Options', value.options);
   if (value.next_action !== undefined) lines.push(`Next action: ${formatScalar(value.next_action)}`);
   if (value.next_decision !== undefined) lines.push(`Required decision: ${formatScalar(value.next_decision)}`);
 
@@ -1832,6 +1837,7 @@ function appendNumberedSection(lines, heading, value) {
 function renderedProjectionSegment(rendered, field) {
   const text = String(rendered ?? '');
   const blocks = text.split(/\r?\n\s*\r?\n/).map((block) => block.trim()).filter(Boolean);
+  if (field === 'memory_notice') return text.split(/\n\n(?:Options\n|Next action: |Required decision: |Full context\n)/u)[0];
   if (field === 'outcome') return blocks[0] ?? null;
   if (field === 'status') return blocks.find((block) => block.startsWith('Status: ')) ?? null;
   if (field === 'next_action') {
