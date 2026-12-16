@@ -115,7 +115,7 @@ related artifact. Read a prior body only when its content is a real dependency
 of the current change. Do not load unrelated recent specs merely to mirror
 style.
 
-Also read relevant `.sdcorejs/memories/<track>/*.md` and any provided
+Apply `../../_refs/shared/project-context.md#selective-memory-retrieval` once and read any provided
 `requirement_context`. Preserve `contract_id`, `requirement_id`,
 `target_root`, `target_root_kind`, `track`, `stack_profile`,
 `profile_confidence`, owner repository/role/module, execution host repository,

@@ -2,7 +2,7 @@
 
 import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
-import { access, readFile, readdir, stat } from 'node:fs/promises';
+import { access, lstat, open, readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { discoverUiCapabilities } from './ui-capabilities.mjs';
@@ -695,6 +695,63 @@ async function classifyTargetRoot(root, files) {
   return 'unknown';
 }
 
+// Keep task retrieval separate from ticket/spec relationship rules.
+const GENERIC_TERMS = new Set([
+  'project', 'shared', 'memory', 'memories', 'general', 'lesson', 'angular',
+  'nestjs', 'nextjs', 'react', 'test', 'src', 'none', 'unknown', 'the', 'and',
+  'for', 'with', 'this', 'from', 'that', 'fix', 'file', 'page', 'module',
+]);
+
+function memoryTerms(value) {
+  if (typeof value !== 'string') return [];
+  const words = value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
+    .replaceAll('\u0111', 'd').match(/[\p{L}\p{N}]+/gu) ?? [];
+  return words.filter(word => word.length >= 3 && !GENERIC_TERMS.has(word) && !/^\d+$/u.test(word));
+}
+
+// Read just the front of Markdown and reject oversized structured records.
+async function memoryHeader(absolute, json) {
+  const file = await open(absolute, 'r');
+  try {
+    const bytes = Buffer.alloc(json ? 65537 : 8192);
+    const { bytesRead } = await file.read(bytes, 0, bytes.length, 0);
+    if (json && bytesRead === bytes.length) return '';
+    return bytes.toString('utf8', 0, bytesRead);
+  } finally { await file.close(); }
+}
+
+async function scoreMemory(absolute, relative, query, ticket) {
+  const json = relative.endsWith('.json');
+  if (!json && !relative.endsWith('.md')) return 0;
+  if (/^(?:policy|config|index|memory)\.(?:json|md)$/iu.test(path.basename(relative))) return 0;
+  const head = await memoryHeader(absolute, json).catch(() => '');
+  if (!head || head.includes('\0')) return 0;
+  const meta = parseRelationshipMetadata(head);
+  if (meta.artifact_kind != null && meta.artifact_kind !== 'memory') return 0;
+  const scope = meta.applicability;
+  if (json && !scope && meta.artifact_kind !== 'memory') return 0;
+  const terms = new Map();
+  function add(value, weight) {
+    for (const term of memoryTerms(value)) terms.set(term, Math.max(terms.get(term) ?? 0, weight));
+  }
+  for (const field of ['keywords', 'paths', 'modules', 'boundaries']) {
+    if (Array.isArray(scope?.[field])) for (const item of scope[field]) add(item, 5);
+  }
+  for (const value of [meta.name, meta.applies_to, meta.concept_id]) add(value, 5);
+  if (!json) {
+    for (const value of extractFrontmatterList(head, 'applies_to')) add(value, 5);
+    add(head.match(/^#{1,3}[ \t]+(.+)$/mu)?.[1], 4);
+  }
+  add(meta.description, 3);
+  add(path.parse(relative).name, 2);
+  add(meta.artifact_id, 1);
+  let score = 0;
+  for (const word of query) score += terms.get(word) ?? 0;
+  const ref = String(meta.change_ref ?? '').trim().toLowerCase();
+  if (score && ticket && ticket === ref && ref !== 'shared-project-memory') score += 2;
+  return score;
+}
+
 async function findRelatedArtifacts(root, { requestScope, changeRef }) {
   const buckets = {
     specs: [],
@@ -707,7 +764,10 @@ async function findRelatedArtifacts(root, { requestScope, changeRef }) {
     tickets: [],
   };
   const base = path.join(root, '.sdcorejs');
-  if (!(await exists(base))) return buckets;
+  if (!(await lstat(base).catch(() => null))?.isDirectory()) return buckets;
+  const memories = [];
+  const query = new Set(memoryTerms(requestScope));
+  const normalizedChangeRef = String(changeRef ?? '').trim().toLowerCase();
 
   const candidates = [];
   await walkArtifactFiles(base, base, candidates);
@@ -720,6 +780,13 @@ async function findRelatedArtifacts(root, { requestScope, changeRef }) {
     if (relative === 'tasks/current-session.md' || relative.startsWith('tasks/sessions/')) continue;
     if (relative.startsWith('tickets/') && !/\/(?:snapshots|delivery)\//u.test(relative)) continue;
     const absolute = path.join(base, relative);
+    if (relative.startsWith('memories/')) {
+      if (query.size) {
+        const score = await scoreMemory(absolute, relative, query, normalizedChangeRef);
+        if (score) memories.push({ score, path: `.sdcorejs/${relative}` });
+      }
+      continue;
+    }
     const raw = await readFile(absolute, 'utf8').catch(() => '');
     const head = relative.endsWith('.json') ? raw : raw.slice(0, 8000);
     const metadata = parseRelationshipMetadata(head);
@@ -738,7 +805,6 @@ async function findRelatedArtifacts(root, { requestScope, changeRef }) {
     ]
       .filter(isNonEmptyString)
       .map((value) => value.toLowerCase());
-    const normalizedChangeRef = String(changeRef ?? '').trim().toLowerCase();
     const relationshipMatch =
       normalizedChangeRef !== '' && relationshipValues.includes(normalizedChangeRef);
     const scopedMetadataMatch =
@@ -748,22 +814,12 @@ async function findRelatedArtifacts(root, { requestScope, changeRef }) {
           relationshipValues.some((value) => value === token || value.includes(token)) ||
           relative.toLowerCase().includes(token),
       );
-    // Prevention lessons intentionally outlive their originating ticket. A
-    // current change_ref must not hide a matching lesson from an older fix.
-    const applicability = ['keywords', 'modules', 'paths'].flatMap((key) =>
-      Array.isArray(metadata.applicability?.[key]) ? metadata.applicability[key] : [],
-    ).filter(isNonEmptyString).map((value) => value.toLowerCase());
-    const lessonScopeMatch = relative.startsWith('memories/') && tokens.some(
-      (token) => applicability.some((value) => value === token || value.includes(token)),
-    );
     const relevant =
       /^blueprints\/[a-z0-9]+(?:-[a-z0-9]+)*\.json$/u.test(relative) ||
-      lessonScopeMatch ||
       relationshipMatch ||
       (normalizedChangeRef === '' && tokens.length === 0) ||
       scopedMetadataMatch;
     if (!relevant) continue;
-    if (relative.startsWith('memories/') && !relationshipMatch && !scopedMetadataMatch && !lessonScopeMatch) continue;
     if (relative.startsWith('tickets/') && !relationshipMatch && !scopedMetadataMatch) continue;
     const repoPath = `.sdcorejs/${normalizeRelativePath(relative)}`;
     if (relative.startsWith('specs/')) buckets.specs.push(repoPath);
@@ -771,10 +827,11 @@ async function findRelatedArtifacts(root, { requestScope, changeRef }) {
     else if (relative.startsWith('docs/')) buckets.docs.push(repoPath);
     else if (relative.startsWith('handoffs/')) buckets.handoffs.push(repoPath);
     else if (relative.startsWith('tasks/')) buckets.tasks.push(repoPath);
-    else if (relative.startsWith('memories/')) buckets.memories.push(repoPath);
     else if (relative.startsWith('blueprints/')) buckets.blueprints.push(repoPath);
     else if (relative.startsWith('tickets/')) buckets.tickets.push(repoPath);
   }
+  buckets.memories = memories.sort((a, b) => b.score - a.score || a.path.localeCompare(b.path, 'en'))
+    .slice(0, 3).map(item => item.path);
   return buckets;
 }
 

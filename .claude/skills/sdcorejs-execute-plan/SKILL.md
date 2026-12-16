@@ -91,7 +91,7 @@ module output into the portal. A review finding is not an authorized write
 unless the user or approved repair scope selected it.
 ## Step 0 - Context preflight
 
-Before loading the plan or dispatching an executor, assemble `project_context`;
+Before loading the plan or dispatching an executor, assemble `project_context` and apply `../../_refs/shared/project-context.md#selective-memory-retrieval` once;
 resolve scoped rules via `../../_refs/shared/existing-project-onboarding.md` and required
 local startup via `../../_refs/shared/explore-env-setup-actions.md` under session authority.
 
