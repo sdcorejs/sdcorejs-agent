@@ -69,17 +69,19 @@ export function sensitiveKinds(value, { artifact = true, memory = true, customer
   if (/-----BEGIN [A-Z ]*PRIVATE KEY-----/u.test(text)) result.add('private-key');
   if (memory) {
     // Credentials embedded in a sentence may be short, quoted or environment-prefixed.
-    const assignment = /\b(?:[a-z0-9]+[_-])*(?:authorization|password|passwd|api[_-]?key|secret|token|access[_-]?key|private[_-]?key)["']?[ \t]*[:=][ \t]*["']?[^\s"'\x60,;]+/iu;
-    if (assignment.test(normalized) || /\b(?:basic|bearer)\s+[a-z0-9+/]{6,}={0,2}\b/iu.test(text)) {
+    // Rendered Markdown, YAML and JSON can quote either side of a label.
+    const inline = normalized.replace(/\\?["'\x60]/gu, '');
+    const assignment = /\b(?:[a-z0-9]+[_-])*(?:authorization|password|passwd|api[ _-]?key|secret|token|access[ _-]?key|private[ _-]?key)[ \t]*[:=][ \t]*[^\s,;]+/iu;
+    if (assignment.test(inline) || /\b(?:basic|bearer)[ \t]+[a-z0-9._~+/-]+=*/iu.test(inline)) {
       result.add('secret-like-assignment');
     }
     if (/\b[\w.%+-]+@[\w.-]+\.[a-z]{2,}\b/iu.test(text)) result.add('email');
     if (/(?:^|[^\p{L}\d])(?:\+?\d[ ().-]*){9,15}(?=$|[^\p{L}\d])/u.test(text)) result.add('phone');
-    if (/\b(?:customer|client|tenant)(?: name)?\s*[:=]\s*\S/iu.test(text) ||
+    if (/\b(?:customer|client|tenant)(?:[ _-]?name)?\s*[:=]\s*\S/iu.test(inline) ||
         customerNames.some(name => typeof name === 'string' && name.trim() && text.toLowerCase().includes(name.trim().toLowerCase()))) {
       result.add('customer-name');
     }
-    if (/(?:password|passwd|token|secret|api key|mật khẩu|mat khau)\s+(?:is|was|là|la)\s+\S|--(?:password|token|api-key|secret)\b/iu.test(text)) {
+    if (/(?:password|passwd|token|secret|api key|mật khẩu|mat khau)\s+(?:is|was|là|la)\s+\S|--(?:password|passwd|token|api[_-]?key|secret|authorization|client[_-]?secret)\b/iu.test(text)) {
       result.add('credential-in-prose');
     }
   }

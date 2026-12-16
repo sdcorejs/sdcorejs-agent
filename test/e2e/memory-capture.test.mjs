@@ -167,3 +167,21 @@ test('a deletion must match the committed preimage, current absence and runtime 
   git('add','--',path); git('commit','-qm','remove note');
   assert.equal((await close(receipt)).closure_result,'complete');
 });
+
+test('quoted, short and labeled sensitive text stays out of notes, Git and all classification metadata', async t=>{
+  const {root,git}=await project(t);
+  await mkdir(join(root,'.sdcorejs/memories/general'),{recursive:true});
+  const forms=['password=`'+'a7`','--passwd '+'x7','API key: '+'xy','Basic '+'YQ==','Bearer '+'ab',
+    'customer_name: '+'Fictional','"customer":'+'"Sample"', 'client-name='+'Example', 'token = '+'`a`'];
+  for (const value of forms) {
+    const decision=plan({}, {...note,description:'Fixture '+value})[0];
+    assert.equal(decision.status,'blocked');
+    assert.ok(!JSON.stringify(decision).includes(value));
+    await writeFile(join(root,path),header.replace('owner:', 'description: '+value+'\nowner:'));
+    const closure=await buildArtifactClosure({root,ownedSharedPaths:[path]});
+    assert.equal(closure.sdcorejs_artifacts.closure_result,'incomplete');
+    assert.deepEqual(closure.classifications[0].metadata,{});
+    git('add','--',path);
+    assert.equal(screenStagedChanges(root).status,'blocked');
+  }
+});
