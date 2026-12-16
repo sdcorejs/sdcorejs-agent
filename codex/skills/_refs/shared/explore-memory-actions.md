@@ -105,12 +105,13 @@ synchronous subprocesses. Populate the following fields from current evidence.
   `reason`, `usage`, `source`, `evidence`, `confirmed_at` (YYYY-MM-DD) and
   `recheck`. For a file use `file:<relative path>#<64 hex SHA-256>`.
 - The first JSON line is private runtime evidence. Preserve its `receipts`
-  in the conversation only. Copy the following Markdown into the final answer
+  in the conversation only for Git, including any reversals. Copy the following Markdown into the final answer
   with its `### 📝` heading, blockquotes, numbered links, reasons, reply hint
   and first-use opt-out intact. Translate the text. Never collapse it to a
   bullet. If the Markdown is empty, say nothing about memory.
 - For a terminal reply, run the same command with the same `context`,
-  `resume` set to the latest runtime receipts and `reply` holding the user's
+  `resume` set to the previous result's `resume` array of still-visible items
+  and `reply` holding the user's
   edit, drop or add action. Omit `candidates`. For a confirmed suggestion use
   an explicit user addition. Never source receipts from files or ticket text.
   The command verifies the exact file and original Git bytes before mutation.

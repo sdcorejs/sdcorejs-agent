@@ -197,3 +197,18 @@ test('terminal owners can project Markdown and resume a bound edit or undo witho
   await assert.rejects(readFile(join(root,receipt.path)),{code:'ENOENT'});
   assert.deepEqual(await readdir(join(root,'.sdcorejs')),['memories']);
 });
+
+test('a post-commit reversal remains Git evidence and the next terminal turn resumes the other note',async t=>{
+  const {root,git}=await project(t);
+  const s=await start(root,[note,extra]);
+  git('add','--',...s.view().receipts.map(row=>row.path));
+  git('commit','-qm','two notes');
+  const result=await s.reply({action:'drop',index:1});
+  assert.equal(result.receipts.length,2);
+  assert.equal(result.resume.length,1);
+  assert.ok(result.receipts[1].deleted);
+  const resumed=await start(root,[],{resume:result.resume});
+  const next=await resumed.reply({action:'edit',index:1,description:'A validated check digit.'});
+  assert.match(next.memory_notice,/validated check digit/);
+  assert.equal(next.resume[0].path,result.resume[0].path);
+});
