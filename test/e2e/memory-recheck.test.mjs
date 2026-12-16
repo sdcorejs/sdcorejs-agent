@@ -76,3 +76,14 @@ test('maintenance is explicit, compare-and-swap guarded and reversible without p
   await assert.rejects(mergeProjectMemories(request));
   assert.equal(await readFile(join(root,other),'utf8'),source+'user change');
 });
+
+test('terminal owners can discover required capture fields and recheck descriptors without a write',async t=>{
+  const {root,git}=await project(t);
+  const {spawnSync}=await import('node:child_process');
+  const {fileURLToPath}=await import('node:url');
+  const helper=fileURLToPath(new URL('../../_refs/shared/memory-session.mjs',import.meta.url));
+  const result=spawnSync(process.execPath,[helper,'--help'],{cwd:root,input:'ignored',encoding:'utf8',timeout:3000});
+  assert.equal(result.status,0);
+  for (const word of ['--markdown','team_shared','durable','task_type','file:','recheck','resume']) assert.ok(result.stdout.includes(word));
+  assert.equal(git('status','--porcelain','-uall'),'');
+});
