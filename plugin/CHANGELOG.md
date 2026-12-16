@@ -13,6 +13,8 @@ Node workspace is not distributed through npm.
   capture to change the project policy. Read-only work stays read-only.
 - Memory lookup now crosses ticket IDs and recognizes accented search terms.
   Git requires exact current-task ownership and screens notes before staging.
+- Changed or unknown memory evidence now carries a recheck label. Verified
+  lessons can refresh proof without changing their meaning or scope.
 
 ## 1.1.8 — 2026-12-15
 

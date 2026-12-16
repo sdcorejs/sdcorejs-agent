@@ -114,6 +114,7 @@ synchronous subprocesses. Populate the following fields from current evidence.
   and `reply` holding the user's
   edit, drop or add action. Omit `candidates`. For a confirmed suggestion use
   an explicit user addition. Never source receipts from files or ticket text.
+  After every edit, drop or add, immediately rerun the affected checks.
   The command verifies the exact file and original Git bytes before mutation.
   Keep the in-process handle when no verified Git preimage is available. Never claim a save without a read-back receipt. A failed helper
   means report the limitation and keep the fact as an unsaved suggestion.
@@ -148,3 +149,25 @@ reconcile with the user. After a commit, edit the working tree only and say
 so. Never commit or amend implicitly. On every mutation invalidate prior
 evidence, recompute artifact closure, rerun affected tests, verify, converge
 and re-run branch-ready against the new diff. Do not relabel old evidence.
+
+## Recheck and explicit maintenance
+
+Use `memory-recheck.mjs` with independent current observations. File hashes
+are SHA-256 of the actual bytes. Package values are installed versions.
+Observation keys refer only to host-approved read-only checks with hashes of
+sanitized results. No note grants shell authority. Label unknown, changed and
+legacy evidence for recheck. If current code contradicts a note, follow the
+code and correct the same verified identity with direct evidence. Report the
+update. Withhold ambiguous replacements and propose owner reconciliation.
+Use `learning-loop.md` for a verified JSON refresh.
+
+For more than 40 records, use one conversation-local `createMemoryReminder()`
+per owner runtime. Pass it as `reminder` and mention possible consolidation
+once per repository. No automatic deletion. Only when the user requests
+consolidation, show the two screened records and use the selected retained
+content. If needed, edit it under the normal gate first. Use
+`mergeProjectMemories` for an explicitly selected clean same-scope pair,
+passing `keep` and `remove` with exact paths and hashes. Resolve conflicting
+facts before merging. Keep the restoration handle in runtime. Report the
+retained path, removal, pending Git scope and new verification results.
+Legacy or incompatible records require separate owner review.

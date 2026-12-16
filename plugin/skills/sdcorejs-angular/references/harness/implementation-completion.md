@@ -1,6 +1,9 @@
 # Implementation completion
 
-For direct fixes too, run guarded `memories-write-approved` under `_refs/shared/explore-memory-actions.md` before final checks. Carry any notice to the final answer.
+Before final checks on every fix, open `_refs/shared/explore-memory-actions.md`.
+Check for a user correction or a failed attempt followed by a verified fix.
+Run guarded `memories-write-approved` for qualifying facts and include its
+notice even in a short final answer. Skip clean runs with nothing new.
 
 Before claiming a direct implementation complete, pass the issuer's final checkout, UI scope and redacted evidence to `sdcorejs-agent verify-ui` on standard input. A skill-only installation can run `node <installed _refs>/harness/verify-ui.mjs` with the same input. This read-only command emits a versioned receipt with `status`, `ui_status`, blockers and evidence references. Exit 0 permits the requested completion, 1 leaves it partial, and 2 identifies invalid command input. Continue the usual functional verification. A supplied failed, blocked or unverified required Test result keeps delivery partial, including when the visual checks pass.
 

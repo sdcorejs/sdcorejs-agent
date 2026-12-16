@@ -5,6 +5,7 @@ const defaults = {
   help:'Reply with `edit 1 …`, `drop 1` or `add …`.',
   suggestions:'Suggestions (not saved)', save:'save', disable:'Say `disable memory` to stop automatic capture.',
   included:'project notes included — {count}', workingTree:'Changed in the working tree only. No new commit.',
+  maintenance:'Consider consolidating project notes when convenient.',
   pending:'Uncommitted notes — {count}', restored:'Restored the previous note.', removed:'Removed the new note.',
 };
 const countText = (text,count) => text.replaceAll('{count}',String(count));
@@ -17,7 +18,7 @@ function escape(text) {
 
 /** Input contains only screened summaries and labels localized by the host. */
 export function renderMemoryNotice({saved=[],suggestions=[],first=false,labels={},pending=0,
-  working_tree_only:workingTree=false,undo}={}) {
+  working_tree_only:workingTree=false,maintenance=false,undo}={}) {
   if (saved.length > 3) throw new Error('memory notice exceeds the capture limit');
   const words={...defaults,...labels};
   const sections=[];
@@ -35,6 +36,7 @@ export function renderMemoryNotice({saved=[],suggestions=[],first=false,labels={
     sections.push([words.suggestions,...suggestions.map(({description},i)=>
       `- G${i+1}. ${escape(description)} (${words.save} G${i+1})`)].join('\n'));
   }
+  if (maintenance) sections.push(words.maintenance);
   if (undo) sections.push(words[undo]);
   if (workingTree) sections.push(words.workingTree);
   if (pending > 0) sections.push(countText(words.pending,pending));
