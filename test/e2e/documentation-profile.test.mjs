@@ -643,14 +643,15 @@ test('document operations carry the requested edit and the user-selected deliver
   }
 });
 
-test('framework completion hands off a declared, read-only memory action', async () => {
+test('framework completion hands off a declared, guarded memory action', async () => {
   const { readFile } = await import('node:fs/promises');
   const read = name => readFile(new URL('../../' + name, import.meta.url), 'utf8');
   const explore = await read('skills/shared/workflow/explore.md');
   const actions = new Set([...explore.matchAll(/^\| `(memories-[^`]+)`/gm)].map(match => match[1]));
   for (const file of ['_refs/angular/orchestrator-workflow.md', 'skills/tracks/nestjs/sdcorejs-nestjs.md', 'skills/tracks/nextjs/sdcorejs-nextjs.md']) {
     const mode = (await read(file)).match(/sdcorejs-explore \((memories-[^)]+)\)/)[1];
-    assert.ok(actions.has(mode) && mode === 'memories-read', file + ': ' + mode);
+    assert.ok(actions.has(mode) && mode === 'memories-write-approved', file + ': ' + mode);
+    assert.match(await read(file), /memories-write-approved\).*guarded.*explore-memory-actions\.md/u);
   }
 });
 

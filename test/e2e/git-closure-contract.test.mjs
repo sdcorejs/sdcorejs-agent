@@ -546,3 +546,52 @@ test('PR screening reads the exact base and committed head independently of the 
   assert.equal(output.status, 1);
   assert.deepEqual(JSON.parse(output.stdout).findings, [{ path: '.env', categories: ['environment-secret-file'] }]);
 });
+
+test('runtime memory evidence binds the exact shared note to its task and local checkout', () => {
+  const base = repository({ task_id:'change-42' });
+  const path = '.sdcorejs/memories/general/fact.md';
+  const entry = { ...base.changed_entries[0], path, kind:'memory', classification:'shared_owned',
+    content_hash:'sha256:'+'a'.repeat(64), sensitive_categories:[], commit_policy:'conditional' };
+  const receipt = { path, content_hash:entry.content_hash, repository_id:MODULE, task_id:base.task_id,
+    thread_id:base.thread_id, worktree_id:base.worktree_id, source_revision:REVISION, read_back:true };
+  function check(change={}, proof=receipt, entries=[{...entry,...change}]) {
+    return planRepositoryLocalClosures(contract([{...base, memory_receipts:proof?[proof]:[],
+      changed_entries:[...base.changed_entries,...entries]}]));
+  }
+  const ready=check();
+  assert.equal(ready.status,'complete');
+  assert.ok(ready.commit_units[0].included_paths.includes(path));
+  for (const change of [{kind:'artifact'}, {kind:'source'}, {classification:'local_only'},
+    {classification:'unrelated'}, {commit_policy:'never'}, {content_hash:'sha256:'+'b'.repeat(64)},
+    {thread_id:'other'}, {worktree_id:'other'}, {sensitive_categories:['provider-token']}]) {
+    assert.equal(check(change).status,'blocked');
+  }
+  for (const proof of [null,{...receipt,read_back:false},{...receipt,repository_id:PORTAL},
+    {...receipt,task_id:'other'}, {...receipt,source_revision:'a'}, {...receipt,path:'src/main.mjs'}]) {
+    assert.equal(check({},proof).status,'blocked');
+  }
+  assert.equal(check({},receipt,[]).status,'blocked');
+  assert.equal(check({},receipt,[entry,entry]).status,'blocked');
+  const other={...entry,path:'.sdcorejs/memories/general/other.md',classification:'unrelated'};
+  const isolated=check({},receipt,[entry,other]);
+  assert.equal(isolated.status,'complete');
+  assert.deepEqual(isolated.closures[0].excluded_paths,[other.path]);
+});
+
+test('verified deletion requires independently observed prior bytes and absence in the checkout',()=>{
+  const repo=repository({task_id:'change-42'});
+  const path='.sdcorejs/memories/general/drop.md';
+  const entry={...repo.changed_entries[0],path,kind:'memory',classification:'shared_owned',sensitive_categories:[],
+    commit_policy:'conditional',deleted:true,content_hash:'absent',previous_hash:'sha256:'+'2'.repeat(64)};
+  const receipt={path,task_id:repo.task_id,repository_id:repo.repository_id,thread_id:repo.thread_id,
+    worktree_id:repo.worktree_id,source_revision:REVISION,deleted:true,read_back:true,
+    content_hash:'absent',previous_hash:entry.previous_hash};
+  function check(override) {
+    return planRepositoryLocalClosures(contract([{...repo,changed_entries:[...repo.changed_entries,{...entry,...override}],
+      memory_receipts:[receipt]}])).status;
+  }
+  assert.equal(check({}),'complete');
+  for (const override of [{previous_hash:'old'},{deleted:false},{content_hash:entry.previous_hash}]) {
+    assert.equal(check(override),'blocked');
+  }
+});

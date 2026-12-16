@@ -121,7 +121,8 @@ export function planLessonCapture(options = {}) {
   const validation = validateLesson(candidate);
   const reasons = [...validation.errors];
   if (options.action !== 'memories-write-approved') reasons.push('the exact memories-write-approved Explore action is required');
-  const authority = resolveExploreWriteAuthority(options);
+  // A scoped Markdown decision never authorizes a JSON lesson.
+  const authority = resolveExploreWriteAuthority({ ...options, memory_capture: undefined });
   if (!authority.write_allowed) reasons.push(authority.reason);
   if (!options.owner_repository_id || options.owner_repository_id !== candidate?.owner_repository_id) reasons.push('semantic owner repository mismatch; no portal fallback');
   if (!Array.isArray(existing)) reasons.push('existing lesson inventory must be an array');

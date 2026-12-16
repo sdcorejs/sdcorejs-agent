@@ -80,6 +80,7 @@ the detailed blueprint is not a generated replacement for human instructions.
 8. Documentation selects its audience and scope through
    `../documentation/documentation-profile.md`; update the affected guide or
    technical contract and preserve human prose. Explore captures verified
+   project notes through `explore-memory-actions.md` and verified
    prevention lessons through `learning-loop.md` with existing memory/convention
    write authority. Rerun checks affected by these writes.
 9. Product prepares the evidence bundle and tracker update plan. External

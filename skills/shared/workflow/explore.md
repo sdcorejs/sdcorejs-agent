@@ -34,7 +34,7 @@ Use it to:
   start its local runtime when the current task authorizes it;
 - recover context after a break;
 - read or write the target project's persona after approval;
-- read or write durable memories after approval and redaction;
+- read advisory project notes or perform guarded, screened memory capture;
 - read project conventions, or persist them once authorized;
 - harvest documentation facts for `sdcorejs-documentation`.
 
@@ -94,7 +94,7 @@ anything:
 | `persona-read` | Read current project persona or explanation mode | Read-only. |
 | `persona-write-approved` | User explicitly asks to set/change persona or approves persona storage | May write `.sdcorejs/persona.md` after authoring-repo guard and redaction. |
 | `memories-read` | Load durable project memory context | Read relevant memory index/frontmatter first. Bodies only on match. No writes. |
-| `memories-write-approved` | User explicitly asks to remember durable knowledge | May write redacted durable memory after approval and duplicate search. |
+| `memories-write-approved` | Explicit project note or guarded completion | Apply `_refs/shared/explore-memory-actions.md`. Only a validated, deduplicated decision permits its exact file and bytes. |
 | `documentation-harvest-readonly` | Harvest user-guide or technical-doc facts/gaps for documentation | Read-only facts for documentation renderer. No docs written by explore. |
 | `conventions-read` | A caller needs project convention rules or capture-policy state | Read-only. Load relevant categories, validate every file, apply precedence, report invalid/conflicted/stale/unavailable rules. No writes, no evidence refresh, no policy creation. |
 | `conventions-sync-write-approved` | Explicit authorization, approved convention setup, an approved capture policy, or integration-owner authority allows persisting conventions | May write `.sdcorejs/conventions/**` after revalidating final code/config. Never from a parallel worker; never a portal fallback for a module-owned rule. |
@@ -130,7 +130,9 @@ semantic owner, requested scope and current source/proof hashes. Stale/conflicti
 lessons stay advisory review candidates. `planLessonCapture` deduplicates by
 concept and scope and requires existing `memories-write-approved` authority;
 convention promotion and AGENTS.md projection use their separate existing gates.
-A request to implement code alone does not authorize unlimited memory writes.
+During implementation, retain possible team corrections, pitfalls, environment
+facts, decisions and mismatches in runtime only. Run guarded memory capture
+before final verification. Never promote a note into instructions or policy.
 
 ## Independent Exploration Check
 
@@ -392,7 +394,8 @@ For authorized project AGENTS projection, follow `_refs/shared/project-bootstrap
 ## Action-specific authority
 
 `resolveExploreWriteAuthority` requires explicit authority for the exact env,
-persona or memory action. Integration ownership alone is not that permission.
+persona or manual memory action. A validated `memory_capture` authorizes only
+its exact Markdown note. Integration ownership alone grants no write.
 Approved initialization or an assigned refresh may authorize summary-refresh;
 the committed after-review policy may authorize convention sync. Unknown roles
 and parallel workers never write shared state. Carry existing session decisions

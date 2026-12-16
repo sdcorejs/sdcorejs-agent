@@ -206,7 +206,7 @@ sdcorejs-documentation (write-user-guide mode, if User guide approved) - create/
    |
 ../_refs/orchestration/tail/auto-task-tracker.md (integration/sequential owner only) - reconcile durable backlog, never live progress
    |
-sdcorejs-explore (memories-read) - relevant durable knowledge; persist only with action-specific authority
+`sdcorejs-explore (memories-write-approved)` for guarded capture under `../_refs/shared/explore-memory-actions.md`
    |
 sdcorejs-ship verify-before-done mode (always) - BLOCK "done" until acceptance criteria from selected scope are verified or deferred
    |

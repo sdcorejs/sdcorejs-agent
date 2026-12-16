@@ -115,8 +115,7 @@ After the selected test/review/documentation work, apply
 `../../_refs/orchestration/tail/auto-task-tracker.md` only when the sequential
 workflow or integration owner is authorized to update the durable backlog.
 Hand durable project knowledge to
-`sdcorejs-explore (memories-read)` when relevant; persistence needs action
-authority. Honor Defer by stopping the remaining tail without completion claims.
+`sdcorejs-explore (memories-write-approved)` for guarded capture under `../../_refs/shared/explore-memory-actions.md`. Honor Defer by stopping the remaining tail without completion claims.
 Review-only never authorizes repair. Otherwise finish with
 `sdcorejs-ship (verify-before-done mode)` followed by
 `sdcorejs-ship (branch-ready mode)`. Do not invoke `sdcorejs-git` until both
