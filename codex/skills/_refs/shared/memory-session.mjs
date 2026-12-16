@@ -52,6 +52,8 @@ export async function captureProjectMemories({root,context,candidates=[],labels=
   const view = ({skipCommit=false}={}) => ({
     memory_notice:renderMemoryNotice({saved:saved.map(projection),suggestions,labels,first:first && initial,
       working_tree_only:workingTree,maintenance:initial && maintenance,undo,pending:skipCommit ? saved.length : 0}),
+    resume:saved.map(item=>({...item.receipt})),
+
     receipts:[...saved.map(item=>item.receipt),...reversals].map(receipt=>({...receipt})), blocked:[...blocked], working_tree_only:workingTree,
     rerun:changed ? [...gates] : [],
   });

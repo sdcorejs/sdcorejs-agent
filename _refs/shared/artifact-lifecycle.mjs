@@ -302,6 +302,7 @@ export async function buildArtifactClosure({
         : scanSensitiveArtifactContent(relativePath, file.scan_text, { customerNames });
     classifications.push({
       ...classification,
+      ...(isMemoryPath(relativePath) ? {metadata:{}} : {}),
       // Even on failure the CLI projection must never echo a rejected header or JSON payload.
       ...(sensitiveCategories.length ? { metadata: {}, kind: inferArtifactKind(relativePath), commit_policy: 'never' } : {}),
       git_status: discovery.statusByPath[relativePath] ?? [],
