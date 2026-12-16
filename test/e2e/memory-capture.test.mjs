@@ -171,7 +171,9 @@ test('a deletion must match the committed preimage, current absence and runtime 
 test('quoted, short and labeled sensitive text stays out of notes, Git and all classification metadata', async t=>{
   const {root,git}=await project(t);
   await mkdir(join(root,'.sdcorejs/memories/general'),{recursive:true});
-  const forms=['password=`'+'a7`','--passwd '+'x7','API key: '+'xy','Basic '+'YQ==','Bearer '+'ab',
+  assert.equal(outcome({}, {...note,description:'Run basic checks for UTC.'}),'new');
+  assert.deepEqual(scanSensitiveArtifactContent(path,'Basic checks require UTC.'),[]);
+  const forms=['DB_PWD='+'x9', 'APP_PASSPHRASE='+'z7', 'password=`'+'a7`','--passwd '+'x7','API key: '+'xy','Basic '+'YQ==','Bearer '+'ab',
     'customer_name: '+'Fictional','"customer":'+'"Sample"', 'client-name='+'Example', 'token = '+'`a`'];
   for (const value of forms) {
     const decision=plan({}, {...note,description:'Fixture '+value})[0];
