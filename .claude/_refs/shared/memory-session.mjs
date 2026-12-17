@@ -233,7 +233,15 @@ if (import.meta.main && process.argv.includes('--help')) {
     const root=await realpath(process.cwd());
     if (!Array.isArray(candidates) || candidates.length>20) throw new Error();
     const source_revision=await memoryRevision(root,context.repository_id);
-    if (context.source_revision && source_revision!==context.source_revision) throw new Error();
+    if (context.source_revision && source_revision!==context.source_revision) {
+      // Only an existing note may follow its own commit. The resume path below
+      // rechecks the checkout, original bytes, current HEAD, index and worktree.
+      const retained = resume?.[reply?.index - 1];
+      if (!['edit', 'drop'].includes(reply?.action) || !retained ||
+          ![retained.source_revision, retained.original_revision].includes(context.source_revision)) {
+        throw new StaleMemoryError();
+      }
+    }
     if (((resume.length || reversals.length) && !reply) || (reply && candidates.length)) throw new Error();
     const session=await captureProjectMemories({root,context:{...context,source_revision},candidates,labels,resume,reversals});
     const result=reply ? await session.reply(reply) : session.view();

@@ -293,6 +293,9 @@ and `[REDACTED]`. A suspected secret in an included artifact blocks closure.
 The owner label on a note is shared across tasks. Pass exact task paths in
 `ownedSharedPaths` and the corresponding `shared_owned` rows with read-back
 `content_hash`. Missing, excluded, unreadable or changed expected notes block
-closure. Keep other notes out. The explicit `.sdcorejs/memory-policy.json`
+closure. Pending additions, edits and deletions require the original receipt's
+checkout and current source revision even after a partial commit. Recheck
+pending observations on drift. A clean committed note can be verified from
+its exact Git bytes. Keep other notes out. The explicit `.sdcorejs/memory-policy.json`
 is a separate `project-config`. Screen actual staged bytes and pass the
 host's known `customerNames` at both gates. Report only finding categories.

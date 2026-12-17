@@ -1119,3 +1119,31 @@ test('ADLC feature checks tie observable outcomes to current, executable case ev
   assert.equal(checkBehaviorEvidence({ ...input, test_evidence: undefined }).ready, false);
   assert.equal(checkBehaviorEvidence({ ...input, current: currentState({ associated_HEAD_or_diff: 'diff:orders-v2' }) }).ready, false);
 });
+
+test('an exit of zero cannot certify a run with no passes or a reported failure', () => {
+  const evidence = passingEvidence();
+  for (const changes of [{ passed: 0, skipped: 1 }, { passed: 0 },
+    { failed_specs: [evidence.cases[0].test_ref] }, { failed_specs: ['another failed spec'] }]) {
+    const contradictory = passingEvidence();
+    Object.assign(contradictory.runs[0], changes);
+    const outcome = evaluate({ evidence: contradictory });
+    assert.equal(outcome.ready, false, JSON.stringify(changes));
+    assert.ok(codes(outcome).includes('EXECUTION_NOT_PASSED'));
+    assert.equal(outcome.lifecycle[0].state, 'executed');
+    const child = spawnSync(process.execPath, ['codex/skills/_refs/adlc/workflow.mjs', 'check'], {
+      encoding: 'utf8', input: JSON.stringify({
+        validation_map: [validationRow()], coverage_matrix: projectCoverageMatrix([validationRow()]),
+        decision_coverage: decisionCoverage(), current: currentState(), test_evidence: contradictory,
+        behaviors: [{ case_id: evidence.cases[0].case_id, entry: 'Order', action: 'Request the record',
+          observable: 'Access denied', false_positive: 'Hidden menu' }],
+      }),
+    });
+    assert.equal(child.status, 1);
+    assert.ok(JSON.parse(child.stdout).blockers.includes('EXECUTION_NOT_PASSED'));
+  }
+  for (const changes of [{ passed: null }, { passed: 1, skipped: 2 }]) {
+    const consistent = passingEvidence();
+    Object.assign(consistent.runs[0], changes);
+    assert.equal(evaluate({ evidence: consistent }).ready, true);
+  }
+});

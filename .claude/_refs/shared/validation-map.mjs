@@ -710,6 +710,14 @@ function validateRunFreshness({ row, run, evidence, current, path, blockers }) {
   if (run.stale !== false) blockers.push(issue('EVIDENCE_STALE', `${path}.stale`, 'must be explicitly current'));
 }
 
+// Unknown totals are allowed for runners that only report individual cases.
+// An explicit zero or a failure list contradicts a claimed passing case.
+function isPassingRun(run) {
+  return run.exit_code === 0 && run.interrupted === false && run.failed === 0 &&
+    (run.passed === null || (Number.isInteger(run.passed) && run.passed > 0)) &&
+    Array.isArray(run.failed_specs) && run.failed_specs.length === 0;
+}
+
 function validateModuleProvenance({ row, run, current, path, blockers }) {
   const scope = current?.module_e2e;
   if (
@@ -736,7 +744,7 @@ function validateModuleProvenance({ row, run, current, path, blockers }) {
       run_results: {
         [row.module_id]: {
           result:
-            run.exit_code === 0 && run.interrupted === false && run.failed === 0
+            isPassingRun(run)
               ? 'PASSED'
               : 'FAILED',
           evidence: {
@@ -1030,7 +1038,7 @@ export function evaluateValidationEvidence({
       if (row.module_e2e === true) {
         validateModuleProvenance({ row, run, current, path: runPath, blockers: blockerValues });
       }
-      if (run.exit_code !== 0 || run.interrupted !== false || run.failed !== 0 || evidenceCase.result !== 'pass') {
+      if (!isPassingRun(run) || evidenceCase.result !== 'pass') {
         blockerValues.push(issue('EXECUTION_NOT_PASSED', `validation_evidence.${caseId}`, 'executed evidence did not pass'));
         lifecycleValues.push(lifecycle(caseId, 'executed'));
       } else if (blockerValues.length > caseBlockerCount) {

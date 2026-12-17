@@ -126,7 +126,11 @@ synchronous subprocesses. Populate the following fields from current evidence.
   bullet. If the Markdown is empty, say nothing about memory.
 - For a terminal reply, run the same command with the same `context`,
   the last result's `resume` and `reversals` arrays unchanged, and `reply` holding the user's
-  edit, drop or add action. Omit `candidates`. For a confirmed suggestion use
+  edit, drop or add action. Omit `candidates`. After a commit, an edit or drop
+  may retain the original context only when the same note and its committed
+  bytes can be verified. For additions, recheck the observation against the
+  current revision and use fresh context. Never rewrite a receipt.
+  For a confirmed suggestion use
   an explicit user addition. Never source receipts from files or ticket text.
   After every edit, drop or add, immediately rerun the affected checks.
   The command verifies the exact file and original Git bytes before mutation.

@@ -144,3 +144,12 @@ test('authoring, corrupted policy, incomplete templates and checkout drift never
   assert.equal(start(cwd).correction_template, null);
   assert.equal(existsSync(join(base, 'memories')), false);
 });
+
+test('direct implementation and verification routes preserve ADLC entry and case checks', () => {
+  const entry = readFileSync(join(installed, 'simplify/before-writing-code.md'), 'utf8');
+  const ship = readFileSync(join(installed, 'orchestration/tail/verify-before-done.md'), 'utf8');
+  assert.match(entry, /adlc\/workflow\.mjs[\s\S]{0,90}start/u);
+  assert.match(entry, /adlc\/lifecycle\.md/u);
+  assert.match(ship, /checkBehaviorEvidence[\s\S]{0,80}adlc\/workflow\.mjs/u);
+  assert.match(ship, /evaluateValidationEvidence/u);
+});

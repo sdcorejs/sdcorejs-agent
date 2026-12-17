@@ -378,8 +378,8 @@ export async function buildArtifactClosure({
     const proof = runtimeBuckets.entries.get(`shared_owned:${name}`);
     const claimed = proof?.content_hash;
     if (claimed && (!isSafeArtifactPath(name) ||
-        !await matchesMemoryIndex(targetRoot,name,proof).catch(()=>false))) {
-      blockers.push('staged project memory differs from the verified receipt');
+        !await matchesMemoryIndex(targetRoot,name,proof,{ pending: Boolean(item) }).catch(()=>false))) {
+      blockers.push('project memory revision or staged bytes differ from the verified receipt');
       break;
     }
     if (proof?.deleted === true && proof.read_back === true && claimed === 'absent' && owned.has(name) &&
@@ -1411,6 +1411,7 @@ async function readMemoryReceipts(paths) {
   const expected = new Set(paths.map(normalizePath).filter(isMemoryPath));
   if (!Array.isArray(rows) || rows.some(row => !row || row.read_back!==true ||
       !/^sha256:[a-f0-9]{64}$/u.test(row.checkout_hash) || !row.repository_id ||
+      typeof row.source_revision !== 'string' || !/^(?:unborn|[a-f0-9]{40}|[a-f0-9]{64})$/u.test(row.source_revision) ||
       !isSafeArtifactPath(row.path) || !expected.delete(row.path) ||
       !(row.deleted===true ? row.content_hash==='absent' : /^sha256:[a-f0-9]{64}$/u.test(row.content_hash))) ||
       expected.size) throw new Error('memory receipt mismatch');

@@ -34,6 +34,10 @@ the acceptance scope.
 Read `_refs/shared/validation-map.md`. For plan-backed acceptance, call
 `evaluateValidationEvidence` from `_refs/shared/validation-map.mjs` with the
 approved map, exact coverage projection, actual evidence, and current state.
+For a governed feature, also require current `checkBehaviorEvidence` from
+`_refs/adlc/workflow.mjs` per `_refs/adlc/lifecycle.md`, including direct
+handoffs. Reuse matching test evidence or check the same inputs plus the
+behavior map. A missing case or a false positive blocks readiness.
 Read `_refs/shared/convergence-contract.md` and use its executable evaluator;
 verification is not complete until delivery convergence is current.
 

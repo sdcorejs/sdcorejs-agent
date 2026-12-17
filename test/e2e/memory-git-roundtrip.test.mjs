@@ -377,3 +377,91 @@ test('terminal closure requires a bound receipt even for a known path with match
   assert.equal(git('write-tree'),tree);
   assert.deepEqual(await readFile(file),original);
 });
+
+for (const firstAction of [edit, drop]) {
+  test('a retained start revision permits ' + firstAction.action + ' only on a proven post-commit note', async t => {
+    const { root, git, invoke, run, commit } = await terminalProject(t);
+    const binding = { source_revision: git('rev-parse', 'HEAD') };
+    const { resume } = run({ candidates: [note] }, binding);
+    const { path } = resume[0];
+    const head = commit(path);
+    const tree = git('write-tree');
+    const original = await readFile(join(root, path));
+    for (const [reply, context] of [
+      [{ action: 'add', candidate: { ...note, name: 'Other' } }, binding],
+      [firstAction, { source_revision: 'f'.repeat(40) }],
+      [firstAction, { ...binding, worktree_id: 'different' }],
+    ]) {
+      assert.equal(invoke({ resume, reply }, context).status, 1);
+      assert.deepEqual(await readFile(join(root, path)), original);
+    }
+    const applied = run({ resume, reply: firstAction }, binding);
+    assert.equal(applied.working_tree_only, true);
+    assert.equal(applied.receipts[0].source_revision, head);
+    if (firstAction === edit) {
+      assert.ok((await readFile(join(root, path), 'utf8')).includes(edit.description));
+      assert.equal(run({ resume: applied.resume, reply: drop }, binding).working_tree_only, true);
+    }
+    await assert.rejects(readFile(join(root, path)), { code: 'ENOENT' });
+    assert.equal(git('write-tree'), tree);
+    assert.equal(git('rev-parse', 'HEAD'), head);
+  });
+}
+
+test('a retained start revision never carries an uncommitted note across unrelated commits', async t => {
+  const { root, git, invoke, run, commit } = await terminalProject(t);
+  const binding = { source_revision: git('rev-parse', 'HEAD') };
+  const { resume } = run({ candidates: [note] }, binding);
+  await writeFile(join(root, 'other.txt'), 'New revision');
+  commit('other.txt');
+  const status = git('status', '--porcelain', '-uall');
+  for (const reply of [edit, drop]) {
+    assert.equal(invoke({ resume, reply }, binding).status, 1);
+    assert.equal(git('status', '--porcelain', '-uall'), status);
+    assert.equal(digest(await readFile(join(root, resume[0].path))), resume[0].content_hash);
+  }
+});
+
+for (const scenario of ['staged', 'unstaged', 'sibling committed', 'pending deletion']) {
+  test('Git closure rejects a stale pending receipt after HEAD moves, including ' + scenario, async t => {
+    const { root, git, run, commit } = await terminalProject(t);
+    const sibling = scenario === 'sibling committed';
+    let { receipts, resume } = run({ candidates: sibling ? [note, { ...note, kind: 'decision', name: 'Another' }] : [note] });
+    const [{ path }] = receipts;
+    if (scenario === 'pending deletion') {
+      commit(path);
+      receipts = run({ resume, reply: drop }).receipts;
+    }
+    if (scenario === 'staged') git('add', '--', path);
+    const command = fileURLToPath(new URL('../../_refs/shared/artifact-lifecycle.mjs', import.meta.url));
+    const check = rows => spawnSync(process.execPath, [command, '--mode', 'commit',
+      ...receipts.flatMap(row => ['--owned-shared', row.path]), '--memory-receipts-stdin'],
+      { cwd: root, encoding: 'utf8', input: JSON.stringify(rows) });
+    assert.equal(check(receipts).status, 0);
+    if (sibling) commit(path);
+    else {
+      await writeFile(join(root, 'check.mjs'), 'New runner revision');
+      git('add', '--', 'check.mjs');
+      git('commit', '-qm', 'different source', '--', 'check.mjs');
+    }
+    const status = () => [git('write-tree'), git('status', '--porcelain', '-uall')];
+    const before = status();
+    assert.equal((await closure(root, receipts)).closure_result, 'incomplete');
+    assert.equal(check(receipts).status, 2);
+    assert.deepEqual(status(), before);
+  });
+}
+
+test('a clean committed note retains its proof but requires a real source revision on stdin', async t => {
+  const { root, run, commit } = await terminalProject(t);
+  const { receipts } = run({ candidates: [note] });
+  const [{ path }] = receipts;
+  commit(path);
+  const command = fileURLToPath(new URL('../../_refs/shared/artifact-lifecycle.mjs', import.meta.url));
+  const check = rows => spawnSync(process.execPath, [command, '--mode', 'commit', '--owned-shared',
+    path, '--memory-receipts-stdin'], { cwd: root, encoding: 'utf8', input: JSON.stringify(rows) });
+  assert.equal(check(receipts).status, 0);
+  for (const source_revision of [undefined, 'HEAD', '', 'invalid']) {
+    assert.notEqual(check([{ ...receipts[0], source_revision }]).status, 0);
+  }
+});
