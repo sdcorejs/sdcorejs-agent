@@ -24,14 +24,17 @@ topic before edits or tests.
 Recheck relevant advice against source per `../_refs/adlc/lifecycle.md`.
 
 For a direct user correction to a shared prerequisite, set `check` to
-the actual tracked test or config path from the task. Include
+a stable tracked test or config path from the task. Include
 `--file="$check"` on start or repeat it with this option. Verify the rule
 and its reason. For a durable team fact, fill only the nulls in
-`correction_template`. **Copy its recheck unchanged. Never invent a hash.**
+`correction_template`. Set `source` to `user` only for a direct correction of
+an earlier approach. A fix request or green test alone never qualifies.
+**Copy its recheck unchanged. Never invent a hash.**
 Before final checks, pipe the JSON to `../_refs/shared/memory-session.mjs` via
 Node with `--markdown` per `../_refs/shared/explore-memory-actions.md`.
 Keep line one private and show the full localized notice after every save.
-Exclude tickets and patch summaries.
+For edit, drop or add replies use the same helper and retained receipts.
+Never edit note files directly. Exclude tickets and patch summaries.
 
 ## Examples
 

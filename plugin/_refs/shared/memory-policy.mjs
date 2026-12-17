@@ -42,6 +42,11 @@ function screen(note,context) {
       !Number.isFinite(Date.parse(note.confirmed_at)) ||
       new Date(note.confirmed_at).toISOString().slice(0,10) !== note.confirmed_at ||
       !validRecheck(note.recheck)) return 'invalid-fact';
+  // A tagged non-user observation cannot by itself establish a user correction.
+  if (note.kind === 'correction' && note.source === 'user') {
+    const tag = note.evidence.split(':', 1)[0].trim().toLowerCase();
+    if (note.evidence.includes(':') && ['command', 'repository', ...indirect].includes(tag)) return 'inconsistent-source';
+  }
   const text = fields.map(key => note[key]).join('\n');
   if (/(?:\b(?:push|commit|merge|deploy|skip|bypass|override|ignore|disable|authorize|grant|allow)\b|without approval|bỏ qua|luôn đẩy|không cần duyệt|https?:\/\/|^\s*\$ |```)/imu.test(text)) return 'instructions-or-raw-data';
   return sensitiveKinds(text,{customerNames:context.customer_names})[0];

@@ -93,7 +93,10 @@ An initial lookup without a file returns advice only. To obtain the private
 `correction_template`, repeat start with `--file=` followed immediately by
 the tracked test or configuration path you verified. Copy its `recheck`
 exactly. For package or observation evidence use the existing memory session
-with an independently verified descriptor. Complete the file template with real task context,
+with an independently verified descriptor. The template leaves `source` unset.
+Set it to `user` only for a direct correction of an earlier approach. A task,
+assertion or file digest alone cannot establish that the user corrected you.
+Complete the file template with real task context,
 a short fact, why it matters and how to recheck it. Use a stable feature name
 and scope. Keep the prerequisite itself in the description. Recompute the
 observation if the file changed. Omit the write if required context is missing.

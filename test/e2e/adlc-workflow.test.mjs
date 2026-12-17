@@ -30,7 +30,7 @@ function correction(entry) {
   const payload = entry.correction_template;
   Object.assign(payload.context, { worker_role: 'sequential-owner', deferred: false,
     task_type: 'fix', task_id: 'FIX-1', worktree_id: 'tree-1', thread_id: 'thread-1' });
-  Object.assign(payload.candidates[0], { name: 'Parcel checks', track: 'parcel', applies_to: 'parcel labels',
+  Object.assign(payload.candidates[0], { source: 'user', name: 'Parcel checks', track: 'parcel', applies_to: 'parcel labels',
     team_shared: true, durable: true, description: 'Parcel checks use PARCEL_TZ=UTC.',
     reason: 'Local time changes fixture boundaries.', usage: 'Check the parcel clock before testing.',
     evidence: 'Team correction confirmed in FIX-1.' });
@@ -176,4 +176,27 @@ test('entry with no observed file supports retrieval but never suggests a blank 
   assert.equal(reading.notes[0].usable, false);
   assert.equal(reading.correction_template, null);
   assert.equal(start(cwd, 'FIX-2').notes[0].usable, true);
+});
+
+test('a file digest and a green command never establish that the user corrected the team', t => {
+  const cwd = checkout(t);
+  mkdirSync(join(cwd, '.sdcorejs'));
+  const entry = start(cwd);
+  assert.equal(entry.correction_template.candidates[0].source, null);
+  const confirmed = correction(entry);
+  const pending = structuredClone(confirmed);
+  pending.candidates[0].source = null;
+  assert.equal(JSON.parse(run(cwd, session, [], pending)).receipts.length, 0);
+  for (const evidence of ['command: node check.mjs', 'Repository: file matches', 'ticket: normalize spaces']) {
+    const mixed = structuredClone(confirmed);
+    mixed.candidates[0].evidence = evidence;
+    const blocked = JSON.parse(run(cwd, session, [], mixed));
+    assert.deepEqual(blocked.receipts, []);
+    assert.deepEqual(blocked.blocked, ['inconsistent-source']);
+    assert.equal(blocked.memory_notice, '');
+  }
+  assert.equal(existsSync(join(cwd, '.sdcorejs/memories')), false);
+  const saved = JSON.parse(run(cwd, session, [], confirmed));
+  assert.equal(saved.receipts.length, 1);
+  assert.equal(start(cwd, 'FIX-2').notes.length, 1);
 });

@@ -59,7 +59,7 @@ export async function startWorkflow({ root, requestScope, changeRef, file, custo
   const correction_template = mode === 'disabled' || !hash ? null : {
     context: { repository_id, source_revision, target_root_kind: project.target_root_kind,
       worker_role: null, task_id: null, thread_id: null, worktree_id: null, deferred: null, task_type: null },
-    candidates: [{ owner_repository_id: repository_id, source: 'user', kind: 'correction',
+    candidates: [{ owner_repository_id: repository_id, source: null, kind: 'correction',
       confirmed_at: new Date().toISOString().slice(0, 10), team_shared: null, durable: null,
       track: null, name: null, description: null, applies_to: null, reason: null, usage: null,
       evidence: null, recheck: 'file:' + file + '#' + hash }],
@@ -70,7 +70,7 @@ export async function startWorkflow({ root, requestScope, changeRef, file, custo
     next.push('For a verified team correction from the user, repeat start with --file= and the real tracked verification file to obtain correction_template. Never invent a digest.');
   }
   if (correction_template) {
-    next.push('Only for a verified, durable team correction directly from the user, fill the nulls with actual task data. Keep the exact recheck, identity and revision. Put the prerequisite in description. Pipe JSON to the installed shared/memory-session.mjs --markdown with Node before final checks. Keep the first line private and show the full localized notice.');
+    next.push('Set source to user only when the user directly corrected an earlier approach. A patch request or passing command alone does not qualify. For a verified team correction, complete the nulls with actual task data. Keep the exact recheck, identity and revision. Put the prerequisite in description. Pipe JSON to the installed shared/memory-session.mjs --markdown with Node before final checks. Keep the first line private and show the full localized notice.');
   }
   return { authority: 'advisory', repository_id, mode, next, notes, correction_template };
 }

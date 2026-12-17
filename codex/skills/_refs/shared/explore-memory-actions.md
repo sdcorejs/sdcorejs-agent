@@ -18,7 +18,9 @@ and reserve its notice for the final response. A summary of the patch
 or a restatement of an assertion is not a reusable project fact.
 Use `kind: correction` only when the user corrected an earlier approach.
 That fact has `source: user`. A passing command or a repository assertion
-alone cannot establish a user correction. Skip the summary without
+alone cannot establish a user correction. The host must explicitly identify
+the correction and its first-hand evidence. A non-user evidence tag such as
+`command:` or `ticket:` contradicts a user-only attribution. Skip the summary without
 changing its kind or source to make it eligible.
 
 The sequential or integration owner collects possible facts during implementation. Before
