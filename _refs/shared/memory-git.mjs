@@ -34,7 +34,7 @@ export async function committedNote(root, revision, path) {
 
 export async function stagedMemory(root, path) {
   try {
-    await git(root, ['diff','--cached','--quiet','--',path]);
+    await git(root, ['diff','--cached','--ita-visible-in-index','--quiet','--',path]);
     return false;
   } catch (error) {
     if (error.code === 1) return true;
@@ -48,9 +48,11 @@ export async function matchesMemoryIndex(root, path, proof) {
   if (!await stagedMemory(root,path)) return true;
   const row = await git(root,['ls-files','--stage','-z','--',path]);
   if (!row) return proof.deleted === true && proof.content_hash === 'absent';
-  const match = row.match(/^100(?:644|755) ([a-f0-9]+) 0\t/u);
+  const match = row.match(/^(100(?:644|755)) ([a-f0-9]+) 0\t/u);
   if (!match || proof.deleted) return false;
-  const bytes = await git(root,['cat-file','blob',match[1]],{encoding:'buffer',maxBuffer:65536});
+  const expectedMode = proof.mode & 0o100 ? '100755' : '100644';
+  if (match[1] !== expectedMode) return false;
+  const bytes = await git(root,['cat-file','blob',match[2]],{encoding:'buffer',maxBuffer:65536});
   return digest(bytes) === proof.content_hash;
 }
 
