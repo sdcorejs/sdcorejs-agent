@@ -144,7 +144,13 @@ cannot retain a function handle across turns, preserve only the same screened
 runtime information in conversation context. Refuse unsafe reconstruction
 without the original bytes, binding and latest hash. Never write session files.
 
-Re-read before each change. If the bytes or ownership have changed, stop and
+Re-read before each change. Bind both hosts to the Git root and origin.
+Preserve removed paths, including staged deletions and drafts that exist
+only in the index. Never unstage anything automatically. A staged note
+prevents editing or undo. Explain the refusal and let the owner review and
+unstage that path before retrying. For an unstaged change check the current
+file against the latest receipt and prove any deletion against the committed
+bytes. If the bytes or ownership have changed, stop and
 reconcile with the user. After a commit, edit the working tree only and say
 so. Never commit or amend implicitly. On every mutation invalidate prior
 evidence, recompute artifact closure, rerun affected tests, verify, converge

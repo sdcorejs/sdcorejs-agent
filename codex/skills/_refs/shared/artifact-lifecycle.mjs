@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { access, lstat, readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
+import { matchesMemoryIndex } from './memory-git.mjs';
 import { sensitiveKinds } from './secret-screening.mjs';
 import { systemRegistry } from './system-registry.mjs';
 import { classifyTicketArtifactPath, readTicketSnapshot, readTicketDelivery } from '../product/ticket-intake.mjs';
@@ -376,6 +377,11 @@ export async function buildArtifactClosure({
     const item = classifications.find(row => row.path === name);
     const proof = runtimeBuckets.entries.get(`shared_owned:${name}`);
     const claimed = proof?.content_hash;
+    if (claimed && (!isSafeArtifactPath(name) ||
+        !await matchesMemoryIndex(targetRoot,name,proof).catch(()=>false))) {
+      blockers.push('staged project memory differs from the verified receipt');
+      break;
+    }
     if (proof?.deleted === true && proof.read_back === true && claimed === 'absent' && owned.has(name) &&
         /^sha256:[a-f0-9]{64}$/u.test(proof.previous_hash) && isSafeArtifactPath(name)) {
       const absent = await lstat(path.join(targetRoot,name)).then(()=>false, error=>error.code==='ENOENT');
@@ -1392,6 +1398,24 @@ async function exists(target) {
   }
 }
 
+// Read runtime evidence separately from the path list. It must never come from note metadata.
+async function readMemoryReceipts(paths) {
+  let raw = '';
+  process.stdin.setEncoding('utf8');
+  for await (const chunk of process.stdin) {
+    raw += chunk;
+    if (Buffer.byteLength(raw)>65536) throw new Error('memory receipts too large');
+  }
+  let rows;
+  try { rows = JSON.parse(raw); } catch { throw new Error('invalid memory receipts'); }
+  const expected = new Set(paths.filter(isMemoryPath));
+  if (!Array.isArray(rows) || rows.some(row => !row || row.read_back!==true ||
+      !isSafeArtifactPath(row.path) || !expected.delete(row.path) ||
+      !(row.deleted===true ? row.content_hash==='absent' : /^sha256:[a-f0-9]{64}$/u.test(row.content_hash))) ||
+      expected.size) throw new Error('memory receipt mismatch');
+  return {shared_owned:rows};
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const result = await buildArtifactClosure({
@@ -1400,6 +1424,7 @@ async function main() {
     owner: args.owner,
     mode: args.mode ?? 'commit',
     ownedSharedPaths: args['owned-shared'] ?? [],
+    artifactContext: args['memory-receipts-stdin'] ? await readMemoryReceipts(args['owned-shared'] ?? []) : undefined,
   });
   process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
   if (result.sdcorejs_artifacts.closure_result !== 'complete') process.exitCode = 2;
@@ -1411,6 +1436,10 @@ function parseArgs(argv) {
     const key = argv[index];
     if (!key.startsWith('--')) throw new Error(`Unknown argument: ${key}`);
     const name = key.slice(2);
+    if (name === 'memory-receipts-stdin') {
+      result[name] = true;
+      continue;
+    }
     const value = argv[index + 1];
     if (value === undefined || value.startsWith('--')) throw new Error(`Missing value for --${name}`);
     index += 1;

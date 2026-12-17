@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { lstat, mkdir, readdir, readFile, realpath, rename, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { digest, isMemoryOwner, memoryModes, planMemoryCapture } from './memory-policy.mjs';
+import { committedNote, memoryRevision, stagedMemory, StagedMemoryError } from './memory-git.mjs';
 import { sensitiveKinds } from './secret-screening.mjs';
 
 export const memoryGit = promisify(execFile);
@@ -56,23 +57,36 @@ export async function memoryMode(root) {
 
 // This low-level operation is only for a reviewed host decision. Serialize
 // writers in the integration owner. Check the expected bytes immediately before mutation.
-export async function applyMemoryChange({root,path,expected_existing:expected,content,context,policy = false}) {
+export async function applyMemoryChange({root,path,expected_existing:expected,content,context,policy = false, priorReceipt, undoDeletion}) {
   const {base,present} = await target(root);
   if (!isMemoryOwner(context) || !present || (path === config) !== policy ||
       (!policy && (!['implementation','fix','debug-fix','memory-edit'].includes(context.task_type) ||
         (await memoryMode(base)) === 'disabled'))) throw new Error('memory write not authorized');
   if (content !== null && (typeof content !== 'string' || Buffer.byteLength(content) > 65536 ||
       sensitiveKinds(content,{customerNames:context.customer_names}).length)) throw new Error('unsafe memory content');
+  const revision = await memoryRevision(base,context.repository_id);
   const verify = async () => {
     const prior = await readMemoryFile(base,path);
     if ((prior === null ? 'absent' : digest(prior)) !== expected) throw new Error('memory changed since review');
+    if (await stagedMemory(base,path)) throw new StagedMemoryError();
     return prior;
   };
   const before = await verify();
+  const committed = await committedNote(base,revision,path);
+  const baseHash = committed === null ? 'absent' : digest(committed);
+  if (priorReceipt && ![priorReceipt.content_hash, priorReceipt.base_hash, priorReceipt.original_hash].includes(baseHash)) {
+    throw new Error('committed memory changed since review');
+  }
+  if (before === null && committed !== null &&
+      !(undoDeletion?.deleted === true && undoDeletion.path === path &&
+        undoDeletion.previous_hash === baseHash && committed === content)) {
+    throw new Error('a project note was removed outside this task');
+  }
   const file = join(base,path);
   if (before === null) {
     if (content === null) throw new Error('missing project memory');
     await directory(base,path.slice(0,path.lastIndexOf('/')),true);
+    await verify();
     await writeFile(file,content,{flag:'wx'});
   } else if (content === null) {
     await verify();
@@ -86,9 +100,9 @@ export async function applyMemoryChange({root,path,expected_existing:expected,co
     } finally { await unlink(temporary).catch(()=>{}); }
   }
   if (await readMemoryFile(base,path) !== content) throw new Error('memory read-back failed');
-  const {repository_id,task_id,thread_id,worktree_id,source_revision} = context;
-  return {before,receipt:{path,...(content === null ? {deleted:true,previous_hash:expected} : {}),content_hash:content === null ? 'absent' : digest(content),
-    repository_id,task_id,thread_id,worktree_id,source_revision,read_back:true}};
+  const {repository_id,task_id,thread_id,worktree_id} = context;
+  return {before,receipt:{path,base_hash:baseHash,...(content === null ? {deleted:true,previous_hash:baseHash} : {}),content_hash:content === null ? 'absent' : digest(content),
+    repository_id,task_id,thread_id,worktree_id,source_revision:revision,read_back:true}};
 }
 
 export async function setMemoryMode({root,context,mode,explicit}) {
@@ -104,7 +118,10 @@ export async function setMemoryMode({root,context,mode,explicit}) {
 export async function memoryInventory(root) {
   const {base,present} = await target(root);
   const existing = [];
-  let dirty;
+  if (!present) return existing;
+  // A deleted path is absent from readdir, even when it still has user bytes in Git.
+  const {stdout}=await memoryGit('git',['status','--porcelain','-z','--no-renames','-uall','--ignored','--',folder],{cwd:base});
+  const dirty=new Set(stdout.split('\0').filter(Boolean).map(line=>line.slice(3)));
   async function visit(dir) {
     if (!await directory(base,dir)) return;
     for (const item of await readdir(join(base,dir),{withFileTypes:true})) {
@@ -113,15 +130,14 @@ export async function memoryInventory(root) {
       if (item.isDirectory()) await visit(path);
       else if (item.name.endsWith('.md')) {
         const content = await readMemoryFile(base,path);
-        if (!dirty) {
-          const {stdout}=await memoryGit('git',['status','--porcelain','-z','--no-renames','-uall','--ignored','--',folder],{cwd:base});
-          dirty=new Set(stdout.split('\0').filter(Boolean).map(line=>line.slice(3)));
-        }
-        existing.push({path,content,foreign_changes:dirty.has(path)});
+        existing.push({path,content,foreign_changes:dirty.delete(path)});
       }
     }
   }
-  if (present) await visit(folder);
+  await visit(folder);
+  for (const path of dirty) {
+    if (path.endsWith('.md')) existing.push({path,content:'',foreign_changes:true,missing:true});
+  }
   return existing;
 }
 

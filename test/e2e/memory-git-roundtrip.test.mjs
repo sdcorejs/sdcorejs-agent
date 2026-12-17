@@ -1,0 +1,160 @@
+import { strict as assert } from 'node:assert';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { test } from 'node:test';
+import { join } from 'node:path';
+import { readFile, unlink, writeFile } from 'node:fs/promises';
+import { buildArtifactClosure } from '../../_refs/shared/artifact-lifecycle.mjs';
+import { captureProjectMemories } from '../../_refs/shared/memory-session.mjs';
+import { digest } from '../../_refs/shared/memory-policy.mjs';
+import { context, note, terminalProject } from './fixtures/project-memory.mjs';
+
+const revised={...note,description:'The nightly parcel checks require UTC.'};
+const edit={action:'edit',index:1,description:revised.description};
+const drop={action:'drop',index:1};
+async function closure(root,receipts) {
+  return (await buildArtifactClosure({root,ownedSharedPaths:receipts.map(r=>r.path),
+    artifactContext:{shared_owned:receipts}})).sdcorejs_artifacts;
+}
+
+for (const state of ['deleted','staged removal','staged addition missing on disk']) {
+  test('automatic capture preserves a user path that is '+state, async t=>{
+    const {root,git,run,commit}=await terminalProject(t);
+    const {path}=run({candidates:[note]}).receipts[0];
+    const file=join(root,path);
+    if (state==='staged addition missing on disk') {
+      await writeFile(file,'User draft only in the index.\n');
+      git('add','--',path);
+    } else commit(path);
+    await unlink(file);
+    if (state==='staged removal') git('add','--',path);
+    const status=()=>[git('write-tree'),git('status','--porcelain','-uall')];
+    const before=status();
+    const result=run({candidates:[revised]},{task_id:'FIX-29'});
+    assert.deepEqual(result.receipts,[]);
+    assert.doesNotMatch(result.memory_notice,/Project notes saved/);
+    assert.deepEqual((await closure(root,result.receipts)).included_paths,[]);
+    await assert.rejects(readFile(file),{code:'ENOENT'});
+    assert.deepEqual(status(),before);
+  });
+}
+
+for (const operation of [edit,drop]) {
+  test('a staged note stops '+operation.action+' until explicitly unstaged, without touching another path',async t=>{
+    const {root,git,run,commit,invoke}=await terminalProject(t);
+    const {resume}=run({candidates:[note]});
+    const {path}=resume[0],file=join(root,path);
+    await writeFile(join(root,'other.txt'),'other task');
+    git('add','--','other.txt',path);
+    const staged=git('write-tree'),bytes=await readFile(file);
+    const child=invoke({resume,reply:operation});
+    assert.equal(child.status,1);
+    assert.match(child.stderr,/staged/i);
+    assert.equal(child.stdout,'');
+    assert.deepEqual(await readFile(file),bytes);
+    assert.equal(git('write-tree'),staged);
+    git('restore','--staged','--',path);
+    const result=run({resume,reply:operation});
+    assert.deepEqual(git('diff','--cached','--name-only'),'other.txt');
+    if (operation===drop) {
+      assert.deepEqual(result.receipts,[]);
+      await assert.rejects(readFile(file),{code:'ENOENT'});
+      commit('other.txt');
+      assert.equal(git('ls-tree','HEAD','--',path),'');
+    } else {
+      assert.equal(result.receipts[0].content_hash,digest(await readFile(file)));
+      assert.ok((await readFile(file,'utf8')).includes(operation.description));
+    }
+  });
+}
+
+test('closure checks staged bytes independently even if the workspace matches the receipt',async t=>{
+  const {root,git,run}=await terminalProject(t);
+  const {receipts}=run({candidates:[note]});
+  const {path}=receipts[0],file=join(root,path),bytes=await readFile(file);
+  await writeFile(file,Buffer.concat([bytes,Buffer.from('Staged user edit.\n')]));
+  git('add','--',path);
+  await writeFile(file,bytes);
+  const before=git('write-tree');
+  const bad=await closure(root,receipts);
+  assert.equal(bad.closure_result,'incomplete');
+  assert.equal(git('write-tree'),before);
+  git('add','--',path);
+  assert.equal((await closure(root,receipts)).closure_result,'complete');
+});
+
+for (const withEdit of [false,true]) {
+  test('committed new note '+(withEdit?'edited then ':'')+'dropped across processes uses the committed preimage',async t=>{
+    const {root,git,run,commit}=await terminalProject(t);
+    const initial=run({candidates:[note]});
+    const {path,content_hash}=initial.receipts[0];
+    const head=commit(path);
+    const latest=withEdit ? run({resume:initial.resume,reply:edit}) : initial;
+    if (withEdit) assert.notEqual(latest.receipts[0].content_hash,content_hash);
+    const result=run({resume:latest.resume,reply:drop});
+    assert.equal(result.receipts[0].previous_hash,content_hash);
+    assert.equal(result.receipts[0].deleted,true);
+    assert.equal(result.receipts[0].source_revision,head);
+    assert.equal(result.working_tree_only,true);
+    assert.deepEqual(result.resume,[]);
+    assert.equal(git('rev-parse','HEAD'),head);
+    assert.equal(git('diff','--cached','--name-only'),'');
+    assert.equal(git('diff','--name-status'),'D\t'+path);
+    const check=await closure(root,result.receipts);
+    assert.deepEqual(check.included_paths,[path]);
+    assert.equal(check.closure_result,'complete');
+    git('add','--',path);
+    assert.equal((await closure(root,result.receipts)).closure_result,'complete');
+    git('commit','-qm','explicit removal');
+    assert.equal((await closure(root,result.receipts)).closure_result,'complete');
+    assert.equal(git('status','--porcelain'),'');
+  });
+}
+
+test('a persistent owner checks Git identity on initial capture and again before a reply',async t=>{
+  const {root,git,commit}=await terminalProject(t);
+  const capture=()=>captureProjectMemories({root,context:{...context,source_revision:git('rev-parse','HEAD')},candidates:[note]});
+  const session=await capture();
+  const [{path}]=session.view().receipts;
+  commit(path);
+  git('remote','set-url','origin','https://example.invalid/unit/another.git');
+  await assert.rejects(session.reply(drop),/repository|checkout/);
+  await assert.rejects(capture(),/repository|checkout/);
+  assert.equal(git('status','--porcelain'),'');
+});
+
+test('terminal closure accepts exact deletion receipts on stdin and rejects missing or stale proof',async t=>{
+  const {root,git,run,commit}=await terminalProject(t);
+  const {resume}=run({candidates:[note]});
+  const {path}=resume[0];
+  commit(path);
+  const {receipts}=run({resume,reply:drop});
+  const command=fileURLToPath(new URL('../../_refs/shared/artifact-lifecycle.mjs',import.meta.url));
+  const check=rows=>spawnSync(process.execPath,[command,'--mode','commit','--owned-shared',path,
+    '--memory-receipts-stdin'],{cwd:root,encoding:'utf8',input:JSON.stringify(rows)});
+  const actual=check(receipts);
+  assert.equal(actual.status,0,actual.stderr);
+  assert.deepEqual(JSON.parse(actual.stdout).sdcorejs_artifacts.included_paths,[path]);
+  assert.notEqual(check([]).status,0);
+  assert.notEqual(check([...receipts,...receipts]).status,0);
+  assert.notEqual(check([{...receipts[0],previous_hash:digest('other')}]).status,0);
+  assert.notEqual(check([{...receipts[0],path:'other.md'}]).status,0);
+  assert.equal(git('diff','--cached','--name-only'),'');
+});
+
+test('a user-staged update is preserved even if the file still has the exact reviewed bytes',async t=>{
+  const {root,git,run,commit,invoke}=await terminalProject(t);
+  const {path}=run({candidates:[note]}).receipts[0];
+  commit(path);
+  const {resume}=run({candidates:[revised]});
+  const file=join(root,path), bytes=await readFile(file);
+  await writeFile(file,Buffer.concat([bytes,Buffer.from('User addition.\n')]));
+  git('add','--',path);
+  const index=git('write-tree');
+  await writeFile(file,bytes);
+  const failed=invoke({resume,reply:drop});
+  assert.equal(failed.status,1);
+  assert.match(failed.stderr,/staged/i);
+  assert.equal(git('write-tree'),index);
+  assert.deepEqual(await readFile(file),bytes);
+});

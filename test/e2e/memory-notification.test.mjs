@@ -161,7 +161,6 @@ test('the installed command binds HEAD itself and only prints screened user proj
   const {fileURLToPath}=await import('node:url');
   const helper=fileURLToPath(new URL('../../_refs/shared/memory-session.mjs',import.meta.url));
   const run=(data)=>spawnSync(process.execPath,[helper],{cwd:root,encoding:'utf8',input:JSON.stringify(data)});
-  git('remote','add','origin','https://example.invalid/unit/parcel.git');
   const bad=run({context:{...context,repository_id:'other'},candidates:[note]});
   assert.notEqual(bad.status,0);
   const state=run({context:{...context,source_revision:undefined},candidates:[note]});
@@ -182,7 +181,6 @@ test('terminal owners can project Markdown and resume a bound edit or undo witho
   const helper=fileURLToPath(new URL('../../_refs/shared/memory-session.mjs',import.meta.url));
   const run=(data,args=[])=>spawnSync(process.execPath,[helper,...args],{cwd:root,encoding:'utf8',
     input:JSON.stringify({context:{...context,source_revision:undefined},candidates:[],...data})});
-  git('remote','add','origin','https://example.invalid/unit/parcel.git');
   const show=run({candidates:[note]},['--markdown']);
   assert.match(show.stdout,/\n### 📝 .+\n\n> \*\*1\./);
   const [receipt]=JSON.parse(show.stdout.split('\n')[0]).receipts;

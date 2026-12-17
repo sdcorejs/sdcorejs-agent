@@ -169,9 +169,9 @@ node <skill-pack-root>/_refs/shared/artifact-lifecycle.mjs \
   --owned-shared <exact-current-task-note>
 ```
 
-Repeat `--owned-shared` per verified note or omit when empty. Match staged
-bytes to receipts, screen and report included or pending counts. Follow
-`../_refs/shared/git-commit-scope.md` and preserve dirty worktrees.
+Repeat `--owned-shared` per note and pipe receipts via `--memory-receipts-stdin`.
+Match staged bytes, screen, report counts and preserve dirty worktrees.
+Follow `../_refs/shared/git-commit-scope.md`. Omit both flags without notes.
 
 Do not print artifact contents during discovery. Consume the caller's
 `artifact_context` first. When Git is invoked from a new thread, reconstruct

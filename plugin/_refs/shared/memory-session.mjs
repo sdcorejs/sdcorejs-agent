@@ -1,18 +1,11 @@
-import { stableRepositoryId } from './repository-contract.mjs';
+import { committedNote, memoryRevision, StagedMemoryError } from './memory-git.mjs';
 import { lstat, realpath } from 'node:fs/promises';
 import { digest, isMemoryOwner, memoryHeader, planMemoryCapture } from './memory-policy.mjs';
-import { applyMemoryChange, memoryGit, memoryInventory, memoryMode, readMemoryFile } from './memory-store.mjs';
+import { applyMemoryChange, memoryInventory, memoryMode, readMemoryFile } from './memory-store.mjs';
 import { resolveExploreWriteAuthority } from './explore-contract.mjs';
 import { renderMemoryNotice, showBeforeChoice } from './memory-notification.mjs';
 
 const gates = ['artifact-closure','affected-tests','verify-before-done','convergence','branch-ready'];
-async function head(root) {
-  try { return (await memoryGit('git',['rev-parse','--verify','--quiet','HEAD'],{cwd:root})).stdout.trim(); }
-  catch (error) {
-    if (error.code === 1) return 'unborn';
-    throw new Error('cannot verify memory checkout');
-  }
-}
 const projection = item => ({status:item.status,path:item.receipt.path,
   description:item.note.description,reason:item.note.reason});
 
@@ -24,10 +17,10 @@ export async function captureProjectMemories({root,context,candidates=[],labels=
   const active=isMemoryOwner(context) && ['implementation','fix','debug-fix','memory-edit'].includes(context.task_type);
   const mode=active ? await memoryMode(root) : 'disabled';
   const enabled=active && mode!=='disabled';
+  context.has_workspace=enabled && await lstat(root+'/.sdcorejs').then(stat=>stat.isDirectory(),()=>false);
+  const start=context.has_workspace ? await memoryRevision(root,context.repository_id) : null;
   const existing=enabled && (candidates.length || reminder) ? await memoryInventory(root) : [];
   const first=existing.length===0;
-  context.has_workspace=enabled && await lstat(root+'/.sdcorejs').then(stat=>stat.isDirectory(),()=>false);
-  const start=context.has_workspace ? await head(root) : null;
   // Reconstruct only a caller-retained receipt and the original committed
   // bytes it identifies. A note on its own can never be used as a receipt.
   if (!Array.isArray(resume) || resume.length>3 || (resume.length && (candidates.length || !start))) {
@@ -43,8 +36,7 @@ export async function captureProjectMemories({root,context,candidates=[],labels=
     const note={...memoryHeader(content),team_shared:true,durable:true};
     const [canonical]=planMemoryCapture({context,existing:[{path:receipt.path,content}],candidates:[note]});
     if (canonical.status!=='skip') throw new Error('invalid resumed memory');
-    const {stdout}=await memoryGit('git',['ls-tree',receipt.original_revision,'--',receipt.path],{cwd:root});
-    const before=stdout ? (await memoryGit('git',['show',receipt.original_revision+':'+receipt.path],{cwd:root,maxBuffer:65536})).stdout : null;
+    const before=await committedNote(root,receipt.original_revision,receipt.path);
     if ((before===null?'absent':digest(before))!==receipt.original_hash) throw new Error('unverified preimage');
     saved.push({before,note,status:before===null?'new':'update',receipt});
   }
@@ -58,15 +50,15 @@ export async function captureProjectMemories({root,context,candidates=[],labels=
     rerun:changed ? [...gates] : [],
   });
 
-  async function persist(decision,inputs) {
+  async function persist(decision,inputs,priorReceipt) {
     const {write,candidate}=decision;
     const permit=resolveExploreWriteAuthority({action:'memories-write-approved',worker_role:context.worker_role,
       memory_capture:{...inputs,candidates:[candidate]}});
     if (!permit.write_allowed || permit.path!==write.path || permit.content_hash!==write.content_hash ||
         await memoryMode(root)!==mode) throw new Error('memory decision changed');
-    const result=await applyMemoryChange({root,context,...write});
+    const result=await applyMemoryChange({root,context,...write,priorReceipt});
     result.receipt.original_hash=write.expected_existing;
-    result.receipt.original_revision=start;
+    result.receipt.original_revision=result.receipt.source_revision;
     changed=true;
     return {...result,status:decision.status,note:candidate};
   }
@@ -97,14 +89,14 @@ export async function captureProjectMemories({root,context,candidates=[],labels=
     }
     initial=false;
     undo=undefined;
-    const revision=await head(root);
+    const revision=await memoryRevision(root,context.repository_id);
     workingTree=start!==null && revision!==(item?.receipt.original_revision ?? start);
     if (workingTree) context.source_revision=revision;
     if (action==='drop') {
       const reversal=await applyMemoryChange({root,context,path:item.receipt.path,
-        expected_existing:item.receipt.content_hash,content:item.before});
+        expected_existing:item.receipt.content_hash,content:item.before,priorReceipt:item.receipt});
       saved.splice(position,1);
-      if (workingTree) reversals.push(reversal.receipt);
+      if (reversal.receipt.content_hash!==reversal.receipt.base_hash) reversals.push(reversal.receipt);
       undo=item.before===null?'removed':'restored';
       changed=true;
       return view();
@@ -123,7 +115,7 @@ export async function captureProjectMemories({root,context,candidates=[],labels=
     const [decision]=planMemoryCapture(inputs);
     if (decision.status==='skip') return view();
     if (!decision.write || (edit && decision.write.path!==item.receipt.path)) throw new Error('reply needs review');
-    const result=await persist(decision,inputs);
+    const result=await persist(decision,inputs,edit ? item.receipt : undefined);
     const reversed=reversals.findIndex(receipt=>receipt.path===result.receipt.path);
     if (reversed>=0) reversals.splice(reversed,1);
     if (edit) {
@@ -172,11 +164,8 @@ if (import.meta.main && process.argv.includes('--help')) {
     }
     const {context,candidates=[],labels,resume=[],reply}=JSON.parse(raw);
     const root=await realpath(process.cwd());
-    const {stdout:top}=await memoryGit('git',['rev-parse','--show-toplevel'],{cwd:root});
-    const {stdout:remote}=await memoryGit('git',['remote','get-url','origin'],{cwd:root});
-    if (await realpath(top.trim())!==root || stableRepositoryId({remote_url:remote.trim()})!==context.repository_id ||
-        !Array.isArray(candidates) || candidates.length>20) throw new Error();
-    const source_revision=await head(root);
+    if (!Array.isArray(candidates) || candidates.length>20) throw new Error();
+    const source_revision=await memoryRevision(root,context.repository_id);
     if (context.source_revision && source_revision!==context.source_revision) throw new Error();
     if ((resume.length && !reply) || (reply && candidates.length)) throw new Error();
     const session=await captureProjectMemories({root,context:{...context,source_revision},candidates,labels,resume});
@@ -185,8 +174,8 @@ if (import.meta.main && process.argv.includes('--help')) {
       const {memory_notice,...runtime}=result;
       process.stdout.write(JSON.stringify(runtime)+'\n'+(memory_notice ? memory_notice+'\n' : ''));
     } else process.stdout.write(JSON.stringify(result)+'\n');
-  } catch {
-    process.stderr.write('Project memory input or checkout could not be verified.\n');
+  } catch (error) {
+    process.stderr.write(error instanceof StagedMemoryError ? error.message+'\n' : 'Project memory input or checkout could not be verified.\n');
     process.exitCode=1;
   }
 }

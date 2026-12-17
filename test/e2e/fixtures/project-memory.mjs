@@ -1,5 +1,6 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -21,7 +22,29 @@ export async function project(t, workspace = true) {
   const git = (...args) => execFileSync('git', ['-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', ...args],
     { cwd: root, encoding: 'utf8' }).trim();
   git('init', '-q');
+  git('remote', 'add', 'origin', 'https://example.invalid/unit/parcel.git');
   git('commit', '--allow-empty', '-qm', 'base');
   if (workspace) await mkdir(join(root, '.sdcorejs'));
   return { root, git };
+}
+
+// A new process for each turn. No session file or in-process handle can mask handoff bugs.
+export async function terminalProject(t) {
+  const {root,git} = await project(t);
+  const command = fileURLToPath(new URL('../../../_refs/shared/memory-session.mjs',import.meta.url));
+  const invoke = (input, options = {}) => spawnSync(process.execPath, [command], {
+    cwd:root, encoding:'utf8', timeout:10000,
+    input: JSON.stringify({context:{...context,source_revision:undefined,...options},...input}),
+  });
+  const run = (...args) => {
+    const child=invoke(...args);
+    if (child.status!==0) throw new Error(child.stderr || 'memory process failed');
+    return JSON.parse(child.stdout);
+  };
+  const commit = (...paths) => {
+    git('add','--',...paths);
+    git('commit','-qm','fixture change');
+    return git('rev-parse','HEAD');
+  };
+  return {root,git,invoke,run,commit};
 }
