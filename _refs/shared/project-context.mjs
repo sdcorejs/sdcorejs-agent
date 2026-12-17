@@ -716,6 +716,11 @@ const GENERIC_TERMS = new Set([
   'for', 'with', 'this', 'from', 'that', 'fix', 'file', 'page', 'module',
 ]);
 
+const GENERIC_PAIRS = new Set([
+  'is a','is an','it is','as a','as an','of a','of an','to a','to an','in a','in an',
+  'at a','at an','by a','on a','on an','to be','to do','if a','if an','be a','be an',
+]);
+
 function memoryTerms(value) {
   if (typeof value !== 'string') return [];
   const words = value.replace(/<[^>\n]*>/gu,' ').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
@@ -723,8 +728,9 @@ function memoryTerms(value) {
   const terms = words.filter(word => word.length >= 3 && !GENERIC_TERMS.has(word) && !/^\d+$/u.test(word));
   // Preserve meaningful pairs of short syllables without matching either fragment alone.
   for (let i=1; i<words.length; i++) {
-    if (/^\p{L}{2}$/u.test(words[i-1]) && /^\p{L}{2}$/u.test(words[i])) {
-      terms.push(words[i-1]+' '+words[i]);
+    const pair=words[i-1]+' '+words[i];
+    if (pair.length>=4 && /^\p{L}{1,2} \p{L}{1,2}$/u.test(pair) && !GENERIC_PAIRS.has(pair)) {
+      terms.push(pair);
     }
   }
   return terms;

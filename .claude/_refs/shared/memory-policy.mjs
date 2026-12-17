@@ -102,7 +102,7 @@ export function planMemoryCapture({candidates = [], existing = [], mode = 'auto-
       if (matches.length > 1 || prior.path !== path || identity(prior.meta) !== id ||
           prior.content !== render(prior.meta,prior.meta.created_at) || prior.foreign_changes ||
           sensitiveKinds(prior.content,{customerNames:context.customer_names}).length) return suggest(note,'ambiguous');
-      if (['description','reason','usage','recheck'].every(key => prior.meta[key] === note[key])) return skipped;
+      if (['description','reason','usage','recheck','evidence'].every(key => prior.meta[key] === note[key])) return skipped;
       if (prior.pending) return suggest(note,'ambiguous');
     }
     if (indirect.includes(note.source) || mode === 'propose' || context.has_workspace !== true || writes >= 3) {

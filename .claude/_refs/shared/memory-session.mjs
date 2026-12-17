@@ -5,6 +5,12 @@ import { applyMemoryChange, memoryInventory, memoryMode, readMemoryFile } from '
 import { resolveExploreWriteAuthority } from './explore-contract.mjs';
 import { renderMemoryNotice, showBeforeChoice } from './memory-notification.mjs';
 
+class StaleMemoryError extends Error {
+  constructor() {
+    super('The Git revision changed. Recheck pending notes and their ownership before retrying.');
+  }
+}
+
 const gates = ['artifact-closure','affected-tests','verify-before-done','convergence','branch-ready'];
 const projection = item => ({status:item.status,path:item.receipt.path,
   description:item.note.description,reason:item.note.reason});
@@ -20,7 +26,7 @@ export async function captureProjectMemories({root,context,candidates=[],labels=
   context.has_workspace=enabled && await lstat(root+'/.sdcorejs').then(stat=>stat.isDirectory(),()=>false);
   const start=context.has_workspace ? await memoryRevision(root,context.repository_id) : null;
   const existing=enabled && (candidates.length || reminder) ? await memoryInventory(root) : [];
-  let first=existing.length===0 && saved.length===0 && !resume.length;
+  let first=existing.length===0 && !resume?.length;
   // Reconstruct only a caller-retained receipt and the original committed
   // bytes it identifies. A note on its own can never be used as a receipt.
   if (!Array.isArray(resume) || !Array.isArray(previous) || resume.length>3 || previous.length>3 ||
@@ -75,12 +81,13 @@ export async function captureProjectMemories({root,context,candidates=[],labels=
     const revision=await memoryRevision(root,context.repository_id);
     for (const receipt of records()) {
       const content=await readMemoryFile(root,receipt.path);
-      if (hash(content)!==receipt.content_hash) throw new Error('memory changed since review');
+      if (hash(content)!==receipt.content_hash || (receipt.mode!==undefined &&
+          (await lstat(root+'/'+receipt.path)).mode!==receipt.mode)) throw new Error('memory changed since review');
       if (!await matchesMemoryIndex(root,receipt.path,receipt)) throw new StagedMemoryError();
       const base=hash(await committedNote(root,revision,receipt.path));
       if (base!==receipt.base_hash && base!==receipt.content_hash) throw new Error('committed memory changed since review');
       if (revision!==receipt.source_revision) {
-        if (base!==receipt.content_hash) throw new Error('stale memory evidence requires a new review');
+        if (base!==receipt.content_hash) throw new StaleMemoryError();
         receipt.base_hash=base;
       }
     }
@@ -223,7 +230,7 @@ if (import.meta.main && process.argv.includes('--help')) {
       process.stdout.write(JSON.stringify(runtime)+'\n'+(memory_notice ? memory_notice+'\n' : ''));
     } else process.stdout.write(JSON.stringify(result)+'\n');
   } catch (error) {
-    process.stderr.write(error instanceof StagedMemoryError ? error.message+'\n' : 'Project memory input or checkout could not be verified.\n');
+    process.stderr.write(error instanceof StagedMemoryError || error instanceof StaleMemoryError ? error.message+'\n' : 'Project memory input or checkout could not be verified.\n');
     process.exitCode=1;
   }
 }

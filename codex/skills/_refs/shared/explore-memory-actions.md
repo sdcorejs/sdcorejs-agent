@@ -181,3 +181,12 @@ passing `keep` and `remove` with exact paths and hashes. Resolve conflicting
 facts before merging. Keep the restoration handle in runtime. Report the
 retained path, removal, pending Git scope and new verification results.
 Legacy or incompatible records require separate owner review.
+
+## Final response check
+
+Immediately before sending, compare the final answer to the latest helper
+output. If it printed a Markdown notice, include the complete localized block
+after verification results and before any choices. Keep the heading, numbered
+file links, reasons, reply examples and first-use opt-out. A tool transcript
+does not display that block in the final answer. If the helper returned no
+notice, omit memory commentary. Never show the private JSON line.
