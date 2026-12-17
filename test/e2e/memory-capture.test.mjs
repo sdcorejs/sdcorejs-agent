@@ -264,6 +264,9 @@ test('a mode-only commit does not confer ownership over a different worktree mod
   for (const action of ['drop','edit']){
     const child=invoke({resume,reply:{action,index:1,description:'Do not apply.'}});
     assert.notEqual(child.status,0);
+    assert.equal(git('diff','--cached','--name-only'),'');
+    assert.doesNotMatch(child.stderr,/stag(?:ed|e)\b/i);
+    assert.match(child.stderr,/revision changed|mode changed/i);
     assert.equal(child.stdout,'');
     assert.equal(git('rev-parse','HEAD'),head);
     assert.deepEqual(await readFile(join(root,path)),before);

@@ -8,7 +8,7 @@ review, exercise the public caller and report its actual result. Continue
 within the original task's scope. Planning and docs/test-only changes stay
 with their owners.
 
-Apply `_refs/shared/project-context.md#selective-memory-retrieval` once and check the selected notes against current evidence before the first edit. After the fix, apply `_refs/harness/implementation-completion.md` before final verification.
+Apply `_refs/shared/project-context.md#selective-memory-retrieval` once and check the selected notes against current evidence before the first edit. After the fix, open `_refs/harness/implementation-completion.md` before final verification. A project-wide correction from the user still needs the guarded capture check when the first test passes.
 
 For any UI control, even one button, use [targeted UI discovery](../shared/ui-reuse.md#discover-before-design-or-code) before choosing its owner.
 

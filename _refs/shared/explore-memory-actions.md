@@ -36,7 +36,10 @@ first and always present the notice below. No background or startup writes.
   cannot identify arbitrary names or passwords. Block on doubt and mention
   only the category. Screen before any write and again on staged bytes.
 - Require an existing target-project `.sdcorejs` and the exact local repository
-  owner. Otherwise only suggest where appropriate. Never initialize a project
+  owner. An empty `.sdcorejs` directory counts as initialized. Check the
+  directory itself even when a file search returns nothing. The terminal
+  helper checks the directory and policy before writing. If setup is
+  missing, only suggest where appropriate. Never initialize a project
   automatically. No capture for read-only, review, Q&A, analysis, Defer,
   unknown roles or tasks, authoring roots, or another repository's facts.
   Parallel workers return candidates only. The sequential, integration or

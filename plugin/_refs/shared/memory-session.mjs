@@ -1,4 +1,4 @@
-import { committedNote, matchesMemoryIndex, memoryRevision, StagedMemoryError } from './memory-git.mjs';
+import { committedNote, matchesMemoryIndex, memoryRevision, stagedMemory, StagedMemoryError } from './memory-git.mjs';
 import { lstat, realpath } from 'node:fs/promises';
 import { digest, isMemoryOwner, memoryHeader, planMemoryCapture } from './memory-policy.mjs';
 import { applyMemoryChange, memoryInventory, memoryMode, readMemoryFile } from './memory-store.mjs';
@@ -83,7 +83,10 @@ export async function captureProjectMemories({root,context,candidates=[],labels=
       const content=await readMemoryFile(root,receipt.path);
       if (hash(content)!==receipt.content_hash || (receipt.mode!==undefined &&
           (await lstat(root+'/'+receipt.path)).mode!==receipt.mode)) throw new Error('memory changed since review');
-      if (!await matchesMemoryIndex(root,receipt.path,receipt)) throw new StagedMemoryError();
+      if (!await matchesMemoryIndex(root,receipt.path,receipt)) {
+        if (await stagedMemory(root,receipt.path)) throw new StagedMemoryError();
+        throw new StaleMemoryError();
+      }
       const base=hash(await committedNote(root,revision,receipt.path));
       if (base!==receipt.base_hash && base!==receipt.content_hash) throw new Error('committed memory changed since review');
       if (revision!==receipt.source_revision) {

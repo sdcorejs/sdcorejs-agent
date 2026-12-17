@@ -726,12 +726,16 @@ function memoryTerms(value) {
   const words = value.replace(/<[^>\n]*>/gu,' ').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
     .replaceAll('\u0111', 'd').match(/[\p{L}\p{N}]+/gu) ?? [];
   const terms = words.filter(word => word.length >= 3 && !GENERIC_TERMS.has(word) && !/^\d+$/u.test(word));
-  // Preserve meaningful pairs of short syllables without matching either fragment alone.
+  // Mark both words of each filler phrase before forming short topics. Removing
+  // them would join otherwise unrelated syllables on either side of a question.
+  const filler=new Set();
   for (let i=1; i<words.length; i++) {
+    if (GENERIC_PAIRS.has(words[i-1]+' '+words[i])) filler.add(i-1).add(i);
+  }
+  for (let i=1; i<words.length; i++) {
+    if (filler.has(i-1) || filler.has(i)) continue;
     const pair=words[i-1]+' '+words[i];
-    if (pair.length>=4 && /^\p{L}{1,2} \p{L}{1,2}$/u.test(pair) && !GENERIC_PAIRS.has(pair)) {
-      terms.push(pair);
-    }
+    if (pair.length>=4 && /^\p{L}{1,2} \p{L}{1,2}$/u.test(pair)) terms.push(pair);
   }
   return terms;
 }
