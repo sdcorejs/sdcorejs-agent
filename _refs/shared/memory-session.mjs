@@ -242,7 +242,7 @@ if (import.meta.main && process.argv.includes('--help')) {
       process.stdout.write(JSON.stringify(runtime)+'\n'+(memory_notice ? memory_notice+'\n' : ''));
     } else process.stdout.write(JSON.stringify(result)+'\n');
   } catch (error) {
-    process.stderr.write(error instanceof StagedMemoryError || error instanceof StaleMemoryError ? error.message+'\n' : 'Project memory input or checkout could not be verified.\n');
+    process.stderr.write(error instanceof StagedMemoryError || error instanceof StaleMemoryError ? error.message+'\n' : 'Project memory input or checkout could not be verified. Run the installed adlc/workflow.mjs start "feature words" from the target root to check repository_id and source_revision. Never guess identities or relabel receipts.\n');
     process.exitCode=1;
   }
 }

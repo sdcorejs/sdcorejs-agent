@@ -6,7 +6,7 @@ response in the main conversation is always the source of truth.
 ## Presentation Priority
 
 Resolve current capabilities as `supported`, `unsupported` or `unknown`.
-Before presenting an open choice, apply `_refs/sdlc/visual-offer-policy.md`.
+Before presenting an open choice, apply `_refs/adlc/visual-offer-policy.md`.
 Use separate ladders, shared by `selectInteraction` and
 `resolveVisualCompanionPlan` in `_refs/harness/runtime-policy.mjs`:
 

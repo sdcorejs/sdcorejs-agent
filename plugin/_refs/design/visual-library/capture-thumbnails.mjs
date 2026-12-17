@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { catalog, loadPattern, createPatternPreview, validatePatternPreview, libraryRevision } from './library.mjs';
 import { renderPatternDocument } from './render-pattern.mjs';
 import { inspectThumbnailPng } from './thumbnails.mjs';
-import { assertValidScreen } from '../../sdlc/visual-companion/screen.mjs';
+import { assertValidScreen } from '../../adlc/visual-companion/screen.mjs';
 
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 export function captureInputs(input){

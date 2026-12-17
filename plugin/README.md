@@ -1,5 +1,8 @@
 # SDCoreJS Agent for Claude Code
 
+The Agentic Development Life Cycle (ADLC) links requirements, approved work,
+behavioral checks, handoff and reviewed feedback.
+
 This plugin bundles 25 engineering skills for planning, implementation, testing
 and review. In a repository checkout, run `claude --plugin-dir ./plugin`.
 For a release archive, extract it and run `claude --plugin-dir <extracted-folder>`.

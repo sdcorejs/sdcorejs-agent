@@ -157,7 +157,9 @@ for a corrected sentence, `drop` to delete a new note or restore exact prior
 bytes of an update, `add` with a validated project `candidate`, or `save` to
 confirm a specific G suggestion as a user statement. Confirm the intended item
 when ambiguous. Never infer approval from silence. For an additional item at
-the cap, start a separate explicit edit. Show the revised notice. If the host
+the cap, start a separate explicit edit. Preserve the origin of each fact.
+An explicit team correction supplied in an add reply is still a user correction
+even if a command confirms it. Show the revised notice. If the host
 cannot retain a function handle across turns, preserve only the same screened
 runtime information in conversation context. Refuse unsafe reconstruction
 without the original bytes, binding and latest hash. Never write session files.

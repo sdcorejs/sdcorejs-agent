@@ -48,9 +48,9 @@ test('stable top three, matching ticket bonus, no config or evidence files',asyn
   assert.deepEqual(await find('pagination'),['a.md','b.md','c.md']);
 });
 test('each direct path points at the shared task lookup and debug does so before diagnosis',async()=>{
-  for(const file of ['skills/shared/workflow/debug.md','skills/shared/workflow/review.md','skills/shared/sdlc/03-plan.md',
-    'skills/shared/sdlc/04-execute-plan.md','skills/tracks/test/sdcorejs-test.md','_refs/simplify/before-writing-code.md',
-    'skills/shared/sdlc/01-brainstorming.md','skills/shared/sdlc/02-spec.md']) {
+  for(const file of ['skills/shared/workflow/debug.md','skills/shared/workflow/review.md','skills/shared/adlc/03-plan.md',
+    'skills/shared/adlc/04-execute-plan.md','skills/tracks/test/sdcorejs-test.md','_refs/simplify/before-writing-code.md',
+    'skills/shared/adlc/01-brainstorming.md','skills/shared/adlc/02-spec.md']) {
     const body=await readFile(new URL('../../'+file,import.meta.url),'utf8');
     const marker=body.indexOf('project-context.md#selective-memory-retrieval');
     assert.ok(marker>0 && (!file.endsWith('/debug.md')||marker<body.indexOf('## Step 1')),file);

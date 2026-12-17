@@ -17,7 +17,7 @@ const bootstrapContent = await readFile(bootstrapPath, 'utf8').then(
 
 const additionalContext = [
   '<EXTREMELY_IMPORTANT>',
-  'You have the sdcorejs SDLC skill pack.',
+  'You have the sdcorejs ADLC skill pack.',
   'Before editing production code, trace callers and tests. Keep and rerun existing tests. Reuse compatible behavior in the narrowest owner.',
   'Keep a proportional review baseline for small code changes: naming/routes, effective protection, screen patterns, hardcoded assumptions, data completeness and proving tests. Project AGENTS bootstrap is opt-in; review never writes instructions.',
   '',

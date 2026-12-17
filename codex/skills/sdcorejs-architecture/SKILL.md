@@ -26,7 +26,7 @@ If the spec hash differs from the approved snapshot, stop and request the curren
 
 Read `../_refs/shared/session-authority.md`, `../_refs/shared/runtime-protocols.md`, `../_refs/shared/project-context.md`,
 `../_refs/shared/artifact-lifecycle.md`, `../_refs/shared/decision-coverage.md`, and
-`../_refs/sdlc/architecture.md`. Resolve tracks, artifact roots/kinds, repository
+`../_refs/adlc/architecture.md`. Resolve tracks, artifact roots/kinds, repository
 roles, and ownership from `../_refs/shared/system-registry.json`. Use
 `../_refs/shared/architecture-contract.mjs` as the only architecture gate/context,
 ownership, path, lifecycle-handoff, revision, and write-scope authority. Reuse
@@ -179,7 +179,7 @@ Distinguish a sound design decision from authority to implement it.
 
 Reuse `../_refs/shared/frontend-architecture.md` and
 `plan_context.frontend_architecture` for frontend component/state/provider/file
-and test decisions. Reuse `../_refs/sdlc/ai-agent.md` and
+and test decisions. Reuse `../_refs/adlc/ai-agent.md` and
 `plan_context.agent_architecture` for engine/capability/runtime/tool decisions.
 Profile sections reference those blocks and prove conformance to relevant
 `INV-*`; they do not duplicate them.

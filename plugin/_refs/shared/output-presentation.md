@@ -9,8 +9,8 @@ Use this reference for a reader-facing output when the project requests presenta
 | Requirement record | `sdcorejs-documentation` (write-requirement) | `_refs/documentation/write-requirement.md` template |
 | User guide | `sdcorejs-documentation` (write-user-guide) | sections returned by `selectDocumentationProfile` |
 | Technical doc | `sdcorejs-documentation` (write-technical-doc) | doc type table in `_refs/documentation/write-technical-doc.md` |
-| Plan | `sdcorejs-plan` | `_refs/sdlc/plan-template.md` |
-| Spec | `sdcorejs-spec` | Draft template in `skills/shared/sdlc/02-spec.md` |
+| Plan | `sdcorejs-plan` | `_refs/adlc/plan-template.md` |
+| Spec | `sdcorejs-spec` | Draft template in `skills/shared/adlc/02-spec.md` |
 
 This reference changes presentation only. It grants no write, approval,
 coverage or tracker authority, and it never changes data keys, section keys,

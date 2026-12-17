@@ -225,10 +225,10 @@ function setByPath(target, path, value) {
 
 test('ai-agent: workflow and downstream skills consume immutable AI-agent context', async () => {
   const files = new Map(await Promise.all([
-    ['brainstorming', 'skills/shared/sdlc/01-brainstorming.md'],
-    ['spec', 'skills/shared/sdlc/02-spec.md'],
-    ['plan', 'skills/shared/sdlc/03-plan.md'],
-    ['execute', 'skills/shared/sdlc/04-execute-plan.md'],
+    ['brainstorming', 'skills/shared/adlc/01-brainstorming.md'],
+    ['spec', 'skills/shared/adlc/02-spec.md'],
+    ['plan', 'skills/shared/adlc/03-plan.md'],
+    ['execute', 'skills/shared/adlc/04-execute-plan.md'],
     ['test', 'skills/tracks/test/sdcorejs-test.md'],
     ['review', 'skills/shared/workflow/review.md'],
     ['repair', 'skills/orchestration/repair-loop.md'],
@@ -238,7 +238,7 @@ test('ai-agent: workflow and downstream skills consume immutable AI-agent contex
   ].map(async ([id, file]) => [id, await readFile(join(ROOT, file), 'utf8')])));
 
   assert.match(files.get('brainstorming'), /ai-agent/);
-  assert.match(files.get('spec'), /_refs\/sdlc\/ai-agent\.md/);
+  assert.match(files.get('spec'), /_refs\/adlc\/ai-agent\.md/);
   assert.match(files.get('plan'), /agent_architecture:/);
   assert.match(files.get('execute'), /track:\s*ai-agent|`ai-agent`/);
   assert.match(files.get('execute'), /sdcorejs-ai-agent/);

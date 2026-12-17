@@ -1,6 +1,6 @@
 # Validation Report
 
-Current validation snapshot for the SDCoreJS SDLC Agent repository.
+Current validation snapshot for the SDCoreJS ADLC Agent repository.
 
 Date: 2026-09-09
 
@@ -700,7 +700,7 @@ CI coverage:
 - The 0.8.0 internal authoring live matrix is deliberately `NOT RUN`: no
   credentialed provider or fresh external target project was authorized, so it
   supplies no live-agent or token-usage claim.
-- Repository metadata should describe the project as a portable SDLC skill pack
+- Repository metadata should describe the project as a portable ADLC skill pack
   for AI coding agents, not as a standalone runtime coding agent.
 
 PowerShell inventory:
@@ -1250,5 +1250,7 @@ selected source bytes, not actual token use or live recall.
 
 | Measure | Baseline | Current working tree |
 |---|---:|---:|
-| Aggregate just-in-time scenario bytes | 514,603 | 736,868 |
-| Total measured communication bytes | 577,334 | 786,759 |
+| Always-loaded bootstrap UTF-8 bytes | 20,173 | 19,506 |
+| Always-loaded bootstrap words | 2,361 | 2,205 |
+| Aggregate just-in-time scenario bytes | 514,603 | 737,418 |
+| Total measured communication bytes | 577,334 | 786,928 |

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
-import { renderStaticVisualScreen, validateVisualScreen, formatCopiedResponse } from '../../_refs/sdlc/static-visual-composer.mjs';
+import { renderStaticVisualScreen, validateVisualScreen, formatCopiedResponse } from '../../_refs/adlc/static-visual-composer.mjs';
 
 import * as library from '../../_refs/design/visual-library/library.mjs';
 import * as selection from '../../_refs/design/visual-library/select-patterns.mjs';

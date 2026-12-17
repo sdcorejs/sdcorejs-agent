@@ -108,7 +108,7 @@ test('simplify: baseline, post-change, pass-revert, Git, and context evidence ar
 });
 
 test('simplify: execute-plan does not gain a simplify implementation track', async () => {
-  const execute = await readFile(join(ROOT, 'skills', 'shared', 'sdlc', '04-execute-plan.md'), 'utf8');
+  const execute = await readFile(join(ROOT, 'skills', 'shared', 'adlc', '04-execute-plan.md'), 'utf8');
   assert.doesNotMatch(execute, /\|\s*simplify\s*\|/i);
   assert.doesNotMatch(execute, /track(?:s)?(?:\s+values?)?[^.\n]*\bsimplify\b/i);
   assert.match(execute, /angular[\s\S]*nestjs[\s\S]*nextjs[\s\S]*ai-agent/i);

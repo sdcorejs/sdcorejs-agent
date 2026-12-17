@@ -120,3 +120,17 @@ export function planMemoryCapture({candidates = [], existing = [], mode = 'auto-
     return {status:prior?'update':'new',candidate:note,write};
   });
 }
+
+/** Only project a canonical, directly sourced fact. Bodies and commands stay private. */
+export function advisoryFact(content, path, context) {
+  const meta = memoryHeader(content);
+  const note = { ...meta, team_shared: true, durable: true };
+  if (!direct.includes(note.source) || screen(note, context) ||
+      (note.kind === 'correction' && note.source !== 'user') ||
+      path !== '.sdcorejs/memories/' + note.track + '/' + identity(note).slice(7, 31) + '.md' ||
+      render(note, meta.created_at) !== content || sensitiveKinds(content, { customerNames: context.customer_names }).length) {
+    return null;
+  }
+  const { description, reason, usage, applies_to } = note;
+  return { description, reason, usage, applies_to };
+}

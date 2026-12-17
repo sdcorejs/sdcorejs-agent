@@ -1,6 +1,9 @@
-# SDCoreJS SDLC Agent - GitHub Copilot Instructions
+# SDCoreJS ADLC Agent - GitHub Copilot Instructions
 
-Use this repo as a Runtime-localized SDLC skill pack for AI-agent, Angular, NestJS, Next.js, product-track, design-track, test-track, and generic harness work.
+Follow `_refs/adlc/lifecycle.md` for the Agentic Development Life Cycle (ADLC).
+Check current project evidence, demonstrate the outcome and review feedback.
+
+Use this repo as a Runtime-localized ADLC skill pack for AI-agent, Angular, NestJS, Next.js, product-track, design-track, test-track, and generic harness work.
 
 Social editorial work (captions, posts, video scripts, voice, repurposing and
 feedback) routes to `sdcorejs-content`; technical docs, PRDs and code keep their
@@ -123,9 +126,9 @@ Do not say "done", "ready", or "safe to ship" unless verification is complete or
   code map.
 - Apply `_refs/shared/artifact-lifecycle.md` to every `.sdcorejs/**` write and
   Git artifact handoff.
-- Apply `_refs/sdlc/visual-offer-policy.md` before presenting or settling an open
+- Apply `_refs/adlc/visual-offer-policy.md` before presenting or settling an open
   user choice; skip visual loading for simple fixed work. Read the detailed
-  `_refs/sdlc/visual-companion.md` only when preparing an accepted/requested
+  `_refs/adlc/visual-companion.md` only when preparing an accepted/requested
   preview or its missing runtime consent. Preserve scoped responses across skills.
 - A Visual Companion session needs its own explicit consent for local runtime
   writes, and a second one to open a browser. Capability is never permission.
@@ -137,7 +140,7 @@ Do not say "done", "ready", or "safe to ship" unless verification is complete or
 
 ## References
 
-- Design: `_refs/sdlc/{ai-agent,angular,nestjs,nextjs}.md`
+- Design: `_refs/adlc/{ai-agent,angular,nestjs,nextjs}.md`
 - AI-agent contracts: `_refs/ai-agent/**`
 - Angular code: `_refs/angular/write-code/*`
 - NestJS code: `_refs/nestjs/write-code/*`, `_refs/nestjs/core-catalog.md`

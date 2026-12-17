@@ -1,7 +1,7 @@
 ---
 schema_version: 2
 kind: project-summary
-generated_at: 2026-12-17T04:37:30.161Z
+generated_at: 2026-12-17T09:20:06.082Z
 generator: sdcorejs-explore
 target_root_kind: sdcorejs-agent-authoring-repo
 tracks:
@@ -43,9 +43,9 @@ evidence:
     - site/src/pages/index.astro
 fingerprints:
   workspace_structure: sha256:44d9390379118559369560c6f65c59fc20d8bfb8a059a73a888912f301acd753
-  dependency_manifests: sha256:0b9adb19a76850f2acdae76792dc4fa664f96ecb88639a31b42a1a16104260e6
+  dependency_manifests: sha256:e39da735789cff20a7d0f685c0a02a89c07557cc750d5f20116a192f84c00d01
   source_roots: sha256:508baa56dd6505fd53a32eda54b77fa80c253c0d67e29f6b93e939bafa41cad2
-  entrypoint_contract: sha256:bf04a886d07f26be4a6a730be9864b4039240aa0472457445dab8906ddc1646b
+  entrypoint_contract: sha256:37bb58022d576a0464ca7981e86c4d3d568b863a775e91d10a7fd48fb7212f69
 redaction_applied: true
 artifact_id: project-summary
 artifact_kind: summary
@@ -129,13 +129,13 @@ Dependency evidence:
 |---|---|---|---|---|
 | Skill sources | `skills/` | Canonical routing and executor contracts | `skills/orchestration/using-skills.md` | `_refs/` |
 | Reference sources | `_refs/` | Shared procedures, templates, and track packs | `_refs/shared/project-context.md` | source skills |
-| Architecture gate | `skills/shared/sdlc/architecture.md`, `_refs/sdlc/architecture.md` | Conditional architecture significance, ownership, approval lineage, and conformance | `skills/shared/sdlc/architecture.md` | spec and plan gates |
-| AI-agent track | `skills/tracks/ai-agent/`, `_refs/ai-agent/` | Approved engine/capability composition, security contracts, offline fixtures, and executor evidence | `skills/tracks/ai-agent/sdcorejs-ai-agent.md` | SDLC gates, downstream skills |
+| Architecture gate | `skills/shared/adlc/architecture.md`, `_refs/adlc/architecture.md` | Conditional architecture significance, ownership, approval lineage, and conformance | `skills/shared/adlc/architecture.md` | spec and plan gates |
+| AI-agent track | `skills/tracks/ai-agent/`, `_refs/ai-agent/` | Approved engine/capability composition, security contracts, offline fixtures, and executor evidence | `skills/tracks/ai-agent/sdcorejs-ai-agent.md` | ADLC gates, downstream skills |
 | Internal skill authoring | `authoring/` | RED/GREEN/REFACTOR records, deterministic pressure scenarios, distribution-leak checks, and explicit live-evidence boundary | `authoring/skills/sdcorejs-skill-authoring/SKILL.md` | canonical contracts; never the sync pipeline |
 | Release packaging | `scripts/release.mjs`, `.github/workflows/release.yml` | Clean tagged main commits, reused CI, versioned public artifacts and checksums | `docs/RELEASE_PROCESS.md` | generated mirrors and Python 3 |
 | Sync pipeline | `scripts/` | Validate and generate adapter mirrors | `scripts/sync-skills.mjs` | `skills/`, `_refs/` |
 | Harness contracts | `_refs/harness/` | Portable actions, capabilities, role/model policy, and bounded delegation envelopes | `_refs/harness/runtime-policy.mjs` | canonical skills, adapters, sentinels |
-| Static visual companion | `_refs/sdlc/static-visual-composer.mjs` | Validate typed screens and render safe standalone HTML plus Markdown fallback | `_refs/sdlc/visual-screen.schema.json` | interaction protocol |
+| Static visual companion | `_refs/adlc/static-visual-composer.mjs` | Validate typed screens and render safe standalone HTML plus Markdown fallback | `_refs/adlc/visual-screen.schema.json` | interaction protocol |
 | Plugin adapter | `plugin/` | Package skills, refs, hooks, and manifest | `plugin/hooks/session-start` | generated mirrors |
 | Claude adapter | `.claude/` | Generated Claude skills and references | `.claude/skills/` | sync pipeline |
 | Codex adapter | `codex/skills/` | Generated Codex skills and references | `codex/skills/` | sync pipeline |
@@ -285,7 +285,7 @@ canonical source and rerun synchronization.
 - Static-analysis guidance in `_refs/shared/static-analysis-compatibility.md`
   is tool- and project-neutral and advisory; analyzer configuration, lint/CI
   configuration and dependencies change only with explicit user approval.
-- `_refs/sdlc/visual-offer-policy.md` owns when to invite or present a preview.
+- `_refs/adlc/visual-offer-policy.md` owns when to invite or present a preview.
   Scoped responses and consent pass through runtime context across skills;
   visual feedback never grants implementation approval or runtime permission.
 - Summary freshness uses bounded workspace, dependency, source-root, and
@@ -323,19 +323,19 @@ canonical source and rerun synchronization.
 | Change dispatch behavior | `skills/orchestration/using-skills.md` | adapter entrypoints |
 | Change action/capability mapping | `_refs/harness/capability-contract.json` | generated adapter manifests and behavioral sentinels |
 | Change delegation tiers/roles | `_refs/harness/delegation-policy.json` | task-brief contract and behavioral sentinels |
-| Change static visual behavior | `_refs/sdlc/static-visual-composer.mjs` | screen schema and safety tests |
-| Change visual offers or scoped preferences | `_refs/sdlc/visual-offer-policy.md`, `_refs/harness/runtime-policy.mjs` | `test/e2e/visual-offer-policy.test.mjs`, `authoring/evals/visual-offer/` |
+| Change static visual behavior | `_refs/adlc/static-visual-composer.mjs` | screen schema and safety tests |
+| Change visual offers or scoped preferences | `_refs/adlc/visual-offer-policy.md`, `_refs/harness/runtime-policy.mjs` | `test/e2e/visual-offer-policy.test.mjs`, `authoring/evals/visual-offer/` |
 | Change project context | `_refs/shared/project-context.md` | `_refs/shared/project-context.mjs` |
 | Change artifact closure | `_refs/shared/artifact-lifecycle.md` | `_refs/shared/artifact-lifecycle.mjs` |
-| Change an SDLC gate | `skills/shared/sdlc/` | `_refs/sdlc/` |
-| Change architecture applicability or lineage | `skills/shared/sdlc/architecture.md` | `_refs/sdlc/architecture.md`, `_refs/shared/architecture-contract.mjs` |
+| Change an ADLC gate | `skills/shared/adlc/` | `_refs/adlc/` |
+| Change architecture applicability or lineage | `skills/shared/adlc/architecture.md` | `_refs/adlc/architecture.md`, `_refs/shared/architecture-contract.mjs` |
 | Change decision or plan coverage | `_refs/shared/decision-coverage.md` | `_refs/shared/decision-coverage.mjs`, validation-map contracts |
 | Change convergence or delivery proof | `_refs/shared/convergence-contract.md` | `_refs/shared/convergence-contract.mjs`, ship and Git contracts |
 | Change internal skill authoring | `authoring/skills/sdcorejs-skill-authoring/SKILL.md` | `authoring/evals/`, distribution-boundary tests |
 | Change Angular generation | `skills/tracks/angular/` | `_refs/angular/` |
 | Change NestJS generation | `skills/tracks/nestjs/` | `_refs/nestjs/` |
 | Change Next.js generation | `skills/tracks/nextjs/` | `_refs/nextjs/` |
-| Change AI-agent authoring | `skills/tracks/ai-agent/` | `_refs/ai-agent/`, `_refs/sdlc/ai-agent.md`, dedicated contract tests |
+| Change AI-agent authoring | `skills/tracks/ai-agent/` | `_refs/ai-agent/`, `_refs/adlc/ai-agent.md`, dedicated contract tests |
 | Change product/design/test | `skills/tracks/` | matching track references |
 | Change finish behavior | `_refs/shared/finish-gate.md` | `_refs/orchestration/tail/` |
 | Change mirror generation | `scripts/sync-skills.mjs` | `MIRROR_POLICY.md` |

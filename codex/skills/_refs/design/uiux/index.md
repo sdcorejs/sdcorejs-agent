@@ -119,7 +119,7 @@ See [design handoff](../../shared/design-handoff.md#shared-baseline-and-feature-
 for baseline references and feature exceptions inside existing artifacts.
 
 For substantial layout tradeoffs, use the existing Visual Companion when useful,
-available, and explicitly consented under `_refs/sdlc/visual-companion.md`.
+available, and explicitly consented under `_refs/adlc/visual-companion.md`.
 Otherwise compare concise textual/ASCII options. Do not build a new choice UI.
 
 Rule fields distinguish `heuristic` from standards-based checks. Aesthetic

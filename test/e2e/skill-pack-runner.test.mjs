@@ -204,7 +204,7 @@ test('phase 1: skills preserve progressive disclosure and validator-safe descrip
     ['sdcorejs-angular', '_refs/angular/write-code/generation-rules.md'],
     ['sdcorejs-git', '_refs/shared/git-commit-scope.md'],
     ['sdcorejs-ship', '_refs/orchestration/tail/ship-context.md'],
-    ['sdcorejs-plan', '_refs/sdlc/plan-approval-artifact.md'],
+    ['sdcorejs-plan', '_refs/adlc/plan-approval-artifact.md'],
   ];
   for (const [skillName, referencePath] of directRefs) {
     assert.match(sourceByName.get(skillName), new RegExp(referencePath.replaceAll('/', '\\/')));
@@ -749,7 +749,7 @@ test('phase 1: frontend architecture preflight covers decomposition and anti-ove
     frontendArchitecture,
     planSkill,
     executePlanSkill,
-    angularSdlc,
+    angularAdlc,
     angularSkill,
     angularInputAnalysis,
     angularInitEntity,
@@ -760,7 +760,7 @@ test('phase 1: frontend architecture preflight covers decomposition and anti-ove
     angularEntitySkeleton,
     angularBoundaryTemplates,
     angularReview,
-    nextjsSdlc,
+    nextjsAdlc,
     nextjsSkill,
     nextjsPages,
     nextjsReview,
@@ -769,9 +769,9 @@ test('phase 1: frontend architecture preflight covers decomposition and anti-ove
     reviewSkill,
   ] = await Promise.all([
     readFile(new URL('../../_refs/shared/frontend-architecture.md', import.meta.url), 'utf8'),
-    readFile(new URL('../../skills/shared/sdlc/03-plan.md', import.meta.url), 'utf8'),
-    readFile(new URL('../../skills/shared/sdlc/04-execute-plan.md', import.meta.url), 'utf8'),
-    readFile(new URL('../../_refs/sdlc/angular.md', import.meta.url), 'utf8'),
+    readFile(new URL('../../skills/shared/adlc/03-plan.md', import.meta.url), 'utf8'),
+    readFile(new URL('../../skills/shared/adlc/04-execute-plan.md', import.meta.url), 'utf8'),
+    readFile(new URL('../../_refs/adlc/angular.md', import.meta.url), 'utf8'),
     readFile(new URL('../../skills/tracks/angular/sdcorejs-angular.md', import.meta.url), 'utf8'),
     readFile(new URL('../../_refs/angular/write-code/input-analysis.md', import.meta.url), 'utf8'),
     readFile(new URL('../../_refs/angular/write-code/init-entity.md', import.meta.url), 'utf8'),
@@ -782,7 +782,7 @@ test('phase 1: frontend architecture preflight covers decomposition and anti-ove
     readFile(new URL('../../_refs/angular/templates/entity-skeleton.md', import.meta.url), 'utf8'),
     readFile(new URL('../../_refs/angular/templates/feature-component-boundaries.md', import.meta.url), 'utf8'),
     readFile(new URL('../../_refs/angular/review-code.md', import.meta.url), 'utf8'),
-    readFile(new URL('../../_refs/sdlc/nextjs.md', import.meta.url), 'utf8'),
+    readFile(new URL('../../_refs/adlc/nextjs.md', import.meta.url), 'utf8'),
     readFile(new URL('../../skills/tracks/nextjs/sdcorejs-nextjs.md', import.meta.url), 'utf8'),
     readFile(new URL('../../_refs/nextjs/build-website/write-code/pages-and-blocks.md', import.meta.url), 'utf8'),
     readFile(new URL('../../_refs/nextjs/build-website/review-code.md', import.meta.url), 'utf8'),
@@ -895,7 +895,7 @@ test('phase 1: frontend architecture preflight covers decomposition and anti-ove
   assert.match(nextjsPages, /one-off pricing estimator[\s\S]*feature-local component/i);
   assert.match(nextjsPages, /Server Component\/composition boundary[\s\S]*feature-local\s+Client\s+Component/i);
   assert.doesNotMatch(nextjsPages, /if it's used once, it's not a section/);
-  assert.match(nextjsSdlc, /single use does not force it\s+inline/);
+  assert.match(nextjsAdlc, /single use does not force it\s+inline/);
   assert.match(nextjsSkill, /single use neither forces inline markup nor\s+promotes/);
 
   // Scenario 5: mutable facade state has an explicit narrow provider lifecycle.
@@ -913,8 +913,8 @@ test('phase 1: frontend architecture preflight covers decomposition and anti-ove
 
   // Scenario 7: existing project structure overrides fallback folders.
   assert.match(frontendArchitecture, /Fallback structures are allowed only for greenfield work/);
-  assert.match(angularSdlc, /greenfield Core\s+UI fallback only[\s\S]*must not override an established project convention/);
-  assert.match(nextjsSdlc, /greenfield pack[\s\S]*not a\s+structure to impose on an established site/);
+  assert.match(angularAdlc, /greenfield Core\s+UI fallback only[\s\S]*must not override an established project convention/);
+  assert.match(nextjsAdlc, /greenfield pack[\s\S]*not a\s+structure to impose on an established site/);
   assert.match(angularInitPortal, /preserve its coherent feature root and naming \(`modules\/`, `features\/`[\s\S]*approved migration plan/i);
   assert.doesNotMatch(angularInitPortal, /still generate new code under `features\/`/);
 
@@ -938,7 +938,7 @@ test('phase 1: frontend architecture workflow preserves approval and review-dime
     readFile(new URL('../../skills/orchestration/using-skills.md', import.meta.url), 'utf8'),
     readFile(new URL('../../skills/tracks/angular/sdcorejs-angular.md', import.meta.url), 'utf8'),
     readFile(new URL('../../skills/tracks/nextjs/sdcorejs-nextjs.md', import.meta.url), 'utf8'),
-    readFile(new URL('../../skills/shared/sdlc/03-plan.md', import.meta.url), 'utf8'),
+    readFile(new URL('../../skills/shared/adlc/03-plan.md', import.meta.url), 'utf8'),
     readFile(new URL('../../skills/shared/workflow/review.md', import.meta.url), 'utf8'),
   ]);
 
@@ -1612,8 +1612,8 @@ test('phase 1: skill metadata stays concise and production scope stays explicit'
   }
 
   const agents = await readFile(new URL('../../AGENTS.md', import.meta.url), 'utf8');
-  assert.match(agents, /## Production SDLC Scope Decision/);
-  assert.match(agents, /Do \*\*not\*\* add new production-SDLC skills or refs/);
+  assert.match(agents, /## Production ADLC Scope Decision/);
+  assert.match(agents, /Do \*\*not\*\* add new production-ADLC skills or refs/);
 
   assert.match(agents, /developers and technical teams/i);
 });
@@ -1729,7 +1729,7 @@ test('phase 1: explore encodes read-only-safe context production invariants', as
   );
 });
 
-test('phase 1: SDLC harness encodes contract-driven profile-aware execution invariants', async () => {
+test('phase 1: ADLC harness encodes contract-driven profile-aware execution invariants', async () => {
   const pack = await loadSkillPack(new URL('../..', import.meta.url));
   const sourceSkillByName = new Map(pack.sourceSkills.map((skill) => [skill.name, skill]));
   const sourceByName = new Map(await Promise.all(pack.sourceSkills.map(async (skill) => [skill.name, await publishedContract(skill.text)])));
@@ -1996,7 +1996,7 @@ test('phase 1: brainstorming visual companion stays optional and gated', async (
   assert.match(brainstorming, /visual-companion\.md/);
   assert.match(brainstorming, /Conversation feedback\s+owns the direction/);
   assert.match(brainstorming, /acceptance criteria/);
-  const offerPolicy = await readFile(new URL('../../_refs/sdlc/visual-offer-policy.md', import.meta.url), 'utf8');
+  const offerPolicy = await readFile(new URL('../../_refs/adlc/visual-offer-policy.md', import.meta.url), 'utf8');
   assert.match(offerPolicy, /user-choice-prompt\.md/);
   assert.match(offerPolicy, /Declined means continue in text/);
   assert.match(offerPolicy, /A new decision ID, wording, skill or phase/);
@@ -2007,7 +2007,7 @@ test('phase 1: brainstorming visual companion stays optional and gated', async (
   assert.match(brainstorming, /missing runtime consent/);
   assert.match(offerPolicy, /Visual intent, local runtime writes and browser opening are separate/);
 
-  const visualCompanion = await readFile(new URL('../../_refs/sdlc/visual-companion.md', import.meta.url), 'utf8');
+  const visualCompanion = await readFile(new URL('../../_refs/adlc/visual-companion.md', import.meta.url), 'utf8');
   assert.match(visualCompanion, /optional decision aid for spatial or visual choices/);
   assert.match(visualCompanion, /visual-offer-policy\.md/);
   assert.match(visualCompanion, /native structured choice/);
@@ -2015,12 +2015,12 @@ test('phase 1: brainstorming visual companion stays optional and gated', async (
   assert.match(visualCompanion, /static-visual-composer\.mjs/);
   assert.match(visualCompanion, /numbered Markdown fallback/);
   assert.match(visualCompanion, /not implementation approval/);
-  assert.doesNotMatch(visualCompanion, /_refs\/sdlc\/templates/);
+  assert.doesNotMatch(visualCompanion, /_refs\/adlc\/templates/);
 
   // The contract is executable: it names the entry point, the lifecycle, the
   // two consent gates, and the codes a caller branches on.
   assert.doesNotMatch(visualCompanion, /local server or event bridge is intentionally out of scope/);
-  assert.match(visualCompanion, /_refs\/sdlc\/visual-companion\/cli\.mjs/);
+  assert.match(visualCompanion, /_refs\/adlc\/visual-companion\/cli\.mjs/);
   assert.match(visualCompanion, /## Consent Boundary/);
   assert.match(visualCompanion, /## Session Lifecycle/);
   assert.match(visualCompanion, /An approval never reaches a visual surface/);
@@ -2040,15 +2040,15 @@ test('phase 1: brainstorming visual companion stays optional and gated', async (
     'visual-waiting.fragment.html',
   ]) {
     await assert.rejects(
-      readFile(new URL(`../../_refs/sdlc/templates/${legacyPath}`, import.meta.url), 'utf8'),
+      readFile(new URL(`../../_refs/adlc/templates/${legacyPath}`, import.meta.url), 'utf8'),
       { code: 'ENOENT' },
       `${legacyPath} must stay retired in favor of the typed escaping renderer`,
     );
   }
 
-  const composerDoc = await readFile(new URL('../../_refs/sdlc/static-visual-composer.md', import.meta.url), 'utf8');
-  const composerSource = await readFile(new URL('../../_refs/sdlc/static-visual-composer.mjs', import.meta.url), 'utf8');
-  const screenSchema = await readFile(new URL('../../_refs/sdlc/visual-screen.schema.json', import.meta.url), 'utf8');
+  const composerDoc = await readFile(new URL('../../_refs/adlc/static-visual-composer.md', import.meta.url), 'utf8');
+  const composerSource = await readFile(new URL('../../_refs/adlc/static-visual-composer.mjs', import.meta.url), 'utf8');
+  const screenSchema = await readFile(new URL('../../_refs/adlc/visual-screen.schema.json', import.meta.url), 'utf8');
 
   const vietnameseTextPattern = /[\u0102\u0103\u00c2\u00e2\u0110\u0111\u00ca\u00ea\u00d4\u00f4\u01a0\u01a1\u01af\u01b0\u00c0\u00c1\u00c3\u00c8\u00c9\u00cc\u00cd\u00d2\u00d3\u00d5\u00d9\u00da\u00dd\u00e0\u00e1\u00e3\u00e8\u00e9\u00ec\u00ed\u00f2\u00f3\u00f5\u00f9\u00fa\u00fd\u1ea0-\u1ef9]/u;
   for (const text of [visualCompanion, composerDoc, composerSource, screenSchema]) {
@@ -2082,9 +2082,9 @@ test('phase 1: angular side-drawer detail rules prefer read-only facts and immut
   assert.match(update, /full command.*loaded record/i);
   assert.match(update, /each editable request field/i);
 
-  const sdlcAngular = await readFile(new URL('../../_refs/sdlc/angular.md', import.meta.url), 'utf8');
-  assert.match(sdlcAngular, /Quick create\/update drawer plus compact read-only detail facts/);
-  assert.match(sdlcAngular, /Do not duplicate header-promoted code\/status/);
+  const adlcAngular = await readFile(new URL('../../_refs/adlc/angular.md', import.meta.url), 'utf8');
+  assert.match(adlcAngular, /Quick create\/update drawer plus compact read-only detail facts/);
+  assert.match(adlcAngular, /Do not duplicate header-promoted code\/status/);
 });
 
 test('phase 1: Angular technical prototype is explicit, role-neutral, and feature-gated', async () => {
@@ -2277,7 +2277,7 @@ test('phase 3: direct explore prompts dispatch to sdcorejs-explore', async () =>
   );
 });
 
-test('phase 3: SDLC harness prompts dispatch to the owning workflow skills', async () => {
+test('phase 3: ADLC harness prompts dispatch to the owning workflow skills', async () => {
   const pack = await loadSkillPack(new URL('../..', import.meta.url));
   const promptEvals = await loadPromptEvals();
   const ids = [

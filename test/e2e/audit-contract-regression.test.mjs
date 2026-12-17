@@ -36,7 +36,7 @@ test('approved frontmatter keeps literal mapping keys on ordinary objects for sc
 // actual nested structure. This detects producer/consumer composition defects.
 async function publishedArtifact(kind, { withAlias = true, delegated = false } = {}) {
   const source = await readFile(path.join(REPO, kind === 'spec'
-    ? 'skills/shared/sdlc/02-spec.md' : '_refs/sdlc/plan-approval-artifact.md'), 'utf8');
+    ? 'skills/shared/adlc/02-spec.md' : '_refs/adlc/plan-approval-artifact.md'), 'utf8');
   const template = [...source.matchAll(/```yaml\n---\n([\s\S]*?)\n---\n```/gu)]
     .map((match) => match[1]).find((block) => block.includes(`artifact_kind: ${kind}\n`));
   assert.ok(template, `published ${kind} frontmatter exists`);

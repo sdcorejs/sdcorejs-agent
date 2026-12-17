@@ -10,7 +10,7 @@ import { crc32 } from 'node:zlib';
 import { catalog, loadPattern, createPatternPreview, libraryRevision } from '../../_refs/design/visual-library/library.mjs';
 import { renderPatternDocument } from '../../_refs/design/visual-library/render-pattern.mjs';
 import { createExampleScreen } from '../../_refs/design/visual-library/compose-preview.mjs';
-import { renderStaticVisualScreen } from '../../_refs/sdlc/static-visual-composer.mjs';
+import { renderStaticVisualScreen } from '../../_refs/adlc/static-visual-composer.mjs';
 import { resolveThumbnail } from '../../_refs/design/visual-library/thumbnails.mjs';
 
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -131,7 +131,7 @@ function assertStandaloneRendering(prefix) {
         "import {createRequire} from 'node:module'; const {inflateSync}=createRequire(process.execPath)('node:zlib'); export {inflateSync};"};
       return nextLoad(url,context);
     }`);
-    const composer=new URL('../../_refs/sdlc/static-visual-composer.mjs',import.meta.url).href;
+    const composer=new URL('../../_refs/adlc/static-visual-composer.mjs',import.meta.url).href;
     const examples=new URL('../../_refs/design/visual-library/compose-preview.mjs',import.meta.url).href;
     const script=`import {renderStaticVisualScreen} from ${JSON.stringify(composer)};
       import {createExampleScreen} from ${JSON.stringify(examples)};

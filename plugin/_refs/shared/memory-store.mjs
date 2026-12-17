@@ -27,10 +27,14 @@ async function directory(root,relative,create = false) {
   return true;
 }
 
+export async function isAuthoringRoot(base) {
+  return Boolean(await maybe(join(base, 'MIRROR_POLICY.md')) ||
+    (await maybe(join(base, 'skills')) && await maybe(join(base, '_refs'))));
+}
+
 async function target(root) {
   const base = await realpath(root);
-  if (await maybe(join(base,'MIRROR_POLICY.md')) ||
-      (await maybe(join(base,'skills')) && await maybe(join(base,'_refs')))) throw new Error('authoring guard');
+  if (await isAuthoringRoot(base)) throw new Error('authoring guard');
   return { base, present:await directory(base,'.sdcorejs') };
 }
 

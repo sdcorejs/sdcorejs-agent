@@ -232,19 +232,19 @@ test('portable context.pass preserves decline through the existing state_delta e
 });
 
 test('case-visual-offer-ac-003-policy: direct Design and other consumers load the one offer policy', async () => {
-  const sources = ['skills/shared/sdlc/01-brainstorming.md', 'skills/tracks/design/sdcorejs-design.md',
+  const sources = ['skills/shared/adlc/01-brainstorming.md', 'skills/tracks/design/sdcorejs-design.md',
     'skills/orchestration/using-skills.md', '_refs/shared/user-choice-prompt.md', '_refs/shared/runtime-protocols.md'];
   for (const file of sources) assert.match(await readFile(file, 'utf8'), /visual-offer-policy\.md/, file);
-  for (const file of ['skills/tracks/angular/sdcorejs-angular.md', 'skills/tracks/nextjs/sdcorejs-nextjs.md', 'skills/shared/sdlc/04-execute-plan.md']) {
+  for (const file of ['skills/tracks/angular/sdcorejs-angular.md', 'skills/tracks/nextjs/sdcorejs-nextjs.md', 'skills/shared/adlc/04-execute-plan.md']) {
     const source = await readFile(file, 'utf8'); assert.match(source, /visual_companion/); assert.match(source, /unresolved visual/i);
   }
-  for (const file of ['skills/shared/sdlc/02-spec.md', 'skills/shared/sdlc/03-plan.md']) assert.match(await readFile(file, 'utf8'), /visual_companion/);
+  for (const file of ['skills/shared/adlc/02-spec.md', 'skills/shared/adlc/03-plan.md']) assert.match(await readFile(file, 'utf8'), /visual_companion/);
 });
 
 test('case-visual-offer-ac-015-policy: shared guide removes conflicting invitations and keeps runtime JIT', async () => {
-  const offer = await readFile('_refs/sdlc/visual-offer-policy.md', 'utf8');
+  const offer = await readFile('_refs/adlc/visual-offer-policy.md', 'utf8');
   assert.ok(offer.split('\n').length <= 160, 'the offer policy must remain small');
-  for (const file of ['_refs/shared/user-choice-prompt.md', '_refs/sdlc/visual-companion.md', 'skills/shared/sdlc/01-brainstorming.md']) {
+  for (const file of ['_refs/shared/user-choice-prompt.md', '_refs/adlc/visual-companion.md', 'skills/shared/adlc/01-brainstorming.md']) {
     const source = await readFile(file, 'utf8');
     assert.doesNotMatch(source, /unless a (?:genuinely )?new (?:and materially|visual)|text \+ TDD/);
   }

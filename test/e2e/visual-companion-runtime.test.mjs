@@ -41,42 +41,42 @@ import {
   summarizeEvents,
   timingSafeEqualString,
   validateClientEvent,
-} from '../../_refs/sdlc/visual-companion/protocol.mjs';
+} from '../../_refs/adlc/visual-companion/protocol.mjs';
 import {
   MAX_OPTIONS,
   MIN_OPTIONS,
   validateInlineSvg,
   validateVisualScreen,
-} from '../../_refs/sdlc/visual-companion/screen.mjs';
+} from '../../_refs/adlc/visual-companion/screen.mjs';
 import {
   renderLiveDocument,
   renderPausedDocument,
   renderWaitingDocument,
-} from '../../_refs/sdlc/visual-companion/live-document.mjs';
-import { CLIENT_SCRIPT, CLIENT_SCRIPT_HASH } from '../../_refs/sdlc/visual-companion/client-script.mjs';
+} from '../../_refs/adlc/visual-companion/live-document.mjs';
+import { CLIENT_SCRIPT, CLIENT_SCRIPT_HASH } from '../../_refs/adlc/visual-companion/client-script.mjs';
 import {
   computeAcceptKey,
   createCompanionServer,
   decodeFrame,
   encodeFrame,
-} from '../../_refs/sdlc/visual-companion/server.mjs';
+} from '../../_refs/adlc/visual-companion/server.mjs';
 import {
   RUNTIME_ROOT_SEGMENTS,
   resolveContainedAsset,
   resolveRuntimeRoot,
   resolveSessionPaths,
   runtimeRootCandidates,
-} from '../../_refs/sdlc/visual-companion/paths.mjs';
+} from '../../_refs/adlc/visual-companion/paths.mjs';
 import {
   LAUNCH_REASONS,
   isLaunchableUrl,
   openInBrowser,
   resolveLaunchCommand,
-} from '../../_refs/sdlc/visual-companion/launcher.mjs';
-import { COMMANDS, parseArguments, runCommand } from '../../_refs/sdlc/visual-companion/cli.mjs';
+} from '../../_refs/adlc/visual-companion/launcher.mjs';
+import { COMMANDS, parseArguments, runCommand } from '../../_refs/adlc/visual-companion/cli.mjs';
 import { connectCompanionClient } from './helpers/visual-companion-client.mjs';
 
-const CLI = path.resolve('_refs/sdlc/visual-companion/cli.mjs');
+const CLI = path.resolve('_refs/adlc/visual-companion/cli.mjs');
 
 const screen = (overrides = {}) => ({
   schema_version: 1,
@@ -446,9 +446,10 @@ test('server security: every surface is authenticated, contained, and ownership-
     const refused = await connectCompanionClient({ port: context.port, token: 'x'.repeat(64) })
       .then(() => null, (error) => error);
     assert.ok(refused, 'an unauthenticated event channel is refused');
+    const { port, token } = context;
     const crossOrigin = await connectCompanionClient({
-      port: context.port,
-      token: context.token,
+      port,
+      token,
       origin: 'http://evil.test',
     }).then(() => null, (error) => error);
     assert.ok(crossOrigin, 'a cross-origin event channel is refused');
@@ -820,10 +821,11 @@ test('process lifecycle: runtime roots fall back and the watchdog reaps an orpha
     const sessionId = generateSessionId();
     const paths = resolveSessionPaths({ projectRoot, sessionId });
     let clock = 0;
+    const token = generateToken();
     const session = createCompanionServer({
       sessionId,
       instanceId: generateInstanceId(),
-      token: generateToken(),
+      token,
       host: '127.0.0.1',
       port: 0,
       contentDir: paths.contentDir,

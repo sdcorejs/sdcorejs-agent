@@ -13,6 +13,10 @@ metadata:
 
 # 03 - Plan
 
+Use `../../_refs/adlc/lifecycle.md` to connect each feature to its real entry points.
+For every executable case identify the action, observable outcome and a plausible
+false positive. Keep the existing validation map as the single source of case IDs.
+
 ## Worked example
 
 **Request** — “Plan the approved change to make an export resumable.”
@@ -37,13 +41,13 @@ Read `../../_refs/shared/runtime-protocols.md`. Draft and approved plan artifact
 profile, and repository semantics from `../../_refs/shared/system-registry.json`; use
 `../../_refs/shared/approved-artifact.mjs` for approval identity and
 `../../_refs/shared/decision-coverage.md` and its `.mjs` authority for schema-v2 coverage and goal-backward gates.
-Read `../../_refs/sdlc/architecture.md`. From `../../_refs/shared/architecture-contract.mjs`, use
+Read `../../_refs/adlc/architecture.md`. From `../../_refs/shared/architecture-contract.mjs`, use
 `validateArchitecturePrePlanHandoff` before drafting, `validateArchitectureDraftPlanHandoff`
 for draft self-review, and `validateArchitecturePlanHandoff` only after approval and in execution.
 
 Forward runtime `requirement_context.visual_companion` via `context.pass` (portable
 `state_delta.visual_companion`); preserve identity, scopes, surface and
-consent. Apply `../../_refs/sdlc/visual-offer-policy.md` for unresolved choices; never
+consent. Apply `../../_refs/adlc/visual-offer-policy.md` for unresolved choices; never
 persist runtime permission in approved artifacts or reopen settled choices.
 
 ## Purpose
@@ -88,7 +92,7 @@ Read:
   approval metadata.
 - The exact conditional architecture handoff from `sdcorejs-spec` or
   `sdcorejs-architecture`, including the verified artifact when required.
-- Relevant `../../_refs/sdlc/<track>.md` for angular / nestjs / nextjs / ai-agent.
+- Relevant `../../_refs/adlc/<track>.md` for angular / nestjs / nextjs / ai-agent.
 - For ai-agent, also read `../../_refs/ai-agent/manifest.json`,
   `../../_refs/ai-agent/profile-contract.json`, and
   `../../_refs/ai-agent/profiles/common.md`.
@@ -103,7 +107,7 @@ Read:
   guessing commands.
 
 When recovering `spec_context` from a file, follow
-`../../_refs/sdlc/file-backed-context.md` before drafting. Verify the approved spec
+`../../_refs/adlc/file-backed-context.md` before drafting. Verify the approved spec
 and architecture handoff under the existing preconditions.
 
 Keep the approved spec as the `what`, `why`, constraints, and acceptance source
@@ -241,7 +245,7 @@ approval and execution, and a fourth round is forbidden.
 
 Load `../../_refs/shared/output-presentation.md` for a plan draft when the project requests presentation v1.
 
-Read `../../_refs/sdlc/plan-template.md` when producing the plan. Its `plan_context`
+Read `../../_refs/adlc/plan-template.md` when producing the plan. Its `plan_context`
 is the canonical producer shape; verification commands live at
 `plan_context.verification_strategy.commands_planned`. Populate substantive
 scope, owner, paths, dependencies, AC/evidence mappings and chosen TDD/post-hoc
@@ -297,7 +301,7 @@ Fix the plan before presenting if any checklist item fails:
   sourced from `../../_refs/shared/frontend-architecture.md`; backend-only and trivial
   frontend plans record a concrete `not_applicable_reason`.
 - Every AI-agent plan has a complete `agent_architecture` block sourced from
-  `../../_refs/sdlc/ai-agent.md`; its two profile IDs resolve independently in the
+  `../../_refs/adlc/ai-agent.md`; its two profile IDs resolve independently in the
   manifest, target paths and dependencies are approved, security-floor fields
   are complete, deterministic checks are offline, and live checks are
   separately authorized or explicitly deferred.
@@ -351,7 +355,7 @@ Translate at runtime.
 
 Explicit Approve or current scoped delegation:
 
-1. Read `../../_refs/sdlc/plan-approval-artifact.md` completely.
+1. Read `../../_refs/adlc/plan-approval-artifact.md` completely.
 2. Write its immutable approved-plan snapshot in the semantic owner repository.
    Create and immediately verify the `sha256:v1` identity through
    `../../_refs/shared/approved-artifact.mjs`; `approved_plan_hash` is the
@@ -434,4 +438,4 @@ Abort:
 ## Cross-references
 - `sdcorejs-spec` - approved spec input
 - `sdcorejs-execute-plan` - runs the approved plan
-- `../../_refs/sdlc/plan-approval-artifact.md` - approved snapshot schema and handoff
+- `../../_refs/adlc/plan-approval-artifact.md` - approved snapshot schema and handoff

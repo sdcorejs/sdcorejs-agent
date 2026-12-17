@@ -6,8 +6,8 @@ import { pathToFileURL } from 'node:url';
 import { catalog, createPatternPreview, loadPattern, libraryRevision } from '../../_refs/design/visual-library/library.mjs';
 import { renderPatternDocument } from '../../_refs/design/visual-library/render-pattern.mjs';
 import { EXAMPLES, createExampleScreen } from '../../_refs/design/visual-library/compose-preview.mjs';
-import { renderStaticVisualScreen } from '../../_refs/sdlc/static-visual-composer.mjs';
-import { renderLiveDocument } from '../../_refs/sdlc/visual-companion/live-document.mjs';
+import { renderStaticVisualScreen } from '../../_refs/adlc/static-visual-composer.mjs';
+import { renderLiveDocument } from '../../_refs/adlc/visual-companion/live-document.mjs';
 
 const output=resolve(process.argv[2]??'');
 if(!process.argv[2]||!process.env.SDCOREJS_PLAYWRIGHT_MODULE||!process.env.SDCOREJS_CHROMIUM_PATH)throw new Error('Provide output directory, SDCOREJS_PLAYWRIGHT_MODULE and SDCOREJS_CHROMIUM_PATH; missing browser is not a pass.');

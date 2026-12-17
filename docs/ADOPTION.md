@@ -23,8 +23,8 @@ Do not use the full workflow when:
 
 - The task is pure Q&A with no file edits.
 - The target repo is untrusted and has not been sandboxed.
-- A team wants casual autocomplete-style suggestions instead of governed SDLC.
-- The requested work is production SDLC expansion that has not been explicitly
+- A team wants casual autocomplete-style suggestions instead of governed ADLC.
+- The requested work is production ADLC expansion that has not been explicitly
   approved, such as CI/CD rollout, IaC, observability, SRE, compliance, incident
   response, or release governance.
 - A target stack has stronger local project rules that conflict with this pack.
@@ -34,7 +34,7 @@ verification commands are explicit.
 
 Do not adopt the AI-agent track as a turnkey hosted runtime. It ships
 provider-portable contracts, two lifecycle profiles, twelve independent
-capability profiles, an offline validator, deterministic fixtures, and SDLC
+capability profiles, an offline validator, deterministic fixtures, and ADLC
 gates. The consuming application owns dependencies, credentials, runtime
 deployment, trusted identity/tenant context, tools, data/state, and any
 separately authorized live compatibility or behavioral verification.
@@ -72,7 +72,7 @@ Allowed when all are true:
 - The user explicitly asks for a small direct fix.
 - The behavior and acceptance criteria are already explicit.
 - The change is narrow, low risk, and has bounded owned paths.
-- No new architecture, workflow, skill, or production SDLC surface is created.
+- No new architecture, workflow, skill, or production ADLC surface is created.
 - The agent can run targeted verification before reporting the result.
 
 Required steps:
@@ -86,7 +86,7 @@ Required steps:
 Fast-fix is not a bypass for security, destructive commands, hidden Unicode
 hygiene, mojibake, or verification-before-done.
 
-Pure Q&A does not enter fast-fix or the full SDLC: answer it directly. Security,
+Pure Q&A does not enter fast-fix or the full ADLC: answer it directly. Security,
 architecture, concurrency, flaky/root-cause, public-contract, ambiguous, or
 cross-cutting work always uses the governed workflow. If a fast-fix discovers
 one of those conditions, stop and escalate.

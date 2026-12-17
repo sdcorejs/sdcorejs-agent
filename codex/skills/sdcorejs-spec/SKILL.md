@@ -33,7 +33,7 @@ Read `../_refs/shared/runtime-protocols.md`. Draft and approved spec artifacts a
 Create and verify every approval identity with the executable
 `../_refs/shared/approved-artifact.mjs` helper. Read
 `../_refs/shared/decision-coverage.md`, validate `decision_coverage` at the `spec`
-stage with `../_refs/shared/decision-coverage.mjs`, and preserve its stable IDs, revision history, blockers, and future planning gaps. Read `../_refs/sdlc/architecture.md` and classify the post-spec conditional gate
+stage with `../_refs/shared/decision-coverage.mjs`, and preserve its stable IDs, revision history, blockers, and future planning gaps. Read `../_refs/adlc/architecture.md` and classify the post-spec conditional gate
 with `classifyArchitectureGate` from
 `../_refs/shared/architecture-contract.mjs`. The spec records the classification;
 it does not author the architecture artifact.
@@ -41,7 +41,7 @@ it does not author the architecture artifact.
 Preserve `requirement_context.visual_companion` as runtime context through
 `context.pass` (portable `state_delta.visual_companion`), including stable decision/thread identity, scoped responses,
 actual surface and purpose-bound consent. Do not reset it when changing phase, persist runtime permission in approved artifacts, or reopen a settled visual choice. An unresolved choice returns to its owner under
-`../_refs/sdlc/visual-offer-policy.md`; normal approval/change-control gates remain.
+`../_refs/adlc/visual-offer-policy.md`; normal approval/change-control gates remain.
 
 Run `node ../_refs/harness/check.mjs decision-coverage --input spec-coverage.json` with the current workflow input. Use `decision-coverage --help` on the same CLI for its JSON shape.
 
@@ -89,8 +89,8 @@ targeted reads instead unless the user explicitly approved a summary refresh.
 ### 1. Load guidance and related artifacts
 Read the relevant guidance:
 
-- angular / nestjs / nextjs: `../_refs/sdlc/<track>.md`
-- ai-agent: `../_refs/sdlc/ai-agent.md` plus
+- angular / nestjs / nextjs: `../_refs/adlc/<track>.md`
+- ai-agent: `../_refs/adlc/ai-agent.md` plus
   `../_refs/ai-agent/{manifest.json,profile-contract.json,profiles/common.md}`
 - test: `../_refs/shared/testing-philosophy.md` plus the target stack test ref if known
 - product: product ledgers related to the same requirement or module
@@ -299,12 +299,12 @@ paths, trust/tenancy/data boundaries, provider storage posture,
 business-shaped tool contracts, guardrails, approvals, session/state,
 evidence, tracing/audit/usage, limits, reliability, deterministic evals,
 separate live-verification evidence, rollout, rollback, and non-goals. Apply
-`../_refs/sdlc/ai-agent.md`; fail closed when any security or ownership decision is
+`../_refs/adlc/ai-agent.md`; fail closed when any security or ownership decision is
 unresolved.
 
 ### 3. Self-review before showing the user
 
-Read `../_refs/sdlc/spec-review-and-approval.md` and pass its complete checklist
+Read `../_refs/adlc/spec-review-and-approval.md` and pass its complete checklist
 before presenting the draft. Reopen the saved draft and require exactly one
 `spec_context` YAML block with `extractContextBlock(markdown, 'spec_context')` from
 `../_refs/shared/context-block.mjs`. Parse the extracted YAML and compare its
@@ -317,7 +317,7 @@ fields from their producer. Preserve every other contract value.
 ### 4. Present the approval gate
 
 Resolve scoped authority using `../_refs/shared/session-authority.md` and apply
-the approval gate in `../_refs/sdlc/spec-review-and-approval.md`.
+the approval gate in `../_refs/adlc/spec-review-and-approval.md`.
 With scoped delegation, record the actual instruction and
 review provenance. Otherwise present its localized summary and wait for the
 explicit choice. Silence is not approval.

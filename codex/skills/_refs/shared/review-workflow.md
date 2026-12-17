@@ -4,6 +4,12 @@ Open this reference for a governed, cross-module, framework-specific or expanded
 
 ## Step 0 - Context and Scope Preflight
 
+Use `_refs/adlc/lifecycle.md` for changed behaviors. Explain what the patch
+does from current evidence before reading the author's conclusion. Challenge
+one assumption per material risk and reproduce the most consequential case.
+For independent reviews, compare conflicting claims against the same revision
+and record remaining uncertainty. Keep minor questions with the parent.
+
 Before detecting profile/dimension or reading files under review, run
 `sdcorejs-explore (summary-read)` through `_refs/shared/project-context.md`.
 

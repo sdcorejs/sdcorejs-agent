@@ -1351,8 +1351,8 @@ test('registry and convention authority include architecture without granting co
 
 test('canonical architecture reference states lean ownership and lifecycle boundaries', async () => {
   const [source, skill] = await Promise.all([
-    readFile(new URL('../../_refs/sdlc/architecture.md', import.meta.url), 'utf8'),
-    readFile(new URL('../../skills/shared/sdlc/architecture.md', import.meta.url), 'utf8'),
+    readFile(new URL('../../_refs/adlc/architecture.md', import.meta.url), 'utf8'),
+    readFile(new URL('../../skills/shared/adlc/architecture.md', import.meta.url), 'utf8'),
   ]);
   for (const pattern of [
     /approved spec.*approved architecture.*approved plan/is,
@@ -1369,11 +1369,11 @@ test('canonical architecture reference states lean ownership and lifecycle bound
   }
 });
 
-test('canonical SDLC producers and consumers preserve the conditional architecture handoff', async () => {
+test('canonical ADLC producers and consumers preserve the conditional architecture handoff', async () => {
   const [spec, plan, executePlan, testContext, review, ship, shipContext] = await Promise.all([
-    readFile(new URL('../../skills/shared/sdlc/02-spec.md', import.meta.url), 'utf8'),
-    readFile(new URL('../../skills/shared/sdlc/03-plan.md', import.meta.url), 'utf8'),
-    readFile(new URL('../../skills/shared/sdlc/04-execute-plan.md', import.meta.url), 'utf8'),
+    readFile(new URL('../../skills/shared/adlc/02-spec.md', import.meta.url), 'utf8'),
+    readFile(new URL('../../skills/shared/adlc/03-plan.md', import.meta.url), 'utf8'),
+    readFile(new URL('../../skills/shared/adlc/04-execute-plan.md', import.meta.url), 'utf8'),
     readFile(new URL('../../_refs/shared/test-context.md', import.meta.url), 'utf8'),
     readFile(new URL('../../skills/shared/workflow/review.md', import.meta.url), 'utf8'),
     readFile(new URL('../../skills/shared/workflow/ship.md', import.meta.url), 'utf8'),
@@ -1421,7 +1421,7 @@ test('architecture and delegated execution each exist once at the skill ceiling'
   assert.equal(sources.length, 25);
   assert.ok(sources.length <= 25);
   assert.equal(architectureSources.length, 1);
-  assert.equal(architectureSources[0].file.replaceAll('\\', '/'), 'shared/sdlc/architecture.md');
+  assert.equal(architectureSources[0].file.replaceAll('\\', '/'), 'shared/adlc/architecture.md');
   assert.equal(delegatedSources.length, 1);
   assert.equal(delegatedSources[0].file.replaceAll('\\', '/'), 'orchestration/subagent-driven-development.md');
 });
@@ -1465,7 +1465,7 @@ test('architecture authority requires approval of the reviewed draft or an archi
 });
 
 test('the approved plan dispatch table hands documentation work to the registered executor', async () => {
-  const source = await readFile(new URL('../../skills/shared/sdlc/04-execute-plan.md', import.meta.url));
+  const source = await readFile(new URL('../../skills/shared/adlc/04-execute-plan.md', import.meta.url));
   const section = source.split('Dispatch by detected track:')[1].split('### 6.')[0];
   const docs = systemRegistry.tracks.find(track => track.id === 'documentation');
   assert.ok(section.includes('- documentation -> `' + docs.executor + '`'));

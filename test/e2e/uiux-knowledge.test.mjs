@@ -280,7 +280,9 @@ test('UI/UX preserves the recorded inventory with the approved cleanup and Conte
   const paths = baseline.trim().split('\n').filter((file) => file.endsWith('.md'));
   assert.equal(paths.length, 23, 'the historical UI/UX upgrade added no public skill');
   const currentPaths = pack.sourceSkills.map(({ path: skillPath }) => path.relative(fileURLToPath(root), skillPath).replaceAll('\\', '/'));
-  assert.deepEqual(currentPaths.sort(), [...paths, 'skills/shared/workflow/cleanup.md', 'skills/tracks/content/sdcorejs-content.md'].sort());
+  const migrated = paths.map(file => file.replace(/^skills\/shared\/[^/]+\/(?=(?:0[1-4]-|architecture\.md$))/u, 'skills/shared/adlc/'));
+  assert.equal(migrated.filter(file => file.startsWith('skills/shared/adlc/')).length, 5);
+  assert.deepEqual(currentPaths.sort(), [...migrated, 'skills/shared/workflow/cleanup.md', 'skills/tracks/content/sdcorejs-content.md'].sort());
   const approval = JSON.parse(await readFile(new URL('.sdcorejs/approvals/sdcorejs-cleanup-ceiling-change.json', root), 'utf8'));
   verifyApprovedArtifact(approval);
   const authorization = JSON.parse(approval.body);
