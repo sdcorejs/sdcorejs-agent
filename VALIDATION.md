@@ -1250,5 +1250,5 @@ selected source bytes, not actual token use or live recall.
 
 | Measure | Baseline | Current working tree |
 |---|---:|---:|
-| Aggregate just-in-time scenario bytes | 514,603 | 736,937 |
-| Total measured communication bytes | 577,334 | 786,828 |
+| Aggregate just-in-time scenario bytes | 514,603 | 736,868 |
+| Total measured communication bytes | 577,334 | 786,759 |

@@ -358,3 +358,22 @@ test('an ignored destination cannot produce a shared note, notice or Git receipt
   assert.equal(git('rev-parse','HEAD'),head);
   await assert.rejects(readFile(join(root,'.sdcorejs/memories')),{code:'ENOENT'});
 });
+
+test('terminal closure requires a bound receipt even for a known path with matching worktree bytes',async t=>{
+  const {root,run,git}=await terminalProject(t);
+  const {receipts}=run({candidates:[note]});
+  const [{path}]=receipts, file=join(root,path), original=await readFile(file);
+  const command=fileURLToPath(new URL('../../_refs/shared/artifact-lifecycle.mjs',import.meta.url));
+  const check=rows=>spawnSync(process.execPath,[command,'--mode','commit','--owned-shared',path,
+    ...(rows ? ['--memory-receipts-stdin'] : [])],{cwd:root,encoding:'utf8',input:JSON.stringify(rows)});
+  assert.equal(check(receipts).status,0);
+  await writeFile(file,'Different staged content.\n');
+  git('add','--',path);
+  await writeFile(file,original);
+  const tree=git('write-tree');
+  assert.notEqual(check().status,0);
+  assert.notEqual(check([{...receipts[0],checkout_hash:undefined}]).status,0);
+  assert.notEqual(check(receipts).status,0);
+  assert.equal(git('write-tree'),tree);
+  assert.deepEqual(await readFile(file),original);
+});

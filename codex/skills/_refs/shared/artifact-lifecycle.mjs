@@ -1408,8 +1408,9 @@ async function readMemoryReceipts(paths) {
   }
   let rows;
   try { rows = JSON.parse(raw); } catch { throw new Error('invalid memory receipts'); }
-  const expected = new Set(paths.filter(isMemoryPath));
+  const expected = new Set(paths.map(normalizePath).filter(isMemoryPath));
   if (!Array.isArray(rows) || rows.some(row => !row || row.read_back!==true ||
+      !/^sha256:[a-f0-9]{64}$/u.test(row.checkout_hash) || !row.repository_id ||
       !isSafeArtifactPath(row.path) || !expected.delete(row.path) ||
       !(row.deleted===true ? row.content_hash==='absent' : /^sha256:[a-f0-9]{64}$/u.test(row.content_hash))) ||
       expected.size) throw new Error('memory receipt mismatch');
@@ -1418,13 +1419,17 @@ async function readMemoryReceipts(paths) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
+  const owned=args['owned-shared'] ?? [];
+  if (owned.some(name=>isMemoryPath(normalizePath(name))) && !args['memory-receipts-stdin']) {
+    throw new Error('Shared memory requires verified receipts on --memory-receipts-stdin.');
+  }
   const result = await buildArtifactClosure({
     root: args.root,
     changeRef: args['change-ref'],
     owner: args.owner,
     mode: args.mode ?? 'commit',
-    ownedSharedPaths: args['owned-shared'] ?? [],
-    artifactContext: args['memory-receipts-stdin'] ? await readMemoryReceipts(args['owned-shared'] ?? []) : undefined,
+    ownedSharedPaths: owned,
+    artifactContext: args['memory-receipts-stdin'] ? await readMemoryReceipts(owned) : undefined,
   });
   process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
   if (result.sdcorejs_artifacts.closure_result !== 'complete') process.exitCode = 2;
