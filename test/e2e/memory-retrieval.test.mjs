@@ -107,3 +107,18 @@ test('one-letter syllables remain searchable without ranking English filler abov
   assert.deepEqual(await find('This is an unrelated phrase','FIX-35'),[]);
   assert.deepEqual(await find('o','FIX-35'),[]);
 });
+
+test('filler in a question does not displace the exact accented or unaccented topic',async t=>{
+  const {write,find}=await fixture(t);
+  for (const [i,heading] of ['Thuế','Biên nhận','Biểu phí'].entries()) {
+    await write('a'+i+'.md','name: '+heading+' là gì\ndescription: Is it applicable here?');
+  }
+  await write('z.md','name: Ký số');
+  for (const query of ['Ký số là gì?','Ky so la gi?','Is it Ký số?','Is it ky so?']) {
+    assert.deepEqual(await find(query,'FIX-60'),['z.md'],query);
+  }
+  assert.deepEqual(await find('là gì?'),[]);
+  await write('red.md','name: Tô đỏ');
+  assert.deepEqual(await find('Tô đỏ'),['red.md']);
+  assert.deepEqual(await find('to do'),['red.md']);
+});
