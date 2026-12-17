@@ -111,3 +111,21 @@ test('case-only file rename refreshes the descriptor even when Git reports ident
   assert.equal(git('status','--porcelain'),'');
   assert.equal((await lookup())[0].status,'needs-recheck');
 });
+
+test('a correction only to the source path in evidence stays case-sensitive and reversible',async t=>{
+  const {terminalProject}=await import('./fixtures/project-memory.mjs');
+  const {root,git,run,commit}=await terminalProject(t);
+  const original={...note,evidence:'src/check.mjs runs the fixture.'};
+  const updated={...original,evidence:'src/Check.mjs runs the fixture.'};
+  const {path}=run({candidates:[original]}).receipts[0];
+  commit(path);
+  const previous=await readFile(join(root,path));
+  const response=run({candidates:[updated]},{task_id:'FIX-34'});
+  assert.deepEqual(response.receipts.map(i=>i.path),[path]);
+  assert.match(response.memory_notice,/Updated/);
+  assert.ok((await readFile(join(root,path),'utf8')).includes(updated.evidence));
+  const undo=run({resume:response.resume,reply:{action:'drop',index:1}},{task_id:'FIX-34'});
+  assert.deepEqual(undo.receipts,[]);
+  assert.deepEqual(await readFile(join(root,path)),previous);
+  assert.equal(git('status','--porcelain'),'');
+});

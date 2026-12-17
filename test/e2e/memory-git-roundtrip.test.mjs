@@ -203,3 +203,16 @@ test('receipt refresh after external commit counts only a removal and keeps unre
   assert.equal(clean.memory_notice,'');
   assert.equal(git('status','--porcelain'),'?? unrelated.txt');
 });
+
+test('a partial external commit requests new verification of the pending sibling before a reply',async t=>{
+  const {git,run,invoke,commit}=await terminalProject(t);
+  const {resume}=run({candidates:[note,{...note,kind:'decision',name:'Labels',description:'Print two labels.'}]});
+  commit(resume[0].path);
+  const before=git('status','--porcelain','-uall');
+  const child=invoke({resume,reply:{...edit,index:2}});
+  assert.equal(child.status,1);
+  assert.match(child.stderr,/revision.*recheck/i);
+  assert.equal(child.stdout,'');
+  assert.equal(git('status','--porcelain','-uall'),before);
+  assert.equal(git('diff','--cached','--name-only'),'');
+});

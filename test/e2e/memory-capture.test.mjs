@@ -187,3 +187,52 @@ test('quoted, short and labeled sensitive text stays out of notes, Git and all c
     assert.equal(screenStagedChanges(root).status,'blocked');
   }
 });
+
+test('an intent-to-add index entry cannot be silently dropped',async t=>{
+  const {terminalProject}=await import('./fixtures/project-memory.mjs');
+  const {root,git,run,invoke}=await terminalProject(t);
+  const {resume}=run({candidates:[note]});
+  const [{path}]=resume;
+  git('add','--intent-to-add','--',path);
+  const bytes=await readFile(join(root,path)),index=git('ls-files','--stage');
+  const result=invoke({resume,reply:{action:'drop',index:1}});
+  assert.notEqual(result.status,0);
+  assert.match(result.stderr,/staged/);
+  assert.deepEqual(await readFile(join(root,path)),bytes);
+  assert.equal(git('ls-files','--stage'),index);
+});
+
+test('a user mode change survives replies even when content is identical', {skip:process.platform==='win32'},async t=>{
+  const {terminalProject}=await import('./fixtures/project-memory.mjs');
+  const {chmod,stat}=await import('node:fs/promises');
+  const {root,run,invoke,commit,git}=await terminalProject(t);
+  const {resume}=run({candidates:[note]});
+  const [{path}]=resume;
+  commit(path);
+  const file=join(root,path),bytes=await readFile(file);
+  await chmod(file,0o755);
+  const summary=git('diff','--summary');
+  for(const action of ['edit','drop']){
+    const child=invoke({resume,reply:{action,index:1,description:'The fixture uses UTC.'}});
+    assert.equal(child.status,1);
+    assert.equal((await stat(file)).mode & 0o777,0o755);
+    assert.deepEqual(await readFile(file),bytes);
+    assert.equal(git('diff','--summary'),summary);
+  }
+});
+
+test('closure rejects an executable bit staged over the exact same blob',async t=>{
+  const {terminalProject}=await import('./fixtures/project-memory.mjs');
+  const {root,run,git}=await terminalProject(t);
+  const {receipts}=run({candidates:[note]});
+  const [{path}]=receipts;
+  git('add','--chmod=+x','--',path);
+  const index=git('write-tree');
+  assert.match(git('ls-files','--stage','--',path),/^100755 /);
+  const close=async()=> (await buildArtifactClosure({root,ownedSharedPaths:[path],
+    artifactContext:{shared_owned:receipts}})).sdcorejs_artifacts;
+  assert.equal((await close()).closure_result,'incomplete');
+  assert.equal(git('write-tree'),index);
+  git('add','--chmod=-x','--',path);
+  assert.equal((await close()).closure_result,'complete');
+});

@@ -94,3 +94,16 @@ test('filter foreign Markdown and JSON before ranking in both the API and the in
   assert.deepEqual(api.memory_policy.checks.map(i=>i.status),['needs-recheck','fresh']);
   assert.deepEqual(cli.memory_policy.checks.map(i=>i.usable),[false,false]);
 });
+
+test('one-letter syllables remain searchable without ranking English filler above the right note',async t=>{
+  const {write,find}=await fixture(t);
+  await write('vehicle.md','name: Ô tô');
+  await write('sign.md','description: Ký số');
+  for (const n of [1,2,3]) await write('other'+n+'.md','name: This is an example');
+  for (const q of ['Ô tô','o to','O TO'.normalize('NFD')]) {
+    assert.deepEqual(await find(q,'FIX-35'),['vehicle.md']);
+  }
+  assert.deepEqual(await find('Is an update to Ký số needed?','FIX-35'),['sign.md']);
+  assert.deepEqual(await find('This is an unrelated phrase','FIX-35'),[]);
+  assert.deepEqual(await find('o','FIX-35'),[]);
+});

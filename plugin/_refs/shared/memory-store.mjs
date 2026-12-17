@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { randomUUID } from 'node:crypto';
-import { lstat, mkdir, readdir, readFile, realpath, rename, unlink, writeFile } from 'node:fs/promises';
+import { chmod, lstat, mkdir, readdir, readFile, realpath, rename, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { digest, isMemoryOwner, memoryModes, planMemoryCapture } from './memory-policy.mjs';
 import { committedNote, memoryRevision, stagedMemory, StagedMemoryError } from './memory-git.mjs';
@@ -65,9 +65,15 @@ export async function applyMemoryChange({root,path,expected_existing:expected,co
   if (content !== null && (typeof content !== 'string' || Buffer.byteLength(content) > 65536 ||
       sensitiveKinds(content,{customerNames:context.customer_names}).length)) throw new Error('unsafe memory content');
   const revision = await memoryRevision(base,context.repository_id);
+  const file = join(base,path);
+  const originalMode = (await maybe(file))?.mode;
   const verify = async () => {
     const prior = await readMemoryFile(base,path);
     if ((prior === null ? 'absent' : digest(prior)) !== expected) throw new Error('memory changed since review');
+    const currentMode = (await maybe(file))?.mode;
+    if (currentMode !== originalMode || (priorReceipt?.mode !== undefined && currentMode !== priorReceipt.mode)) {
+      throw new Error('memory file mode changed since review');
+    }
     if (await stagedMemory(base,path)) throw new StagedMemoryError();
     return prior;
   };
@@ -82,7 +88,6 @@ export async function applyMemoryChange({root,path,expected_existing:expected,co
         undoDeletion.previous_hash === baseHash && committed === content)) {
     throw new Error('a project note was removed outside this task');
   }
-  const file = join(base,path);
   if (before === null) {
     if (content === null) throw new Error('missing project memory');
     await directory(base,path.slice(0,path.lastIndexOf('/')),true);
@@ -95,13 +100,15 @@ export async function applyMemoryChange({root,path,expected_existing:expected,co
     const temporary = file+'.'+randomUUID()+'.tmp';
     await writeFile(temporary,content,{flag:'wx',mode:0o600});
     try {
+      if (process.platform!=='win32') await chmod(temporary,originalMode & 0o777);
       await verify();
       await rename(temporary,file);
     } finally { await unlink(temporary).catch(()=>{}); }
   }
   if (await readMemoryFile(base,path) !== content) throw new Error('memory read-back failed');
   const {repository_id,task_id,thread_id,worktree_id} = context;
-  return {before,receipt:{path,base_hash:baseHash,...(content === null ? {deleted:true,previous_hash:baseHash} : {}),content_hash:content === null ? 'absent' : digest(content),
+  const mode=(await maybe(file))?.mode;
+  return {before,receipt:{path,mode,base_hash:baseHash,...(content === null ? {deleted:true,previous_hash:baseHash} : {}),content_hash:content === null ? 'absent' : digest(content),
     repository_id,task_id,thread_id,worktree_id,source_revision:revision,read_back:true}};
 }
 
