@@ -236,3 +236,36 @@ test('closure rejects an executable bit staged over the exact same blob',async t
   git('add','--chmod=-x','--',path);
   assert.equal((await close()).closure_result,'complete');
 });
+
+test('a post-commit worktree mode change cannot pass closure with old proof', {skip:process.platform==='win32'},async t=>{
+  const {terminalProject}=await import('./fixtures/project-memory.mjs');
+  const {chmod}=await import('node:fs/promises');
+  const {root,commit,run,git}=await terminalProject(t);
+  const {receipts}=run({candidates:[note]});
+  const [{path}]=receipts;
+  commit(path);
+  await chmod(join(root,path),0o755);
+  const change=git('diff','--summary');
+  const result=await buildArtifactClosure({root,ownedSharedPaths:[path],artifactContext:{shared_owned:receipts}});
+  assert.equal(result.sdcorejs_artifacts.closure_result,'incomplete');
+  assert.equal(git('diff','--summary'),change);
+});
+
+test('a mode-only commit does not confer ownership over a different worktree mode',async t=>{
+  const {terminalProject}=await import('./fixtures/project-memory.mjs');
+  const {root,git,run,invoke}=await terminalProject(t);
+  const {resume}=run({candidates:[note]});
+  const [{path}]=resume;
+  const before=await readFile(join(root,path));
+  git('add','--chmod=+x','--',path);
+  git('commit','-qm','mode changed only in the index');
+  const head=git('rev-parse','HEAD');
+  assert.match(git('ls-tree','HEAD','--',path),/^100755 /);
+  for (const action of ['drop','edit']){
+    const child=invoke({resume,reply:{action,index:1,description:'Do not apply.'}});
+    assert.notEqual(child.status,0);
+    assert.equal(child.stdout,'');
+    assert.equal(git('rev-parse','HEAD'),head);
+    assert.deepEqual(await readFile(join(root,path)),before);
+  }
+});
