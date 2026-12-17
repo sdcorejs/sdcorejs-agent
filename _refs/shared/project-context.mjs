@@ -717,8 +717,8 @@ const GENERIC_TERMS = new Set([
 ]);
 
 const GENERIC_PAIRS = new Set([
-  'is a','is an','it is','as a','as an','of a','of an','to a','to an','in a','in an',
-  'at a','at an','by a','on a','on an','to be','to do','if a','if an','be a','be an',
+  'is a','is an','is it','it is','la gi','as a','as an','of a','of an','to a','to an','in a','in an',
+  'at a','at an','by a','on a','on an','to be','if a','if an','be a','be an',
 ]);
 
 function memoryTerms(value) {
@@ -766,6 +766,11 @@ async function scoreMemory(absolute, relative, query, ticket, owner) {
     if (Array.isArray(scope?.[field])) for (const item of scope[field]) add(item, 5);
   }
   for (const value of [meta.name, meta.applies_to, meta.concept_id]) add(value, 5);
+  // An exact short topic outranks the same syllables inside a longer heading.
+  const title = memoryTerms(meta.name);
+  if (title.length===1 && title[0].includes(' ') && meta.name.trim().split(/\s+/u).length===2) {
+    terms.set(title[0],6);
+  }
   if (!json) {
     for (const value of extractFrontmatterList(head, 'applies_to')) add(value, 5);
     add(head.match(/^#{1,3}[ \t]+(.+)$/mu)?.[1], 4);

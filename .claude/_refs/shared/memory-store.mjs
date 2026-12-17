@@ -78,7 +78,7 @@ export async function applyMemoryChange({root,path,expected_existing:expected,co
     return prior;
   };
   const before = await verify();
-  const committed = await committedNote(base,revision,path);
+  const committed = await committedNote(base,revision,path,originalMode);
   const baseHash = committed === null ? 'absent' : digest(committed);
   if (priorReceipt && ![priorReceipt.content_hash, priorReceipt.base_hash, priorReceipt.original_hash].includes(baseHash)) {
     throw new Error('committed memory changed since review');

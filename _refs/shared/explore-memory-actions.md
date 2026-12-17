@@ -10,6 +10,13 @@ AGENTS.md, or access an assistant's private memory.
 
 ## Guarded capture
 
+For a short fix, distinguish the requested code change from a reusable
+team correction. Read the original request again before the last test.
+If it specifies a non-obvious shared prerequisite and explains why, the
+prerequisite is the candidate. Verify it, run the terminal helper below
+and reserve its notice for the final response. A summary of the patch
+or a restatement of an assertion is not a reusable project fact.
+
 The sequential or integration owner collects possible facts during implementation. Before
 verification, after documentation, run `memories-write-approved` once, including
 direct fixes and debug repairs. Use `captureProjectMemories` in `_refs/shared/memory-session.mjs` from the
