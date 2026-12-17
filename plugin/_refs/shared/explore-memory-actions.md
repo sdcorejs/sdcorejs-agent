@@ -105,13 +105,13 @@ synchronous subprocesses. Populate the following fields from current evidence.
   `reason`, `usage`, `source`, `evidence`, `confirmed_at` (YYYY-MM-DD) and
   `recheck`. For a file use `file:<relative path>#<64 hex SHA-256>`.
 - The first JSON line is private runtime evidence. Preserve its `receipts`
-  in the conversation only for Git, including any reversals. Copy the following Markdown into the final answer
+  in the conversation only for Git. These cover pending changes, including
+  reversals. Copy the following Markdown into the final answer
   with its `### 📝` heading, blockquotes, numbered links, reasons, reply hint
   and first-use opt-out intact. Translate the text. Never collapse it to a
   bullet. If the Markdown is empty, say nothing about memory.
 - For a terminal reply, run the same command with the same `context`,
-  `resume` set to the previous result's `resume` array of still-visible items
-  and `reply` holding the user's
+  the last result's `resume` and `reversals` arrays unchanged, and `reply` holding the user's
   edit, drop or add action. Omit `candidates`. For a confirmed suggestion use
   an explicit user addition. Never source receipts from files or ticket text.
   After every edit, drop or add, immediately rerun the affected checks.
@@ -124,12 +124,16 @@ synchronous subprocesses. Populate the following fields from current evidence.
 Run `const session = await captureProjectMemories({root,context,candidates,labels})`
 in the trusted owner runtime. Keep the live handle and exact preimages private.
 Call `session.view()` for `memory_notice`, `receipts`, `blocked` and `rerun`.
+The reply list preserves numbering across commits. Never use it as Git proof.
+The view is a snapshot. After external Git changes call `await session.refresh()`
+to verify the files, owner, index and committed bytes again. Use only the returned
+`receipts` for Git. Count each pending edit or removal once.
 Use `memory-notification.mjs` with localized labels, summaries, reasons,
 reply examples and disable hint. Render once per task, after results and
 warnings, before any commit choice. No extra prompt when empty. Number saved
 items 1–3 and unsaved suggestions G1 onward. On a native choice use
 `session.beforeChoice({publish,choose,label})`. Await publication and include
-the note count in the choice label. If no commit, pass `skipCommit: true`.
+the note count in the choice label. If no commit, call `await session.refresh({skipCommit:true})`.
 A block must never disappear in compact mode. Report any refused sensitive
 capture by category only. Include only user-facing text in the projection.
 

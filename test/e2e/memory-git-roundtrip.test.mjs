@@ -158,3 +158,48 @@ test('a user-staged update is preserved even if the file still has the exact rev
   assert.equal(git('write-tree'),index);
   assert.deepEqual(await readFile(file),bytes);
 });
+
+test('terminal turns retain only current receipts and carry a verified removal across another edit',async t=>{
+  const {git,run,invoke,commit,root}=await terminalProject(t);
+  const second={...note,kind:'decision',name:'Barcode format',description:'Include a check digit.'};
+  const first=run({candidates:[note,second]});
+  const [one,two]=first.receipts;
+  const head=commit(one.path,two.path);
+  const deleted=run({resume:first.resume,reply:drop});
+  assert.deepEqual(deleted.receipts.map(r=>r.path),[one.path]);
+  assert.deepEqual(deleted.resume.map(r=>r.path),[two.path]);
+  const input={resume:deleted.resume,reversals:deleted.reversals,reply:{...edit,description:'Validate the barcode digit.'}};
+  for (const invalid of [{task_id:'other'},{previous_hash:digest('unrelated')},{path:two.path}]) {
+    assert.notEqual(invoke({...input,reversals:[{...deleted.reversals[0],...invalid}]}).status,0);
+    assert.equal(git('diff','--name-only'),one.path);
+  }
+  const updated=run(input);
+  assert.deepEqual(updated.receipts.map(r=>r.path).sort(),[one.path,two.path].sort());
+  assert.ok(updated.receipts.every(r=>r.source_revision===head));
+  const check=await closure(root,updated.receipts);
+  assert.equal(check.closure_result,'complete');
+  assert.deepEqual(check.included_paths.sort(),[one.path,two.path].sort());
+  commit(...check.included_paths);
+  assert.equal(git('ls-tree','--name-only','HEAD','--',one.path),'');
+  assert.match(git('show','HEAD:'+two.path),/Validate the barcode digit/);
+  assert.equal(git('status','--porcelain'),'');
+});
+
+test('receipt refresh after external commit counts only a removal and keeps unrelated edits intact',async t=>{
+  const {root,git,commit}=await terminalProject(t);
+  const s=await captureProjectMemories({root,context:{...context,source_revision:git('rev-parse','HEAD')},candidates:[note]});
+  const [{path}]=s.view().receipts;
+  commit(path);
+  assert.equal((await s.refresh({skipCommit:true})).receipts.length,0);
+  await writeFile(join(root,'unrelated.txt'),'pending');
+  const result=await s.reply(drop);
+  assert.equal(result.receipts.length,1);
+  assert.match(s.view({skipCommit:true}).memory_notice,/Uncommitted notes — 1/);
+  assert.match(await s.beforeChoice({publish:async()=>{},choose:v=>v,label:'Commit'}),/included — 1/);
+  commit(path);
+  const clean=await s.refresh({skipCommit:true});
+  assert.deepEqual(clean.receipts,[]);
+  assert.deepEqual(clean.reversals,[]);
+  assert.equal(clean.memory_notice,'');
+  assert.equal(git('status','--porcelain'),'?? unrelated.txt');
+});

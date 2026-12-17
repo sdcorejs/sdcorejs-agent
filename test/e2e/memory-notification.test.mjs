@@ -202,11 +202,78 @@ test('a post-commit reversal remains Git evidence and the next terminal turn res
   git('add','--',...s.view().receipts.map(row=>row.path));
   git('commit','-qm','two notes');
   const result=await s.reply({action:'drop',index:1});
-  assert.equal(result.receipts.length,2);
+  // The committed sibling is still editable, but cannot be offered to Git again.
+  assert.equal(result.receipts.length,1);
   assert.equal(result.resume.length,1);
-  assert.ok(result.receipts[1].deleted);
-  const resumed=await start(root,[],{resume:result.resume});
+  assert.ok(result.receipts[0].deleted);
+  assert.deepEqual(result.reversals,result.receipts);
+  assert.notEqual(result.resume[0].path,result.receipts[0].path);
+  const resumed=await start(root,[],{resume:result.resume,reversals:result.reversals});
   const next=await resumed.reply({action:'edit',index:1,description:'A validated check digit.'});
   assert.match(next.memory_notice,/validated check digit/);
   assert.equal(next.resume[0].path,result.resume[0].path);
+  assert.equal(next.receipts.length,2);
+  assert.deepEqual(next.receipts[1],result.receipts[0]);
+  assert.ok(next.receipts.every(row=>row.source_revision===git('rev-parse','HEAD')));
+});
+
+test('pending counts use only verified changes after commit, including the last removal',async t=>{
+  const {root,git}=await project(t);
+  const s=await start(root,[note,extra]);
+  const initial=s.view().receipts;
+  const commit=()=>{
+    git('add','--',...initial.map(i=>i.path));
+    git('commit','-qm','fixture');
+  };
+  const label=()=>s.beforeChoice({publish:async()=>{},choose:value=>value,label:'Commit'});
+  assert.match(await label(),/included — 2/);
+  commit();
+  assert.equal(await label(),'Commit');
+  assert.deepEqual(s.view().receipts,[]);
+  const changed=await s.reply({action:'edit',index:2,description:'Labels carry a check digit.'});
+  assert.equal(changed.resume.length,2);
+  assert.deepEqual(changed.receipts.map(r=>r.path),[initial[1].path]);
+  assert.equal(changed.receipts[0].source_revision,git('rev-parse','HEAD'));
+  assert.deepEqual(git('diff','--name-only'),initial[1].path);
+  assert.match(await label(),/included — 1/);
+  assert.match(s.view({skipCommit:true}).memory_notice,/Uncommitted notes — 1/);
+  commit();
+  await s.reply({action:'drop',index:2});
+  await s.reply({action:'drop',index:1});
+  assert.match(await label(),/included — 2/);
+  assert.equal(s.view().resume.length,0);
+  assert.ok(s.view().receipts.every(r=>r.deleted));
+  assert.match(s.view({skipCommit:true}).memory_notice,/Uncommitted notes — 2/);
+  await writeFile(join(root,initial[0].path),'another change');
+  await assert.rejects(label(),/changed/);
+});
+
+test('a reply can correct case-sensitive identifiers without emitting phantom edits',async t=>{
+  const {root,git}=await project(t);
+  const s=await start(root,[{...note,description:'Use check.mjs.'}]);
+  const [{path}]=s.view().receipts;
+  git('add','--',path); git('commit','-qm','first');
+  const noChange=await s.reply({action:'edit',index:1,description:'Use check.mjs.'});
+  assert.deepEqual(noChange.receipts,[]);
+  assert.equal(noChange.working_tree_only,false);
+  assert.equal(git('status','--porcelain'),'');
+  const out=await s.reply({action:'edit',index:1,description:'Use Check.mjs.'});
+  assert.equal(out.working_tree_only,true);
+  assert.equal(out.receipts.length,1);
+  assert.match(await readFile(join(root,path),'utf8'),/Use Check\.mjs/);
+});
+
+test('a first confirmed suggestion carries the opt-out hint and a duplicate add cannot break resume',async t=>{
+  const {root,git}=await project(t);
+  const s=await start(root,[{...note,source:'inference'}]);
+  const first=await s.reply({action:'save',index:1});
+  assert.match(first.memory_notice,/disable memory/);
+  const [{path}]=first.receipts;
+  git('add','--',path);git('commit','-qm','first');
+  await assert.rejects(s.reply({action:'add',candidate:{...note,description:'Updated fixture requirement.'}}),/edit/);
+  assert.equal(git('status','--porcelain'),'');
+  assert.equal(s.view().resume.length,1);
+  const undo=await s.reply({action:'drop',index:1});
+  assert.equal(undo.receipts.length,1);
+  assert.ok(undo.receipts[0].deleted);
 });

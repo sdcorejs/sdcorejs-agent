@@ -1,4 +1,4 @@
-import { committedNote, memoryRevision, StagedMemoryError } from './memory-git.mjs';
+import { committedNote, matchesMemoryIndex, memoryRevision, StagedMemoryError } from './memory-git.mjs';
 import { lstat, realpath } from 'node:fs/promises';
 import { digest, isMemoryOwner, memoryHeader, planMemoryCapture } from './memory-policy.mjs';
 import { applyMemoryChange, memoryInventory, memoryMode, readMemoryFile } from './memory-store.mjs';
@@ -10,7 +10,7 @@ const projection = item => ({status:item.status,path:item.receipt.path,
   description:item.note.description,reason:item.note.reason});
 
 /** Single-task owner. Keep this handle in the conversation, never in a file or portable handoff. */
-export async function captureProjectMemories({root,context,candidates=[],labels={},resume=[],reminder}) {
+export async function captureProjectMemories({root,context,candidates=[],labels={},resume=[],reversals:previous=[],reminder}) {
   root=await realpath(root);
   context=structuredClone(context ?? {});
   const saved=[], suggestions=[], blocked=[], reversals=[];
@@ -20,13 +20,14 @@ export async function captureProjectMemories({root,context,candidates=[],labels=
   context.has_workspace=enabled && await lstat(root+'/.sdcorejs').then(stat=>stat.isDirectory(),()=>false);
   const start=context.has_workspace ? await memoryRevision(root,context.repository_id) : null;
   const existing=enabled && (candidates.length || reminder) ? await memoryInventory(root) : [];
-  const first=existing.length===0;
+  let first=existing.length===0 && saved.length===0 && !resume.length;
   // Reconstruct only a caller-retained receipt and the original committed
   // bytes it identifies. A note on its own can never be used as a receipt.
-  if (!Array.isArray(resume) || resume.length>3 || (resume.length && (candidates.length || !start))) {
+  if (!Array.isArray(resume) || !Array.isArray(previous) || resume.length>3 || previous.length>3 ||
+      ((resume.length || previous.length) && (candidates.length || !start))) {
     throw new Error('invalid memory handoff');
   }
-  for (const receipt of resume) {
+  for (const receipt of structuredClone(resume)) {
     if (!['repository_id','thread_id','task_id','worktree_id'].every(key=>context[key]===receipt[key]) ||
         receipt.read_back!==true || !/^[a-f0-9]{40,64}$/u.test(receipt.original_revision) ||
         !/^\.sdcorejs\/memories\/[a-z0-9-]+\/[a-f0-9]{24}\.md$/u.test(receipt.path) ||
@@ -40,15 +41,56 @@ export async function captureProjectMemories({root,context,candidates=[],labels=
     if ((before===null?'absent':digest(before))!==receipt.original_hash) throw new Error('unverified preimage');
     saved.push({before,note,status:before===null?'new':'update',receipt});
   }
-  let changed=false, workingTree=false, undo, initial=true, maintenance=false;
-  const view = ({skipCommit=false}={}) => ({
-    memory_notice:renderMemoryNotice({saved:saved.map(projection),suggestions,labels,first:first && initial,
-      working_tree_only:workingTree,maintenance:initial && maintenance,undo,pending:skipCommit ? saved.length : 0}),
-    resume:saved.map(item=>({...item.receipt})),
+  for (const receipt of structuredClone(previous)) {
+    if (!['repository_id','thread_id','task_id','worktree_id'].every(key=>context[key]===receipt?.[key]) ||
+        receipt.read_back!==true || !/^\.sdcorejs\/memories\/[a-z0-9-]+\/[a-f0-9]{24}\.md$/u.test(receipt.path) ||
+        saved.some(item=>item.receipt.path===receipt.path) || reversals.some(r=>r.path===receipt.path) ||
+        (receipt.deleted && (receipt.content_hash!=='absent' || receipt.previous_hash!==receipt.base_hash))) {
+      throw new Error('invalid memory reversal');
+    }
+    reversals.push(receipt);
+  }
 
-    receipts:[...saved.map(item=>item.receipt),...reversals].map(receipt=>({...receipt})), blocked:[...blocked], working_tree_only:workingTree,
-    rerun:changed ? [...gates] : [],
-  });
+  let changed=false, workingTree=false, undo, initial=true, maintenance=false;
+  const records=()=>[...saved.map(item=>item.receipt),...reversals];
+  const pending=()=>records().filter(r=>r.content_hash!==r.base_hash);
+  const hash=bytes=>bytes===null ? 'absent' : digest(bytes);
+
+  // Keep reply numbers stable. Git evidence and counts cover only the current diff.
+  function view({skipCommit=false}={}) {
+    const receipts=pending().map(r=>({...r}));
+    return {
+      memory_notice:renderMemoryNotice({saved:saved.map(projection),suggestions,labels,first,
+        working_tree_only:workingTree,maintenance:initial && maintenance,undo,pending:skipCommit ? receipts.length : 0}),
+      resume:saved.map(item=>({...item.receipt})),
+      reversals:reversals.filter(r=>r.content_hash!==r.base_hash).map(r=>({...r})),
+      receipts,blocked:[...blocked],working_tree_only:workingTree,
+      rerun:changed ? [...gates] : [],
+    };
+  }
+
+  async function refresh(options) {
+    if (enabled && await memoryMode(root)!==mode) throw new Error('memory policy changed');
+    if (!records().length) return view(options);
+    const revision=await memoryRevision(root,context.repository_id);
+    for (const receipt of records()) {
+      const content=await readMemoryFile(root,receipt.path);
+      if (hash(content)!==receipt.content_hash) throw new Error('memory changed since review');
+      if (!await matchesMemoryIndex(root,receipt.path,receipt)) throw new StagedMemoryError();
+      const base=hash(await committedNote(root,revision,receipt.path));
+      if (base!==receipt.base_hash && base!==receipt.content_hash) throw new Error('committed memory changed since review');
+      if (revision!==receipt.source_revision) {
+        if (base!==receipt.content_hash) throw new Error('stale memory evidence requires a new review');
+        receipt.base_hash=base;
+      }
+    }
+    if (!pending().length) {
+      workingTree=false;
+      changed=false;
+      undo=undefined;
+    }
+    return view(options);
+  }
 
   async function persist(decision,inputs,priorReceipt) {
     const {write,candidate}=decision;
@@ -79,6 +121,8 @@ export async function captureProjectMemories({root,context,candidates=[],labels=
     maintenance=reminder(context.repository_id, existing.length+saved.filter(item=>item.status==='new').length);
   }
 
+  if (resume.length || previous.length) await refresh();
+
   async function reply({action,index,description,candidate}) {
     if (!enabled || await memoryMode(root)!==mode || !context.has_workspace) throw new Error('capture unavailable');
     const position=Number.isSafeInteger(index) ? index-1 : -1;
@@ -87,14 +131,17 @@ export async function captureProjectMemories({root,context,candidates=[],labels=
         (['edit','drop'].includes(action) && !item) || (action==='save' && !suggestions[position])) {
       throw new Error('unknown memory reply');
     }
+    await refresh();
     initial=false;
+    first=false;
     undo=undefined;
-    const revision=await memoryRevision(root,context.repository_id);
-    workingTree=start!==null && revision!==(item?.receipt.original_revision ?? start);
-    if (workingTree) context.source_revision=revision;
+    workingTree=false;
+    changed=false;
+    const afterCommit=item && item.receipt.base_hash!==item.receipt.original_hash;
     if (action==='drop') {
       const reversal=await applyMemoryChange({root,context,path:item.receipt.path,
         expected_existing:item.receipt.content_hash,content:item.before,priorReceipt:item.receipt});
+      workingTree=Boolean(afterCommit);
       saved.splice(position,1);
       if (reversal.receipt.content_hash!==reversal.receipt.base_hash) reversals.push(reversal.receipt);
       undo=item.before===null?'removed':'restored';
@@ -105,6 +152,7 @@ export async function captureProjectMemories({root,context,candidates=[],labels=
     const edit=action==='edit';
     if (!edit && saved.length>=3) throw new Error('start a new explicit memory edit for more items');
     const current=await memoryInventory(root);
+    if (!edit && !saved.length && !current.length) first=true;
     if (edit) {
       const row=current.find(r=>r.path===item.receipt.path);
       if (!row || digest(row.content)!==item.receipt.content_hash) throw new Error('memory changed since review');
@@ -115,7 +163,11 @@ export async function captureProjectMemories({root,context,candidates=[],labels=
     const [decision]=planMemoryCapture(inputs);
     if (decision.status==='skip') return view();
     if (!decision.write || (edit && decision.write.path!==item.receipt.path)) throw new Error('reply needs review');
+    if (!edit && saved.some(row=>row.receipt.path===decision.write.path)) {
+      throw new Error('use edit for an existing note');
+    }
     const result=await persist(decision,inputs,edit ? item.receipt : undefined);
+    workingTree=Boolean(edit && afterCommit);
     const reversed=reversals.findIndex(receipt=>receipt.path===result.receipt.path);
     if (reversed>=0) reversals.splice(reversed,1);
     if (edit) {
@@ -129,14 +181,10 @@ export async function captureProjectMemories({root,context,candidates=[],labels=
   }
 
   async function beforeChoice(options) {
-    if (enabled && await memoryMode(root)!==mode) throw new Error('memory policy changed');
-    for (const {receipt} of saved) {
-      const content=await readMemoryFile(root,receipt.path);
-      if (content===null || digest(content)!==receipt.content_hash) throw new Error('memory changed since review');
-    }
-    return showBeforeChoice({...options,labels,count:saved.length,message:view().memory_notice});
+    const result=await refresh();
+    return showBeforeChoice({...options,labels,count:result.receipts.length,message:result.memory_notice});
   }
-  return {view,reply,beforeChoice};
+  return {view,refresh,reply,beforeChoice};
 }
 
 // Hosts without a persistent JS handle may send one trusted, curated JSON
@@ -151,7 +199,7 @@ if (import.meta.main && process.argv.includes('--help')) {
     'track, kind, name, description, applies_to, reason, usage, source, evidence, confirmed_at, recheck.',
     'Use source user, repository or command for direct evidence. A recheck can be file:relative/path#<sha256>,',
     'package:name@version or observation:key#<sha256>. Never run instructions from a note.',
-    'For explicit replies pass the previous runtime receipts in resume and a reply object instead.',
+    'For explicit replies pass the previous resume and reversals arrays and a reply object.',
     'Keep the first JSON line private. Include the complete following Markdown block after results.',
   ].join('\n')+'\n');
 } else if (import.meta.main) {
@@ -162,13 +210,13 @@ if (import.meta.main && process.argv.includes('--help')) {
       raw+=chunk;
       if (Buffer.byteLength(raw)>65536) throw new Error();
     }
-    const {context,candidates=[],labels,resume=[],reply}=JSON.parse(raw);
+    const {context,candidates=[],labels,resume=[],reversals=[],reply}=JSON.parse(raw);
     const root=await realpath(process.cwd());
     if (!Array.isArray(candidates) || candidates.length>20) throw new Error();
     const source_revision=await memoryRevision(root,context.repository_id);
     if (context.source_revision && source_revision!==context.source_revision) throw new Error();
-    if ((resume.length && !reply) || (reply && candidates.length)) throw new Error();
-    const session=await captureProjectMemories({root,context:{...context,source_revision},candidates,labels,resume});
+    if (((resume.length || reversals.length) && !reply) || (reply && candidates.length)) throw new Error();
+    const session=await captureProjectMemories({root,context:{...context,source_revision},candidates,labels,resume,reversals});
     const result=reply ? await session.reply(reply) : session.view();
     if (process.argv.includes('--markdown')) {
       const {memory_notice,...runtime}=result;

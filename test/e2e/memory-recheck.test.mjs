@@ -87,3 +87,27 @@ test('terminal owners can discover required capture fields and recheck descripto
   for (const word of ['--markdown','team_shared','durable','task_type','file:','recheck','resume']) assert.ok(result.stdout.includes(word));
   assert.equal(git('status','--porcelain','-uall'),'');
 });
+
+test('case-only file rename refreshes the descriptor even when Git reports identical file bytes',async t=>{
+  const {terminalProject}=await import('./fixtures/project-memory.mjs');
+  const {root,git,run,commit}=await terminalProject(t);
+  const content='export const clock = 24;\n', hash=digest(content).slice(7);
+  await writeFile(join(root,'check.mjs'),content);
+  const first=run({candidates:[{...note,recheck:'file:check.mjs#'+hash}]});
+  const [{path}]=first.receipts;
+  commit('check.mjs',path);
+  git('mv','check.mjs','intermediate.mjs');
+  git('mv','intermediate.mjs','Check.mjs');
+  git('commit','-qm','correct the filename');
+  const lookup=async()=> (await assembleProjectContext({root,requestScope:'parcel clock',changeRef:'FIX-55',
+    memoryEvidence:{owner_repository_id:context.repository_id,source_hashes:{'Check.mjs':hash}}})).project_context.memory_policy.checks;
+  assert.equal((await lookup())[0].status,'needs-recheck');
+  const updated=run({candidates:[{...note,recheck:'file:Check.mjs#'+hash,source:'repository'}]},{task_id:'FIX-29'});
+  assert.match(updated.memory_notice,/Updated/);
+  assert.deepEqual(updated.receipts.map(r=>r.path),[path]);
+  assert.ok((await readFile(join(root,path),'utf8')).includes('file:Check.mjs#'+hash));
+  assert.deepEqual(await lookup(),[{path,status:'fresh',usable:true}]);
+  run({resume:updated.resume,reply:{action:'drop',index:1}},{task_id:'FIX-29'});
+  assert.equal(git('status','--porcelain'),'');
+  assert.equal((await lookup())[0].status,'needs-recheck');
+});

@@ -356,7 +356,9 @@ Omit the ticket flag for untracked work. With no helper, inspect the same
 metadata locally. Search nested Markdown and lesson JSON under memories,
 excluding configuration, private state and indexes. Rank name, scope, heading,
 description and meaningful paths with accent-insensitive terms. A matching
-ticket adds weight. Ignore generic framework names and template values.
+ticket adds weight. Keep meaningful adjacent short words together. Ignore
+generic framework names and template values. Exclude known foreign owners
+before ranking. A missing owner still requires a manual scope check.
 Take at most three paths. Open each selected note and compare its scope and
 evidence to the current task before the first attempt. A path alone conveys
 no lesson. For each, use `memory_policy.checks` from
