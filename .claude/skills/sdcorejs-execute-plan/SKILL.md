@@ -13,10 +13,10 @@ metadata:
 
 # 04 - Execute Plan
 
+On entry and resume, recheck scope and behavior per `../../_refs/adlc/lifecycle.md`.
+
 ## Worked example
-
 **Request** — “Execute the approved task to add a CSV exporter under the billing package.”
-
 **Expected response** — Verify the approved plan and spec identities, owner root, allowed paths and dependencies. Select the matching executor, preserve unrelated edits and run the named export and permission checks. Pass their actual results into the finish gate.
 
 - “Continue task three.” Locate the approved task and verify the first two outputs at the current revision. Resume only after both match.
@@ -24,7 +24,7 @@ metadata:
 
 **Troubleshooting.** If the target resolves outside the approved package, stop before writing and request the corrected boundary. If verification fails, retain the failing case and return it to the owner. Keep later dependent tasks blocked.
 
-For unresolved visual decisions, apply `../../_refs/sdlc/visual-offer-policy.md`; forward `requirement_context.visual_companion` through `context.pass`
+For unresolved visual decisions, apply `../../_refs/adlc/visual-offer-policy.md`; forward `requirement_context.visual_companion` through `context.pass`
 (portable `state_delta.visual_companion`) to the owning workflow.
 
 Apply `../../_refs/shared/session-authority.md` across classification and approval/finish transitions.
@@ -151,7 +151,7 @@ branch/HEAD, dirty-state, untracked-file, or intended-output checks.
 ### 1. Load the approved plan
 Read the plan from `.sdcorejs/plans/<track>/` or the plan path supplied by `sdcorejs-plan`.
 
-For file-backed recovery apply `../../_refs/sdlc/file-backed-context.md`. Use `extractContextBlock(markdown, 'plan_context')` or `extractContextBlock(markdown, 'spec_context')` from `../../_refs/shared/context-block.mjs`.
+For file-backed recovery apply `../../_refs/adlc/file-backed-context.md`. Use `extractContextBlock(markdown, 'plan_context')` or `extractContextBlock(markdown, 'spec_context')` from `../../_refs/shared/context-block.mjs`.
 Missing, duplicate or invalid blocks, or contract mismatches with the trusted handoff, block file-backed execution.
 
 Extract the following from the approved plan:
@@ -241,7 +241,7 @@ directly from the plan; do not infer or create a universal repository layout.
 #### AI-agent architecture preflight
 
 For approved `track: ai-agent`, require `plan_context.agent_architecture` and
-apply `../../_refs/sdlc/ai-agent.md`. Verify `approved_spec_hash` and
+apply `../../_refs/adlc/ai-agent.md`. Verify `approved_spec_hash` and
 `approved_plan_hash`, then resolve `engine_profile` and `capability_profile`
 exactly once from `../../_refs/ai-agent/manifest.json`. Block and return to
 `sdcorejs-plan` when either profile is missing, the architecture block is

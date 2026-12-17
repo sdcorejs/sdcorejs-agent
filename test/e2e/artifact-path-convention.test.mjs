@@ -695,7 +695,7 @@ test('generated mirrors stay free of active root-level Product or Design write p
 test('downstream frontend and orchestration references consume canonical Design paths', async () => {
   const [angular, executePlan, documentationLayout, claude, readme] = await Promise.all([
     readFile(path.join(root, 'skills/tracks/angular/sdcorejs-angular.md'), 'utf8'),
-    readFile(path.join(root, 'skills/shared/sdlc/04-execute-plan.md'), 'utf8'),
+    readFile(path.join(root, 'skills/shared/adlc/04-execute-plan.md'), 'utf8'),
     readFile(path.join(root, '_refs/shared/documentation-layout.md'), 'utf8'),
     readFile(path.join(root, 'CLAUDE.md'), 'utf8'),
     readFile(path.join(root, 'README.md'), 'utf8'),

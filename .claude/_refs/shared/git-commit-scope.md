@@ -93,6 +93,12 @@ Commit Scope Ledger:
 - If files are unrelated, offer commit task-scoped files, include selected
   additional files, or stop for cleanup/stash.
 
+For terminal closure, pipe a trusted JSON array of current receipts into
+`artifact-lifecycle.mjs --memory-receipts-stdin` with one `--owned-shared`
+per exact note. Keep the path list independent. Include deletion receipts.
+Do not send the resume array or read proof from a file. Stop on staged
+differences. Leave the index and any unrelated paths intact.
+
 For each root, pass the host's independent `memory_receipts` from the
 current task alongside `task_id`. Compare each with the current screened
 artifact closure row as `kind: memory`, `classification: shared_owned` and its

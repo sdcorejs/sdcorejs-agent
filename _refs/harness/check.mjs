@@ -46,7 +46,7 @@ const operations = new Map(Object.entries({
     run: ({ architecture_context, decision_coverage }) => validateArchitectureContext(architecture_context, { decision_coverage }),
     passes: (result) => result.valid,
     shape: { architecture_context: { schema_version: 1, source: 'sdcorejs-architecture', contract_id: '<contract>', requirement_id: '<requirement>' }, decision_coverage: { schema_version: 2, records: [] } },
-    guide: '_refs/sdlc/architecture.md',
+    guide: '_refs/adlc/architecture.md',
   },
   'validation-map': {
     run: ({ validation_map, decision_coverage }) => validateValidationMap(validation_map, { decision_coverage }),
@@ -62,7 +62,7 @@ const operations = new Map(Object.entries({
   'nextjs-execution': {
     run: resolveNextjsExecution, passes: (result) => result.status === 'resolved',
     shape: { project_profile: 'nextjs-build-website', execution_profile: 'developer', website_profile: 'basic', explicit_profile_approval: true, scope: 'site', site: { repository_id: 'example/site' }, execution_host_repository_id: 'example/site', requested_features: ['pages'] },
-    guide: '_refs/sdlc/nextjs.md',
+    guide: '_refs/adlc/nextjs.md',
   },
 }));
 

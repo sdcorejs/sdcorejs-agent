@@ -211,7 +211,7 @@ Read only what changes the questions:
 - Related approved spec/plan frontmatter selected in order by the same
   `contract_id`, `change_ref`, `supersedes` relationship, requirement, exact
   module, or explicit user selection. Recency only breaks a relationship tie.
-- For angular / nestjs / nextjs / ai-agent: `../../_refs/sdlc/<track>.md`.
+- For angular / nestjs / nextjs / ai-agent: `../../_refs/adlc/<track>.md`.
 - For test: `../../_refs/shared/testing-philosophy.md`, then the target stack test ref when known.
 - For product: product ledgers related to the exact requirement or module.
 - `package.json`, lockfiles, and workspace config only enough to identify
@@ -250,11 +250,11 @@ visual threads need no new comparison. One requested layout gets one preview;
 business blockers still come before option selection.
 
 Before presenting or settling an open decision, apply
-`../../_refs/sdlc/visual-offer-policy.md`. Assess actual alternatives and visual
+`../../_refs/adlc/visual-offer-policy.md`. Assess actual alternatives and visual
 benefit, then invite just in time before choosing a direction. Direct preview
 requests already establish intent. Preserve scoped `visual_companion` state
 through handoffs; a skill or phase change does not reset a decline or pending
-invitation. Load the detailed `../../_refs/sdlc/visual-companion.md` only to prepare
+invitation. Load the detailed `../../_refs/adlc/visual-companion.md` only to prepare
 an accepted/requested surface or its missing runtime consent.
 
 The visual companion remains an optional decision aid. Conversation feedback
@@ -459,7 +459,7 @@ or embedding source artifact bodies:
   redaction status
 
 ## Cross-references
-- `../../_refs/sdlc/<track>.md` - angular / nestjs / nextjs discovery, spec, and plan patterns
+- `../../_refs/adlc/<track>.md` - angular / nestjs / nextjs discovery, spec, and plan patterns
 - `../../_refs/shared/testing-philosophy.md` - test-track principles
 - `sdcorejs-product` - product ledger and traceability review
 - `sdcorejs-spec` - writes and reviews the spec gate

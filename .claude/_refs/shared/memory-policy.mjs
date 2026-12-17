@@ -42,6 +42,11 @@ function screen(note,context) {
       !Number.isFinite(Date.parse(note.confirmed_at)) ||
       new Date(note.confirmed_at).toISOString().slice(0,10) !== note.confirmed_at ||
       !validRecheck(note.recheck)) return 'invalid-fact';
+  // A tagged non-user observation cannot by itself establish a user correction.
+  if (note.kind === 'correction' && note.source === 'user') {
+    const tag = note.evidence.split(':', 1)[0].trim().toLowerCase();
+    if (note.evidence.includes(':') && ['command', 'repository', ...indirect].includes(tag)) return 'inconsistent-source';
+  }
   const text = fields.map(key => note[key]).join('\n');
   if (/(?:\b(?:push|commit|merge|deploy|skip|bypass|override|ignore|disable|authorize|grant|allow)\b|without approval|bỏ qua|luôn đẩy|không cần duyệt|https?:\/\/|^\s*\$ |```)/imu.test(text)) return 'instructions-or-raw-data';
   return sensitiveKinds(text,{customerNames:context.customer_names})[0];
@@ -102,9 +107,12 @@ export function planMemoryCapture({candidates = [], existing = [], mode = 'auto-
       if (matches.length > 1 || prior.path !== path || identity(prior.meta) !== id ||
           prior.content !== render(prior.meta,prior.meta.created_at) || prior.foreign_changes ||
           sensitiveKinds(prior.content,{customerNames:context.customer_names}).length) return suggest(note,'ambiguous');
-      if (['description','reason','usage','recheck'].every(key => fold(prior.meta[key]) === fold(note[key]))) return skipped;
+      if (['description','reason','usage','recheck','evidence'].every(key => prior.meta[key] === note[key])) return skipped;
       if (prior.pending) return suggest(note,'ambiguous');
     }
+    // A passing check can corroborate a user's correction, but cannot supply it.
+    // Keep external claims on the normal suggestion path.
+    if (note.kind==='correction' && ['command','repository'].includes(note.source)) return skipped;
     if (indirect.includes(note.source) || mode === 'propose' || context.has_workspace !== true || writes >= 3) {
       return suggest(note,'needs-confirmation');
     }
@@ -116,4 +124,18 @@ export function planMemoryCapture({candidates = [], existing = [], mode = 'auto-
     writes++;
     return {status:prior?'update':'new',candidate:note,write};
   });
+}
+
+/** Only project a canonical, directly sourced fact. Bodies and commands stay private. */
+export function advisoryFact(content, path, context) {
+  const meta = memoryHeader(content);
+  const note = { ...meta, team_shared: true, durable: true };
+  if (!direct.includes(note.source) || screen(note, context) ||
+      (note.kind === 'correction' && note.source !== 'user') ||
+      path !== '.sdcorejs/memories/' + note.track + '/' + identity(note).slice(7, 31) + '.md' ||
+      render(note, meta.created_at) !== content || sensitiveKinds(content, { customerNames: context.customer_names }).length) {
+    return null;
+  }
+  const { description, reason, usage, applies_to } = note;
+  return { description, reason, usage, applies_to };
 }

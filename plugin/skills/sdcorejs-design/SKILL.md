@@ -58,7 +58,7 @@ before treating the omission as a new convention.
 
 For a draft or durable handoff, read the governing brief, handoff and affected existing UI. Use `../../_refs/design/frontend-design.md` for the design plan and self-critique. Reuse the project's design system, copy and interaction conventions. When a Product story or AC is relevant, run `resolveProductDocumentSources` from `../../_refs/shared/product-ledger.mjs` and open its physical source. Read canonical split stories under `.sdcorejs/product/user-stories/` or their verified compact PRD section anchors. Use `../../_refs/product/compact-seed.md` only for requested expansion. Ticket criteria remain proposed until approved.
 
-Before settling an open visual decision, use `../../_refs/sdlc/visual-offer-policy.md`. Carry `state_delta.visual_companion` and its scoped consent through handoffs. A fixed design stays settled. For a requested or accepted preview, use `../../_refs/design/visual-library/README.md` and `../../_refs/design/visual-library/thumbnails.md` for grounded alternatives, verified captures and native presentation where available. A selected preview is feedback.
+Before settling an open visual decision, use `../../_refs/adlc/visual-offer-policy.md`. Carry `state_delta.visual_companion` and its scoped consent through handoffs. A fixed design stays settled. For a requested or accepted preview, use `../../_refs/design/visual-library/README.md` and `../../_refs/design/visual-library/thumbnails.md` for grounded alternatives, verified captures and native presentation where available. A selected preview is feedback.
 
 ### Exploratory draft
 

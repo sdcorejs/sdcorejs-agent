@@ -9,17 +9,38 @@ required-actions: artifact.read, artifact.write, context.pass, verification.run,
 Read `_refs/shared/session-authority.md` before classification or any approval/finish
 transition. Reuse scoped session authority; preserve unresolved risk decisions.
 
+## Agentic Development Life Cycle (ADLC)
+
+Before any authorized fix or implementation, including fast fixes, resolve
+`_refs/adlc/workflow.mjs` from this skill. Set `workflow` to that absolute path.
+In the target root run `node "$workflow" start "feature words"` with the actual
+topic before edits or tests.
+Recheck relevant advice against source per `_refs/adlc/lifecycle.md`.
+
+For a direct user correction to a shared prerequisite, set `check` to
+a stable tracked test or config path from the task. Include
+`--file="$check"` on start or repeat it with this option. Verify the rule
+and its reason. For a durable team fact, fill only the nulls in
+`correction_template`. Set `source` to `user` only for a direct correction of
+an earlier approach. A fix request or green test alone never qualifies.
+**Copy its recheck unchanged. Never invent a hash.**
+Before final checks, pipe the JSON to `_refs/shared/memory-session.mjs` via
+Node with `--markdown` per `_refs/shared/explore-memory-actions.md`.
+Keep line one private and show the full localized notice after every save.
+For edit, drop or add replies use the same helper and retained receipts.
+Never edit note files directly. Exclude tickets and patch summaries.
+
 ## Examples
 
-- “Map callers.” Use sdcorejs-explore. Return call sites without editing.
-- “Diagnose a failing build.” Use sdcorejs-debug with the log and revision.
-- “Review only.” Use sdcorejs-review. List findings and stop before repairs.
-- “Build this feature.” With no approved plan, use sdcorejs-brainstorming and clarify scope.
-- “Run approved plan P.” Check its hash, then use sdcorejs-execute-plan unless delegation was explicit.
+- “Map callers.” sdcorejs-explore, read-only.
+- “Diagnose a build.” sdcorejs-debug, log and revision.
+- “Review only.” sdcorejs-review, findings only.
+- “Build a feature.” sdcorejs-brainstorming without an approved plan.
+- “Run approved plan P.” Verify its hash before sdcorejs-execute-plan or authorized delegation.
 
 ### Troubleshooting
 
-If edit authority is unclear, ask. Name any missing skill. On hash mismatch, stop and request the approved plan.
+Clarify uncertain authority. Report missing skills. Stop on hash drift.
 
 ## Bootstrap
 
@@ -104,21 +125,18 @@ authority, execution-choice and non-recursion gates.
 - Finish gates, verification-before-done, and no-writes-after-branch-ready stay
   mandatory where the selected workflow requires them.
 - Open user choices, including direct Design: apply
-  `_refs/sdlc/visual-offer-policy.md` before deciding; preserve `visual_companion`
+  `_refs/adlc/visual-offer-policy.md` before deciding; preserve `visual_companion`
   across routing. Fixed work needs no visual loading or invitation.
 - Use `_refs/shared/user-choice-prompt.md` only for decisions. Offer native
   options where supported or numbered Markdown.
 - Match the user’s language. Keep reusable prose and identifiers in English.
 - Scope changes, dependencies, migrations, environment changes, commits,
   pushes, tags, releases and new skills require contract authority.
-- Keep `track` (workflow/executor), `stack_profile` (stack), `capability_profile`
-  (approved domain), `repository_role` (topology),
-  `artifact_owner_repository_id` (durable artifact write owner) and
-  `execution_host_repository_id` (execution host/coordinator) separate.
+- Separate `track`, `stack_profile`, `capability_profile`, `repository_role`,
+  `artifact_owner_repository_id` and `execution_host_repository_id` (execution host).
   Never infer artifact ownership from the current working directory.
-- Use `_refs/shared/system-registry.mjs` for aliases and unsupported stacks.
-  Use the generic harness for unknown stacks and the portable contract
-  fallback for unknown runtime capabilities.
+- Resolve aliases via `_refs/shared/system-registry.mjs`. Use generic harness
+  and portable contract fallbacks for unknown stacks and capabilities.
 
 ## Track Map
 
@@ -147,7 +165,7 @@ Source refinement -> `sdcorejs-simplify`; test/data teardown -> `sdcorejs-test`;
 quality review -> `sdcorejs-review`.
 
 Broad simplification/refactor, under-specified AI-agent work, or unapproved
-production SDLC expansion returns to brainstorming. Project summary/code-map
+production ADLC expansion returns to brainstorming. Project summary/code-map
 work belongs to `sdcorejs-explore`; documentation does not own project context.
 
 Consistency and convention intent - "consistency review", "review naming

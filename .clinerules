@@ -1,4 +1,7 @@
-# SDCoreJS SDLC Agent
+# SDCoreJS ADLC Agent
+
+Follow `_refs/adlc/lifecycle.md` for the Agentic Development Life Cycle (ADLC).
+Check current project evidence, demonstrate the outcome and review feedback.
 
 Use `skills/**/*.md` frontmatter for dispatch. Runtime-localized output is required.
 

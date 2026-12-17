@@ -116,11 +116,11 @@ test('entrypoint routing and adapter manifests consume the central registry with
   const sourceSkills = [];
   for (const relativePath of [
     'skills/orchestration/using-skills.md',
-    'skills/shared/sdlc/01-brainstorming.md',
-    'skills/shared/sdlc/02-spec.md',
-    'skills/shared/sdlc/03-plan.md',
-    'skills/shared/sdlc/architecture.md',
-    'skills/shared/sdlc/04-execute-plan.md',
+    'skills/shared/adlc/01-brainstorming.md',
+    'skills/shared/adlc/02-spec.md',
+    'skills/shared/adlc/03-plan.md',
+    'skills/shared/adlc/architecture.md',
+    'skills/shared/adlc/04-execute-plan.md',
     'skills/orchestration/parallel-dispatch.md',
     'skills/orchestration/subagent-driven-development.md',
     'skills/shared/workflow/explore.md',
@@ -264,7 +264,7 @@ test('approved artifact CLI creates and verifies specs and fails non-zero after 
 test('spec gate uses the executable approval helper and semantic owner repository', async () => {
   const [registry, spec] = await Promise.all([
     readJson('_refs/shared/system-registry.json'),
-    readFile(path.join(repoRoot, 'skills/shared/sdlc/02-spec.md'), 'utf8'),
+    readFile(path.join(repoRoot, 'skills/shared/adlc/02-spec.md'), 'utf8'),
   ]);
   const { createApprovedArtifact, verifyApprovedArtifact } = await importRepoModule(
     '_refs/shared/approved-artifact.mjs',
@@ -439,8 +439,8 @@ test('multi-repository plan splitting rejects steps spanning Git roots', async (
 
 test('plan skill preserves shared artifact identity and repository-local boundaries', async () => {
   const [plan, approvalRef] = await Promise.all([
-    readFile(path.join(repoRoot, 'skills/shared/sdlc/03-plan.md'), 'utf8'),
-    readFile(path.join(repoRoot, '_refs/sdlc/plan-approval-artifact.md'), 'utf8'),
+    readFile(path.join(repoRoot, 'skills/shared/adlc/03-plan.md'), 'utf8'),
+    readFile(path.join(repoRoot, '_refs/adlc/plan-approval-artifact.md'), 'utf8'),
   ]);
   const combined = `${plan}\n${approvalRef}`;
   for (const field of [
@@ -746,7 +746,7 @@ test('execute-plan mode selection is deterministic and capability-aware', async 
 
 test('execute-plan skill consumes registry identity and per-repository evidence', async () => {
   const text = await readFile(
-    path.join(repoRoot, 'skills/shared/sdlc/04-execute-plan.md'),
+    path.join(repoRoot, 'skills/shared/adlc/04-execute-plan.md'),
     'utf8',
   );
   assert.match(text, /_refs\/shared\/approved-artifact\.mjs/u);
@@ -906,7 +906,7 @@ test('brainstorming resolves module requirement ownership without portal fallbac
 
 test('brainstorming requirement_context consumes registry identity and remains read-only', async () => {
   const text = await readFile(
-    path.join(repoRoot, 'skills/shared/sdlc/01-brainstorming.md'),
+    path.join(repoRoot, 'skills/shared/adlc/01-brainstorming.md'),
     'utf8',
   );
   for (const field of [

@@ -90,7 +90,7 @@ For UI-affecting work, the final response must also include the concise
 sections named `Core reuse summary` and `UI check`, as defined in
 `_refs/angular/write-code/input-analysis.md`.
 
-#### MANDATORY FINISH GATE (always — standalone trigger OR full SDLC flow)
+#### MANDATORY FINISH GATE (always — standalone trigger OR full ADLC flow)
 
 Apply `_refs/shared/finish-gate.md` after every code-generation run, including
 standalone requests. First resolve existing session authority and saved choices;

@@ -136,7 +136,7 @@ Before writing or changing a technical doc:
 - Avoid marketing language. Technical docs should explain how the system works and how to verify it.
 - Preserve existing terminology unless the operation is `standardize`; then define the canonical term once and update consistently.
 - Do not invent acceptance criteria, product commitments, API fields, or operational guarantees.
-- Do not create production-SDLC surfaces such as CI/CD release governance, SRE incident runbooks, observability playbooks, or compliance gates unless the user explicitly approved that scope through the SDLC flow.
+- Do not create production-ADLC surfaces such as CI/CD release governance, SRE incident runbooks, observability playbooks, or compliance gates unless the user explicitly approved that scope through the ADLC flow.
 - Never include real secrets, tokens, passwords, private keys, production
   credentials, or sensitive internal values. Use placeholders such as
   `<API_KEY>`, `<DATABASE_URL>`, `<PROJECT_ID>`, or `example.com`.

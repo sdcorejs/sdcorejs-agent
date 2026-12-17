@@ -46,7 +46,7 @@ policy and records its real provenance. Missing required authority keeps the
 affected writes read-only; continue independent discovery needed to resolve it.
 A fixture, lab or disposable repository does not bypass the risk/authority gate.
 
-For unresolved visual decisions, apply `../../_refs/sdlc/visual-offer-policy.md`;
+For unresolved visual decisions, apply `../../_refs/adlc/visual-offer-policy.md`;
 forward `requirement_context.visual_companion` through `context.pass`
 (portable `state_delta.visual_companion`) to the owning workflow.
 

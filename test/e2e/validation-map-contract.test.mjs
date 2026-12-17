@@ -1,5 +1,6 @@
 import { readPublishedContract as readFile } from './support/published-contract.mjs';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 
@@ -942,7 +943,7 @@ test('canonical plan, test, and ship surfaces share one validation map authority
   const [reference, scope, plan, testContext, testSkill, ship, verify, packageSource] = await Promise.all([
     readFile(new URL('../../_refs/shared/validation-map.md', import.meta.url), 'utf8'),
     readFile(new URL('../../_refs/shared/test-scope-and-coverage.md', import.meta.url), 'utf8'),
-    readFile(new URL('../../skills/shared/sdlc/03-plan.md', import.meta.url), 'utf8'),
+    readFile(new URL('../../skills/shared/adlc/03-plan.md', import.meta.url), 'utf8'),
     readFile(new URL('../../_refs/shared/test-context.md', import.meta.url), 'utf8'),
     readFile(new URL('../../skills/tracks/test/sdcorejs-test.md', import.meta.url), 'utf8'),
     readFile(new URL('../../skills/shared/workflow/ship.md', import.meta.url), 'utf8'),
@@ -1089,4 +1090,60 @@ test('fixture-specific observed values preserve zero, false, null, blank and dis
   reviews[1].observations[1].observed = '';
   current.ui_captures[1].observations[1].observed = '';
   assert.equal(run().status, 'FAIL');
+});
+
+test('ADLC feature checks tie observable outcomes to current, executable case evidence', async () => {
+  const { checkBehaviorEvidence } = await import('../../_refs/adlc/workflow.mjs');
+  const rows = [validationRow()];
+  const sample = { case_id: rows[0].case_ids[0], entry: 'Viewer order details', action: 'Request the order',
+    observable: 'The API responds with a denial.', false_positive: 'The client hid a link.' };
+  const input = { validation_map: rows, coverage_matrix: projectCoverageMatrix(rows), decision_coverage: decisionCoverage(),
+    test_evidence: passingEvidence(), current: currentState(), behaviors: [sample] };
+  assert.equal(checkBehaviorEvidence(input).ready, true);
+  const check = payload => spawnSync(process.execPath, ['codex/skills/_refs/adlc/workflow.mjs', 'check'],
+    { input: JSON.stringify(payload), encoding: 'utf8' });
+  const valid = check(input);
+  assert.equal(valid.status, 0);
+  assert.deepEqual(JSON.parse(valid.stdout), checkBehaviorEvidence(input));
+  const incomplete = check({ ...input, behaviors: [] });
+  assert.equal(incomplete.status, 1);
+  assert.deepEqual(JSON.parse(incomplete.stdout).blockers, ['BEHAVIOR_COVERAGE']);
+  const invalid = check({ ...input, test_evidence: null });
+  assert.equal(invalid.status, 1);
+  assert.equal(JSON.parse(invalid.stdout).ready, false);
+  for (const behaviors of [[], [sample, sample], [{ ...sample, action: '' }], [{ ...sample, case_id: 'elsewhere' }],
+    [{ ...sample, false_positive: sample.observable }], [{ ...sample, observable: '  ' }]]) {
+    assert.equal(checkBehaviorEvidence({ ...input, behaviors }).ready, false);
+  }
+  assert.equal(checkBehaviorEvidence({ ...input, coverage_matrix: [] }).ready, false);
+  assert.equal(checkBehaviorEvidence({ ...input, test_evidence: undefined }).ready, false);
+  assert.equal(checkBehaviorEvidence({ ...input, current: currentState({ associated_HEAD_or_diff: 'diff:orders-v2' }) }).ready, false);
+});
+
+test('an exit of zero cannot certify a run with no passes or a reported failure', () => {
+  const evidence = passingEvidence();
+  for (const changes of [{ passed: 0, skipped: 1 }, { passed: 0 },
+    { failed_specs: [evidence.cases[0].test_ref] }, { failed_specs: ['another failed spec'] }]) {
+    const contradictory = passingEvidence();
+    Object.assign(contradictory.runs[0], changes);
+    const outcome = evaluate({ evidence: contradictory });
+    assert.equal(outcome.ready, false, JSON.stringify(changes));
+    assert.ok(codes(outcome).includes('EXECUTION_NOT_PASSED'));
+    assert.equal(outcome.lifecycle[0].state, 'executed');
+    const child = spawnSync(process.execPath, ['codex/skills/_refs/adlc/workflow.mjs', 'check'], {
+      encoding: 'utf8', input: JSON.stringify({
+        validation_map: [validationRow()], coverage_matrix: projectCoverageMatrix([validationRow()]),
+        decision_coverage: decisionCoverage(), current: currentState(), test_evidence: contradictory,
+        behaviors: [{ case_id: evidence.cases[0].case_id, entry: 'Order', action: 'Request the record',
+          observable: 'Access denied', false_positive: 'Hidden menu' }],
+      }),
+    });
+    assert.equal(child.status, 1);
+    assert.ok(JSON.parse(child.stdout).blockers.includes('EXECUTION_NOT_PASSED'));
+  }
+  for (const changes of [{ passed: null }, { passed: 1, skipped: 2 }]) {
+    const consistent = passingEvidence();
+    Object.assign(consistent.runs[0], changes);
+    assert.equal(evaluate({ evidence: consistent }).ready, true);
+  }
 });

@@ -1,8 +1,8 @@
 export const home = {
   vi:{
     title:'Làm việc với SDCoreJS Agent',description:'Bộ skill cho developer và team lead: chọn workflow, cài đặt, áp dụng vào feature, UI, debug và ứng dụng AI-agent với bằng chứng kiểm chứng.',
-    eyebrow:'Bộ skill SDLC cho AI coding agent',headline1:'Từ yêu cầu đến thay đổi',headline2:'có thể kiểm chứng.',
-    lead:'SDCoreJS Agent cung cấp workflow và kiến thức cho AI coding agent: làm rõ yêu cầu, chọn đúng skill, thực thi trong phạm vi đã duyệt và bàn giao cùng bằng chứng.',
+    eyebrow:'Bộ skill ADLC cho AI coding agent',headline1:'Từ yêu cầu đến thay đổi',headline2:'có thể kiểm chứng.',
+    lead:'Với Agentic Development Life Cycle (ADLC), bạn cùng agent làm rõ yêu cầu, duyệt phạm vi, kiểm tra hành vi thực tế và dùng phản hồi đã xác minh cho lần làm việc sau.',
     start:'Cài đặt', workflow:'Xem workflow', meta:'25 skills · Claude Code, Codex, OpenCode, Cursor, GitHub Copilot · MIT',
     installTitle:'Cài trong dự án', chooseHost:'Chọn agent của bạn', checkLabel:'Kiểm tra trong phiên mới', allInstalls:'Hướng dẫn cài cho mọi agent',
     whyTitle:'Khác gì một bộ prompt thông thường?',
@@ -32,8 +32,8 @@ export const home = {
   },
   en:{
     title:'Work with SDCoreJS Agent',description:'Skills for developers and team leads: choose workflows, install the pack and apply it to features, UI, debugging and AI-agent applications with verification evidence.',
-    eyebrow:'SDLC skills for AI coding agents',headline1:'From requirements to changes',headline2:'you can verify.',
-    lead:'SDCoreJS Agent gives AI coding agents workflows and guidance: clarify requirements, choose the right skill, work within approved scope and hand off with evidence.',
+    eyebrow:'ADLC skills for AI coding agents',headline1:'From requirements to changes',headline2:'you can verify.',
+    lead:'The Agentic Development Life Cycle (ADLC) helps you and your coding agent clarify requirements, agree on scope, verify real behavior and recheck team feedback on the next task.',
     start:'Install', workflow:'See the workflow', meta:'25 skills · Claude Code, Codex, OpenCode, Cursor, GitHub Copilot · MIT',
     installTitle:'Install in your project', chooseHost:'Pick your agent', checkLabel:'Check in a new session', allInstalls:'Install instructions for all agents',
     whyTitle:'What makes it different from a prompt collection?',

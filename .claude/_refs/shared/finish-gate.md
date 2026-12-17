@@ -15,6 +15,10 @@ action. Report the selected finishing scope and continue authorized work.
 
 ## When to present
 
+Close the loop in `_refs/adlc/lifecycle.md`. Check the user-visible result,
+remaining risks and any eligible team correction before final verification.
+Keep missing or stale evidence visible and pass authorized recovery steps forward.
+
 After the last code-generating step, before the tail. For a bounded fix, apply
 targeted tests and concise review without creating spec/plan artifacts. For
 governed work, carry the approved plan and session choices.
@@ -28,7 +32,7 @@ session instructions or turn optional simplify/docs choices into blockers.
 ## Rules
 
 - UNCONDITIONAL. The gate fires for standalone single-skill triggers too, not
-  only the SDLC flow. A one-line "add entity" still gets the gate.
+  only the ADLC flow. A one-line "add entity" still gets the gate.
 - Tests use the risk-appropriate agreed strategy (TDD or post-hoc). Existing
   focused tests may suffice for low-risk changes; skip reasons remain visible.
   Silence does not authorize an optional effect or waive required verification.

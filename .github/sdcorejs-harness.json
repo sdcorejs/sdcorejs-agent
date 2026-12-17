@@ -3,7 +3,7 @@
   "adapter": "copilot",
   "source_path": "_refs/harness/capability-contract.json",
   "source_hash": "sha256:7ba920a805054d3455c9d2ddfd2fd65800f24433fa0dc21205f50732fb28aa6a",
-  "content_hash": "sha256:d908498b2270f412bf1f07d02dbd471d9f3bade8aa98957201df68baeebe81b3",
+  "content_hash": "sha256:64b36ab445ff98f735324272f5fa8736b4e6040fdca79f66d0d5013ecd04189e",
   "generated_path": ".github/sdcorejs-harness.json",
   "capabilities": {
     "runtime_context_channel": "unknown",
@@ -244,7 +244,7 @@
       ]
     },
     "sdcorejs-brainstorming": {
-      "source_path": "skills/shared/sdlc/01-brainstorming.md",
+      "source_path": "skills/shared/adlc/01-brainstorming.md",
       "required_actions": [
         "artifact.read",
         "context.pass",
@@ -259,7 +259,7 @@
       ]
     },
     "sdcorejs-spec": {
-      "source_path": "skills/shared/sdlc/02-spec.md",
+      "source_path": "skills/shared/adlc/02-spec.md",
       "required_actions": [
         "artifact.read",
         "artifact.write",
@@ -269,7 +269,7 @@
       ]
     },
     "sdcorejs-plan": {
-      "source_path": "skills/shared/sdlc/03-plan.md",
+      "source_path": "skills/shared/adlc/03-plan.md",
       "required_actions": [
         "artifact.read",
         "artifact.write",
@@ -279,7 +279,7 @@
       ]
     },
     "sdcorejs-execute-plan": {
-      "source_path": "skills/shared/sdlc/04-execute-plan.md",
+      "source_path": "skills/shared/adlc/04-execute-plan.md",
       "required_actions": [
         "artifact.read",
         "artifact.write",
@@ -293,7 +293,7 @@
       ]
     },
     "sdcorejs-architecture": {
-      "source_path": "skills/shared/sdlc/architecture.md",
+      "source_path": "skills/shared/adlc/architecture.md",
       "required_actions": [
         "artifact.read",
         "artifact.write",

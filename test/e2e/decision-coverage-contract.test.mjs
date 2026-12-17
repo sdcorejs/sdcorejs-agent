@@ -1026,7 +1026,7 @@ test('prepareExecution requires an explicit non-null plan_context', async () => 
   );
 
   const executePlan = await readFile(
-    new URL('../../skills/shared/sdlc/04-execute-plan.md', import.meta.url),
+    new URL('../../skills/shared/adlc/04-execute-plan.md', import.meta.url),
     'utf8',
   );
   assert.match(executePlan, /`plan_context` is required/iu);
@@ -1035,10 +1035,10 @@ test('prepareExecution requires an explicit non-null plan_context', async () => 
 
 test('canonical workflow producers preserve decision coverage and goal-backward review', async () => {
   const files = [
-    'skills/shared/sdlc/01-brainstorming.md',
-    'skills/shared/sdlc/02-spec.md',
-    'skills/shared/sdlc/03-plan.md',
-    'skills/shared/sdlc/04-execute-plan.md',
+    'skills/shared/adlc/01-brainstorming.md',
+    'skills/shared/adlc/02-spec.md',
+    'skills/shared/adlc/03-plan.md',
+    'skills/shared/adlc/04-execute-plan.md',
     '_refs/shared/test-context.md',
     '_refs/shared/test-scope-and-coverage.md',
     'skills/shared/workflow/review.md',
@@ -1055,7 +1055,7 @@ test('canonical workflow producers preserve decision coverage and goal-backward 
   }
 
   const plan = await readFile(
-    new URL('../../skills/shared/sdlc/03-plan.md', import.meta.url),
+    new URL('../../skills/shared/adlc/03-plan.md', import.meta.url),
     'utf8',
   );
   assert.match(plan, /sdcorejs-plan:goal-backward/u);
@@ -1424,7 +1424,7 @@ test('input order and validation failures are deterministic', () => {
 
 test('the canonical prose defines stable IDs, history continuity, and execution blocking', async () => {
   const prose = await readFile(new URL('../../_refs/shared/decision-coverage.md', import.meta.url), 'utf8');
-  const specTemplate = await readFile(new URL('../../skills/shared/sdlc/02-spec.md', import.meta.url), 'utf8');
+  const specTemplate = await readFile(new URL('../../skills/shared/adlc/02-spec.md', import.meta.url), 'utf8');
 
   for (const phrase of [
     'R-001',
@@ -1554,7 +1554,7 @@ test('B1 delegated document approval rejects placeholder instructions and fabric
 });
 
 test('B2 the plan producer publishes executable repository_plan fields before approval', async () => {
-  const template = await readFile(new URL('../../_refs/sdlc/plan-template.md', import.meta.url), 'utf8');
+  const template = await readFile(new URL('../../_refs/adlc/plan-template.md', import.meta.url), 'utf8');
   const mapping = template.match(/^  repository_plan:\n((?:    .*\n)+)/mu)?.[1];
   assert.ok(mapping);
   for (const field of ['repositories', 'steps', 'gitlink_updates_in_scope']) {

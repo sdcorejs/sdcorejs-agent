@@ -99,7 +99,7 @@ review rules.
 - For upgrades, compare the previous tag to the new tag and review
   `CHANGELOG.md`, `VALIDATION.md`, and `docs/ADOPTION.md`.
 - Keep repository metadata aligned with this positioning: this is a portable
-  SDLC skill pack, not a standalone runtime coding agent.
+  ADLC skill pack, not a standalone runtime coding agent.
 
 ## Mandatory Behavior
 
@@ -119,7 +119,7 @@ review rules.
   closure automatically includes required same-change specs/plans/docs while
   excluding unrelated and local-only artifacts.
 - Requirements before code: use `sdcorejs-brainstorming` until blockers are confirmed.
-- Pure Q&A answers directly without entering the SDLC.
+- Pure Q&A answers directly without entering the ADLC.
 - For explicitly small low-risk edits, use the fast-fix path in
   `docs/ADOPTION.md`; escalate to the full workflow if scope grows.
 - Spec/plan approval follows explicit user decisions or recorded scoped session delegation.

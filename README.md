@@ -151,6 +151,11 @@ Estimated costs cover all 735 metered API responses. The repeats show variation 
 
 ## How work flows
 
+The **Agentic Development Life Cycle (ADLC)** links a user outcome to a
+verified change. The agent checks current project evidence, works within the
+approved scope and demonstrates the result. A later task rechecks relevant
+team corrections before using them. See the [lifecycle and worked example](_refs/adlc/lifecycle.md).
+
 ```mermaid
 flowchart LR
   A[Clarify] --> B[Specify]
@@ -161,6 +166,8 @@ flowchart LR
   E --> F[Implement]
   F --> G[Test and review]
   G --> H[Verify readiness]
+  H --> I[Hand off and review feedback]
+  I -. Recheck on the next task .-> A
 ```
 
 Spec and plan approval may be explicit or covered by a scoped delegation from

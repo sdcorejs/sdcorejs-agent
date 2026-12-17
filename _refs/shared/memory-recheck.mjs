@@ -63,6 +63,6 @@ export async function mergeProjectMemories({root,context,explicit,keep,remove}) 
   return {
     paths:[remove.path],receipt:result.receipt,
     rerun:['artifact-closure','affected-tests','verify-before-done','convergence','branch-ready'],
-    undo:()=>applyMemoryChange({root,context,path:remove.path,content:donor.content,expected_existing:'absent'}),
+    undo:()=>applyMemoryChange({root,context,path:remove.path,content:donor.content,expected_existing:'absent',undoDeletion:result.receipt}),
   };
 }

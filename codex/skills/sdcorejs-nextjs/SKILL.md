@@ -28,7 +28,7 @@ metadata:
 For a hydration mismatch, compare server markup and the initial client render before changing the boundary. If a menu API is missing, verify the installed exports and inspect a peer before choosing a fallback. Avoid a second state machine.
 
 
-For unresolved visual decisions, apply `../_refs/sdlc/visual-offer-policy.md`;
+For unresolved visual decisions, apply `../_refs/adlc/visual-offer-policy.md`;
 forward `requirement_context.visual_companion` through `context.pass`
 (portable `state_delta.visual_companion`) to the owning workflow.
 
@@ -170,7 +170,7 @@ may fan out after their approved page inputs exist.
 
 ## After all dispatched packs complete
 
-### MANDATORY FINISH GATE (always — standalone trigger OR full SDLC flow)
+### MANDATORY FINISH GATE (always — standalone trigger OR full ADLC flow)
 
 Apply `../_refs/shared/finish-gate.md` after every code-generation run, including standalone requests. Resolve existing session authority and saved choices first; ask only for unresolved optional actions. Mandatory assessment is proportional to risk and preserves required verification and review.
 
@@ -237,7 +237,7 @@ its separate action authority; backlog reconciliation requires owner authority.
   `progress.create`, with one item per planned unit and the finishing steps (tests, optional behavior-preserving simplification, review, code-documentation, technical-doc, user-guide).
   Keep one item `in_progress`, call `progress.update` after each unit, and never
   mirror live progress to a repository file.
-- Present the **MANDATORY FINISH GATE** ([`../_refs/shared/finish-gate.md`](references/shared/finish-gate.md)) after EVERY code-gen — standalone trigger or full SDLC flow. It surfaces tests / user-guide / technical-doc / behavior-preserving simplification / review so the user always knows these exist. NEVER silently end after generating code, and NEVER skip the gate because the request was a one-liner.
+- Present the **MANDATORY FINISH GATE** ([`../_refs/shared/finish-gate.md`](references/shared/finish-gate.md)) after EVERY code-gen — standalone trigger or full ADLC flow. It surfaces tests / user-guide / technical-doc / behavior-preserving simplification / review so the user always knows these exist. NEVER silently end after generating code, and NEVER skip the gate because the request was a one-liner.
 - Read the approved plan BEFORE dispatching — never invent scope
 - Resolve `approved_features`, artifact identity, and semantic owner with
   `../_refs/nextjs/execution-contract.mjs`; consume

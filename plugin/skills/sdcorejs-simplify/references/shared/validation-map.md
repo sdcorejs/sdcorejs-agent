@@ -179,8 +179,11 @@ envelope uses `executability: not-applicable`, `execution: not-run`,
 `result: not-applicable`, and `evidence: current`; its current owner-bound
 acknowledgement is the proof, so no fabricated automated run is required.
 
-Each automated case must name its exact test reference and actual run. Current
-evidence binds all of the following:
+Each automated case must name its exact test reference and actual run. A
+successful exit with zero passes or any failed specs cannot prove a pass.
+Preserve an unavailable pass count as `null` and require a case-level result.
+Unrelated skips do not invalidate a verified case. Current evidence binds
+all of the following:
 
 - exact `associated_HEAD_or_diff`;
 - exact planned command, command source, and cwd;

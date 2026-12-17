@@ -151,21 +151,20 @@ Run this read-only workflow before staging, commit, or any push:
 | `git diff --name-status -- .sdcorejs` | Locate unstaged artifact changes. |
 | `git diff --cached --name-status -- .sdcorejs` | Check which records are already staged. |
 
-Use `_refs/shared/artifact-lifecycle.md` as the normative contract. When the
-mirrored helper is available, the following produces a deterministic
-classification without staging:
+Follow `_refs/shared/artifact-lifecycle.md`. Classify without staging by running
 
 ```bash
 node <skill-pack-root>/_refs/shared/artifact-lifecycle.mjs \
   --root <target-root> \
   --change-ref <change-ref> \
   --mode <commit-or-push> \
-  --owned-shared <exact-current-task-note>
+  --owned-shared <exact-current-task-note> \
+  --memory-receipts-stdin
 ```
 
-Repeat `--owned-shared` per verified note or omit when empty. Match staged
-bytes to receipts, screen and report included or pending counts. Follow
-`_refs/shared/git-commit-scope.md` and preserve dirty worktrees.
+Repeat `--owned-shared` per note and pipe receipts via `--memory-receipts-stdin`.
+Match staged bytes, screen, report counts and preserve dirty worktrees.
+Follow `_refs/shared/git-commit-scope.md`. Omit both flags without notes.
 
 Do not print artifact contents during discovery. Consume the caller's
 `artifact_context` first. When Git is invoked from a new thread, reconstruct

@@ -1,37 +1,30 @@
-# SDCoreJS SDLC Agent
+# SDCoreJS ADLC Agent
 
-Engineering pack for developers and technical teams with 25 public skills: product/design/test, Angular, NestJS, Next.js, AI-agent and generic workflows. Private Node workspace: validation-only.
+Agentic Development Life Cycle (ADLC) for developers and technical teams. Follow
+`_refs/adlc/lifecycle.md` across 25 public skills. Private Node workspace:
+validation-only. Runtime-localized output preserves locale marks. Keep identifiers, permissions, env
+keys and routes in English.
 
-Runtime-localized output preserves locale marks; identifiers, permissions, env keys and routes stay English.
+Use `sdcorejs-content` for social editorial drafts only. Technical docs,
+PRDs and code retain their owners. Drafts grant no publishing, scheduling
+or messaging authority. Reuse scoped authority per `_refs/shared/session-authority.md`.
 
-Social editorial work routes to `sdcorejs-content`; technical docs, PRDs and code keep their
-own owners. Content drafts require no engineering artifact chain and grant no
-publishing/scheduling/messaging permission. Apply `_refs/shared/session-authority.md`
-at workflow transitions; reuse scoped authorization without inventing review.
-
-Each authoring start follows `authoring/skill-packs.md`: check/restore tools,
-then use `authoring/prerequisites.md` for independent audit. Consumers exempt.
+Authors check/restore tools per `authoring/skill-packs.md` and run independent
+audit per `authoring/prerequisites.md`. Consumers exempt.
 
 ## Skill Source Language
 
-Author `skills/**`, `_refs/**`, prompts, templates, reusable examples, and
-generated mirrors in English only. Runtime localization belongs to the
-consuming project/session; use locale-neutral placeholders such as
-`<localized label>` in reusable sources.
-
-Localization test prompts may use non-English input when they are explicitly
-fixtures for dispatch/runtime-localization behavior. Expected source text and
-generated prose remain English-only and locale-neutral.
+Write `skills/**`, `_refs/**`, prompts, templates, examples and generated mirrors
+in English only. Localize at runtime using placeholders like `<localized label>`.
+Localization test prompts may use non-English input for dispatch/runtime-localization fixtures.
 
 ## Dispatch
 
 At startup read frontmatter only. Dispatch by `name:` and `description:`, then load the selected body.
 
-Use `_refs/shared/system-registry.json` as the versioned source for tracks,
-stack profiles, artifact kinds, repository roles, review/repair/ship support,
-and evidence classes. Keep track, stack profile, capability profile, artifact
-owner, repository role, and execution host as separate fields. The current
-working directory is never evidence of artifact ownership.
+Use `_refs/shared/system-registry.json` for routing, artifact kinds and evidence.
+Separate track, stack profile, capability profile, artifact owner, repository
+role and execution host. Never infer ownership from the working directory.
 
 Resolve overlapping skills in this order:
 
@@ -70,12 +63,11 @@ brainstorming -> spec -> architecture when required -> plan -> execute-plan
   -> validation evidence -> convergence -> final read-only branch-ready
 ```
 
-Project conventions live under `.sdcorejs/conventions/**`, one rule per file.
-`sdcorejs-review` reads them and reports naming, API, route, casing,
-vocabulary, cross-layer, and mapping drift while staying read-only. Only
-`sdcorejs-explore (conventions-sync-write-approved)` persists them, run by the
-sequential or fan-in integration owner after the final code writes. See
-`_refs/shared/convention-context.md` and `_refs/shared/review-consistency.md`.
+Keep one rule per file in `.sdcorejs/conventions/**`. Read-only `sdcorejs-review`
+reports naming, API, route, casing, vocabulary, cross-layer and mapping drift.
+Only the sequential or fan-in owner runs `sdcorejs-explore (conventions-sync-write-approved)`
+after final code writes. See `_refs/shared/convention-context.md` and
+`_refs/shared/review-consistency.md`.
 
 Decision identities, conditional architecture, validation-map evidence, and
 convergence are executable gates. Repair classifies external feedback before
@@ -106,18 +98,19 @@ Load `_refs/harness/communication-economy.md` for profiles, progress and handoff
 Preserve exact identifiers, evidence and typed context. Use validated portable
 handoffs when runtime context channels are unsupported or unknown.
 
-## Production SDLC Scope Decision
+## Production ADLC Scope Decision
 
-Current approved scope is an engineering-focused SDLC skill pack: governed
+Current approved scope is an engineering-focused ADLC skill pack: governed
 product/design/test evidence, supported code generation, AI-agent application
 contracts, technical security guidance, branch hygiene, Git artifacts, and
 recovery memory.
 
-Do **not** add new production-SDLC skills or refs for CI/CD pipelines, IaC, staging/production promotion, observability, incident response, SRE runbooks, migration rollout, compliance gates, or release governance until the user explicitly approves that expansion. If requested, start with `sdcorejs-brainstorming` and an approved spec/plan before authoring new skill/ref surfaces.
+Do **not** add new production-ADLC skills or refs for CI/CD pipelines, IaC, staging/production promotion, observability, incident response, SRE runbooks, migration rollout, compliance gates, or release governance until the user explicitly approves that expansion. If requested, start with `sdcorejs-brainstorming` and an approved spec/plan before authoring new skill/ref surfaces.
 
 ## Mandatory Execution Discipline
 
-For non-trivial execution, use `_refs/shared/tasklist.md`: create outcome-based runtime progress before work and update only for meaningful events. Completion or readiness claims require verification or explicit disclosure of skipped checks.
+For non-trivial work, create outcome-based runtime progress per
+`_refs/shared/tasklist.md`. Update on meaningful events. Disclose skipped checks.
 
 ## Mandatory Rules
 
@@ -139,7 +132,7 @@ For non-trivial execution, use `_refs/shared/tasklist.md`: create outcome-based 
     Markdown otherwise. Written replies remain authoritative.
 11. Keep source English-only and localize generated runtime output.
 12. Do not author new skills without explicit user approval.
-13. Do not expand into production SDLC skill/ref coverage without the explicit approval described in **Production SDLC Scope Decision**.
+13. Do not expand into production ADLC skill/ref coverage without the explicit approval described in **Production ADLC Scope Decision**.
 14. Local runtime/Visual Companion state needs purpose-bound consent and stays
     `local_only`. Capability and visual selection are not approval; browser
     opening has separate consent.
@@ -152,21 +145,20 @@ checkpoints. Read persona only when relevant; live progress stays in the runtime
 
 ## Reference Loading
 
-Follow the mandatory JIT hooks in `_refs/shared/runtime-protocols.md` for context,
-progress, communication, delegation and visuals. Also load:
+Apply the JIT hooks in `_refs/shared/runtime-protocols.md`. Load:
 
-- `_refs/harness/capability-contract.json` for semantic action/capability resolution.
-- `_refs/shared/artifact-lifecycle.md` before `.sdcorejs/**` writes or Git closure.
-- `_refs/shared/user-choice-prompt.md` before choices, approvals or mode selection.
-- Relevant `_refs/sdlc/*.md` for brainstorming, architecture, spec or plan.
-- `_refs/shared/testing-philosophy.md` for test-track work.
-- Decision coverage, validation-map, and convergence references at their gates.
-- `_refs/simplify/**` for bounded behavior-preserving source refinement.
-- `_refs/angular/core-docs-fetch.mjs` before using Core UI components.
+- `_refs/harness/capability-contract.json` for capability resolution.
+- `_refs/shared/artifact-lifecycle.md` before artifact writes or Git closure.
+- `_refs/shared/user-choice-prompt.md` before choices or approvals.
+- Relevant `_refs/adlc/*.md` for brainstorming, architecture, spec or plan.
+- `_refs/shared/testing-philosophy.md` for tests.
+- Decision coverage, validation-map and convergence references at their gates.
+- `_refs/simplify/**` for refinement.
+- `_refs/angular/core-docs-fetch.mjs` before Core UI.
 - `_refs/<track>/review-*.md` during review.
-- `_refs/orchestration/workspace-isolation.md` for execution workspace isolation.
-- `_refs/orchestration/tail/verify-before-done.md` during `sdcorejs-ship (verify-before-done mode)`.
-- `_refs/orchestration/tail/branch-ready.md` during `sdcorejs-ship (branch-ready mode)`.
+- `_refs/orchestration/workspace-isolation.md` for isolation.
+- `_refs/orchestration/tail/verify-before-done.md` for verify-before-done.
+- `_refs/orchestration/tail/branch-ready.md` for branch-ready.
 
 ## Shared reference
 

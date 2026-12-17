@@ -19,10 +19,10 @@ Load only the references required by the selected task:
   `_refs/shared/documentation-layout.md` (JIT only).
 - Delegation after runtime capability checks:
   `_refs/harness/delegation-policy.json` and `_refs/harness/task-brief.md`.
-- Open choices: `_refs/sdlc/visual-offer-policy.md` before deciding, including
+- Open choices: `_refs/adlc/visual-offer-policy.md` before deciding, including
   direct Design; skip visual loading for fixed work.
 - Requested/accepted preview or missing runtime consent:
-  `_refs/sdlc/visual-companion.md` for surfaces and lifecycle.
+  `_refs/adlc/visual-companion.md` for surfaces and lifecycle.
 - Significant hygiene observations from explore/test/review/design/docs, an
   accepted cleanup offer, or current-task tail cleanup:
   `_refs/cleanup/workflow.md`. One sequential/fan-in coordinator consumes

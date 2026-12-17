@@ -29,10 +29,10 @@ const reportModuleUrl = new URL('../../scripts/measure-communication-economy.mjs
 const repairLoopUrl = new URL('../../_refs/orchestration/tail/repair-loop.md', import.meta.url);
 const systemRegistryUrl = new URL('../../_refs/shared/system-registry.json', import.meta.url);
 const BASELINE_CONTEXT_SCHEMA_PATHS = {
-  requirement_context: 'skills/shared/sdlc/01-brainstorming.md',
-  spec_context: 'skills/shared/sdlc/02-spec.md',
-  plan_context: 'skills/shared/sdlc/03-plan.md',
-  execution_context: 'skills/shared/sdlc/04-execute-plan.md',
+  requirement_context: 'skills/shared/adlc/01-brainstorming.md',
+  spec_context: 'skills/shared/adlc/02-spec.md',
+  plan_context: 'skills/shared/adlc/03-plan.md',
+  execution_context: 'skills/shared/adlc/04-execute-plan.md',
   test_context: '_refs/shared/test-context.md',
   test_status: '_refs/shared/test-context.md',
   test_evidence: '_refs/shared/test-context.md',
@@ -1675,7 +1675,7 @@ test('related artifact selection prefers relationships and never loads unrelated
       headings: ['Architecture'],
     },
     {
-      path: 'skills/shared/sdlc/spec-template.md',
+      path: 'skills/shared/adlc/spec-template.md',
       artifact_kind: 'canonical-template',
       headings: ['Problem', 'Goals', 'Acceptance criteria'],
     },
@@ -1709,7 +1709,7 @@ test('related artifact selection prefers relationships and never loads unrelated
     query: { module: 'missing-module' },
     purpose: 'style',
   });
-  assert.deepEqual(template.map((item) => item.path), ['skills/shared/sdlc/spec-template.md']);
+  assert.deepEqual(template.map((item) => item.path), ['skills/shared/adlc/spec-template.md']);
   assert.equal(template[0].load, 'canonical-template');
 });
 
@@ -1873,9 +1873,9 @@ test('canonical workflows integrate compact projection, event progress, and rela
     readFile(path.join(root, 'skills/orchestration/using-skills.md'), 'utf8'),
     readFile(path.join(root, '_refs/shared/runtime-protocols.md'), 'utf8'),
     readFile(path.join(root, '_refs/shared/tasklist.md'), 'utf8'),
-    readFile(path.join(root, 'skills/shared/sdlc/01-brainstorming.md'), 'utf8'),
-    readFile(path.join(root, 'skills/shared/sdlc/02-spec.md'), 'utf8'),
-    readFile(path.join(root, 'skills/shared/sdlc/03-plan.md'), 'utf8'),
+    readFile(path.join(root, 'skills/shared/adlc/01-brainstorming.md'), 'utf8'),
+    readFile(path.join(root, 'skills/shared/adlc/02-spec.md'), 'utf8'),
+    readFile(path.join(root, 'skills/shared/adlc/03-plan.md'), 'utf8'),
     readFile(path.join(root, 'skills/shared/workflow/review.md'), 'utf8'),
     readFile(path.join(root, '_refs/shared/review-security.md'), 'utf8'),
     readFile(path.join(root, '_refs/shared/review-performance.md'), 'utf8'),
@@ -2264,7 +2264,11 @@ test('baseline snapshot matches the audited commit when history is available', a
       ...new Set(definition.context_contracts.map(({ context_type }) => context_type)),
     ];
     const sources = contextTypes.map((contextType) => {
-      const sourcePath = BASELINE_CONTEXT_SCHEMA_PATHS[contextType];
+      // The audited commit predates the shared lifecycle directory rename.
+      const current = BASELINE_CONTEXT_SCHEMA_PATHS[contextType];
+      const sourcePath = current.startsWith('skills/shared/adlc/')
+        ? snapshot.scenarios[name].source_paths.find(file => file.startsWith('skills/shared/') && path.basename(file) === path.basename(current))
+        : current;
       assert.ok(sourcePath, `${name}: source path for ${contextType}`);
       const content = gitFromRoot(['show', `${sourceCommit}:${sourcePath}`]);
       return {

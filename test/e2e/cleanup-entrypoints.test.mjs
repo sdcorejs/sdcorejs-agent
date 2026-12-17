@@ -56,7 +56,7 @@ test('linked entry points execute while imports stay inert, including a matching
   for (const module of ['cleanup/cli', 'shared/approved-artifact', 'shared/artifact-lifecycle',
     'shared/git-secret-screening', 'shared/project-context', 'design/uiux/select-references',
     'angular/core-docs-fetch', 'ai-agent/validate-agent-contract',
-    'nestjs/generator/generate-project', 'sdlc/visual-companion/cli']) {
+    'nestjs/generator/generate-project', 'adlc/visual-companion/cli']) {
     const cli = path.join(alias, module + '.mjs');
     const args = module.startsWith('angular/') ? ['--installed-api'] : ['--invalid'];
     const direct = node(cli, ...args);

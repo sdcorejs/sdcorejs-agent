@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "kind": "rendered-html-thumbnails",
-  "library_revision": "sha256:8025e4d0203b0fde135ff939851f457a2b2ae837cf5064f6e3bdd227682a6d7d",
+  "library_revision": "sha256:55e6119243fbf8f7459828afa1a77ff75d55a08d6b799d0ffe4e94804341e117",
   "capture": {
     "browser": "155.0.8059.79",
     "viewport_width": 1360,
@@ -134,10 +134,10 @@
       "variant": "sections",
       "html_sha256": "48e843fa8ba482b649bbe81e5925a79ed0aceb79f013c10de7fa8d85c70748f2",
       "file": "op-drawer-sections-48e843fa8ba482b6.png",
-      "png_sha256": "77c0121d77452f7eeac8562a1b5a305b40637542353f1f402db4f4f498a548b0",
+      "png_sha256": "509253feb5b1741b3a3ea2640b2b3beae608c5429736c89e30fca5157c5b8b45",
       "width": 639,
       "height": 332,
-      "bytes": 23515
+      "bytes": 23501
     },
     {
       "pattern_id": "op-hierarchy",
@@ -174,7 +174,7 @@
       "variant": "story-led",
       "html_sha256": "a80c2395e29760f25bf4d81629f0b5faa2f61f9bc7d1430a8cd2b1261f8b4901",
       "file": "web-product-story-led-a80c2395e29760f2.png",
-      "png_sha256": "0e899ef41d042db2aca7db88e3fc17cd3727cf5ca51fd6839a8d8fe6545c7f48",
+      "png_sha256": "7ac42dd7e97555720808814683a77ca29b742d51fa9eac9454e698f5e3879e95",
       "width": 639,
       "height": 653,
       "bytes": 43918
@@ -184,20 +184,20 @@
       "variant": "overview",
       "html_sha256": "95e9eca81515daae539a8314ec100f7141940344fc2057fdb203f78374ec2bde",
       "file": "web-service-overview-95e9eca81515daae.png",
-      "png_sha256": "120ada6377b83c479a3465b118a02d1e085d2bb03d99c4b5c923c9615b32b331",
+      "png_sha256": "a9216276540fff31da2b8ed80f6aef681768d071a4fe50c561b39ea13c4d10f5",
       "width": 639,
       "height": 424,
-      "bytes": 32905
+      "bytes": 32903
     },
     {
       "pattern_id": "web-service",
       "variant": "process-led",
       "html_sha256": "4d4876b69c947572184f7c8ebade8307d9ff3d5fadeab041131928e1aab40e4e",
       "file": "web-service-process-led-4d4876b69c947572.png",
-      "png_sha256": "c4ddaec0108b6f254ae970310a93b1bcacae4b4103656669e754dfdfaae0db01",
+      "png_sha256": "17c869206b184a2677ce269f5e0df6efb05a166bab590545083280aa3f79cc06",
       "width": 639,
       "height": 512,
-      "bytes": 35448
+      "bytes": 35447
     },
     {
       "pattern_id": "web-pricing",
@@ -224,20 +224,20 @@
       "variant": "editorial",
       "html_sha256": "639ec758167c1fd4e7d2e3fcb4aa4769eafdd89655a0196c3bd4b49a43c9e5a2",
       "file": "web-editorial-editorial-639ec758167c1fd4.png",
-      "png_sha256": "f283d343fba0a2dc4292eeb07bba9207bd7d68a88a0e696f62b1ba086158414a",
+      "png_sha256": "2dc94fdd67575acbb06c44bbf1dd3453737171fa3947d6a893e81b6707d5c3b8",
       "width": 639,
       "height": 632,
-      "bytes": 41451
+      "bytes": 41450
     },
     {
       "pattern_id": "web-editorial",
       "variant": "gallery",
       "html_sha256": "6c13c8a04ddb1ad8a31042e3a1a54dea7c77b68c05121f64607750c9c70a6ba2",
       "file": "web-editorial-gallery-6c13c8a04ddb1ad8.png",
-      "png_sha256": "cdf132e420c8e8e25d2e7434f58b843412d0e8c5739732556d8dda6c27927413",
+      "png_sha256": "42a02a831dd067f3f720e56c45a15ed1a9781e0cdb042e36f4bf628fac34e6fb",
       "width": 639,
       "height": 459,
-      "bytes": 36189
+      "bytes": 36188
     },
     {
       "pattern_id": "op-dashboard",
@@ -264,10 +264,10 @@
       "variant": "columns",
       "html_sha256": "7880ff5566620f5608dfb6220a7c7cf67e27b2fe0c4cb4f53fe7f177efa8c41c",
       "file": "op-board-columns-7880ff5566620f56.png",
-      "png_sha256": "25be839eb3b7c734a7a75574058a9e247fe38ce646da70bb132230601c282690",
+      "png_sha256": "4f8798a664845d08c02b346647f9b54481d02f76eb42885ca85ef1160b0d9a49",
       "width": 639,
       "height": 285,
-      "bytes": 18673
+      "bytes": 18671
     },
     {
       "pattern_id": "op-settings",
@@ -314,20 +314,20 @@
       "variant": "split",
       "html_sha256": "c794b0a63c0fafac9eaaa45641292cfdb538508edb83f192f9a2290b02f2aec8",
       "file": "op-messages-split-c794b0a63c0fafac.png",
-      "png_sha256": "980af5e22cbe1dbf84b3349768e6ef516d40ba1d35764e1fce4fbc1ae18dfd34",
+      "png_sha256": "adef597fc4beaeefa57226040a2730400a8f14dca151fa2ae5f07db12e054094",
       "width": 639,
       "height": 285,
-      "bytes": 20669
+      "bytes": 20672
     },
     {
       "pattern_id": "op-messages",
       "variant": "stacked",
       "html_sha256": "b65c8b8e0e39ed1b6297498904e6ff21bf87e49daad185850616de6fb3e29a8b",
       "file": "op-messages-stacked-b65c8b8e0e39ed1b.png",
-      "png_sha256": "61e3caff3e10f3bf8041016e01c3f7499fe80e91c5923b357c3e420d01ace50a",
+      "png_sha256": "fb4223e6437f0d202c927627f180029a18c7b17b9eecd379e1d047168f9c314a",
       "width": 639,
       "height": 340,
-      "bytes": 20966
+      "bytes": 20965
     },
     {
       "pattern_id": "op-review",
@@ -404,20 +404,20 @@
       "variant": "centered",
       "html_sha256": "79c99fbc23442d8d2c1600f901fbe751a01c72889f6d3d3de2707bb3d1c972a7",
       "file": "web-contact-centered-79c99fbc23442d8d.png",
-      "png_sha256": "464f76f89ab52c2b9f94b7847e0adb40b1299a008fd72f939a42fc968962e596",
+      "png_sha256": "9b432635ae45c370d30ecfccfbf2ccb0f921d7ba59a064755d69ba218d8a819c",
       "width": 639,
       "height": 610,
-      "bytes": 30411
+      "bytes": 30419
     },
     {
       "pattern_id": "web-faq",
       "variant": "grouped",
       "html_sha256": "275eb157a38409010d7ff00052374118ca074f14c18b42f85af31da2f2703726",
       "file": "web-faq-grouped-275eb157a3840901.png",
-      "png_sha256": "34f20eec6328965581e020ed9e7217c491cd3c445f065e509f6b19e258bfee0e",
+      "png_sha256": "85dea047fac11446eb98f2e66fb75a761f8bfa504a3da53bbe558964bcc69be7",
       "width": 639,
       "height": 340,
-      "bytes": 18792
+      "bytes": 18791
     },
     {
       "pattern_id": "web-faq",

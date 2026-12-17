@@ -3,11 +3,11 @@ import test from 'node:test';
 import { join } from 'node:path';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { auditRenderedProjection, renderUserProjection } from '../../_refs/harness/communication-economy.mjs';
-import { context, note, project } from './fixtures/project-memory.mjs';
+import { contextAt, context, note, project } from './fixtures/project-memory.mjs';
 import { setMemoryMode } from '../../_refs/shared/memory-store.mjs';
 import { assembleProjectContext } from '../../_refs/shared/project-context.mjs';
 const start = async (root,candidates=[note],options={}) => (await import('../../_refs/shared/memory-session.mjs'))
-  .captureProjectMemories({root,context,candidates,...options});
+  .captureProjectMemories({root,context:contextAt(root),candidates,...options});
 const extra = { ...note,kind:'decision',name:'Printed codes',description:'Labels include a check digit.' };
 const labels = { title:'Đã ghi nhớ {count} điều cho dự án',new:'Mới',update:'Cập nhật',reason:'Vì',
   help:'Trả lời `sửa 1`, `bỏ 1` hoặc `thêm`',suggestions:'Gợi ý, chưa ghi',save:'ghi',disable:'Tắt tự ghi',
@@ -58,7 +58,7 @@ test('no empty block, no write on disabled or read-only, external evidence stays
   const saved=await proposed.reply({action:'save',index:1});
   assert.equal(saved.receipts.length,1);
   assert.match(await readFile(join(root,saved.receipts[0].path),'utf8'),/source: "user"/);
-  await setMemoryMode({root,context,explicit:true,mode:'disabled'});
+  await setMemoryMode({root,context:contextAt(root),explicit:true,mode:'disabled'});
   assert.equal((await start(root,[extra])).view().memory_notice,'');
   const outside = await project(t,false);
   const suggestion=await start(outside.root);
@@ -117,7 +117,7 @@ test('the fast fix path reaches completion and the notice remains mandatory befo
   const source=await readFile(new URL('../../_refs/simplify/before-writing-code.md',import.meta.url),'utf8');
   assert.ok(source.includes('_refs/harness/implementation-completion.md'));
   const {root}=await project(t);
-  await setMemoryMode({root,context,explicit:true,mode:'propose'});
+  await setMemoryMode({root,context:contextAt(root),explicit:true,mode:'propose'});
   const s=await start(root);
   assert.equal(s.view().receipts.length,0);
   await s.reply({action:'save',index:1});
@@ -161,7 +161,6 @@ test('the installed command binds HEAD itself and only prints screened user proj
   const {fileURLToPath}=await import('node:url');
   const helper=fileURLToPath(new URL('../../_refs/shared/memory-session.mjs',import.meta.url));
   const run=(data)=>spawnSync(process.execPath,[helper],{cwd:root,encoding:'utf8',input:JSON.stringify(data)});
-  git('remote','add','origin','https://example.invalid/unit/parcel.git');
   const bad=run({context:{...context,repository_id:'other'},candidates:[note]});
   assert.notEqual(bad.status,0);
   const state=run({context:{...context,source_revision:undefined},candidates:[note]});
@@ -182,7 +181,6 @@ test('terminal owners can project Markdown and resume a bound edit or undo witho
   const helper=fileURLToPath(new URL('../../_refs/shared/memory-session.mjs',import.meta.url));
   const run=(data,args=[])=>spawnSync(process.execPath,[helper,...args],{cwd:root,encoding:'utf8',
     input:JSON.stringify({context:{...context,source_revision:undefined},candidates:[],...data})});
-  git('remote','add','origin','https://example.invalid/unit/parcel.git');
   const show=run({candidates:[note]},['--markdown']);
   assert.match(show.stdout,/\n### 📝 .+\n\n> \*\*1\./);
   const [receipt]=JSON.parse(show.stdout.split('\n')[0]).receipts;
@@ -204,11 +202,115 @@ test('a post-commit reversal remains Git evidence and the next terminal turn res
   git('add','--',...s.view().receipts.map(row=>row.path));
   git('commit','-qm','two notes');
   const result=await s.reply({action:'drop',index:1});
-  assert.equal(result.receipts.length,2);
+  // The committed sibling is still editable, but cannot be offered to Git again.
+  assert.equal(result.receipts.length,1);
   assert.equal(result.resume.length,1);
-  assert.ok(result.receipts[1].deleted);
-  const resumed=await start(root,[],{resume:result.resume});
+  assert.ok(result.receipts[0].deleted);
+  assert.deepEqual(result.reversals,result.receipts);
+  assert.notEqual(result.resume[0].path,result.receipts[0].path);
+  const resumed=await start(root,[],{resume:result.resume,reversals:result.reversals});
   const next=await resumed.reply({action:'edit',index:1,description:'A validated check digit.'});
   assert.match(next.memory_notice,/validated check digit/);
   assert.equal(next.resume[0].path,result.resume[0].path);
+  assert.equal(next.receipts.length,2);
+  assert.deepEqual(next.receipts[1],result.receipts[0]);
+  assert.ok(next.receipts.every(row=>row.source_revision===git('rev-parse','HEAD')));
+});
+
+test('pending counts use only verified changes after commit, including the last removal',async t=>{
+  const {root,git}=await project(t);
+  const s=await start(root,[note,extra]);
+  const initial=s.view().receipts;
+  const commit=()=>{
+    git('add','--',...initial.map(i=>i.path));
+    git('commit','-qm','fixture');
+  };
+  const label=()=>s.beforeChoice({publish:async()=>{},choose:value=>value,label:'Commit'});
+  assert.match(await label(),/included — 2/);
+  commit();
+  assert.equal(await label(),'Commit');
+  assert.deepEqual(s.view().receipts,[]);
+  const changed=await s.reply({action:'edit',index:2,description:'Labels carry a check digit.'});
+  assert.equal(changed.resume.length,2);
+  assert.deepEqual(changed.receipts.map(r=>r.path),[initial[1].path]);
+  assert.equal(changed.receipts[0].source_revision,git('rev-parse','HEAD'));
+  assert.deepEqual(git('diff','--name-only'),initial[1].path);
+  assert.match(await label(),/included — 1/);
+  assert.match(s.view({skipCommit:true}).memory_notice,/Uncommitted notes — 1/);
+  commit();
+  await s.reply({action:'drop',index:2});
+  await s.reply({action:'drop',index:1});
+  assert.match(await label(),/included — 2/);
+  assert.equal(s.view().resume.length,0);
+  assert.ok(s.view().receipts.every(r=>r.deleted));
+  assert.match(s.view({skipCommit:true}).memory_notice,/Uncommitted notes — 2/);
+  await writeFile(join(root,initial[0].path),'another change');
+  await assert.rejects(label(),/changed/);
+});
+
+test('a reply can correct case-sensitive identifiers without emitting phantom edits',async t=>{
+  const {root,git}=await project(t);
+  const s=await start(root,[{...note,description:'Use check.mjs.'}]);
+  const [{path}]=s.view().receipts;
+  git('add','--',path); git('commit','-qm','first');
+  const noChange=await s.reply({action:'edit',index:1,description:'Use check.mjs.'});
+  assert.deepEqual(noChange.receipts,[]);
+  assert.equal(noChange.working_tree_only,false);
+  assert.equal(git('status','--porcelain'),'');
+  const out=await s.reply({action:'edit',index:1,description:'Use Check.mjs.'});
+  assert.equal(out.working_tree_only,true);
+  assert.equal(out.receipts.length,1);
+  assert.match(await readFile(join(root,path),'utf8'),/Use Check\.mjs/);
+});
+
+test('a first confirmed suggestion carries the opt-out hint and a duplicate add cannot break resume',async t=>{
+  const {root,git}=await project(t);
+  const s=await start(root,[{...note,source:'inference'}]);
+  const first=await s.reply({action:'save',index:1});
+  assert.match(first.memory_notice,/disable memory/);
+  const [{path}]=first.receipts;
+  git('add','--',path);git('commit','-qm','first');
+  await assert.rejects(s.reply({action:'add',candidate:{...note,description:'Updated fixture requirement.'}}),/edit/);
+  assert.equal(git('status','--porcelain'),'');
+  assert.equal(s.view().resume.length,1);
+  const undo=await s.reply({action:'drop',index:1});
+  assert.equal(undo.receipts.length,1);
+  assert.ok(undo.receipts[0].deleted);
+});
+
+test('a fast fix in an empty project directory saves the shared prerequisite and a new checkout can find it',async t=>{
+  const {execFileSync}=await import('node:child_process');
+  const {fileURLToPath}=await import('node:url');
+  const {root,git}=await project(t);
+  assert.deepEqual(await readdir(join(root,'.sdcorejs')),[]);
+  const installed=name=>fileURLToPath(new URL('../../codex/skills/_refs/shared/'+name,import.meta.url));
+  const candidate={...note,source:'user',kind:'correction',description:'Use PARCEL_TZ=UTC for parcel checks.',
+    evidence:'The team shares the runner and local offsets change date boundaries.'};
+  const out=execFileSync(process.execPath,[installed('memory-session.mjs'),'--markdown'],{
+    cwd:root,encoding:'utf8',input:JSON.stringify({context:{...context,has_workspace:undefined,source_revision:undefined},
+      candidates:[candidate],labels})});
+  const [raw,...body]=out.split('\n');
+  const {receipts}=JSON.parse(raw);
+  assert.equal(receipts.length,1);
+  const path=receipts[0].path;
+  const notice=body.join('\n');
+  for (const value of ['### 📝',path,'PARCEL\\_TZ=UTC','sửa 1','bỏ 1','thêm','Tắt tự ghi']) {
+    assert.ok(notice.includes(value),value);
+  }
+  assert.doesNotMatch(notice,/source_revision|content_hash|original_hash/);
+  assert.equal(git('diff','--cached','--name-only'),'');
+  git('add','--',path);
+  git('commit','-qm','verified correction');
+  const next=await project(t);
+  const lookup=()=>JSON.parse(execFileSync(process.execPath,[installed('project-context.mjs'),
+    '--root',next.root,'--request','parcel labels','--change-ref','FIX-29'],{cwd:next.root,encoding:'utf8'}))
+    .project_context.related_artifacts.memories;
+  assert.deepEqual(lookup(),[]);
+  next.git('fetch','-q',root,'HEAD');
+  next.git('checkout','FETCH_HEAD','--',path);
+  assert.deepEqual(lookup(),[path]);
+  assert.ok((await readFile(join(next.root,path),'utf8')).includes('PARCEL_TZ=UTC'));
+  assert.deepEqual(await readdir(join(next.root,'.sdcorejs')),['memories']);
+  const guide=await readFile(installed('explore-memory-actions.md'),'utf8');
+  assert.match(guide,/empty `\.sdcorejs` directory/i);
 });

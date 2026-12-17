@@ -1,5 +1,8 @@
 # SDCoreJS Agent
 
+The Agentic Development Life Cycle (ADLC) links requirements, approved work,
+behavioral checks, handoff and reviewed feedback.
+
 The npm package `sdcorejs-agent` contains 25 portable engineering skills,
 shared references and local helpers from
 [SDCoreJS](https://github.com/sdcorejs/sdcorejs-agent). The version in the

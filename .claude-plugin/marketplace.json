@@ -1,6 +1,6 @@
 {
   "name": "sdcorejs",
-  "description": "Engineering-focused SDLC skills for developers and technical teams working across Angular, NestJS, Next.js, AI-agent, product, design, and test tracks.",
+  "description": "Engineering-focused ADLC skills for developers and technical teams working across Angular, NestJS, Next.js, AI-agent, product, design, and test tracks.",
   "owner": {
     "name": "SDCoreJS",
     "url": "https://github.com/sdcorejs"
@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "sdcorejs-agent",
-      "description": "Engineering-focused AI-assisted SDLC for developers and technical teams: clarify, specify, plan, implement through technical tracks, test, review, and ship with explicit approval gates and evidence.",
+      "description": "Engineering-focused AI-assisted ADLC for developers and technical teams: clarify, specify, plan, implement through technical tracks, test, review, and ship with explicit approval gates and evidence.",
       "version": "1.1.8",
       "source": "./plugin/",
       "author": {
@@ -20,7 +20,7 @@
       "license": "MIT",
       "keywords": [
         "sdcorejs",
-        "sdlc",
+        "adlc",
         "angular",
         "nestjs",
         "nextjs",

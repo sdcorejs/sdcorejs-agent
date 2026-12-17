@@ -1,4 +1,4 @@
-# Testing the SDCoreJS SDLC Agent
+# Testing the SDCoreJS ADLC Agent
 
 Repository-level tests for the current 25-skill SDCoreJS Agent layout.
 

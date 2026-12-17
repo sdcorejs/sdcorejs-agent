@@ -11,6 +11,13 @@
 
 ## Scope inputs
 
+Use `_refs/adlc/lifecycle.md` to map each changed feature to its real entry
+points and observable outcomes. Select the narrowest relevant checks, then
+exercise the journey across affected features. Include applicable cancellation,
+empty, error, recovery and persistence cases. Name a likely false positive and
+show the observation that ruled it out. For governed features, run the behavior
+check with the current validation evidence. Retain failing or missing cases.
+
 Build scope from current requirements, acceptance criteria, changed behavior,
 repository conventions, and current evidence. A framework pattern is never a
 requirement by itself. Record:

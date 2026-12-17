@@ -18,6 +18,7 @@ import {
   CONVENTION_ROOT,
   classifyConventionPath,
 } from './convention-paths.mjs';
+import { stableRepositoryId } from './repository-contract.mjs';
 import { evaluateMemoryRecheck } from './memory-recheck.mjs';
 import { memoryHeader as readNoteFields } from './memory-policy.mjs';
 import { systemRegistry } from './system-registry.mjs';
@@ -109,6 +110,7 @@ export async function assembleProjectContext({
   const relatedArtifacts = await findRelatedArtifacts(targetRoot, {
     requestScope,
     changeRef,
+    owner:memoryEvidence?.owner_repository_id,
   });
   const memoryChecks = [];
   for (const relative of relatedArtifacts.memories) {
@@ -714,11 +716,28 @@ const GENERIC_TERMS = new Set([
   'for', 'with', 'this', 'from', 'that', 'fix', 'file', 'page', 'module',
 ]);
 
+const GENERIC_PAIRS = new Set([
+  'is a','is an','is it','it is','la gi','as a','as an','of a','of an','to a','to an','in a','in an',
+  'at a','at an','by a','on a','on an','to be','if a','if an','be a','be an',
+]);
+
 function memoryTerms(value) {
   if (typeof value !== 'string') return [];
-  const words = value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
+  const words = value.replace(/<[^>\n]*>/gu,' ').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
     .replaceAll('\u0111', 'd').match(/[\p{L}\p{N}]+/gu) ?? [];
-  return words.filter(word => word.length >= 3 && !GENERIC_TERMS.has(word) && !/^\d+$/u.test(word));
+  const terms = words.filter(word => word.length >= 3 && !GENERIC_TERMS.has(word) && !/^\d+$/u.test(word));
+  // Mark both words of each filler phrase before forming short topics. Removing
+  // them would join otherwise unrelated syllables on either side of a question.
+  const filler=new Set();
+  for (let i=1; i<words.length; i++) {
+    if (GENERIC_PAIRS.has(words[i-1]+' '+words[i])) filler.add(i-1).add(i);
+  }
+  for (let i=1; i<words.length; i++) {
+    if (filler.has(i-1) || filler.has(i)) continue;
+    const pair=words[i-1]+' '+words[i];
+    if (pair.length>=4 && /^\p{L}{1,2} \p{L}{1,2}$/u.test(pair)) terms.push(pair);
+  }
+  return terms;
 }
 
 // Read just the front of Markdown and reject oversized structured records.
@@ -732,7 +751,7 @@ async function memoryHeader(absolute, json) {
   } finally { await file.close(); }
 }
 
-async function scoreMemory(absolute, relative, query, ticket) {
+async function scoreMemory(absolute, relative, query, ticket, owner) {
   const json = relative.endsWith('.json');
   if (!json && !relative.endsWith('.md')) return 0;
   if (/^(?:policy|config|index|memory)\.(?:json|md)$/iu.test(path.basename(relative))) return 0;
@@ -740,6 +759,7 @@ async function scoreMemory(absolute, relative, query, ticket) {
   if (!head || head.includes('\0')) return 0;
   const meta = parseRelationshipMetadata(head);
   if (meta.artifact_kind != null && meta.artifact_kind !== 'memory') return 0;
+  if (owner && meta.owner_repository_id && meta.owner_repository_id !== owner) return 0;
   const scope = meta.applicability;
   if (json && !scope && meta.artifact_kind !== 'memory') return 0;
   const terms = new Map();
@@ -750,6 +770,11 @@ async function scoreMemory(absolute, relative, query, ticket) {
     if (Array.isArray(scope?.[field])) for (const item of scope[field]) add(item, 5);
   }
   for (const value of [meta.name, meta.applies_to, meta.concept_id]) add(value, 5);
+  // An exact short topic outranks the same syllables inside a longer heading.
+  const title = memoryTerms(meta.name);
+  if (title.length===1 && title[0].includes(' ') && meta.name.trim().split(/\s+/u).length===2) {
+    terms.set(title[0],6);
+  }
   if (!json) {
     for (const value of extractFrontmatterList(head, 'applies_to')) add(value, 5);
     add(head.match(/^#{1,3}[ \t]+(.+)$/mu)?.[1], 4);
@@ -764,7 +789,17 @@ async function scoreMemory(absolute, relative, query, ticket) {
   return score;
 }
 
-async function findRelatedArtifacts(root, { requestScope, changeRef }) {
+async function checkoutOwner(root) {
+  try {
+    const {stdout} = await execFileAsync('git',['remote','get-url','origin'],{cwd:root});
+    return stableRepositoryId({remote_url:stdout.trim()});
+  } catch {
+    // Offline and legacy folders may still supply advisory matches.
+    return null;
+  }
+}
+
+async function findRelatedArtifacts(root, { requestScope, changeRef, owner }) {
   const buckets = {
     specs: [],
     plans: [],
@@ -783,6 +818,10 @@ async function findRelatedArtifacts(root, { requestScope, changeRef }) {
 
   const candidates = [];
   await walkArtifactFiles(base, base, candidates);
+  if (query.size && candidates.some(name=>name.startsWith('memories/'))) {
+    // A retained observation cannot select a foreign repository after an origin change.
+    owner=(await checkoutOwner(root)) ?? owner;
+  }
   const tokens = `${requestScope}`
     .toLowerCase()
     .split(/[^a-z0-9_-]+/)
@@ -794,7 +833,7 @@ async function findRelatedArtifacts(root, { requestScope, changeRef }) {
     const absolute = path.join(base, relative);
     if (relative.startsWith('memories/')) {
       if (query.size) {
-        const score = await scoreMemory(absolute, relative, query, normalizedChangeRef);
+        const score = await scoreMemory(absolute, relative, query, normalizedChangeRef, owner);
         if (score) memories.push({ score, path: `.sdcorejs/${relative}` });
       }
       continue;
