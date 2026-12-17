@@ -277,3 +277,40 @@ test('a first confirmed suggestion carries the opt-out hint and a duplicate add 
   assert.equal(undo.receipts.length,1);
   assert.ok(undo.receipts[0].deleted);
 });
+
+test('a fast fix in an empty project directory saves the shared prerequisite and a new checkout can find it',async t=>{
+  const {execFileSync}=await import('node:child_process');
+  const {fileURLToPath}=await import('node:url');
+  const {root,git}=await project(t);
+  assert.deepEqual(await readdir(join(root,'.sdcorejs')),[]);
+  const installed=name=>fileURLToPath(new URL('../../codex/skills/_refs/shared/'+name,import.meta.url));
+  const candidate={...note,source:'user',kind:'correction',description:'Use PARCEL_TZ=UTC for parcel checks.',
+    evidence:'The team shares the runner and local offsets change date boundaries.'};
+  const out=execFileSync(process.execPath,[installed('memory-session.mjs'),'--markdown'],{
+    cwd:root,encoding:'utf8',input:JSON.stringify({context:{...context,has_workspace:undefined,source_revision:undefined},
+      candidates:[candidate],labels})});
+  const [raw,...body]=out.split('\n');
+  const {receipts}=JSON.parse(raw);
+  assert.equal(receipts.length,1);
+  const path=receipts[0].path;
+  const notice=body.join('\n');
+  for (const value of ['### 📝',path,'PARCEL\\_TZ=UTC','sửa 1','bỏ 1','thêm','Tắt tự ghi']) {
+    assert.ok(notice.includes(value),value);
+  }
+  assert.doesNotMatch(notice,/source_revision|content_hash|original_hash/);
+  assert.equal(git('diff','--cached','--name-only'),'');
+  git('add','--',path);
+  git('commit','-qm','verified correction');
+  const next=await project(t);
+  const lookup=()=>JSON.parse(execFileSync(process.execPath,[installed('project-context.mjs'),
+    '--root',next.root,'--request','parcel labels','--change-ref','FIX-29'],{cwd:next.root,encoding:'utf8'}))
+    .project_context.related_artifacts.memories;
+  assert.deepEqual(lookup(),[]);
+  next.git('fetch','-q',root,'HEAD');
+  next.git('checkout','FETCH_HEAD','--',path);
+  assert.deepEqual(lookup(),[path]);
+  assert.ok((await readFile(join(next.root,path),'utf8')).includes('PARCEL_TZ=UTC'));
+  assert.deepEqual(await readdir(join(next.root,'.sdcorejs')),['memories']);
+  const guide=await readFile(installed('explore-memory-actions.md'),'utf8');
+  assert.match(guide,/empty `\.sdcorejs` directory/i);
+});

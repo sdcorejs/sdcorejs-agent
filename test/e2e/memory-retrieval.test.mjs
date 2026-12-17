@@ -122,3 +122,17 @@ test('filler in a question does not displace the exact accented or unaccented to
   assert.deepEqual(await find('Tô đỏ'),['red.md']);
   assert.deepEqual(await find('to do'),['red.md']);
 });
+
+test('question filler cannot make a partial match across the topic boundary',async t=>{
+  const {write,find}=await fixture(t);
+  for (const [i,name] of ['Mã số là gì','Biển số là gì','Chữ số là gì'].entries()) {
+    await write('a'+i+'.md','name: '+name);
+  }
+  await write('z.md','name: Hướng dẫn ký số');
+  for (const q of ['Ký số','Ký số là gì?','Ky so la gi?','Is it ký số?']) {
+    assert.deepEqual(await find(q,'FIX-61'),['z.md'],q);
+  }
+  await write('bridge.md','name: Mã ký');
+  assert.deepEqual(await find('Mã là gì? Ký số','FIX-61'),['z.md']);
+  assert.deepEqual(await find('Ký là gì số','FIX-61'),[]);
+});
