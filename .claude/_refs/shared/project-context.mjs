@@ -818,8 +818,9 @@ async function findRelatedArtifacts(root, { requestScope, changeRef, owner }) {
 
   const candidates = [];
   await walkArtifactFiles(base, base, candidates);
-  if (!owner && query.size && candidates.some(name=>name.startsWith('memories/'))) {
-    owner=await checkoutOwner(root);
+  if (query.size && candidates.some(name=>name.startsWith('memories/'))) {
+    // A retained observation cannot select a foreign repository after an origin change.
+    owner=(await checkoutOwner(root)) ?? owner;
   }
   const tokens = `${requestScope}`
     .toLowerCase()

@@ -3,11 +3,11 @@ import test from 'node:test';
 import { join } from 'node:path';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { auditRenderedProjection, renderUserProjection } from '../../_refs/harness/communication-economy.mjs';
-import { context, note, project } from './fixtures/project-memory.mjs';
+import { contextAt, context, note, project } from './fixtures/project-memory.mjs';
 import { setMemoryMode } from '../../_refs/shared/memory-store.mjs';
 import { assembleProjectContext } from '../../_refs/shared/project-context.mjs';
 const start = async (root,candidates=[note],options={}) => (await import('../../_refs/shared/memory-session.mjs'))
-  .captureProjectMemories({root,context,candidates,...options});
+  .captureProjectMemories({root,context:contextAt(root),candidates,...options});
 const extra = { ...note,kind:'decision',name:'Printed codes',description:'Labels include a check digit.' };
 const labels = { title:'Đã ghi nhớ {count} điều cho dự án',new:'Mới',update:'Cập nhật',reason:'Vì',
   help:'Trả lời `sửa 1`, `bỏ 1` hoặc `thêm`',suggestions:'Gợi ý, chưa ghi',save:'ghi',disable:'Tắt tự ghi',
@@ -58,7 +58,7 @@ test('no empty block, no write on disabled or read-only, external evidence stays
   const saved=await proposed.reply({action:'save',index:1});
   assert.equal(saved.receipts.length,1);
   assert.match(await readFile(join(root,saved.receipts[0].path),'utf8'),/source: "user"/);
-  await setMemoryMode({root,context,explicit:true,mode:'disabled'});
+  await setMemoryMode({root,context:contextAt(root),explicit:true,mode:'disabled'});
   assert.equal((await start(root,[extra])).view().memory_notice,'');
   const outside = await project(t,false);
   const suggestion=await start(outside.root);
@@ -117,7 +117,7 @@ test('the fast fix path reaches completion and the notice remains mandatory befo
   const source=await readFile(new URL('../../_refs/simplify/before-writing-code.md',import.meta.url),'utf8');
   assert.ok(source.includes('_refs/harness/implementation-completion.md'));
   const {root}=await project(t);
-  await setMemoryMode({root,context,explicit:true,mode:'propose'});
+  await setMemoryMode({root,context:contextAt(root),explicit:true,mode:'propose'});
   const s=await start(root);
   assert.equal(s.view().receipts.length,0);
   await s.reply({action:'save',index:1});

@@ -51,6 +51,10 @@ export async function stagedMemory(root, path) {
 // Capture must never displace staged work. At closure a staged path is valid
 // only when its actual blob (or verified absence) matches the read-back receipt.
 export async function matchesMemoryIndex(root, path, proof) {
+  if (proof.checkout_hash !== undefined) {
+    if (proof.checkout_hash !== digest(await realpath(root))) return false;
+    await memoryRevision(root,proof.repository_id);
+  }
   if (proof.mode!==undefined && (await lstat(join(root,path))).mode!==proof.mode) return false;
   const staged = await stagedMemory(root,path);
   if (!staged && (proof.deleted || proof.mode===undefined)) return true;

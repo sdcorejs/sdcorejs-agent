@@ -216,3 +216,145 @@ test('a partial external commit requests new verification of the pending sibling
   assert.equal(git('status','--porcelain','-uall'),before);
   assert.equal(git('diff','--cached','--name-only'),'');
 });
+
+test('a stale verification revision cannot become proof for the current checkout',async t=>{
+  const {root,git,invoke}=await terminalProject(t);
+  const source_revision=git('rev-parse','HEAD');
+  await writeFile(join(root,'check.mjs'),'// new behavior\n');
+  git('add','--','check.mjs'); git('commit','-qm','changed after observation');
+  const before=[git('rev-parse','HEAD'),git('write-tree')];
+  assert.equal(invoke({candidates:[note]},{source_revision}).status,1);
+  await assert.rejects(captureProjectMemories({root,context:{...context,source_revision},candidates:[note]}),/revision/i);
+  const {applyMemoryChange}=await import('../../_refs/shared/memory-store.mjs');
+  await assert.rejects(applyMemoryChange({root,context:{...context,source_revision},
+    path:'.sdcorejs/memories/general/clock.md',expected_existing:'absent',content:'Old fact.'}),/revision/i);
+  assert.deepEqual([git('rev-parse','HEAD'),git('write-tree')],before);
+  assert.equal(git('status','--porcelain','-uall'),'');
+});
+
+test('a cached owner and observation cannot override a changed checkout origin',async t=>{
+  const {root,git,run,commit}=await terminalProject(t);
+  const {assembleProjectContext}=await import('../../_refs/shared/project-context.mjs');
+  const [{path}]=run({candidates:[note]}).receipts;
+  commit(path);
+  const memoryEvidence={owner_repository_id:context.repository_id,source_hashes:{'check.mjs':'b'.repeat(64)}};
+  const lookup=async()=>(await assembleProjectContext({root,requestScope:'parcel clock',memoryEvidence})).project_context;
+  assert.equal((await lookup()).memory_policy.checks[0].usable,true);
+  git('remote','set-url','origin','https://example.invalid/other/parcel.git');
+  const result=await lookup();
+  assert.deepEqual(result.related_artifacts.memories,[]);
+  assert.deepEqual(result.memory_policy.checks,[]);
+  assert.equal(git('status','--porcelain'),'');
+});
+
+test('terminal owners can edit then undo their first note before the first commit',async t=>{
+  const {git,run,invoke}=await terminalProject(t,{unborn:true});
+  const first=run({candidates:[note]});
+  assert.equal(first.resume[0].original_revision,'unborn');
+  assert.equal(invoke({resume:[{...first.resume[0],original_hash:digest('invented')}],reply:drop}).status,1);
+  const revised=run({resume:first.resume,reply:edit});
+  assert.match(revised.memory_notice,/nightly/);
+  const removed=run({resume:revised.resume,reply:drop});
+  assert.deepEqual(removed.receipts,[]);
+  assert.equal(git('status','--porcelain','-uall'),'');
+  assert.equal(git('ls-files'),'');
+});
+
+test('an addition following a committed sibling is reported as worktree-only',async t=>{
+  const {git,run,commit}=await terminalProject(t);
+  const initial=run({candidates:[note]});
+  const head=commit(initial.receipts[0].path);
+  const result=run({resume:initial.resume,reply:{action:'add',candidate:{
+    ...note,kind:'decision',name:'Printed codes',description:'Label codes carry a check digit.'}}});
+  assert.equal(result.working_tree_only,true);
+  assert.match(result.memory_notice,/working tree only/);
+  assert.equal(result.receipts.length,1);
+  assert.equal(result.resume.length,2);
+  assert.equal(git('rev-parse','HEAD'),head);
+  assert.equal(git('diff','--cached','--name-only'),'');
+});
+
+test('explicit consolidation undo restores exact permissions as well as bytes',{skip:process.platform==='win32'},async t=>{
+  const {root,git,run,commit}=await terminalProject(t);
+  const {mergeProjectMemories}=await import('../../_refs/shared/memory-recheck.mjs');
+  const {chmod,stat}=await import('node:fs/promises');
+  const [keep]=run({candidates:[note]}).receipts;
+  const path='.sdcorejs/memories/general/second.md', file=join(root,path);
+  const bytes=await readFile(join(root,keep.path));
+  await writeFile(file,bytes);
+  await chmod(file,0o750);
+  const head=commit(path,keep.path);
+  const before=[head,git('write-tree')];
+  const merged=await mergeProjectMemories({root,context:{...context,source_revision:head,task_type:'memory-edit'},
+    keep,remove:{path,content_hash:keep.content_hash},explicit:true});
+  await assert.rejects(readFile(file),{code:'ENOENT'});
+  await merged.undo();
+  assert.deepEqual(await readFile(file),bytes);
+  assert.equal((await stat(file)).mode & 0o777,0o750);
+  assert.deepEqual([git('rev-parse','HEAD'),git('write-tree')],before);
+  assert.equal(git('status','--porcelain','-uall'),'');
+});
+
+test('a second worktree with the same origin and commit cannot reuse a deletion receipt',async t=>{
+  const {root,git,commit,run}=await terminalProject(t);
+  const first=run({candidates:[note]});
+  const [{path}]=first.resume;
+  const head=commit(path);
+  const other=join(root,'detached');
+  git('worktree','add','--quiet','--detach',other,head);
+  const command=fileURLToPath(new URL('../../_refs/shared/memory-session.mjs',import.meta.url));
+  const result=spawnSync(process.execPath,[command],{cwd:other,encoding:'utf8',
+    input:JSON.stringify({context:{...context,source_revision:undefined},resume:first.resume,reply:drop})});
+  assert.equal(result.status,1);
+  assert.equal(result.stdout,'');
+  assert.deepEqual(await readFile(join(other,path)),await readFile(join(root,path)));
+  assert.equal(git('-C',other,'status','--porcelain'),'');
+  assert.equal((await closure(other,first.receipts)).closure_result,'incomplete');
+  assert.equal((await closure(root,first.receipts)).closure_result,'complete');
+});
+
+test('a repeated post-commit reply keeps its working tree warning and pending proof',async t=>{
+  const {run,commit}=await terminalProject(t);
+  const first=run({candidates:[note]});
+  commit(first.resume[0].path);
+  const changed=run({resume:first.resume,reply:edit});
+  const repeated=run({resume:changed.resume,reply:edit});
+  assert.deepEqual(repeated.receipts,changed.receipts);
+  assert.equal(repeated.working_tree_only,true);
+  assert.match(repeated.memory_notice,/working tree only/);
+});
+
+test('a pending reversal consumes one of the three permitted paths',async t=>{
+  const {git,commit,run,invoke}=await terminalProject(t);
+  const first=run({candidates:[note,{...note,kind:'decision',name:'A'},{...note,kind:'pitfall',name:'B'}]});
+  assert.equal(first.resume.length,3);
+  commit(...first.resume.map(r=>r.path));
+  const undone=run({resume:first.resume,reply:drop});
+  const before=git('status','--porcelain','-uall');
+  const result=invoke({resume:undone.resume,reversals:undone.reversals,reply:{
+    action:'add',candidate:{...note,kind:'mismatch',name:'C'}}});
+  assert.notEqual(result.status,0);
+  assert.equal(git('status','--porcelain','-uall'),before);
+});
+
+test('a saved suggestion must still belong to the revision that supplied its evidence',async t=>{
+  const {root,git}=await terminalProject(t);
+  const session=await captureProjectMemories({root,context:{...context,source_revision:git('rev-parse','HEAD')},
+    candidates:[{...note,source:'inference'}]});
+  git('commit','--allow-empty','-qm','another change');
+  await assert.rejects(session.reply({action:'save',index:1}),/revision/i);
+  assert.equal(git('status','--porcelain','-uall'),'');
+});
+
+test('an ignored destination cannot produce a shared note, notice or Git receipt',async t=>{
+  const {root,git,commit,run}=await terminalProject(t);
+  await writeFile(join(root,'.gitignore'),'.sdcorejs/memories/\n');
+  const head=commit('.gitignore');
+  const result=run({candidates:[note]});
+  assert.deepEqual(result.receipts,[]);
+  assert.deepEqual(result.resume,[]);
+  assert.equal(result.memory_notice,'');
+  assert.equal(git('status','--porcelain','--ignored','-uall'),'');
+  assert.equal(git('rev-parse','HEAD'),head);
+  await assert.rejects(readFile(join(root,'.sdcorejs/memories')),{code:'ENOENT'});
+});

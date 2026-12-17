@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { randomUUID } from 'node:crypto';
-import { chmod, lstat, mkdir, readdir, readFile, realpath, rename, unlink, writeFile } from 'node:fs/promises';
+import { chmod, lstat, mkdir, open, readdir, readFile, realpath, rename, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { digest, isMemoryOwner, memoryModes, planMemoryCapture } from './memory-policy.mjs';
 import { committedNote, memoryRevision, stagedMemory, StagedMemoryError } from './memory-git.mjs';
@@ -65,6 +65,7 @@ export async function applyMemoryChange({root,path,expected_existing:expected,co
   if (content !== null && (typeof content !== 'string' || Buffer.byteLength(content) > 65536 ||
       sensitiveKinds(content,{customerNames:context.customer_names}).length)) throw new Error('unsafe memory content');
   const revision = await memoryRevision(base,context.repository_id);
+  if (context.source_revision !== revision) throw new Error('memory revision changed');
   const file = join(base,path);
   const originalMode = (await maybe(file))?.mode;
   const verify = async () => {
@@ -75,9 +76,15 @@ export async function applyMemoryChange({root,path,expected_existing:expected,co
       throw new Error('memory file mode changed since review');
     }
     if (await stagedMemory(base,path)) throw new StagedMemoryError();
+    if (await memoryRevision(base,context.repository_id)!==revision) throw new Error('memory revision changed');
     return prior;
   };
   const before = await verify();
+  if (before === null && !policy) {
+    const ignored=await memoryGit('git',['check-ignore','--quiet','--',path],{cwd:base})
+      .then(()=>true, error=>{ if (error.code===1) return false; throw error; });
+    if (ignored) throw new Error('project memory destination is ignored');
+  }
   const committed = await committedNote(base,revision,path,originalMode);
   const baseHash = committed === null ? 'absent' : digest(committed);
   if (priorReceipt && ![priorReceipt.content_hash, priorReceipt.base_hash, priorReceipt.original_hash].includes(baseHash)) {
@@ -85,14 +92,19 @@ export async function applyMemoryChange({root,path,expected_existing:expected,co
   }
   if (before === null && committed !== null &&
       !(undoDeletion?.deleted === true && undoDeletion.path === path &&
-        undoDeletion.previous_hash === baseHash && committed === content)) {
+        undoDeletion.previous_hash === baseHash && undoDeletion.checkout_hash === digest(base) &&
+        Number.isInteger(undoDeletion.previous_mode) && committed === content)) {
     throw new Error('a project note was removed outside this task');
   }
   if (before === null) {
     if (content === null) throw new Error('missing project memory');
     await directory(base,path.slice(0,path.lastIndexOf('/')),true);
     await verify();
-    await writeFile(file,content,{flag:'wx'});
+    const handle=await open(file,'wx',undoDeletion ? 0o600 : 0o666);
+    try {
+      await handle.writeFile(content);
+      if (undoDeletion && process.platform!=='win32') await handle.chmod(undoDeletion.previous_mode & 0o777);
+    } finally { await handle.close(); }
   } else if (content === null) {
     await verify();
     await unlink(file);
@@ -108,7 +120,8 @@ export async function applyMemoryChange({root,path,expected_existing:expected,co
   if (await readMemoryFile(base,path) !== content) throw new Error('memory read-back failed');
   const {repository_id,task_id,thread_id,worktree_id} = context;
   const mode=(await maybe(file))?.mode;
-  return {before,receipt:{path,mode,base_hash:baseHash,...(content === null ? {deleted:true,previous_hash:baseHash} : {}),content_hash:content === null ? 'absent' : digest(content),
+  return {before,receipt:{path,mode,checkout_hash:digest(base),base_hash:baseHash,
+    ...(content === null ? {deleted:true,previous_hash:baseHash,previous_mode:originalMode} : {}),content_hash:content === null ? 'absent' : digest(content),
     repository_id,task_id,thread_id,worktree_id,source_revision:revision,read_back:true}};
 }
 

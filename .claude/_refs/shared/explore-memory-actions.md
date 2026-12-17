@@ -163,6 +163,10 @@ runtime information in conversation context. Refuse unsafe reconstruction
 without the original bytes, binding and latest hash. Never write session files.
 
 Re-read before each change. Bind both hosts to the Git root and origin.
+Use the revision that supplied the observation. A checkout change requires
+fresh verification. Keep the checkout hash on every receipt even across
+turns. A linked worktree needs its own proof. Exclude ignored destinations
+from shared capture. Pending reversals count toward the three-path limit.
 Preserve removed paths, including staged deletions and drafts that exist
 only in the index. Never unstage anything automatically. A staged note
 prevents editing or undo. Explain the refusal and let the owner review and

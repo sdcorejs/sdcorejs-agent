@@ -25,17 +25,19 @@ export async function captureProjectMemories({root,context,candidates=[],labels=
   const enabled=active && mode!=='disabled';
   context.has_workspace=enabled && await lstat(root+'/.sdcorejs').then(stat=>stat.isDirectory(),()=>false);
   const start=context.has_workspace ? await memoryRevision(root,context.repository_id) : null;
+  if (start && context.source_revision!==start) throw new StaleMemoryError();
   const existing=enabled && (candidates.length || reminder) ? await memoryInventory(root) : [];
   let first=existing.length===0 && !resume?.length;
   // Reconstruct only a caller-retained receipt and the original committed
   // bytes it identifies. A note on its own can never be used as a receipt.
-  if (!Array.isArray(resume) || !Array.isArray(previous) || resume.length>3 || previous.length>3 ||
+  if (!Array.isArray(resume) || !Array.isArray(previous) || resume.length+previous.length>3 ||
       ((resume.length || previous.length) && (candidates.length || !start))) {
     throw new Error('invalid memory handoff');
   }
   for (const receipt of structuredClone(resume)) {
     if (!['repository_id','thread_id','task_id','worktree_id'].every(key=>context[key]===receipt[key]) ||
-        receipt.read_back!==true || !/^[a-f0-9]{40,64}$/u.test(receipt.original_revision) ||
+        receipt.read_back!==true || receipt.checkout_hash!==digest(root) ||
+        !/^(?:unborn|[a-f0-9]{40}|[a-f0-9]{64})$/u.test(receipt.original_revision) ||
         !/^\.sdcorejs\/memories\/[a-z0-9-]+\/[a-f0-9]{24}\.md$/u.test(receipt.path) ||
         saved.some(item=>item.receipt.path===receipt.path)) throw new Error('invalid memory binding');
     const content=await readMemoryFile(root,receipt.path);
@@ -49,7 +51,7 @@ export async function captureProjectMemories({root,context,candidates=[],labels=
   }
   for (const receipt of structuredClone(previous)) {
     if (!['repository_id','thread_id','task_id','worktree_id'].every(key=>context[key]===receipt?.[key]) ||
-        receipt.read_back!==true || !/^\.sdcorejs\/memories\/[a-z0-9-]+\/[a-f0-9]{24}\.md$/u.test(receipt.path) ||
+        receipt.read_back!==true || receipt.checkout_hash!==digest(root) || !/^\.sdcorejs\/memories\/[a-z0-9-]+\/[a-f0-9]{24}\.md$/u.test(receipt.path) ||
         saved.some(item=>item.receipt.path===receipt.path) || reversals.some(r=>r.path===receipt.path) ||
         (receipt.deleted && (receipt.content_hash!=='absent' || receipt.previous_hash!==receipt.base_hash))) {
       throw new Error('invalid memory reversal');
@@ -77,7 +79,10 @@ export async function captureProjectMemories({root,context,candidates=[],labels=
 
   async function refresh(options) {
     if (enabled && await memoryMode(root)!==mode) throw new Error('memory policy changed');
-    if (!records().length) return view(options);
+    if (!records().length) {
+      if (start && await memoryRevision(root,context.repository_id)!==context.source_revision) throw new StaleMemoryError();
+      return view(options);
+    }
     const revision=await memoryRevision(root,context.repository_id);
     for (const receipt of records()) {
       const content=await readMemoryFile(root,receipt.path);
@@ -94,6 +99,8 @@ export async function captureProjectMemories({root,context,candidates=[],labels=
         receipt.base_hash=base;
       }
     }
+    context.source_revision=revision;
+    workingTree=pending().some(receipt=>receipt.working_tree_only===true);
     if (!pending().length) {
       workingTree=false;
       changed=false;
@@ -145,13 +152,14 @@ export async function captureProjectMemories({root,context,candidates=[],labels=
     initial=false;
     first=false;
     undo=undefined;
-    workingTree=false;
     changed=false;
-    const afterCommit=item && item.receipt.base_hash!==item.receipt.original_hash;
+    const afterCommit=workingTree || records().some(receipt=>
+      receipt.original_hash!==undefined && receipt.base_hash!==receipt.original_hash);
     if (action==='drop') {
       const reversal=await applyMemoryChange({root,context,path:item.receipt.path,
         expected_existing:item.receipt.content_hash,content:item.before,priorReceipt:item.receipt});
       workingTree=Boolean(afterCommit);
+      if (workingTree) reversal.receipt.working_tree_only=true;
       saved.splice(position,1);
       if (reversal.receipt.content_hash!==reversal.receipt.base_hash) reversals.push(reversal.receipt);
       undo=item.before===null?'removed':'restored';
@@ -160,7 +168,7 @@ export async function captureProjectMemories({root,context,candidates=[],labels=
     }
 
     const edit=action==='edit';
-    if (!edit && saved.length>=3) throw new Error('start a new explicit memory edit for more items');
+    if (!edit && saved.length+reversals.length>=3) throw new Error('start a new explicit memory edit for more items');
     const current=await memoryInventory(root);
     if (!edit && !saved.length && !current.length) first=true;
     if (edit) {
@@ -177,7 +185,8 @@ export async function captureProjectMemories({root,context,candidates=[],labels=
       throw new Error('use edit for an existing note');
     }
     const result=await persist(decision,inputs,edit ? item.receipt : undefined);
-    workingTree=Boolean(edit && afterCommit);
+    workingTree=Boolean(afterCommit);
+    if (workingTree) result.receipt.working_tree_only=true;
     const reversed=reversals.findIndex(receipt=>receipt.path===result.receipt.path);
     if (reversed>=0) reversals.splice(reversed,1);
     if (edit) {

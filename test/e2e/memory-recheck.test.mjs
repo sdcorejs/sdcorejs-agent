@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { join } from 'node:path';
 import { readFile,writeFile } from 'node:fs/promises';
-import { context,note,project } from './fixtures/project-memory.mjs';
+import { contextAt, context,note,project } from './fixtures/project-memory.mjs';
 import { captureProjectMemories } from '../../_refs/shared/memory-session.mjs';
 import { assembleProjectContext } from '../../_refs/shared/project-context.mjs';
 import { digest } from '../../_refs/shared/memory-policy.mjs';
@@ -27,7 +27,7 @@ test('file, installed package, allowlisted observation and legacy rechecks are d
 
 test('context labels a drifted note, prioritizes current evidence and only updates after checked correction',async t=>{
   const {root,git}=await project(t);
-  const s=await captureProjectMemories({root,context,candidates:[note]});
+  const s=await captureProjectMemories({root,context:contextAt(root),candidates:[note]});
   const [{path}]=s.view().receipts;
   git('add','--',path); git('commit','-qm','seed');
   const current={owner_repository_id:context.repository_id,source_hashes:{'check.mjs':'d'.repeat(64)}};
@@ -38,7 +38,7 @@ test('context labels a drifted note, prioritizes current evidence and only updat
   assert.equal(git('status','--porcelain'),'');
   const corrected={...note,recheck:'file:check.mjs#'+'d'.repeat(64),description:'Parcel checks now pin their clock.',
     source:'repository',evidence:'The current fixture sets UTC.'};
-  const update=await captureProjectMemories({root,context,candidates:[corrected]});
+  const update=await captureProjectMemories({root,context:contextAt(root),candidates:[corrected]});
   assert.match(update.view().memory_notice,/Updated/);
   assert.equal((await read()).memory_policy.checks[0].status,'fresh');
   assert.equal(git('diff','--name-only'),path);
@@ -54,13 +54,13 @@ test('maintenance is explicit, compare-and-swap guarded and reversible without p
   assert.equal(reminder(context.repository_id,41),true);
   assert.equal(reminder(context.repository_id,42),false);
   assert.equal(reminder('elsewhere',41),true);
-  const s=await captureProjectMemories({root,context,candidates:[note]});
+  const s=await captureProjectMemories({root,context:contextAt(root),candidates:[note]});
   const [keep]=s.view().receipts;
   const source=await readFile(join(root,keep.path),'utf8');
   const other='.sdcorejs/memories/general/legacy.md';
   await writeFile(join(root,other),source);
   git('add','--',other,keep.path);git('commit','-qm','two records');
-  const request={root,context:{...context,task_type:'memory-edit'},keep,
+  const request={root,context:{...contextAt(root),task_type:'memory-edit'},keep,
     remove:{path:other,content_hash:digest(source)},explicit:true};
   for (const change of [{explicit:false},{context:{...request.context,worker_role:'parallel-worker'}},
     {keep:{...keep,content_hash:'old'}},{remove:keep},{remove:{path:'../other',content_hash:digest(source)}}]) {

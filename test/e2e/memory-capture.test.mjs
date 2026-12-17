@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { context, note, project } from './fixtures/project-memory.mjs';
+import { contextAt, context, note, project } from './fixtures/project-memory.mjs';
 import { resolveExploreWriteAuthority } from '../../_refs/shared/explore-contract.mjs';
 import { buildArtifactClosure, scanSensitiveArtifactContent } from '../../_refs/shared/artifact-lifecycle.mjs';
 import { screenStagedChanges } from '../../_refs/shared/git-secret-screening.mjs';
@@ -127,8 +127,8 @@ test('mode is explicit, durable and separate, missing and symlinked roots fail c
   assert.equal((await storage.prepareMemoryCapture(input))[0].status,'suggest');
   await assert.rejects(readFile(join(root,'.sdcorejs/memory-policy.json')), { code:'ENOENT' });
   await mkdir(join(root,'.sdcorejs'));
-  await assert.rejects(storage.setMemoryMode({ root, context, mode:'disabled' }));
-  await storage.setMemoryMode({ root, context, mode:'disabled', explicit:true });
+  await assert.rejects(storage.setMemoryMode({ root, context:contextAt(root), mode:'disabled' }));
+  await storage.setMemoryMode({ root, context:contextAt(root), mode:'disabled', explicit:true });
   assert.equal((await storage.prepareMemoryCapture(input))[0].status,'skip');
   assert.equal((await buildArtifactClosure({root})).classifications[0].kind,'project-config');
   await writeFile(join(root,'.sdcorejs/memory-policy.json'),'{');
@@ -159,7 +159,7 @@ test('a deletion must match the committed preimage, current absence and runtime 
   await mkdir(join(root,'.sdcorejs/memories/general'),{recursive:true});
   await writeFile(join(root,path),header);
   git('add','--',path); git('commit','-qm','original');
-  const {receipt}=await storage.applyMemoryChange({root,context,path,expected_existing:policy.digest(header),content:null});
+  const {receipt}=await storage.applyMemoryChange({root,context:contextAt(root),path,expected_existing:policy.digest(header),content:null});
   const close=async proof=>(await buildArtifactClosure({root,ownedSharedPaths:[path],
     artifactContext:{shared_owned:[proof]}})).sdcorejs_artifacts;
   assert.equal(receipt.previous_hash,policy.digest(header));
