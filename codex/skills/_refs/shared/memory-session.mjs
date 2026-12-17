@@ -1,6 +1,6 @@
 import { committedNote, matchesMemoryIndex, memoryRevision, stagedMemory, StagedMemoryError } from './memory-git.mjs';
 import { lstat, realpath } from 'node:fs/promises';
-import { digest, isMemoryOwner, memoryHeader, planMemoryCapture } from './memory-policy.mjs';
+import { digest, isMemoryOwner, memoryHeader, planMemoryCapture, validRecheck } from './memory-policy.mjs';
 import { applyMemoryChange, memoryInventory, memoryMode, readMemoryFile } from './memory-store.mjs';
 import { resolveExploreWriteAuthority } from './explore-contract.mjs';
 import { renderMemoryNotice, showBeforeChoice } from './memory-notification.mjs';
@@ -247,6 +247,11 @@ if (import.meta.main && process.argv.includes('--help')) {
     const result=reply ? await session.reply(reply) : session.view();
     if (process.argv.includes('--markdown')) {
       const {memory_notice,...runtime}=result;
+      if (runtime.blocked.includes('invalid-fact') && candidates.length === 1 &&
+          candidates[0]?.source === 'user' && candidates[0].kind === 'correction' &&
+          !validRecheck(candidates[0].recheck)) {
+        runtime.recovery = 'For a verified user correction, repeat adlc/workflow.mjs start with --file= and the real tracked check. Copy the generated recheck unchanged. Never invent a digest.';
+      }
       process.stdout.write(JSON.stringify(runtime)+'\n'+(memory_notice ? memory_notice+'\n' : ''));
     } else process.stdout.write(JSON.stringify(result)+'\n');
   } catch (error) {

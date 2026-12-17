@@ -153,3 +153,27 @@ test('direct implementation and verification routes preserve ADLC entry and case
   assert.match(ship, /checkBehaviorEvidence[\s\S]{0,80}adlc\/workflow\.mjs/u);
   assert.match(ship, /evaluateValidationEvidence/u);
 });
+
+test('entry with no observed file supports retrieval but never suggests a blank recheck', t => {
+  const cwd = checkout(t);
+  mkdirSync(join(cwd, '.sdcorejs'));
+  const bare = JSON.parse(run(cwd, workflow, ['start', 'parcel labels', 'FIX-1']));
+  assert.equal(bare.correction_template, null);
+  assert.match(bare.next.join(' '), /--file=/u);
+  const grounded = correction(start(cwd));
+  assert.match(grounded.candidates[0].recheck, /^file:check\.mjs#[a-f0-9]{64}$/u);
+  const invented = structuredClone(grounded);
+  invented.candidates[0].recheck = 'file:check.mjs#none';
+  const result = JSON.parse(run(cwd, session, ['--markdown'], invented).trim());
+  assert.deepEqual(result.blocked, ['invalid-fact']);
+  assert.deepEqual(result.receipts, []);
+  assert.match(result.recovery, /--file=/u);
+  assert.doesNotMatch(result.recovery, /check\.mjs|PARCEL_TZ/u);
+  assert.equal(existsSync(join(cwd, '.sdcorejs/memories')), false);
+  const saved = run(cwd, session, ['--markdown'], grounded);
+  assert.match(saved, /### 📝/u);
+  const reading = JSON.parse(run(cwd, workflow, ['start', 'parcel labels', 'FIX-2']));
+  assert.equal(reading.notes[0].usable, false);
+  assert.equal(reading.correction_template, null);
+  assert.equal(start(cwd, 'FIX-2').notes[0].usable, true);
+});

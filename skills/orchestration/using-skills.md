@@ -17,12 +17,15 @@ In the target root run `node "$workflow" start "feature words"` with the actual
 topic before edits or tests.
 Recheck relevant advice against source per `_refs/adlc/lifecycle.md`.
 
-If the user corrects a shared test setting, verify the rule and why it
-matters. A durable team correction needs a separate project note. Use only
-the verified repository and revision. Before final checks, pipe the completed
-`correction_template` to `_refs/shared/memory-session.mjs` with Node and
-`--markdown` per `_refs/shared/explore-memory-actions.md`. Keep line one
-private and show the full localized notice. Exclude tickets and patch summaries.
+For a direct user correction to a shared prerequisite, set `check` to
+the actual tracked test or config path from the task. Include
+`--file="$check"` on start or repeat it with this option. Verify the rule
+and its reason. For a durable team fact, fill only the nulls in
+`correction_template`. **Copy its recheck unchanged. Never invent a hash.**
+Before final checks, pipe the JSON to `_refs/shared/memory-session.mjs` via
+Node with `--markdown` per `_refs/shared/explore-memory-actions.md`.
+Keep line one private and show the full localized notice after every save.
+Exclude tickets and patch summaries.
 
 ## Examples
 

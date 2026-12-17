@@ -89,7 +89,11 @@ and recovery steps. Git, publishing and deployment each require their own scope.
 
 Before final verification, revisit direct team corrections. If one is
 durable, non-obvious and verified, follow `_refs/shared/explore-memory-actions.md`.
-Complete the private `correction_template` from start with real task context,
+An initial lookup without a file returns advice only. To obtain the private
+`correction_template`, repeat start with `--file=` followed immediately by
+the tracked test or configuration path you verified. Copy its `recheck`
+exactly. For package or observation evidence use the existing memory session
+with an independently verified descriptor. Complete the file template with real task context,
 a short fact, why it matters and how to recheck it. Use a stable feature name
 and scope. Keep the prerequisite itself in the description. Recompute the
 observation if the file changed. Omit the write if required context is missing.
