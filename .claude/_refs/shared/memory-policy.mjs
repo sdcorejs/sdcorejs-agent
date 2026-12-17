@@ -105,6 +105,9 @@ export function planMemoryCapture({candidates = [], existing = [], mode = 'auto-
       if (['description','reason','usage','recheck','evidence'].every(key => prior.meta[key] === note[key])) return skipped;
       if (prior.pending) return suggest(note,'ambiguous');
     }
+    // A passing check can corroborate a user's correction, but cannot supply it.
+    // Keep external claims on the normal suggestion path.
+    if (note.kind==='correction' && ['command','repository'].includes(note.source)) return skipped;
     if (indirect.includes(note.source) || mode === 'propose' || context.has_workspace !== true || writes >= 3) {
       return suggest(note,'needs-confirmation');
     }

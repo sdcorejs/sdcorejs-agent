@@ -16,6 +16,10 @@ If it specifies a non-obvious shared prerequisite and explains why, the
 prerequisite is the candidate. Verify it, run the terminal helper below
 and reserve its notice for the final response. A summary of the patch
 or a restatement of an assertion is not a reusable project fact.
+Use `kind: correction` only when the user corrected an earlier approach.
+That fact has `source: user`. A passing command or a repository assertion
+alone cannot establish a user correction. Skip the summary without
+changing its kind or source to make it eligible.
 
 The sequential or integration owner collects possible facts during implementation. Before
 verification, after documentation, run `memories-write-approved` once, including
