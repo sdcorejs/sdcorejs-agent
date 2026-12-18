@@ -1254,3 +1254,15 @@ selected source bytes, not actual token use or live recall.
 | Always-loaded bootstrap words | 2,361 | 2,273 |
 | Aggregate just-in-time scenario bytes | 514,603 | 739,719 |
 | Total measured communication bytes | 577,334 | 789,611 |
+
+## ADLC behavior check measurements
+
+After the behavior check began binding evidence to the checkout, requiring an
+observed result per case and checking newer contradicting runs,
+`npm run report:communication-economy` measures the following changes across
+the same ten scenarios. All 361 required fields remain present.
+
+| Measure | Baseline | Current working tree |
+|---|---:|---:|
+| Aggregate just-in-time scenario bytes | 514,603 | 741,284 |
+| Total measured communication bytes | 577,334 | 791,176 |

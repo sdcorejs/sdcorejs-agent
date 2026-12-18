@@ -225,6 +225,8 @@ test('UI self-review in Git closure uses current inputs independently of the old
   const input = convergenceInput();
   const { current, review } = editorSelfReview({ associated_HEAD_or_diff: input.source.fingerprint });
   Object.assign(input.source, current);
+  // The behavior check describes the same checkout state as the source.
+  input.behavior_check.associated_HEAD_or_diff = input.source.associated_HEAD_or_diff;
   input.test_evidence = { ui_self_review: [review] };
   const value = contract([repository()], {
     ...structuredClone(current),

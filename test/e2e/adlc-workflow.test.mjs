@@ -152,6 +152,14 @@ test('direct implementation and verification routes preserve ADLC entry and case
   assert.match(entry, /adlc\/lifecycle\.md/u);
   assert.match(ship, /checkBehaviorEvidence[\s\S]{0,80}adlc\/workflow\.mjs/u);
   assert.match(ship, /evaluateValidationEvidence/u);
+  assert.match(ship, /behavior_check/u);
+  const context = readFileSync(join(installed, 'orchestration/tail/ship-context.md'), 'utf8');
+  assert.match(context, /behavior_check:[\s\S]{0,200}input_hash/u);
+  const lifecycle = readFileSync(join(installed, 'adlc/lifecycle.md'), 'utf8');
+  assert.match(lifecycle, /workflow\.mjs identity/u);
+  assert.match(lifecycle, /"observed"/u);
+  const convergence = readFileSync(join(installed, 'shared/convergence-contract.md'), 'utf8');
+  assert.match(convergence, /BEHAVIOR_CHECK_REQUIRED/u);
 });
 
 test('ADLC prompts for both sides of visibility before edits even without memory', t => {

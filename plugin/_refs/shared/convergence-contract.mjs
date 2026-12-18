@@ -174,6 +174,7 @@ export const CONVERGENCE_BLOCKER_CODES = Object.freeze({
   ...CONVERGENCE_DRIFT_CODES,
   INPUT_INVALID: 'INPUT_INVALID',
   FEATURE_CHAIN_INCOMPLETE: 'FEATURE_CHAIN_INCOMPLETE',
+  BEHAVIOR_CHECK_REQUIRED: 'BEHAVIOR_CHECK_REQUIRED',
   BUGFIX_DEBUG_REPRO_REQUIRED: 'BUGFIX_DEBUG_REPRO_REQUIRED',
   DOCS_HYGIENE_REQUIRED: 'DOCS_HYGIENE_REQUIRED',
   DEPENDENCY_REGRESSION_REQUIRED: 'DEPENDENCY_REGRESSION_REQUIRED',
@@ -1770,8 +1771,50 @@ export function evaluateConvergence(input) {
   evaluateArtifactsAndFreshness(input, blockers);
   evaluateDelivery(input, blockers);
   evaluateManualOrDeferred(input, blockers);
+  evaluateBehaviorCheck(input, blockers);
   const ui = evaluateUiDelivery(input, blockers);
   return compactResult(input, blockers, ui);
+}
+
+// Outstanding manual or deferred rows are reported by evaluateManualOrDeferred.
+const BEHAVIOR_CHECK_OUTSTANDING = new Set(['DEFERRED_EVIDENCE_OUTSTANDING', 'MANUAL_ACKNOWLEDGEMENT_REQUIRED']);
+
+// A feature converges only with a `workflow.mjs check` result for the evaluated
+// checkout that covers every automated case the validation map still requires
+// and whose only remaining blockers are manual or deferred rows.
+function evaluateBehaviorCheck(input, blockers) {
+  if (input.mode !== 'feature') return;
+  const check = input.behavior_check;
+  const required = input.validation_map
+    .filter((row) => !['manual', 'deferred', 'not-applicable'].includes(row.automation) &&
+      !['deferred', 'not-applicable'].includes(row.status))
+    .flatMap((row) => row.case_ids ?? []);
+  // Fully manual or deferred validation is reported as such, not as a missing check.
+  if (required.length === 0) return;
+  const covered = isObject(check) && Array.isArray(check.case_ids) ? new Set(check.case_ids) : new Set();
+  const outstanding = isObject(check) && Array.isArray(check.blockers) ? check.blockers : null;
+  // A clean checkout is named by its revision; a dirty one by the identity the source records.
+  const state = typeof input.source.associated_HEAD_or_diff === 'string'
+    ? input.source.associated_HEAD_or_diff
+    : input.source.revision;
+  if (
+    !isObject(check) ||
+    !outstanding ||
+    check.ready !== (outstanding.length === 0) ||
+    !outstanding.every((code) => BEHAVIOR_CHECK_OUTSTANDING.has(code)) ||
+    check.behavior_coverage !== true ||
+    check.revision !== input.source.revision ||
+    check.associated_HEAD_or_diff !== state ||
+    !/^sha256:v1:[a-f0-9]{64}$/u.test(check.input_hash ?? '') ||
+    !required.every((caseId) => covered.has(caseId))
+  ) {
+    add(
+      blockers,
+      CONVERGENCE_BLOCKER_CODES.BEHAVIOR_CHECK_REQUIRED,
+      'convergence.behavior_check',
+      'requires a ready ADLC behavior check from the evaluated revision covering every required validation case',
+    );
+  }
 }
 
 /**
