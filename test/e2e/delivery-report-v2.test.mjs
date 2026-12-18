@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createTicketSnapshot } from '../../_refs/product/ticket-intake.mjs';
-import { delivery, intake, setFullE2E, twoCriteriaValidation } from './fixtures/ticket-intake-inputs.mjs';
+import { credentialedFixtureUrl, delivery, intake, setFullE2E, twoCriteriaValidation } from './fixtures/ticket-intake-inputs.mjs';
 
 const policy = { origins: ['https://qa.example.com', 'https://ci.example.com'], route_query: ['tab'] };
 const marker = '<!-- sdcorejs-delivery:' + 'd'.repeat(64) + ' -->';
@@ -85,7 +85,7 @@ test('strict fields protect URLs, secrets, borrowed evidence, counts and managed
   for (const corrupt of [
     r => { r.report.route = 'https://other.example.com/orders'; },
     r => { r.report.route += '&extra=internal'; },
-    r => { r.report.route = 'https://user:pass@qa.example.com/orders'; },
+    r => { r.report.route = credentialedFixtureUrl('https://qa.example.com/orders'); },
     r => { r.report.route = 'http://qa.example.com/orders'; },
     r => { r.report.changes[0] = 'password=sample-credential'; },
     r => { r.report.checks[0].result = 'passed'; },

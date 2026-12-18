@@ -63,6 +63,14 @@ export function validation() {
   return { decision_coverage, current, validation_map, coverage_matrix: structuredClone(validation_map), test_evidence };
 }
 
+// Build invalid authenticated URLs only in memory for rejection tests.
+export function credentialedFixtureUrl(address) {
+  const value = new URL(address);
+  value.username = 'example';
+  value.password = 'fixture';
+  return value.href;
+}
+
 export function twoCriteriaValidation({ separateCommands = false } = {}) {
   const evidence = validation();
   const coverage = evidence.decision_coverage;
