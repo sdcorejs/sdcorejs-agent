@@ -1,8 +1,12 @@
 import { readPublishedContract as readFile } from './support/published-contract.mjs';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
+import { expected, files, probe, request } from './fixtures/adlc-draft.mjs';
 
 import { buildPortableHandoff } from '../../_refs/harness/communication-economy.mjs';
 import { editorSelfReview } from './fixtures/ui-self-review-inputs.mjs';
@@ -1118,6 +1122,102 @@ test('ADLC feature checks tie observable outcomes to current, executable case ev
   assert.equal(checkBehaviorEvidence({ ...input, coverage_matrix: [] }).ready, false);
   assert.equal(checkBehaviorEvidence({ ...input, test_evidence: undefined }).ready, false);
   assert.equal(checkBehaviorEvidence({ ...input, current: currentState({ associated_HEAD_or_diff: 'diff:orders-v2' }) }).ready, false);
+});
+
+test('a private draft stays visible to its author even when the agent wrote a passing test for the wrong behavior', t => {
+  const cwd = mkdtempSync(join(tmpdir(), 'adlc-editor-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const put = (name, body) => writeFileSync(join(cwd, name), body);
+  for (const [name, body] of Object.entries(files)) put(name, body);
+
+  const id = 'case-private-draft';
+  const row = validationRow({ case_ids: [id], risk: 'draft isolation', expected_proof: request,
+    boundary: { ...validationRow().boundary, kind: 'none' }, authorization_boundary: false,
+    levels: ['integration'], planned_command: 'node --test --test-reporter=tap editor.test.mjs',
+    cwd: '.', command_source: 'project-doc' });
+  const current = currentState({ associated_HEAD_or_diff: 'diff:editor', expected_views: { [id]: expected } });
+  const input = { current, validation_map: [row], coverage_matrix: projectCoverageMatrix([row]),
+    decision_coverage: nonAuthorizationDecisionCoverage() };
+  const check = (observed, shouldPass) => {
+    const behaviors = [{ case_id: id, entry: 'Title editor', action: 'Rename, cancel, save, rename and cancel',
+      observable: 'Only the author sees the pending title.', false_positive: 'The save test passes.',
+      observed_views: observed }];
+    const result = spawnSync(process.execPath, ['codex/skills/_refs/adlc/workflow.mjs', 'check'],
+      { input: JSON.stringify({ ...input, behaviors }), encoding: 'utf8' });
+    const report = JSON.parse(result.stdout);
+    assert.deepEqual(report.blockers, shouldPass ? [] : ['BEHAVIOR_VIEWS']);
+    assert.equal(report.ready, shouldPass);
+    assert.equal(result.status, shouldPass ? 0 : 1);
+  };
+  function replay(implementation, extraTest = '') {
+    put('editor.mjs', implementation);
+    put('editor.test.mjs', files['editor.test.mjs'] + extraTest);
+    const tap = execFileSync(process.execPath, row.planned_command.split(' ').slice(1), {
+      cwd, encoding: 'utf8', env: { PATH: process.env.PATH },
+    });
+    const passed = extraTest ? 2 : 1;
+    assert.match(tap, new RegExp(`^# pass ${passed}$`, 'm'));
+    const evidence = passingEvidence({ associated_HEAD_or_diff: current.associated_HEAD_or_diff });
+    Object.assign(evidence.runs[0], { command: row.planned_command, cwd: row.cwd, command_source: row.command_source,
+      associated_HEAD_or_diff: current.associated_HEAD_or_diff, passed,
+      output_digest: 'sha256:v1:' + createHash('sha256').update(tap).digest('hex') });
+    Object.assign(evidence.cases[0], { case_id: id, test_ref: 'editor.test.mjs#save and reopen a label' });
+    input.test_evidence = evidence;
+    return JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-'], { cwd, input: probe, encoding: 'utf8' }));
+  }
+  const original = files['editor.mjs'];
+  const fixed = original.replaceAll('draft = store.read()', 'draft = { ...store.read() }');
+  // Replay the model's misinterpretation. Its test asserts exactly the wrong local value.
+  const hidden = replay(fixed.replace('return draft.title', 'return store.read().title'), `
+test('draft is private', () => {
+  const editor = openEditor(createStore());
+  editor.rename('Draft');
+  assert.equal(editor.current(), 'Original');
+  editor.cancel();
+  assert.equal(editor.current(), 'Original');
+});`);
+  assert.equal(hidden.rename.author, 'Original');
+  check(hidden, false);
+  check(replay(original), false);
+  // A shallow fix at open is undone if Cancel reattaches the store object.
+  const partial = replay(original.replace('draft = store.read()', 'draft = { ...store.read() }'));
+  check(partial, false);
+  check(replay(fixed.replace('cancel() { draft = { ...store.read() }; }', 'cancel() {}')), false);
+  check(replay(fixed.replace('cancel() { draft = { ...store.read() }; }', "cancel() { draft = { title: 'Original' }; }")), false);
+  const overwritesPeer = fixed
+    .replace('let draft', 'let saved = { ...store.read() }; let draft')
+    .replace('store.write(draft);', 'store.write(draft); saved = { ...draft };')
+    .replace('cancel() {', 'cancel() { store.write(saved);');
+  check(replay(overwritesPeer), false);
+  const verified = replay(fixed);
+  assert.deepEqual(verified, expected);
+  check(verified, true);
+  const compare = (expected_views, observed_views, pass) => {
+    const result = spawnSync(process.execPath, ['codex/skills/_refs/adlc/workflow.mjs', 'check-views'],
+      { input: JSON.stringify({ expected_views, observed_views }), encoding: 'utf8' });
+    assert.equal(result.status, pass ? 0 : 1, result.stderr);
+    assert.deepEqual(JSON.parse(result.stdout), { views_match: pass });
+  };
+  compare(expected, verified, true);
+  compare(expected, hidden, false);
+  compare(expected, partial, false);
+  compare(hidden, hidden, false);
+  compare(undefined, undefined, false);
+  compare(null, null, false);
+  compare(expected, { ...verified, rename: { author: 'Draft' } }, false);
+  compare({ rename: { author: 'Draft', 'author ': 'Original' } },
+    { rename: { author: 'Draft', 'author ': 'Original' } }, false);
+  compare({ rename: { author: 'Draft', peer: 'Draft ' } },
+    { rename: { author: 'Draft', peer: 'Draft ' } }, false);
+  check(undefined, false);
+  check({ ...verified, rename: { author: 'Draft' } }, false);
+  check({ ...verified, extra: verified.save }, false);
+  current.expected_views = { 'case-unrelated': expected };
+  check(verified, false);
+  current.expected_views = { [id]: { rename: { author: 'Draft' } } };
+  check(current.expected_views[id], false);
+  delete current.expected_views;
+  check(verified, false);
 });
 
 test('an exit of zero cannot certify a run with no passes or a reported failure', () => {
