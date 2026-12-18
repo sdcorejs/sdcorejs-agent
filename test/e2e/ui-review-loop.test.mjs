@@ -51,6 +51,23 @@ test('browser recapture preserves the visibility contract and requires fresh vie
   }
   const contradiction = await run(matched, false, { observed_views: swapped });
   assert.deepEqual([contradiction.status, contradiction.views_match], ['partial', false]);
+  for (const views of [undefined, swapped]) {
+    let calls = 0;
+    const retried = await runUiReviewLoop({ current: { ...entered(), ...contract }, observe: () => {
+      const o = observation(first, true);
+      Object.assign(o.current, matched);
+      if (!calls++) {
+        o.retryable = true;
+        o.current.ui_captures = [];
+        o.current.observed_views = views;
+      }
+      return o;
+    } });
+    assert.equal(calls, 2);
+    assert.deepEqual([retried.status, retried.views_match], views ? ['partial', false] : ['complete', true]);
+  }
+  const repaired = await run(matched, true, { observed_views: swapped });
+  assert.deepEqual([repaired.status, repaired.views_match, repaired.repairs], ['complete', true, 1]);
 });
 
 test('first observed layout regression reaches a bounded repair and focused test before the same route reopens', async () => {
