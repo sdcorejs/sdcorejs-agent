@@ -1327,7 +1327,7 @@ test('installed Product readers open old and scoped plan and receipt bytes from 
 
 test('QC can hand off a genuinely failed or untested mapped case and must reject stale or contradictory evidence', () => {
   for (const outcome of ['failed', 'missing']) {
-    const evidence = twoCriteriaValidation();
+    const evidence = twoCriteriaValidation({ separateCommands: true });
     if (outcome === 'failed') {
       evidence.test_evidence.status.result = 'fail';
       evidence.test_evidence.cases[1].result = 'fail';
