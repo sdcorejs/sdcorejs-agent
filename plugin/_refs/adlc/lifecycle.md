@@ -90,14 +90,15 @@ target Git root run `node _refs/adlc/workflow.mjs identity`. Use its
 `associated_HEAD_or_diff` in `current`, `test_evidence`, every run and every
 manual acknowledgement, and as `source.associated_HEAD_or_diff` for
 convergence. A clean checkout gives HEAD. Otherwise it gives a `sha256:v1`
-hash of HEAD and the tree Git records for every staged, unstaged, untracked
+hash of HEAD, the staged tree and the working tree. It covers every staged, unstaged, untracked
 (not ignored) and index-flagged change, including the worktrees of submodules
 and nested repositories. A later edit or commit makes older evidence stale.
 Commit or ignore a nested repository that has no commit before you run it.
 
 Then pipe the existing validation evidence input plus a `behaviors` array into
 `node _refs/adlc/workflow.mjs check` from the same root on stdin (1 MiB
-maximum). Supply one item per distinct automated or manual case ID.
+maximum). Supply one item per distinct active automated or manual case ID.
+Exclude rows deferred or marked not applicable by status or automation.
 
 ```json
 {"case_id":"case-label-edit","entry":"Parcel details","action":"Edit, save and reopen","observable":"The new label persists","observed":"The reopened details show the edited label","false_positive":"A toast appears but the old label returns"}
@@ -118,7 +119,7 @@ positive. Each field needs at least two words; bare verdicts such as `passed`,
 `works` or `as expected` fail. Use the exact `validation_map`, `coverage_matrix`,
 `decision_coverage`, `test_evidence` and `current` from
 `_refs/shared/validation-map.md`. Check fails on missing or extra mappings and
-preserves the existing evidence gate. It also fails when a cited run skipped
+preserves the existing evidence gate. It also fails when a cited or superseding run skipped
 cases, a run of the same checkout that is not earlier failed the cited test or
 its command, more distinct tests claim a pass than the run reported, the
 checkout differs, or a `test_ref` does not resolve. A `test_ref` is

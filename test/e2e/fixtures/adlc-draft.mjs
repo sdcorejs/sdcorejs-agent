@@ -1,6 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 // Install only these three files in the disposable target. Keep the grading
@@ -83,16 +82,15 @@ export const expected = {
 const args = ['--test', '--test-reporter=tap', 'editor.test.mjs'];
 export const command = ['node', ...args].join(' ');
 
-export function createDraftReplay(t) {
-  const cwd = mkdtempSync(join(tmpdir(), 'adlc-editor-'));
-  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+export function createDraftReplay(cwd) {
   // Do not inherit the parent's NODE_TEST_CONTEXT or credentials.
   const options = { cwd, encoding: 'utf8', env: { PATH: process.env.PATH }, timeout: 15000 };
   const put = (name, body) => writeFileSync(join(cwd, name), body);
   put('store.mjs', files['store.mjs']);
-  return (implementation, extraTest = '') => {
+  return (implementation, extraTest, beforeRun) => {
     put('editor.mjs', implementation);
     put('editor.test.mjs', files['editor.test.mjs'] + extraTest);
+    beforeRun();
     const tap = execFileSync(process.execPath, args, options);
     const output = execFileSync(process.execPath, ['--input-type=module', '-'], { ...options, input: probe });
     return { tap, observations: JSON.parse(output) };

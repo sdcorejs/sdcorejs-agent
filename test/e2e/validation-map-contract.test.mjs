@@ -1166,22 +1166,21 @@ test('ADLC feature checks tie observable outcomes to current, executable case ev
 });
 
 test('a private draft stays visible to its author even when the agent wrote a passing test for the wrong behavior', t => {
-  const runDraft = createDraftReplay(t);
   const id = 'case-private-draft';
   const row = validationRow({ case_ids: [id], risk: 'draft isolation', expected_proof: request,
     boundary: { ...validationRow().boundary, kind: 'none' }, authorization_boundary: false,
     levels: ['integration'], planned_command: command,
     cwd: '.', command_source: 'project-doc' });
-  // The check binds to the checkout it runs in, so cite a test that checkout tracks.
+  // The implementation, test, held-out probe and identity all use one real checkout.
   const dir = mkdtempSync(join(tmpdir(), 'adlc-draft-check-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  writeFileSync(join(dir, 'editor.test.mjs'), files['editor.test.mjs']);
+  for (const [path, body] of Object.entries(files)) writeFileSync(join(dir, path), body);
+  const runDraft = createDraftReplay(dir);
   for (const args of [['init', '-q'], ['add', '.'],
     ['-c', 'user.name=Owner', '-c', 'user.email=owner@example.invalid', 'commit', '-qm', 'base']]) {
     execFileSync('git', args, { cwd: dir });
   }
-  const current = currentState({ associated_HEAD_or_diff: checkoutIdentity(dir).associated_HEAD_or_diff,
-    expected_views: { [id]: expected } });
+  const current = currentState({ ...checkoutIdentity(dir), expected_views: { [id]: expected } });
   const input = { current, validation_map: [row], coverage_matrix: projectCoverageMatrix([row]),
     decision_coverage: nonAuthorizationDecisionCoverage() };
   const check = (observed, shouldPass) => {
@@ -1193,15 +1192,19 @@ test('a private draft stays visible to its author even when the agent wrote a pa
     assert.deepEqual(report.blockers, shouldPass ? [] : ['BEHAVIOR_VIEWS']);
     assert.equal(report.ready, shouldPass);
     assert.equal(result.status, shouldPass ? 0 : 1);
-    const revision = 'a'.repeat(40);
+    const dirty = current.associated_HEAD_or_diff !== current.revision;
     const completion = spawnSync(process.execPath, ['codex/skills/_refs/harness/verify-ui.mjs'], {
-      input: JSON.stringify({ current: { ...current, revision, associated_HEAD_or_diff: revision, dirty: false,
-        changed_paths: ['backend/editor.mjs'], observed_views: { [id]: observed } } }), encoding: 'utf8' });
+      input: JSON.stringify({ current: { ...current, dirty, ...(dirty && { fingerprint: current.associated_HEAD_or_diff }),
+        changed_paths: ['editor.mjs', 'editor.test.mjs'], observed_views: { [id]: observed },
+        ui_self_review: { impact: 'none', targets: [], reason: 'Only a pure state module with no rendering surface.' } } }), encoding: 'utf8' });
     assert.equal(completion.status, shouldPass ? 0 : 1, completion.stdout + completion.stderr);
     assert.equal(JSON.parse(completion.stdout).views_match, shouldPass);
   };
   function replay(implementation, extraTest = '') {
-    const { tap, observations } = runDraft(implementation, extraTest);
+    let before;
+    const { tap, observations } = runDraft(implementation, extraTest, () => { before = checkoutIdentity(dir); });
+    assert.deepEqual(checkoutIdentity(dir), before);
+    Object.assign(current, before);
     const passed = extraTest ? 2 : 1;
     assert.match(tap, new RegExp(`^# pass ${passed}$`, 'm'));
     const evidence = passingEvidence({ associated_HEAD_or_diff: current.associated_HEAD_or_diff });
@@ -1294,6 +1297,17 @@ test('ADLC behavior check refuses a cited run that skipped cases', async () => {
   const result = checkBehaviorEvidence(input);
   assert.equal(result.ready, false);
   assert.ok(result.blockers.includes('RUN_HAS_SKIPS'));
+  const newer = behaviorInput();
+  newer.test_evidence.runs.push({ ...newer.test_evidence.runs[0], run_id: 'newer', skipped: 1,
+    cwd: './packages/orders', started_at: '2026-08-09T00:00:02Z', finished_at: '2026-08-09T00:00:03Z' });
+  assert.ok(checkBehaviorEvidence(newer).blockers.includes('RUN_HAS_SKIPS'));
+  newer.test_evidence.runs[1].command = 'npm test -- unrelated';
+  assert.equal(checkBehaviorEvidence(newer).ready, true);
+  for (const status of ['deferred', 'not-applicable']) {
+    const scoped = behaviorInput();
+    scoped.validation_map.push({ ...scoped.validation_map[0], status, case_ids: ['case-excluded'] });
+    assert.deepEqual(checkBehaviorEvidence(scoped).case_ids, [behaviorSample().case_id]);
+  }
 });
 
 test('ADLC check binds evidence to the checkout it runs in and to tracked test cases', t => {
@@ -1303,6 +1317,9 @@ test('ADLC check binds evidence to the checkout it runs in and to tracked test c
   const blockers = input => JSON.parse(workflowRun(dir, ['check'], input).stdout).blockers;
   assert.equal(workflowRun(dir, ['check'], behaviorInput(first.associated_HEAD_or_diff)).status, 0);
   assert.ok(blockers(behaviorInput('diff:orders-v1')).includes('CHECKOUT_MISMATCH'));
+  const contradictory = behaviorInput(first.associated_HEAD_or_diff);
+  contradictory.current.revision = '0'.repeat(40);
+  assert.ok(blockers(contradictory).includes('CHECKOUT_MISMATCH'));
 
   writeFileSync(join(dir, 'test/api/orders-auth.test.ts'), "test('viewer denied', () => { throw new Error(); });\n");
   const dirty = checkoutIdentity(dir);
@@ -1338,6 +1355,32 @@ test('ADLC check reports a non-root or non-Git directory instead of passing', t 
     assert.equal(child.status, 1);
     assert.equal(child.stdout, '');
   }
+});
+
+test('ADLC identity detects index-only changes and a staged file ignored by the original tree without modifying the index', t => {
+  const { dir, git } = behaviorCheckout(t);
+  const head = git('rev-parse', 'HEAD');
+  const spec = join(dir, 'test/api/orders-auth.test.ts');
+  writeFileSync(spec, "test('different staged name', () => {});\n");
+  git('add', '.');
+  writeFileSync(spec, "test('viewer denied', () => {});\n");
+  const staged = git('ls-files', '--stage');
+  assert.notEqual(checkoutIdentity(dir).associated_HEAD_or_diff, head);
+  assert.equal(git('ls-files', '--stage'), staged);
+  git('restore', '--staged', '--', '.');
+  assert.equal(checkoutIdentity(dir).associated_HEAD_or_diff, head);
+  writeFileSync(join(dir, '.gitignore'), 'generated.test.ts\n');
+  git('add', '.gitignore');
+  git('-c', 'user.name=Owner', '-c', 'user.email=owner@example.invalid', 'commit', '-qm', 'ignore generated tests');
+  const initial = checkoutIdentity(dir);
+  const generated = join(dir, 'generated.test.ts');
+  writeFileSync(generated, "test('generated case', () => {});\n");
+  assert.deepEqual(checkoutIdentity(dir), initial);
+  git('add', '-f', 'generated.test.ts');
+  const added = checkoutIdentity(dir);
+  assert.notEqual(added.associated_HEAD_or_diff, initial.associated_HEAD_or_diff);
+  writeFileSync(generated, "test('edited generated case', () => {});\n");
+  assert.notEqual(checkoutIdentity(dir).associated_HEAD_or_diff, added.associated_HEAD_or_diff);
 });
 
 test('ADLC identity names every staged, untracked and hidden worktree change, independent of diff settings', t => {
@@ -1509,6 +1552,17 @@ test('any run of the same checkout that is not strictly earlier and shows the ci
   const failing = (overrides) => ({ ...structuredClone(passingEvidence().runs[0]), run_id: 'run-api-2', exit_code: 1,
     passed: 0, failed: 1, failed_specs: ['test/api/other.test.ts#other'], ...overrides });
   const blockedBy = (evidence) => codes(evaluate({ evidence })).includes('LATER_RUN_NOT_PASSED');
+  for (const cwd of ['./packages/orders', 'packages/./orders/', 'packages\\orders\\.']) {
+    const aliased = passingEvidence();
+    aliased.runs.push(failing({ cwd }));
+    assert.equal(blockedBy(aliased), true, cwd);
+  }
+  const tied = passingEvidence();
+  tied.runs.push(failing({ finished_at: tied.runs[0].started_at }));
+  assert.equal(blockedBy(tied), true);
+  const fractional = passingEvidence();
+  fractional.runs.push(failing({ started_at: '2026-08-08T23:59:59Z', finished_at: '2026-08-09T00:00:00.000000001Z' }));
+  assert.equal(blockedBy(fractional), true);
   // A later run of another command that names the cited test as failed.
   const named = passingEvidence();
   named.runs.push(failing({ command: 'npm test', failed_specs: [named.cases[0].test_ref],
@@ -1542,6 +1596,7 @@ test('any run of the same checkout that is not strictly earlier and shows the ci
 
 test('run timestamps must be real instants in order', () => {
   for (const changes of [{ started_at: 'yesterday' }, { finished_at: '2026-13-45T00:00:00Z' },
+    { started_at: '2026-08-09T00:00:00.000000002Z', finished_at: '2026-08-09T00:00:00.000000001Z' },
     { started_at: '2026-08-09T00:00:02.000Z' }, { started_at: '2026-02-30T00:00:00Z' },
     { finished_at: '2026-08-09T24:00:00Z' }, { started_at: '2026-08-09T00:00:00+24:00' }]) {
     const evidence = passingEvidence();

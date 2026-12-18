@@ -10,7 +10,7 @@ import { memoryRevision } from '../shared/memory-git.mjs';
 import { isAuthoringRoot, memoryGit, memoryMode, readMemoryFile } from '../shared/memory-store.mjs';
 import { advisoryFact, digest, memoryHeader, validRecheck } from '../shared/memory-policy.mjs';
 import { evaluateMemoryRecheck } from '../shared/memory-recheck.mjs';
-import { evaluateValidationEvidence } from '../shared/validation-map.mjs';
+import { evaluateValidationEvidence, hasCurrentSkips } from '../shared/validation-map.mjs';
 import { sensitiveKinds } from '../shared/secret-screening.mjs';
 
 // Only hash an explicit host-selected, tracked source. Never follow paths from a note.
@@ -112,7 +112,8 @@ const describes = value => typeof value === 'string' && value.length <= 480 &&
 
 function mappedCaseIds(input) {
   return new Set((Array.isArray(input?.validation_map) ? input.validation_map : [])
-    .filter(row => row && !['not-applicable', 'deferred'].includes(row.automation))
+    .filter(row => row && !['not-applicable', 'deferred'].includes(row.automation) &&
+      !['not-applicable', 'deferred'].includes(row.status))
     .flatMap(row => Array.isArray(row.case_ids) ? row.case_ids : []));
 }
 
@@ -136,7 +137,7 @@ export function checkBehaviorEvidence(input) {
       normal(sample.observable) !== normal(sample.false_positive) &&
       normal(sample.observed) !== normal(sample.false_positive));
   // A skipped case in the cited run may be the behavior that never ran.
-  const skipped = [...expected].some(caseId => citedRun(input, caseId).run?.skipped > 0);
+  const skipped = [...expected].some(caseId => hasCurrentSkips(citedRun(input, caseId).run, input?.test_evidence?.runs));
   const blockers = new Set(evidence.blockers.map(item => item.code));
   if (!complete) blockers.add('BEHAVIOR_COVERAGE');
   else if (!viewsMatch(input?.current, behaviors)) blockers.add('BEHAVIOR_VIEWS');
@@ -147,9 +148,15 @@ export function checkBehaviorEvidence(input) {
     blockers: [...blockers] };
 }
 
-function git(cwd, args, env) {
-  return new Promise((done, fail) => execFile('git', args, { cwd, env, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024,
-    windowsHide: true }, (error, stdout, stderr) => error ? fail(Object.assign(error, { stderr })) : done(stdout)));
+function git(cwd, args, env = process.env, { input, encoding = 'utf8' } = {}) {
+  return new Promise((done, fail) => {
+    const child = execFile('git', ['-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=/dev/null', ...args], {
+      cwd, env: { ...env, GIT_OPTIONAL_LOCKS: '0' }, encoding, maxBuffer: 256 * 1024 * 1024, windowsHide: true,
+    }, (error, stdout, stderr) => error ? fail(Object.assign(error, { stderr: stderr.toString() })) :
+      done(stdout));
+    child.stdin.on('error', fail);
+    child.stdin.end(input);
+  });
 }
 
 // Name the exact tree that evidence describes: HEAD when clean, otherwise a hash
@@ -174,9 +181,12 @@ async function treeIdentity(root) {
     await mkdir(join(scratch, 'objects'));
     const env = { ...process.env, GIT_INDEX_FILE: join(scratch, 'index'), GIT_OBJECT_DIRECTORY: join(scratch, 'objects'),
       GIT_ALTERNATE_OBJECT_DIRECTORIES: objects };
-    // A fresh index carries no skip-worktree or assume-unchanged flags to hide edits.
-    await git(root, ['read-tree', 'HEAD'], env);
-    await git(root, ['-c', 'core.safecrlf=false', '-c', 'core.fsmonitor=false', 'add', '--all', '--no-warn-embedded-repo',
+    // Rebuild the tracked set from the real index, including force-added files,
+    // without copying flags that can hide edits. Neither index nor objects are written in the checkout.
+    const entries = await git(root, ['ls-files', '--stage', '-z'], process.env, { encoding: 'buffer' });
+    await git(root, ['update-index', '-z', '--index-info'], env, { input: entries });
+    const staged = (await git(root, ['write-tree'], env)).trim();
+    await git(root, ['-c', 'core.safecrlf=false', 'add', '--all', '--no-warn-embedded-repo',
       '--', '.'], env).catch(error => {
       // Git cannot record a nested repository that has no commit yet.
       throw /does not have a commit checked out/u.test(error.stderr ?? '') ? new Error(NESTED_WITHOUT_COMMIT) : error;
@@ -190,11 +200,11 @@ async function treeIdentity(root) {
         nested.push({ path: link[2], recorded: link[1], state: (await treeIdentity(join(root, link[2]))).associated_HEAD_or_diff });
       }
     }
-    if (tree === (await git(root, ['rev-parse', `${revision}^{tree}`])).trim() &&
+    if (staged === tree && tree === (await git(root, ['rev-parse', `${revision}^{tree}`])).trim() &&
       nested.every(({ recorded, state }) => recorded === state)) {
       return { revision, associated_HEAD_or_diff: revision };
     }
-    const hash = createHash('sha256').update(`${revision}\0${tree}\0`);
+    const hash = createHash('sha256').update(`${revision}\0${staged}\0${tree}\0`);
     for (const { path, state } of nested) hash.update(`${path}\0${state}\0`);
     return { revision, associated_HEAD_or_diff: 'sha256:v1:' + hash.digest('hex') };
   } finally {
@@ -215,6 +225,7 @@ async function testRefExists(root, files, reference, cwd) {
     if (!files.has(relative)) continue;
     try {
       const full = join(root, ...relative.split('/'));
+      if (await realpath(full) !== full) continue;
       const stat = await lstat(full);
       if (!stat.isFile() || stat.size > 4194304) continue;
       const text = await readFile(full, 'utf8');
@@ -229,7 +240,8 @@ export async function checkBehaviorCheckout({ root, input }) {
   const identity = await checkoutIdentity(root);
   const result = checkBehaviorEvidence(input);
   const blockers = [];
-  if (input?.current?.associated_HEAD_or_diff !== identity.associated_HEAD_or_diff) blockers.push('CHECKOUT_MISMATCH');
+  if (input?.current?.associated_HEAD_or_diff !== identity.associated_HEAD_or_diff ||
+      (input.current.revision !== undefined && input.current.revision !== identity.revision)) blockers.push('CHECKOUT_MISMATCH');
   const checkout = await realpath(root);
   const files = new Set((await git(checkout, ['ls-files', '--cached', '--others', '--exclude-standard', '-z'])).split('\0'));
   for (const caseId of mappedCaseIds(input)) {

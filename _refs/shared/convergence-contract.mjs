@@ -94,7 +94,7 @@ export function createConvergenceReceiptArtifact(input, {
   });
 }
 
-function verifyConvergenceReceipt(receipt, result, blockers) {
+function verifyConvergenceReceipt(receipt, result, current, blockers) {
   const B = CONVERGENCE_BLOCKER_CODES;
   try {
     const verified = verifyApprovedArtifact(receipt);
@@ -127,6 +127,11 @@ function verifyConvergenceReceipt(receipt, result, blockers) {
       receipt.body !== receiptBody(payload.input, evaluated)
     ) {
       throw new Error('receipt metadata or body does not bind the supplied convergence result');
+    }
+    const checked = payload.input.behavior_check;
+    if (evaluated.mode === 'feature' && checked && !matchesBehaviorSource(checked, current)) {
+      blockers.push(issue(B.CONVERGENCE_SOURCE_MISMATCH, 'convergence_current.associated_HEAD_or_diff',
+        'the checkout changed after the behavior check'));
     }
   } catch (error) {
     blockers.push(issue(B.CONVERGENCE_RESULT_INVALID, 'convergence_receipt', `must be a verified canonical evaluator receipt: ${error?.message ?? String(error)}`));
@@ -1776,37 +1781,36 @@ export function evaluateConvergence(input) {
   return compactResult(input, blockers, ui);
 }
 
-// Outstanding manual or deferred rows are reported by evaluateManualOrDeferred.
-const BEHAVIOR_CHECK_OUTSTANDING = new Set(['DEFERRED_EVIDENCE_OUTSTANDING', 'MANUAL_ACKNOWLEDGEMENT_REQUIRED']);
+function matchesBehaviorSource(check, source) {
+  if (!isObject(source) || !isObject(check) || check.revision !== source.revision) return false;
+  const state = source.associated_HEAD_or_diff === undefined ? source.revision : source.associated_HEAD_or_diff;
+  return check.associated_HEAD_or_diff === state &&
+    (state === source.revision ? source.dirty !== true : RECEIPT_HASH.test(state ?? ''));
+}
 
-// A feature converges only with a `workflow.mjs check` result for the evaluated
-// checkout that covers every automated case the validation map still requires
-// and whose only remaining blockers are manual or deferred rows.
+// Only outstanding work present in this map can leave a feature deferred.
 function evaluateBehaviorCheck(input, blockers) {
   if (input.mode !== 'feature') return;
+  const active = input.validation_map.filter(row =>
+    ![row.status, row.automation].some(value => ['not-applicable', 'deferred'].includes(value)));
+  if (!active.some(row => row.automation !== 'manual')) return;
+  const required = new Set(active.flatMap(row => row.case_ids ?? []));
+  const manual = active.some(row => row.automation === 'manual');
+  const deferred = input.validation_map.some(row => row.status === 'deferred' || row.automation === 'deferred');
   const check = input.behavior_check;
-  const required = input.validation_map
-    .filter((row) => !['manual', 'deferred', 'not-applicable'].includes(row.automation) &&
-      !['deferred', 'not-applicable'].includes(row.status))
-    .flatMap((row) => row.case_ids ?? []);
-  // Fully manual or deferred validation is reported as such, not as a missing check.
-  if (required.length === 0) return;
-  const covered = isObject(check) && Array.isArray(check.case_ids) ? new Set(check.case_ids) : new Set();
-  const outstanding = isObject(check) && Array.isArray(check.blockers) ? check.blockers : null;
-  // A clean checkout is named by its revision; a dirty one by the identity the source records.
-  const state = typeof input.source.associated_HEAD_or_diff === 'string'
-    ? input.source.associated_HEAD_or_diff
-    : input.source.revision;
+  const outstanding = check?.blockers;
+  const result = deferred ? 'DEFERRED' : outstanding?.length ? 'FAIL' : manual ? 'MANUAL' : 'PASS';
   if (
-    !isObject(check) ||
-    !outstanding ||
-    check.ready !== (outstanding.length === 0) ||
-    !outstanding.every((code) => BEHAVIOR_CHECK_OUTSTANDING.has(code)) ||
+    !isObject(check) || !Array.isArray(outstanding) ||
+    check.ready !== (outstanding.length === 0) || check.evidence_result !== result ||
+    deferred !== outstanding.includes('DEFERRED_EVIDENCE_OUTSTANDING') ||
+    !outstanding.every(code => code === 'DEFERRED_EVIDENCE_OUTSTANDING' ||
+      (manual && code === 'MANUAL_ACKNOWLEDGEMENT_REQUIRED')) ||
     check.behavior_coverage !== true ||
-    check.revision !== input.source.revision ||
-    check.associated_HEAD_or_diff !== state ||
-    !/^sha256:v1:[a-f0-9]{64}$/u.test(check.input_hash ?? '') ||
-    !required.every((caseId) => covered.has(caseId))
+    !matchesBehaviorSource(check, input.source) ||
+    !RECEIPT_HASH.test(check.input_hash ?? '') ||
+    !Array.isArray(check.case_ids) || required.size === 0 || check.case_ids.length !== required.size ||
+    !check.case_ids.every(id => required.delete(id))
   ) {
     add(
       blockers,
@@ -1893,7 +1897,7 @@ export function evaluateConvergenceHandoff(input = {}) {
       blockers.push(issue(B.CONVERGENCE_RESULT_INVALID, 'convergence_result.evidence_refs', 'must exactly account for the compact evidence count'));
     }
   }
-  verifyConvergenceReceipt(receipt, result, blockers);
+  verifyConvergenceReceipt(receipt, result, current, blockers);
   const captures = currentBrowserCaptures(current);
   if (result?.ui_self_review_fingerprint !== undefined || current?.ui_self_review !== undefined || current?.ui_capabilities !== undefined || current?.ui_reuse !== undefined || captures === null || captures.length > 0 ||
       (isObject(current?.ui_handoff_sources) && Object.keys(current.ui_handoff_sources).length > 0)) {

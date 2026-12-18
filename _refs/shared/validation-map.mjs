@@ -1,3 +1,4 @@
+import { posix } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
 import {
@@ -730,16 +731,32 @@ function isInstant(value) {
     hour <= 23 && minute <= 59 && second <= 59 && offsetHour <= 23 && offsetMinute <= 59;
 }
 
-// A run is earlier only when it finished before the cited run started.
-const isEarlier = (other, run) => Date.parse(other.finished_at) <= Date.parse(run.started_at);
-const directory = (cwd) => typeof cwd === 'string' ? cwd.replaceAll('\\', '/').replace(/(?<=.)\/+$/u, '') : cwd;
+// Preserve up to nine fractional digits. Date.parse alone truncates sub-millisecond overlaps.
+function compareTime(left, right) {
+  const delta = Date.parse(left) - Date.parse(right);
+  if (delta !== 0) return delta;
+  const fraction = value => Number((/\.(\d{1,9})/u.exec(value)?.[1] ?? '').padEnd(9, '0'));
+  return fraction(left) - fraction(right);
+}
+
+// Adjacent attempts are allowed, but a zero-duration tie is not an earlier attempt.
+const isEarlier = (other, run) => compareTime(other.finished_at, run.started_at) <= 0 &&
+  compareTime(other.started_at, run.started_at) < 0;
+const directory = cwd => typeof cwd === 'string' ? posix.normalize(cwd.replaceAll('\\', '/')).replace(/(?<=.)\/$/u, '') : cwd;
+const sameCommand = (other, run) => other.command === run.command && directory(other.cwd) === directory(run.cwd);
+
+export function hasCurrentSkips(run, runs) {
+  return Boolean(run && Array.isArray(runs) && runs.some(other => other?.skipped > 0 &&
+    other.associated_HEAD_or_diff === run.associated_HEAD_or_diff && sameCommand(other, run) &&
+    (other === run || !isEarlier(other, run))));
+}
 
 // Citing an older green run cannot hide a newer, tied or overlapping failure of
 // the same check, or newer evidence that the cited test itself did not pass.
 function hasLaterUnsuccessfulRun(run, evidenceCase, runs, cases) {
   const current = (other) => other && other.associated_HEAD_or_diff === run.associated_HEAD_or_diff && !isEarlier(other, run);
   const failedRun = [...runs.values()].some((other) => other !== run && current(other) && (
-    (other.command === run.command && directory(other.cwd) === directory(run.cwd) && !isPassingRun(other)) ||
+    (sameCommand(other, run) && !isPassingRun(other)) ||
     (Array.isArray(other.failed_specs) && other.failed_specs.includes(evidenceCase.test_ref))));
   return failedRun || [...cases.values()].some((other) => other !== evidenceCase &&
     other.test_ref === evidenceCase.test_ref && other.result !== 'pass' &&
@@ -922,7 +939,7 @@ export function evaluateValidationEvidence({
     if (typeof run.interrupted !== 'boolean' || typeof run.stale !== 'boolean' || run.redactions_applied !== true) {
       blockerValues.push(issue('RUN_INVALID', runPath, 'must preserve interruption, staleness, and redaction state'));
     }
-    if (!isInstant(run.started_at) || !isInstant(run.finished_at) || Date.parse(run.started_at) > Date.parse(run.finished_at)) {
+    if (!isInstant(run.started_at) || !isInstant(run.finished_at) || compareTime(run.started_at, run.finished_at) > 0) {
       blockerValues.push(issue('RUN_TIME_INVALID', runPath, 'must record real ISO-8601 start and finish instants in order'));
     }
     if (runs.has(run.run_id)) blockerValues.push(issue('RUN_ID_DUPLICATE', 'validation_evidence.test_evidence.runs', `duplicates ${run.run_id}`));

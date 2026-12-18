@@ -1252,5 +1252,5 @@ selected source bytes, not actual token use or live recall.
 |---|---:|---:|
 | Always-loaded bootstrap UTF-8 bytes | 20,173 | 19,941 |
 | Always-loaded bootstrap words | 2,361 | 2,273 |
-| Aggregate just-in-time scenario bytes | 514,603 | 743,146 |
-| Total measured communication bytes | 577,334 | 793,091 |
+| Aggregate just-in-time scenario bytes | 514,603 | 743,265 |
+| Total measured communication bytes | 577,334 | 793,210 |

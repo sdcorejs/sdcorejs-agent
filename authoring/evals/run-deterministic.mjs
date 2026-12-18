@@ -329,6 +329,7 @@ export function convergenceFixture() {
     }],
     behavior_check: {
       ready: true,
+      evidence_result: 'PASS',
       behavior_coverage: true,
       revision: REVISION_A,
       associated_HEAD_or_diff: REVISION_A,

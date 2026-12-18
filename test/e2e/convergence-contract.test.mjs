@@ -132,6 +132,7 @@ function featureFixture() {
     ],
     behavior_check: {
       ready: true,
+      evidence_result: 'PASS',
       behavior_coverage: true,
       revision: REVISION_A,
       associated_HEAD_or_diff: REVISION_A,
@@ -431,6 +432,14 @@ test('a feature cannot converge without a current ADLC behavior check for every 
     input => { input.behavior_check.revision = REVISION_B; },
     input => { input.behavior_check.case_ids = []; },
     input => { input.behavior_check.input_hash = 'unhashed'; },
+    input => { input.source.dirty = true; },
+    input => { input.source.associated_HEAD_or_diff = null; },
+    input => { input.behavior_check.evidence_result = 'FAIL'; },
+    input => { input.behavior_check.case_ids.push('case-unapproved'); },
+    input => { input.behavior_check.case_ids.push('case-create-order'); },
+    input => { input.source.associated_HEAD_or_diff = input.behavior_check.associated_HEAD_or_diff = 'stale'; },
+    input => { Object.assign(input.behavior_check, { ready: false, evidence_result: 'DEFERRED', blockers: ['DEFERRED_EVIDENCE_OUTSTANDING'] }); },
+    input => { Object.assign(input.behavior_check, { ready: false, evidence_result: 'FAIL', blockers: ['MANUAL_ACKNOWLEDGEMENT_REQUIRED'] }); },
     // A check of an older uncommitted state of the same commit.
     input => { input.behavior_check.associated_HEAD_or_diff = otherState; },
     input => { input.source.associated_HEAD_or_diff = otherState; },
@@ -461,7 +470,7 @@ test('deferred and manual rows need no automated behavior check and keep a parti
   const partial = featureFixture();
   partial.validation_map.push(pending({ ...partial.validation_map[0], case_ids: ['case-later'] }, 'deferred', 'deferred'));
   partial.evidence[0].case_ids.push('case-later');
-  Object.assign(partial.behavior_check, { ready: false, blockers: ['DEFERRED_EVIDENCE_OUTSTANDING'] });
+  Object.assign(partial.behavior_check, { ready: false, evidence_result: 'DEFERRED', blockers: ['DEFERRED_EVIDENCE_OUTSTANDING'] });
   assert.equal(evaluateConvergence(partial).status, 'DEFERRED');
   assert.deepEqual(evaluateConvergence(partial).blocker_codes, [CONVERGENCE_BLOCKER_CODES.MANUAL_OR_DEFERRED_EVIDENCE]);
   // The same check still blocks when an automated case lost coverage.
@@ -1147,6 +1156,8 @@ test('current UI evidence and pinned handoffs must be accounted for before seali
 
 test('branch readiness reopens a previously nonvisual receipt for a new current browser capture', () => {
   const input = featureFixture();
+  input.source.associated_HEAD_or_diff = input.source.fingerprint;
+  bindBehaviorCheck(input);
   const result = evaluateConvergence(input);
   const receipt = createConvergenceReceiptArtifact(input);
   const { ui_self_review, ui_captures, ...freshness } = editorSelfReview({ associated_HEAD_or_diff: input.source.fingerprint }).current;
@@ -1312,6 +1323,16 @@ test('compact convergence handoff rejects missing, blocked, deferred, stale, or 
     mode: input.mode,
   };
   assert.equal(evaluateConvergenceHandoff({ result, current, receipt }).valid, true);
+  const afterEdit = { ...current, dirty: true, associated_HEAD_or_diff: SOURCE_FINGERPRINT };
+  assert.equal(evaluateConvergenceHandoff({ result, current: afterEdit, receipt }).valid, false);
+  const dirty = featureFixture();
+  Object.assign(dirty.source, { dirty: true, associated_HEAD_or_diff: SOURCE_FINGERPRINT });
+  bindBehaviorCheck(dirty);
+  const bound = { result: evaluateConvergence(dirty), receipt: createConvergenceReceiptArtifact(dirty) };
+  assert.equal(evaluateConvergenceHandoff({ ...bound, current: afterEdit }).valid, true);
+  assert.equal(evaluateConvergenceHandoff({ ...bound, current }).valid, false);
+  assert.equal(evaluateConvergenceHandoff({ ...bound, current: { ...afterEdit,
+    associated_HEAD_or_diff: `sha256:v1:${'8'.repeat(64)}` } }).valid, false);
   assert.doesNotThrow(() => evaluateConvergenceHandoff(null));
   assert.equal(evaluateConvergenceHandoff(null).valid, false);
 
