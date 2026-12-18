@@ -19,6 +19,7 @@ const OPTIONAL_SHARED_RUNTIME_FIELDS = Object.freeze({
   cleanup: 'nullable-object',
 });
 function optionalRuntimeFields(contextType) {
+  if (contextType === 'ship_context') return { ...OPTIONAL_SHARED_RUNTIME_FIELDS, behavior_check: 'nullable-object' };
   if (contextType === 'test_evidence') return { ...OPTIONAL_SHARED_RUNTIME_FIELDS, ui_handoff: 'array', ui_self_review: 'array' };
   if (contextType === 'execution_context' || contextType === 'test_context') return { ...OPTIONAL_SHARED_RUNTIME_FIELDS, ui_self_review: 'object', ui_captures: 'array' };
   if (contextType === 'review_context') return {

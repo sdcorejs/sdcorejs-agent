@@ -1331,6 +1331,9 @@ test('portable handoff preserves required identity, freshness, evidence, and art
   const build = requireFunction('buildPortableHandoff');
   const validate = requireFunction('validateRequiredHandoffFields');
   const context = contextFor('ship_context', 'sdcorejs-git');
+  context.behavior_check = { ready: true, behavior_coverage: true, case_ids: ['case-payment'],
+    evidence_result: 'PASS', revision: 'c'.repeat(40), associated_HEAD_or_diff: 'c'.repeat(40),
+    input_hash: 'sha256:v1:' + 'a'.repeat(64), blockers: [] };
   const handoff = build({
     contextType: 'ship_context',
     context,
@@ -1351,6 +1354,7 @@ test('portable handoff preserves required identity, freshness, evidence, and art
   assert.deepEqual(handoff.evidence_refs, ['test/e2e/communication-economy.test.mjs#run-7']);
   assert.equal(handoff.next_consumer, 'sdcorejs-git');
   assert.equal(handoff.next_action, 'prepare-commit-scope');
+  assert.deepEqual(handoff.authoritative.behavior_check, context.behavior_check);
 
   const review = contextFor('review_context', 'sdcorejs-repair-loop');
   review.findings = [{

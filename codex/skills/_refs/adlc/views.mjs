@@ -27,7 +27,8 @@ export function checkViewCases(current, observed, approved = []) {
   const cases = Object.entries(expected);
   const declared = approved.filter(row => Object.hasOwn(row, 'case_ids'));
   if (declared.length) {
-    const ids = new Set(declared.filter(row => !['not-applicable', 'deferred'].includes(row.automation))
+    const ids = new Set(declared.filter(row => !['not-applicable', 'deferred'].includes(row.automation) &&
+      !['not-applicable', 'deferred'].includes(row.status))
       .flatMap(row => Array.isArray(row.case_ids) ? row.case_ids : []));
     if (cases.some(([id]) => !ids.has(id))) return false;
   }

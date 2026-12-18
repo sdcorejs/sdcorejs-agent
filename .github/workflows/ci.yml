@@ -275,6 +275,17 @@ jobs:
           python-version: '3.12'
       - run: npm ci --ignore-scripts
       - run: npm run test:e2e:release
+      - name: Exercise ADLC verification against real Windows checkouts
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          pattern='ADLC prompts for both sides|execution projection enforces|browser recapture preserves|automatically verifies selective|a private draft stays|ADLC identity detects index|ADLC check binds evidence|ADLC behavior check refuses|any run of the same checkout|run timestamps must|a feature cannot converge|compact convergence handoff rejects'
+          node --test --test-reporter=tap --test-name-pattern="$pattern" \
+            test/e2e/{adlc-workflow,communication-economy,ui-review-loop,ui-self-review-consumer,validation-map-contract,convergence-contract}.test.mjs \
+            | tr -d '\r' | tee "$RUNNER_TEMP/adlc.tap"
+          grep -Fx '# pass 12' "$RUNNER_TEMP/adlc.tap"
+          grep -Fx '# skipped 0' "$RUNNER_TEMP/adlc.tap"
       - name: Verify closed handles and receipt tampering on Windows
         if: runner.os == 'Windows'
         shell: bash

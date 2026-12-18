@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createTicketSnapshot } from '../../_refs/product/ticket-intake.mjs';
-import { delivery, intake, setFullE2E, twoCriteriaValidation } from './fixtures/ticket-intake-inputs.mjs';
+import { credentialedFixtureUrl, delivery, intake, setFullE2E, twoCriteriaValidation } from './fixtures/ticket-intake-inputs.mjs';
 
 const policy = { origins: ['https://qa.example.com', 'https://ci.example.com'], route_query: ['tab'] };
 const marker = '<!-- sdcorejs-delivery:' + 'd'.repeat(64) + ' -->';
@@ -85,7 +85,7 @@ test('strict fields protect URLs, secrets, borrowed evidence, counts and managed
   for (const corrupt of [
     r => { r.report.route = 'https://other.example.com/orders'; },
     r => { r.report.route += '&extra=internal'; },
-    r => { r.report.route = 'https://user:pass@qa.example.com/orders'; },
+    r => { r.report.route = credentialedFixtureUrl('https://qa.example.com/orders'); },
     r => { r.report.route = 'http://qa.example.com/orders'; },
     r => { r.report.changes[0] = 'password=sample-credential'; },
     r => { r.report.checks[0].result = 'passed'; },
@@ -198,21 +198,25 @@ test('two case selectors in the same spec count as one spec and a fixture browse
 test('QC can report a mapped missing case or current failed case while final and stale or contradictory evidence are blocked', async () => {
   const { buildDeliveryReportV2, renderDeliveryReportV2 } = await api();
   const request = input();
-  const evidence = twoCriteriaValidation();
+  const evidence = twoCriteriaValidation({ separateCommands: true });
   request.validation_evidence = evidence;
   delete request.report.checks[0].evidence_url;
   request.report.checks.push({ id: 'AC-002', steps: 'Retry the other operation.', observed: 'An expected result is not proof.' });
-  evidence.test_evidence.cases.pop();
+  const second = evidence.test_evidence.cases.pop();
   let outcome = buildDeliveryReportV2(request);
   assert.deepEqual(outcome.blockers, []);
   assert.deepEqual(outcome.report.criteria.map(row => row.result), ['passed', 'pending']);
   assert.match(outcome.report.criteria[1].reason, /case-second/u);
   assert.equal(outcome.report.criteria[1].observed, null);
   assert.ok(buildDeliveryReportV2({ ...request, purpose: 'final-acceptance' }).blockers.length);
-  evidence.test_evidence.cases.push({ ...twoCriteriaValidation().test_evidence.cases[1], result: 'fail' });
+  evidence.test_evidence.cases.push({ ...second, result: 'fail' });
   const run = evidence.test_evidence.runs[1];
   Object.assign(run, { exit_code: 1, passed: 0, failed: 1 });
   evidence.test_evidence.status.result = 'fail';
+  const contradicted = structuredClone(request);
+  const claims = contradicted.validation_evidence.test_evidence.cases;
+  claims[1].test_ref = claims[0].test_ref;
+  assert.ok(buildDeliveryReportV2(contradicted).blockers.includes('LATER_RUN_NOT_PASSED'));
   outcome = buildDeliveryReportV2(request);
   assert.deepEqual(outcome.blockers, []);
   assert.deepEqual(outcome.report.criteria.map(row => row.result), ['passed', 'pending']);
@@ -278,6 +282,11 @@ test('QC preserves a named pass and a named failure in the same current run', as
   evidence.runs.push({ ...evidence.runs[0], run_id: 'run-other', passed: 0, failed: 1 });
   evidence.cases.push({ ...evidence.cases[0], case_id: 'case-unmapped-run', result: 'fail', evidence_run_id: 'run-other' });
   evidence.cases.push({ ...evidence.cases[1], case_id: 'case-unmapped-run-other', evidence_run_id: 'run-other' });
+  // Relabeling a conflicting outcome as an unmapped case cannot erase it.
+  assert.ok(createTicketUpdatePlan(unrelated).blockers.includes('LATER_RUN_NOT_PASSED'));
+  evidence.runs.at(-1).command = 'node --test other.test.mjs';
+  evidence.cases.at(-2).test_ref = 'other.test.mjs#different';
+  evidence.cases.at(-1).test_ref = 'other.test.mjs#different';
   assert.equal(createTicketUpdatePlan(unrelated).plan.presentation.report.criteria[0].result, 'passed');
 
   for (const change of [

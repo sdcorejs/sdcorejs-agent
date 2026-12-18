@@ -130,6 +130,16 @@ function featureFixture() {
         module_revision_map: { orders: REVISION_B },
       },
     ],
+    behavior_check: {
+      ready: true,
+      evidence_result: 'PASS',
+      behavior_coverage: true,
+      revision: REVISION_A,
+      associated_HEAD_or_diff: REVISION_A,
+      case_ids: ['case-create-order'],
+      input_hash: `sha256:v1:${'e'.repeat(64)}`,
+      blockers: [],
+    },
     architecture: {
       required: true,
       snapshot_status: 'verified',
@@ -354,6 +364,12 @@ function clone(value) {
   return structuredClone(value);
 }
 
+// A behavior check describes the checkout state that the source names.
+function bindBehaviorCheck(input) {
+  input.behavior_check.associated_HEAD_or_diff = input.source.associated_HEAD_or_diff ?? input.source.revision;
+  return input;
+}
+
 test('convergence contract exposes a stable v1 vocabulary with exactly twenty drift guards', () => {
   assert.equal(CONVERGENCE_SCHEMA_VERSION, 1);
   assert.deepEqual(CONVERGENCE_MODES, [
@@ -404,6 +420,71 @@ test('a current full feature chain converges with a compact deterministic result
     'summary',
   ]);
   assert.equal('input' in first, false);
+});
+
+test('a feature cannot converge without a current ADLC behavior check for every mapped case', () => {
+  const codesOf = input => evaluateConvergence(input).blocker_codes;
+  const otherState = `sha256:v1:${'d'.repeat(64)}`;
+  for (const change of [
+    input => { delete input.behavior_check; },
+    input => { input.behavior_check = null; },
+    input => { input.behavior_check.ready = false; },
+    input => { input.behavior_check.revision = REVISION_B; },
+    input => { input.behavior_check.case_ids = []; },
+    input => { input.behavior_check.input_hash = 'unhashed'; },
+    input => { input.source.dirty = true; },
+    input => { input.source.associated_HEAD_or_diff = null; },
+    input => { input.behavior_check.evidence_result = 'FAIL'; },
+    input => { input.behavior_check.case_ids.push('case-unapproved'); },
+    input => { input.behavior_check.case_ids.push('case-create-order'); },
+    input => { input.source.associated_HEAD_or_diff = input.behavior_check.associated_HEAD_or_diff = 'stale'; },
+    input => { Object.assign(input.behavior_check, { ready: false, evidence_result: 'DEFERRED', blockers: ['DEFERRED_EVIDENCE_OUTSTANDING'] }); },
+    input => { Object.assign(input.behavior_check, { ready: false, evidence_result: 'FAIL', blockers: ['MANUAL_ACKNOWLEDGEMENT_REQUIRED'] }); },
+    // A check of an older uncommitted state of the same commit.
+    input => { input.behavior_check.associated_HEAD_or_diff = otherState; },
+    input => { input.source.associated_HEAD_or_diff = otherState; },
+    input => { input.behavior_check.behavior_coverage = false; },
+    input => { input.behavior_check.blockers = ['CHECKOUT_MISMATCH']; },
+    input => { Object.assign(input.behavior_check, { ready: false, blockers: ['CHECKOUT_MISMATCH'] }); },
+  ]) {
+    const input = featureFixture();
+    change(input);
+    const result = evaluateConvergence(input);
+    assert.equal(result.status, 'BLOCKED', change.toString());
+    assert.ok(codesOf(input).includes(CONVERGENCE_BLOCKER_CODES.BEHAVIOR_CHECK_REQUIRED), change.toString());
+  }
+  // A check made for the exact dirty state the source names stays bound.
+  const dirty = featureFixture();
+  dirty.source.associated_HEAD_or_diff = otherState;
+  dirty.behavior_check.associated_HEAD_or_diff = otherState;
+  assert.equal(codesOf(dirty).includes(CONVERGENCE_BLOCKER_CODES.BEHAVIOR_CHECK_REQUIRED), false);
+  const bugfix = modeFixture('bugfix');
+  delete bugfix.behavior_check;
+  assert.equal(codesOf(bugfix).includes(CONVERGENCE_BLOCKER_CODES.BEHAVIOR_CHECK_REQUIRED), false);
+});
+
+test('deferred and manual rows need no automated behavior check and keep a partial deferral DEFERRED', () => {
+  const pending = (row, automation, status) => Object.assign(row, { automation, status,
+    rationale: 'The payment sandbox is unavailable.', owner: 'release-owner', acknowledgement_required: true });
+  // The real check reports the deferred row as outstanding but covers every automated case.
+  const partial = featureFixture();
+  partial.validation_map.push(pending({ ...partial.validation_map[0], case_ids: ['case-later'] }, 'deferred', 'deferred'));
+  partial.evidence[0].case_ids.push('case-later');
+  Object.assign(partial.behavior_check, { ready: false, evidence_result: 'DEFERRED', blockers: ['DEFERRED_EVIDENCE_OUTSTANDING'] });
+  assert.equal(evaluateConvergence(partial).status, 'DEFERRED');
+  assert.deepEqual(evaluateConvergence(partial).blocker_codes, [CONVERGENCE_BLOCKER_CODES.MANUAL_OR_DEFERRED_EVIDENCE]);
+  // The same check still blocks when an automated case lost coverage.
+  partial.behavior_check.behavior_coverage = false;
+  assert.equal(evaluateConvergence(partial).status, 'BLOCKED');
+  // Fully deferred or manual validation needs no check at all.
+  for (const [automation, status] of [['deferred', 'deferred'], ['manual', 'covered']]) {
+    const input = featureFixture();
+    pending(input.validation_map[0], automation, status);
+    delete input.behavior_check;
+    const result = evaluateConvergence(input);
+    assert.equal(result.status, 'DEFERRED', automation);
+    assert.deepEqual(result.blocker_codes, [CONVERGENCE_BLOCKER_CODES.MANUAL_OR_DEFERRED_EVIDENCE], automation);
+  }
 });
 
 test('semantically equivalent revision-map order produces byte-identical results', () => {
@@ -964,6 +1045,7 @@ test('UI self-review at convergence covers actual changed screens and approved t
   added.source.ui_self_review = { impact: 'minor', reason: 'Claimed copy-only', targets: [] };
   assert.equal(evaluateConvergence(added).status, 'BLOCKED', 'a newly added route requires rendered proof');
   Object.assign(input.source, current);
+  bindBehaviorCheck(input);
   assert.equal(evaluateConvergence(input).status, 'BLOCKED', 'passing behavior does not prove the affected screen');
   const clipped = editorSelfReview(current, '/editor', false);
   input.test_evidence = { ui_self_review: [clipped.review] };
@@ -1006,6 +1088,7 @@ for (const kind of ['ui_self_review', 'ui_handoff']) {
     current.ui_captures = [bindUiCapture(current.ui_captures[0], review.observations)];
     review.evidence_hash = current.ui_captures[0].evidence_hash;
     Object.assign(input.source, current, { changed_paths: input.changes });
+    bindBehaviorCheck(input);
     if (kind === 'ui_handoff') {
       const source_ref = 'design/editor.json';
       const source_hash = `sha256:v1:${'7'.repeat(64)}`;
@@ -1051,6 +1134,7 @@ test('current UI evidence and pinned handoffs must be accounted for before seali
   const base = featureFixture();
   const { current, review } = editorSelfReview({ associated_HEAD_or_diff: base.source.fingerprint }, '/editor', false);
   Object.assign(base.source, current, { ui_captures: [], ui_self_review: { impact: 'minor', reason: 'Local copy change.', targets: [] } });
+  bindBehaviorCheck(base);
   assert.equal(evaluateConvergence(base).status, 'CONVERGED');
   const [capture] = current.ui_captures;
   const stale = structuredClone(base);
@@ -1072,6 +1156,8 @@ test('current UI evidence and pinned handoffs must be accounted for before seali
 
 test('branch readiness reopens a previously nonvisual receipt for a new current browser capture', () => {
   const input = featureFixture();
+  input.source.associated_HEAD_or_diff = input.source.fingerprint;
+  bindBehaviorCheck(input);
   const result = evaluateConvergence(input);
   const receipt = createConvergenceReceiptArtifact(input);
   const { ui_self_review, ui_captures, ...freshness } = editorSelfReview({ associated_HEAD_or_diff: input.source.fingerprint }).current;
@@ -1100,6 +1186,7 @@ test('UI self-review receipts preserve only redacted capture fields, including h
   const input = featureFixture();
   const { current, review } = editorSelfReview({ associated_HEAD_or_diff: input.source.fingerprint });
   Object.assign(input.source, current);
+  bindBehaviorCheck(input);
   input.test_evidence = { ui_self_review: [review] };
   const marker = 'example-private-customer-note';
   const safe = input.source.ui_captures[0];
@@ -1131,6 +1218,7 @@ test('UI self-review accepts bare HEAD only for independently clean source and r
   assert.equal(evaluateConvergence(input).status, 'BLOCKED');
   const rendered = editorSelfReview({ associated_HEAD_or_diff: input.source.fingerprint });
   Object.assign(input.source, rendered.current);
+  bindBehaviorCheck(input);
   input.test_evidence.ui_self_review = [rendered.review];
   assert.equal(evaluateConvergence(input).status, 'CONVERGED');
   input.source.fingerprint = `sha256:v1:${'f'.repeat(64)}`;
@@ -1235,6 +1323,16 @@ test('compact convergence handoff rejects missing, blocked, deferred, stale, or 
     mode: input.mode,
   };
   assert.equal(evaluateConvergenceHandoff({ result, current, receipt }).valid, true);
+  const afterEdit = { ...current, dirty: true, associated_HEAD_or_diff: SOURCE_FINGERPRINT };
+  assert.equal(evaluateConvergenceHandoff({ result, current: afterEdit, receipt }).valid, false);
+  const dirty = featureFixture();
+  Object.assign(dirty.source, { dirty: true, associated_HEAD_or_diff: SOURCE_FINGERPRINT });
+  bindBehaviorCheck(dirty);
+  const bound = { result: evaluateConvergence(dirty), receipt: createConvergenceReceiptArtifact(dirty) };
+  assert.equal(evaluateConvergenceHandoff({ ...bound, current: afterEdit }).valid, true);
+  assert.equal(evaluateConvergenceHandoff({ ...bound, current }).valid, false);
+  assert.equal(evaluateConvergenceHandoff({ ...bound, current: { ...afterEdit,
+    associated_HEAD_or_diff: `sha256:v1:${'8'.repeat(64)}` } }).valid, false);
   assert.doesNotThrow(() => evaluateConvergenceHandoff(null));
   assert.equal(evaluateConvergenceHandoff(null).valid, false);
 

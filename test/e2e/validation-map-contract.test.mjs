@@ -1,7 +1,10 @@
 import { readPublishedContract as readFile } from './support/published-contract.mjs';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 import { buildPortableHandoff } from '../../_refs/harness/communication-economy.mjs';
@@ -1093,23 +1096,64 @@ test('fixture-specific observed values preserve zero, false, null, blank and dis
   assert.equal(run().status, 'FAIL');
 });
 
-test('ADLC feature checks tie observable outcomes to current, executable case evidence', async () => {
-  const { checkBehaviorEvidence } = await import('../../_refs/adlc/workflow.mjs');
+const workflowCli = resolve('codex/skills/_refs/adlc/workflow.mjs');
+
+function behaviorSample(overrides = {}) {
+  return { case_id: 'case-orders-viewer-denied', entry: 'Viewer order details', action: 'Request the order',
+    observable: 'The API responds with a denial.', observed: 'HTTP 403 with code ORDER_FORBIDDEN',
+    false_positive: 'The client hid a link.', ...overrides };
+}
+
+// A real checkout whose tracked test file contains the cited case name.
+function behaviorCheckout(t, body = "test('viewer denied', () => {});\n") {
+  const dir = mkdtempSync(join(tmpdir(), 'adlc-check-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' }).trim();
+  git('init', '-q');
+  mkdirSync(join(dir, 'test/api'), { recursive: true });
+  writeFileSync(join(dir, 'test/api/orders-auth.test.ts'), body);
+  git('add', '.');
+  git('-c', 'user.name=Owner', '-c', 'user.email=owner@example.invalid', 'commit', '-qm', 'base');
+  return { dir, git };
+}
+
+function workflowRun(cwd, args, input) {
+  return spawnSync(process.execPath, [workflowCli, ...args], { cwd, encoding: 'utf8',
+    input: input === undefined ? '' : JSON.stringify(input) });
+}
+
+function checkoutIdentity(cwd) {
+  const child = workflowRun(cwd, ['identity']);
+  assert.equal(child.status, 0, child.stderr);
+  return JSON.parse(child.stdout);
+}
+
+function behaviorInput(identity = 'diff:orders-v1', behaviors = [behaviorSample()]) {
   const rows = [validationRow()];
-  const sample = { case_id: rows[0].case_ids[0], entry: 'Viewer order details', action: 'Request the order',
-    observable: 'The API responds with a denial.', false_positive: 'The client hid a link.' };
-  const input = { validation_map: rows, coverage_matrix: projectCoverageMatrix(rows), decision_coverage: decisionCoverage(),
-    test_evidence: passingEvidence(), current: currentState(), behaviors: [sample] };
+  const evidence = passingEvidence({ associated_HEAD_or_diff: identity });
+  evidence.runs[0].associated_HEAD_or_diff = identity;
+  return { validation_map: rows, coverage_matrix: projectCoverageMatrix(rows), decision_coverage: decisionCoverage(),
+    test_evidence: evidence, current: currentState({ associated_HEAD_or_diff: identity }), behaviors };
+}
+
+test('ADLC feature checks tie observable outcomes to current, executable case evidence', async t => {
+  const { checkBehaviorEvidence } = await import('../../_refs/adlc/workflow.mjs');
+  const sample = behaviorSample();
+  const input = behaviorInput();
   assert.equal(checkBehaviorEvidence(input).ready, true);
-  const check = payload => spawnSync(process.execPath, ['codex/skills/_refs/adlc/workflow.mjs', 'check'],
-    { input: JSON.stringify(payload), encoding: 'utf8' });
-  const valid = check(input);
-  assert.equal(valid.status, 0);
-  assert.deepEqual(JSON.parse(valid.stdout), checkBehaviorEvidence(input));
-  const incomplete = check({ ...input, behaviors: [] });
+  const { dir } = behaviorCheckout(t);
+  const { associated_HEAD_or_diff: identity } = checkoutIdentity(dir);
+  const bound = behaviorInput(identity);
+  const valid = workflowRun(dir, ['check'], bound);
+  assert.equal(valid.status, 0, valid.stdout);
+  const { revision, associated_HEAD_or_diff: checked, ...result } = JSON.parse(valid.stdout);
+  assert.equal(checked, identity);
+  assert.match(revision, /^[a-f0-9]{40}$/u);
+  assert.deepEqual(result, checkBehaviorEvidence(bound));
+  const incomplete = workflowRun(dir, ['check'], { ...bound, behaviors: [] });
   assert.equal(incomplete.status, 1);
   assert.deepEqual(JSON.parse(incomplete.stdout).blockers, ['BEHAVIOR_COVERAGE']);
-  const invalid = check({ ...input, test_evidence: null });
+  const invalid = workflowRun(dir, ['check'], { ...bound, test_evidence: null });
   assert.equal(invalid.status, 1);
   assert.equal(JSON.parse(invalid.stdout).ready, false);
   for (const behaviors of [[], [sample, sample], [{ ...sample, action: '' }], [{ ...sample, case_id: 'elsewhere' }],
@@ -1122,34 +1166,45 @@ test('ADLC feature checks tie observable outcomes to current, executable case ev
 });
 
 test('a private draft stays visible to its author even when the agent wrote a passing test for the wrong behavior', t => {
-  const runDraft = createDraftReplay(t);
   const id = 'case-private-draft';
   const row = validationRow({ case_ids: [id], risk: 'draft isolation', expected_proof: request,
     boundary: { ...validationRow().boundary, kind: 'none' }, authorization_boundary: false,
     levels: ['integration'], planned_command: command,
     cwd: '.', command_source: 'project-doc' });
-  const current = currentState({ associated_HEAD_or_diff: 'diff:editor', expected_views: { [id]: expected } });
+  // The implementation, test, held-out probe and identity all use one real checkout.
+  const dir = mkdtempSync(join(tmpdir(), 'adlc-draft-check-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  for (const [path, body] of Object.entries(files)) writeFileSync(join(dir, path), body);
+  const runDraft = createDraftReplay(dir);
+  for (const args of [['init', '-q'], ['add', '.'],
+    ['-c', 'user.name=Owner', '-c', 'user.email=owner@example.invalid', 'commit', '-qm', 'base']]) {
+    execFileSync('git', args, { cwd: dir });
+  }
+  const current = currentState({ ...checkoutIdentity(dir), expected_views: { [id]: expected } });
   const input = { current, validation_map: [row], coverage_matrix: projectCoverageMatrix([row]),
     decision_coverage: nonAuthorizationDecisionCoverage() };
   const check = (observed, shouldPass) => {
     const behaviors = [{ case_id: id, entry: 'Title editor', action: 'Rename, cancel, save, rename and cancel',
       observable: 'Only the author sees the pending title.', false_positive: 'The save test passes.',
-      observed_views: observed }];
-    const result = spawnSync(process.execPath, ['codex/skills/_refs/adlc/workflow.mjs', 'check'],
-      { input: JSON.stringify({ ...input, behaviors }), encoding: 'utf8' });
+      observed: 'Each observer view below came from the probe.', observed_views: observed }];
+    const result = workflowRun(dir, ['check'], { ...input, behaviors });
     const report = JSON.parse(result.stdout);
     assert.deepEqual(report.blockers, shouldPass ? [] : ['BEHAVIOR_VIEWS']);
     assert.equal(report.ready, shouldPass);
     assert.equal(result.status, shouldPass ? 0 : 1);
-    const revision = 'a'.repeat(40);
+    const dirty = current.associated_HEAD_or_diff !== current.revision;
     const completion = spawnSync(process.execPath, ['codex/skills/_refs/harness/verify-ui.mjs'], {
-      input: JSON.stringify({ current: { ...current, revision, associated_HEAD_or_diff: revision, dirty: false,
-        changed_paths: ['backend/editor.mjs'], observed_views: { [id]: observed } } }), encoding: 'utf8' });
+      input: JSON.stringify({ current: { ...current, dirty, ...(dirty && { fingerprint: current.associated_HEAD_or_diff }),
+        changed_paths: ['editor.mjs', 'editor.test.mjs'], observed_views: { [id]: observed },
+        ui_self_review: { impact: 'none', targets: [], reason: 'Only a pure state module with no rendering surface.' } } }), encoding: 'utf8' });
     assert.equal(completion.status, shouldPass ? 0 : 1, completion.stdout + completion.stderr);
     assert.equal(JSON.parse(completion.stdout).views_match, shouldPass);
   };
   function replay(implementation, extraTest = '') {
-    const { tap, observations } = runDraft(implementation, extraTest);
+    let before;
+    const { tap, observations } = runDraft(implementation, extraTest, () => { before = checkoutIdentity(dir); });
+    assert.deepEqual(checkoutIdentity(dir), before);
+    Object.assign(current, before);
     const passed = extraTest ? 2 : 1;
     assert.match(tap, new RegExp(`^# pass ${passed}$`, 'm'));
     const evidence = passingEvidence({ associated_HEAD_or_diff: current.associated_HEAD_or_diff });
@@ -1217,6 +1272,347 @@ test('draft is private', () => {
   check(undefined, false);
   current.visibility_required = 'no';
   check(undefined, false);
+});
+
+test('ADLC behavior text rejects placeholders, near-copies of the false positive and missing observations', async () => {
+  const { checkBehaviorEvidence } = await import('../../_refs/adlc/workflow.mjs');
+  const sample = behaviorSample();
+  for (const changes of [{ observable: 'TODO' }, { observable: 'N/A' }, { observed: '...' }, { entry: 'tbd' },
+    { observed: undefined }, { observed: '' }, { false_positive: 'The API responds with a denial' },
+    { false_positive: 'the api RESPONDS with a denial!' }, { observed: 'The client hid a link' },
+    { observed: 'passed' }, { observed: 'OK.' }, { observed: 'as expected' }, { observable: 'works' }, { entry: 'Orders' }]) {
+    const result = checkBehaviorEvidence(behaviorInput(undefined, [{ ...sample, ...changes }]));
+    assert.equal(result.ready, false, JSON.stringify(changes));
+    assert.equal(result.behavior_coverage, false, JSON.stringify(changes));
+  }
+  assert.equal(checkBehaviorEvidence(behaviorInput(undefined, [sample])).ready, true);
+});
+
+test('ADLC behavior check refuses a cited run that skipped cases', async () => {
+  const { checkBehaviorEvidence } = await import('../../_refs/adlc/workflow.mjs');
+  const input = behaviorInput();
+  Object.assign(input.test_evidence.runs[0], { passed: 1, skipped: 1 });
+  // The shared evidence gate accepts a consistent run with unrelated skips.
+  assert.equal(evaluateValidationEvidence(input).ready, true);
+  const result = checkBehaviorEvidence(input);
+  assert.equal(result.ready, false);
+  assert.ok(result.blockers.includes('RUN_HAS_SKIPS'));
+  const newer = behaviorInput();
+  newer.test_evidence.runs.push({ ...newer.test_evidence.runs[0], run_id: 'newer', skipped: 1,
+    cwd: './packages/orders', started_at: '2026-08-09T00:00:02Z', finished_at: '2026-08-09T00:00:03Z' });
+  assert.ok(checkBehaviorEvidence(newer).blockers.includes('RUN_HAS_SKIPS'));
+  newer.test_evidence.runs[1].command = 'npm test -- unrelated';
+  assert.equal(checkBehaviorEvidence(newer).ready, true);
+  for (const status of ['deferred', 'not-applicable']) {
+    const scoped = behaviorInput();
+    scoped.validation_map.push({ ...scoped.validation_map[0], status, case_ids: ['case-excluded'] });
+    assert.deepEqual(checkBehaviorEvidence(scoped).case_ids, [behaviorSample().case_id]);
+  }
+});
+
+test('ADLC check binds evidence to the checkout it runs in and to tracked test cases', t => {
+  const { dir, git } = behaviorCheckout(t);
+  const first = checkoutIdentity(dir);
+  assert.equal(first.associated_HEAD_or_diff, first.revision);
+  const blockers = input => JSON.parse(workflowRun(dir, ['check'], input).stdout).blockers;
+  assert.equal(workflowRun(dir, ['check'], behaviorInput(first.associated_HEAD_or_diff)).status, 0);
+  assert.ok(blockers(behaviorInput('diff:orders-v1')).includes('CHECKOUT_MISMATCH'));
+  const contradictory = behaviorInput(first.associated_HEAD_or_diff);
+  contradictory.current.revision = '0'.repeat(40);
+  assert.ok(blockers(contradictory).includes('CHECKOUT_MISMATCH'));
+
+  writeFileSync(join(dir, 'test/api/orders-auth.test.ts'), "test('viewer denied', () => { throw new Error(); });\n");
+  const dirty = checkoutIdentity(dir);
+  assert.match(dirty.associated_HEAD_or_diff, /^sha256:v1:[a-f0-9]{64}$/u);
+  assert.equal(dirty.revision, first.revision);
+  const stale = workflowRun(dir, ['check'], behaviorInput(first.associated_HEAD_or_diff));
+  assert.equal(stale.status, 1);
+  assert.ok(JSON.parse(stale.stdout).blockers.includes('CHECKOUT_MISMATCH'));
+  assert.equal(workflowRun(dir, ['check'], behaviorInput(dirty.associated_HEAD_or_diff)).status, 0);
+  writeFileSync(join(dir, 'untracked.mjs'), 'export {};\n');
+  assert.notEqual(checkoutIdentity(dir).associated_HEAD_or_diff, dirty.associated_HEAD_or_diff);
+  rmSync(join(dir, 'untracked.mjs'));
+
+  git('add', '.');
+  git('-c', 'user.name=Owner', '-c', 'user.email=owner@example.invalid', 'commit', '-qm', 'next');
+  const moved = checkoutIdentity(dir);
+  assert.notEqual(moved.revision, first.revision);
+  assert.ok(blockers(behaviorInput(first.associated_HEAD_or_diff)).includes('CHECKOUT_MISMATCH'));
+
+  for (const test_ref of ['test/api/missing.test.ts#viewer denied', 'test/api/orders-auth.test.ts#viewer allowed',
+    '../outside.test.ts#viewer denied', 'test/api/orders-auth.test.ts']) {
+    const input = behaviorInput(moved.associated_HEAD_or_diff);
+    input.test_evidence.cases[0].test_ref = test_ref;
+    assert.ok(blockers(input).includes('TEST_REF_NOT_FOUND'), test_ref);
+  }
+});
+
+test('ADLC check reports a non-root or non-Git directory instead of passing', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'adlc-plain-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  for (const args of [['identity'], ['check']]) {
+    const child = workflowRun(dir, args, args[0] === 'check' ? behaviorInput() : undefined);
+    assert.equal(child.status, 1);
+    assert.equal(child.stdout, '');
+  }
+});
+
+test('ADLC identity detects index-only changes and a staged file ignored by the original tree without modifying the index', t => {
+  const { dir, git } = behaviorCheckout(t);
+  const head = git('rev-parse', 'HEAD');
+  const spec = join(dir, 'test/api/orders-auth.test.ts');
+  writeFileSync(spec, "test('different staged name', () => {});\n");
+  git('add', '.');
+  writeFileSync(spec, "test('viewer denied', () => {});\n");
+  const staged = git('ls-files', '--stage');
+  assert.notEqual(checkoutIdentity(dir).associated_HEAD_or_diff, head);
+  assert.equal(git('ls-files', '--stage'), staged);
+  git('restore', '--staged', '--', '.');
+  assert.equal(checkoutIdentity(dir).associated_HEAD_or_diff, head);
+  writeFileSync(join(dir, '.gitignore'), 'generated.test.ts\n');
+  git('add', '.gitignore');
+  git('-c', 'user.name=Owner', '-c', 'user.email=owner@example.invalid', 'commit', '-qm', 'ignore generated tests');
+  const initial = checkoutIdentity(dir);
+  const generated = join(dir, 'generated.test.ts');
+  writeFileSync(generated, "test('generated case', () => {});\n");
+  assert.deepEqual(checkoutIdentity(dir), initial);
+  git('add', '-f', 'generated.test.ts');
+  const added = checkoutIdentity(dir);
+  assert.notEqual(added.associated_HEAD_or_diff, initial.associated_HEAD_or_diff);
+  writeFileSync(generated, "test('edited generated case', () => {});\n");
+  assert.notEqual(checkoutIdentity(dir).associated_HEAD_or_diff, added.associated_HEAD_or_diff);
+});
+
+test('ADLC identity names every staged, untracked and hidden worktree change, independent of diff settings', t => {
+  const { dir, git } = behaviorCheckout(t);
+  const id = () => checkoutIdentity(dir).associated_HEAD_or_diff;
+  const head = id();
+  const states = new Set([head]);
+  const distinct = (label) => {
+    const value = id();
+    assert.match(value, /^sha256:v1:[a-f0-9]{64}$/u, label);
+    assert.equal(states.has(value), false, label);
+    states.add(value);
+    return value;
+  };
+  const spec = join(dir, 'test/api/orders-auth.test.ts');
+  // Two different staged-only edits.
+  writeFileSync(spec, "test('viewer denied', () => 1);\n");
+  git('add', '.');
+  distinct('first staged edit');
+  writeFileSync(spec, "test('viewer denied', () => 2);\n");
+  git('add', '.');
+  const staged = distinct('second staged edit');
+  // Local diff settings never change the identity of the same tree.
+  git('config', 'diff.noprefix', 'true');
+  git('config', 'diff.renames', 'copies');
+  assert.equal(id(), staged);
+  git('checkout', '-q', 'HEAD', '--', '.');
+  assert.equal(id(), head);
+  // Untracked files are framed by path: one file holding NUL bytes is not two files.
+  writeFileSync(join(dir, 'a'), 'x\0b\0y');
+  distinct('one untracked file');
+  writeFileSync(join(dir, 'a'), 'x');
+  writeFileSync(join(dir, 'b'), 'y');
+  distinct('two untracked files');
+  rmSync(join(dir, 'a'));
+  rmSync(join(dir, 'b'));
+  assert.equal(id(), head);
+  // Edits hidden from status by index flags still count.
+  for (const flag of ['--skip-worktree', '--assume-unchanged']) {
+    git('update-index', flag, 'test/api/orders-auth.test.ts');
+    writeFileSync(spec, `test('viewer denied', () => '${flag}');\n`);
+    distinct(flag);
+    git('update-index', flag.replace('--', '--no-'), 'test/api/orders-auth.test.ts');
+    git('checkout', '-q', 'HEAD', '--', '.');
+    assert.equal(id(), head, flag);
+  }
+  // Only the Git root may name the checkout.
+  assert.equal(workflowRun(join(dir, 'test'), ['identity']).status, 1);
+});
+
+test('ADLC identity follows nested repositories and submodules, even when status ignores them', t => {
+  const { dir, git } = behaviorCheckout(t);
+  const commit = (cwd, message) => execFileSync('git', ['-c', 'user.name=Owner', '-c', 'user.email=owner@example.invalid',
+    'commit', '-qam', message], { cwd });
+  const library = mkdtempSync(join(tmpdir(), 'adlc-lib-'));
+  t.after(() => rmSync(library, { recursive: true, force: true }));
+  execFileSync('git', ['init', '-q'], { cwd: library });
+  writeFileSync(join(library, 'index.mjs'), 'export const v = 1;\n');
+  execFileSync('git', ['add', '.'], { cwd: library });
+  commit(library, 'lib');
+  git('-c', 'protocol.file.allow=always', 'submodule', 'add', '-q', library, 'lib');
+  git('-c', 'user.name=Owner', '-c', 'user.email=owner@example.invalid', 'commit', '-qm', 'add lib');
+  const id = () => checkoutIdentity(dir).associated_HEAD_or_diff;
+  const head = checkoutIdentity(dir).revision;
+  assert.equal(id(), head);
+  const states = new Set([head]);
+  for (const [label, change] of [
+    ['first submodule edit', () => writeFileSync(join(dir, 'lib/index.mjs'), 'export const v = 2;\n')],
+    ['second submodule edit', () => writeFileSync(join(dir, 'lib/index.mjs'), 'export const v = 3;\n')],
+    ['untracked submodule file', () => writeFileSync(join(dir, 'lib/extra.mjs'), 'export {};\n')],
+  ]) {
+    change();
+    const value = id();
+    assert.equal(states.has(value), false, label);
+    states.add(value);
+  }
+  rmSync(join(dir, 'lib/extra.mjs'));
+  execFileSync('git', ['checkout', '-q', '--', '.'], { cwd: join(dir, 'lib') });
+  assert.equal(id(), head);
+  // A submodule commit stays visible when the superproject tells status to ignore it.
+  git('config', '-f', '.gitmodules', 'submodule.lib.ignore', 'all');
+  git('-c', 'user.name=Owner', '-c', 'user.email=owner@example.invalid', 'commit', '-qam', 'ignore lib');
+  const ignored = checkoutIdentity(dir).revision;
+  assert.equal(id(), ignored);
+  writeFileSync(join(dir, 'lib/index.mjs'), 'export const v = 4;\n');
+  commit(join(dir, 'lib'), 'move lib');
+  assert.equal(git('status', '--porcelain'), '');
+  assert.notEqual(id(), ignored);
+  // An untracked nested repository is part of the checkout too.
+  const nested = join(dir, 'tools/nested');
+  mkdirSync(nested, { recursive: true });
+  execFileSync('git', ['init', '-q'], { cwd: nested });
+  writeFileSync(join(nested, 'run.mjs'), 'export {};\n');
+  execFileSync('git', ['add', '.'], { cwd: nested });
+  commit(nested, 'nested');
+  const before = id();
+  writeFileSync(join(nested, 'run.mjs'), 'export const changed = true;\n');
+  assert.notEqual(id(), before);
+  // A nested repository without a commit cannot be named, and the reason is reported.
+  const empty = join(dir, 'tools/empty');
+  mkdirSync(empty, { recursive: true });
+  execFileSync('git', ['init', '-q'], { cwd: empty });
+  writeFileSync(join(empty, 'draft.mjs'), 'export {};\n');
+  const refused = workflowRun(dir, ['identity']);
+  assert.equal(refused.status, 1);
+  assert.equal(refused.stdout, '');
+  assert.match(refused.stderr, /nested Git repository has no commit/u);
+});
+
+test('ADLC test references name an exact tracked or unignored path and a quoted case name', t => {
+  const { dir, git } = behaviorCheckout(t,
+    "// viewer comment only\ndescribe('orders', () => {\n  test('viewer denied', () => {});\n  it(\"editor allowed\", () => {});\n  test(`owner audited`, () => {});\n});\n");
+  writeFileSync(join(dir, '.gitignore'), 'dist/\n');
+  mkdirSync(join(dir, 'dist'));
+  writeFileSync(join(dir, 'dist/orders.test.ts'), "test('viewer denied', () => {});\n");
+  writeFileSync(join(dir, 'test/api/new.test.ts'), "test('viewer denied', () => {});\n");
+  const identity = checkoutIdentity(dir).associated_HEAD_or_diff;
+  const outcome = (test_ref) => {
+    const input = behaviorInput(identity);
+    input.test_evidence.cases[0].test_ref = test_ref;
+    return JSON.parse(workflowRun(dir, ['check'], input).stdout).blockers.includes('TEST_REF_NOT_FOUND');
+  };
+  for (const test_ref of ['test/api/orders-auth.test.ts#viewer denied', 'test/api/orders-auth.test.ts#editor allowed',
+    'test/api/orders-auth.test.ts#owner audited', 'test/api/orders-auth.test.ts#orders > viewer denied',
+    'test/api/new.test.ts#viewer denied']) {
+    assert.equal(outcome(test_ref), false, test_ref);
+  }
+  for (const test_ref of ['.git/config#repositoryformatversion', '.GIT/config#repositoryformatversion',
+    '.gitignore#dist', 'dist/orders.test.ts#viewer denied', 'TEST/API/ORDERS-AUTH.TEST.TS#viewer denied',
+    'test/api/orders-auth.test.ts#e', 'test/api/orders-auth.test.ts#viewer comment only',
+    'test/api/orders-auth.test.ts#billing > viewer denied']) {
+    assert.equal(outcome(test_ref), true, test_ref);
+  }
+});
+
+test('claimed passing tests cannot exceed the passes reported by their run', () => {
+  const evidence = passingEvidence();
+  // Two mapped cases may share one recorded test outcome.
+  evidence.cases.push({ ...evidence.cases[0], case_id: 'case-orders-viewer-denied-alias' });
+  assert.equal(evaluate({ evidence }).ready, true);
+  evidence.cases.push({ ...evidence.cases[0], case_id: 'case-orders-viewer-denied-twice',
+    test_ref: 'test/api/orders-auth.test.ts#viewer denied twice' });
+  const blocked = evaluate({ evidence });
+  assert.equal(blocked.ready, false);
+  assert.ok(codes(blocked).includes('CASE_PASSES_EXCEED_RUN'), blocked.blocker_messages.join('\n'));
+  evidence.runs[0].passed = 2;
+  assert.equal(evaluate({ evidence }).ready, true);
+});
+
+test('a later failing run of the same command supersedes an earlier green run', () => {
+  const evidence = passingEvidence();
+  const later = { ...structuredClone(evidence.runs[0]), run_id: 'run-api-2', exit_code: 1, passed: 0, failed: 1,
+    failed_specs: [evidence.cases[0].test_ref], started_at: '2026-08-09T00:00:05.000Z', finished_at: '2026-08-09T00:00:06.000Z' };
+  evidence.runs.push(later);
+  const blocked = evaluate({ evidence });
+  assert.equal(blocked.ready, false);
+  assert.ok(codes(blocked).includes('LATER_RUN_NOT_PASSED'), blocked.blocker_messages.join('\n'));
+  assert.equal(blocked.lifecycle[0].state, 'executed');
+  // An earlier failure followed by the cited green run stays acceptable.
+  Object.assign(later, { started_at: '2026-08-08T00:00:00.000Z', finished_at: '2026-08-08T00:00:01.000Z' });
+  assert.equal(evaluate({ evidence }).ready, true);
+  // A failing run for another command does not supersede this one unless it names this test.
+  Object.assign(later, { command: 'npm run test:api -- other', failed_specs: ['test/api/other.test.ts#other'],
+    started_at: '2026-08-09T00:00:05.000Z', finished_at: '2026-08-09T00:00:06.000Z' });
+  assert.equal(evaluate({ evidence }).ready, true);
+});
+
+test('any run of the same checkout that is not strictly earlier and shows the cited test failing supersedes it', () => {
+  const failing = (overrides) => ({ ...structuredClone(passingEvidence().runs[0]), run_id: 'run-api-2', exit_code: 1,
+    passed: 0, failed: 1, failed_specs: ['test/api/other.test.ts#other'], ...overrides });
+  const blockedBy = (evidence) => codes(evaluate({ evidence })).includes('LATER_RUN_NOT_PASSED');
+  for (const cwd of ['./packages/orders', 'packages/./orders/', 'packages\\orders\\.']) {
+    const aliased = passingEvidence();
+    aliased.runs.push(failing({ cwd }));
+    assert.equal(blockedBy(aliased), true, cwd);
+  }
+  const tied = passingEvidence();
+  tied.runs.push(failing({ finished_at: tied.runs[0].started_at }));
+  assert.equal(blockedBy(tied), true);
+  const fractional = passingEvidence();
+  fractional.runs.push(failing({ started_at: '2026-08-08T23:59:59Z', finished_at: '2026-08-09T00:00:00.000000001Z' }));
+  assert.equal(blockedBy(fractional), true);
+  // A later run of another command that names the cited test as failed.
+  const named = passingEvidence();
+  named.runs.push(failing({ command: 'npm test', failed_specs: [named.cases[0].test_ref],
+    started_at: '2026-08-09T00:00:05.000Z', finished_at: '2026-08-09T00:00:06.000Z' }));
+  assert.equal(blockedBy(named), true);
+  // Another case recording a failure of the same test in a later run.
+  const recorded = passingEvidence();
+  recorded.runs.push(failing({ command: 'npm test', started_at: '2026-08-09T00:00:05.000Z', finished_at: '2026-08-09T00:00:06.000Z' }));
+  recorded.cases.push({ ...recorded.cases[0], case_id: 'case-orders-viewer-denied-rerun', evidence_run_id: 'run-api-2', result: 'fail' });
+  assert.equal(blockedBy(recorded), true);
+  // Same-command failures that tie or overlap in time are not earlier.
+  for (const times of [{ started_at: '2026-08-09T00:00:00.000Z', finished_at: '2026-08-09T00:00:01.000Z' },
+    { started_at: '2026-08-09T00:00:00.200Z', finished_at: '2026-08-09T00:00:00.800Z' }]) {
+    const evidence = passingEvidence();
+    evidence.runs.push(failing(times));
+    assert.equal(blockedBy(evidence), true, JSON.stringify(times));
+  }
+  // The same directory written with a trailing separator is still the same check.
+  const slashed = passingEvidence();
+  slashed.runs.push(failing({ cwd: 'packages/orders/', started_at: '2026-08-09T00:00:05.000Z', finished_at: '2026-08-09T00:00:06.000Z' }));
+  assert.equal(blockedBy(slashed), true);
+  // A failure that finished before the cited run started is an earlier attempt.
+  const retried = passingEvidence();
+  retried.runs.push(failing({ started_at: '2026-08-08T23:59:58.000Z', finished_at: '2026-08-09T00:00:00.000Z' }));
+  assert.equal(evaluate({ evidence: retried }).ready, true);
+  // A failure of an unrelated test in another command's later run does not supersede this case.
+  const unrelated = passingEvidence();
+  unrelated.runs.push(failing({ command: 'npm test', started_at: '2026-08-09T00:00:05.000Z', finished_at: '2026-08-09T00:00:06.000Z' }));
+  assert.equal(evaluate({ evidence: unrelated }).ready, true);
+});
+
+test('run timestamps must be real instants in order', () => {
+  for (const changes of [{ started_at: 'yesterday' }, { finished_at: '2026-13-45T00:00:00Z' },
+    { started_at: '2026-08-09T00:00:00.000000002Z', finished_at: '2026-08-09T00:00:00.000000001Z' },
+    { started_at: '2026-08-09T00:00:02.000Z' }, { started_at: '2026-02-30T00:00:00Z' },
+    { finished_at: '2026-08-09T24:00:00Z' }, { started_at: '2026-08-09T00:00:00+24:00' }]) {
+    const evidence = passingEvidence();
+    Object.assign(evidence.runs[0], changes);
+    const outcome = evaluate({ evidence });
+    assert.equal(outcome.ready, false, JSON.stringify(changes));
+    assert.ok(codes(outcome).includes('RUN_TIME_INVALID'), JSON.stringify(changes));
+  }
+});
+
+test('an interrupted run never certifies a case even with exit zero', () => {
+  const evidence = passingEvidence();
+  evidence.runs[0].interrupted = true;
+  const outcome = evaluate({ evidence });
+  assert.equal(outcome.ready, false);
+  assert.ok(codes(outcome).includes('EXECUTION_NOT_PASSED'));
 });
 
 test('an exit of zero cannot certify a run with no passes or a reported failure', () => {

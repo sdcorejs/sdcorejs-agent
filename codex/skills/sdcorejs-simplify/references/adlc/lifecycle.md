@@ -85,12 +85,23 @@ maps keyed by case ID. The gate rechecks the observations automatically.
 Failing, missing or indistinguishable results block completion. A match
 only verifies the comparison. Retain the actual probe and normal test evidence.
 
-For a governed feature, pipe the existing validation evidence input plus a
-`behaviors` array into `node _refs/adlc/workflow.mjs check` on stdin (1 MiB
-maximum). Supply one item per distinct automated or manual case ID.
+For a governed feature, bind each test run to the tree it ran against. In the
+target Git root run `node _refs/adlc/workflow.mjs identity`. Use its
+`associated_HEAD_or_diff` in `current`, `test_evidence`, every run and every
+manual acknowledgement, and as `source.associated_HEAD_or_diff` for
+convergence. A clean checkout gives HEAD. Otherwise it gives a `sha256:v1`
+hash of HEAD, the staged tree and the working tree. It covers every staged, unstaged, untracked
+(not ignored) and index-flagged change, including the worktrees of submodules
+and nested repositories. A later edit or commit makes older evidence stale.
+Commit or ignore a nested repository that has no commit before you run it.
+
+Then pipe the existing validation evidence input plus a `behaviors` array into
+`node _refs/adlc/workflow.mjs check` from the same root on stdin (1 MiB
+maximum). Supply one item per distinct active automated or manual case ID.
+Exclude rows deferred or marked not applicable by status or automation.
 
 ```json
-{"case_id":"case-label-edit","entry":"Parcel details","action":"Edit, save and reopen","observable":"The new label persists","false_positive":"A toast appears but the old label returns"}
+{"case_id":"case-label-edit","entry":"Parcel details","action":"Edit, save and reopen","observable":"The new label persists","observed":"The reopened details show the edited label","false_positive":"A toast appears but the old label returns"}
 ```
 
 For governed selective visibility cases the host pins `current.expected_views` before
@@ -102,12 +113,24 @@ Keep expectations separate from the report. A reviewer verifies the original
 scope and the probe output, since the checker cannot infer omitted requirements.
 Cases without selective visibility need neither field.
 
-Use the exact `validation_map`, `coverage_matrix`, `decision_coverage`,
-`test_evidence` and `current` from `_refs/shared/validation-map.md`. Check
-fails on missing or extra mappings and preserves the existing evidence gate.
-A reviewer still compares the observations against actual results. The command
-cannot execute tests, approve a plan or authorize delivery. A bounded fix
-can state these observations inline.
+Copy `observed` from what the run actually showed. Placeholders such as TODO
+or N/A fail, and neither `observable` nor `observed` may restate the false
+positive. Each field needs at least two words; bare verdicts such as `passed`,
+`works` or `as expected` fail. Use the exact `validation_map`, `coverage_matrix`,
+`decision_coverage`, `test_evidence` and `current` from
+`_refs/shared/validation-map.md`. Check fails on missing or extra mappings and
+preserves the existing evidence gate. It also fails when a cited or superseding run skipped
+cases, a run of the same checkout that is not earlier failed the cited test or
+its command, more distinct tests claim a pass than the run reported, the
+checkout differs, or a `test_ref` does not resolve. A `test_ref` is
+`<path>#<name>`: the path must be one Git tracks or would add, and every
+`Suite > case` segment of the name must appear in that file as a quoted
+literal. Cite the latest focused run without skips. Pass the output as
+`behavior_check` to delivery convergence and `ship_context`; a feature cannot
+converge without it. A reviewer still compares the observations against actual
+results, because the command cannot judge whether a test asserts the
+observable. It cannot execute tests, approve a plan or authorize delivery. A
+bounded fix can state these observations inline.
 
 For model-dependent behavior, separate offline fixtures from live trials.
 Use a clean session, a matched control and repeated trials where useful.
