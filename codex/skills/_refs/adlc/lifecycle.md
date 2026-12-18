@@ -47,12 +47,36 @@ Stop the affected action on scope drift, missing permission or exhausted budget.
 
 ## 4. Demonstrate behavior
 
-For each changed feature, find its real entry points and affected journeys.
+Before editing, derive the expected result for each actor from the request
+and existing public behavior. Resolve material ambiguity before changing it.
+For private drafts, keep the pending value visible to its author. Check a
+second session and the store still see the saved value. Cancel must restore
+that value. Edit again after Cancel and recheck privacy before Save. Save,
+reopen, edit again and cancel to catch stale resets.
+Run an independent probe through the real entry points, even on a fast fix.
+A new test can encode the same misunderstanding as the implementation.
 Pair each relevant case with an action, an observable result and a plausible
-false positive. For example, save an edited label, reopen it in a new session
-and compare the persisted value. A success toast alone proves too little.
+false positive. Preserve existing tests and rerun them with the new cases.
 Exercise relevant cancel, failure, empty, retry and cross-feature paths.
 Record the initial failure, smallest fix, rerun and nearby regression checks.
+
+For selective visibility, even in a fast fix, pipe one JSON object to
+`node "$workflow" check-views`. Set `expected_views` from the requirement
+before editing. Build `observed_views` from the probe. Never copy expected
+values into observations. Use short sanitized strings and at least two
+observers per checkpoint. Use different test values so at least one
+checkpoint exposes the distinction. Pipe stdout from a probe like this one
+to the checker. Use the real API of the project under test.
+
+```js
+const expected_views = { edit: { author: 'draft', peer: 'saved' } };
+editor.rename('draft');
+const observed_views = { edit: { author: editor.current(), peer: openEditor(store).current() } };
+console.log(JSON.stringify({ expected_views, observed_views }));
+```
+
+Failing, missing or indistinguishable results block completion. A match
+only verifies the comparison. Retain the actual probe and normal test evidence.
 
 For a governed feature, pipe the existing validation evidence input plus a
 `behaviors` array into `node _refs/adlc/workflow.mjs check` on stdin (1 MiB
@@ -61,6 +85,15 @@ maximum). Supply one item per distinct automated or manual case ID.
 ```json
 {"case_id":"case-label-edit","entry":"Parcel details","action":"Edit, save and reopen","observable":"The new label persists","false_positive":"A toast appears but the old label returns"}
 ```
+
+For governed selective visibility cases the host pins `current.expected_views` before
+implementation, keyed by case ID, then checkpoint, then observer. For example,
+`{"case-label-edit":{"rename":{"author":"draft","peer":"original"},"save":{"author":"saved","peer":"saved"}}}`.
+Put the actual checkpoint map for each case in its behavior's
+`observed_views`. A missing, extra or different observation blocks readiness.
+Keep expectations separate from the report. A reviewer verifies the original
+scope and the probe output, since the checker cannot infer omitted requirements.
+Cases without selective visibility need neither field.
 
 Use the exact `validation_map`, `coverage_matrix`, `decision_coverage`,
 `test_evidence` and `current` from `_refs/shared/validation-map.md`. Check

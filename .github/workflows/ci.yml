@@ -275,6 +275,20 @@ jobs:
           python-version: '3.12'
       - run: npm ci --ignore-scripts
       - run: npm run test:e2e:release
+      - name: Verify closed handles and receipt tampering on Windows
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Resolve DOS short names before the native writer verifies its root.
+          physical_temp="$(node -p 'require("node:fs").realpathSync.native(process.env.RUNNER_TEMP)')"
+          export TEMP="$physical_temp" TMP="$physical_temp"
+          title='Windows created-file receipts describe closed handles and still reject tampering'
+          node --test --test-reporter=tap --test-name-pattern="^${title}$" test/e2e/cleanup-engine.test.mjs \
+            | tr -d '\r' | tee "$RUNNER_TEMP/cleanup-receipt.tap"
+          # Node exits successfully for a skipped test or an unmatched filter.
+          grep -Fx "ok 1 - $title" "$RUNNER_TEMP/cleanup-receipt.tap"
+          grep -Fx '# skipped 0' "$RUNNER_TEMP/cleanup-receipt.tap"
       - name: Check native worktree boundaries and recovery on Windows and macOS
         if: runner.os != 'Linux' && matrix.node == '24.15.0'
         shell: bash

@@ -338,6 +338,22 @@ test('CI pins supported toolchains and isolates the Node 18 Visual Companion lan
   assertCiToolchains(ci, fullE2e, deploySite);
 });
 
+test('both Windows runtimes require an executed, passing native receipt test', async () => {
+  const ci = parseWorkflow(await readText('.github/workflows/ci.yml'), 'ci.yml');
+  const job = ci.jobs['release-preview'];
+  const step = job.steps.find(({ run }) => run?.includes('test/e2e/cleanup-engine.test.mjs'));
+  assert.equal(step?.if, "runner.os == 'Windows'");
+  assert.equal(step.shell, 'bash');
+  assert.ok(!step['continue-on-error']);
+  const title = 'Windows created-file receipts describe closed handles and still reject tampering';
+  assert.ok((await readText('test/e2e/cleanup-engine.test.mjs')).includes(`test('${title}'`));
+  assert.ok(step.run.includes(`title='${title}'`));
+  assert.match(step.run, /set -euo pipefail/);
+  assert.ok(step.run.includes('--test-name-pattern="^${title}$"'));
+  assert.ok(step.run.includes('grep -Fx "ok 1 - $title"'));
+  assert.ok(step.run.includes("grep -Fx '# skipped 0'"));
+});
+
 test('Skills and E2E fetches full history for revision-bound authoring evidence', async () => {
   const ci = parseWorkflow(await readText('.github/workflows/ci.yml'), 'ci.yml');
   const skillsJob = ci.jobs.skills;

@@ -1,5 +1,6 @@
 import { lstat, readFile, realpath } from 'node:fs/promises';
 import { join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { assembleProjectContext } from '../shared/project-context.mjs';
 import { stableRepositoryId } from '../shared/repository-contract.mjs';
 import { memoryRevision } from '../shared/memory-git.mjs';
@@ -30,7 +31,13 @@ async function observe(root, file) {
 export async function startWorkflow({ root, requestScope, changeRef, file, customer_names = [] }) {
   root = await realpath(root);
   if (!requestScope?.trim()) throw new Error('task scope required');
-  const empty = { authority: 'advisory', repository_id: null, notes: [], correction_template: null };
+  const behavior_check =
+    'Before editing, pin what must change and what must stay true for each actor. Preserve existing tests. ' +
+    'For selective visibility, probe both sides through the public API. A private draft must remain visible to its author. ' +
+    'Read other sessions and storage before Save. Check Cancel, edit again and recheck isolation. ' +
+    'Pipe a programmatic probe to check-views with expected_views and observed_views. ' +
+    'Derive observed_views directly from public calls. Never type the observations. A mismatch blocks completion.';
+  const empty = { authority: 'advisory', repository_id: null, notes: [], correction_template: null, behavior_check };
   const workspace = await lstat(join(root, '.sdcorejs')).catch(() => null);
   if (!workspace?.isDirectory() || await isAuthoringRoot(root)) return empty;
   let repository_id, source_revision;
@@ -72,7 +79,35 @@ export async function startWorkflow({ root, requestScope, changeRef, file, custo
   if (correction_template) {
     next.push('Set source to user only when the user directly corrected an earlier approach. A patch request or passing command alone does not qualify. For a verified team correction, complete the nulls with actual task data. Keep the exact recheck, identity and revision. Put the prerequisite in description. Pipe JSON to the installed shared/memory-session.mjs --markdown with Node before final checks. Keep the first line private and show the full localized notice.');
   }
-  return { authority: 'advisory', repository_id, mode, next, notes, correction_template };
+  return { authority: 'advisory', repository_id, mode, behavior_check, next, notes, correction_template };
+}
+
+const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const label = value => typeof value === 'string' && value.length > 0 && value.length <= 480 &&
+  value.trim() === value;
+
+// Selective visibility needs at least one checkpoint that distinguishes the observers.
+function checkViews(expected, observed) {
+  if (!record(expected)) return false;
+  let contrast = false;
+  for (const [step, views] of Object.entries(expected)) {
+    if (!label(step) || !record(views) || Object.keys(views).length < 2) return false;
+    if (!Object.entries(views).every(([actor, value]) => label(actor) && label(value))) return false;
+    if (new Set(Object.values(views)).size > 1) contrast = true;
+  }
+  return contrast && isDeepStrictEqual(expected, observed);
+}
+
+// The host pins checkpoints independently. A behavior report supplies only observations.
+function viewsMatch(expected, behaviors) {
+  const observed = new Map();
+  for (const sample of behaviors) {
+    if (Object.hasOwn(sample, 'expected_views')) return false;
+    if (Object.hasOwn(sample, 'observed_views')) observed.set(sample.case_id, sample.observed_views);
+  }
+  if (expected === undefined) return observed.size === 0;
+  if (!record(expected) || !observed.size || Object.keys(expected).length !== observed.size) return false;
+  return Object.entries(expected).every(([id, steps]) => checkViews(steps, observed.get(id)));
 }
 
 // This check can only narrow the result of the existing evidence gate.
@@ -87,8 +122,12 @@ export function checkBehaviorEvidence(input) {
       ['entry', 'action', 'observable', 'false_positive'].every(key =>
         typeof sample[key] === 'string' && sample[key].trim() && sample[key].length <= 480) &&
       sample.observable.trim().toLowerCase() !== sample.false_positive.trim().toLowerCase());
-  return { ready: complete && evidence.ready, behavior_coverage: complete, evidence_result: evidence.result,
-    blockers: [...new Set(evidence.blockers.map(item => item.code)), ...(complete ? [] : ['BEHAVIOR_COVERAGE'])] };
+  const blockers = new Set(evidence.blockers.map(item => item.code));
+  if (!complete) blockers.add('BEHAVIOR_COVERAGE');
+  else if (!viewsMatch(input.current?.expected_views, behaviors)) blockers.add('BEHAVIOR_VIEWS');
+  const covered = complete && !blockers.has('BEHAVIOR_VIEWS');
+  return { ready: covered && evidence.ready, behavior_coverage: covered, evidence_result: evidence.result,
+    blockers: [...blockers] };
 }
 
 if (import.meta.main) {
@@ -99,15 +138,21 @@ if (import.meta.main) {
       const file = args.at(-1)?.startsWith('--file=') ? args.pop().slice(7) : undefined;
       if (args.length > 2) throw new Error();
       result = await startWorkflow({ root: process.cwd(), requestScope: args[0], changeRef: args[1], file });
-    } else if (command === 'check' && !args.length) {
+    } else if (['check', 'check-views'].includes(command) && !args.length) {
       let raw = '';
       process.stdin.setEncoding('utf8');
       for await (const part of process.stdin) {
         raw += part;
         if (Buffer.byteLength(raw) > 1048576) throw new Error();
       }
-      result = checkBehaviorEvidence(JSON.parse(raw));
-      if (!result.ready) process.exitCode = 1;
+      const input = JSON.parse(raw);
+      if (command === 'check-views') {
+        result = { views_match: checkViews(input?.expected_views, input?.observed_views) };
+        if (!result.views_match) process.exitCode = 1;
+      } else {
+        result = checkBehaviorEvidence(input);
+        if (!result.ready) process.exitCode = 1;
+      }
     } else throw new Error();
     process.stdout.write(JSON.stringify(result) + '\n');
   } catch {

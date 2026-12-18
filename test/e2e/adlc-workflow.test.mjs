@@ -154,6 +154,24 @@ test('direct implementation and verification routes preserve ADLC entry and case
   assert.match(ship, /evaluateValidationEvidence/u);
 });
 
+test('ADLC prompts for both sides of visibility before edits even without memory', t => {
+  const cwd = checkout(t);
+  for (const mode of ['missing', 'disabled', 'auto-notify']) {
+    if (mode !== 'missing') {
+      mkdirSync(join(cwd, '.sdcorejs'), { recursive: true });
+      writeFileSync(join(cwd, '.sdcorejs/memory-policy.json'), JSON.stringify({ mode }));
+    }
+    const result = JSON.parse(run(cwd, workflow, ['start', 'private draft']));
+    if (mode === 'disabled') {
+      assert.deepEqual(result.next, []);
+      assert.deepEqual(start(cwd).next, []);
+    }
+    assert.match(result.behavior_check ?? '', /before editing.*author.*other.*save.*cancel/iu);
+    assert.match(result.behavior_check, /check-views/u);
+    assert.equal(result.correction_template, null);
+  }
+});
+
 test('entry with no observed file supports retrieval but never suggests a blank recheck', t => {
   const cwd = checkout(t);
   mkdirSync(join(cwd, '.sdcorejs'));

@@ -17,16 +17,16 @@ transition. Reuse scoped session authority; preserve unresolved risk decisions.
 
 ## Agentic Development Life Cycle (ADLC)
 
-Before any authorized fix or implementation, including fast fixes, resolve
-`../_refs/adlc/workflow.mjs` from this skill. Set `workflow` to that absolute path.
-In the target root run `node "$workflow" start "feature words"` with the actual
-topic before edits or tests.
-Recheck relevant advice against source per `../_refs/adlc/lifecycle.md`.
+For authorized fixes and implementations, set `workflow` to this pack's
+absolute `../_refs/adlc/workflow.mjs` path. In the target root, run
+`node "$workflow" start "feature words"` with the topic before edits or tests.
+Verify advice in source per `../_refs/adlc/lifecycle.md`.
+For selective visibility, probe both sides and run `node "$workflow" check-views`.
+Show private drafts to their authors until Save or Cancel.
 
-For a direct user correction to a shared prerequisite, set `check` to
-a stable tracked test or config path from the task. Include
-`--file="$check"` on start or repeat it with this option. Verify the rule
-and its reason. For a durable team fact, fill only the nulls in
+For a direct user correction to a shared prerequisite, set `check` to a
+stable tracked test or config path. Run start with `--file="$check"`.
+Verify the rule and reason. For a durable team fact, fill only the nulls in
 `correction_template`. Set `source` to `user` only for a direct correction of
 an earlier approach. A fix request or green test alone never qualifies.
 **Copy its recheck unchanged. Never invent a hash.**
@@ -79,9 +79,8 @@ Choose one path:
 
 - Pure Q&A without write authority: answer directly.
 - UI only: `../_refs/design/uiux/index.md`. Apply `../_refs/shared/ui-reuse.md` even on fast fixes. Apply `../_refs/shared/ui-self-review.md` at the first runnable material change.
-- Small explicit low-risk fix: bound behavior, acceptance criteria, ownership
-  and verification first. Use targeted reads, minimal edits, focused checks
-  and concise review.
+- Small explicit low-risk fix: bound behavior, acceptance, owner and checks.
+  Use targeted reads, minimal edits, focused tests and concise review.
 - Ambiguous, architectural, cross-cutting, security-sensitive, destructive,
   concurrency-sensitive, or public-contract change: full workflow.
 
