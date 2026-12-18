@@ -1,6 +1,7 @@
 import { validUiCapabilities, validUiReuseHandoff } from '../shared/ui-reuse-policy.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { evaluateRiskAssessment } from '../shared/review-risk-contract.mjs';
+import { checkViewCases } from '../adlc/views.mjs';
 import { isCoreUiProfile, isUiFingerprint, isUiText, preservesUiReviewScope, reconcilesUiReuse, projectUiCaptureManifest } from '../shared/ui-self-review.mjs';
 import { evaluateChangeUiSelfReview, evaluateUiHandoffEvidence } from '../shared/validation-map.mjs';
 import {
@@ -1339,7 +1340,7 @@ export function validateRequiredHandoffFields({ contextType, consumer, context, 
 
 // The issuer owns the current checkout and comparison records. A caller's requested status grants no proof.
 export function evaluateImplementationCompletion({ requestedStatus, validation_map = [], test_evidence, current,
-  changedPaths = current?.changed_paths } = {}) {
+  changedPaths = current?.changed_paths, ...claims } = {}) {
   const incomplete = (code, path, message) => ({ schema_version: 1, status: 'partial', ui_status: 'UNVERIFIED',
     blockers: [{ code, path, message }], evidence_refs: [] });
   const validChanges = paths => Array.isArray(paths) && paths.every(c => isUiText(typeof c === 'string' ? c : c?.path));
@@ -1399,7 +1400,14 @@ export function evaluateImplementationCompletion({ requestedStatus, validation_m
     blockers.push({ code: 'COMPLETION_TEST_UNVERIFIED', path: 'test_evidence.status',
       message: 'Required functional verification lacks a current passing run.' });
   }
+  // Only the final checkout observer can supply a selective-visibility comparison.
+  const misplaced = ['visibility_required', 'expected_views', 'observed_views', 'views_match']
+    .some(key => Object.hasOwn(claims, key) || Object.hasOwn(test_evidence ?? {}, key));
+  const views_match = misplaced ? false : checkViewCases(current, current.observed_views, approved);
+  if (views_match === false) blockers.push({ code: 'BEHAVIOR_VIEWS', path: 'current.observed_views',
+    message: 'Verify each required view from the final checkout against the independently pinned expectations.' });
   return { schema_version: 1, status: blockers.length ? 'partial' : requestedStatus, ui_status, blockers,
+    ...(views_match === undefined ? {} : { views_match }),
     evidence_refs: [...new Set(samples.map(sample => sample.evidence_ref).filter(isUiText))] };
 }
 
@@ -1420,6 +1428,7 @@ function executionCompletion(contextType, context, completion, envelopeSource, .
     stack_profile: isCoreUiProfile(context?.stack_profile) ? context.stack_profile : input.current.stack_profile ?? context?.stack_profile }
     : input.current;
   const receipt = evaluateImplementationCompletion({
+    ...input,
     requestedStatus: statuses.includes('partial') ? 'partial' : input.requestedStatus ?? 'complete',
     current, test_evidence: input.test_evidence, validation_map: approved,
     // Known execution paths can add scope but cannot replace the issuer's inspection of the final checkout.

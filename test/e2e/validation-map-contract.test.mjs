@@ -1193,6 +1193,12 @@ test('a private draft stays visible to its author even when the agent wrote a pa
     assert.deepEqual(report.blockers, shouldPass ? [] : ['BEHAVIOR_VIEWS']);
     assert.equal(report.ready, shouldPass);
     assert.equal(result.status, shouldPass ? 0 : 1);
+    const revision = 'a'.repeat(40);
+    const completion = spawnSync(process.execPath, ['codex/skills/_refs/harness/verify-ui.mjs'], {
+      input: JSON.stringify({ current: { ...current, revision, associated_HEAD_or_diff: revision, dirty: false,
+        changed_paths: ['backend/editor.mjs'], observed_views: { [id]: observed } } }), encoding: 'utf8' });
+    assert.equal(completion.status, shouldPass ? 0 : 1, completion.stdout + completion.stderr);
+    assert.equal(JSON.parse(completion.stdout).views_match, shouldPass);
   };
   function replay(implementation, extraTest = '') {
     const { tap, observations } = runDraft(implementation, extraTest);
@@ -1259,6 +1265,10 @@ test('draft is private', () => {
   check(current.expected_views[id], false);
   delete current.expected_views;
   check(verified, false);
+  current.visibility_required = true;
+  check(undefined, false);
+  current.visibility_required = 'no';
+  check(undefined, false);
 });
 
 test('ADLC behavior text rejects placeholders, near-copies of the false positive and missing observations', async () => {

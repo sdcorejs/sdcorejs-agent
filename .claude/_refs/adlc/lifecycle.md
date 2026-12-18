@@ -60,7 +60,8 @@ false positive. Preserve existing tests and rerun them with the new cases.
 Exercise relevant cancel, failure, empty, retry and cross-feature paths.
 Record the initial failure, smallest fix, rerun and nearby regression checks.
 
-For selective visibility, even in a fast fix, pipe one JSON object to
+For selective visibility, even in a fast fix, run both the tests and a
+separate inline probe. Pipe one JSON object to
 `node "$workflow" check-views`. Set `expected_views` from the requirement
 before editing. Build `observed_views` from the probe. Never copy expected
 values into observations. Use short sanitized strings and at least two
@@ -75,6 +76,12 @@ const observed_views = { edit: { author: editor.current(), peer: openEditor(stor
 console.log(JSON.stringify({ expected_views, observed_views }));
 ```
 
+Use `node --input-type=module -` with the probe on stdin and pipe stdout
+to `node "$workflow" check-views`. Require exit 0 and `{"views_match":true}`.
+Keep the probe outside tracked files unless adding it is in scope.
+At [implementation completion](../harness/implementation-completion.md)
+the issuer declares `current.visibility_required: true` and provides both
+maps keyed by case ID. The gate rechecks the observations automatically.
 Failing, missing or indistinguishable results block completion. A match
 only verifies the comparison. Retain the actual probe and normal test evidence.
 
