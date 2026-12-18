@@ -1218,6 +1218,22 @@ test('execution projection enforces terminal claims in native and portable deliv
     const passing = communication.projectRuntimeContext({ ...options, completion: good });
     assert.equal(passing.user_projection.status, projection.status, 'localized delivery remains available when evidence passes');
     assert.equal(passing.authoritative_context.implementation_completion.status, 'complete');
+    const expected_views = { edit: { rename: { author: 'local-draft', peer: 'original' } } };
+    const misplaced = communication.projectRuntimeContext({ ...options, completion: { ...good, expected_views } });
+    assert.equal(misplaced.user_projection.status, 'partial');
+    for (const observed_views of [undefined, { edit: { rename: { author: 'original', peer: 'original' } } }, expected_views]) {
+      const checked = communication.projectRuntimeContext({ ...options, completion: { ...good,
+        current: { ...good.current, expected_views, observed_views } } });
+      const match = observed_views === expected_views;
+      const receipt = checked.authoritative_context.implementation_completion;
+      assert.equal(receipt.views_match, match);
+      assert.equal(receipt.status, match ? 'complete' : 'partial');
+      assert.equal(checked.user_projection.status, match ? projection.status : 'partial');
+      if (checked.portable_handoff) {
+        assert.equal(checked.portable_handoff.authoritative.implementation_completion.status, receipt.status);
+        assert.doesNotMatch(JSON.stringify(checked.portable_handoff), /local-draft/u);
+      }
+    }
     const sourceConflict = communication.projectRuntimeContext({ ...options, completion: good,
       currentHeadOrDiff: 'c'.repeat(40) });
     assert.equal(sourceConflict.user_projection.status, 'partial');

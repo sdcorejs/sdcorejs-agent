@@ -171,7 +171,8 @@ function matchingScope(prior, current) {
     (!prior.ui_capabilities || (prior.associated_HEAD_or_diff === current.associated_HEAD_or_diff
       ? isDeepStrictEqual(prior.ui_capabilities, current.ui_capabilities)
       : Boolean(current.ui_capabilities))) &&
-    ['config_fingerprint', 'environment_fingerprint', 'stack_profile', 'ui_handoff_sources', 'validation_map']
+    ['config_fingerprint', 'environment_fingerprint', 'stack_profile', 'ui_handoff_sources', 'validation_map',
+      'visibility_required', 'expected_views']
       .every(k => isDeepStrictEqual(prior[k], current[k]));
 }
 
@@ -212,6 +213,10 @@ export async function runUiReviewLoop({ current, test_evidence, repairAllowed = 
   let source = scope.associated_HEAD_or_diff;
   let changedPaths = scope.changed_paths;
   const before = receipt(scope, test_evidence);
+  // Recapture may fill missing observations, but only a new checkout can supersede a mismatch.
+  const viewFailure = (checkout, result) => checkout.observed_views === undefined ? undefined :
+    result.blockers.find(b => b.code === 'BEHAVIOR_VIEWS');
+  let failedViews = viewFailure(scope, before);
   let lastFailure = before.ui_status === 'FAIL' && !invalidInput(before) ? { ...before, source } : undefined;
   let repairs = 0, collectedAgain = false, missing, initial, tests;
   const sources = new Set([source]);
@@ -239,6 +244,8 @@ export async function runUiReviewLoop({ current, test_evidence, repairAllowed = 
     }
     let assessed = receipt(o.current, o.test_evidence, changedPaths);
     if (invalidInput(assessed)) return finish(assessed);
+    failedViews ??= viewFailure(o.current, assessed);
+    if (failedViews) assessed = { ...retainBlockers(assessed, [failedViews]), views_match: false };
     if (repairs === 0) {
       const sameSource = test_evidence?.associated_HEAD_or_diff === undefined || test_evidence.associated_HEAD_or_diff === source;
       if (sameSource && !reconcilesUiReuse(test_evidence, o.current, o.test_evidence?.ui_self_review)) {
@@ -309,6 +316,7 @@ export async function runUiReviewLoop({ current, test_evidence, repairAllowed = 
       return finish(partial('UI_REVIEW_REPAIR_UNCONFIRMED', 'A repair needs an independently identified new source before further verification.', assessed));
     }
     source = update.source;
+    failedViews = undefined;
     sources.add(source);
     tests = structuredClone(await callHost(verify, { round: repairs, source }, signal));
   }
