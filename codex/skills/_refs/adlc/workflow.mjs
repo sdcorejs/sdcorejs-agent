@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { lstat, mkdir, mkdtemp, readFile, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, posix, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { checkViews, checkViewCases } from './views.mjs';
 import { assembleProjectContext } from '../shared/project-context.mjs';
 import { stableRepositoryId } from '../shared/repository-contract.mjs';
@@ -10,7 +10,7 @@ import { memoryRevision } from '../shared/memory-git.mjs';
 import { isAuthoringRoot, memoryGit, memoryMode, readMemoryFile } from '../shared/memory-store.mjs';
 import { advisoryFact, digest, memoryHeader, validRecheck } from '../shared/memory-policy.mjs';
 import { evaluateMemoryRecheck } from '../shared/memory-recheck.mjs';
-import { evaluateValidationEvidence, hasCurrentSkips } from '../shared/validation-map.mjs';
+import { evaluateValidationEvidence, hasCurrentSkips, testReference } from '../shared/validation-map.mjs';
 import { sensitiveKinds } from '../shared/secret-screening.mjs';
 
 // Only hash an explicit host-selected, tracked source. Never follow paths from a note.
@@ -35,12 +35,16 @@ export async function startWorkflow({ root, requestScope, changeRef, file, custo
   root = await realpath(root);
   if (!requestScope?.trim()) throw new Error('task scope required');
   const behavior_check =
-    'Before editing, pin what must change and what must stay true for each actor. Preserve existing tests. ' +
+    'Before editing, pin what must change and what must stay true for each actor. ' +
+    'File limits apply to project notes too. Skip memory capture when notes are out of scope. ' +
+    'When adding coverage, keep each existing test title, input and assertion intact. Append regression cases separately. ' +
     'For private drafts, permissions or any observer-dependent state, require two checks before finishing: ' +
     'run the tests AND run a separate public API probe | node "$workflow" check-views (same workflow path as start). ' +
     'Require {"views_match":true} or report partial. Example probe output shape: ' +
     '{expected_views:{edit:{author:"draft",peer:"saved"}},observed_views:{edit:{author:editor.current(),peer:other.current()}}}. ' +
-    'Print JSON.stringify of the object. Never type observations. Check the store before Save and isolation after Cancel.';
+    'Print JSON.stringify of the object. Never type observations. For editable drafts, cover this sequence in BOTH ' +
+    'the regression test and the probe on one editor: edit, Cancel, edit again, assert peer and store still unchanged ' +
+    'before Save, Save, edit a third value, Cancel and assert the latest saved value returns.';
   const empty = { authority: 'advisory', repository_id: null, notes: [], correction_template: null, behavior_check };
   const workspace = await lstat(join(root, '.sdcorejs')).catch(() => null);
   if (!workspace?.isDirectory() || await isAuthoringRoot(root)) return empty;
@@ -69,7 +73,8 @@ export async function startWorkflow({ root, requestScope, changeRef, file, custo
   // Leave authority, evidence and policy claims unset until confirmed by the host.
   const correction_template = mode === 'disabled' || !hash ? null : {
     context: { repository_id, source_revision, target_root_kind: project.target_root_kind,
-      worker_role: null, task_id: null, thread_id: null, worktree_id: null, deferred: null, task_type: null },
+      worker_role: null, task_id: null, thread_id: null, worktree_id: null, deferred: null, task_type: null,
+      memory_write_allowed: null },
     candidates: [{ owner_repository_id: repository_id, source: null, kind: 'correction',
       confirmed_at: new Date().toISOString().slice(0, 10), team_shared: null, durable: null,
       track: null, name: null, description: null, applies_to: null, reason: null, usage: null,
@@ -81,7 +86,7 @@ export async function startWorkflow({ root, requestScope, changeRef, file, custo
     next.push('For a verified team correction from the user, repeat start with --file= and the real tracked verification file to obtain correction_template. Never invent a digest.');
   }
   if (correction_template) {
-    next.push('Set source to user only when the user directly corrected an earlier approach. A patch request or passing command alone does not qualify. For a verified team correction, complete the nulls with actual task data. Keep the exact recheck, identity and revision. Put the prerequisite in description. Pipe JSON to the installed shared/memory-session.mjs --markdown with Node before final checks. Keep the first line private and show the full localized notice.');
+    next.push('Set memory_write_allowed to true only if task scope permits project notes. Set source to user only when the user directly corrected an earlier approach. A patch request or passing command alone does not qualify. For a verified team correction, complete the nulls with actual task data. Keep the exact recheck, identity and revision. Put the prerequisite in description. Pipe JSON to the installed shared/memory-session.mjs --markdown with Node before final checks. Keep the first line private and show the full localized notice.');
   }
   return { authority: 'advisory', repository_id, mode, behavior_check, next, notes, correction_template };
 }
@@ -217,11 +222,9 @@ const quoted = (text, name) => ["'", '"', '`'].some(quote => text.includes(quote
 // A test reference names, by Git's exact path, a tracked or unignored regular file
 // that contains each case-name segment ("Suite > case") as a quoted literal.
 async function testRefExists(root, files, reference, cwd) {
-  const at = reference.indexOf('#');
-  const names = reference.slice(at + 1).split(' > ').map(part => part.trim());
-  if (at < 1 || names.some(name => !name)) return false;
-  for (const base of new Set(['', typeof cwd === 'string' && cwd !== '.' ? cwd.replaceAll('\\', '/') : ''])) {
-    const relative = posix.normalize((base ? base + '/' : '') + reference.slice(0, at).replaceAll('\\', '/'));
+  const target = testReference(reference, cwd);
+  if (!target) return false;
+  for (const relative of target.paths) {
     if (!files.has(relative)) continue;
     try {
       const full = join(root, ...relative.split('/'));
@@ -229,7 +232,7 @@ async function testRefExists(root, files, reference, cwd) {
       const stat = await lstat(full);
       if (!stat.isFile() || stat.size > 4194304) continue;
       const text = await readFile(full, 'utf8');
-      if (names.every(name => quoted(text, name))) return true;
+      if (target.names.every(name => quoted(text, name))) return true;
     } catch { /* an unreadable candidate is not evidence */ }
   }
   return false;

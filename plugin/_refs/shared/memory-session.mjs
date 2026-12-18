@@ -214,6 +214,7 @@ if (import.meta.main && process.argv.includes('--help')) {
     'Supply one trusted JSON object on stdin. Use the verified observations for this task.',
     'context requires repository_id, task_id, thread_id, worktree_id, worker_role,',
     'target_root_kind, deferred and task_type (fix, debug-fix, implementation or memory-edit).',
+    'Respect file limits. Set context.memory_write_allowed to false when project notes are outside scope.',
     'candidates is an array. Each fact requires team_shared and durable booleans, owner_repository_id,',
     'track, kind, name, description, applies_to, reason, usage, source, evidence, confirmed_at, recheck.',
     'Use source user, repository or command for direct evidence. A recheck can be file:relative/path#<sha256>,',

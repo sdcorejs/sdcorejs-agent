@@ -55,6 +55,10 @@ first and always present the notice below. No background or startup writes.
 `context` with `repository_id`, `task_id`, `thread_id`, `worktree_id`,
 `source_revision`, `worker_role`, `target_root_kind`, `deferred` and
 `task_type` (implementation, fix, debug-fix or explicit memory-edit).
+File limits override auto-notify. Skip capture when the requested paths
+exclude notes. Set `context.memory_write_allowed` from task scope. Only
+boolean true enables writes in the ADLC template. Older callers that omit
+this field must enforce the same scope before invoking the helper.
 `prepareMemoryCapture` in `memory-store.mjs` checks the filesystem, policy
 and existing notes. Provide `candidates` with the fields below, `team_shared`
 and `durable` true. Require `resolveExploreWriteAuthority` on the exact

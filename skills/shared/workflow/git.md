@@ -308,6 +308,11 @@ session state.
    `.sdcorejs/**` closure, when staging is needed.
    For multiple repositories, execute each repository's exact staging commands
    from its own Git root; never run parent staging over nested module content.
+   For a governed feature, after staging run `node "$workflow" identity`
+   using the installed `_refs/adlc/workflow.mjs` per `_refs/adlc/lifecycle.md`.
+   If the identity changed, rerun affected checks on the staged checkout,
+   refresh convergence and obtain current `sdcorejs-ship` branch-ready evidence
+   before committing. Repeat if the index or worktree changes again.
 8. Infer Conventional Commit type from included paths and change summary, not from excluded dirty files.
 9. Use a scope when obvious from module, package, or skill name.
 10. Write a multi-line message to a UTF-8 temporary file owned by the current
