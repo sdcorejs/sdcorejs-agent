@@ -1,6 +1,6 @@
 import { lstat, readFile, realpath } from 'node:fs/promises';
 import { join } from 'node:path';
-import { isDeepStrictEqual } from 'node:util';
+import { checkViews, checkViewCases } from './views.mjs';
 import { assembleProjectContext } from '../shared/project-context.mjs';
 import { stableRepositoryId } from '../shared/repository-contract.mjs';
 import { memoryRevision } from '../shared/memory-git.mjs';
@@ -33,10 +33,11 @@ export async function startWorkflow({ root, requestScope, changeRef, file, custo
   if (!requestScope?.trim()) throw new Error('task scope required');
   const behavior_check =
     'Before editing, pin what must change and what must stay true for each actor. Preserve existing tests. ' +
-    'For selective visibility, probe both sides through the public API. A private draft must remain visible to its author. ' +
-    'Read other sessions and storage before Save. Check Cancel, edit again and recheck isolation. ' +
-    'Pipe a programmatic probe to check-views with expected_views and observed_views. ' +
-    'Derive observed_views directly from public calls. Never type the observations. A mismatch blocks completion.';
+    'For private drafts, permissions or any observer-dependent state, require two checks before finishing: ' +
+    'run the tests AND run a separate public API probe | node "$workflow" check-views (same workflow path as start). ' +
+    'Require {"views_match":true} or report partial. Example probe output shape: ' +
+    '{expected_views:{edit:{author:"draft",peer:"saved"}},observed_views:{edit:{author:editor.current(),peer:other.current()}}}. ' +
+    'Print JSON.stringify of the object. Never type observations. Check the store before Save and isolation after Cancel.';
   const empty = { authority: 'advisory', repository_id: null, notes: [], correction_template: null, behavior_check };
   const workspace = await lstat(join(root, '.sdcorejs')).catch(() => null);
   if (!workspace?.isDirectory() || await isAuthoringRoot(root)) return empty;
@@ -82,32 +83,15 @@ export async function startWorkflow({ root, requestScope, changeRef, file, custo
   return { authority: 'advisory', repository_id, mode, behavior_check, next, notes, correction_template };
 }
 
-const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
-const label = value => typeof value === 'string' && value.length > 0 && value.length <= 480 &&
-  value.trim() === value;
-
-// Selective visibility needs at least one checkpoint that distinguishes the observers.
-function checkViews(expected, observed) {
-  if (!record(expected)) return false;
-  let contrast = false;
-  for (const [step, views] of Object.entries(expected)) {
-    if (!label(step) || !record(views) || Object.keys(views).length < 2) return false;
-    if (!Object.entries(views).every(([actor, value]) => label(actor) && label(value))) return false;
-    if (new Set(Object.values(views)).size > 1) contrast = true;
-  }
-  return contrast && isDeepStrictEqual(expected, observed);
-}
-
 // The host pins checkpoints independently. A behavior report supplies only observations.
-function viewsMatch(expected, behaviors) {
+function viewsMatch(current, behaviors) {
   const observed = new Map();
   for (const sample of behaviors) {
     if (Object.hasOwn(sample, 'expected_views')) return false;
     if (Object.hasOwn(sample, 'observed_views')) observed.set(sample.case_id, sample.observed_views);
   }
-  if (expected === undefined) return observed.size === 0;
-  if (!record(expected) || !observed.size || Object.keys(expected).length !== observed.size) return false;
-  return Object.entries(expected).every(([id, steps]) => checkViews(steps, observed.get(id)));
+  if (current?.observed_views !== undefined && !checkViewCases(current, current.observed_views)) return false;
+  return checkViewCases(current, observed.size ? Object.fromEntries(observed) : undefined) !== false;
 }
 
 // This check can only narrow the result of the existing evidence gate.
@@ -124,7 +108,7 @@ export function checkBehaviorEvidence(input) {
       sample.observable.trim().toLowerCase() !== sample.false_positive.trim().toLowerCase());
   const blockers = new Set(evidence.blockers.map(item => item.code));
   if (!complete) blockers.add('BEHAVIOR_COVERAGE');
-  else if (!viewsMatch(input.current?.expected_views, behaviors)) blockers.add('BEHAVIOR_VIEWS');
+  else if (!viewsMatch(input.current, behaviors)) blockers.add('BEHAVIOR_VIEWS');
   const covered = complete && !blockers.has('BEHAVIOR_VIEWS');
   return { ready: covered && evidence.ready, behavior_coverage: covered, evidence_result: evidence.result,
     blockers: [...blockers] };

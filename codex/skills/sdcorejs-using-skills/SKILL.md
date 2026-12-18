@@ -17,15 +17,15 @@ transition. Reuse scoped session authority; preserve unresolved risk decisions.
 
 ## Agentic Development Life Cycle (ADLC)
 
-For authorized fixes and implementations, set `workflow` to this pack's
-absolute `../_refs/adlc/workflow.mjs` path. In the target root, run
-`node "$workflow" start "feature words"` with the topic before edits or tests.
-Verify advice in source per `../_refs/adlc/lifecycle.md`.
-For selective visibility, probe both sides and run `node "$workflow" check-views`.
-Show private drafts to their authors until Save or Cancel.
+For every authorized fix or implementation, including fast fixes, set
+`workflow` to this pack's absolute `../_refs/adlc/workflow.mjs` path.
+1. Before edits or tests run `node "$workflow" start "feature words"` in the target root.
+2. For private drafts, permissions or other selective visibility, **also run**
+   `node --input-type=module - | node "$workflow" check-views` before finishing. Write inline
+   probes per `../_refs/adlc/lifecycle.md`. Require `views_match:true` even if tests pass.
 
-For a direct user correction to a shared prerequisite, set `check` to a
-stable tracked test or config path. Run start with `--file="$check"`.
+For user corrections to shared prerequisites, rerun start with `--file="$check"`
+using a stable tracked test or config.
 Verify the rule and reason. For a durable team fact, fill only the nulls in
 `correction_template`. Set `source` to `user` only for a direct correction of
 an earlier approach. A fix request or green test alone never qualifies.

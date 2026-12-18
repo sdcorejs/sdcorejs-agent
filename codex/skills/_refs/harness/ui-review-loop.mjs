@@ -171,7 +171,8 @@ function matchingScope(prior, current) {
     (!prior.ui_capabilities || (prior.associated_HEAD_or_diff === current.associated_HEAD_or_diff
       ? isDeepStrictEqual(prior.ui_capabilities, current.ui_capabilities)
       : Boolean(current.ui_capabilities))) &&
-    ['config_fingerprint', 'environment_fingerprint', 'stack_profile', 'ui_handoff_sources', 'validation_map']
+    ['config_fingerprint', 'environment_fingerprint', 'stack_profile', 'ui_handoff_sources', 'validation_map',
+      'visibility_required', 'expected_views']
       .every(k => isDeepStrictEqual(prior[k], current[k]));
 }
 
@@ -223,6 +224,7 @@ export async function runUiReviewLoop({ current, test_evidence, repairAllowed = 
     before.ui_status === 'FAIL' ? before : absent));
   const startingFailures = before.ui_status === 'FAIL' ? repairFindings(scope, test_evidence, [], before, acceptedCaptures(scope, before)) : [];
   const startingBlockers = before.blockers.filter(b => b.code === 'COMPLETION_TEST_BLOCKED' ||
+    (b.code === 'BEHAVIOR_VIEWS' && scope.observed_views !== undefined) ||
     ['UI_HANDOFF_CHECKPOINT_MISMATCH', 'UI_REVIEW_CHECKPOINT_MISMATCH', 'UI_REVIEW_SOURCE_FINDING'].includes(b.code));
   for (;;) {
     const o = await callHost(observe, { round: repairs, source, ...(missing?.length && { missing }) }, signal);
@@ -246,6 +248,7 @@ export async function runUiReviewLoop({ current, test_evidence, repairAllowed = 
           { ...assessed, ui_status: assessed.ui_status === 'FAIL' ? 'FAIL' : 'UNVERIFIED' });
       }
       assessed = retainBlockers(assessed, startingBlockers);
+      if (startingBlockers.some(b => b.code === 'BEHAVIOR_VIEWS')) assessed.views_match = false;
       if (before.ui_status === 'FAIL') assessed = { ...assessed, status: 'partial', ui_status: 'FAIL',
         evidence_refs: [...new Set([...assessed.evidence_refs, ...before.evidence_refs])] };
     }

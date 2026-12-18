@@ -167,7 +167,7 @@ test('ADLC prompts for both sides of visibility before edits even without memory
       assert.deepEqual(start(cwd).next, []);
     }
     assert.match(result.behavior_check ?? '', /before editing.*author.*other.*save.*cancel/iu);
-    assert.match(result.behavior_check, /check-views/u);
+    assert.match(result.behavior_check, /\| node "\$workflow" check-views.*views_match.*true/u);
     assert.equal(result.correction_template, null);
   }
 });
