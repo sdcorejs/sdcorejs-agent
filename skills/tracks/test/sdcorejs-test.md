@@ -27,6 +27,14 @@ required-actions: artifact.read, artifact.write, context.pass, verification.run,
 
 Apply `_refs/shared/project-context.md#selective-memory-retrieval` once before selecting coverage.
 
+Resolve E2E ownership before choosing a test directory. Use
+`resolveE2EAuthoringOwner` in `_refs/shared/module-e2e-contract.mjs`.
+Only the module repository owns its tests and fixtures. A portal may run
+them but must never host a fallback copy. If the module checkout is missing,
+ambiguous or read-only, report **blocked** with no write target and request
+the writable owner checkout. Portal-shell tests stay in the portal.
+Cross-module tests require an explicit integration owner.
+
 Choose the requested test action and scope before loading its references. Localize results to the user. Keep commands, identifiers and schema keys exact. Test must not invoke Git without separate scoped authority.
 
 ## Choose an action

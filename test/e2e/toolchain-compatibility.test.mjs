@@ -275,6 +275,15 @@ test('root tooling matches the direct Angular compiler Node contract', async () 
   assertToolchainCompatibility(manifest, lockfile);
 });
 
+test('overlapping Node ranges still require matching root declarations', async () => {
+  const manifest = await readJson('package.json');
+  const lockfile = await readJson('package-lock.json');
+  lockfile.packages[''].engines.node = '>=18';
+  assert.throws(() => assertToolchainCompatibility(manifest, lockfile), /root Node engines must match/);
+  lockfile.packages[''].engines.node = manifest.engines.node;
+  assertToolchainCompatibility(manifest, lockfile);
+});
+
 test('direct dependency engine checks reject a stricter dependency mutation', async () => {
   const manifest = await readJson('package.json');
   const lockfile = await readJson('package-lock.json');

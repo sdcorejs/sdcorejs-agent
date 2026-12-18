@@ -114,15 +114,14 @@ test('portal invocation authors Module A E2E in Module A and never copies to por
   assert.equal(result.data_contract_owner_repository_id, 'github.com/acme/module-a');
   assert.equal(result.copy_tests_to_portal, false);
 
-  const nonWritable = resolveE2EAuthoringOwner({
-    ...request,
-    topology: {
-      modules: [{ ...request.topology.modules[0], writable: false }],
-    },
-  });
-  assert.equal(nonWritable.status, 'blocked');
-  assert.equal(nonWritable.owner_repository_id, 'github.com/acme/module-a');
-  assert.notEqual(nonWritable.write_target, 'github.com/acme/portal');
+  const [owner] = request.topology.modules;
+  for (const modules of [[], [{ ...owner, available: false }], [{ ...owner, writable: false }]]) {
+    const blocked = resolveE2EAuthoringOwner({ ...request, topology: { modules } });
+    assert.equal(blocked.status, 'blocked');
+    assert.equal(blocked.owner_repository_id, modules.length ? owner.repository_id : null);
+    assert.equal(blocked.write_target, null);
+    assert.equal(blocked.copy_tests_to_portal, false);
+  }
 });
 
 test('portal-shell and cross-module suites require their semantic or explicit owner', () => {

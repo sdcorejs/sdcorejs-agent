@@ -123,6 +123,33 @@ runtime-root fallback, and the shell-free browser launcher.
 It binds only ephemeral loopback ports and writes only under a temporary
 directory, so it needs no browser and no network access.
 
+### Recovery, review inputs and consumer compatibility
+
+```bash
+npm run test:e2e:task-breakdown
+npm run test:e2e:communication-economy
+npm run eval:review:offline
+node --test test/e2e/skill-consumption.test.mjs
+```
+
+Run the tracker and communication suites together for twelve pairs of
+interrupted and uninterrupted operations. They cover two context transports,
+five tracker outcomes and a change of revision. Supply the independently
+observed `currentHeadOrDiff` when consuming passing `test_evidence`. A stale
+pass, a contradictory run or an unbound case must be rechecked. The host
+owns the approval pin, durable receipts and provider idempotency.
+
+For direct completion with automated validation rows, pass the approved map,
+current configuration and environment fingerprints, and the corresponding
+Test evidence. A skipped required case or a passing command for a different
+case leaves completion partial. An unrelated skip does not block the match.
+
+The offline review suite checks selected consumer files and their hashes.
+See `authoring/evals/review-behavior/README.md` for independent review.
+The generic consumer fixture uses real pack routing and capability resolution
+with simulated host pins, metadata and rollback. It does not operate a remote
+tracker, run a downstream CLI or grant permission to write.
+
 ### Communication Economy Policy
 
 ```bash
