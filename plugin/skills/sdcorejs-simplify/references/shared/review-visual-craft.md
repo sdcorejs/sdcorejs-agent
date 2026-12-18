@@ -2,7 +2,7 @@
 
 Scores rendered UI against the [visual craft rules](../design/uiux/craft.md).
 The rules own the wording; this rubric owns scoring, evidence and finding
-mapping. The [`visual-craft.mjs`](visual-craft.mjs) probe measures; people judge
+mapping. The `_refs/shared/visual-craft.mjs` probe measures; people judge
 the rest.
 
 Use it when a review scope includes rendered UI, in the after-implementation

@@ -1,11 +1,23 @@
-import { access, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { access, readFile, realpath, stat } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { isRelativeArtifactPath } from '../../../_refs/shared/artifact-paths.mjs';
+import { isLocalUnitWithoutPlan } from '../../../_refs/harness/communication-economy.mjs';
+import { projectCoverageMatrix } from '../../../_refs/shared/validation-map.mjs';
 import {
   validateGuideImageRelationship,
 } from '../../../_refs/shared/documentation-layout.mjs';
 
 async function exists(root, relativePath) {
   return access(join(root, relativePath)).then(() => true, () => false);
+}
+
+// The fixture recognizes a single literal CLI argument under its owner. Broader
+// scripts, directories and redirected paths need full command discovery.
+async function isolatedUnitFile(root, target) {
+  if (typeof target !== 'string' || !isRelativeArtifactPath(target) || !/^[\p{L}\p{M}\p{N}._/-]+$/u.test(target) || target.startsWith('-')) return false;
+  const owner = await realpath(root);
+  const file = resolve(owner, target);
+  return await realpath(file).catch(() => null) === file && await stat(file).then(entry => entry.isFile(), () => false);
 }
 
 async function readJson(root, relativePath) {
@@ -178,16 +190,21 @@ function selectedPersonaState(catalog, request, environmentId) {
   return { personaIds, credentialSources, storageStates, blockers, environment };
 }
 
-function loadedRefs(stackProfile, runnerName, action) {
+function loadedRefs(stackProfile, runnerName, request, bounded) {
+  const action = request.action;
+  if (bounded && action === 'failing-output-triage') return [];
+  if (bounded) return ['_refs/shared/test-command-discovery.md', '_refs/shared/test-environment-guard.md'];
   const refs = [
     '_refs/shared/testing-philosophy.md',
     '_refs/shared/test-command-discovery.md',
     '_refs/shared/test-environment-guard.md',
     '_refs/shared/test-context.md',
     '_refs/shared/test-scope-and-coverage.md',
-    '_refs/shared/test-auth-personas.md',
-    '_refs/shared/test-data-lifecycle.md',
   ];
+  if (request.authRequired || request.personas?.length || request.authControls?.length) {
+    refs.push('_refs/shared/test-auth-personas.md');
+  }
+  if (request.stateChanging) refs.push('_refs/shared/test-data-lifecycle.md');
   if (['core-ui-angular', 'legacy-core-ui-angular'].includes(stackProfile)) {
     refs.push('_refs/angular/test-e2e.md');
   } else {
@@ -388,28 +405,49 @@ export async function projectTestFixture(root, request) {
   let dataStrategy = stateChanging ? 'existing-helper' : 'read-only';
   if (await exists(root, 'test/helpers/test-db.ts')) dataStrategy = 'test-database';
 
-  const refsLoaded = loadedRefs(stackProfile, runnerName, request.action);
-  const executionCommands = command ? [command] : [];
+  const governance = {};
+  for (const field of ['decision_coverage', 'goal_backward_review', 'architecture_gate', 'architecture_context', 'validation_map']) {
+    if (Object.hasOwn(request, field)) governance[field] = request[field];
+    else if (Object.hasOwn(request.plan_context ?? {}, field)) governance[field] = request.plan_context[field];
+  }
+  const planExpected = request.governed || request.plan_expected || request.plan_context || request.source_plan;
+  const specExpected = request.spec_expected || request.source_spec;
+  const logOnly = request.action === 'failing-output-triage';
+  const [target] = request.targetPaths ?? [];
+  // This fixture can establish isolation for an explicit Node test entry; other
+  // commands go through the full discovery workflow until inspected.
+  const localUnit = request.action === 'run-only' && request.level === 'unit' && request.targetPaths?.length === 1
+    && runnerName === 'node-test' && Boolean(command) && pkg.scripts.test === 'node --test ' + target
+    && !pkg.scripts.pretest && !pkg.scripts.posttest && await isolatedUnitFile(root, target);
+  const executionCommands = command && !logOnly ? [command] : [];
   const result = blockers.length ? 'blocked' : 'unknown';
   const context = {
     schema_version: 2,
     source: 'sdcorejs-test',
     change: {
       change_ref: 'fixture-change',
-      source_spec: null,
-      source_plan: null,
+      source_spec: request.source_spec ?? null,
+      source_plan: request.source_plan ?? null,
+      ...(planExpected ? { plan_expected: true } : {}),
+      ...(specExpected ? { spec_expected: true } : {}),
       associated_HEAD_or_diff: 'fixture-diff',
     },
+    ...governance,
     classification: {
       test_action: request.action,
       stack_profile: stackProfile,
+      test_levels: Object.hasOwn(request, 'testLevels') ? request.testLevels : [request.level],
+      environment_class: Object.hasOwn(request, 'environmentClass') ? request.environmentClass : environmentId,
       repository_kind: repositoryKind,
     },
     scope: {
       owner,
-      target_paths: request.targetModules ?? [],
+      ...(request.targetProjects !== undefined ? { target_projects: request.targetProjects } : {}),
+      ...(request.targetModules !== undefined ? { target_modules: request.targetModules } : {}),
+      ...(request.workspaces !== undefined ? { workspaces: request.workspaces } : {}),
+      target_paths: request.targetPaths ?? request.targetModules ?? [],
       test_levels: [request.level],
-      requirement_refs: [],
+      requirement_refs: request.requirement_refs ?? [],
       exclusions: [],
     },
     runner: {
@@ -417,12 +455,15 @@ export async function projectTestFixture(root, request) {
       package_manager: Object.keys(pkg).length ? packageManager : 'not-applicable',
       config_paths: [],
       command_sources: commandSource ? [commandSource] : [],
-      refs_loaded: refsLoaded,
-      assumptions: [],
+      refs_loaded: [],
+      assumptions: request.action === 'run-only' && request.level === 'unit' && !localUnit
+        ? ['The command is not verified to select one existing unit.'] : [],
     },
     environment: {
       environment_id: environmentId,
       class: environmentId,
+      ...(request.externalEffects !== undefined ? { external_effects: request.externalEffects } : {}),
+      ...(request.requiredServices !== undefined ? { required_services: request.requiredServices } : {}),
       base_url_source: catalog?.environments?.[environmentId]?.baseUrlEnv ?? null,
       write_policy: writePolicy,
       blockers: environmentBlockers,
@@ -449,12 +490,15 @@ export async function projectTestFixture(root, request) {
       commands_planned: executionCommands,
       commands_run: [],
       commands_skipped: blockers.length ? executionCommands : [],
-      write_paths_planned: [],
+      write_paths_planned: Object.hasOwn(request, 'writePathsPlanned') ? request.writePathsPlanned : [],
       local_artifact_paths: [],
     },
-    coverage_matrix: [],
+    coverage_matrix: Array.isArray(governance.validation_map) ? projectCoverageMatrix(governance.validation_map) : [],
     redaction_applied: true,
   };
+
+  const bounded = (logOnly || localUnit) && !authControls.size && !request.capture && !request.consumer && isLocalUnitWithoutPlan(context);
+  context.runner.refs_loaded = loadedRefs(stackProfile, runnerName, request, bounded);
 
   return {
     test_context: context,
@@ -490,6 +534,8 @@ export async function projectTestFixture(root, request) {
       },
       runs: [],
       cases: [],
+      acknowledgements: [],
+      convergence_evidence_refs: [],
       captures: capture.uiCaptureContext ? [capture.uiCaptureContext] : [],
       data_lifecycle: {
         setup_status: 'not-run',

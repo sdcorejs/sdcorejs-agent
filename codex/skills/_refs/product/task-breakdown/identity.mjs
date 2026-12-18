@@ -6,7 +6,7 @@ import { isSafeProjectSegment } from '../../shared/artifact-paths.mjs';
 import { MARKER_STYLES, WRITE_FORMATS, stableJson } from './safety.mjs';
 
 const TASK_ID = /^([a-z0-9]+(?:-[a-z0-9]+)*)\/([A-Z0-9]+(?:-[A-Z0-9]+)*)\/([a-z0-9]+(?:-[a-z0-9]+)*)\/(\d{2})$/u;
-const MARKER = /(?:<!--\s*|\[)sdcorejs:task-breakdown:(begin|end) id=([^\s\]]+?)(?:\s*-->|\])/gu;
+const MARKER = /(?:<!--\s*|\[)sdcorejs:task-breakdown:(begin|end) id=([^\s\]]+?)(?:\s*-->|\])|^sdcorejs ([▸◂])(?:[ \t]+([^\s]+))?([^\r\n]*)/gmu;
 
 export { MARKER_STYLES };
 
@@ -54,11 +54,26 @@ export function allocateSequence({ existing = [], project_slug: projectSlug, sou
   return max + 1;
 }
 
-function markers(taskId, style) {
+function markers(taskId, style, language) {
   if (!MARKER_STYLES.includes(style)) throw new TypeError(`marker style must be one of ${MARKER_STYLES.join(', ')}`);
+  if (style === 'readable') {
+    const hint = /^vi(?:-|$)/iu.test(language) ? 'phần tự sinh, cập nhật khi chạy lại' : 'generated section, updated on rerun';
+    return { begin: `sdcorejs ▸ ${taskId} · ${hint}`, end: `sdcorejs ◂ ${taskId}` };
+  }
   return style === 'text'
     ? { begin: `[sdcorejs:task-breakdown:begin id=${taskId}]`, end: `[sdcorejs:task-breakdown:end id=${taskId}]` }
     : { begin: `<!-- sdcorejs:task-breakdown:begin id=${taskId} -->`, end: `<!-- sdcorejs:task-breakdown:end id=${taskId} -->` };
+}
+
+function markerMatch(match) {
+  const [raw, legacyKind, legacyId, arrow, readableId, hint] = match;
+  const taskId = legacyId ?? readableId;
+  if (!parseTaskId(taskId)) throw new Error('marker must contain a stable task id');
+  const style = arrow ? 'readable' : raw.startsWith('[') ? 'text' : 'html-comment';
+  if (arrow ? hint && !(arrow === '▸' && hint.startsWith(' · ')) : raw.endsWith(']') !== (style === 'text')) {
+    throw new Error('malformed owned marker');
+  }
+  return { kind: legacyKind ?? (arrow === '▸' ? 'begin' : 'end'), task_id: taskId, style };
 }
 
 // Every owned region is disjoint. Updating an outer region would otherwise
@@ -75,6 +90,7 @@ function pairedMarkers(markers) {
       seen.add(marker.task_id);
     } else {
       if (open?.task_id !== marker.task_id) throw new Error('unmatched or crossed end marker');
+      if (open.style !== marker.style) throw new Error('mixed marker styles in one owned region');
       pairs.push([open, marker]);
       open = null;
     }
@@ -87,10 +103,10 @@ function pairedMarkers(markers) {
 export function parseOwnedRegions(text) {
   const source = String(text ?? '');
   const markers = Array.from(source.matchAll(MARKER), (match) => ({
-    kind: match[1], task_id: match[2], start: match.index, end: match.index + match[0].length,
+    ...markerMatch(match), start: match.index, end: match.index + match[0].length,
   }));
   return pairedMarkers(markers).map(([begin, end]) => ({
-    task_id: begin.task_id, start: begin.start, end: end.end, inner_start: begin.end, inner_end: end.start,
+    task_id: begin.task_id, style: begin.style, start: begin.start, end: end.end, inner_start: begin.end, inner_end: end.start,
     content: source.slice(begin.end, end.start).replace(/^\n|\n$/gu, ''),
   }));
 }
@@ -103,15 +119,22 @@ function regionsFor(text, taskId) {
  * Replace only the skill-owned region of a ticket, or append a new owned section
  * after the existing content. Foreign content and media outside the region are kept.
  */
-export function mergeOwnedRegion(text, { task_id: taskId, content, style = 'html-comment' } = {}) {
+export function mergeOwnedRegion(text, { task_id: taskId, content, style = 'html-comment', language, migrate_markers: migrate } = {}) {
   if (!parseTaskId(taskId)) throw new TypeError('task_id must be a stable task id');
   const source = String(text ?? '');
   const found = regionsFor(source, taskId);
+  const { begin, end } = markers(taskId, style, language);
   if (found.length === 1) {
     const [region] = found;
+    if (migrate === true && style === 'readable' && region.style !== 'readable') {
+      const before = source.slice(0, region.start), after = source.slice(region.end);
+      if ((before && !/[\r\n]$/u.test(before)) || (after && !/^[\r\n]/u.test(after))) {
+        throw new Error('readable markers need their own lines to preserve neighboring text');
+      }
+      return { mode: 'replace', text: `${before}${begin}\n${content}\n${end}${after}` };
+    }
     return { mode: 'replace', text: `${source.slice(0, region.inner_start)}\n${content}\n${source.slice(region.inner_end)}` };
   }
-  const { begin, end } = markers(taskId, style);
   const separator = source === '' ? '' : source.endsWith('\n') ? '\n' : '\n\n';
   return { mode: 'append', text: `${source}${separator}${begin}\n${content}\n${end}` };
 }
@@ -156,22 +179,25 @@ export function detectTicketDrift({ approved, current_text: currentText, current
 // ---------- Rich documents (tree of {type, content, text, attrs} nodes) ----------
 // Markers are top-level paragraph nodes whose only text is the text-style marker.
 
-const RICH_MARKER = /^\[sdcorejs:task-breakdown:(begin|end) id=([^\s\]]+)\]$/u;
-
 function assertFormat(format) {
   if (!WRITE_FORMATS.includes(format)) throw new TypeError(`format must be one of ${WRITE_FORMATS.join(', ')}`);
 }
 
-function markerNode(kind, taskId) {
-  return { type: 'paragraph', content: [{ type: 'text', text: `[sdcorejs:task-breakdown:${kind} id=${taskId}]` }] };
+function markerNode(kind, taskId, style, language) {
+  const readable = style === 'readable';
+  const text = markers(taskId, readable ? style : 'text', language)[kind];
+  const node = { type: 'text', text };
+  if (readable) node.marks = [{ type: 'textColor', attrs: { color: '#6b778c' } }];
+  return { type: 'paragraph', content: [node] };
 }
 
 function markerOf(node) {
   if (node?.type !== 'paragraph' || !Array.isArray(node.content) || node.content.length !== 1) return null;
   const [only] = node.content;
   if (only?.type !== 'text') return null;
-  const match = RICH_MARKER.exec(String(only.text ?? '').trim());
-  return match ? { kind: match[1], task_id: match[2] } : null;
+  const text = String(only.text ?? '').trim();
+  const [match] = text.matchAll(MARKER);
+  return match?.[0] === text ? markerMatch(match) : null;
 }
 
 function assertRichDocument(doc) {
@@ -187,7 +213,7 @@ export function parseOwnedRichRegions(doc) {
     if (marker) markers.push({ ...marker, index });
   });
   return pairedMarkers(markers).map(([begin, end]) => ({
-    task_id: begin.task_id, start: begin.index, end: end.index, nodes: doc.content.slice(begin.index + 1, end.index),
+    task_id: begin.task_id, style: begin.style, start: begin.index, end: end.index, nodes: doc.content.slice(begin.index + 1, end.index),
   }));
 }
 
@@ -246,10 +272,10 @@ export function richPlainText(nodes) {
  * Merge new owned content into a ticket description in its own format: replace the
  * region between this task's markers, or append a marked section after existing content.
  */
-export function mergeTicketContent({ format, current, task_id: taskId, content, style = 'html-comment' } = {}) {
+export function mergeTicketContent({ format, current, task_id: taskId, content, style = 'html-comment', language, migrate_markers: migrate } = {}) {
   assertFormat(format);
   if (format === 'text') {
-    const merged = mergeOwnedRegion(String(current ?? ''), { task_id: taskId, content, style });
+    const merged = mergeOwnedRegion(String(current ?? ''), { task_id: taskId, content, style, language, migrate_markers: migrate });
     return { mode: merged.mode, current: merged.text };
   }
   if (!parseTaskId(taskId)) throw new TypeError('task_id must be a stable task id');
@@ -259,10 +285,14 @@ export function mergeTicketContent({ format, current, task_id: taskId, content, 
   const found = richRegionsFor(doc, taskId);
   if (found.length === 1) {
     const [region] = found;
+    if (migrate === true && style === 'readable' && region.style !== 'readable') {
+      doc.content[region.start] = markerNode('begin', taskId, style, language);
+      doc.content[region.end] = markerNode('end', taskId, style, language);
+    }
     doc.content.splice(region.start + 1, region.end - region.start - 1, ...structuredClone(content));
     return { mode: 'replace', current: doc };
   }
-  doc.content.push(markerNode('begin', taskId), ...structuredClone(content), markerNode('end', taskId));
+  doc.content.push(markerNode('begin', taskId, style, language), ...structuredClone(content), markerNode('end', taskId, style, language));
   return { mode: 'append', current: doc };
 }
 
@@ -306,6 +336,27 @@ export function compareMergedTickets({ format, expected, current, task_id: taskI
   const actual = readbackParts(format, current, taskId, ignoreAttrs);
   const regions = ['inside', 'outside'].filter((side) => stableJson(target[side]) !== stableJson(actual[side]));
   return { changed: regions.length > 0, regions };
+}
+
+/** Explain an independent read-back failure without assigning the edit to a person or provider. */
+export function ownedRenderProblems({ format, expected, current, task_id: taskId, ignore_attrs: ignored = [] }) {
+  if (format === 'text') {
+    const [before] = regionsFor(expected, taskId);
+    const [after] = regionsFor(current, taskId);
+    return before?.content === after?.content ? [] : ['RENDER_DRIFT'];
+  }
+  const before = readbackParts(format, expected, taskId, ignored).inside;
+  const after = readbackParts(format, current, taskId, ignored).inside;
+  if (!before || !after) return ['RENDER_DRIFT'];
+  const problems = [];
+  const changedMarker = [0, -1].some(index => {
+    const original = before.at(index), observed = after.at(index);
+    return markerOf(original)?.style === 'readable' && original.content[0].text === observed?.content?.[0]?.text
+      && stableJson(original.content[0].marks) !== stableJson(observed.content[0].marks);
+  });
+  if (changedMarker) problems.push('MARKER_FORMAT_DRIFT');
+  if (stableJson(before.slice(1, -1)) !== stableJson(after.slice(1, -1))) problems.push('RENDER_DRIFT');
+  return problems;
 }
 
 /** Bind the complete pre-write content, allowing only the chosen generated attributes. */

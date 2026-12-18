@@ -36,7 +36,7 @@ test('approved frontmatter keeps literal mapping keys on ordinary objects for sc
 // actual nested structure. This detects producer/consumer composition defects.
 async function publishedArtifact(kind, { withAlias = true, delegated = false } = {}) {
   const source = await readFile(path.join(REPO, kind === 'spec'
-    ? 'skills/shared/sdlc/02-spec.md' : '_refs/sdlc/plan-approval-artifact.md'), 'utf8');
+    ? 'skills/shared/adlc/02-spec.md' : '_refs/adlc/plan-approval-artifact.md'), 'utf8');
   const template = [...source.matchAll(/```yaml\n---\n([\s\S]*?)\n---\n```/gu)]
     .map((match) => match[1]).find((block) => block.includes(`artifact_kind: ${kind}\n`));
   assert.ok(template, `published ${kind} frontmatter exists`);
@@ -346,7 +346,10 @@ test('F-012 related memories are selectively discoverable as advisory; explicit 
 
 test('F-012 no relevant relationship or request does not select all memories by recency', async () => {
   await memoryFixture(async (root) => {
-    for (const options of [{ requestScope: 'billing', changeRef: 'UNRELATED-0' }, { requestScope: '' }]) {
+    const crossTicket = await assembleProjectContext({ root, requestScope: 'billing', changeRef: 'UNRELATED-0' });
+    assert.deepEqual(crossTicket.project_context.related_artifacts.memories, ['.sdcorejs/memories/nestjs/unrelated-newest.md']);
+    assert.deepEqual(crossTicket.project_context.related_artifacts.docs, []);
+    for (const options of [{ requestScope: 'courier', changeRef: 'UNRELATED-0' }, { requestScope: '' }]) {
       const { project_context: context } = await assembleProjectContext({ root, ...options });
       assert.deepEqual(context.related_artifacts.memories, []);
     }

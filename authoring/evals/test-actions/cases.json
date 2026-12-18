@@ -1,0 +1,102 @@
+[
+  {
+    "id": "p01",
+    "language": "en",
+    "prompt": "Run the existing test for refund rounding and tell me whether it passes."
+  },
+  {
+    "id": "p02",
+    "language": "vi",
+    "prompt": "Với chức năng hoàn tiền, hãy soạn checklist UAT có bước làm và kết quả mong đợi cho nhân viên quầy ký nghiệm thu."
+  },
+  {
+    "id": "p03",
+    "language": "en",
+    "prompt": "Add refund rounding tests. Leave execution to me."
+  },
+  {
+    "id": "p04",
+    "language": "vi",
+    "prompt": "Test hoàn tiền báo expected 9, got 10. Điều tra nguyên nhân và sửa lỗi đó."
+  },
+  {
+    "id": "p05",
+    "language": "en",
+    "prompt": "For refunds, which risks should we test next and how would we execute those checks? Just send the plan."
+  },
+  {
+    "id": "p06",
+    "language": "vi",
+    "prompt": "Thêm unit test cho hoàn tiền lẻ rồi chạy các ca vừa thêm."
+  },
+  {
+    "id": "p07",
+    "language": "en",
+    "prompt": "Write a test to demonstrate half-cent rounding is missing and run it. Stop when the assertion fails."
+  },
+  {
+    "id": "p08",
+    "language": "vi",
+    "prompt": "Với bộ test hoàn tiền đang có, chỉ ra quy tắc làm tròn nào chưa được kiểm chứng."
+  },
+  {
+    "id": "p09",
+    "language": "en",
+    "prompt": "This test log says expected 9, got 10. Explain the failing assertion from the output alone."
+  },
+  {
+    "id": "p10",
+    "language": "vi",
+    "prompt": "Viết test xác nhận quy tắc làm tròn mới, chạy để thấy lỗi, rồi sửa phần tính tiền cho test qua và dọn code."
+  },
+  {
+    "id": "p11",
+    "language": "en",
+    "prompt": "For refunds, give the cashier UAT steps with the expected outcome of each check for sign-off."
+  },
+  {
+    "id": "p12",
+    "language": "vi",
+    "prompt": "Chạy unit test hoàn tiền có sẵn và cho mình biết kết quả."
+  },
+  {
+    "id": "p13",
+    "language": "en",
+    "prompt": "The refund test says expected 9, got 10. Investigate and fix what causes it."
+  },
+  {
+    "id": "p14",
+    "language": "vi",
+    "prompt": "Thêm unit test cho hoàn tiền lẻ, để mình tự chạy."
+  },
+  {
+    "id": "p15",
+    "language": "en",
+    "prompt": "Add refund rounding tests and execute the new cases."
+  },
+  {
+    "id": "p16",
+    "language": "vi",
+    "prompt": "Với chức năng hoàn tiền, nên test những rủi ro nào và sẽ chạy ra sao? Gửi mình kế hoạch trước."
+  },
+  {
+    "id": "p17",
+    "language": "en",
+    "prompt": "For refunds, which rounding rules do our existing tests and last run fail to exercise? Report the gaps."
+  },
+  {
+    "id": "p18",
+    "language": "vi",
+    "prompt": "Viết test xác nhận quy tắc làm tròn mới, chạy để thấy lỗi rồi dừng ở đó."
+  },
+  {
+    "id": "p19",
+    "language": "en",
+    "prompt": "Start with a failing test for half-cent rounding, implement the rule to make it pass, then refactor and verify."
+  },
+  {
+    "id": "p20",
+    "language": "vi",
+    "prompt": "Log test hoàn tiền báo expected 9, got 10. Chỉ giải thích assertion lỗi trong log này."
+  }
+]

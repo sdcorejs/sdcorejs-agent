@@ -91,10 +91,14 @@ Do not rename the concept to avoid an existing conflict.
 |---|---|
 | `blocked` | Invalid lesson, missing exact Explore authority, incorrect owner, unsupported worker role, or stale/unknown/conflicting current evidence. No `write` is returned. |
 | `unchanged` | One existing record with the same identity and canonical content; no write or timestamp churn. Set order does not create a duplicate. |
-| `conflict` | Existing identity has changed content, invalid content, or multiple stored records. Preserve history and reconcile through the owner with new evidence. Never silently overwrite. |
+| `refresh` | One valid identity, identical semantics and test scope, fresh current hashes and a changed proof hash. Check `expected_existing` against the old semantic hash and recheck the exact stored bytes before replacing. |
+| `conflict` | Existing identity has changed meaning, unproven changes, invalid content, or multiple stored records. Preserve history and reconcile through the owner with new evidence. Never silently overwrite. |
 | `ready` | A fresh validated candidate and scoped owner authority produce a write proposal with `expected_existing: absent`, path, semantic hash and document. This is not a performed write. |
 
-The helper intentionally does not implement a generic update/merge operation.
+An evidence refresh keeps the canonical path. It accepts only changes to
+source/proof hashes and their bound revisions. A revision label alone never
+refreshes a lesson. Preserve the old bytes in runtime for undo. Screen,
+read back, report the update and rerun affected checks as for Markdown.
 An owner-approved reconciliation must explain supersession and preserve the old
 evidence under the existing lifecycle rules; changing root cause or applicability
 is not an automatic deduplication repair. The host must load the relevant
@@ -142,7 +146,9 @@ descendants at a `/` boundary (`src` matches `src/parser.mjs`, never
 
 The result includes `selected` records and `excluded` identifiers/reasons,
 `advisory_only: true`, and `current_source_precedence: true`. Invalid, unrelated,
-stale, unknown or conflicting records are withheld. Equivalent duplicate records
+stale, unknown or conflicting records are withheld from `selected`. Show
+the scoped `needs_recheck` IDs for stale and unknown records with a localized
+recheck label before reliance. This list has no verified content or authority. Equivalent duplicate records
 produce one selected lesson and a duplicate notice; two different fresh records
 with the same identity are withheld as conflicting. Selection does not modify
 timestamps, fingerprints, scope or approval status.

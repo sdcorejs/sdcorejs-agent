@@ -25,7 +25,7 @@ reference unless each capability is present in approved scope.
 
 ## Source of truth — Core UI + sibling packs
 
-Reuse the list + detail patterns from `screen-list.md` (SdTable, server-side paging) and `screen-detail.md`
+Reuse the list + detail patterns from `list.md` (SdTable, server-side paging) and `detail.md`
 (create/edit drawer + reactive form). Core UI: `SdTable`, `SdButton`, `SdFormsModule`, `SdConfirmService`,
 `SdNotifyService`, and `SdPermissionDirective` (`*sdPermission="'<code>'"`) to hide actions the user can't perform.
 All generated admin components must use `changeDetection: ChangeDetectionStrategy.OnPush`, signal/computed state, and precomputed view models for template display/visibility/disabled bindings. Do not call component methods/getters from admin templates except event handlers.
@@ -91,7 +91,7 @@ src/libs/admin/features/account/
 
 ### List: `SdTable<UserDTO>`
 
-Use the `screen-list.md` server-side paging pattern. Columns:
+Use the `list.md` server-side paging pattern. Columns:
 
 | Column key | Label | Notes |
 |---|---|---|
@@ -168,11 +168,11 @@ export class AccountListComponent implements OnInit {
 }
 ```
 
-Reference `screen-list.md` for the full `tableOption` boilerplate, bulk-delete `selector.actions`, and audit-column placement.
+Reference `list.md` for table options, bulk-delete `selector.actions`, and audit-column placement.
 
 ### Create/Edit drawer — `detail.component.ts`
 
-Use the `screen-detail.md` CREATE / UPDATE state pattern (no DETAIL-view state needed — the list shows all fields). Reactive form controls:
+Use [create](../templates/create.md) and [update](../templates/update.md) (no DETAIL-view state needed — the list shows all fields). Reactive form controls:
 
 | Control | Label | Notes |
 |---|---|---|
@@ -185,7 +185,7 @@ Use the `screen-detail.md` CREATE / UPDATE state pattern (no DETAIL-view state n
 - UPDATE: `PUT /api/admin/user/:id` then reload table. The `roleCodes` update calls `POST /api/admin/user/:id/roles` **instead of** the generic update when only roles changed — or combine into one unified save depending on BE contract.
 - No file uploads for this form.
 
-Reference `screen-detail.md` `#create-state` + `#update-state` for form initialization, `markAllAsTouched()` validation gate, and `onBack()` navigation.
+See [create](../templates/create.md) and [update](../templates/update.md) for form initialization, `markAllAsTouched()` validation gate, and `onBack()` navigation.
 
 ### `account-api.service.ts`
 
@@ -248,7 +248,7 @@ src/libs/admin/features/role/
 
 ### List: `SdTable<RoleDTO>`
 
-Use the `screen-list.md` server-side paging pattern. Columns:
+Use the `list.md` server-side paging pattern. Columns:
 
 | Column key | Label | Notes |
 |---|---|---|
@@ -310,22 +310,20 @@ togglePermission(code: string, checked: boolean): void {
   this.form.patchValue({ permissions: [...next] });
 }
 
-ngOnInit(): void {
-  // Keep the lifecycle hook synchronous; the loader handles its own rejection.
-  this.loadPermissionData().catch(() => this.notify.error('<localized text>'));
-}
+readonly #route = inject(ActivatedRoute);
+readonly #destroy = inject(DestroyRef);
 
-private async loadPermissionData(): Promise<void> {
-  // Load permission registry in parallel with role (when UPDATE)
-  const [perms] = await Promise.all([
-    firstValueFrom(this.roleApi.listPermissions()),
-    this.state() !== 'CREATE' ? this.loadRoleData(this.id!) : Promise.resolve(),
-  ]);
-  this.allPermissions.set(perms);
-  // Seed selectedCodes from loaded role
-  if (this.entity.permissions) {
-    this.selectedCodes.set(new Set(this.entity.permissions));
-  }
+ngOnInit(): void {
+  this.#route.data.pipe(takeUntilDestroyed(this.#destroy)).subscribe(({ record }) => {
+    // The update guard supplied the role. Create starts with no selected grants.
+    const codes: string[] = [...(record?.permissions ?? [])];
+    this.selectedCodes.set(new Set(codes));
+    this.form.patchValue({ permissions: codes });
+  });
+  this.roleApi.listPermissions().pipe(takeUntilDestroyed(this.#destroy)).subscribe({
+    next: permissions => this.allPermissions.set(permissions),
+    error: error => this.notify.error(error),
+  });
 }
 ```
 
@@ -400,7 +398,7 @@ Gate the entire screen with `*sdPermission="'admin_permission:view'"` at the rou
 
 ### Route registration
 
-Register under the `admin` lazy route (add to the portal's app routes, referencing how `init-portal.md` wires feature routes):
+Use the [routes guide](../templates/routes.md) for each entity entry guard and its staged-record resolver. Each guard checks permission before reading. Register under the `admin` lazy route (add to the portal's app routes, referencing how `init-portal.md` wires feature routes):
 
 ```typescript
 // src/libs/admin/admin.routes.ts
@@ -416,13 +414,15 @@ export const ADMIN_ROUTES: Routes = [
       },
       {
         path: 'account/create',
-        data: { permission: 'admin_user:create', permissionKey: 'admin' },
+        data: { mode: 'CREATE', permission: 'admin_user:create', permissionKey: 'admin' },
         loadComponent: () =>
           import('./features/account/pages/detail/detail.component').then(m => m.DetailComponent),
       },
       {
         path: 'account/update/:id',
-        data: { permission: 'admin_user:update', permissionKey: 'admin' },
+        canActivate: [accountEntryGuard],
+        resolve: { record: guardedAccount },
+        data: { mode: 'UPDATE', permission: 'admin_user:update', permissionKey: 'admin' },
         loadComponent: () =>
           import('./features/account/pages/detail/detail.component').then(m => m.DetailComponent),
       },
@@ -434,13 +434,15 @@ export const ADMIN_ROUTES: Routes = [
       },
       {
         path: 'role/create',
-        data: { permission: 'admin_role:create', permissionKey: 'admin' },
+        data: { mode: 'CREATE', permission: 'admin_role:create', permissionKey: 'admin' },
         loadComponent: () =>
           import('./features/role/pages/detail/detail.component').then(m => m.DetailComponent),
       },
       {
         path: 'role/update/:id',
-        data: { permission: 'admin_role:update', permissionKey: 'admin' },
+        canActivate: [roleEntryGuard],
+        resolve: { record: guardedRole },
+        data: { mode: 'UPDATE', permission: 'admin_role:update', permissionKey: 'admin' },
         loadComponent: () =>
           import('./features/role/pages/detail/detail.component').then(m => m.DetailComponent),
       },
@@ -542,7 +544,7 @@ src/libs/admin/
 ## Anti-patterns
 
 - Calling `/api/admin/permission` for writes — the permission registry is read-only from the FE.
-- Using `formControlName` with Core UI form components — they self-register via `[form]+name`; use `[(model)]` binding instead (see `screen-detail.md` MUST NOT).
+- Using `formControlName` with Core UI form components — they self-register via `[form]+name`; use `[(model)]` binding instead (see [form sections](form-sections.md)).
 - Performing the `reset-password` / `enabled` toggle / `assign-roles` calls via the generic `PUT /api/admin/user/:id` update — use the dedicated custom routes from `AccountApiService`.
 - Showing all row actions unconditionally — each action MUST be gated by its matching `*sdPermission` directive.
 - Building the permission-assign grid from hard-coded strings — always derive `models` + `actions` from the live `GET /api/admin/permission` response so new permissions added BE-side appear automatically.
@@ -595,7 +597,7 @@ src/libs/admin/features/tenant/
 
 #### List: `SdTable<TenantDTO>`
 
-Use the `screen-list.md` server-side paging pattern. Columns:
+Use the `list.md` server-side paging pattern. Columns:
 
 | Column key | Label | Notes |
 |---|---|---|
@@ -619,7 +621,7 @@ Gate the entire list with `*sdPermission="'admin_tenant:view'"`.
 
 #### Create/Edit drawer — `detail.component.ts`
 
-Use the `screen-detail.md` CREATE / UPDATE state pattern. Reactive form controls:
+Use [create](../templates/create.md) and [update](../templates/update.md). Reactive form controls:
 
 | Control | Label | Notes |
 |---|---|---|
@@ -825,13 +827,15 @@ Append to `admin.routes.ts`:
 },
 {
   path: 'tenant/create',
-  data: { permission: 'admin_tenant:create', permissionKey: 'admin' },
+  data: { mode: 'CREATE', permission: 'admin_tenant:create', permissionKey: 'admin' },
   loadComponent: () =>
     import('./features/tenant/pages/detail/detail.component').then(m => m.DetailComponent),
 },
 {
   path: 'tenant/update/:id',
-  data: { permission: 'admin_tenant:update', permissionKey: 'admin' },
+  canActivate: [tenantEntryGuard],
+  resolve: { record: guardedTenant },
+  data: { mode: 'UPDATE', permission: 'admin_tenant:update', permissionKey: 'admin' },
   loadComponent: () =>
     import('./features/tenant/pages/detail/detail.component').then(m => m.DetailComponent),
 },
@@ -844,13 +848,15 @@ Append to `admin.routes.ts`:
 },
 {
   path: 'department/create',
-  data: { permission: 'admin_department:create', permissionKey: 'admin' },
+  data: { mode: 'CREATE', permission: 'admin_department:create', permissionKey: 'admin' },
   loadComponent: () =>
     import('./features/department/pages/detail/detail.component').then(m => m.DetailComponent),
 },
 {
   path: 'department/update/:id',
-  data: { permission: 'admin_department:update', permissionKey: 'admin' },
+  canActivate: [departmentEntryGuard],
+  resolve: { record: guardedDepartment },
+  data: { mode: 'UPDATE', permission: 'admin_department:update', permissionKey: 'admin' },
   loadComponent: () =>
     import('./features/department/pages/detail/detail.component').then(m => m.DetailComponent),
 },

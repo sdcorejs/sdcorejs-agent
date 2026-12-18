@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-execute-plan
-description: Execute an approved plan snapshot. Use after sdcorejs-plan approval or when asked to execute, run, generate from, or continue an approved plan for AI-agent, Angular, NestJS, Next.js, React, Node, fullstack, product, design, documentation, workflow, test, or generic/general work. Detects track/profile, preserves contract and write scope, attests runtime capabilities, and routes delegated execution only when safe. Runtime-localized.
+description: Use to execute or resume an approved plan snapshot for Angular, NestJS, Next.js, React, Node, fullstack, AI-agent, product, design, documentation, workflow or test. Check scope and delegation.
 allowed-tools: Agent, AskUserQuestion, Bash, Edit, Glob, Grep, Read, TodoWrite, Write
 metadata:
   author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
@@ -13,8 +13,18 @@ metadata:
 
 # 04 - Execute Plan
 
-For unresolved visual decisions, apply `../../_refs/sdlc/visual-offer-policy.md`;
-forward `requirement_context.visual_companion` through `context.pass`
+On entry and resume, recheck scope and behavior per `../../_refs/adlc/lifecycle.md`.
+
+## Worked example
+**Request** — “Execute the approved task to add a CSV exporter under the billing package.”
+**Expected response** — Verify the approved plan and spec identities, owner root, allowed paths and dependencies. Select the matching executor, preserve unrelated edits and run the named export and permission checks. Pass their actual results into the finish gate.
+
+- “Continue task three.” Locate the approved task and verify the first two outputs at the current revision. Resume only after both match.
+- “Implement the approved plain JavaScript task.” Select the generic harness if no specialized executor applies. Check allowed paths before the first edit and verify the public caller afterward.
+
+**Troubleshooting.** If the target resolves outside the approved package, stop before writing and request the corrected boundary. If verification fails, retain the failing case and return it to the owner. Keep later dependent tasks blocked.
+
+For unresolved visual decisions, apply `../../_refs/adlc/visual-offer-policy.md`; forward `requirement_context.visual_companion` through `context.pass`
 (portable `state_delta.visual_companion`) to the owning workflow.
 
 Apply `../../_refs/shared/session-authority.md` across classification and approval/finish transitions.
@@ -22,8 +32,7 @@ Apply `../../_refs/shared/session-authority.md` across classification and approv
 
 Read `../../_refs/shared/runtime-protocols.md`; UI executors select topics via `../../_refs/design/uiux/index.md` without imposing Core UI on plain stacks. Non-UI units load none. Apply
 `../../_refs/shared/artifact-lifecycle.md` and preserve/merge `artifact_context` from
-the approved spec, plan, and every producer. Use these executable sources of
-truth before any write or dispatch:
+the approved spec, plan, and every producer. Use these executable sources of truth before any write or dispatch:
 
 - `../../_refs/shared/approved-artifact.mjs` for approval identity and parent graph.
 - `../../_refs/shared/system-registry.json` for track/profile routing.
@@ -45,9 +54,7 @@ Run the approved plan as the execution contract. This handoff between planning a
 3. Whether Angular work is Core UI portal work or plain Angular work.
 4. Whether NestJS, Next.js, React, Node/general, migration, product, design, or test work needs a track executor or the generic harness fallback.
 
-The generic harness is write-capable because it is the approved-plan fallback
-executor for unsupported stacks and explicit CREATE/EDIT tasks. Write
-permission is constrained by `plan_context.allowed_paths`,
+The generic harness is write-capable because it is the approved-plan fallback executor for unsupported stacks and explicit CREATE/EDIT tasks. Write permission is constrained by `plan_context.allowed_paths`,
 `plan_context.prohibited_paths`, dependency/env/migration boundaries, and the
 working-tree preflight below.
 ## Preconditions
@@ -57,27 +64,21 @@ working-tree preflight below.
   `prohibited_paths`, dependency/env/migration boundaries, verification
   strategy, and parallel candidates.
 
-For a schema-v2 `plan_context`, `decision_coverage`, `goal_backward_review`,
-and a validated `validation_map` are required, and `architecture_gate` plus
+For a schema-v2 `plan_context`, `decision_coverage`, `goal_backward_review`, and a validated `validation_map` are required, and `architecture_gate` plus
 `architecture_context` are mandatory (`architecture_context: null` only for a
 concrete not-applicable gate). `prepareExecution` accepts
 `approved_architecture` when required and validates their exact
-identity, strict execution-stage readiness, task/path/evidence coverage, and
-critique result plus the spec -> architecture -> plan graph before any write
-authorization. Schema v1 without these fields
-remains input-only compatibility; a malformed or incomplete schema-v2 context
-must never fall back to that legacy path.
+identity, strict execution-stage readiness, task/path/evidence coverage, and critique result plus the spec -> architecture -> plan graph before any write authorization. A malformed schema-v2 context must never fall back to schema v1.
 
-`plan_context` is required: an omitted or null value blocks execution. Only an
-explicit `plan_context` with `schema_version: 1` selects legacy compatibility.
+`plan_context` is required. An omitted or null handoff blocks execution. Only a verified
+plan body containing one matching schema-v1 context selects legacy compatibility. The approval frontmatter version is independent. Return a missing, duplicate,
+malformed or mismatched block to the plan owner for a newly authorized snapshot.
 
-If the plan is missing or unapproved, route back to `sdcorejs-plan`.
-Before every write, `prepareExecution` MUST verify the approved spec,
-`approved_architecture` when required, approved plan, exact conditional parent
-graph, schema, hash, track, profile, artifact owner, and `source_revision`
-against `repository_revision_map`. Reject missing/stale/mutated architecture,
-unknown schema/track, owner mismatch, or path/hash/reference mismatch. Do not mutate approved
-artifacts to make execution pass.
+Return missing or unapproved plans to `sdcorejs-plan`. Before every write, `prepareExecution` verifies the spec, required architecture and plan, their exact parent graph, schemas, hashes, tracks, profiles and owners.
+Supply each participating Git root's HEAD in `repository_revision_map`. Its alias `owner_revisions` must agree if supplied together.
+Every protected `repository_revision_baseline` pin must match, including spec, architecture, plan, task, step and integration owners.
+Single-owner plans without pins use their protected `source_revision`. Missing cross-owner pins require a superseding approved plan.
+Parent references retain their historical revisions. Do not mutate approved artifacts to make execution pass.
 
 For each mutable plan step, resolve the current Git root and call
 `authorizePlanWrite`. The current repository must be the step's sole Git root
@@ -85,14 +86,12 @@ and `owner_repository_id`; the target must match `allowed_paths` and not
 `prohibited_paths`. Reauthorize every path, including generic-harness writes.
 After final branch-ready, no write is valid until the Finish gate is rerun.
 
-Resolve every step with `resolveExecutionTarget`. If work starts in a portal but
-the step owner is a module, execute in the module repository. Missing,
-unavailable, or unwritable module repositories block execution; never author
+Resolve every step with `resolveExecutionTarget`. If work starts in a portal but the step owner is a module, execute in the module repository. Missing, unavailable, or unwritable module repositories block execution; never author
 module output into the portal. A review finding is not an authorized write
 unless the user or approved repair scope selected it.
 ## Step 0 - Context preflight
 
-Before loading the plan or dispatching an executor, assemble `project_context`;
+Before loading the plan or dispatching an executor, assemble `project_context` and apply `../../_refs/shared/project-context.md#selective-memory-retrieval` once;
 resolve scoped rules via `../../_refs/shared/existing-project-onboarding.md` and required
 local startup via `../../_refs/shared/explore-env-setup-actions.md` under session authority.
 
@@ -152,7 +151,7 @@ branch/HEAD, dirty-state, untracked-file, or intended-output checks.
 ### 1. Load the approved plan
 Read the plan from `.sdcorejs/plans/<track>/` or the plan path supplied by `sdcorejs-plan`.
 
-For file-backed recovery apply `../../_refs/sdlc/file-backed-context.md`. Use `extractContextBlock(markdown, 'plan_context')` or `extractContextBlock(markdown, 'spec_context')` from `../../_refs/shared/context-block.mjs`.
+For file-backed recovery apply `../../_refs/adlc/file-backed-context.md`. Use `extractContextBlock(markdown, 'plan_context')` or `extractContextBlock(markdown, 'spec_context')` from `../../_refs/shared/context-block.mjs`.
 Missing, duplicate or invalid blocks, or contract mismatches with the trusted handoff, block file-backed execution.
 
 Extract the following from the approved plan:
@@ -242,7 +241,7 @@ directly from the plan; do not infer or create a universal repository layout.
 #### AI-agent architecture preflight
 
 For approved `track: ai-agent`, require `plan_context.agent_architecture` and
-apply `../../_refs/sdlc/ai-agent.md`. Verify `approved_spec_hash` and
+apply `../../_refs/adlc/ai-agent.md`. Verify `approved_spec_hash` and
 `approved_plan_hash`, then resolve `engine_profile` and `capability_profile`
 exactly once from `../../_refs/ai-agent/manifest.json`. Block and return to
 `sdcorejs-plan` when either profile is missing, the architecture block is
@@ -330,6 +329,7 @@ Dispatch by detected track:
 - nextjs -> `sdcorejs-nextjs`
 - product -> `sdcorejs-product`
 - design -> `sdcorejs-design`
+- documentation -> `sdcorejs-documentation` with the approved owner, paths and plan hash. Collect the artifact and verification evidence.
 - test -> `sdcorejs-test`
 - ai-agent -> `sdcorejs-ai-agent`
 - generic or `plain-angular` -> run the harness fallback below
@@ -337,7 +337,8 @@ Dispatch by detected track:
 Pass the approved plan as the contract. The executor must not add scope without returning to `sdcorejs-plan`.
 
 ### 6. Generic harness fallback
-Use the generic harness when no track-specific orchestrator matches. For material UI changes, including plain Angular, load the implementation brief in `../../_refs/shared/ui-self-review.md` before editing. At the first runnable change, feed the browser observations back to the same session.
+Use the generic harness when no track-specific orchestrator matches. For all UI executors, apply `../../_refs/shared/ui-reuse.md` before and after changes, even fast fixes. For material UI changes, including plain Angular, load the brief in `../../_refs/shared/ui-self-review.md` before editing. At the first runnable change, feed the browser observations back to the same session.
+For a spacing fix, compare one caller, refresh changed owner evidence and verify the scoped layout.
 
 1. Create a progress checklist with one item per approved task plus finishing steps.
 2. For frontend scope, enforce the shared frontend architecture gate above and
@@ -445,9 +446,8 @@ execution_context:
 - Consume `plan_context` and preserve `contract_id`, `approved_spec_hash`,
   `approved_plan_hash`, `target_root_kind`, `track`, `stack_profile`,
   validation map, write-scope boundaries, package-manager evidence, and verification strategy.
-- Preserve approved `execution_policy`; prefer sequential fresh workers over
-  parent fallback when delegation is supported but safe parallel execution is
-  unavailable.
+- Preserve approved `execution_policy`. Use sequential fresh workers when delegation
+  is supported and safe parallel execution is unavailable.
 - Use `sdcorejs-product` as the executor for product-track ledgers and traceability audits.
 - Use `sdcorejs-design` as the executor for design-track FE handoff artifacts.
 - Use `sdcorejs-test` as the executor for test-track plans.
@@ -495,6 +495,6 @@ execution_context:
 - `sdcorejs-plan` - approved execution contract
 - `sdcorejs-subagent-driven-development` - fresh-worker lifecycle; `sdcorejs-parallel-dispatch` - safe-wave scheduler and fan-in
 - `../../_refs/orchestration/workspace-isolation.md` - provider-neutral workspace ownership
-- `sdcorejs-ai-agent`, `sdcorejs-angular`, `sdcorejs-nestjs`, `sdcorejs-nextjs`, `sdcorejs-product`, `sdcorejs-design`, `sdcorejs-test` - track executors
+- `sdcorejs-ai-agent`, `sdcorejs-angular`, `sdcorejs-nestjs`, `sdcorejs-nextjs`, `sdcorejs-product`, `sdcorejs-design`, `sdcorejs-test`, `sdcorejs-documentation` - track executors
 - `sdcorejs-ship (verify-before-done mode)` - acceptance verification gate
 - `../../_refs/shared/frontend-architecture.md` - mandatory non-trivial frontend architecture preflight and execution contract

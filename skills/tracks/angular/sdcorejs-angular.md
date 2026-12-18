@@ -1,10 +1,25 @@
 ---
 name: sdcorejs-angular
-description: Angular Core UI executor for approved implementation in new or existing @sdcorejs/angular and @sd-angular/core apps, covering portal init, CRUD/list/detail/form/action scope, explicit technical prototypes, or approved migration. Optional admin/auth packs require approved scope. Bounded authorized fixes use the shared fast-fix policy. Do not use Core UI generation for plain Angular apps or non-trivial work without verified scope; route those through the governed workflow first. Runtime-localized.
+description: Use for approved Core UI work in @sdcorejs/angular or @sd-angular/core apps, portal setup, CRUD, forms, prototypes and migrations. Exclude plain Angular. Admin and auth require approval.
 required-actions: artifact.read, artifact.write, context.pass, verification.run, progress.create, progress.update, user.choose, user.approve, web.fetch, visual.present
 ---
 
 # 07 — Write Code (Orchestrator)
+
+## Worked example
+
+**Request** — “Add a secondary export action beside the existing primary action on the approved Orders screen.”
+
+**Expected response** — Inspect the installed Core UI exports, declarations and a peer screen. If the pinned version supports projected actions, reuse the existing button and its item projection. Keep the primary click direct. Test keyboard access, disabled state and the original permission check.
+
+### Related requests
+
+- “Build a plain Angular page.” Check dependencies and a nearby page first. A plain Angular project without Core UI stays on its existing library. Describe any feature gap before introducing a package.
+- “Fix one misaligned label.” Inspect the local field layout and theme spacing. A small styling request does not authorize rebuilding the form.
+
+### Troubleshooting
+
+If declarations disagree with the peer, compare their package versions and public exports. Report the exact missing capability. Use a verified local fallback or request a dependency decision. Never suggest an unverified input or event name.
 
 ## Approval preflight — first action, fail closed
 
@@ -24,7 +39,7 @@ policy and records its real provenance. Missing required authority keeps the
 affected writes read-only; continue independent discovery needed to resolve it.
 A fixture, lab or disposable repository does not bypass the risk/authority gate.
 
-For unresolved visual decisions, apply `_refs/sdlc/visual-offer-policy.md`;
+For unresolved visual decisions, apply `_refs/adlc/visual-offer-policy.md`;
 forward `requirement_context.visual_companion` through `context.pass`
 (portable `state_delta.visual_companion`) to the owning workflow.
 
@@ -83,6 +98,19 @@ For direct and planned UI work, apply `_refs/shared/ui-self-review.md` before
 editing. Use `_refs/shared/ui-implementation-brief.md` to plan the first runnable
 change, then exercise that change in the browser.
 
+Apply `_refs/shared/ui-reuse.md` to project wrappers first. Check projected
+children and services in the installed Core declarations.
+
+For example, compare a flat mockup with a visible primary action and
+projected secondary items for infrequent commands. Explain which fits
+frequency and keyboard access. Preserve any explicit design constraint.
+Verify the editor's read-only flag and content input separately. When docs
+are offline, inspect pinned exports, declarations and a local caller or
+story. Keep search terms separate from confirmed API names. Omit guessed
+bindings and identify missing evidence. Use only names from actual project
+evidence in proposed code. A visual mockup alone does not mandate a particular
+component, literal styles or three equally prominent commands.
+
 In a Core app, before the first edit, read the action's handler and state
 owner. Search the installed package by capability, then open the matching
 public declaration. On a miss, retry with a public subpath. Follow the
@@ -129,11 +157,16 @@ For each scope item in the approved plan dispatched by
 | Explicitly approved `technical-prototype` profile | [`_refs/angular/write-code/po-ba-prototype.md`](_refs/angular/write-code/po-ba-prototype.md) |
 | Mock API/OpenAPI/Postman/cURL contract to UI/service mapping | [`_refs/angular/write-code/mock-api-input.md`](_refs/angular/write-code/mock-api-input.md) |
 | Entity/model/service reuse preflight before generating or extending entity contracts | [`_refs/angular/write-code/reuse-existing-entities.md`](_refs/angular/write-code/reuse-existing-entities.md) |
-| List page only (entity already exists) | [`_refs/angular/write-code/screen-list.md`](_refs/angular/write-code/screen-list.md) |
-| Detail component — any state (CREATE / UPDATE / DETAIL), parent detail-scoped child CRUD, or form refinement (validators, FormArray, async validators) | [`_refs/angular/write-code/screen-detail.md`](_refs/angular/write-code/screen-detail.md) |
+| List and collection query | [`_refs/angular/templates/list.md`](_refs/angular/templates/list.md) |
+| Create a new record | [`_refs/angular/templates/create.md`](_refs/angular/templates/create.md) |
+| Read-only record view and parent detail-scoped child CRUD | [`_refs/angular/templates/detail.md`](_refs/angular/templates/detail.md) |
+| Update an existing record | [`_refs/angular/templates/update.md`](_refs/angular/templates/update.md) |
+| Route declarations, permissions, record guards and status redirects | [`_refs/angular/templates/routes.md`](_refs/angular/templates/routes.md) |
+| Entity models, DTOs and request types | [`_refs/angular/templates/model.md`](_refs/angular/templates/model.md) |
+| Entity service and transport mapping | [`_refs/angular/templates/service.md`](_refs/angular/templates/service.md) |
 | Action buttons — workflow transitions, bulk operations, custom side-effects (export, re-sync, etc.) | [`_refs/angular/write-code/actions.md`](_refs/angular/write-code/actions.md) |
 
-Read ON DEMAND only — load the one reference for the step you are executing, not all of them. Each reference further links to the literal code templates under `_refs/angular/templates/`.
+Read ON DEMAND only. Select the guide for the responsibility being changed. Use its evidence and verification steps to adapt the implementation to the target feature.
 
 ## Execution and finish routing
 
@@ -149,8 +182,8 @@ When user requests a new entity in a module, or any of the dispatch-table scope 
 - "Generate product CRUD in sample module" → init-entity
 - "Initialize portal-shop with dev/qc/uat/prod" → init-portal
 - "Create catalog module" → init-module
-- "Create user list screen" → screen-list
-- "Add validator to product form" → screen-detail
+- "Create user list screen" → list.md
+- "Add validator to product form" → the matching create or update guide
 - "Add an approval button for orders" → actions
 - "Use the explicit technical-prototype profile approved in this plan" → po-ba-prototype
 - "Build this demo-only mock-first module; I approve technical-prototype assumptions" → po-ba-prototype
@@ -161,6 +194,8 @@ For entity/schema generation or prototypes, read
 `_refs/angular/orchestrator-generation.md` for input resolution, EntitySchema,
 workflow, rules, validation and a complete example. Load
 `_refs/angular/write-code/generation-rules.md` only for affected source concerns.
+Treat Angular templates as responsibility guides. Match worked examples to the host route tree, verified API shape, actual service return type and injector shared by the screens. Use the same contracts in generated tests.
+
 Reuse exact installed Core UI package/version, confirmed DTO/SaveReq fields and
 existing service/state boundaries. Do not invent fields, permissions, screens,
 API contracts or tests that only mirror declarations. Preserve tenant/auth,

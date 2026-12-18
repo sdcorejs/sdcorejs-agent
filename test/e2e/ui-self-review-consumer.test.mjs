@@ -1,11 +1,12 @@
+import { createFixtureSymlink } from './support/host-prerequisites.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { editorSelfReview } from './fixtures/ui-self-review-inputs.mjs';
+import { bindUiCapture, editorSelfReview } from './fixtures/ui-self-review-inputs.mjs';
 
 // Override with the public installer's project skills directory to exercise a packed consumer.
 const root = process.env.SDCOREJS_UI_SKILL_ROOT ?? fileURLToPath(new URL('../../codex/skills', import.meta.url));
@@ -51,14 +52,98 @@ test('direct UI completion checks the final editor evidence at the installed com
   assert.notEqual(unknown.status, 0);
 });
 
-test('a linked skill command still rejects missing proof', { skip: process.platform === 'win32' && 'Creating symlinks can require elevated privileges' }, async t => {
+test('a newly written segmented switch needs its own observed keyboard focus', async () => {
+  const instructions = await readFile(resolve(root, '_refs/shared/test-ui-evidence.md'), 'utf8');
+  const focus = instructions.split('\n').find(line => line.includes('state: keyboard-focus'));
+  assert.match(focus, /(?:newly written|new|custom) control[^.]*keyboard-focus/i);
+  assert.match(focus, /Tab/);
+  assert.match(focus, /search.*icon|icon.*search/i);
+
+  const { current, target, review } = editorSelfReview({ associated_HEAD_or_diff: 'diff:segment' });
+  target.task = 'Tab to the switch that filters incomplete records.';
+  target.state = 'keyboard-focus';
+  target.checkpoints = [{ id: 'whole-switch-ring', expected: true }];
+  current.ui_self_review.targets = [target];
+  current.changed_paths = ['src/app/editor/page.tsx'];
+  const evaluate = () => runtime.evaluateChangeUiSelfReview({
+    current, validation_map: [{ ui_self_review: [target] }], test_evidence: { ui_self_review: [review] },
+  }).status;
+  assert.equal(evaluate(), 'UNVERIFIED', 'an existing default-state capture cannot prove keyboard focus');
+  for (const [observed, expected] of [[false, 'FAIL'], [true, 'PASS']]) {
+    const capture = bindUiCapture({ ...current.ui_captures[0], state: target.state },
+      [{ id: 'whole-switch-ring', observed }]);
+    current.ui_captures = [capture];
+    Object.assign(review, { state: target.state, observations: capture.observations, evidence_hash: capture.evidence_hash,
+      critique: observed ? 'Tab outlines the switch and its icon.' : 'Tab outlines only the label.' });
+    assert.equal(evaluate(), expected);
+  }
+});
+
+test('a linked skill command still rejects missing proof', async t => {
   const directory = await mkdtemp(resolve(tmpdir(), 'sdcorejs-direct-ui-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
   const linked = resolve(directory, 'verify-ui.mjs');
-  await symlink(resolve(root, '_refs/harness/verify-ui.mjs'), linked);
+  if (!await createFixtureSymlink(t, resolve(root, '_refs/harness/verify-ui.mjs'), linked)) return;
   const result = spawnSync(process.execPath, [linked], { input: '{}', encoding: 'utf8' });
   assert.equal(result.status, 1, result.stderr);
   assert.equal(JSON.parse(result.stdout).status, 'partial');
+});
+
+test('the installed verifier reads a large valid observer request from a pipe', () => {
+  const command = resolve(root, '_refs/harness/verify-ui.mjs');
+  const revision = 'a'.repeat(40);
+  const payload = { current: { revision, associated_HEAD_or_diff: revision, dirty: false,
+    changed_paths: ['README.md'] } };
+  const input = JSON.stringify(payload, null, 2) + ' '.repeat(1024 * 1024);
+  const result = spawnSync(process.execPath, [command], { input, encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(JSON.parse(result.stdout).status, 'complete');
+});
+
+test('installed review requires an app observation independent of approved handoff inputs', async t => {
+  const revision = 'a'.repeat(40);
+  const original = 'design/approved.png';
+  const directory = await mkdtemp(resolve(tmpdir(), 'sdcorejs-ui-source-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const approved = resolve(directory, 'approved.png');
+  const alias = resolve(directory, 'latest.png');
+  await writeFile(approved, 'synthetic capture');
+  const aliasCases = [];
+  try {
+    const { symlink } = await import('node:fs/promises');
+    await symlink(approved, alias, 'file');
+    aliasCases.push([alias, 1, approved]);
+  } catch (error) {
+    if (error.code !== 'EPERM' && error.code !== 'EACCES') throw error;
+    t.diagnostic('Creating a local symlink is unavailable on this host');
+  }
+  for (const [evidenceRef, expected, source = original] of [
+    [original, 1],
+    ['./design/approved.png#frame-one', 1],
+    ['.sdcorejs/design/exports/png/editor.png', 1],
+    ['captures/fresh-app.png', 0],
+    ['capture://sha256:v1:' + 'a'.repeat(64), 0],
+    ['capture://sha256:v1:' + 'b'.repeat(64), 1, 'capture://sha256:v1:' + 'b'.repeat(64)],
+    [resolve(original), 1],
+    ['design//approved.png', 1],
+    [pathToFileURL(resolve(original)).href + '?view=preview', 1],
+    ['https://evidence.invalid/approved%2Dframe.png', 1, 'https://evidence.invalid/approved-frame.png'],
+    ['https://evidence.invalid/capture?id=actual', 0, 'https://evidence.invalid/capture?id=approved'],
+    ...aliasCases,
+  ]) {
+    const { current, target, review } = editorSelfReview({ associated_HEAD_or_diff: revision }, '/editor', true, evidenceRef);
+    // Independent captures can legitimately have exactly the same pixels as the design.
+    const sourceHash = current.ui_captures[0].evidence_hash;
+    current.ui_handoff_sources = { [source]: sourceHash };
+    current.validation_map = [{ ui_self_review: [target], ui_handoff: {
+      source_ref: source, source_hash: sourceHash, targets: [target],
+    } }];
+    Object.assign(current, { revision, dirty: false, changed_paths: ['app/editor/page.tsx'] });
+    const result = spawnSync(process.execPath, [resolve(root, '_refs/harness/verify-ui.mjs')], {
+      input: JSON.stringify({ current, test_evidence: { ui_self_review: [review], ui_handoff: [{ ...review, source_hash: sourceHash }] } }), encoding: 'utf8',
+    });
+    assert.equal(result.status, expected, evidenceRef + ' ' + result.stdout);
+  }
 });
 
 test('a separately supplied observer record controls terminal UI verification', async t => {

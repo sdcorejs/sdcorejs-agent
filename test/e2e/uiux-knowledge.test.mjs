@@ -1,3 +1,4 @@
+import { sourceHistorySkip } from './support/host-prerequisites.mjs';
 import assert from 'node:assert/strict';
 import { readFile, mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -336,6 +337,13 @@ test('UI review requires verification, keeps preferences advisory, and forbids w
     mutate(candidate.reported_findings[0]);
     assert.equal(evaluateReviewContract(candidate).status, 'blocked');
   }
+  const frame = structuredClone(context);
+  frame.subject_track = frame.review_profile = 'design';
+  frame.reported_findings[0].uiux.evidence_kind = 'design-frame';
+  assert.equal(evaluateReviewContract(frame).status, 'reviewed');
+  delete frame.reported_findings[0].uiux.limitation;
+  assert.equal(evaluateReviewContract(frame).status, 'blocked', 'a still frame has an evidence boundary');
+
   const preference = structuredClone(context);
   preference.dimensions = ['code'];
   Object.assign(preference.reported_findings[0], { severity: 'Info', dimension: 'code' });
@@ -390,12 +398,16 @@ test('routing preserves design, implementation, independent review and direct an
   assert.deepEqual(results.filter(({ pass }) => !pass), []);
 });
 
-test('UI/UX preserves the recorded inventory with the approved cleanup and Content deltas', async () => {
-  const baseline = execFileSync('git', ['ls-tree', '-r', '--name-only', '4fa58c66bc8b96c3ddcad887403d1eb9cfb5c8f4', 'skills'], { encoding: 'utf8', windowsHide: true });
+const baselineRevision = '4fa58c66bc8b96c3ddcad887403d1eb9cfb5c8f4';
+
+test('UI/UX preserves the recorded inventory with the approved cleanup and Content deltas', { skip: sourceHistorySkip(root, [baselineRevision]) }, async () => {
+  const baseline = execFileSync('git', ['ls-tree', '-r', '--name-only', baselineRevision, 'skills'], { cwd: root, encoding: 'utf8', windowsHide: true });
   const paths = baseline.trim().split('\n').filter((file) => file.endsWith('.md'));
   assert.equal(paths.length, 23, 'the historical UI/UX upgrade added no public skill');
   const currentPaths = pack.sourceSkills.map(({ path: skillPath }) => path.relative(fileURLToPath(root), skillPath).replaceAll('\\', '/'));
-  assert.deepEqual(currentPaths.sort(), [...paths, 'skills/shared/workflow/cleanup.md', 'skills/tracks/content/sdcorejs-content.md'].sort());
+  const migrated = paths.map(file => file.replace(/^skills\/shared\/[^/]+\/(?=(?:0[1-4]-|architecture\.md$))/u, 'skills/shared/adlc/'));
+  assert.equal(migrated.filter(file => file.startsWith('skills/shared/adlc/')).length, 5);
+  assert.deepEqual(currentPaths.sort(), [...migrated, 'skills/shared/workflow/cleanup.md', 'skills/tracks/content/sdcorejs-content.md'].sort());
   const approval = JSON.parse(await readFile(new URL('.sdcorejs/approvals/sdcorejs-cleanup-ceiling-change.json', root), 'utf8'));
   verifyApprovedArtifact(approval);
   const authorization = JSON.parse(approval.body);

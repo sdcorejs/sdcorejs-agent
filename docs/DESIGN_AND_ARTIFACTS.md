@@ -26,11 +26,11 @@ can collect preview preference but cannot replace the requested preview. Unknown
 browser auto-open means manual opening, not loss of visual capability. Failures
 fall through the same ladder with the original decision/options intact.
 
-The live runtime is `_refs/sdlc/visual-companion/`: a zero-dependency Node
+The live runtime is `_refs/adlc/visual-companion/`: a zero-dependency Node
 server on a loopback origin with an RFC 6455 event channel, a browser client
 pinned by CSP hash, server-owned screen revisions that make stale-click
 rejection possible, and a bounded event log. Drive it through
-`_refs/sdlc/visual-companion/cli.mjs`, which prints one JSON object per command
+`_refs/adlc/visual-companion/cli.mjs`, which prints one JSON object per command
 and exits non-zero on failure.
 
 The Node.js `18.20.8` compatibility exception is limited to the standalone Visual Companion built-ins-only tests. Run the evidence command directly
@@ -51,10 +51,10 @@ never staged, never committed, never read back as project context. Every
 browser event is stamped `authority: supporting-feedback` by the server and
 asserted on read, so a click can never carry workflow approval.
 
-Recognition: `_refs/sdlc/visual-offer-policy.md`. Runtime contract:
-`_refs/sdlc/visual-companion.md`. Natural-language/multi-turn eval commands and
+Recognition: `_refs/adlc/visual-offer-policy.md`. Runtime contract:
+`_refs/adlc/visual-companion.md`. Natural-language/multi-turn eval commands and
 honest live-evidence limitations: [visual offer evals](../authoring/evals/visual-offer/README.md). Security model and attribution:
-`_refs/sdlc/visual-companion/README.md`.
+`_refs/adlc/visual-companion/README.md`.
 
 ## Documentation Layout v2
 

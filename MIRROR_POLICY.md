@@ -1,7 +1,7 @@
 # Generated Mirror Policy
 
 This repository keeps source skills and generated mirrors in the same tree so
-different agent tools can install the same SDLC pack.
+different agent tools can install the same ADLC pack.
 
 ## Canonical Sources
 

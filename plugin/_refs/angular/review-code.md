@@ -154,7 +154,7 @@ Angular/NestJS code-review table mode with `#`, `Severity`, `Group`,
 
 #### Component member declaration & encapsulation
 - Check component/service/directive/pipe members for correct visibility and scope.
-- Members used only inside the class should be `private` or `protected` as appropriate; members used from templates must not be `private`.
+- Check template access, caller visibility and ownership of writes against the [TypeScript member conventions](../shared/typescript-members.md).
 - Remove unused members, or require a comment when a deliberately unused member is kept for a known future hook or integration.
 - Flag state or constants with too-wide scope: local-only variables should live inside the method, module-level mutable state needs a clear reason, and component mutable state should be derived with `computed`, `signal`, or observable composition when possible.
 - Classify as `Low`, or `Medium` when wide mutable state or unused members make behavior harder to reason about.
@@ -324,11 +324,10 @@ Angular/NestJS code-review table mode with `#`, `Severity`, `Group`,
 - Prefer incremental fixes that are easy to review.
 
 ### Architecture
-- Lazy loading: every entity route uses `loadComponent` / `loadChildren`, not eager imports
-- Module wiring: `<MODULE>_CONFIGURATION` provided at the right scope (root for root-scoped services, route-level for module-scoped interceptors)
-- Permission keys consistent: `data.permission` matches `<MODULE>_C_<ENTITY>_<ACTION>` and `data.permissionKey` matches the configuration `key`
-- Standalone-first unless the project is hybrid; no mixing without reason
-- Interceptor wiring: HTTP interceptors registered via `HTTP_INTERCEPTORS` multi-provider (or `withInterceptors`) in the right ORDER — `SdUnauthorizedInterceptor` (401 → signout) and `SdNoInternetInterceptor` (offline / 503) imported from `@sdcorejs/angular/interceptors`, not hand-rolled. Auth/refresh interceptor before the error-surfacing ones.
+- Verify lazy boundaries, public mounts and links against the target route tree.
+- Register each configuration where its consumer resolves it. Root-scoped clients must see feature HTTP, upload and permission registrations exactly once.
+- Compare each protected action with the project's actual grant. For a keyed permission domain, the menu and route must match the registered key. The default domain can omit the key. Grouping routes need a separate grant only when the access policy requires it.
+- Follow the established standalone or NgModule bootstrap. Verify any application interceptors participate in the installed HTTP client chain and preserve errors for the feature's route policy.
 
 ### API/service model boundary
 - Service `Req`/`Res`/`DTO`/`Model` types describe the Service contract consumed by components, not necessarily the raw backend API contract.
@@ -350,10 +349,7 @@ Skip it for `plain-angular`.
   hard-coding a component list here.
 
 ### Naming
-- Files: `<entity-kebab>.model.ts`, `<entity-kebab>.service.ts`, `<entity-kebab>.routes.ts`, `<entity-kebab>.mock-data.ts`
-- Classes: `<EntityPascal>Service`, `<EntityPascal>DTO`, `<EntityPascal>SaveReq`
-- Selectors: `<entity-kebab>-list`, `<entity-kebab>-detail`
-- Permission codes: `<MODULE>_C_<ENTITY>_<ACTION>` strict format
+- Compare file names, types, selectors and permission codes to the owning feature and workspace. Check that public entry points and deep links still resolve and that mocks appear only in approved scope.
 
 ### Consistency (boundary detail for `_refs/shared/review-consistency.md`)
 Apply the shared semantic rules; this section only names the Angular boundaries.
@@ -371,7 +367,7 @@ Apply the shared semantic rules; this section only names the Angular boundaries.
 ### Components
 - `changeDetection: ChangeDetectionStrategy.OnPush` on every generated or modified component
 - All injections via `inject()` function, not constructor params
-- Private fields use `#` prefix (`readonly #service = inject(...)`)
+- Apply the [TypeScript member conventions](../shared/typescript-members.md) to new or edited members.
 - Mutable UI state uses `signal()`, derived state uses `computed()`, side effects use `effect()`
 - Editable entity/form models bound with Core UI `model` inputs are plain objects/ViewModels, not signals
 - Signals referenced 2+ times in template are extracted via `@let` or `computed()`
@@ -386,15 +382,15 @@ Core UI components accept an `autoId` input, emitted as `data-autoId` / `data-au
 - Report missing/empty `autoId` grouped per component type with the file:line list, phrased as a dev action: "Add `autoId` to N controls so the inspector + E2E can target them."
 
 ### List page
-- Uses `SdTable` with `type: 'server'` and pagination
-- Columns include 4 audit columns (`createdAt`, `createdBy`, `updatedAt`, `updatedBy`) — unless skip condition applies (embedded table, lookup entity, dialog)
-- External filters in `tableOption.filter.externalFilters`, not custom controls above the table
+- Match pagination, sorting and filter controls to the actual collection API and installed table.
+- Verify displayed audit facts exist on the approved collection contract or its mapper.
+- Check that a retained list preserves its query and refreshes once after a confirmed write.
 - Permission directive on Create / Delete buttons
 
 ### Detail page
-- Implements 3-state pattern (`CREATE | UPDATE | DETAIL`) with explicit branches
-- Stale-id recovery: catches `detail(id)` errors, navigates back to list with notify
-- Form fields render with `[viewed]="state() === 'DETAIL'"` for read-only state
+- Each supported route implements the matching create, update or detail behavior, whether the feature uses a shared page or separate pages.
+- For routed DETAIL and UPDATE, verify the guard authorizes and loads once before activation. Check typed handoff, status-specific feature/global redirects and canceled navigation against the [routes guide](templates/routes.md).
+- Verify DETAIL has no editable controls or save action, including child collections.
 - File uploads happen BEFORE save call
 
 ### Tests

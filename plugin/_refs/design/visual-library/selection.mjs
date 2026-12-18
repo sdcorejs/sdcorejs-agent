@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { assertValidScreen } from '../../sdlc/visual-companion/screen.mjs';
+import { assertValidScreen } from '../../adlc/visual-companion/screen.mjs';
 import { renderPatternDocument } from './render-pattern.mjs';
 
 function canonical(value){return Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonical(value[k])])):value;}

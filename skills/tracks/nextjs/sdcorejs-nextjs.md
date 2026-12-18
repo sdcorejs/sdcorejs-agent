@@ -1,13 +1,28 @@
 ---
 name: sdcorejs-nextjs
-description: Next.js website code executor for approved site/module work with confirmed requirements and an explicit feature set. Use for approved bootstrap, theme, pages/sections, SEO/OG, i18n, caching/ISR, responsive, contact, analytics, CMS, or content-quality scope. Basic sites do not imply i18n or contact. Loads only approved reference packs; use sdcorejs-review for existing-site audits. Runs mandatory finish tail. Runtime-localized.
+description: Use for approved Next.js site bootstrap, theme, responsive pages and sections, SEO, caching/ISR, analytics or CMS. Basic sites omit i18n and contact unless approved. Route audits to sdcorejs-review.
 required-actions: artifact.read, artifact.write, context.pass, verification.run, progress.create, progress.update, user.choose, user.approve, web.fetch, visual.present
 ---
 
 # Build Website — Write Code Orchestrator
 
+## Worked example
 
-For unresolved visual decisions, apply `_refs/sdlc/visual-offer-policy.md`;
+**Request** — “Add a sortable customer table with a per-row action menu in the approved App Router page.”
+
+**Expected response** — Keep data access in the existing server path. Use the project table and compose its action cell with the existing button and dropdown. Let the menu own its open state, focus return and Escape behavior. Verify sorting, permissions and hydration on the rendered page.
+
+### Related requests
+
+- “Add French metadata to the product route.” Resolve the current locale and canonical route in the server metadata path. Test alternates for both locales.
+- “Why does a client import break the build?” Send the concrete failure to Debug with the import trace. Keep the server-only dependency out of the browser bundle.
+
+### Troubleshooting
+
+For a hydration mismatch, compare server markup and the initial client render before changing the boundary. If a menu API is missing, verify the installed exports and inspect a peer before choosing a fallback. Avoid a second state machine.
+
+
+For unresolved visual decisions, apply `_refs/adlc/visual-offer-policy.md`;
 forward `requirement_context.visual_companion` through `context.pass`
 (portable `state_delta.visual_companion`) to the owning workflow.
 
@@ -60,15 +75,27 @@ missing contract. Stop and return to `sdcorejs-plan` through
 current code evidence.
 
 Before dispatch, call `_refs/nextjs/execution-contract.mjs` with the central
-registry identity, semantic site/module/portal-composition owner, explicit
-website profile, approved requirement features, and requested features. Stop on
+registry identity, semantic site/module/portal-composition owner, requested
+features, approved requirement features, and any explicitly approved website
+profile. An existing site can use a requirement's feature approvals on their own. Stop on
 an unresolved owner or unapproved feature. A module/site artifact never falls
 back to the portal repository; portal ownership exists only for explicit
 portal-composition scope.
 
 Before writing any helper, formatter, validator, mapper, paging/filter helper, random-id helper, query-param helper, upload/download helper, clipboard/browser helper, API-route utility, hook utility, or `src/lib/utils.ts` addition, read `_refs/shared/sdcorejs-utils.md` and reuse `@sdcorejs/utils` when it covers the behavior. Keep `next-intl` only when `i18n` is approved; use `@sdcorejs/utils` for shared pure helper behavior. The package must be a direct target-project dependency before generated code imports it.
 
+Run `node _refs/harness/check.mjs nextjs-execution --input site-execution.json` with the current workflow input. Use `nextjs-execution --help` on the same CLI for its JSON shape.
+
 ## Dispatch table
+
+Apply `_refs/shared/ui-reuse.md` to local UI exports, compound components,
+hooks and tokens within the appropriate Server/Client boundary.
+
+For example, render row commands through the shared table's cell API.
+Compose the existing trigger and menu. Confirm who owns open state,
+positioning, dismissal and focus before adding client code. Leave out
+duplicate state and document listeners. If the menu contract is unclear,
+inspect a working caller before building a fallback.
 
 For approved UI work, read `_refs/design/uiux/index.md` and select only the
 surface/topics being implemented. Load the material UI brief in `_refs/shared/ui-self-review.md`
@@ -137,7 +164,7 @@ may fan out after their approved page inputs exist.
 
 ## After all dispatched packs complete
 
-### MANDATORY FINISH GATE (always — standalone trigger OR full SDLC flow)
+### MANDATORY FINISH GATE (always — standalone trigger OR full ADLC flow)
 
 Apply `_refs/shared/finish-gate.md` after every code-generation run, including standalone requests. Resolve existing session authority and saved choices first; ask only for unresolved optional actions. Mandatory assessment is proportional to risk and preserves required verification and review.
 
@@ -173,7 +200,7 @@ sdcorejs-documentation (write-user-guide mode, if User guide approved) - create/
    |
 _refs/orchestration/tail/auto-task-tracker.md (integration/sequential owner only) - reconcile durable backlog, never live progress
    |
-sdcorejs-explore (memories-readonly) - relevant durable knowledge; persist only with action-specific authority
+`sdcorejs-explore (memories-write-approved)` for guarded capture under `_refs/shared/explore-memory-actions.md`
    |
 sdcorejs-ship verify-before-done mode (always) - BLOCK "done" until acceptance criteria from selected scope are verified or deferred
    |
@@ -204,7 +231,7 @@ its separate action authority; backlog reconciliation requires owner authority.
   `progress.create`, with one item per planned unit and the finishing steps (tests, optional behavior-preserving simplification, review, code-documentation, technical-doc, user-guide).
   Keep one item `in_progress`, call `progress.update` after each unit, and never
   mirror live progress to a repository file.
-- Present the **MANDATORY FINISH GATE** ([`_refs/shared/finish-gate.md`](../../../_refs/shared/finish-gate.md)) after EVERY code-gen — standalone trigger or full SDLC flow. It surfaces tests / user-guide / technical-doc / behavior-preserving simplification / review so the user always knows these exist. NEVER silently end after generating code, and NEVER skip the gate because the request was a one-liner.
+- Present the **MANDATORY FINISH GATE** ([`_refs/shared/finish-gate.md`](../../../_refs/shared/finish-gate.md)) after EVERY code-gen — standalone trigger or full ADLC flow. It surfaces tests / user-guide / technical-doc / behavior-preserving simplification / review so the user always knows these exist. NEVER silently end after generating code, and NEVER skip the gate because the request was a one-liner.
 - Read the approved plan BEFORE dispatching — never invent scope
 - Resolve `approved_features`, artifact identity, and semantic owner with
   `_refs/nextjs/execution-contract.mjs`; consume

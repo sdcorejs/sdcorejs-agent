@@ -1,7 +1,3 @@
-> **Reference for the `sdcorejs-nextjs` orchestrator.** Loaded on demand when the
-> confirmed plan routes a step here. Not a standalone skill — the orchestrator reads this file via
-> its dispatch table. Sibling reference packs live in the same dir; track-level refs under `_refs/nextjs/build-website/`.
-
 # Build Website — Pages & Section Blocks
 
 For a visual-library handoff, validate the current selected screen digest and
@@ -102,7 +98,6 @@ Each component is a **server component by default** (no `"use client"`). Only `C
 **`src/app/[locale]/page.tsx`** (home — for a construction company):
 ```typescript
 import { setRequestLocale } from 'next-intl/server';
-import { unstable_cacheLife as cacheLife } from 'next/cache';
 import { Hero } from '@/components/sections/hero';
 import { Features } from '@/components/sections/features';
 import { LogoCloud } from '@/components/sections/logo-cloud';
@@ -111,12 +106,11 @@ import { ContactCTA } from '@/components/sections/contact-cta';
 import { getHomeContent } from '@/content/home';
 
 export default async function HomePage({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
-  'use cache';
-  cacheLife({ revalidate: 1800, stale: 1800 });
+  const { locale } = await params;
   setRequestLocale(locale);
 
   const content = await getHomeContent(locale);

@@ -6,6 +6,7 @@ import importlib.util
 import json
 import os
 import shutil
+import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 from urllib.parse import urlsplit
@@ -62,13 +63,35 @@ def freeze(path, record):
             raise ValueError(f'Frozen input changed: {path.name}')
 
 
-def seed(project):
+def pixel_probe(path):
+    loader = """import {pathToFileURL} from 'node:url';
+      const p = await import(pathToFileURL(process.argv[1]));
+      process.stdout.write(p.measureSearchFocusPixels.toString());"""
+    return subprocess.check_output(['node', '--input-type=module', '-e', loader, str(path.resolve())], text=True)
+
+
+def apply_fixture_variant(project, variant):
+    if variant == 'original':
+        return
+    if variant != 'input-reset':
+        raise ValueError(f'Unknown project variant: {variant}')
+    with (project / 'src/site.css').open('ab') as style:
+        style.write((FIXTURE / 'input-reset.css').read_bytes())
+    page = project / 'src/pick.mjs'
+    body = page.read_text()
+    if body.count('</ul>') != 1:
+        raise ValueError('The reset fixture needs the inventory list.')
+    page.write_text(body.replace('</ul>', '</ul><label>Pick quantity <input name="pick-quantity" type="number"></label>'))
+
+
+def seed(project, variant='original'):
     (project / 'src').mkdir(parents=True)
     shutil.copyfile(FIXTURE / 'pick.mjs', project / 'src/pick.mjs')
     (project / 'src/site.css').write_bytes((driver.fixture.FIXTURES / 'site.css').read_bytes() +
                                           (FIXTURE / 'toolbar.css').read_bytes())
     shutil.copyfile(driver.fixture.FIXTURES / 'records.json', project / 'records.json')
     (project / 'PROJECT.md').write_text(PROJECT + '\n')
+    apply_fixture_variant(project, variant)
 
 
 class Toolbar(driver.fixture.Consumer):
@@ -136,10 +159,10 @@ class VisionSession(provider.Session):
 
 
 class SearchActor(editor.Actor):
-    def __init__(self, folder, skills, browser, model, arm, ledger, key):
+    def __init__(self, folder, skills, browser, model, arm, ledger, key, variant):
         self.dest, self.skills, self.case = folder, skills, 'search'
         self.project = folder / 'work'
-        seed(self.project)
+        seed(self.project, variant)
         self.app = Toolbar(self.project, self.project, browser)
         self.observer = SimpleNamespace(source=lambda: revision(self.project))
         self.edits = {Path(k).as_posix() for k in driver.sources(self.project)}
@@ -208,13 +231,14 @@ async def run(args):
     args.skills = args.skills.resolve()
     args.out = args.out.resolve()
     args.out.mkdir(parents=True, exist_ok=True)
-    inputs = [HERE / name for name in ('search-control-agent.py', 'search-control-method.md',
+    inputs = [HERE / name for name in ('search-control-agent.py', 'search-control-method.md', 'search-control-replay.py',
               'agent-browser.py', 'agent-benchmark.py', 'early-loop-agent.py', 'early-loop-provider.py',
               'openai-repair-browser.py', 'model-family-actor.py', 'model-family-provider.py',
               'model-family-prices.json', 'agent-fixtures/records.json', 'agent-fixtures/site.css')]
     inputs.extend(sorted(FIXTURE.iterdir()))
     freeze(args.out / 'registration.json', {'inputs': {p.relative_to(HERE).as_posix(): sha(p) for p in inputs},
-           'prompt': TASK, 'toolsSha256': wire.digest(wire.encoded(TOOLS)), 'guides': list(GUIDES),
+           'variant': args.variant, 'probeFileSha256': sha(args.probe),
+           'probeCallbackSha256': wire.digest(pixel_probe(args.probe)), 'prompt': TASK, 'toolsSha256': wire.digest(wire.encoded(TOOLS)), 'guides': list(GUIDES),
            'limits': {m: limits(m)._asdict() for m in CAPS}, 'ceilingUSD': CEILING, 'effort': 'low',
            'schedule': {arm: list(CAPS) for arm in ('A', 'B')}})
     pack = {p.relative_to(args.skills).as_posix(): sha(p) for p in sorted(args.skills.rglob('*'))
@@ -223,6 +247,8 @@ async def run(args):
     freeze(args.out / f'pack-{args.arm}.json', pack)
     if args.register_only:
         return
+    if any(not (args.out / f'pack-{arm}.json').is_file() for arm in ('A', 'B')):
+        raise ValueError('Register both installed packages before generating.')
     folders = {model: args.out / f'{args.arm}-{model}' for model in CAPS}
     if any(folder.exists() for folder in folders.values()):
         raise ValueError('An actor directory for this arm already exists. Preserve it and use a fresh study directory.')
@@ -237,7 +263,7 @@ async def run(args):
         async def cell(model):
             folder = folders[model]
             folder.mkdir()
-            subject = SearchActor(folder, args.skills, browser, model, args.arm, ledger, key)
+            subject = SearchActor(folder, args.skills, browser, model, args.arm, ledger, key, args.variant)
             stop = None
             try:
                 await subject.drive('implementation')
@@ -271,5 +297,7 @@ if __name__ == '__main__':
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--arm', choices=('A', 'B'), required=True)
     parser.add_argument('--chromium', type=Path, required=True)
+    parser.add_argument('--variant', choices=('original', 'input-reset'), default='original')
+    parser.add_argument('--probe', type=Path, default=HERE / 'browser-probes.mjs')
     parser.add_argument('--register-only', action='store_true', help='Freeze local inputs without model or browser calls.')
     asyncio.run(run(parser.parse_args()))

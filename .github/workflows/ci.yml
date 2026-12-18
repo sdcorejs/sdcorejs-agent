@@ -48,6 +48,13 @@ jobs:
           "$driver/node_modules/.bin/playwright-core" install --with-deps chromium
           chromium="$(node -e 'process.stdout.write(require(process.argv[1]).chromium.executablePath())' "$driver/node_modules/playwright-core")"
           printf 'SDCOREJS_PLAYWRIGHT_MODULE=%s/node_modules/playwright-core/index.mjs\nSDCOREJS_CHROMIUM_PATH=%s\n' "$driver" "$chromium" >> "$GITHUB_ENV"
+      - name: Verify Angular entity route entry in Chromium
+        working-directory: authoring/evals/detail-page
+        run: |
+          npm ci --no-audit --no-fund
+          export CHROME_BIN="$SDCOREJS_CHROMIUM_PATH"
+          node route-entry/verify.mjs
+          node --test route-entry/mutation.test.mjs route-entry/portal.test.mjs
       - name: Exercise UI acceptance and installed Angular Core consumers
         shell: bash
         run: |
@@ -196,6 +203,20 @@ jobs:
         working-directory: site
       - run: npm run check:links
         working-directory: site
+      - name: Check installation examples in both languages
+        working-directory: site
+        run: |
+          set -euo pipefail
+          driver="$RUNNER_TEMP/site-browser"
+          npm install --prefix "$driver" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          export SDCOREJS_PLAYWRIGHT_MODULE="$driver/node_modules/playwright-core/index.mjs"
+          export SDCOREJS_CHROMIUM_PATH="$(command -v google-chrome)"
+          node scripts/check-install.mjs "$RUNNER_TEMP/install-captures"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installation-examples
+          path: ${{ runner.temp }}/install-captures
+          if-no-files-found: error
 
   powershell:
     name: PowerShell Skill Check
@@ -229,11 +250,16 @@ jobs:
       - run: node --test test/e2e/visual-companion-runtime.test.mjs test/e2e/static-visual-composer.test.mjs
 
   release-preview:
-    name: Release preview (${{ matrix.os }})
+    name: Release preview (${{ matrix.os }}${{ matrix.suffix }})
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
+        node: ['24.15.0']
+        include:
+          - os: windows-latest
+            node: '26.13.0'
+            suffix: ', Node 26.13.0'
     runs-on: ${{ matrix.os }}
     steps:
       - name: Enable long paths before checkout
@@ -242,13 +268,80 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 24.15.0
+          node-version: ${{ matrix.node }}
           package-manager-cache: false
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - run: npm ci --ignore-scripts
       - run: npm run test:e2e:release
+      - name: Verify closed handles and receipt tampering on Windows
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Resolve DOS short names before the native writer verifies its root.
+          physical_temp="$(node -p 'require("node:fs").realpathSync.native(process.env.RUNNER_TEMP)')"
+          export TEMP="$physical_temp" TMP="$physical_temp"
+          title='Windows created-file receipts describe closed handles and still reject tampering'
+          node --test --test-reporter=tap --test-name-pattern="^${title}$" test/e2e/cleanup-engine.test.mjs \
+            | tr -d '\r' | tee "$RUNNER_TEMP/cleanup-receipt.tap"
+          # Node exits successfully for a skipped test or an unmatched filter.
+          grep -Fx "ok 1 - $title" "$RUNNER_TEMP/cleanup-receipt.tap"
+          grep -Fx '# skipped 0' "$RUNNER_TEMP/cleanup-receipt.tap"
+      - name: Check native worktree boundaries and recovery on Windows and macOS
+        if: runner.os != 'Linux' && matrix.node == '24.15.0'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            export TMPDIR="$(cd "$RUNNER_TEMP" && pwd -P)"
+          elif [[ "$RUNNER_OS" == Windows ]]; then
+            # The account's default temp path may contain a DOS short name.
+            physical_temp="$(node -p 'require("node:fs").realpathSync.native(process.env.RUNNER_TEMP)')"
+            export TEMP="$physical_temp" TMP="$physical_temp"
+          fi
+          node -e 'const t=require("node:os").tmpdir(); require("node:assert/strict").equal(t,require("node:fs").realpathSync.native(t))'
+          export SDCOREJS_CLEANUP_PYTHON="$(python -c 'import sys; print(sys.executable, end="")')"
+          node --test --test-reporter=tap test/e2e/cleanup-entrypoints.test.mjs test/e2e/cleanup-resources.test.mjs \
+            test/e2e/cleanup-post-merge.test.mjs test/e2e/cleanup-recovery.test.mjs | tee "$RUNNER_TEMP/cleanup-host.tap"
+          tr -d '\r' < "$RUNNER_TEMP/cleanup-host.tap" | grep -Fx '# skipped 0'
+      - name: Verify Cleanup on a private APFS fixture
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          # Avoid shared temporary ancestors. Keep the interpreter, helper and
+          # fixture inside the same private directory on this ephemeral runner.
+          # /private can carry BSD flags. Never change system metadata.
+          stat -f '%N %Sp %Sf' / /private /Users
+          ci_root="$(sudo mktemp -d /Users/sdcorejs-cleanup.XXXXXXXX)"
+          [[ "$ci_root" =~ ^/Users/sdcorejs-cleanup\.[a-zA-Z0-9]+$ ]]
+          test -d "$ci_root" && test ! -L "$ci_root"
+          sudo chown "$(id -u):$(id -g)" "$ci_root"
+          python3 -m venv --copies --without-pip "$ci_root/python"
+          export SDCOREJS_CLEANUP_PYTHON="$ci_root/python/bin/python3"
+          export SDCOREJS_CLEANUP_POSIX_FIXTURE_ROOT="$ci_root/fixtures"
+          mkdir "$SDCOREJS_CLEANUP_POSIX_FIXTURE_ROOT" "$ci_root/source"
+          git archive "$GITHUB_SHA" _refs test/e2e/cleanup-posix-native.test.mjs | tar -x -C "$ci_root/source"
+          cd "$ci_root/source"
+          stat -f '%N %Sp %Sf' "$ci_root" "$SDCOREJS_CLEANUP_PYTHON" _refs/cleanup/safe-file-operation.py
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { inspectCleanupPosixCapabilities } from './_refs/cleanup/posix-file-operation.mjs';
+          const result = await inspectCleanupPosixCapabilities({
+            root: process.env.SDCOREJS_CLEANUP_POSIX_FIXTURE_ROOT,
+            python: process.env.SDCOREJS_CLEANUP_PYTHON,
+          });
+          assert.equal(result.supported, true, JSON.stringify(result));
+          assert.equal(result.profile.filesystem, 'apfs');
+          console.log(result.profile.filesystem, result.profile.primitive);
+          NODE
+          node --test test/e2e/cleanup-posix-native.test.mjs
+      - name: Exercise the installed hook and standalone thumbnail loader on Windows
+        if: runner.os == 'Windows'
+        run: node --test test/e2e/mirror-refs-resolution.test.mjs test/e2e/design-thumbnails.test.mjs
       - name: Run the documented Product draft check in each install layout
         run: node --test --test-name-pattern="the Product entry example" test/e2e/product-task-breakdown-cli.test.mjs
       - name: Build and verify non-publishing preview

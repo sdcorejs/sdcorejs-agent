@@ -31,9 +31,9 @@ Generate and maintain **evergreen end-user feature references** for generated SD
 
 | Artifact | Question answered | Lifecycle |
 |---|---|---|
-| **`.sdcorejs/documentation/user-guides/<module>/<module>.md`** (this reference) | "<localized text>" | idempotent change-scoped artifact with current provenance |
+| **`.sdcorejs/documentation/user-guides/<module>/<module>.md`** (this reference) | "How do I use this module?" | idempotent change-scoped artifact with current provenance |
 | **Verified UI evidence** | "How were guide screenshots captured and verified?" | reuse the target runner; link evidence through `artifact_context` |
-| **`.sdcorejs/documentation/sdcorejs-user-guide.md`** (aggregate, Mode 2) | "<localized text>" | rebuilt from per-module guides on demand |
+| **`.sdcorejs/documentation/sdcorejs-user-guide.md`** (aggregate, Mode 2) | "Where do I find instructions for each module?" | rebuilt from per-module guides on demand |
 | `.sdcorejs/docs/<track>/*.md` (`auto-docs`) | "What durable decisions/evidence belong to this change?" | immutable change-scoped execution records |
 | `.sdcorejs/summary.md` (`sdcorejs-explore`) | "What IS this project" | one canonical project brief |
 
@@ -118,13 +118,13 @@ rg -n "sdPermission" <fe>/src/libs/<module>
 
 # Route declarations (covers flat routes.ts + nested *.routes.ts / *.routing.ts)
 artifact.read path match: <fe>/src/libs/<module>/**/{routes.ts,*.routes.ts,*.routing.ts}
-rg -rn "path:" <fe>/src/libs/<module>/
+rg -n "path:" <fe>/src/libs/<module>/
 ```
 
 **NestJS — routes & permissions:**
 ```bash
 # Module route prefix (RouterModule registration)
-rg -n "RouterModule\|path:" <be>/src/app.module.ts <be>/src/modules/<module>/<module>.module.ts
+rg -n "RouterModule|path:" <be>/src/app.module.ts <be>/src/modules/<module>/<module>.module.ts
 
 # BaseController inherited paths (auto-wired):
 #   POST /search | /paging
@@ -151,7 +151,7 @@ artifact.read extraction: field names + validation rules
 # Detect list / detail / create / update / custom-action screens
 artifact.read path match: <fe>/src/libs/<module>/features/<entity>/pages/*/
 # list.component.ts | detail.component.ts | create.component.ts | update.component.ts
-rg -n "openWorkflow\|openBulk\|openCustomAction\|SdActionButton" <fe>/src/libs/<module>
+rg -n "openWorkflow|openBulk|openCustomAction|SdActionButton" <fe>/src/libs/<module>
 ```
 
 ### 3. Render the selected profile in the existing guide unit
@@ -485,7 +485,7 @@ must not create approval itself.
 - Start or modify the target app runtime unless the user explicitly asked for
   that exact action.
 - Write any artifact into the `sdcorejs-agent` repo (the agent repo holds skills, not project content).
-- Invent routes, permissions, or field names not found in the harvest — prefer "<localized text>" over fabrication.
+- Invent routes, permissions, or field names not found in the harvest — prefer "not found in the inspected source" over fabrication.
 - Force CRUD/screens onto a role, task, state, journey or API-only scope, or
   include framework inventories in an end-user guide.
 
@@ -627,7 +627,7 @@ never pass.
 
 When invoked from `sdcorejs-ship`, rebuild only under the Mode 2 trigger above.
 Ask before running an export command (a ship may not need DOCX/PDF):
-> "<localized text>"
+> "Would you like a DOCX or PDF export of the aggregate guide?"
 
 When explicitly triggered manually for export, that request supplies export
 approval. Aggregate rebuild and export remain separate results.

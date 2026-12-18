@@ -193,3 +193,12 @@ test('only known invocations, identified plan steps and verified passes can auth
     })),
   ]) assert.equal(evaluateSimplifyContract(contract(input)).write_authorized, false);
 });
+
+test('published Simplify guidance only authorizes apply with a runnable oracle', async () => {
+  const { readFile } = await import('node:fs/promises');
+  for (const relative of ['skills/shared/workflow/simplify.md', '_refs/simplify/verification.md']) {
+    const text = await readFile(new URL('../../' + relative, import.meta.url), 'utf8');
+    assert.doesNotMatch(text, /separate explicit override|explicit override lacks a complete behavior oracle/i);
+    assert.match(text, /no (?:suitable )?runnable behavior oracle exists, (?:stay|remain) in analyze-only/i);
+  }
+});

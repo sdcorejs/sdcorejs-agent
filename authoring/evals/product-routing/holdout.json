@@ -1,0 +1,10 @@
+[
+  {"id":"H1en","language":"en","text":"The stand-up starts in fifteen minutes. Could you take care of BOX-71 for me?","expected":["clarify"]},
+  {"id":"H1vi","language":"vi","text":"Mười lăm phút nữa họp nhóm rồi. Bạn lo giúp mình việc BOX-71 nhé?","expected":["clarify"]},
+  {"id":"H2en","language":"en","text":"Please give support a two-sentence recap here from this ticket text: an invoice export shows a duplicate row when retried; the fix is in staging and QA will check it tomorrow.","expected":["summary"]},
+  {"id":"H2vi","language":"vi","text":"Tóm tắt trong khung chat này thành hai câu cho bên hỗ trợ nhé. Nội dung ticket: khi thử lại, bản xuất hóa đơn bị trùng một dòng; bản sửa đã lên staging, ngày mai QA sẽ kiểm tra.","expected":["summary"]},
+  {"id":"H3en","language":"en","text":"We saved a copy of INV-42 yesterday. Compare that copy with the issue as it stands today and show me what changed.","expected":["refresh"]},
+  {"id":"H3vi","language":"vi","text":"Hôm qua nhóm đã lưu một bản của INV-42. Đối chiếu bản đã lưu với ticket hiện tại rồi cho mình xem những chỗ đã thay đổi.","expected":["refresh"]},
+  {"id":"H4en","language":"en","text":"Planning starts at noon. Break the approved change for recurring invoices into estimated work for backend and QA, with dependencies. Keep the proposal here for now.","expected":["task"]},
+  {"id":"H4vi","language":"vi","text":"Trưa nay là buổi lập kế hoạch. Chia thay đổi đã duyệt về hóa đơn định kỳ thành đầu việc cho backend và QA, kèm ước lượng và phụ thuộc. Trước mắt cho mình xem đề xuất trong chat.","expected":["task"]}
+]

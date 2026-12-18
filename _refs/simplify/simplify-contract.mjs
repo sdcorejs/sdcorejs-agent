@@ -1,3 +1,4 @@
+import { coversUiPaths, uiOpportunities, uiReuseOutcome, validUiCapabilities } from '../shared/ui-reuse-policy.mjs';
 import { normalizeRepositoryPath, pathMatches } from '../orchestration/execution-contract.mjs';
 import { validHunk, containsHunk } from './scope-evidence.mjs';
 
@@ -147,6 +148,10 @@ export function evaluateSimplifyContract(contract) {
     blockers.push('analyze mode must remain read-only');
   }
   let applyResult = 'unchanged';
+  const capabilities = contract?.ui_capabilities;
+  if ((capabilities !== undefined || contract?.ui_reuse !== undefined) && !validUiCapabilities(capabilities)) {
+    blockers.push('invalid UI capability scope');
+  }
   if (apply) {
     if (contract?.baseline?.result !== 'PASSED') {
       blockers.push('apply mode requires a green baseline');
@@ -224,6 +229,10 @@ export function evaluateSimplifyContract(contract) {
     )) {
       blockers.push('rerun the same behavior assertion and record its passing test ID or matching caller probe');
     }
+    if (capabilities !== undefined && written.size &&
+        (uiReuseOutcome(capabilities, contract.ui_reuse) !== 'pass' || !coversUiPaths(capabilities, [...written]))) {
+      blockers.push('compare UI choices and preserve interaction behavior before applying');
+    }
   }
   if (contract?.public_behavior_change === true) {
     blockers.push('public behavior change requires spec/plan revision');
@@ -246,6 +255,7 @@ export function evaluateSimplifyContract(contract) {
       contract?.artifact_identity?.owner_repository_id ?? null,
     source_revision: contract?.source_revision ?? null,
     passes_used: passes.length,
+    ...(capabilities && { ui_opportunities: uiOpportunities(capabilities) }),
     blockers,
   };
 }

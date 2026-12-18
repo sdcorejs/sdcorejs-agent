@@ -90,7 +90,7 @@ For UI-affecting work, the final response must also include the concise
 sections named `Core reuse summary` and `UI check`, as defined in
 `_refs/angular/write-code/input-analysis.md`.
 
-#### MANDATORY FINISH GATE (always — standalone trigger OR full SDLC flow)
+#### MANDATORY FINISH GATE (always — standalone trigger OR full ADLC flow)
 
 Apply `_refs/shared/finish-gate.md` after every code-generation run, including
 standalone requests. First resolve existing session authority and saved choices;
@@ -123,7 +123,7 @@ by this approval gate.
 8. `_refs/orchestration/tail/auto-docs.md` *(always)* - change-scoped execution record written to `<target>/.sdcorejs/docs/angular/`
 9. *(if User guide approved)* `sdcorejs-documentation (write-user-guide mode)` - create/update the touched module's `.sdcorejs/documentation/user-guides/<module>/<module>.md` only when approved by the documentation gate or explicitly requested. Per-module incremental; after all module updates, the aggregate rebuilds exactly once when a guide changed, when explicitly requested, or when stale inside approved scope.
 10. `_refs/orchestration/tail/auto-task-tracker.md` *(only when the sequential workflow or integration owner is authorized to update the shared backlog)* - reconcile durable follow-up work; never mirror live progress
-11. `sdcorejs-explore (memories-readonly)` - only if durable knowledge surfaced; persistence requires action-specific write authority
+11. `sdcorejs-explore (memories-write-approved)` for guarded capture under `_refs/shared/explore-memory-actions.md`
 12. `sdcorejs-ship (verify-before-done mode)` *(always)* - BLOCK "done" until acceptance criteria from the selected scope are verified or explicitly deferred
 13. `sdcorejs-ship (branch-ready mode)` *(always)* - final read-only branch-ready gate over the final diff before any Git artifact handoff. No writes after branch-ready unless branch-ready is run again.
 

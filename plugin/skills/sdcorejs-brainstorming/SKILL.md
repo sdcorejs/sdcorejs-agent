@@ -1,7 +1,9 @@
 ---
 name: sdcorejs-brainstorming
-description: Discovery and requirement-confirmation gate before spec. Use for open-ended ideas, compare approaches, missing blockers, or CRUD/entity/screen/module/backend/site/AI-agent/test/product/design/doc/workflow requests across Angular, NestJS, Next.js, React, Node, fullstack, AI-agent, documentation, workflow, test, product, design, and generic/general tracks. Detects track/profile, explores only when unsettled, then confirms minimum inputs for spec. Runtime-localized.
+description: Compare approaches before spec for new or open-ended ideas, missing inputs or blockers in Angular, NestJS, Next.js, React, Node, fullstack, AI-agent, documentation, workflow, test, product or design.
 allowed-tools: AskUserQuestion, Bash, Glob, Grep, Read, WebFetch
+metadata:
+  author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---
 
 <!-- claude-adapter: generated from required-actions; do not edit mirror by hand -->
@@ -10,6 +12,16 @@ allowed-tools: AskUserQuestion, Bash, Glob, Grep, Read, WebFetch
 
 
 # 01 - Brainstorming
+
+## Worked example
+
+**Request** — “Let account owners export reports. We have not decided who can see private rows.”
+
+**Expected response** — Ask “Should exports contain only rows the caller may view today?” Compare a synchronous download with a background job once scope and expected volume are known. Confirm visibility, expiry and a denied-user example before drafting requirements.
+
+### Troubleshooting
+
+If a ticket conflicts with the current access policy, cite both rules, name the affected rows and ask the policy owner to resolve the difference. If the ticket cannot be read, request a sanitized excerpt. Keep the decision open until confirmed.
 
 
 ## Shared Protocols
@@ -31,6 +43,13 @@ Turn a request into a confirmed requirement contract. This skill now owns both j
 2. Confirm the blocking inputs needed before `sdcorejs-spec`.
 
 Output dialogue only. Do not write specs, plans, or code here.
+
+For UI decisions, check project capabilities and comparable tasks through
+`../../_refs/shared/ui-reuse.md` before asking a question or proposing custom work.
+
+For example, if a compact toolbar omits a frequent command, compare
+its peer first. Ask about usage frequency only if the answer changes
+which commands stay visible and existing evidence cannot resolve it.
 
 For an unsettled UI question, use `../../_refs/design/uiux/index.md` to select only
 the relevant surface and topic; compare current UI evidence and candidate
@@ -72,10 +91,7 @@ permission to write `.sdcorejs/summary.md`. Never use `summary-refresh` from
 brainstorming unless the user explicitly approves a context write and the
 authoring-repo guard says the target can be written.
 
-```bash
-TARGET_ROOT=$(git rev-parse --show-toplevel)
-cd "$TARGET_ROOT"
-```
+Use `git rev-parse --show-toplevel` to identify the repository. Compare the result with the requested project before using it as the working directory. If the command fails, request the project root instead of assuming the current directory.
 
 If multiple app roots exist, ask the user which root to target with a numbered
 list and short aliases from `../../_refs/shared/user-choice-prompt.md`. If no known
@@ -191,11 +207,11 @@ Read only what changes the questions:
 
 - Directly related `.sdcorejs/docs/<track>/*.md`, selected by request scope and
   artifact metadata rather than recency alone.
-- `.sdcorejs/memories/<track>/*.md` frontmatter; load relevant bodies only.
+- Apply `../../_refs/shared/project-context.md#selective-memory-retrieval` once.
 - Related approved spec/plan frontmatter selected in order by the same
   `contract_id`, `change_ref`, `supersedes` relationship, requirement, exact
   module, or explicit user selection. Recency only breaks a relationship tie.
-- For angular / nestjs / nextjs / ai-agent: `../../_refs/sdlc/<track>.md`.
+- For angular / nestjs / nextjs / ai-agent: `../../_refs/adlc/<track>.md`.
 - For test: `../../_refs/shared/testing-philosophy.md`, then the target stack test ref when known.
 - For product: product ledgers related to the exact requirement or module.
 - `package.json`, lockfiles, and workspace config only enough to identify
@@ -234,11 +250,11 @@ visual threads need no new comparison. One requested layout gets one preview;
 business blockers still come before option selection.
 
 Before presenting or settling an open decision, apply
-`../../_refs/sdlc/visual-offer-policy.md`. Assess actual alternatives and visual
+`../../_refs/adlc/visual-offer-policy.md`. Assess actual alternatives and visual
 benefit, then invite just in time before choosing a direction. Direct preview
 requests already establish intent. Preserve scoped `visual_companion` state
 through handoffs; a skill or phase change does not reset a decline or pending
-invitation. Load the detailed `../../_refs/sdlc/visual-companion.md` only to prepare
+invitation. Load the detailed `../../_refs/adlc/visual-companion.md` only to prepare
 an accepted/requested surface or its missing runtime consent.
 
 The visual companion remains an optional decision aid. Conversation feedback
@@ -443,8 +459,8 @@ or embedding source artifact bodies:
   redaction status
 
 ## Cross-references
-- `../../_refs/sdlc/<track>.md` - angular / nestjs / nextjs discovery, spec, and plan patterns
+- `../../_refs/adlc/<track>.md` - angular / nestjs / nextjs discovery, spec, and plan patterns
 - `../../_refs/shared/testing-philosophy.md` - test-track principles
 - `sdcorejs-product` - product ledger and traceability review
 - `sdcorejs-spec` - writes and reviews the spec gate
-- `sdcorejs-explore (memories mode)` - durable project preferences
+- `sdcorejs-explore (memories-read)` - shared project knowledge

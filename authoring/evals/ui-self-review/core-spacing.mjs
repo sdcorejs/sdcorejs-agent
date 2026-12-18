@@ -1,10 +1,7 @@
 import assert from 'node:assert/strict';
-import { readFile, writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-
-const contract = await readFile(new URL('../../../_refs/angular/templates/example-product.md', import.meta.url), 'utf8');
-const fieldLimit = field => Number(contract.match(new RegExp(`\\[model\\]="entity\\.${field}"[^>]*maxlength="(\\d+)"`))[1]);
-const limits = { code: fieldLimit('code'), name: fieldLimit('name') };
+import limits from './product-field-limits.json' with { type: 'json' };
 
 export async function measureSpacing(page, route, variant, output) {
   const catalog = route === '/catalog';

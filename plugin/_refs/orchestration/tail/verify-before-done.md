@@ -34,6 +34,10 @@ the acceptance scope.
 Read `_refs/shared/validation-map.md`. For plan-backed acceptance, call
 `evaluateValidationEvidence` from `_refs/shared/validation-map.mjs` with the
 approved map, exact coverage projection, actual evidence, and current state.
+For a governed feature, also require current `checkBehaviorEvidence` from
+`_refs/adlc/workflow.mjs` per `_refs/adlc/lifecycle.md`, including direct
+handoffs. Reuse matching test evidence or check the same inputs plus the
+behavior map. A missing case or a false positive blocks readiness.
 Read `_refs/shared/convergence-contract.md` and use its executable evaluator;
 verification is not complete until delivery convergence is current.
 
@@ -262,8 +266,11 @@ Assemble the canonical mode input from approved intent/spec/architecture/plan,
 `execution_context.convergence_trace`, the validation map, current
 `test_evidence.convergence_evidence_refs`, review architecture/convention
 findings, required ledgers, source/module/pin identity, lifecycle writes, and
-artifact closure. Call `evaluateConvergence`; do not reconstruct its rules.
-Preserve its compact result as `ship_context.convergence_result`. `BLOCKED`,
+artifact closure. Run `node _refs/harness/check.mjs convergence --input convergence.json`
+with that evidence to call `evaluateConvergence`.
+Preserve its compact result as `ship_context.convergence_result`. After a fresh
+`CONVERGED` result, run the `convergence-receipt` operation on the same input and
+pass its JSON output as `ship_context.convergence_receipt`. `BLOCKED`,
 `DEFERRED`, `fresh: false`, missing input, or a later write blocks readiness.
 
 ## Step 6 - Failure Handoff

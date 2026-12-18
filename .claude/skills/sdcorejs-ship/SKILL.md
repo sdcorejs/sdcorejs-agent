@@ -1,7 +1,9 @@
 ---
 name: sdcorejs-ship
-description: Final delivery and dependency-update gate. Use for verify-before-done, branch readiness, ready-to-merge, ship/push/release/tag, update dependencies, update package, bump package, npm outdated, audit fix, or consistency checks before handoff. Owns verify-before-done, branch-ready, ship, dependency-update, and release-ready modes; delegates git artifacts to sdcorejs-git. Applies to all tracks and this repo. Runtime-localized.
+description: Check consistency before delivery. Use for verify-before-done, branch-ready, ship, push, merge, release or tag readiness, dependency updates, npm outdated and audit fix. Route Git to sdcorejs-git.
 allowed-tools: AskUserQuestion, Bash, Edit, Glob, Grep, Read, Write
+metadata:
+  author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---
 
 <!-- claude-adapter: generated from required-actions; do not edit mirror by hand -->
@@ -10,18 +12,24 @@ allowed-tools: AskUserQuestion, Bash, Edit, Glob, Grep, Read, Write
 
 
 # Ship
-Read `../../_refs/shared/git-disposition.md` and `../../_refs/shared/session-authority.md`
-before artifact handoff. Keep acceptance disposition separate from hygiene.
+
+## Worked example
+
+**Request** — “Is the current billing change ready for delivery? Do not publish it.”
+
+**Expected response** — Resolve the requested readiness mode. Compare the approved scope, current diff and test evidence. Report a blocking permission failure separately from an optional style note. State the missing check and its owner. A readiness assessment creates no Git artifact.
+
+### Troubleshooting
+
+If the receipt covers an earlier revision, invalidate the affected result and rerun the scoped check when authorized. Otherwise leave readiness open. If verification changes a tracked file, recheck the diff and repeat the final read-only assessment.
+Read `../../_refs/shared/git-disposition.md` and `../../_refs/shared/session-authority.md` before artifact handoff. Keep acceptance disposition separate from hygiene.
 At completion/merge boundaries, run `sdcorejs-cleanup (lifecycle-assess)` before handoff: present its `offer` once, pass every authorized ID to the post-merge owner under the existing grant, and copy its result unchanged into `resource_cleanup_context` with exact status fields.
+For a GitLab task, call `recoverGitLabMerges` in `../../_refs/cleanup/resource-lifecycle.mjs` with the current provider observation and the shared owner handoff. Record the assessment ID or the exact pending reason for each repository.
+
 ## Purpose And Boundary
 
-Own the final delivery readiness boundary: prove the work satisfies the right
-contract, prove the branch hygiene evidence is current, and then hand off to
-artifact workflows only when the user explicitly asks for them.
-
-`sdcorejs-ship` decides readiness. `sdcorejs-git` creates Git artifacts only
-after current ship and branch-ready evidence exists and the user explicitly asks
-for commit, PR, push, changelog, tag, or release artifacts.
+`sdcorejs-ship` decides readiness by verifying the agreed contract and current branch hygiene.
+`sdcorejs-git` creates Git artifacts only after current ship and branch-ready evidence exists and the user explicitly asks for commit, PR, push, changelog, tag, or release artifacts.
 
 `sdcorejs-ship` is responsible for:
 
@@ -36,10 +44,8 @@ for commit, PR, push, changelog, tag, or release artifacts.
 
 `sdcorejs-ship` is not responsible for:
 
-- committing changes, creating PRs, pushing branches, tagging releases,
-  publishing packages, or creating release artifacts directly;
-- patching review/debug/test failures from read-only verify or branch-ready
-  gates;
+- committing changes, creating PRs, pushing branches, tagging releases, publishing packages, or creating release artifacts directly.
+- patching review/debug/test failures from read-only verify or branch-ready gates.
 - silently installing tools or downloading probe tools;
 - bypassing `sdcorejs-review`, `sdcorejs-test`, `sdcorejs-debug`,
   `sdcorejs-repair-loop`, `sdcorejs-git`, or `sdcorejs-explore`.
@@ -49,32 +55,28 @@ Read `../../_refs/shared/runtime-protocols.md` and
 `../../_refs/shared/artifact-lifecycle.md`; consume and pass through the current
 change's `artifact_context`. For production/release claims, also load
 `../../_refs/shared/ship-readiness-contract.mjs`; it consumes the common approved
-artifact, repository, source revision map, and evidence identities. Redact
-suspected secrets before printing evidence. Read
+artifact, repository, source revision map, and evidence identities. Redact suspected secrets before printing evidence. Read
 `../../_refs/shared/decision-coverage.md`, preserve `decision_coverage` and
 `goal_backward_review`, and block readiness when either reports an uncovered
-record, invariant evidence gap, or unresolved critique blocker.
-Preserve `architecture_context` and the exact `architecture_gate`. For required
-architecture, verify the immutable spec -> architecture -> plan graph and
-current `INV-*` conformance; missing/stale/mutated architecture or mismatched
-path/hash/reference blocks readiness. A concrete not-applicable gate retains
+record, invariant evidence gap, or unresolved critique blocker. Preserve `architecture_context` and the exact `architecture_gate`. For required architecture, verify the immutable spec -> architecture -> plan graph and
+current `INV-*` conformance; missing/stale/mutated architecture or mismatched path/hash/reference blocks readiness. A concrete not-applicable gate retains
 `architecture_context: null` and must not be upgraded to PASS by inference.
-Read `../../_refs/shared/validation-map.md` for approved evidence and `../../_refs/shared/convergence-contract.mjs` for the receipt sealed in verify-before-done and checked against the current change/mode and identity in branch-ready. For UI impact, apply `../../_refs/shared/ui-self-review.md` to the final diff in both modes, including direct Ship with an older or absent validation map.
+Read `../../_refs/shared/validation-map.md` for approved evidence and `../../_refs/shared/convergence-contract.md` for the CLI input and receipt sealed in verify-before-done and checked against the current change/mode and identity in branch-ready. For UI impact, apply `../../_refs/shared/ui-self-review.md` to the final diff in both modes, including direct Ship with an older or absent validation map. Refresh `ui_capabilities` per `../../_refs/shared/ui-reuse.md` and reconcile control choices, exceptions and advice.
+After a menu replacement, keep a missing required keyboard check open even if the build passes. Optional spacing advice alone does not block delivery.
+
 ## Mode Selection
 
 | Mode | Trigger examples | Output |
 |---|---|---|
 | `verify-before-done` | "verify", "verify acceptance", "is this done", "final gate" | verification report plus `ship_context` |
 | `branch-ready` | "ready to merge", "branch ready", "check before PR", "ready to ship" | final read-only hygiene report plus `ship_context` |
-| `ship` | "ship", "push it", "ready to merge", "create PR", "release" | write-producing tail steps, verification, final branch-ready, optional git handoff |
+| `ship` | "ship", "push it", "create PR", "release" | write-producing tail steps, verification, final branch-ready, optional git handoff |
 | `dependency-update` | "update dependencies", "update package", "bump <pkg>", "outdated", "audit fix" | protected-branch-safe dependency workflow plus regression evidence |
 | `release-ready` | "release readiness", "prepare tag", "publish", "next tag" | release ledger, risk notes, final readiness verdict |
 
-If the user asks only for an artifact-only commit, PR, changelog, or release
-notes action, route to `sdcorejs-git`; that skill still rejects missing or stale
-ship evidence before creating delivery artifacts. If the prompt asks whether
-work is ready, should be pushed, can be merged, can be released, or is safe to
-ship, stay in `sdcorejs-ship`.
+If the user asks only for an artifact-only commit, PR, tag, changelog, or release notes action, route to `sdcorejs-git`; that skill still rejects missing or stale
+ship evidence before creating delivery artifacts. If the prompt asks whether work is ready, should be pushed, can be merged, can be released, or is safe to
+ship, stay in `sdcorejs-ship`. A bare "ready to merge" selects only read-only `branch-ready`.
 ## Verification Mode Classification
 
 Classify `verification_mode` before selecting commands or criteria:
@@ -135,8 +137,7 @@ Rules:
 
 ## Evidence And Command Discipline
 
-Discover verification commands from package manager, lockfiles, workspace
-configuration, package.json scripts, project config, original failing command,
+Discover verification commands from package manager, lockfiles, workspace configuration, package.json scripts, project config, original failing command,
 `test_context`, `debug_context`, `review_context`, `repair_source`, selected
 acceptance criteria, and repo docs.
 
@@ -213,18 +214,14 @@ repair_source:
 
 Do not patch source directly inside `verify-before-done`.
 
-For tracked delivery, apply `../../_refs/shared/governed-delivery.md`: require current
-source, resolved conflicts and canonical AC evidence; preserve MANUAL/deferred
-outcomes and behavioral E2E exception reasons. Product verifies authorized tracker
-sync/readback separately. Re-run branch-ready after any subsequent artifact write.
+For tracked delivery, apply `../../_refs/shared/governed-delivery.md`: require current source, resolved conflicts and canonical AC evidence; preserve MANUAL/deferred
+outcomes and behavioral E2E exception reasons. Product verifies authorized tracker sync/readback separately. Re-run branch-ready after any subsequent artifact write.
 
 ## Mode: branch-ready
 
 Read `../../_refs/orchestration/tail/branch-ready.md` completely, then run its read-only hygiene checks.
 
-Branch-ready is the final read-only gate immediately before `sdcorejs-git`
-creates commit, PR, push, tag, or release artifacts. No writes after
-branch-ready unless branch-ready is run again.
+Branch-ready is the final read-only gate immediately before `sdcorejs-git` creates commit, PR, push, tag, or release artifacts. No writes after branch-ready unless branch-ready is run again.
 
 Rules:
 
@@ -241,7 +238,7 @@ Rules:
 
 ## Mode: ship
 
-Use for "done, ship it", "push it", "ready to merge", "create PR", or release
+Use for "done, ship it", "push it", "create PR", or release
 requests.
 
 Preferred order:
@@ -330,7 +327,7 @@ Rules:
 
 ## Mode: release-ready
 
-Use for release, tag, publish, version, or "next tag" requests.
+Use for release, tag or publication readiness, version preparation, or "next tag" requests. Git owns creating and pushing a tag.
 
 Collect the complete `release_evidence` schema from
 `../../_refs/orchestration/tail/ship-context.md`. Evaluate `ready_to_ship`,
@@ -451,8 +448,8 @@ Rules:
 - `dependency-update` mode may edit package manifests and lockfiles only after
   branch/protected-branch safety and explicit update scope are clear.
 - `release-ready` mode may prepare changelog or release notes only when
-  selected/approved, but must not tag, push, publish, or bump versions without
-  explicit approval.
+  selected/approved. Hand explicitly requested tag creation or tag push to
+  `sdcorejs-git (tag mode)` after current release and branch-ready checks.
 - Do not commit or create PRs from `sdcorejs-ship`.
 
 ## ship_context Output

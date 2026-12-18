@@ -54,13 +54,13 @@ function table(c,l,{select=false,footer=false}={}){
 // The toolbar is marked so collection states can keep it while the data regions hide.
 function search(l,{hidden=false}={}){return `<div class="pp-toolbar" data-preview-toolbar${hidden?' hidden':''}><label>${e(l.search)}<span class="pp-search-field">${icon('search')}<input type="search" data-preview-search autocomplete="off"></span></label></div>`;}
 function fields(c,l,indices=c.fields.map((_,i)=>i)){return `<div class="pp-fields">${indices.map(i=>`<label>${e(c.fields[i])}<input value="${e(c.rows[0]?.[i]??l.sample_value)}" autocomplete="off"></label>`).join('')}</div>`;}
-function details(c,l,{tabs=false,sectioned=false}={}){
+function details(c,l,{tabs=false,sectioned=false,showTitle=true}={}){
   const roles=c.column_roles??[];
   const entry=i=>c.rows[0]?.[i]===undefined?e(l.sample_value):value(c,c.rows[0][i],i);
   const definition=`<dl class="pp-dl">${c.fields.map((field,i)=>`<dt>${e(field)}</dt><dd data-record-value="${i}"${c.rows[0]?.[i]===undefined?'':roleClass(roles[i])}>${entry(i)}</dd>`).join('')}</dl>`;
   // Details describe one record; the list of records is never repeated here.
   const panels=tabs?`<div class="pp-tabs" role="group" aria-label="${e(l.details)}">${c.tabs.map((tab,i)=>button(tab,`data-preview-tab="${i}" aria-pressed="${i===0}"`)).join('')}</div>${c.tabs.map((tab,i)=>`<section class="pp-stack" data-tab-panel="${i}" ${i?'hidden':''}><h4>${e(tab)}</h4>${i===0?definition:''}${notes(c.sections.filter((_,j)=>Math.min(j,c.tabs.length-1)===i))}</section>`).join('')}`:definition;
-  return `<div class="pp-stack"><h3 data-detail-title>${e(c.rows[0]?.[1]??c.title)}</h3>${panels}${sectioned?notes(c.sections):''}</div>`;
+  return `<div class="pp-stack">${showTitle?`<h3 data-detail-title>${e(c.rows[0]?.[1]??c.title)}</h3>`:''}${panels}${sectioned?notes(c.sections):''}</div>`;
 }
 function hierarchyChoice(h,node,column){const checked=h.selected.some(s=>s.node_id===node.id&&s.column_id===column.id);return `<label class="pp-choice"><input type="checkbox" data-node-id="${e(node.id)}" data-column-id="${e(column.id)}" aria-label="${e(node.label+': '+column.label)}"${checked?' checked':''}>${e(column.label)}</label>`;}
 function tree(c,l,select){
@@ -82,7 +82,7 @@ function form(c,l,variant){
   return `<section class="pp-form ${variant}">${variant==='sections'?grouped:`<div class="pp-card">${fields(c,l)}</div>`}${variant==='line-items'?`<section class="pp-card pp-stack"><h3>${e(l.section)}</h3>${table(c,l)}</section>`:''}${actions(c,l)}</section>`;
 }
 // Next is the single primary until the last step; there the submit action takes it and Next hides.
-function wizard(c,l,variant){const last=c.steps.length===1;return `<div class="pp-wizard ${variant}"><ol class="pp-steps">${c.steps.map((s,i)=>`<li>${button(`${i+1}. ${s}`,`data-preview-step="${i}" ${i===0?'aria-current="step"':''}`)}</li>`).join('')}</ol><div class="pp-form">${c.steps.map((s,i)=>`<section class="pp-card pp-stack" data-step-panel="${i}" ${i?'hidden':''}><h3>${e(s)}</h3>${i===0?fields(c,l)+notes(c.sections):details(c,l)}</section>`).join('')}<footer class="pp-actions">${button(l.back,'data-step-back disabled')}${button(l.next,last?'data-step-next disabled hidden':'data-step-next',!last)}${button(c.primary_action,'data-preview-action data-step-submit',last)}</footer></div></div>`;}
+function wizard(c,l,variant){const last=c.steps.length===1;return `<div class="pp-wizard ${variant}"><ol class="pp-steps">${c.steps.map((s,i)=>`<li>${button(`${i+1}. ${s}`,`data-preview-step="${i}" ${i===0?'aria-current="step"':''}`)}</li>`).join('')}</ol><div class="pp-form">${c.steps.map((s,i)=>`<section class="pp-card pp-stack" data-step-panel="${i}" ${i?'hidden':''}><h3>${e(s)}</h3>${i===0?fields(c,l)+notes(c.sections):details(c,l,{showTitle:false})}</section>`).join('')}<footer class="pp-actions">${button(l.back,'data-step-back disabled')}${button(l.next,last?'data-step-next disabled hidden':'data-step-next',!last)}${button(c.primary_action,'data-preview-action data-step-submit',last)}</footer></div></div>`;}
 const helpers={button,metrics,sections,sectionBody,table,search,fields,icon,notes,value,roleClass};
 function operational(p){const {content:c,labels:l,variant:v,pattern_id:id}=p;
   const expanded=renderExpandedOperational(p,helpers);

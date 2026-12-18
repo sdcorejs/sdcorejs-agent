@@ -15,6 +15,7 @@ const OPTIONAL_FEATURES = new Set([
   'permission',
   'tenant',
   'department',
+  'sample-entities',
   'seed-data',
   'extra-screens',
 ]);

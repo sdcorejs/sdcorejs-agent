@@ -1,14 +1,25 @@
 ---
 name: sdcorejs-git
-description: Git artifact workflow. Use for commit/save changes, create PR, push verified branch, changelog, release notes, diff since tag, or PR text. An explicit worktree request is a compatibility handoff to the orchestration workspace-isolation contract, not a Git artifact mode. Do not use for readiness/ship gates; use sdcorejs-ship first. Runtime-localized.
+description: Git artifact workflow. Use for commit/save changes, create PR, push verified branch, create or push a Git tag, changelog, release notes, diff since tag, or PR text. An explicit worktree request is a compatibility handoff to the orchestration workspace-isolation contract, not a Git artifact mode. Do not use for readiness/ship gates; use sdcorejs-ship first. Runtime-localized.
 required-actions: artifact.read, artifact.write, context.pass, verification.run, user.choose, user.approve
 ---
 
 # Git
 
-Read `_refs/shared/git-disposition.md` and `_refs/shared/session-authority.md`
-before artifact handoff. Keep acceptance disposition separate from hygiene.
+## Worked example
+
+**Request** — “Commit the verified invoice fix only. Keep my unrelated drafts local.”
+
+**Expected response** — Check the repository, branch and matching ship receipt. Compare the authorized path list with the worktree and index. If only the approved fix and required artifacts are ready, inspect their exact staged diff, create the scoped commit and report its ID. Leave push and publication untouched.
+
+### Troubleshooting
+
+If an unrelated file is already staged, pause and identify the conflict. Preserve the index and ask how to isolate the changes. If the revision moved, obtain renewed verification before creating the artifact.
+
+Read `_refs/shared/git-disposition.md` and `_refs/shared/session-authority.md` before artifact handoff. Keep acceptance disposition separate from hygiene.
 After Git artifacts or observed merge, invoke read-only `sdcorejs-cleanup (lifecycle-assess)`; carry its pending-merge/verified assessment without new Git authority.
+
+For GitLab, route a merge response or later observation through `recoverGitLabMerges` in `_refs/cleanup/resource-lifecycle.mjs`. Reload the MR, pipeline and target before assessment, including after a timeout. A remote merge fires no local Git hook.
 
 ## Purpose
 
@@ -18,12 +29,12 @@ One skill for Git artifacts:
 - push a verified branch
 - open or update a pull request
 - write release notes or CHANGELOG entries
+- create a local tag or publish one explicitly selected tag
 
 Readiness and final delivery gates live in `sdcorejs-ship`.
 
 `sdcorejs-git` creates artifacts only. It is not the readiness gate, it must not
-repair source files, and it must not create commits, pushes, or PRs as a
-substitute for verification.
+repair source files, and it must not create commits, pushes, or PRs as a substitute for verification.
 
 ## Shared Protocols
 
@@ -38,35 +49,29 @@ submodules, load `_refs/shared/git-closure-contract.mjs`; it verifies approved a
 |---|---|---|
 | `commit` | "commit", "commit changes", "save changes" | one scoped Conventional Commit |
 | `pr` | "create PR", "open PR", "gh pr create", "PR text" | pushed current branch plus PR URL or local PR draft |
+| `tag` | "create a tag", "tag this commit", "push tag v1.4.0 to origin" | requested local ref or one verified remote tag |
 | `changelog` | "write changelog", "update CHANGELOG", "release notes", "what changed since vX.Y.Z" | Keep a Changelog entry plus semver recommendation |
 
 If multiple modes match, choose the narrowest explicit artifact request:
-`commit`, `pr`, and `changelog` are artifact modes; readiness,
+`commit`, `pr`, `changelog`, and `tag` are artifact modes; readiness,
 delivery, dependency updates, release readiness, and "is this ready" belong to
 `sdcorejs-ship`.
 
-An explicit worktree/isolation request is not an artifact mode. Forward it to
-the canonical `workspace.isolate` owner in
+An explicit worktree/isolation request is not an artifact mode. Forward it to the canonical `workspace.isolate` owner in
 `_refs/orchestration/workspace-isolation.md`, then return the resulting
-workspace identity to the execution caller. Do not perform commit, PR, push, or
-changelog work during that handoff.
+workspace identity to the execution caller. Do not perform commit, PR, push, or changelog or tag work during that handoff.
 
 ## Mode Precedence Guard
 
 Before any artifact mode, classify the user's intent.
 
-Delegate to `sdcorejs-ship` first when the prompt includes readiness or delivery
-intent such as ship, ready, done, push, merge, release, create PR, open PR,
-submit PR, or ready to merge and current ship evidence is missing or stale for
+Delegate to `sdcorejs-ship` first when the prompt includes readiness or delivery intent such as ship, ready, done, push, merge, release, create PR, open PR, submit PR, or ready to merge and current ship evidence is missing or stale for
 the current `HEAD` or diff.
 
-Use the shared Git disposition table for every artifact action. Artifact-only
-intent is authorization for that action, not an exemption from read-only hygiene
-or artifact closure. Verified delivery consumes current Ship evidence; explicit
-acceptance deferral permits only the table's local/draft actions with a risk note.
+Use the shared Git disposition table for every artifact action. Artifact-only intent is authorization for that action, not an exemption from read-only hygiene
+or artifact closure. Verified delivery consumes current Ship evidence; explicit acceptance deferral permits only the table's local/draft actions with a risk note.
 
-When `ship_context` is available, consume it before artifact creation. Git
-handoff is allowed only when `ship_context.git_handoff_allowed` is true, the
+When `ship_context` is available, consume it before artifact creation. Git handoff is allowed only when `ship_context.git_handoff_allowed` is true, the
 `associated_HEAD_or_diff` matches the current `HEAD` or dirty diff,
 `writes_after_branch_ready` is empty, and `branch_ready_evidence` is current.
 For governed-plan delivery, missing, blocked, deferred, or stale convergence always refuses handoff; so does unreceipted, vacuous, or plan-mismatched convergence.
@@ -74,8 +79,7 @@ When cleanup occurred, pass the exact runtime `cleanup`, mapped `evidence`, and
 `branch_ready_cleanup_receipt_ids` to repository closure. Apply and restore have
 separate sealed event identities; stale or unverified cleanup blocks staging.
 
-Do not create commits, pushes, or PRs as a substitute for verification. If the
-prompt is delivery-oriented and evidence is absent or stale, stop and delegate:
+Do not create commits, pushes, or PRs as a substitute for verification. If the prompt is delivery-oriented and evidence is absent or stale, stop and delegate:
 "Run `sdcorejs-ship` first so verify-before-done and branch-ready evidence can
 be tied to the current `HEAD` or diff."
 
@@ -91,13 +95,13 @@ be tied to the current `HEAD` or diff."
 
 Run relevant read-only checks first:
 
-```bash
-git rev-parse --show-toplevel
-git branch --show-current
-git rev-parse HEAD
-git status --short
-git remote -v
-```
+| Read-only check | Evidence to collect |
+|---|---|
+| `git rev-parse --show-toplevel` | Check the repository against the requested owner. |
+| `git branch --show-current` | Identify the branch or check for a detached HEAD. |
+| `git rev-parse HEAD` | Pin the revision for this comparison. |
+| `git status --short` | Separate existing edits from the current work. |
+| `git remote -v` | Verify the destination and redact any embedded credentials. |
 
 Protected branches are hard stops for commit, PR, and push modes:
 
@@ -109,9 +113,7 @@ Protected branches are hard stops for commit, PR, and push modes:
 - `release/*`
 - any repo- or user-named protected branch convention
 
-Never commit directly from main, master, trunk, production, stable, or
-release/* by default. Never create a PR directly from those branches. Do not ask
-the user whether to continue directly on a protected branch.
+Never commit directly from main, master, trunk, production, stable, or release/* by default. Never create a PR directly from those branches. Do not ask the user whether to continue directly on a protected branch.
 
 Offer only safe choices:
 
@@ -127,8 +129,8 @@ protected branch.
 
 ## Secret Redaction Protocol
 
-Run secret screening before printing diff details, commit messages, PR bodies,
-or changelog excerpts.
+Before showing Git output, screen the selected paths. From each repository root, run `node <pack-root>/_refs/shared/git-secret-screening.mjs` after staging and immediately before commit. Record its index snapshot with the closure ledger. Rescreen after index changes and stop for findings, an unexpected snapshot or a mismatched path set.
+For PRs run the same helper with `<merge-base-SHA> <verified-head-SHA>` to scan the committed difference, including renamed destinations. Recheck both endpoints before handoff. Screen each changed submodule in its own root.
 
 Rules:
 
@@ -143,22 +145,26 @@ Rules:
 
 Run this read-only workflow before staging, commit, or any push:
 
-```bash
-git status --short -- .sdcorejs
-git diff --name-status -- .sdcorejs
-git diff --cached --name-status -- .sdcorejs
-```
+| Read-only check | Evidence to collect |
+|---|---|
+| `git status --short -- .sdcorejs` | Identify pending project records. |
+| `git diff --name-status -- .sdcorejs` | Locate unstaged artifact changes. |
+| `git diff --cached --name-status -- .sdcorejs` | Check which records are already staged. |
 
-Use `_refs/shared/artifact-lifecycle.md` as the normative contract. When the
-mirrored helper is available, the following produces a deterministic
-classification without staging:
+Follow `_refs/shared/artifact-lifecycle.md`. Classify without staging by running
 
 ```bash
 node <skill-pack-root>/_refs/shared/artifact-lifecycle.mjs \
   --root <target-root> \
   --change-ref <change-ref> \
-  --mode <commit-or-push>
+  --mode <commit-or-push> \
+  --owned-shared <exact-current-task-note> \
+  --memory-receipts-stdin
 ```
+
+Repeat `--owned-shared` per note and pipe receipts via `--memory-receipts-stdin`.
+Match staged bytes, screen, report counts and preserve dirty worktrees.
+Follow `_refs/shared/git-commit-scope.md`. Omit both flags without notes.
 
 Do not print artifact contents during discovery. Consume the caller's
 `artifact_context` first. When Git is invoked from a new thread, reconstruct
@@ -277,15 +283,15 @@ session state.
 
 1. Inspect:
 
-```bash
-git branch --show-current
-git rev-parse HEAD
-git status --short
-git diff --stat
-git diff --staged --stat
-git diff --staged --name-status
-git log -5 --oneline
-```
+| Read-only check | Evidence to collect |
+|---|---|
+| `git branch --show-current` | Identify the branch or check for a detached HEAD. |
+| `git rev-parse HEAD` | Pin the revision for this comparison. |
+| `git status --short` | Separate existing edits from the current work. |
+| `git diff --stat` | Compare unstaged scope with the request. |
+| `git diff --staged --stat` | Measure the staged changes. |
+| `git diff --staged --name-status` | Check each staged path and change type. |
+| `git log -5 --oneline` | Check recent subject conventions. |
 
 2. Apply the protected branch hard stop before staging or committing.
 3. Run the secret redaction protocol before printing diff details.
@@ -450,19 +456,12 @@ update release notes:
 - surface untyped commits, breaking changes, and security-adjacent fixes for human review.
 
 Do not tag, push tags, bump versions, create GitHub releases, or create release
-artifacts beyond changelog/release-note files unless the user
-explicitly requested and approved that release operation after verification.
+artifacts beyond changelog/release-note files in changelog mode. Handle an
+explicit tag request in tag mode after verification.
 
-## Release/Tag Safety
+## Mode: tag
 
-If release or tag behavior is mentioned:
-
-- Do not create tags by default.
-- Do not push tags by default.
-- Do not bump versions by default.
-- Do not create GitHub releases by default.
-- Delegate release readiness to `sdcorejs-ship` or a dedicated release workflow when present.
-- Only create release/tag artifacts after explicit user approval and clean verification evidence.
+Follow the tag workflow in `_refs/shared/git-disposition.md`. Use separate `local-tag` and `push-tag` approvals for the exact commit, tag name, kind and applicable push destination. Use `sdcorejs-ship (release-ready mode)` for missing or stale readiness evidence. Version bumps, GitHub releases and package publication need their own authority.
 
 ## Rules
 

@@ -1,10 +1,12 @@
 import { readPublishedContract as readFile } from './support/published-contract.mjs';
 import assert from 'node:assert/strict';
-import { } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 
 import { buildPortableHandoff } from '../../_refs/harness/communication-economy.mjs';
 import { editorSelfReview } from './fixtures/ui-self-review-inputs.mjs';
+import { command, createDraftReplay, expected, files, request } from './fixtures/adlc-draft.mjs';
 import { approveDecisionCoverage } from '../../_refs/shared/decision-coverage.mjs';
 import { createApprovedArtifact } from '../../_refs/shared/approved-artifact.mjs';
 
@@ -276,6 +278,10 @@ test('a passing browser click leaves an approved handoff blocked when the row la
   capture.kind = 'generated-mockup';
   assert.ok(codes(compare()).includes('UI_HANDOFF_SAMPLE_MISMATCH'));
   capture.kind = 'running-app';
+  const implementationRef = capture.evidence_ref;
+  capture.evidence_ref = source_ref;
+  assert.equal(compare().ready, false, 'the design reference cannot verify its own implementation');
+  capture.evidence_ref = implementationRef;
   current.ui_handoff_sources[source_ref] = FINGERPRINT;
   assert.ok(codes(compare()).includes('UI_HANDOFF_STALE'));
   current.ui_handoff_sources[source_ref] = source_hash;
@@ -412,9 +418,16 @@ test('validation authority accepts recorded session delegation without inventing
     { approved_by: 'invented-reviewer' }, { approval_source: 'assumed-delegation' },
   ]) {
     const invalid = structuredClone(coverage);
-    invalid.approved_artifact = createApprovedArtifact({
-      metadata: { ...delegatedMetadata, ...override }, body: coverage.approved_artifact.body,
-    });
+    const invalidMetadata = { ...delegatedMetadata, ...override };
+    assert.throws(() => createApprovedArtifact({ metadata: invalidMetadata, body: coverage.approved_artifact.body }),
+      /approval_source|instruction_reference|document_review_performed|approved_by/u);
+    // Old writers could seal these records. Verify the consumer still rejects a
+    // matching v1 hash, even when reading an existing snapshot from disk.
+    delete invalidMetadata.approval_hash;
+    const metadata = Object.fromEntries(Object.keys(invalidMetadata).sort().map(key => [key, invalidMetadata[key]]));
+    const body = coverage.approved_artifact.body;
+    const hash = createHash('sha256').update(JSON.stringify({ body, metadata })).digest('hex');
+    invalid.approved_artifact = { body, metadata: { ...metadata, approval_hash: `sha256:v1:${hash}` } };
     const rejected = validateValidationMap([validationRow()], { decision_coverage: invalid });
     assert.ok(codes(rejected).includes('DECISION_COVERAGE_APPROVAL_INVALID'), JSON.stringify(override));
   }
@@ -931,7 +944,7 @@ test('canonical plan, test, and ship surfaces share one validation map authority
   const [reference, scope, plan, testContext, testSkill, ship, verify, packageSource] = await Promise.all([
     readFile(new URL('../../_refs/shared/validation-map.md', import.meta.url), 'utf8'),
     readFile(new URL('../../_refs/shared/test-scope-and-coverage.md', import.meta.url), 'utf8'),
-    readFile(new URL('../../skills/shared/sdlc/03-plan.md', import.meta.url), 'utf8'),
+    readFile(new URL('../../skills/shared/adlc/03-plan.md', import.meta.url), 'utf8'),
     readFile(new URL('../../_refs/shared/test-context.md', import.meta.url), 'utf8'),
     readFile(new URL('../../skills/tracks/test/sdcorejs-test.md', import.meta.url), 'utf8'),
     readFile(new URL('../../skills/shared/workflow/ship.md', import.meta.url), 'utf8'),
@@ -958,10 +971,10 @@ test('UI scope reconciles old, direct and approved work proportionately', () => 
   const { current, review, target } = editorSelfReview(currentState());
   const direct = (changes, scope) => evaluateChangeUiSelfReview({ current: { ...currentState(), ui_self_review: scope }, changedPaths: changes });
   const minor = { impact: 'minor', reason: 'Correct one local spelling, the entire label remains visible.', targets: [] };
-  for (const path of ['backend/controller.ts', 'test/e2e/checkout.tsx', 'docs/form.html', 'pages/api/invoices.ts', 'src/app/api/invoices/route.ts']) {
+  for (const path of ['backend/controller.ts', 'test/e2e/checkout.tsx', 'docs/form.html', 'docs/fixtures/app/editor/page.tsx', 'pages/api/invoices.ts', 'src/app/api/invoices/route.ts']) {
     assert.equal(direct([path]).status, 'NOT_APPLICABLE', path);
   }
-  for (const path of ['src/pages/orders.tsx', 'src/orders.component.ts', 'src/colors.scss', 'app/editor/page.js', 'src/app/docs/page.tsx', 'src/app/stories/page.tsx', 'src/app/fixtures/page.tsx', 'src/app/app.routes.ts', 'views/Card.vue', 'src/routes/+page.svelte']) {
+  for (const path of ['docs/app/checkout/page.tsx', 'documentation/pages/lookup.tsx', 'docs/src/app/app.routes.ts', 'docs/src/pages/users.astro', 'src/pages/orders.tsx', 'src/orders.component.ts', 'src/colors.scss', 'app/editor/page.js', 'src/app/docs/page.tsx', 'src/app/stories/page.tsx', 'src/app/fixtures/page.tsx', 'src/app/app.routes.ts', 'views/Card.vue', 'src/routes/+page.svelte']) {
     assert.equal(direct([path]).status, 'UNVERIFIED', path);
   }
   assert.equal(evaluateChangeUiSelfReview({ validation_map: [{ levels: ['browser-e2e'] }],
@@ -1078,4 +1091,148 @@ test('fixture-specific observed values preserve zero, false, null, blank and dis
   reviews[1].observations[1].observed = '';
   current.ui_captures[1].observations[1].observed = '';
   assert.equal(run().status, 'FAIL');
+});
+
+test('ADLC feature checks tie observable outcomes to current, executable case evidence', async () => {
+  const { checkBehaviorEvidence } = await import('../../_refs/adlc/workflow.mjs');
+  const rows = [validationRow()];
+  const sample = { case_id: rows[0].case_ids[0], entry: 'Viewer order details', action: 'Request the order',
+    observable: 'The API responds with a denial.', false_positive: 'The client hid a link.' };
+  const input = { validation_map: rows, coverage_matrix: projectCoverageMatrix(rows), decision_coverage: decisionCoverage(),
+    test_evidence: passingEvidence(), current: currentState(), behaviors: [sample] };
+  assert.equal(checkBehaviorEvidence(input).ready, true);
+  const check = payload => spawnSync(process.execPath, ['codex/skills/_refs/adlc/workflow.mjs', 'check'],
+    { input: JSON.stringify(payload), encoding: 'utf8' });
+  const valid = check(input);
+  assert.equal(valid.status, 0);
+  assert.deepEqual(JSON.parse(valid.stdout), checkBehaviorEvidence(input));
+  const incomplete = check({ ...input, behaviors: [] });
+  assert.equal(incomplete.status, 1);
+  assert.deepEqual(JSON.parse(incomplete.stdout).blockers, ['BEHAVIOR_COVERAGE']);
+  const invalid = check({ ...input, test_evidence: null });
+  assert.equal(invalid.status, 1);
+  assert.equal(JSON.parse(invalid.stdout).ready, false);
+  for (const behaviors of [[], [sample, sample], [{ ...sample, action: '' }], [{ ...sample, case_id: 'elsewhere' }],
+    [{ ...sample, false_positive: sample.observable }], [{ ...sample, observable: '  ' }]]) {
+    assert.equal(checkBehaviorEvidence({ ...input, behaviors }).ready, false);
+  }
+  assert.equal(checkBehaviorEvidence({ ...input, coverage_matrix: [] }).ready, false);
+  assert.equal(checkBehaviorEvidence({ ...input, test_evidence: undefined }).ready, false);
+  assert.equal(checkBehaviorEvidence({ ...input, current: currentState({ associated_HEAD_or_diff: 'diff:orders-v2' }) }).ready, false);
+});
+
+test('a private draft stays visible to its author even when the agent wrote a passing test for the wrong behavior', t => {
+  const runDraft = createDraftReplay(t);
+  const id = 'case-private-draft';
+  const row = validationRow({ case_ids: [id], risk: 'draft isolation', expected_proof: request,
+    boundary: { ...validationRow().boundary, kind: 'none' }, authorization_boundary: false,
+    levels: ['integration'], planned_command: command,
+    cwd: '.', command_source: 'project-doc' });
+  const current = currentState({ associated_HEAD_or_diff: 'diff:editor', expected_views: { [id]: expected } });
+  const input = { current, validation_map: [row], coverage_matrix: projectCoverageMatrix([row]),
+    decision_coverage: nonAuthorizationDecisionCoverage() };
+  const check = (observed, shouldPass) => {
+    const behaviors = [{ case_id: id, entry: 'Title editor', action: 'Rename, cancel, save, rename and cancel',
+      observable: 'Only the author sees the pending title.', false_positive: 'The save test passes.',
+      observed_views: observed }];
+    const result = spawnSync(process.execPath, ['codex/skills/_refs/adlc/workflow.mjs', 'check'],
+      { input: JSON.stringify({ ...input, behaviors }), encoding: 'utf8' });
+    const report = JSON.parse(result.stdout);
+    assert.deepEqual(report.blockers, shouldPass ? [] : ['BEHAVIOR_VIEWS']);
+    assert.equal(report.ready, shouldPass);
+    assert.equal(result.status, shouldPass ? 0 : 1);
+  };
+  function replay(implementation, extraTest = '') {
+    const { tap, observations } = runDraft(implementation, extraTest);
+    const passed = extraTest ? 2 : 1;
+    assert.match(tap, new RegExp(`^# pass ${passed}$`, 'm'));
+    const evidence = passingEvidence({ associated_HEAD_or_diff: current.associated_HEAD_or_diff });
+    Object.assign(evidence.runs[0], { command: row.planned_command, cwd: row.cwd, command_source: row.command_source,
+      associated_HEAD_or_diff: current.associated_HEAD_or_diff, passed,
+      output_digest: 'sha256:v1:' + createHash('sha256').update(tap).digest('hex') });
+    Object.assign(evidence.cases[0], { case_id: id, test_ref: 'editor.test.mjs#save and reopen a label' });
+    input.test_evidence = evidence;
+    return observations;
+  }
+  const original = files['editor.mjs'];
+  const fixed = original.replaceAll('draft = store.read()', 'draft = { ...store.read() }');
+  // Replay the model's misinterpretation. Its test asserts exactly the wrong local value.
+  const hidden = replay(fixed.replace('return draft.title', 'return store.read().title'), `
+test('draft is private', () => {
+  const editor = openEditor(createStore());
+  editor.rename('Draft');
+  assert.equal(editor.current(), 'Original');
+  editor.cancel();
+  assert.equal(editor.current(), 'Original');
+});`);
+  assert.equal(hidden.rename.author, 'Original');
+  check(hidden, false);
+  check(replay(original), false);
+  // A shallow fix at open is undone if Cancel reattaches the store object.
+  const partial = replay(original.replace('draft = store.read()', 'draft = { ...store.read() }'));
+  check(partial, false);
+  check(replay(fixed.replace('cancel() { draft = { ...store.read() }; }', 'cancel() {}')), false);
+  check(replay(fixed.replace('cancel() { draft = { ...store.read() }; }', "cancel() { draft = { title: 'Original' }; }")), false);
+  const overwritesPeer = fixed
+    .replace('let draft', 'let saved = { ...store.read() }; let draft')
+    .replace('store.write(draft);', 'store.write(draft); saved = { ...draft };')
+    .replace('cancel() {', 'cancel() { store.write(saved);');
+  check(replay(overwritesPeer), false);
+  const verified = replay(fixed);
+  assert.deepEqual(verified, expected);
+  check(verified, true);
+  const compare = (expected_views, observed_views, pass) => {
+    const result = spawnSync(process.execPath, ['codex/skills/_refs/adlc/workflow.mjs', 'check-views'],
+      { input: JSON.stringify({ expected_views, observed_views }), encoding: 'utf8' });
+    assert.equal(result.status, pass ? 0 : 1, result.stderr);
+    assert.deepEqual(JSON.parse(result.stdout), { views_match: pass });
+  };
+  compare(expected, verified, true);
+  compare(expected, hidden, false);
+  compare(expected, partial, false);
+  compare(hidden, hidden, false);
+  compare(undefined, undefined, false);
+  compare(null, null, false);
+  compare(expected, { ...verified, rename: { author: 'Draft' } }, false);
+  compare({ rename: { author: 'Draft', 'author ': 'Original' } },
+    { rename: { author: 'Draft', 'author ': 'Original' } }, false);
+  compare({ rename: { author: 'Draft', peer: 'Draft ' } },
+    { rename: { author: 'Draft', peer: 'Draft ' } }, false);
+  check(undefined, false);
+  check({ ...verified, rename: { author: 'Draft' } }, false);
+  check({ ...verified, extra: verified.save }, false);
+  current.expected_views = { 'case-unrelated': expected };
+  check(verified, false);
+  current.expected_views = { [id]: { rename: { author: 'Draft' } } };
+  check(current.expected_views[id], false);
+  delete current.expected_views;
+  check(verified, false);
+});
+
+test('an exit of zero cannot certify a run with no passes or a reported failure', () => {
+  const evidence = passingEvidence();
+  for (const changes of [{ passed: 0, skipped: 1 }, { passed: 0 },
+    { failed_specs: [evidence.cases[0].test_ref] }, { failed_specs: ['another failed spec'] }]) {
+    const contradictory = passingEvidence();
+    Object.assign(contradictory.runs[0], changes);
+    const outcome = evaluate({ evidence: contradictory });
+    assert.equal(outcome.ready, false, JSON.stringify(changes));
+    assert.ok(codes(outcome).includes('EXECUTION_NOT_PASSED'));
+    assert.equal(outcome.lifecycle[0].state, 'executed');
+    const child = spawnSync(process.execPath, ['codex/skills/_refs/adlc/workflow.mjs', 'check'], {
+      encoding: 'utf8', input: JSON.stringify({
+        validation_map: [validationRow()], coverage_matrix: projectCoverageMatrix([validationRow()]),
+        decision_coverage: decisionCoverage(), current: currentState(), test_evidence: contradictory,
+        behaviors: [{ case_id: evidence.cases[0].case_id, entry: 'Order', action: 'Request the record',
+          observable: 'Access denied', false_positive: 'Hidden menu' }],
+      }),
+    });
+    assert.equal(child.status, 1);
+    assert.ok(JSON.parse(child.stdout).blockers.includes('EXECUTION_NOT_PASSED'));
+  }
+  for (const changes of [{ passed: null }, { passed: 1, skipped: 2 }]) {
+    const consistent = passingEvidence();
+    Object.assign(consistent.runs[0], changes);
+    assert.equal(evaluate({ evidence: consistent }).ready, true);
+  }
 });

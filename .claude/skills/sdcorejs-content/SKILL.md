@@ -2,6 +2,8 @@
 name: sdcorejs-content
 description: Create, edit, research, repurpose or editorially review social content for personal brands and product marketing. Use for captions, posts, short-video scripts, carousels, content strategy and learning from actual feedback on Facebook, TikTok or other channels. Not technical documentation, PRDs, code implementation or Git delivery. Drafting does not authorize posting, scheduling or messaging. Runtime-localized.
 allowed-tools: AskUserQuestion, Edit, Glob, Grep, Read, WebFetch, Write
+metadata:
+  author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---
 
 <!-- claude-adapter: generated from required-actions; do not edit mirror by hand -->
@@ -10,6 +12,23 @@ allowed-tools: AskUserQuestion, Edit, Glob, Grep, Read, WebFetch, Write
 
 
 # Content
+
+## Worked example
+
+**Request** — “Turn our approved release notes into a short post for existing customers. Keep it as a draft.”
+
+**Expected response** — Lead with the user benefit. For example, “You can now save a report filter and open it again tomorrow. Choose Save view in Reports.” Check the feature name and availability against the supplied notes. Return the draft without posting.
+
+### Related requests
+
+- “Turn this post into three short captions.” Retain the verified claim, adjust length and voice for each requested channel and return draft variants.
+- “Check this announcement for unsupported claims.” Flag claims without sources and provide a qualified rewrite. Keep scheduling separate.
+
+### Troubleshooting
+
+- An announcement mentions a customer without attribution permission. Omit the name and quote, and ask for the approved public wording.
+- A linked source is inaccessible. Request a dated excerpt or remove the claim. Preserve the draft and mark the missing citation for review.
+- A channel rejects the length. Count the final text including links, trim secondary context and recheck the limit without dropping required disclosures. Return the revised draft.
 
 Create useful copy for the requested audience and identity. Match the user's
 language. A short caption goes directly from sufficient brief to draft; never

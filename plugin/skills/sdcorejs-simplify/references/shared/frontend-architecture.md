@@ -122,6 +122,10 @@ Line count is a review signal, never the sole extraction rule.
 
 ## 4. Reuse Decision Hierarchy
 
+First apply [project UI reuse](ui-reuse.md#decide-by-contract) for controls.
+Map composition to reuse of each public owner. Preserve wrapper behavior and
+dependency direction before deciding where a feature-specific gap belongs.
+
 For every non-trivial UI or data need, choose exactly one action:
 
 1. `reuse` an existing compatible symbol;

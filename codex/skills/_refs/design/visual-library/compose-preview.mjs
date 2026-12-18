@@ -2,10 +2,10 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { createPatternPreview } from './library.mjs';
 import { renderPatternDocument } from './render-pattern.mjs';
-import { renderStaticVisualScreen } from '../../sdlc/static-visual-composer.mjs';
+import { renderStaticVisualScreen } from '../../adlc/static-visual-composer.mjs';
 import { resolveThumbnail } from './thumbnails.mjs';
 import { renderThumbnailGallery } from './gallery.mjs';
-import { assertValidScreen } from '../../sdlc/visual-companion/screen.mjs';
+import { assertValidScreen } from '../../adlc/visual-companion/screen.mjs';
 
 export const EXAMPLES = Object.freeze(['record-context','queue-context','form-flow','record-groups','hierarchy-presentation','product-direction','dashboard-direction','settings-layout','file-presentation','review-layout','docs-structure','catalog-presentation']);
 

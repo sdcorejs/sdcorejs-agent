@@ -39,7 +39,7 @@ function receiptHash(value) {
 
 // Ship and Git obtain these fields from the current source and render environment.
 export function projectUiSelfReviewContext(source) {
-  const fields = ['ui_self_review', 'ui_handoff_sources', 'associated_HEAD_or_diff', 'config_fingerprint', 'environment_fingerprint', 'stack_profile'];
+  const fields = ['ui_capabilities', 'ui_reuse', 'ui_self_review', 'ui_handoff_sources', 'associated_HEAD_or_diff', 'config_fingerprint', 'environment_fingerprint', 'stack_profile'];
   const context = Object.fromEntries(fields.filter(field => source?.[field] !== undefined).map(field => [field, source[field]]));
   if (source?.ui_captures !== undefined) context.ui_captures = projectUiCaptureManifest(source.ui_captures);
   if (REVISION.test(source?.associated_HEAD_or_diff) && source?.dirty !== undefined) context.dirty = source.dirty;
@@ -1852,7 +1852,7 @@ export function evaluateConvergenceHandoff(input = {}) {
   }
   verifyConvergenceReceipt(receipt, result, blockers);
   const captures = currentBrowserCaptures(current);
-  if (result?.ui_self_review_fingerprint !== undefined || current?.ui_self_review !== undefined || captures === null || captures.length > 0 ||
+  if (result?.ui_self_review_fingerprint !== undefined || current?.ui_self_review !== undefined || current?.ui_capabilities !== undefined || current?.ui_reuse !== undefined || captures === null || captures.length > 0 ||
       (isObject(current?.ui_handoff_sources) && Object.keys(current.ui_handoff_sources).length > 0)) {
     if (!RECEIPT_HASH.test(result?.ui_self_review_fingerprint ?? '') ||
         result.ui_self_review_fingerprint !== receiptHash(projectUiSelfReviewContext(current))) {

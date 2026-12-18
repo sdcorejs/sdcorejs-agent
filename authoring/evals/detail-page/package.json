@@ -1,0 +1,19 @@
+{
+  "name": "sdcorejs-detail-page-eval",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node verify.mjs" },
+  "devDependencies": {
+    "@angular/common": "20.3.0",
+    "@angular/compiler": "20.3.0",
+    "@angular/compiler-cli": "20.3.0",
+    "@angular/core": "20.3.0",
+    "@angular/forms": "20.3.0",
+    "@angular/platform-browser": "20.3.0",
+    "@angular/router": "20.3.0",
+    "esbuild": "0.25.10",
+    "playwright-core": "1.55.0",
+    "rxjs": "7.8.2",
+    "typescript": "5.9.3"
+  }
+}

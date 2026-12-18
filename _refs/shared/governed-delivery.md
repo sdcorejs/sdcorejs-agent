@@ -15,7 +15,7 @@ a passing fixture or a generated update plan.
 | `.sdcorejs/specs/<track>/` | Spec | Accepted behavior and AC; proposals become authoritative only through scoped approval |
 | Product ledger | Product | Relationship view linking snapshot, spec, plan, code and evidence |
 | Validation map and evidence | Test | Current AC-to-case-to-command results; authored tests are not executed evidence |
-| Ticket delivery receipts | Product | Bound evidence and separately verified tracker update/readback |
+| Ticket delivery receipts | Product | Bound evidence and separately verified tracker update/readback. For v2, a QC handoff retains pending acceptance. Ship checks current mapped AC proof before closing work. |
 | Guides and technical docs | Documentation | Audience-specific explanation of verified behavior |
 | `.sdcorejs/memories/` and conventions | Explore | Verified advisory lessons and separately accepted project rules |
 
@@ -80,6 +80,7 @@ the detailed blueprint is not a generated replacement for human instructions.
 8. Documentation selects its audience and scope through
    `../documentation/documentation-profile.md`; update the affected guide or
    technical contract and preserve human prose. Explore captures verified
+   project notes through `explore-memory-actions.md` and verified
    prevention lessons through `learning-loop.md` with existing memory/convention
    write authority. Rerun checks affected by these writes.
 9. Product prepares the evidence bundle and tracker update plan. External

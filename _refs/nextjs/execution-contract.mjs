@@ -84,13 +84,11 @@ export function resolveNextjsExecution(request) {
       `${request.execution_profile} is not a Next.js implementation execution profile`,
     ]);
   }
-  if (request.explicit_profile_approval !== true) {
-    return blocked(['website_profile requires explicit profile approval']);
-  }
-  const profileFeatures = WEBSITE_PROFILES[request.website_profile];
-  if (!profileFeatures) {
+  const profileApproved = request.explicit_profile_approval === true;
+  if ((profileApproved || request.website_profile != null) && !Object.hasOwn(WEBSITE_PROFILES, request.website_profile)) {
     return blocked([`unknown website_profile: ${request.website_profile}`]);
   }
+  const websiteProfile = profileApproved ? request.website_profile : null;
   if (!nonEmpty(request.execution_host_repository_id)) {
     return blocked(['execution_host_repository_id is required']);
   }
@@ -101,9 +99,12 @@ export function resolveNextjsExecution(request) {
   if (unknown.length > 0) {
     return blocked([`unknown Next.js features: ${unknown.join(', ')}`]);
   }
-  const profileApproved = new Set(profileFeatures);
+  if (!websiteProfile && requested.size === 0) {
+    return blocked(['request at least one approved requirement feature or an explicitly approved website profile']);
+  }
+  const profileFeatures = new Set(websiteProfile ? WEBSITE_PROFILES[websiteProfile] : []);
   const unapproved = [...requested].filter(
-    (feature) => !profileApproved.has(feature) && !requirementApproved.has(feature),
+    (feature) => !profileFeatures.has(feature) && !requirementApproved.has(feature),
   );
   if (unapproved.length > 0) {
     return blocked([
@@ -160,7 +161,7 @@ export function resolveNextjsExecution(request) {
     },
     project_profile: request.project_profile,
     execution_profile: request.execution_profile,
-    website_profile: request.website_profile,
+    website_profile: websiteProfile,
     ...identity,
     approved_features: [...requested].sort(),
     blockers: [],

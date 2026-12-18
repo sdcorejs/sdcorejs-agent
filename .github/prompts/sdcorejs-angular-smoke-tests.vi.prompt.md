@@ -29,7 +29,7 @@ The detail page has sections, item child table, and attachment review.
 ## Prompt 6
 Initialize a new portal starter from the Angular init refs and templates in
 sdcorejs-agent/_refs/angular.
-Keep the starter shell plus mandatory src/libs/sample scaffold.
+Create the shell only. No sample entities or seed records are requested.
 Do not keep unnecessary tsconfig settings.
 
 ## Prompt 7
@@ -40,17 +40,13 @@ Do not infer or upgrade versions from any external sample repository.
 Do not use file:*.tgz dependencies for @sdcorejs/angular.
 Support starter home page under src/app/pages/home and wire
 LayoutConfiguration.homeUrl.
-Generate src/libs/sample with employee and product seeded.
+Include sample Employee and Product entities with two seed records each, using the agreed fixture fields.
 
-## What To Validate
-- Missing module asks clarification first.
-- Missing module fallback creates the module first.
-- Vague fields start with a minimal skeleton.
-- Simple forms default to side-drawer.
-- Complex workflows default to full page plus detail/list workflow actions.
-- Portal init tsconfig should not keep compilerOptions.baseUrl unless there is a clear import-resolution reason.
-- Portal init includes src/libs/sample with seeded employee and product entities.
-- Portal init in a new workspace keeps package versions aligned to the local baseline guidance.
-- Portal init keeps @sdcorejs/angular as a normal npm version string, not file:*.tgz.
-- Portal init supports a customizable home page through src/app/pages/home and LayoutConfiguration.homeUrl.
-- Portal init creates src/libs/sample/modules/employee and src/libs/sample/modules/product.
+## What to validate
+
+- Resolve module ownership, service shape and approved fields from the request and target project.
+- Use a drawer or a full page according to the workflow, public links and host convention.
+- Guard routed detail/update before activation. Verify published URL and action-specific access.
+- A confirmed save refreshes an open list once. A rejected write leaves it unchanged.
+- Prompt 6 produces a runnable shell without samples. Prompt 7 includes only the requested entities and seed counts.
+- Resolve compatible package versions from the local baseline and installed peers. Reuse the target feature root and home route. Wire the requested custom home in Prompt 7.

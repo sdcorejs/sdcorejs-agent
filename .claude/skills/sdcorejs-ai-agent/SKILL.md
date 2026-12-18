@@ -1,7 +1,9 @@
 ---
 name: sdcorejs-ai-agent
-description: Approved-plan executor for first-class AI-agent contracts using one declared engine profile and one independent capability profile. Use for confirmed implementation of Responses API or Agents SDK agent architecture, tools, guardrails, approvals, state, evidence, tracing, offline evals, and tests. Under-specified agent ideas return to brainstorming; test, review, and debug remain owned by their dedicated skills.
+description: Use when implementing an approved AI agent with the Responses API or Agents SDK, including tools, guardrails, approval checks, state, tracing and offline evals. Requires a confirmed engine and capability profile. Route open-ended agent ideas to brainstorming and direct test, review or debug requests to their dedicated skills.
 allowed-tools: AskUserQuestion, Bash, Edit, Glob, Grep, Read, TodoWrite, WebFetch, Write
+metadata:
+  author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---
 
 <!-- claude-adapter: generated from required-actions; do not edit mirror by hand -->
@@ -10,6 +12,21 @@ allowed-tools: AskUserQuestion, Bash, Edit, Glob, Grep, Read, TodoWrite, WebFetc
 
 
 # SDCoreJS AI Agent
+
+## Worked example
+
+**Request** — “Implement the approved order lookup with the Responses API. The plan allows a read-only tool and requires tenant isolation.”
+
+**Expected response** — Bind the caller identity outside model input. Send a typed order ID to the existing tenant-scoped reader. Return only the approved fields. Verify a matching order, a foreign order and malformed input with offline fixtures. A foreign ID must disclose neither details nor existence.
+
+### Related requests
+
+- “Add a refund tool to the approved Agents SDK workflow.” Bind approval to the exact amount and invoice. In an offline test, change the amount after approval and verify that no write occurs.
+- “Give the support agent memory.” If persistence was never approved, pause and clarify retention, tenant scope and deletion requirements before selecting storage.
+
+### Troubleshooting
+
+If the reader accepts only an unscoped ID, stop at that boundary. Record the missing tenant check and return the contract decision to its owner. If no engine profile was approved, resolve it before implementing. Keep live provider tests separate.
 
 Execute an approved AI-agent plan as an authoring track. This skill produces
 application contracts, integration code, deterministic tests, and verification
@@ -56,6 +73,8 @@ offline/live evidence classification.
 
 Use the live `Tasks` section for progress. Preserve unrelated working-tree
 changes and fail closed on overlapping paths.
+
+Run `node ../../_refs/harness/check.mjs execution-identity --input agent-execution.json` with the current workflow input. Use `execution-identity --help` on the same CLI for its JSON shape.
 
 ## Execution Contract
 

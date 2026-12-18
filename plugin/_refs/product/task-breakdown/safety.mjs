@@ -4,10 +4,11 @@
 import { createApprovedArtifact, verifyApprovedArtifact } from '../../shared/approved-artifact.mjs';
 import { isSafeProjectSegment } from '../../shared/artifact-paths.mjs';
 
-export const REDACTED = '[REDACTED]';
+import { REDACTED, scanSecrets } from '../../shared/secret-screening.mjs';
+export { REDACTED, scanSecrets };
 export const WRITE_OPERATIONS = Object.freeze(['create', 'update']);
 export const WRITE_FORMATS = Object.freeze(['text', 'rich-json']);
-export const MARKER_STYLES = Object.freeze(['html-comment', 'text']);
+export const MARKER_STYLES = Object.freeze(['html-comment', 'text', 'readable']);
 export const FORBIDDEN_WRITE_FIELDS = Object.freeze([
   'status',
   'state',
@@ -21,46 +22,6 @@ export const FORBIDDEN_WRITE_FIELDS = Object.freeze([
 const HEX_40 = /^[a-f0-9]{40}$/u;
 const FINGERPRINT = /^sha256:[a-f0-9]{64}$/u;
 const TASK_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*\/[A-Z0-9]+(?:-[A-Z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*\/\d{2}$/u;
-
-// Order matters: multi-line and wrapping patterns run before the tokens they contain.
-const SECRET_PATTERNS = Object.freeze([
-  { kind: 'private-key', pattern: /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/gu },
-  { kind: 'bearer-token', pattern: /\bBearer\s+[A-Za-z0-9._~+/-]{16,}=*/giu },
-  { kind: 'jwt', pattern: /\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/gu },
-  { kind: 'url-credentials', pattern: /(\b[a-z][a-z0-9+.-]*:\/\/)[^\s:/@]+:[^\s@/]+(?=@)/giu, keep: 1 },
-  { kind: 'cloud-access-key', pattern: /\b(?:AKIA|ASIA)[A-Z0-9]{16}\b/gu },
-  { kind: 'provider-token', pattern: /\b(?:gh[pousr]_[A-Za-z0-9]{30,}|xox[baprs]-[A-Za-z0-9-]{10,}|(?:sk|pk)-(?:live|test)-[A-Za-z0-9]{12,})\b/gu },
-  {
-    kind: 'credential-assignment',
-    pattern: /(\b(?:api[_-]?key|secret|token|password|passwd|client[_-]?secret|access[_-]?key)\b\s*[:=]\s*["']?)([^\s"']{8,})/giu,
-    keep: 1,
-  },
-]);
-
-function lineOf(text, index) {
-  let line = 1;
-  for (let position = 0; position < index; position += 1) if (text[position] === '\n') line += 1;
-  return line;
-}
-
-/**
- * Report secret-shaped values by location and kind and return redacted text.
- * Findings never contain the matched value.
- */
-export function scanSecrets(text, { source = 'unknown', field } = {}) {
-  let redacted = String(text ?? '');
-  const findings = [];
-  for (const { kind, pattern, keep } of SECRET_PATTERNS) {
-    pattern.lastIndex = 0;
-    redacted = redacted.replace(pattern, (...args) => {
-      if (kind === 'credential-assignment' && args[2] === REDACTED) return args[0];
-      const offset = args.at(-2);
-      findings.push({ source, ...(field === undefined ? {} : { field }), kind, line: lineOf(redacted, offset) });
-      return keep ? `${args[keep]}${REDACTED}` : REDACTED;
-    });
-  }
-  return { findings, redacted };
-}
 
 /** Recursively redact strings inside plain data (config frontmatter, payloads, subagent output). */
 export function redactValue(value, { source = 'unknown' } = {}) {
@@ -125,7 +86,10 @@ export function buildWritePlan({ project_slug: projectSlug, scope, run_id: runId
       throw new TypeError(`${path}.marker_style must be one of ${MARKER_STYLES.join(', ')}`);
     }
     if (operation.format === 'rich-json' && operation.marker_style === 'html-comment') {
-      throw new TypeError(`${path}.marker_style must be text for rich-json markers`);
+      throw new TypeError(`${path}.marker_style must be text or readable for rich-json markers`);
+    }
+    if (operation.migrate_markers !== undefined && !(operation.migrate_markers === true && operation.op === 'update' && operation.marker_style === 'readable')) {
+      throw new TypeError(`${path}.migrate_markers requires an update explicitly selecting readable markers`);
     }
     if (operation.op === 'update') {
       const prints = operation.fingerprints;

@@ -1,6 +1,6 @@
 import { readPublishedContract as readFile } from './support/published-contract.mjs';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile as readLiteral, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
@@ -23,6 +23,20 @@ async function writeFixture(root, files) {
     );
   }
 }
+
+test('installed Test requires evidence of the requested edit before a write-only handoff', async () => {
+  for (const root of ['plugin/skills', 'codex/skills']) {
+    const entry = await readLiteral(new URL(`${root}/sdcorejs-test/SKILL.md`, repoRoot), 'utf8');
+    const handoff = entry.split('### Confirm test edits')[1]?.split(/^##+ /m)[0];
+    assert.ok(handoff, root);
+    assert.match(handoff, /starting contents or absence/i);
+    assert.match(handoff, /after the last write.*read back/is);
+    assert.match(handoff, /requested assertion or fixture/i);
+    assert.match(handoff, /already present/i);
+    assert.match(handoff, /unverified/i);
+    assert.match(handoff, /write-tests.*not-run/is);
+  }
+});
 
 test('test track keeps public actions and profiles while delegating detailed contracts', async () => {
   const skill = await readRepoFile('skills/tracks/test/sdcorejs-test.md');
@@ -81,6 +95,161 @@ test('test track keeps public actions and profiles while delegating detailed con
     assert.match(skill, new RegExp(reference.replaceAll('/', '\\/')));
     assert.match(text.slice(0, 2500), /## Contents/, `${reference} exposes compact navigation`);
   }
+});
+
+test('the published Test entry makes a local run and log triage bounded cold reads', async () => {
+  const entries = [
+    'skills/tracks/test/sdcorejs-test.md', 'plugin/skills/sdcorejs-test/SKILL.md',
+    'codex/skills/sdcorejs-test/SKILL.md', '.claude/skills/sdcorejs-test/SKILL.md',
+  ];
+  for (const entry of entries) {
+    const source = await readLiteral(new URL(entry, repoRoot), 'utf8');
+    const section = (name) => {
+      const heading = '### ' + name + '\n';
+      const start = source.indexOf(heading);
+      assert.notEqual(start, -1, entry + ' must route ' + name);
+      return source.slice(start + heading.length).split(/\n#{2,3} /u)[0];
+    };
+    const simple = section('One existing local unit test');
+    const triage = section('Explain supplied output');
+    const refs = (body) => [...body.matchAll(/_refs\/shared\/([\w-]+\.md)/gu)].map(match => match[1]);
+    assert.deepEqual(refs(simple), ['test-command-discovery.md', 'test-environment-guard.md'], entry);
+    assert.deepEqual(refs(triage), [], entry);
+    assert.match(simple, /owner|owning/iu);
+    assert.match(simple, /exit/iu);
+    assert.match(simple, /case/iu);
+    assert.match(triage, /not-run/iu);
+    assert.match(source, /expected.+missing|missing.+expected/is);
+  }
+});
+
+test('Test preserves known governance when a requested plan is missing or partially observed', async t => {
+  const { projectTestFixture } = await import('./support/test-track-forward-harness.mjs');
+  const { projectRuntimeContext } = await import('../../_refs/harness/communication-economy.mjs');
+  const root = await mkdtemp(join(tmpdir(), 'sdcorejs-test-governance-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const file = 'count.test.mjs';
+  await writeFixture(root, { 'package.json': { scripts: { test: 'node --test ' + file } },
+    'package-lock.json': { lockfileVersion: 3 }, [file]: "import 'node:test';" });
+  const local = { action: 'run-only', level: 'unit', targetPaths: [file] };
+  for (const data of [{ governed: true }, { plan_context: {} }, { source_plan: 'plans/unit.md' },
+    { requirement_refs: ['AC-001'] }, { externalEffects: ['notification'] }]) {
+    const { test_context } = await projectTestFixture(root, { ...local, ...data });
+    for (const capabilityStatus of ['unknown', 'supported']) {
+      assert.throws(() => projectRuntimeContext({ contextType: 'test_context', consumer: 'sdcorejs-ship',
+        context: test_context, capabilityStatus, currentHeadOrDiff: 'fixture-diff' }), /decision_coverage/iu);
+    }
+  }
+  const map = [{ criterion_id: 'AC-001' }];
+  const known = { validation_map: map, decision_coverage: { revision: 4 }, architecture_context: null };
+  const { test_context } = await projectTestFixture(root, { ...local, source_plan: 'plans/unit.md', plan_context: known });
+  assert.equal(test_context.change.source_plan, 'plans/unit.md');
+  for (const [key, value] of Object.entries(known)) assert.deepEqual(test_context[key], value);
+  assert.deepEqual(test_context.coverage_matrix, map);
+});
+
+test('bounded Test requests keep v2 identities and full consumers escalate', async (t) => {
+  const { projectTestFixture } = await import('./support/test-track-forward-harness.mjs');
+  const root = await mkdtemp(join(tmpdir(), 'sdcorejs-local-test-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await writeFixture(root, {
+    'package.json': { scripts: { test: 'node --test subtotal.test.mjs' } },
+    'package-lock.json': { lockfileVersion: 3 }, 'subtotal.test.mjs': "import 'node:test';",
+  });
+  const local = { action: 'run-only', level: 'unit', targetPaths: ['subtotal.test.mjs'] };
+  const result = await projectTestFixture(root, local);
+  assert.deepEqual(result.test_context.runner.refs_loaded, [
+    '_refs/shared/test-command-discovery.md', '_refs/shared/test-environment-guard.md',
+  ]);
+  assert.equal(result.test_context.schema_version, 2);
+  assert.equal(result.test_evidence.schema_version, 2);
+  assert.equal(result.test_context.execution.working_directory, root);
+  assert.deepEqual(result.test_context.scope.target_paths, local.targetPaths);
+  assert.deepEqual(result.test_evidence.acknowledgements, []);
+  assert.deepEqual(result.test_evidence.convergence_evidence_refs, []);
+  assert.deepEqual(result.test_context.execution.commands_planned, ['npm test']);
+  assert.deepEqual(result.test_context.execution.commands_run, []);
+  const logOnly = await projectTestFixture(root, { action: 'failing-output-triage', level: 'unit' });
+  assert.deepEqual(logOnly.test_context.runner.refs_loaded, []);
+  assert.deepEqual(logOnly.test_context.execution.commands_planned, []);
+  assert.equal(logOnly.test_status.execution, 'not-run');
+  assert.deepEqual(logOnly.test_evidence.runs, []);
+  for (const risk of [{ governed: true }, { consumer: 'sdcorejs-ship' }, { environment: 'unknown' },
+    { authRequired: true }, { authControls: ['mfa'] }, { stateChanging: true }, { level: 'browser-e2e' }]) {
+    const detailed = await projectTestFixture(root, { ...local, ...risk });
+    assert.ok(detailed.test_context.runner.refs_loaded.includes('_refs/shared/test-context.md'), JSON.stringify(risk));
+  }
+  await writeFixture(root, { 'package.json': { scripts: { test: 'node --test' } } });
+  const broad = await projectTestFixture(root, local);
+  assert.ok(broad.test_context.runner.refs_loaded.includes('_refs/shared/test-context.md'));
+});
+
+test('risk proof lives in the referenced scope step before authoring', async () => {
+  const readSource = (path) => readLiteral(new URL(path, repoRoot), 'utf8');
+  const skill = await readSource('skills/tracks/test/sdcorejs-test.md');
+  const workflow = await readSource('_refs/shared/test-workflow.md');
+  const scope = await readSource('_refs/shared/test-scope-and-coverage.md');
+  assert.doesNotMatch(skill, /## Prove the affected risk|server clamps/iu);
+  assert.match(workflow, /before authoring[^\n]*test-scope-and-coverage\.md#risk-to-test-adequacy/iu);
+  assert.ok(workflow.indexOf('#risk-to-test-adequacy') < workflow.indexOf('Run the narrowest relevant command'));
+  const risk = scope.split('## Risk-to-test adequacy\n')[1];
+  for (const signal of ['N-1', 'N+1', 'last record', 'server clamp', 'later-page', 'unauthenticated',
+    'wrong permission', 'wrong owner', 'cross-tenant', 'mutation', 'assertion', 'formatting-only', 'revision']) {
+    assert.ok(risk.toLowerCase().includes(signal.toLowerCase()), signal);
+  }
+});
+
+test('every public Test action has a distinct natural request at the installed entry', async () => {
+  const entry = await readLiteral(new URL('plugin/skills/sdcorejs-test/SKILL.md', repoRoot), 'utf8');
+  const table = entry.split('## Choose an action\n')[1].split('`ui-evidence-capture`')[0];
+  assert.match(table, /Example request/u);
+  const examples = [...table.slice(table.indexOf('|---')).matchAll(/^\| `([\w-]+)` \| [^|\n]+ \| ([^|\n]+) \|$/gmu)];
+  assert.equal(examples.length, 10);
+  assert.equal(new Set(examples.map(match => match[2])).size, 10);
+  for (const [, action, example] of examples) assert.ok(!example.includes(action), example);
+});
+
+test('blind bilingual Test routing uses the installed catalog and scores observations separately', async () => {
+  const { prepare, score, loadExpected } = await import('../../authoring/evals/test-actions/evaluate.mjs');
+  const packet = await prepare(new URL('plugin/skills/sdcorejs-test/SKILL.md', repoRoot));
+  const expected = await loadExpected();
+  assert.equal(packet.cases.length, 20);
+  assert.equal(new Set(packet.cases.map(row => row.id)).size, 20);
+  assert.match(packet.entry_sha256, /^[a-f0-9]{64}$/u);
+  const pack = await loadSkillPack(repoRoot);
+  const installed = { sourceSkills: pack.pluginMirrorSkills };
+  // This scenario starts at Test. Initial catalog selection and any final
+  // transfer from Test to Debug are different observations.
+  const direct = packet.cases.map(row => ({ ...row, prompt: 'sdcorejs-test ' + row.prompt,
+    expectedSkill: 'sdcorejs-test' }));
+  for (const row of runPromptEval(installed, direct)) assert.equal(row.actualSkill, row.expectedSkill, row.id);
+  const locales = new Map();
+  for (const row of packet.cases) {
+    assert.deepEqual(Object.keys(row).sort(), ['id', 'language', 'prompt']);
+    const action = expected[row.id].action;
+    assert.ok(!row.prompt.toLowerCase().includes(action), row.prompt);
+    const seen = locales.get(action) ?? [];
+    seen.push(row.language);
+    locales.set(action, seen);
+  }
+  assert.equal(locales.size, 10);
+  for (const languages of locales.values()) assert.deepEqual(languages.sort(), ['en', 'vi']);
+  // Synthetic observations exercise scoring only. Never record these as a model run.
+  const ideal = Object.entries(expected).map(([id, value]) => ({ id, ...value }));
+  const makeReceipt = (answers) => ({ entry_sha256: packet.entry_sha256, cases_sha256: packet.cases_sha256, answers });
+  assert.equal(score(packet, expected, makeReceipt(ideal)).exact, 20);
+  const first = ideal[0];
+  const changes = { owner: 'other', action: 'other', output: 'other', run: !first.run,
+    edit_tests: !first.edit_tests, edit_source: !first.edit_source };
+  for (const [field, change] of Object.entries(changes)) {
+    const report = score(packet, expected, makeReceipt([{ ...first, [field]: change }, ...ideal.slice(1)]));
+    assert.equal(report.exact, 19, field);
+    assert.deepEqual(report.mismatches, [{ id: first.id, fields: [field] }]);
+  }
+  assert.throws(() => score(packet, expected, makeReceipt([...ideal, first])), /duplicate/iu);
+  assert.throws(() => score(packet, expected, makeReceipt(ideal.slice(1))), /missing/iu);
+  assert.throws(() => score(packet, expected, makeReceipt([{ ...first, id: 'extra' }, ...ideal.slice(1)])), /unknown/iu);
+  assert.throws(() => score(packet, expected, { entry_sha256: 'stale', answers: ideal }), /hash/iu);
 });
 
 test('test context v2 separates lifecycle status from multi-run evidence', async () => {

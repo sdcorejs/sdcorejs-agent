@@ -301,6 +301,23 @@ export function deriveTaskSignals(task, { siblings = [], ticket_key: ticketKey =
   };
 }
 
+export function isStartBlockingDependency(row) {
+  if (!WAITING_VALUES.has(normalizedWord(row[2]))) return false;
+  const answer = normalizedWord(row[4]);
+  return NONE_VALUES.has(answer) || /^(?:no|nothing|blocked|(?:no work|nothing) can start|cannot start|can['’]t start|(?:chưa|không) thể bắt đầu)(?:$|[.!]| until\b| trước\b| cho đến\b)/u.test(answer);
+}
+
+// A missing answer about parallel work has a different meaning from an explicit "none".
+export function taskStartImpact(task) {
+  const dependencies = task.sections?.find(section => section?.key === 'dependencies');
+  const waiting = taskTableRows(dependencies?.content).filter(row => WAITING_VALUES.has(normalizedWord(row[2])));
+  if (!waiting.length) return task.waiting_on ? 'unknown' : 'ready';
+  const answers = waiting.map(row => normalizedWord(row[4]));
+  if (waiting.some(isStartBlockingDependency)) return 'blocked';
+  const unknown = new Set(['', '—', '-', '?', 'unknown', 'tbd', 'tbc', 'n/a', 'chưa rõ']);
+  return answers.some(answer => !unknown.has(answer) && !/^(?:waiting\b|đang chờ)/u.test(answer)) ? 'partial' : 'unknown';
+}
+
 /** Selector input for a stored task: structured meta plus signals derived from its sections. */
 export function taskPresentationData(task, options) {
   object(task, 'task');
@@ -310,12 +327,14 @@ export function taskPresentationData(task, options) {
     waiting_on: task.waiting_on ?? null,
     breakdown: task.breakdown ?? {},
     signals: deriveTaskSignals(task, options),
+    start_impact: taskStartImpact(task),
   };
 }
 
 // ---------- Rules per output kind ----------
 
-function taskRules(data, th) {
+function taskRules(data, th, rendering) {
+  const workFirst = rendering?.task_layout === 'work-first';
   object(data, 'data');
   const s = object(data.signals, 'data.signals');
   const size = count(data.size_points, 'data.size_points');
@@ -337,17 +356,17 @@ function taskRules(data, th) {
   const compact = size <= th.compact_points && dependencies === 0 && blocking + open === 0;
   const lanes = !compact && (size >= th.lanes_points || workItems > th.lanes_work_items);
   return [
-    compact && ['compact', `size_points = ${size}, no dependencies, no confirmations`],
-    lanes && ['lanes', size >= th.lanes_points ? `size_points = ${size}` : `work_items = ${workItems}`],
+    !workFirst && compact && ['compact', `size_points = ${size}, no dependencies, no confirmations`],
+    !workFirst && lanes && ['lanes', size >= th.lanes_points ? `size_points = ${size}` : `work_items = ${workItems}`],
     blocking > 0 && ['blocking-question', `${blocking} blocking confirmation(s)`],
-    risk >= 2 && ['risk-alert', `regression_risk = ${risk}`],
-    (waitingOn || waiting > 0) && ['waiting-alert', waitingOn ? `waiting_on = ${waitingOn}` : `${waiting} waiting dependencies`],
-    (level === 'stale' || level === 'none') && ['confidence-note', `confidence.level = ${level}`],
+    !workFirst && risk >= 2 && ['risk-alert', `regression_risk = ${risk}`],
+    (workFirst ? data.start_impact === 'blocked' : waitingOn || waiting > 0) && ['waiting-alert', waitingOn ? `waiting_on = ${waitingOn}` : `${waiting} waiting dependencies`],
+    !workFirst && (level === 'stale' || level === 'none') && ['confidence-note', `confidence.level = ${level}`],
     states.length > 0 && ['state-diagram', `states: ${states.join(', ')}`],
     (tickets >= 2 || downstream > 0) && ['dependency-graph', `${tickets} waiting tickets, ${downstream} downstream`],
     open > 0 && blocking === 0 && ['open-question', `${open} non-blocking confirmation(s)`],
-    (lanes || footer > th.footer_collapse_items) && ['collapse-reference', lanes ? 'lanes layout' : `${footer} reference items`],
-    ['empty-summary', empty.length ? `empty: ${empty.join(', ')}` : 'always'],
+    (workFirst || lanes || footer > th.footer_collapse_items) && ['collapse-reference', workFirst ? 'work-first reference' : lanes ? 'lanes layout' : `${footer} reference items`],
+    !workFirst && ['empty-summary', empty.length ? `empty: ${empty.join(', ')}` : 'always'],
   ];
 }
 
@@ -502,7 +521,7 @@ export function selectPresentation({ kind, data, rendering, thresholds } = {}) {
   if (!OUTPUT_KINDS.includes(kind)) fail(`kind must be one of ${OUTPUT_KINDS.join(', ')}`);
   const caps = normalizeRendering(rendering);
   const th = normalizeThresholds(thresholds);
-  const chosen = new Map(RULES[kind](data, th).filter(Boolean));
+  const chosen = new Map(RULES[kind](data, th, rendering).filter(Boolean));
   const blocks = CATALOG[kind].filter(({ id }) => chosen.has(id)).map(({ id, callout, placement }) => {
     const resolved = id === 'result-callout' ? (data.implementation_status === 'PASS' ? 'TIP' : 'IMPORTANT') : callout;
     return { id, reason: chosen.get(id), placement, callout: resolved };
@@ -515,7 +534,7 @@ export function selectPresentation({ kind, data, rendering, thresholds } = {}) {
     .filter(({ id, capability }) => chosen.has(id) && capability && !caps[capability])
     .map(({ id, capability }) => ({ id, capability }));
   const ids = new Set(blocks.map(({ id }) => id));
-  const layout = ids.has('compact') ? 'compact' : ids.has('lanes') ? 'lanes' : 'standard';
+  const layout = kind === 'task' && rendering?.task_layout === 'work-first' ? 'work-first' : ids.has('compact') ? 'compact' : ids.has('lanes') ? 'lanes' : 'standard';
   return { version: PRESENTATION_VERSION, kind, layout, blocks, callouts, fallbacks };
 }
 

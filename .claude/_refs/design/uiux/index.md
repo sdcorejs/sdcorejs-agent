@@ -103,8 +103,8 @@ UI/UX references for backend-only scope.
 For UI/UX findings, use `kind: uiux` with the existing locator/screen, evidence,
 repository identity, impact, severity and `required_fix`. Add `uiux` fields:
 `classification` (`functional`, `accessibility`, `convention`, `aesthetic`),
-`rule_id`, `evidence_kind` (`source`, `rendered`, `interaction`), `verification`
-and `limitation` (required for source-only evidence). Convention findings retain
+`rule_id`, `evidence_kind` (`source`, `design-frame`, `rendered`, `interaction`), `verification`
+and `limitation` (required for a source-only or design-frame observation). Convention findings retain
 their existing consistency finding kind/evidence contract. Validate with
 `evaluateReviewContract`. Aesthetic preferences remain advisory (Minor/Low/Info),
 cannot set a blocking gate, and are never automatic repairs. Cite the exact code
@@ -120,7 +120,7 @@ See [design handoff](../../shared/design-handoff.md#shared-baseline-and-feature-
 for baseline references and feature exceptions inside existing artifacts.
 
 For substantial layout tradeoffs, use the existing Visual Companion when useful,
-available, and explicitly consented under `_refs/sdlc/visual-companion.md`.
+available, and explicitly consented under `_refs/adlc/visual-companion.md`.
 Otherwise compare concise textual/ASCII options. Do not build a new choice UI.
 
 Rule fields distinguish `heuristic` from standards-based checks. Aesthetic

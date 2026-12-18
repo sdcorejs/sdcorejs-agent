@@ -95,6 +95,9 @@ export function validateRendering(config, errors) {
   if (rendering.presentation !== undefined && rendering.presentation !== 1) {
     invalid('rendering.presentation', 'presentation must be 1 or absent');
   }
+  if (rendering.task_layout !== undefined && !(rendering.presentation === 1 && rendering.task_layout === 'work-first')) {
+    invalid('rendering.task_layout', 'work-first requires rendering.presentation 1');
+  }
   for (const key of CAPABILITIES) {
     if (rendering[key] !== undefined && typeof rendering[key] !== 'boolean') invalid(`rendering.${key}`, `${key} must be boolean`);
   }

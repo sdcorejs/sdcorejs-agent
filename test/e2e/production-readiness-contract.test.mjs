@@ -116,11 +116,11 @@ test('entrypoint routing and adapter manifests consume the central registry with
   const sourceSkills = [];
   for (const relativePath of [
     'skills/orchestration/using-skills.md',
-    'skills/shared/sdlc/01-brainstorming.md',
-    'skills/shared/sdlc/02-spec.md',
-    'skills/shared/sdlc/03-plan.md',
-    'skills/shared/sdlc/architecture.md',
-    'skills/shared/sdlc/04-execute-plan.md',
+    'skills/shared/adlc/01-brainstorming.md',
+    'skills/shared/adlc/02-spec.md',
+    'skills/shared/adlc/03-plan.md',
+    'skills/shared/adlc/architecture.md',
+    'skills/shared/adlc/04-execute-plan.md',
     'skills/orchestration/parallel-dispatch.md',
     'skills/orchestration/subagent-driven-development.md',
     'skills/shared/workflow/explore.md',
@@ -264,7 +264,7 @@ test('approved artifact CLI creates and verifies specs and fails non-zero after 
 test('spec gate uses the executable approval helper and semantic owner repository', async () => {
   const [registry, spec] = await Promise.all([
     readJson('_refs/shared/system-registry.json'),
-    readFile(path.join(repoRoot, 'skills/shared/sdlc/02-spec.md'), 'utf8'),
+    readFile(path.join(repoRoot, 'skills/shared/adlc/02-spec.md'), 'utf8'),
   ]);
   const { createApprovedArtifact, verifyApprovedArtifact } = await importRepoModule(
     '_refs/shared/approved-artifact.mjs',
@@ -439,8 +439,8 @@ test('multi-repository plan splitting rejects steps spanning Git roots', async (
 
 test('plan skill preserves shared artifact identity and repository-local boundaries', async () => {
   const [plan, approvalRef] = await Promise.all([
-    readFile(path.join(repoRoot, 'skills/shared/sdlc/03-plan.md'), 'utf8'),
-    readFile(path.join(repoRoot, '_refs/sdlc/plan-approval-artifact.md'), 'utf8'),
+    readFile(path.join(repoRoot, 'skills/shared/adlc/03-plan.md'), 'utf8'),
+    readFile(path.join(repoRoot, '_refs/adlc/plan-approval-artifact.md'), 'utf8'),
   ]);
   const combined = `${plan}\n${approvalRef}`;
   for (const field of [
@@ -496,6 +496,10 @@ test('execute-plan verifies artifacts, source freshness, owner root, and path sc
     }),
     body: '# Approved spec\n',
   });
+  const heads = {
+    'github.com/sdcorejs/module-a': 'c'.repeat(40),
+    'github.com/sdcorejs/portal': 'e'.repeat(40),
+  };
   const planArtifact = createApprovedArtifact({
     metadata: baseArtifact({
       artifact_id: 'plan-contract-a-r1',
@@ -503,7 +507,8 @@ test('execute-plan verifies artifacts, source freshness, owner root, and path sc
       track: 'angular',
       stack_profile: 'plain-angular',
       repository_relative_path: '.sdcorejs/plans/angular/contract-a.md',
-      source_revision: 'c'.repeat(40),
+      source_revision: heads['github.com/sdcorejs/module-a'],
+      repository_revision_baseline: Object.entries(heads).map(([repository_id, revision]) => ({ repository_id, revision })),
       allowed_paths: ['src/orders/**'],
       prohibited_paths: ['src/orders/generated/**', '.env'],
       parent_references: [
@@ -516,7 +521,7 @@ test('execute-plan verifies artifacts, source freshness, owner root, and path sc
         },
       ],
     }),
-    body: '# Approved plan\n',
+    body: '# Approved plan\n\n```yaml\nplan_context:\n  schema_version: 1\n```\n',
   });
   const repositoryPlan = {
     schema_version: 1,
@@ -555,9 +560,7 @@ test('execute-plan verifies artifacts, source freshness, owner root, and path sc
     approved_spec: spec,
     plan_context: { schema_version: 1 },
     repository_plan: repositoryPlan,
-    owner_revisions: {
-      [planArtifact.metadata.owner_repository_id]: planArtifact.metadata.source_revision,
-    },
+    repository_revision_map: heads,
   });
   assert.equal(prepared.valid, true);
   assert.equal(prepared.track.id, 'angular');
@@ -682,9 +685,7 @@ test('execute-plan verifies artifacts, source freshness, owner root, and path sc
             },
           ],
         },
-        owner_revisions: {
-          [planArtifact.metadata.owner_repository_id]: planArtifact.metadata.source_revision,
-        },
+        repository_revision_map: heads,
       }),
     /approved plan.*scope|scope.*approved plan/iu,
   );
@@ -695,9 +696,7 @@ test('execute-plan verifies artifacts, source freshness, owner root, and path sc
         approved_spec: spec,
         plan_context: { schema_version: 1 },
         repository_plan: repositoryPlan,
-        owner_revisions: {
-          [planArtifact.metadata.owner_repository_id]: 'd'.repeat(40),
-        },
+        repository_revision_map: { ...heads, [planArtifact.metadata.owner_repository_id]: 'd'.repeat(40) },
       }),
     /stale source/iu,
   );
@@ -747,7 +746,7 @@ test('execute-plan mode selection is deterministic and capability-aware', async 
 
 test('execute-plan skill consumes registry identity and per-repository evidence', async () => {
   const text = await readFile(
-    path.join(repoRoot, 'skills/shared/sdlc/04-execute-plan.md'),
+    path.join(repoRoot, 'skills/shared/adlc/04-execute-plan.md'),
     'utf8',
   );
   assert.match(text, /_refs\/shared\/approved-artifact\.mjs/u);
@@ -907,7 +906,7 @@ test('brainstorming resolves module requirement ownership without portal fallbac
 
 test('brainstorming requirement_context consumes registry identity and remains read-only', async () => {
   const text = await readFile(
-    path.join(repoRoot, 'skills/shared/sdlc/01-brainstorming.md'),
+    path.join(repoRoot, 'skills/shared/adlc/01-brainstorming.md'),
     'utf8',
   );
   for (const field of [
@@ -1105,6 +1104,15 @@ test('generated NestJS production auth uses OIDC/JWKS instead of a deny-all prod
   assert.match(authTest, /unknown kid/iu);
   assert.match(authTest, /key rotation/iu);
   assert.doesNotMatch(authTest, /overrideProvider\(TOKEN_VERIFIER\)/u);
+});
+
+test('routed Angular templates pass the canonical executable reference checks', async () => {
+  const { validateExecutableReferenceSource } = await importRepoModule('scripts/check-executable-references.mjs');
+  for (const template of ['entity-routed-list.md', 'entity-drawer.md', 'entity-full-page.md']) {
+    const file = '_refs/angular/templates/' + template;
+    const source = await readFile(path.join(repoRoot, file), 'utf8');
+    assert.deepEqual(await validateExecutableReferenceSource(source, file, { angularTemplates: true }), [], file);
+  }
 });
 
 test('executable-reference validator covers marked fences and localization context', async () => {

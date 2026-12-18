@@ -1,0 +1,60 @@
+{
+  "baseline_commit": "366bda316e6f9a73bb83b0e1cf2d09aed5ad5d41",
+  "guide_path": "_refs/angular/templates/screen-detail-component.md",
+  "runtime": {
+    "node": "24.22.1",
+    "angular": "20.3.0",
+    "typescript": "5.9.3",
+    "chromium": "155.0.8059.79"
+  },
+  "fixture_sha256": {
+    "task.md": "4f8c794ade0cac9d82c58f883b00dd9ebd28056d422ae2dd08dbb232e7b05107",
+    "verify.mjs": "5f3031dd2089bb8d209ae02f6617a4b8dbb696cc760209f66bed4dbd1e1ba7c3",
+    "mutation.test.mjs": "56eccaefe00a31cea2bd25db153575ccf8388918a24c3d3e7554aa06c3eec121",
+    "package-lock.json": "13f17b1638a8b030993e5b8de2f18a24f00bd015d2592786c3082b271af67bec",
+    "catalog/README.md": "4306d8a29eeb4b32c789e7791a113fc64bf086da10796dd63fdafe9cf1f0d23f",
+    "catalog/feature.ts": "dbdbaafb1540ef13118d422662bd72a8dbe30a91d1d51f3f7dd2dfb5df13f9c2",
+    "catalog/peer.ts": "198c44582dcfbd1aaa905bb7009c1abee7e93a0e0215162a3738be7fa6ef017a",
+    "ledger/README.md": "9e11c226adb2a920ecb5560c557ee48eae4339c03d2cdf9d9b089c137b90d54f",
+    "ledger/feature.ts": "2532c57bd41e3242d8a03c4f42975879615b289547bdf035570095be46927554",
+    "ledger/peer.ts": "3349b83a2b464e9b5f27ea8ce731eeaf76cf75c1747c5818b5fa8f163172b748"
+  },
+  "runs": [
+    {
+      "phase": "baseline",
+      "project": "catalog",
+      "guide_sha256": "b52847d612667b78317839e2edbf8e8d5f49924687832bf31483b3e22750f577",
+      "output": "baseline/catalog/item-page.ts",
+      "output_sha256": "da0fc6132dcf11ed0d065c2e1b8f8a889638e9d05b79b9c98252b224297b7654",
+      "build": "pass",
+      "browser_cases_passed": 5
+    },
+    {
+      "phase": "baseline",
+      "project": "ledger",
+      "guide_sha256": "b52847d612667b78317839e2edbf8e8d5f49924687832bf31483b3e22750f577",
+      "output": "baseline/ledger/item-page.ts",
+      "output_sha256": "e95dde081d162f33443ee035b513f2f723f808141e437cc3fa3a4ecab76fac5b",
+      "build": "pass",
+      "browser_cases_passed": 5
+    },
+    {
+      "phase": "candidate",
+      "project": "catalog",
+      "guide_sha256": "80121f6893b8fc6cc37f622ac27cccdb260408101e642f3b8f244d1d64ae53a5",
+      "output": "catalog/item-page.ts",
+      "output_sha256": "6da4961b49e40583d5659cc82f46148c72b097b3efda657baf254b413d1bc349",
+      "build": "pass",
+      "browser_cases_passed": 5
+    },
+    {
+      "phase": "candidate",
+      "project": "ledger",
+      "guide_sha256": "80121f6893b8fc6cc37f622ac27cccdb260408101e642f3b8f244d1d64ae53a5",
+      "output": "ledger/item-page.ts",
+      "output_sha256": "f26d3742cd24372e34bf4bea54266fb14df325f304f9fc0ef03f8a81a05e3ed9",
+      "build": "pass",
+      "browser_cases_passed": 5
+    }
+  ]
+}

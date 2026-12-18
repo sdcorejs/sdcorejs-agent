@@ -31,7 +31,7 @@ paths, since short aliases are rejected rather than silently ignored.
 optional traversal budget; zero scans to completion. Output parents must exist;
 the CLI refuses an output inside the analyzed root, redirected parents or an
 existing report. It never accepts `--input` approvals for storage inspection.
-Use an existing trusted CPython 3.11-3.14; no runtime installation is implied.
+On Windows, Linux and macOS, use an existing trusted CPython 3.11-3.14; no runtime installation is implied.
 If unavailable, use supported native metadata tools and state missing coverage.
 Call scripts by paths resolved relative to this skill distribution, not CWD.
 
@@ -70,8 +70,15 @@ with the selected Python. It compares manifest/source/installed lock metadata,
 records hashes, and derives Node/package-manager requirements from the project.
 Optional binaries explicitly excluded by host OS/CPU are recorded separately;
 missing required/compatible packages and version/integrity drift remain holds.
-It reads no dependency contents and grants no deletion authority. `.npmrc` is
-hashed without reporting its contents; review only necessary non-secret settings.
+The inspector grants no deletion authority. Leave installed dependency
+contents untouched and unread. Check only the presence and file identity
+of project npm, pnpm and Yarn settings. Never open, copy, hash or print registry
+configuration during recovery triage. A settings file puts recovery on hold
+and suppresses the reinstall recipe. An unreadable directory or unsafe file identity
+stops inspection before other inputs can expose the same data through an alias.
+Accept only regular, single-link manifest, lock and version files. If any
+writer might replace files during inspection, keep recovery on hold.
+Use separate non-secret evidence for install flags and registry routing.
 Version files expose only a parsed numeric version, never raw comments/content.
 Invalid/empty values and unresolved aliases remain holds rather than established
 runtime requirements. Invalid engine/package-manager syntax is not echoed.

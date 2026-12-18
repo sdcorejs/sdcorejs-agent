@@ -34,11 +34,11 @@ and fixture. For `kind: running-app`, record `target_id`, `fixture_id`,
 For example, both labels on `/editor` at 470 CSS px can read “Save” even
 when publishing succeeds. Record the visible mismatch. For loading, capture
 while the response is pending and check the settled state separately.
-For a custom search field written for this change, capture `state: keyboard-focus` after Tab and record whether the ring follows the whole field, including its icon. Replace superseded records after rechecking.
+For each new custom control, capture `state: keyboard-focus` after Tab. Record whether the indicator follows the whole control, including the icon in a search field. Replace superseded records after rechecking.
 
 For each applicable `kind: source-review` audit, record `check_id`
-(`core-reuse` or `css-scope`), `outcome` (`pass`, `required-fix` or
-`unverified`) and the exact `source_ref`. Both kinds require a concrete
+(`core-reuse`, `css-scope` or [`ui-reuse`](validation-map.md#ui-reuse-evidence)), `outcome` (`pass`, `required-fix` or
+`unverified`) and the exact `source_ref`. Each check requires a concrete
 `critique`, `evidence_ref`, `redactions_applied: true` and the tested
 `associated_HEAD_or_diff`, `config_fingerprint` and `environment_fingerprint`.
 For a dirty or unknown tree, bind `associated_HEAD_or_diff` to the exact

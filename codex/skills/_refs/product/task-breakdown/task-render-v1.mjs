@@ -2,7 +2,9 @@
 // Pure: renders one stored task with its stored `presentation` (selectPresentation result).
 // A block listed in presentation.fallbacks renders in its plain-Markdown form.
 
-import { downstreamTasks, isBlockingConfirmation, sourcedStates, taskMarkdownBlocks, taskTableRows } from '../../shared/output-presentation.mjs';
+import { downstreamTasks, isBlockingConfirmation, isStartBlockingDependency, sourcedStates, taskMarkdownBlocks, taskStartImpact, taskTableRows } from '../../shared/output-presentation.mjs';
+import { taskProseKey } from './task-quality.mjs';
+import { formatTestPrerequisites } from '../test-prerequisites.mjs';
 import { markdownInlineLinks } from '../../shared/documentation-layout.mjs';
 
 export const RICH_NODE_TYPES_V1 = Object.freeze([
@@ -77,15 +79,15 @@ export function taskHeadingV1(task) {
 function assertPresentation(presentation) {
   const ok = presentation && typeof presentation === 'object' && presentation.version === 1 && presentation.kind === 'task'
     && Array.isArray(presentation.blocks) && Array.isArray(presentation.callouts) && Array.isArray(presentation.fallbacks)
-    && ['compact', 'standard', 'lanes'].includes(presentation.layout);
+    && ['compact', 'standard', 'lanes', 'work-first'].includes(presentation.layout);
   if (!ok) throw new TypeError('presentation must be a version 1 task selection from selectPresentation');
 }
 
-function statusLine(task, has, L) {
+function statusLine(task, has, L, progress) {
   const meta = task.meta ?? {};
-  const status = has.has('blocking-question') ? `**${L.blocked}**`
+  const status = progress ?? (has.has('blocking-question') ? `**${L.blocked}**`
     : has.has('waiting-alert') ? `**${L.waiting}${task.waiting_on ? ` ${task.waiting_on}` : ''}**`
-      : L.ready;
+      : L.ready);
   const assignee = typeof meta.suggested_assignee === 'string' ? meta.suggested_assignee.split(/\s[(—-]\s?/u)[0].trim() : '';
   return [`\`${meta.task_id ?? ''}\``, `**${meta.size_points ?? '?'} ${L.points}**`, status, assignee && `${L.suggest}: ${assignee}`].filter(Boolean).join(' · ');
 }
@@ -131,21 +133,42 @@ function transitionTable(state, L) {
   return [`| ${L.from} | ${L.to} |`, '|---|---|', ...state.transitions.map((t) => `| ${tableCell(t.from)} | ${tableCell(t.to)} |`)].join('\n');
 }
 
-function laneCriteria(markdown, L) {
+function laneCriteria(markdown, L, covered) {
   const source = text(markdown);
   const lines = source.split('\n').filter(line => line.trim());
   const { items } = taskMarkdownBlocks(lines);
-  const entries = lines.map((_, i) => /^(?:\*\*|`)?(AC-\d+)(?:\*\*|`)?\s*[:·—-]?\s+(.+)$/u.exec(items.get(i)?.content ?? ''));
+  const entryPattern = /^(?:\*\*|`)?(AC-\d+)(?:\*\*|`)?\s*[:·—-]?\s+(.+)$/u;
+  const ids = Array.isArray(covered) ? covered.filter(id => typeof id === 'string' && id).sort((a, b) => b.length - a.length) : [];
+  const coveredId = (line) => {
+    const mark = /^(?:\*\*|`)/u.exec(line)?.[0] ?? '';
+    const delimiter = /^(?:\s*[:·—]\s*|\s+-\s+|\s+)(?=\S)/u;
+    for (const id of ids) {
+      const label = mark + id + mark;
+      if (!line.startsWith(label)) continue;
+      const detail = line.slice(label.length);
+      const separator = delimiter.exec(detail);
+      if (separator) return [line, id, detail.slice(separator[0].length)];
+    }
+    return null;
+  };
+  const entries = lines.map((line, i) => covered ? coveredId(items.get(i)?.content ?? line) : entryPattern.exec(items.get(i)?.content ?? ''));
   if (!entries.length || entries.some(entry => !entry)) return source; // Preserve tables (including their verified test layers) and free-form criteria.
   const hasState = [...items.values()].some(item => item.state !== null);
   const columns = hasState ? ['AC', L.check, L.state] : ['AC', L.check];
   const row = cells => `| ${cells.map(tableCell).join(' | ')} |`;
   return [row(columns), row(columns.map(() => '---')), ...entries.map(([, ac, check], i) => {
-    const state = items.get(i).state;
+    const state = items.get(i)?.state ?? null;
     const cells = [ac, check];
     if (hasState) cells.push(state === null ? '' : state === 'TODO' ? L.open : L.done);
     return row(cells);
   })].join('\n');
+}
+
+// Freeze the checked AC labels in the existing Markdown section for a newly staged work-first draft.
+export function sourcedCriteriaTable(markdown, language, criterionIds) {
+  if (typeof markdown !== 'string' || !criterionIds?.length) return markdown;
+  const rendered = laneCriteria(markdown, TASK_LABELS_V1[language] ?? TASK_LABELS_V1.en, criterionIds);
+  return rendered === text(markdown) ? markdown : rendered;
 }
 
 function dependencyGraph(task, S, downstream, L) {
@@ -168,12 +191,146 @@ function checklist(markdown, checkbox) {
   return lines.join('\n');
 }
 
+function referenceFooter(task, S, L, names, has, prerequisites) {
+  const sources = new Set(Array.isArray(task.meta?.source_refs) ? task.meta.source_refs : []);
+  if (present(S.sources)) sources.add(inline(S.sources));
+  const empty = Object.entries(S).filter(([key, value]) => isNone(value) && !(key === 'sources' && sources.size)).map(([key]) => names[key] ?? key);
+  return [
+    prerequisites?.checked_none,
+    present(S.estimate) && `**${L.estimate}:** ${inline(S.estimate)}`,
+    task.meta?.suggested_assignee && `**${L.assignee}:** ${task.meta.suggested_assignee}${task.meta.suggested_assignee === 'Unassigned' && present(task.meta.unassigned_reason) ? ` — ${task.meta.unassigned_reason}` : ''}`,
+    confidenceLine(task.meta?.confidence, L) && `**${L.confidence}:** ${confidenceLine(task.meta.confidence, L)}`,
+    sources.size > 0 && `**${L.sources}:** ${[...sources].join(' · ')}`,
+    present(S.traceability) && `**${L.traceability}:** ${inline(S.traceability)}`,
+    has.has('empty-summary') && empty.length > 0 && `**${L.checked_none}:** ${empty.join(', ')}`,
+  ].filter(Boolean).map((line) => `- ${line}`).join('\n');
+}
+
+const WORK_FIRST = Object.freeze({
+  en: { goal: 'Goal', outside: 'Out of scope', partial: 'Work can start while waiting', unknown: 'Waiting · start impact unconfirmed' },
+  vi: { goal: 'Mục tiêu', work: 'Làm gì', awaiting: 'Đợi gì', confirm: 'Cần chốt', outside: 'Không làm ở đây', partial: 'Có thể bắt đầu một phần trong lúc chờ', unknown: 'Đang chờ · chưa rõ phần có thể bắt đầu' },
+});
+
+// Inside a code span these characters cannot activate a Markdown link, mention or mark when unwrapped.
+function readableProse(markdown) {
+  const lines = text(markdown).split('\n');
+  const { fences } = taskMarkdownBlocks(lines);
+  for (let i = 0; i < lines.length; i++) {
+    if (fences.has(i)) { i = fences.get(i).close; continue; }
+    lines[i] = lines[i].replace(/(`+)([^`\n]+)\1/gu, (span, _, content) => {
+      if (!/^[\p{L}\p{M}\p{N}\s,.'’!?–—-]+$/u.test(content) || content.trim().split(/\s+/u).length < 4) return span;
+      if (/^(?:git|npm|pnpm|yarn|node|npx|python3?|docker|kubectl)\s/iu.test(content)
+        || /^(?:select\b.+\bfrom\b|insert into\b|update\b.+\bset\b|delete from\b|(?:alter|create) (?:table|view|index)\b)/iu.test(content) || /(?:^|\s)--?[\w]/u.test(content)) return span;
+      const sentence = /[.!?]$/u.test(content) || /(?:^|\s)(?:is|was|were|are|will|should|could|đã|đang|chưa|được|phải)(?:\s|$)/iu.test(content);
+      return sentence ? content : span;
+    });
+  }
+  return lines.join('\n');
+}
+
+function splitScope(markdown) {
+  // Preserve multi-line bullets under an explicit boundary, including a later In scope heading.
+  const inside = [], outside = [];
+  let target = inside;
+  const header = /^\s*(?:#{1,6}\s+|[-*+]\s+)?(?:\*\*)?(out of scope|không làm ở đây|ngoài phạm vi|in scope|trong phạm vi)\s*(?:\*\*)?\s*(?::\s*(?:\*\*)?\s*(.*)|$)/iu;
+  const lines = text(markdown).split('\n');
+  const { fences } = taskMarkdownBlocks(lines);
+  for (let i = 0; i < lines.length; i++) {
+    const fence = fences.get(i);
+    if (fence) {
+      target.push(...lines.slice(i, fence.close + 1));
+      i = fence.close;
+      continue;
+    }
+    const line = lines[i];
+    const match = header.exec(line);
+    if (!match) { target.push(line); continue; }
+    target = /^(?:in scope|trong phạm vi)$/iu.test(match[1]) ? inside : outside;
+    if (target === inside) inside.push(line);
+    else if (match[2]) outside.push(match[2]);
+  }
+  return { inside: inside.join('\n').trim(), outside: outside.join('\n').trim() };
+}
+
+function workFirstIR(task, options, S, L, names, has, fallback) {
+  const { language, siblings, ticketKey, checkbox, presentation, prerequisites } = options;
+  const layout = WORK_FIRST[language] ?? WORK_FIRST.en;
+  const ir = [];
+  const heading = title => ({ t: 'h', level: 3, text: title });
+  const body = md => ({ t: 'md', md: readableProse(checklist(md, checkbox)) });
+  const seen = new Set([taskProseKey(taskHeadingV1(task))]);
+  const section = (label, content) => {
+    if (!present(content)) return;
+    ir.push(heading(label), body(content));
+    seen.add(taskProseKey(content));
+  };
+  const distinct = value => present(value) && !seen.has(taskProseKey(value));
+  const status = taskStartImpact(task);
+  const progress = has.has('blocking-question') || status === 'blocked' ? L.blocked : (layout[status] ?? L.ready);
+  ir.push({ t: 'h', level: 2, text: taskHeadingV1(task) }, body(statusLine(task, has, L, progress)));
+  const goal = [S.tldr, S.context].filter(value => {
+    if (!distinct(value)) return false;
+    seen.add(taskProseKey(value));
+    return true;
+  });
+  if (goal.length) ir.push(heading(layout.goal), ...goal.map(body));
+  section(layout.work ?? L.work_items, S.work_items);
+  section(L.done_when, laneCriteria(S.done_criteria, L, task.covers ?? []));
+  if (distinct(S.dependencies) || task.waiting_on) {
+    const dependencies = present(S.dependencies) ? [S.dependencies] : [];
+    if (task.waiting_on && !taskTableRows(S.dependencies).some(row => row.includes(task.waiting_on))) {
+      dependencies.push(L.waiting + ': ' + task.waiting_on);
+    }
+    section(status === 'ready' ? L.dependencies : layout.awaiting ?? L.dependencies, dependencies.join('\n\n'));
+  }
+  if (distinct(S.confirmations)) section(layout.confirm ?? L.confirmations, S.confirmations);
+  // A warning belongs with the decision or dependency it actually blocks.
+  for (const group of presentation.callouts) {
+    if (!group.blocks.some(id => id === 'blocking-question' || id === 'waiting-alert')) continue;
+    const lines = group.blocks.flatMap(id => {
+      if (id !== 'waiting-alert') return alertLines(id, task, S, L);
+      const blockers = taskTableRows(S.dependencies).filter(isStartBlockingDependency).map(row => row[0]);
+      return ['**' + L.blocked + ':** ' + blockers.join(' · ')];
+    }).map(readableProse);
+    if (lines.length) ir.push({ t: 'callout', severity: group.severity, lines, plain: group.blocks.some(id => fallback.has(id)) });
+  }
+  if (prerequisites?.markdown) ir.push(heading(prerequisites.title), { t: 'prerequisites', ...prerequisites });
+  const scope = splitScope(S.scope);
+  if (distinct(scope.outside)) section(layout.outside, scope.outside);
+  const refs = [];
+  const reference = (label, value) => {
+    if (distinct(value)) { refs.push({ t: 'h', level: 4, text: label }, body(value)); seen.add(taskProseKey(value)); }
+  };
+  reference(L.scope, scope.inside);
+  reference(L.rules, S.rules_data);
+  reference(L.risk, S.risks);
+  if (has.has('state-diagram')) for (const state of sourcedStates(task)) {
+    refs.push(fallback.has('state-diagram') ? body(transitionTable(state, L)) : { t: 'code', lang: 'mermaid', body: stateDiagram(state) });
+  }
+  if (has.has('dependency-graph')) {
+    const downstream = downstreamTasks(task, siblings, ticketKey);
+    if (!fallback.has('dependency-graph')) refs.push({ t: 'code', lang: 'mermaid', body: dependencyGraph(task, S, downstream, L) });
+    else if (downstream.length) reference(L.downstream, downstream.map(taskHeadingV1).join(' · '));
+  }
+  const footer = referenceFooter(task, S, L, names, has, prerequisites);
+  if (footer) refs.push(body(footer));
+  if (refs.length) {
+    if (fallback.has('collapse-reference')) ir.push(heading(L.reference), ...refs);
+    else ir.push({ t: 'details', title: L.reference, children: refs });
+  }
+  return ir;
+}
+
 function buildIR(task, { language, presentation, siblings, ticketKey, checkbox }) {
   const L = TASK_LABELS_V1[language] ?? TASK_LABELS_V1.en;
   const names = SECTION_NAMES[language] ?? SECTION_NAMES.en;
   const S = Object.fromEntries((task.sections ?? []).map((s) => [s?.key, s?.content ?? '']));
   const has = new Set(presentation.blocks.map(({ id }) => id));
   const fallback = new Set(presentation.fallbacks.map(({ id }) => id));
+  const prerequisites = formatTestPrerequisites(task.test_prerequisites, language);
+  if (presentation.layout === 'work-first') {
+    return workFirstIR(task, { language, presentation, siblings, ticketKey, checkbox, prerequisites }, S, L, names, has, fallback);
+  }
   const lanes = presentation.layout === 'lanes';
   const compact = presentation.layout === 'compact';
   const sub = lanes ? 4 : 3;
@@ -255,18 +412,12 @@ function buildIR(task, { language, presentation, siblings, ticketKey, checkbox }
   }
   if (present(S.risks) && !has.has('risk-alert')) { h(sub, L.risk); md(S.risks); }
   if (!lanes) openQuestion();
+  if (prerequisites?.markdown) {
+    h(sub, prerequisites.title);
+    ir.push({ t: 'prerequisites', ...prerequisites });
+  }
 
-  const sources = new Set(Array.isArray(task.meta?.source_refs) ? task.meta.source_refs : []);
-  if (present(S.sources)) sources.add(inline(S.sources));
-  const empty = Object.entries(S).filter(([key, value]) => isNone(value) && !(key === 'sources' && sources.size)).map(([key]) => names[key] ?? key);
-  const footer = [
-    present(S.estimate) && `**${L.estimate}:** ${inline(S.estimate)}`,
-    task.meta?.suggested_assignee && `**${L.assignee}:** ${task.meta.suggested_assignee}${task.meta.suggested_assignee === 'Unassigned' && present(task.meta.unassigned_reason) ? ` — ${task.meta.unassigned_reason}` : ''}`,
-    confidenceLine(task.meta?.confidence, L) && `**${L.confidence}:** ${confidenceLine(task.meta.confidence, L)}`,
-    sources.size > 0 && `**${L.sources}:** ${[...sources].join(' · ')}`,
-    present(S.traceability) && `**${L.traceability}:** ${inline(S.traceability)}`,
-    has.has('empty-summary') && empty.length > 0 && `**${L.checked_none}:** ${empty.join(', ')}`,
-  ].filter(Boolean).map((line) => `- ${line}`).join('\n');
+  const footer = referenceFooter(task, S, L, names, has, prerequisites);
   if (footer) {
     if (has.has('collapse-reference') && !fallback.has('collapse-reference')) ir.push({ t: 'details', title: L.reference, children: [{ t: 'md', md: footer }] });
     else if (has.has('collapse-reference')) { h(4, L.reference); ir.push({ t: 'md', md: footer }); }
@@ -279,6 +430,7 @@ function toText(ir) {
   return ir.map((node) => {
     if (node.t === 'h') return `${'#'.repeat(node.level)} ${node.text}`;
     if (node.t === 'md') return node.md;
+    if (node.t === 'prerequisites') return node.markdown;
     if (node.t === 'code') return `\`\`\`${node.lang}\n${node.body}\n\`\`\``;
     if (node.t === 'hr') return '---';
     if (node.t === 'callout') return node.plain ? node.lines.join('\n\n') : `> [!${node.severity}]\n${node.lines.map((line) => `> ${line}`).join('\n>\n')}`;
@@ -381,10 +533,18 @@ function markdownNodes(markdown, checkbox, nextId) {
   return nodes;
 }
 
+// Every prerequisite cell is inert even when its literal text looks like Markdown.
+export function prerequisiteTable(cells) {
+  return { type: 'table', content: cells.map(row => ({ type: 'tableRow', content: row.map(value => ({
+    type: 'tableCell', content: [{ type: 'paragraph', content: [textNode(value)] }],
+  })) })) };
+}
+
 function toRich(ir, checkbox, nextId) {
   return ir.flatMap((node) => {
     if (node.t === 'h') return [{ type: 'heading', attrs: { level: node.level }, content: inlineNodes(node.text) }];
     if (node.t === 'md') return markdownNodes(node.md, checkbox, nextId);
+    if (node.t === 'prerequisites') return [prerequisiteTable(node.cells)];
     if (node.t === 'code') return [{ type: 'codeBlock', attrs: { language: node.lang }, content: [textNode(node.body)] }];
     if (node.t === 'hr') return [{ type: 'rule' }];
     if (node.t === 'callout') {

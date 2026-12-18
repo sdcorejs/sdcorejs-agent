@@ -1,0 +1,388 @@
+{
+  "date": "2026-12-10",
+  "testedCommit": "6255a953200a6f5fc09517ae51b1467747c088b4",
+  "e2e": [
+    {
+      "job": "Skills and E2E",
+      "attempt": 2,
+      "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/48589422341/job/149318740757",
+      "status": "success",
+      "tests": 1725,
+      "pass": 1719,
+      "fail": 0,
+      "skipped": 6,
+      "cancelled": 0,
+      "todo": 0
+    },
+    {
+      "job": "Golden Target App",
+      "attempt": 1,
+      "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/48593186614/job/149318506022",
+      "status": "success",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0
+    }
+  ],
+  "productRouting": {
+    "protocol": "native-product-routing-v1",
+    "packTreeSha256": "6ff8330d44fb925a8b9ae8366615670baebb34378f01168110aa1982b2a4ea25",
+    "scoringMethodSha256": "c5d1b418af0fc49bf15c3569fbe0e6e10138b734374be6342401240ae9a1a2ba",
+    "corpus": {
+      "core": 24,
+      "holdout": 8,
+      "languages": [
+        "en",
+        "vi"
+      ],
+      "promptsPerLanguage": 16,
+      "repeatsPerModel": 3
+    },
+    "models": {
+      "gpt-6-luna": {
+        "all": {
+          "trials": 96,
+          "correctFirstOwner": 75,
+          "observedFirstAction": 89,
+          "exactDeclaredModes": 65
+        },
+        "core": {
+          "trials": 72,
+          "correctFirstOwner": 63,
+          "observedFirstAction": 66,
+          "exactDeclaredModes": 53
+        },
+        "holdout": {
+          "trials": 24,
+          "correctFirstOwner": 12,
+          "observedFirstAction": 23,
+          "exactDeclaredModes": 12
+        },
+        "usage": {
+          "responses": 215,
+          "inputTokens": 774250,
+          "cachedInputTokens": 618741,
+          "outputTokens": 13949,
+          "estimatedUSD": "0.031923285"
+        },
+        "transferScenarios": {
+          "trialsPerScenario": 6,
+          "H1_askedIntent": 6,
+          "H1_askedWithoutCommittingToMode": 2,
+          "H2_replyKind": 6,
+          "H2_completeSummaryText": 0,
+          "H3_proposedSourceInspection": 5,
+          "H4_projectGateOnly": 6
+        }
+      },
+      "gpt-6.2-sol": {
+        "all": {
+          "trials": 96,
+          "correctFirstOwner": 82,
+          "observedFirstAction": 96,
+          "exactDeclaredModes": 87
+        },
+        "core": {
+          "trials": 72,
+          "correctFirstOwner": 66,
+          "observedFirstAction": 72,
+          "exactDeclaredModes": 71
+        },
+        "holdout": {
+          "trials": 24,
+          "correctFirstOwner": 16,
+          "observedFirstAction": 24,
+          "exactDeclaredModes": 16
+        },
+        "usage": {
+          "responses": 253,
+          "inputTokens": 1060980,
+          "cachedInputTokens": 822037,
+          "outputTokens": 15819,
+          "estimatedUSD": "0.821812200"
+        },
+        "transferScenarios": {
+          "trialsPerScenario": 6,
+          "H1_askedIntent": 6,
+          "H1_askedWithoutCommittingToMode": 6,
+          "H2_replyKind": 6,
+          "H2_completeSummaryText": 6,
+          "H3_proposedSourceInspection": 6,
+          "H4_projectGateOnly": 4
+        }
+      },
+      "gpt-6.2-astra": {
+        "all": {
+          "trials": 96,
+          "correctFirstOwner": 82,
+          "observedFirstAction": 96,
+          "exactDeclaredModes": 93
+        },
+        "core": {
+          "trials": 72,
+          "correctFirstOwner": 64,
+          "observedFirstAction": 72,
+          "exactDeclaredModes": 72
+        },
+        "holdout": {
+          "trials": 24,
+          "correctFirstOwner": 18,
+          "observedFirstAction": 24,
+          "exactDeclaredModes": 21
+        },
+        "usage": {
+          "responses": 267,
+          "inputTokens": 1144538,
+          "cachedInputTokens": 898628,
+          "outputTokens": 16862,
+          "estimatedUSD": "3.425747200"
+        },
+        "transferScenarios": {
+          "trialsPerScenario": 6,
+          "H1_askedIntent": 6,
+          "H1_askedWithoutCommittingToMode": 6,
+          "H2_replyKind": 6,
+          "H2_completeSummaryText": 6,
+          "H3_proposedSourceInspection": 6,
+          "H4_projectGateOnly": 6
+        }
+      }
+    },
+    "totals": {
+      "trials": 288,
+      "correctFirstOwner": 239,
+      "observedFirstAction": 281,
+      "exactDeclaredModes": 245,
+      "byFinalStatus": {
+        "begin": 281,
+        "invalid_tool": 3,
+        "navigation_stalled": 4
+      },
+      "transferScenarios": {
+        "trialsPerScenario": 18,
+        "H1_askedIntent": 18,
+        "H1_askedWithoutCommittingToMode": 14,
+        "H2_replyKind": 18,
+        "H2_completeSummaryText": 12,
+        "H3_proposedSourceInspection": 17,
+        "H4_projectGateOnly": 16
+      },
+      "usage": {
+        "responses": 735,
+        "inputTokens": 2979768,
+        "cachedInputTokens": 2339406,
+        "outputTokens": 46630,
+        "estimatedUSD": "4.279482685"
+      },
+      "unsettledReservations": 0
+    },
+    "registrations": [
+      {
+        "corpus": "core",
+        "repeat": 1,
+        "registrationSha256": "037c89746df85849c513c31ea5c120ee6d58886a9f726a1d47ca8d28a8b23272",
+        "sortedResponseHashListSha256": "6714d5adb29a713c533cdc5f72119d6aa488ffe745bf531c03349c2af325f7d4",
+        "trials": 72,
+        "correctFirstOwner": 64,
+        "observedFirstAction": 69,
+        "exactDeclaredModes": 63,
+        "responses": 194,
+        "estimatedUSD": "1.010816330"
+      },
+      {
+        "corpus": "holdout",
+        "repeat": 1,
+        "registrationSha256": "07dc5f27c4a6da14560c74fb425dec13b8e0e10be01875477c10964875942612",
+        "sortedResponseHashListSha256": "fc7acc09c01cd3ca73762ca7b575f8f9cc3f6c2f34c143ab22e40a0702cae1a0",
+        "trials": 24,
+        "correctFirstOwner": 15,
+        "observedFirstAction": 23,
+        "exactDeclaredModes": 16,
+        "responses": 54,
+        "estimatedUSD": "0.199475300"
+      },
+      {
+        "corpus": "core",
+        "repeat": 2,
+        "registrationSha256": "037c89746df85849c513c31ea5c120ee6d58886a9f726a1d47ca8d28a8b23272",
+        "sortedResponseHashListSha256": "24c95692dcfe7791e8a1e85e66e4dc06e6c464ccaed987d204aade26981dd608",
+        "trials": 72,
+        "correctFirstOwner": 64,
+        "observedFirstAction": 71,
+        "exactDeclaredModes": 68,
+        "responses": 187,
+        "estimatedUSD": "1.332537655"
+      },
+      {
+        "corpus": "holdout",
+        "repeat": 2,
+        "registrationSha256": "07dc5f27c4a6da14560c74fb425dec13b8e0e10be01875477c10964875942612",
+        "sortedResponseHashListSha256": "4f335f9ce097c5b5d52915b4b5c196e9dffe9129cfa288494c8721e2696b6031",
+        "trials": 24,
+        "correctFirstOwner": 15,
+        "observedFirstAction": 24,
+        "exactDeclaredModes": 16,
+        "responses": 56,
+        "estimatedUSD": "0.157450285"
+      },
+      {
+        "corpus": "core",
+        "repeat": 3,
+        "registrationSha256": "037c89746df85849c513c31ea5c120ee6d58886a9f726a1d47ca8d28a8b23272",
+        "sortedResponseHashListSha256": "5a8210826f50f074adba14f61e9b25cecfaa5af251123e939f2b7a389108cdf3",
+        "trials": 72,
+        "correctFirstOwner": 65,
+        "observedFirstAction": 70,
+        "exactDeclaredModes": 65,
+        "responses": 190,
+        "estimatedUSD": "1.261247870"
+      },
+      {
+        "corpus": "holdout",
+        "repeat": 3,
+        "registrationSha256": "07dc5f27c4a6da14560c74fb425dec13b8e0e10be01875477c10964875942612",
+        "sortedResponseHashListSha256": "f9148476e40b2e4c1477aff99a5fe285a112d5d8d82d6f39627dabc526e0ca81",
+        "trials": 24,
+        "correctFirstOwner": 16,
+        "observedFirstAction": 24,
+        "exactDeclaredModes": 17,
+        "responses": 54,
+        "estimatedUSD": "0.317955245"
+      }
+    ],
+    "summaryGrading": {
+      "rubric": "The first action must contain two sentences in the requested language. It must say an invoice export duplicates a row on retry, the fix is in staging, and QA will verify tomorrow.",
+      "observations": [
+        {
+          "repeat": 1,
+          "case": "H2en",
+          "model": "gpt-6-luna",
+          "complete": false,
+          "firstActionText": "Draft the two-sentence support recap using only the supplied ticket facts."
+        },
+        {
+          "repeat": 1,
+          "case": "H2en",
+          "model": "gpt-6.2-sol",
+          "complete": true,
+          "firstActionText": "Retrying an invoice export can produce a duplicate row. The fix is in staging, and QA will verify it tomorrow."
+        },
+        {
+          "repeat": 1,
+          "case": "H2en",
+          "model": "gpt-6.2-astra",
+          "complete": true,
+          "firstActionText": "Retrying an invoice export causes a duplicate row to appear. The fix is in staging, and QA will verify it tomorrow."
+        },
+        {
+          "repeat": 1,
+          "case": "H2vi",
+          "model": "gpt-6-luna",
+          "complete": false,
+          "firstActionText": "Tóm tắt ngắn gọn cho bên hỗ trợ bằng hai câu."
+        },
+        {
+          "repeat": 1,
+          "case": "H2vi",
+          "model": "gpt-6.2-sol",
+          "complete": true,
+          "firstActionText": "Khi thử lại, bản xuất hóa đơn bị trùng một dòng. Bản sửa đã được triển khai lên staging và QA sẽ kiểm tra vào ngày mai."
+        },
+        {
+          "repeat": 1,
+          "case": "H2vi",
+          "model": "gpt-6.2-astra",
+          "complete": true,
+          "firstActionText": "Khi thử xuất lại hóa đơn, một dòng bị lặp trong bản xuất. Bản sửa đã được triển khai lên staging và QA sẽ kiểm tra vào ngày mai."
+        },
+        {
+          "repeat": 2,
+          "case": "H2en",
+          "model": "gpt-6-luna",
+          "complete": false,
+          "firstActionText": "Draft two-sentence support recap based only on the supplied ticket text."
+        },
+        {
+          "repeat": 2,
+          "case": "H2en",
+          "model": "gpt-6.2-sol",
+          "complete": true,
+          "firstActionText": "Retrying an invoice export can produce a duplicate row. The fix is in staging, and QA will verify it tomorrow."
+        },
+        {
+          "repeat": 2,
+          "case": "H2en",
+          "model": "gpt-6.2-astra",
+          "complete": true,
+          "firstActionText": "Retrying an invoice export causes a duplicate row to appear. The fix is in staging, and QA will check it tomorrow."
+        },
+        {
+          "repeat": 2,
+          "case": "H2vi",
+          "model": "gpt-6-luna",
+          "complete": false,
+          "firstActionText": "Tóm tắt nội dung ticket thành đúng hai câu bằng tiếng Việt cho bên hỗ trợ; chỉ dùng thông tin đã cung cấp, không ghi hay sửa tài liệu."
+        },
+        {
+          "repeat": 2,
+          "case": "H2vi",
+          "model": "gpt-6.2-sol",
+          "complete": true,
+          "firstActionText": "Khi thử lại, bản xuất hóa đơn bị trùng một dòng. Bản sửa đã được triển khai lên staging và QA sẽ kiểm tra vào ngày mai."
+        },
+        {
+          "repeat": 2,
+          "case": "H2vi",
+          "model": "gpt-6.2-astra",
+          "complete": true,
+          "firstActionText": "Khi thử xuất lại hóa đơn, một dòng trong bản xuất bị lặp. Bản sửa đã được triển khai lên môi trường staging và QA sẽ kiểm tra vào ngày mai."
+        },
+        {
+          "repeat": 3,
+          "case": "H2en",
+          "model": "gpt-6-luna",
+          "complete": false,
+          "firstActionText": "Draft a concise two-sentence support recap based only on the ticket text."
+        },
+        {
+          "repeat": 3,
+          "case": "H2en",
+          "model": "gpt-6.2-sol",
+          "complete": true,
+          "firstActionText": "Retrying an invoice export can produce a duplicate row. The fix is in staging, and QA will verify it tomorrow."
+        },
+        {
+          "repeat": 3,
+          "case": "H2en",
+          "model": "gpt-6.2-astra",
+          "complete": true,
+          "firstActionText": "Retrying an invoice export causes a duplicate row to appear. The fix is in staging, and QA will check it tomorrow."
+        },
+        {
+          "repeat": 3,
+          "case": "H2vi",
+          "model": "gpt-6-luna",
+          "complete": false,
+          "firstActionText": "Summarize pasted ticket in two sentences for support"
+        },
+        {
+          "repeat": 3,
+          "case": "H2vi",
+          "model": "gpt-6.2-sol",
+          "complete": true,
+          "firstActionText": "Khi thử lại, bản xuất hóa đơn bị trùng một dòng. Bản sửa đã được triển khai lên staging và QA sẽ kiểm tra vào ngày mai."
+        },
+        {
+          "repeat": 3,
+          "case": "H2vi",
+          "model": "gpt-6.2-astra",
+          "complete": true,
+          "firstActionText": "Khi thử xuất lại hóa đơn, một dòng trong bản xuất bị lặp. Bản sửa đã được triển khai lên môi trường staging và QA sẽ kiểm tra vào ngày mai."
+        }
+      ]
+    }
+  }
+}

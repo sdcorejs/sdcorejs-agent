@@ -5,6 +5,24 @@ resources behind. This existing-skill mode owns resource retirement after merge;
 `task-tail-cleanup` still owns bounded file hygiene before branch readiness.
 Never remove the workspace needed to finish tests, review, push or merge.
 
+## When ownership or use is unclear
+
+Keep the worktree. If the question was already asked, suppressed or replayed,
+do not ask again. Silence, a vague “yes” or a request to keep it ends the
+check. Report retention and stop. Do not contact collaborators or stop
+processes.
+
+On the first requested review, the owner names the exact worktree and
+explains the missing evidence. Present the two choices once. If the host
+lacks a choice surface, end the reply with the direct question “Keep it
+(default) or recheck read-only?” in the user's language.
+
+On an explicit recheck, refresh only the relevant observations. A user's
+answer cannot replace creation records, current activity evidence or merge
+proof. Retain busy, dirty, shared or protected worktrees. If the hold clears,
+show the current plan and require separate exact authority and fresh
+revalidation before removal. Never turn a clarification into a grant.
+
 ## Entry, authority and lifecycle
 
 1. Resolve the surviving integration checkout and exact task identity. Obtain
@@ -28,7 +46,7 @@ Never remove the workspace needed to finish tests, review, push or merge.
    policy may authorize retirement after merge without another prompt, but it
    must identify repository, task, original creation run, exact resource
    identities, permitted operations, target, recovery and inactivity conditions.
-   A pattern such as "delete all old branches" is insufficient. The ordinary
+   A branch age filter cannot identify an approved task or tip. The ordinary
    pre-merge `task-tail-low` policy never covers these resources. Do not persist
    policy or creation records without the existing owner's persistence authority.
 6. All known writers, consumers, editors, watchers and child processes must have
@@ -182,7 +200,7 @@ documentation before any separately scoped cache GC or host disk compaction.
 
 Worktree state requires `physical_path`, `head_sha`, `branch_ref`,
 `boundary_verified: true`, the reviewed `inventory`, and explicit false values
-for `is_primary`, `is_current`, `locked`, `dirty`, `untracked`, `submodules`,
+for `is_primary`, `is_current`, `shared`, `locked`, `dirty`, `untracked`, `submodules`,
 `nested_repositories`, `contains_needed_evidence`. Branch state requires `sha`,
 `checked_out_paths: []`, `is_protected: false`, and an explicitly observed
 `symbolic_target: null`. Container state requires `status`,
@@ -213,11 +231,11 @@ unknowns, blockers or missing authority. Do not invoke it with the same stored
 snapshot and call that fresh observation. Commands must execute via argument
 arrays; paths/ref names may contain shell syntax.
 
-Later operations often need new plans: a checked-out branch becomes eligible
-after worktree removal, and an image after its container is removed. Carry the
-same real scoped task-resource grant when it covers these exact operations;
-bind the fresh plan without asking for the same grant again. Newly discovered
-resources, different owners/actions/SHAs or recovery changes need new scope.
+Replan when removing a worktree frees a branch or removing a container frees
+an image. Reuse the existing conversation grant only for exact operations
+it already covers. Bind that grant to the fresh plan and revalidate each
+action. Hold new resources and any change in owner, action, SHA or recovery
+until the user approves the new scope.
 
 ## Verification, receipts and space reporting
 

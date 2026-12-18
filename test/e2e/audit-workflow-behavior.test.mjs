@@ -92,3 +92,27 @@ test('F-011: identical ticket IDs preserve summarize, comments and requirement o
  for(const [action,mode,writes] of [['summarize','summarize',false],['comments','code-documentation',true],['record-requirement','write-requirement',true]])assert.deepEqual(resolveDocumentationAction({requested_action:action,ticket_id:'TASK-123'}),{mode,writes,ticket_id:'TASK-123'});
  assert.deepEqual(resolveDocumentationAction({ticket_id:'TASK-123'}),{mode:'clarify-intent',writes:false,ticket_id:'TASK-123'});
 });
+
+test('bare ready to merge selects exactly the read-only branch check', async () => {
+  const ship = await readFile(new URL('../../skills/shared/workflow/ship.md', import.meta.url), 'utf8');
+  const matchingModes = [...ship.matchAll(/^\| `([^`]+)` \| ([^|]+) \|/gmu)]
+    .filter(([, , triggers]) => triggers.includes('"ready to merge"'))
+    .map(([, mode]) => mode);
+  assert.deepEqual(matchingModes, ['branch-ready']);
+  const workflow = ship.split('## Mode: ship\n')[1].split('\n## ')[0];
+  assert.doesNotMatch(workflow, /Use for[^.]*"ready to merge"/iu);
+});
+
+test('debug uses the shared dirty-file preflight and continues read-only diagnosis', async () => {
+  const debug = await readFile(new URL('../../skills/shared/workflow/debug.md', import.meta.url), 'utf8');
+  const preflight = debug.split('## Step 0 - Working-Tree And Context Preflight')[1].split('## Step 1')[0];
+  assert.match(preflight, /evaluateWorkingTree/u);
+  assert.match(preflight, /disjoint[^.]*untouched[^.]*unstaged/iu);
+  assert.match(preflight, /overlap[^.]*affected writes/iu);
+  assert.match(preflight, /continue[^.]*read-only diagnosis/iu);
+  assert.doesNotMatch(preflight, /if unrelated dirty files exist[^.]*stop and ask/iu);
+  const planned = ['src/orders.ts'];
+  for (const [dirty, writeAuthorized] of [['docs/draft.md', true], ['src/orders.ts', false]]) {
+    assert.equal(evaluateWorkingTree({ unrelated_dirty_paths: [dirty], intended_output_paths: planned }).write_authorized, writeAuthorized);
+  }
+});

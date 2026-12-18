@@ -113,21 +113,20 @@ or dependencies without explicit user approval.
 
 ## Angular examples
 
-Example lifecycle hook that stays synchronous:
+Example synchronous lifecycle hook for an auxiliary lookup. A routed detail or update page receives its primary record from the guard.
 
 ```ts
-export class ProductDetailComponent implements OnInit {
+export class ProductFilterComponent implements OnInit {
   readonly #api = inject(ProductApi);
   readonly #notify = inject(NotifyService);
-  readonly id = input.required<string>();
-  readonly product = signal<ProductDto | null>(null);
+  readonly categories = signal<readonly CategoryOption[]>([]);
 
   ngOnInit(): void {
     this.#load().catch((error: unknown) => this.#notify.error(error));
   }
 
   async #load(): Promise<void> {
-    this.product.set(await firstValueFrom(this.#api.detail(this.id())));
+    this.categories.set(await firstValueFrom(this.#api.listCategories()));
   }
 }
 ```

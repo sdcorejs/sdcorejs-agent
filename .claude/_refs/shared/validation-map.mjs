@@ -5,7 +5,7 @@ import {
   verifyDecisionCoverageApproval,
 } from './decision-coverage.mjs';
 import {
-  currentBrowserCaptures, evaluateUiSelfReview, validateUiReviewTargets,
+  currentBrowserCaptures, evaluateUiSelfReview, appEvidenceFilter, reconcilesUiReuse, validateUiReviewTargets,
   uiSurfaceFields as UI_SAMPLE_TEXT_FIELDS, uiFreshnessFields as UI_FRESHNESS_FIELDS,
   isUiText as oneLine, isUiObservation as observable, isUiFingerprint as uiFingerprint,
 } from './ui-self-review.mjs';
@@ -200,6 +200,7 @@ export function evaluateUiHandoffEvidence({ handoff, comparisons, current, requi
 
 function compareUiHandoffRecords(handoff, comparisons, current, { requireAllCheckpoints = true } = {}) {
   const path = 'validation_evidence.test_evidence.ui_handoff';
+  const independentRef = appEvidenceFilter(current, handoff?.source_ref);
   const blockers = validateUiHandoffDeclaration(handoff, 'ui_handoff');
   const samples = [];
   if (blockers.length) return { ready: false, blockers, samples };
@@ -220,6 +221,7 @@ function compareUiHandoffRecords(handoff, comparisons, current, { requireAllChec
       continue;
     }
     const samplesInScope = matches.filter(record => record.kind === 'running-app' &&
+      independentRef(record) &&
       UI_SAMPLE_TEXT_FIELDS.every(field => record[field] === target[field]) &&
       record.content_width_css_px === target.content_width_css_px);
     if (matches.length && !samplesInScope.length) {
@@ -708,6 +710,14 @@ function validateRunFreshness({ row, run, evidence, current, path, blockers }) {
   if (run.stale !== false) blockers.push(issue('EVIDENCE_STALE', `${path}.stale`, 'must be explicitly current'));
 }
 
+// Unknown totals are allowed for runners that only report individual cases.
+// An explicit zero or a failure list contradicts a claimed passing case.
+function isPassingRun(run) {
+  return run.exit_code === 0 && run.interrupted === false && run.failed === 0 &&
+    (run.passed === null || (Number.isInteger(run.passed) && run.passed > 0)) &&
+    Array.isArray(run.failed_specs) && run.failed_specs.length === 0;
+}
+
 function validateModuleProvenance({ row, run, current, path, blockers }) {
   const scope = current?.module_e2e;
   if (
@@ -734,7 +744,7 @@ function validateModuleProvenance({ row, run, current, path, blockers }) {
       run_results: {
         [row.module_id]: {
           result:
-            run.exit_code === 0 && run.interrupted === false && run.failed === 0
+            isPassingRun(run)
               ? 'PASSED'
               : 'FAILED',
           evidence: {
@@ -785,6 +795,9 @@ export function evaluateChangeUiSelfReview({ validation_map = [], test_evidence,
   const uiSignal = visual || ((browser || requireImpactClassification) && 'browser');
   const review = evaluateUiSelfReview({ planned, scope: current?.ui_self_review, reviews: test_evidence?.ui_self_review,
     current, changedPaths: changedPaths === undefined ? current?.changed_paths : changedPaths, uiSignal });
+  if (![current, test_evidence].every(p => reconcilesUiReuse(p, current, test_evidence?.ui_self_review))) {
+    review.blockers.push(issue('UI_REVIEW_SOURCE_UNVERIFIED', 'ui_reuse', 'Reconcile UI decisions with the current source audit.'));
+  }
   const handoffs = rows.flatMap(row => row?.ui_handoff ? [row.ui_handoff] : []);
   const isCurrent = record => UI_FRESHNESS_FIELDS.every(k => oneLine(current?.[k]) && record?.[k] === current[k]);
   if (!current?.ui_self_review?.targets?.length &&
@@ -1025,7 +1038,7 @@ export function evaluateValidationEvidence({
       if (row.module_e2e === true) {
         validateModuleProvenance({ row, run, current, path: runPath, blockers: blockerValues });
       }
-      if (run.exit_code !== 0 || run.interrupted !== false || run.failed !== 0 || evidenceCase.result !== 'pass') {
+      if (!isPassingRun(run) || evidenceCase.result !== 'pass') {
         blockerValues.push(issue('EXECUTION_NOT_PASSED', `validation_evidence.${caseId}`, 'executed evidence did not pass'));
         lifecycleValues.push(lifecycle(caseId, 'executed'));
       } else if (blockerValues.length > caseBlockerCount) {

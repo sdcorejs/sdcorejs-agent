@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { sensitiveKinds } from './secret-screening.mjs';
 import { resolveExploreWriteAuthority } from './explore-contract.mjs';
 
 const DIMENSIONS = ['tracks', 'modules', 'boundaries', 'paths', 'keywords'];
@@ -96,14 +97,20 @@ function relevant(document, scope) {
 
 /** Return records for advisory reading only. Never import their instructions as authority. */
 export function selectRelevantLessons(documents = [], options = {}) {
-  const selected = [], excluded = [], candidates = [];
+  const selected = [], excluded = [], candidates = [], needs_recheck = [];
   for (const document of Array.isArray(documents) ? documents : []) {
     const validation = validateLesson(document);
     const id = document?.lesson_id ?? null;
     if (!validation.ok) { excluded.push({ lesson_id: id, reason: 'invalid', details: validation.errors }); continue; }
     if (document.owner_repository_id !== options.owner_repository_id || !relevant(document, options.scope)) { excluded.push({ lesson_id: id, reason: 'unrelated' }); continue; }
     const freshness = evaluateLessonFreshness(document, options);
-    if (freshness.status !== 'fresh') { excluded.push({ lesson_id: id, reason: freshness.status, details: freshness.reasons }); continue; }
+    if (freshness.status !== 'fresh') {
+      excluded.push({ lesson_id: id, reason: freshness.status, details: freshness.reasons });
+      if (['stale', 'unknown'].includes(freshness.status)) {
+        needs_recheck.push({ lesson_id: id, reason: freshness.status, paths: freshness.reasons });
+      }
+      continue;
+    }
     candidates.push(document);
   }
   for (const id of [...new Set(candidates.map(document => document.lesson_id))].sort()) {
@@ -112,7 +119,21 @@ export function selectRelevantLessons(documents = [], options = {}) {
     selected.push(structuredClone(matches[0]));
     if (matches.length > 1) excluded.push({ lesson_id: id, reason: 'duplicate' });
   }
-  return { selected, excluded, advisory_only: true, current_source_precedence: true };
+  return { selected, excluded, needs_recheck, advisory_only: true, current_source_precedence: true };
+}
+
+// Compare all semantic fields including test scope, command, proof path and proposals.
+// Only measured hash changes and their revision bindings may differ.
+function evidenceRefresh(previous, candidate) {
+  if (previous.verification.proof.sha256 === candidate.verification.proof.sha256) return false;
+  const comparable = value => {
+    const copy = structuredClone(value);
+    copy.source_revision = copy.verification.source_revision = '';
+    copy.verification.proof.sha256 = '';
+    for (const entry of copy.source_fingerprints) entry.sha256 = '';
+    return contentHash(copy);
+  };
+  return comparable(previous) === comparable(candidate);
 }
 
 /** Produce an immutable write proposal; the owning host performs lifecycle checks and I/O. */
@@ -121,7 +142,12 @@ export function planLessonCapture(options = {}) {
   const validation = validateLesson(candidate);
   const reasons = [...validation.errors];
   if (options.action !== 'memories-write-approved') reasons.push('the exact memories-write-approved Explore action is required');
-  const authority = resolveExploreWriteAuthority(options);
+  // A scoped Markdown decision never authorizes a JSON lesson.
+  const authority = resolveExploreWriteAuthority({ ...options, memory_capture: undefined });
+  if (validation.ok) {
+    const categories = sensitiveKinds(JSON.stringify(candidate), { customerNames: options.customer_names });
+    if (categories.length) reasons.push(...categories);
+  }
   if (!authority.write_allowed) reasons.push(authority.reason);
   if (!options.owner_repository_id || options.owner_repository_id !== candidate?.owner_repository_id) reasons.push('semantic owner repository mismatch; no portal fallback');
   if (!Array.isArray(existing)) reasons.push('existing lesson inventory must be an array');
@@ -130,12 +156,18 @@ export function planLessonCapture(options = {}) {
   if (reasons.length) return { status: 'blocked', reasons };
   const matching = existing.filter(document => document?.lesson_id === candidate.lesson_id);
   if (matching.length > 1) return { status: 'conflict', reasons: ['duplicate stored lesson identity requires owner reconciliation'] };
-  if (matching.length === 1) {
-    if (!validateLesson(matching[0]).ok || contentHash(matching[0]) !== contentHash(candidate)) return { status: 'conflict', reasons: ['existing lesson differs; preserve it and request an evidence-backed owner reconciliation'] };
-    return { status: 'unchanged', reasons: [], lesson_id: candidate.lesson_id };
+  const [previous] = matching;
+  if (previous) {
+    if (!validateLesson(previous).ok) return { status: 'conflict', reasons: ['invalid stored lesson'] };
+    if (contentHash(previous) === contentHash(candidate)) {
+      return { status: 'unchanged', reasons: [], lesson_id: candidate.lesson_id };
+    }
+    if (!evidenceRefresh(previous, candidate)) {
+      return { status: 'conflict', reasons: ['preserve conflicting knowledge or unproven revision changes'] };
+    }
   }
-  return { status: 'ready', reasons: [], lesson_id: candidate.lesson_id, write: {
+  return { status: previous ? 'refresh' : 'ready', reasons: [], lesson_id: candidate.lesson_id, write: {
     path: `.sdcorejs/memories/${candidate.track}/${candidate.lesson_id}.json`,
-    expected_existing: 'absent', content_hash: contentHash(candidate), document: structuredClone(candidate),
+    expected_existing: previous ? contentHash(previous) : 'absent', content_hash: contentHash(candidate), document: structuredClone(candidate),
   }, proposed_convention: candidate.proposed_convention ? structuredClone(candidate.proposed_convention) : null };
 }

@@ -6,7 +6,7 @@ const root = new URL('../../', import.meta.url);
 const product = 'skills/tracks/product/sdcorejs-product.md';
 const read = file => readFileSync(new URL(file, root), 'utf8');
 
-test('a task request reaches the G0 heading from the first Product route in every installation', () => {
+test('task and refresh requests reach their first operation from the route table in every installation', () => {
   for (const [entryPath, refsRoot] of [
     [product, '_refs/'],
     ['.claude/skills/sdcorejs-product/SKILL.md', '.claude/_refs/'],
@@ -14,15 +14,19 @@ test('a task request reaches the G0 heading from the first Product route in ever
     ['codex/skills/sdcorejs-product/SKILL.md', 'codex/skills/_refs/'],
   ]) {
     const entry = read(entryPath);
-    const row = entry.split('\n').find(line => line.startsWith('| Task-breakdown |'));
-    const target = row?.match(/`([^`#]+)#([^`]+)`/u);
-    assert.ok(target, entryPath + ' must identify both the guide and its first gate');
-    const [, file, heading] = target;
-    const entryUrl = new URL(entryPath, root);
-    const guide = new URL(file, entryPath === product ? root : entryUrl);
-    assert.equal(guide.href, new URL(refsRoot + 'product/task-breakdown.md', root).href);
-    assert.equal(heading, 'G0 · Project');
-    assert.ok(readFileSync(guide, 'utf8').split('\n').includes('### ' + heading));
+    for (const [mode, expectedFile, expectedHeading] of [
+      ['Task-breakdown', 'product/task-breakdown.md', '### G0 · Project'],
+      ['Refresh', 'product/ticket-intake.md', '## Refresh and conflicts'],
+    ]) {
+      const row = entry.split('\n').find(line => line.startsWith('| ' + mode + ' |'));
+      const target = row?.match(/`([^`#]+)#([^`]+)`/u);
+      assert.ok(target, entryPath + ' must link the first ' + mode + ' operation');
+      const [, file, heading] = target;
+      const guide = new URL(file, entryPath === product ? root : new URL(entryPath, root));
+      assert.equal(guide.href, new URL(refsRoot + expectedFile, root).href);
+      assert.equal(heading, expectedHeading.replace(/^#+ /u, ''));
+      assert.ok(readFileSync(guide, 'utf8').split('\n').includes(expectedHeading));
+    }
     assert.ok(entry.includes('contains the `_refs` directory'), 'the directory name must survive mirror generation');
   }
 });
@@ -68,4 +72,31 @@ test('the Product entry defers full templates, feature migration and the Deliver
   }
   assert.doesNotMatch(entry, /^artifact_kind: product-ledger$/mu);
   assert.doesNotMatch(read('_refs/product/ticket-intake.md'), /authorization:\s*\{\s*source:/u);
+});
+
+test('readers can identify Product, the owner of a document and the task-specific CLI example at first use', () => {
+  const entry = read(product);
+  const catalog = entry.match(/^description: (.+)$/mu)[1];
+  assert.ok(Buffer.byteLength(catalog) <= 270, 'keep the catalog lookup short');
+  for (const signal of ['Jira', 'GitHub', 'tasks', 'assignees', 'Documentation']) assert.ok(catalog.includes(signal));
+  const lines = entry.split('\n');
+  assert.match(lines.find(line => line.includes('`artifact_context`')), /paths.*(written|changed)|(?:written|changed).*paths/iu);
+  assert.match(lines.find(line => line.includes('semantic owner')), /repository.*responsible|responsible.*repository/iu);
+  const command = entry.indexOf('check.mjs project -');
+  const context = entry.slice(entry.indexOf('## Task-breakdown mode'), command);
+  assert.match(context, /^### .*project\.md/mu, 'scanning headings must identify the example as project-specific');
+});
+
+test('only the opt-in QC or final report opens the v2 example and connection policy', () => {
+  for (const refs of ['_refs/', '.claude/_refs/', 'plugin/_refs/', 'codex/skills/_refs/']) {
+    const common = read(refs + 'product/ticket-delivery.md');
+    const pointer = common.match(/\[([^\]]+)\]\((ticket-delivery-qc\.md)\)/u);
+    assert.ok(pointer, refs + ' must link the optional purpose guide');
+    assert.match(pointer[1], /QC/);
+    assert.doesNotMatch(common, /route_query: \['tab'\]/);
+    const guide = read(refs + 'product/' + pointer[2]);
+    for (const term of ['qc-handoff', 'final-acceptance', 'link_policy', 'source_snapshot', 'pending']) {
+      assert.ok(guide.includes(term), term);
+    }
+  }
 });

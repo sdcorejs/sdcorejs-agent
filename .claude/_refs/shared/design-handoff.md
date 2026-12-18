@@ -111,14 +111,19 @@ approval_hash: <sha256:v1 identity when applicable | null>
 artifact_hash: sha256:v1:<64 lowercase hex>
 ```
 
-The handoff must verify an approved spec and approved plan. It reads those
-artifacts; it must not mutate approved inputs or silently expand their scope.
+Reopen the approved Spec, Plan and their referenced parents. Use
+`verifyApprovedArtifactGraph(plan, parents)` from `approved-artifact.mjs` with
+the actual Spec snapshot and any other parent artifacts. Check the handoff's
+spec/plan IDs, revisions and approval hashes against those snapshots. A
+missing or stale parent blocks durable output. Shape checks in
+`createDesignHandoff` and `validateDesignHandoff` do not establish approval.
+Design must not mutate approved inputs or silently expand their scope.
 
 ## Editable Source And Visual Provenance
 
-Produce editable source before PNG. Valid editable formats are HTML, SVG,
-Figma, or FigJam and carry a durable artifact hash. Editable source lives under
-`.sdcorejs/design/wireframes/`. Every generated static PNG lives under
+Produce editable source before PNG. Hash the durable HTML or SVG rendition under
+`.sdcorejs/design/wireframes/<feature>/`, including when the originating editor
+is Figma or FigJam. Every generated static PNG lives under
 `.sdcorejs/design/exports/png/`, links that hash, and is explicitly classified as
 `generated-mockup` or `illustration`.
 
@@ -150,6 +155,50 @@ If the target editable surface is unavailable, record
 `editable_source.status: unavailable` with the concrete limitation. Report the
 handoff as limited/blocked; do not claim editable-source pass and do not treat a
 PNG as the source of truth.
+
+## Inspect the rendered handoff
+
+Before handing off a screen, use an available renderer to display the actual
+editable source. Open and inspect the rendered result. When reusing an earlier
+inspection, match its editable-source hash, screen, state and viewport to the
+current deliverable. Inspect the required design states at the agreed widths,
+starting with the user's priority device. Record a concrete observation for
+each checked state, including the available content width after sidebars or
+panels. For example, report whether a long row still keeps its action beside
+its label. Fix an observed mismatch and inspect the revised bytes.
+
+A successful render command, a non-empty PNG or a DOM assertion alone does
+not establish that anyone saw the design. An export is optional. When an
+export is requested, link the actual file and its source hash. Use a capture
+of the running application for product evidence. An observed wireframe remains
+a mockup. If the renderer, editable surface or required state is inaccessible,
+record `NOT RUN`, the screen/state, reason and remaining check. Mark the handoff
+`partial`. Request a new dependency only when the user wants that option.
+
+## Ledger status
+
+Use the existing Markdown ledger's `status`. Record the covered revision or
+artifact hash, reviewer/owner and evidence in its handoff notes.
+
+| Status | When to record it |
+| --- | --- |
+| `draft` | Governed work is in progress with verified inputs. The exploratory conversation has no ledger. |
+| `partial` | A required screen, render, check or editable source remains unavailable or has an unresolved mismatch. Name the gap and its impact. |
+| `reviewed` | The recorded reviewer actually inspected the covered revision and its required states. Identify author self-review as such. |
+| `approved` | An explicit decision by the authorized owner covers this exact revision or hash and scope. Link the existing decision. |
+
+An updated source makes the old inspection and approval stale. Reinspect the
+affected scope and retain the prior decision as history. A previous approval of
+requirements, a preview selection or a passing validator cannot approve a new
+design. If a decision was requested, present the inspected version and remaining
+limitations to the owner and record the response. Otherwise report the current
+status and do not add an approval gate to handoff.
+
+Keep the existing ledger's source links, `source_spec`, `source_plan`,
+`commit_policy`, `owner`, `feature`, `sourceUserStories`,
+`sourceAcceptanceCriteria`, `updatedAt` and `editable_source_status` alongside
+its lifecycle identity. Include the output links, story/AC traceability,
+frontend and applicable mobile decisions, and remaining questions in the body.
 
 ## Responsive, Components, And Existing Design System
 
@@ -223,27 +272,8 @@ At least two distinct module sources are required. Every
 Duplicate identities, editable copies, malformed hashes, legacy root-level paths,
 and revisions that do not match the current repository revision map fail closed.
 
-## Legacy Layout Compatibility
-
-Root-level `design/**` is a read-only compatibility input for target projects
-created before this layout.
-
-| Situation | Read | Write |
-| --- | --- | --- |
-| canonical only | canonical | canonical |
-| legacy only | legacy fallback | canonical, after migrating the requested feature bundle |
-| canonical plus equivalent legacy copy | canonical | canonical; retire the legacy copy in the same change |
-| canonical plus conflicting legacy copy | blocked | blocked with `CANONICAL_LEGACY_CONFLICT` |
-| neither | none | canonical |
-
-`resolveDesignArtifactSources` reports `canonical`, `legacy-fallback`, `missing`,
-or `blocked` per artifact. `planDesignArtifactMigration` returns `not-required`,
-`migration-required`, or `blocked` with the exact moves. Only the requested
-feature bundle migrates; unrelated historical artifacts are never bulk rewritten.
-Portal fallback stays forbidden, and repository ownership, artifact identity,
-source revisions, approval hashes, artifact hashes, image provenance, and
-`supersedes` semantics are preserved across the move. A legacy path is never valid
-in newly generated metadata.
+For a read-only compatibility source reported by the resolver, open the
+[legacy migration rules](../design/legacy-layout.md) before changing that feature.
 
 ## Artifact Closure
 

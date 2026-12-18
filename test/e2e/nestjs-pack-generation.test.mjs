@@ -21,6 +21,33 @@ test('manifest declares simple and enterprise generation with non-mutating verif
   assert.equal(manifest.verification.every((entry) => entry.mutates === false), true);
 });
 
+test('admin authentication comes from the resolved profile for both generation graphs', async () => {
+  const manifest = await readJson('_refs/nestjs/pack-manifest.json');
+  const admin = manifest.packs.find(({ id }) => id === 'init-admin');
+  const module = manifest.packs.find(({ id }) => id === 'init-module');
+  assert.deepEqual(module.dependsOn, ['init-admin']);
+  assert.deepEqual(manifest.profiles.simple.packs, manifest.profiles.enterprise.packs);
+  assert.ok(!admin.requiredInputs.includes('authMode'), 'admin must derive its authentication adapter from the profile');
+});
+
+test('unsupported authentication modes reject before generation and the declared adapter binds OIDC', async () => {
+  const profiles = await readJson('_refs/nestjs/profile-contract.json');
+  const tempRoot = await mkdtemp(path.join(os.tmpdir(), 'sdcorejs-auth-mode-'));
+  try {
+    const { generateProject } = await import('../../_refs/nestjs/generator/generate-project.mjs');
+    for (const profile of ['simple', 'enterprise']) {
+      const output = path.join(tempRoot, profile);
+      await assert.rejects(generateProject({ output, profile, authMode: 'none' }), /unsupported.*auth/iu);
+      await assert.rejects(access(output), { code: 'ENOENT' });
+      await generateProject({ output, profile, authMode: profiles.shared.authenticationAdapter });
+      const auth = await readFile(path.join(output, 'src/auth/auth.module.ts'), 'utf8');
+      assert.match(auth, /useClass: OidcTokenVerifier/u);
+    }
+  } finally {
+    await rm(tempRoot, { recursive: true, force: true });
+  }
+});
+
 test('orchestrator resolves one profile and propagates it to every pack', async () => {
   const orchestrator = await readRepoFile('skills/tracks/nestjs/sdcorejs-nestjs.md');
   assert.match(orchestrator, /pack-manifest\.json/u);

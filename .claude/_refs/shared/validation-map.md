@@ -179,8 +179,11 @@ envelope uses `executability: not-applicable`, `execution: not-run`,
 `result: not-applicable`, and `evidence: current`; its current owner-bound
 acknowledgement is the proof, so no fabricated automated run is required.
 
-Each automated case must name its exact test reference and actual run. Current
-evidence binds all of the following:
+Each automated case must name its exact test reference and actual run. A
+successful exit with zero passes or any failed specs cannot prove a pass.
+Preserve an unavailable pass count as `null` and require a case-level result.
+Unrelated skips do not invalidate a verified case. Current evidence binds
+all of the following:
 
 - exact `associated_HEAD_or_diff`;
 - exact planned command, command source, and cwd;
@@ -216,3 +219,40 @@ for a required class.
 
 Legacy coverage lists are historical input only. They may inform a new approved
 map, but they are not silently treated as complete or current evidence.
+
+## UI reuse evidence
+
+For affected controls, plan `ui-reuse` in applicable target `source_checks`.
+For direct work, including a single control, the observer supplies refreshed
+`current.ui_capabilities` from [scoped discovery](ui-reuse.md#discover-before-design-or-code).
+This activates the same source check automatically, including with minor
+impact and no browser targets. Preserve any existing CSS, Core and rendered
+checks. No additional artifact or approval. Old inputs without applicable
+discovery or a planned check retain their contract.
+
+In `test_evidence.ui_self_review` supply one current redacted `source-review`
+with `check_id: ui-reuse`, the same freshness fields, `source_ref`, `evidence_ref`,
+`critique`, the map's `fingerprint` and one decision per intent. Cover every
+affected control within the intent and cite distinct treatments in the evidence.
+Use the same fingerprint and decisions for Simplify's `ui_reuse` on apply.
+
+```json
+{"intent":"secondary-actions","choice":"compose","symbol":"MoreActions","composition":"AppButton with projected menu items","reason":"Export is infrequent. Save stays visible.","evidence_ref":"src/orders/edit.html:12"}
+```
+
+Every decision has `intent`, `choice`, `reason` and `evidence_ref`. For
+`reuse`, `extend` or `compose`, verify the candidate `symbol` and public entry.
+Include `composition` when composing. For `custom` include the unmet `gap`
+after checking alternatives, `owner` (feature-local or shared) and maintenance
+`risk`. Record an intentional native choice as `exception`. Record advisory
+duplication or UX findings as `recommendation`. A replacement also requires
+`replacement: true` and `behavior` with `result: preserved` and the focused
+comparison's `evidence_ref`. For a deliberately changed interaction use the
+approved new expectations and retain proof for all unaffected behavior.
+
+A demonstrated mandatory `violation` needs `rule_ref` and `impact` and sets
+the audit outcome to `required-fix`. Otherwise missing required proof uses
+`unverified`. Reviewed remaining choices use `pass`. Missing, stale or
+contradictory evidence leaves delivery partial. The issuer checks the actual
+source and results. Validation checks attribution and coverage, never the
+truth of a prose claim.

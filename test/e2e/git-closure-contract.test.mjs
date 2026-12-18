@@ -100,7 +100,7 @@ function approvedPlan(repositoryId, path, artifactId) {
       owner_repository_id: repositoryId,
       owner_repository_role: repositoryId === PORTAL ? 'portal' : 'module',
       owner_module_id: repositoryId === PORTAL ? 'portal' : 'module-a',
-      approval_source: 'explicit-user-approval',
+      approval_source: 'explicit-user-choice',
       approved_at: '2026-07-31T00:00:00.000Z',
       approved_by: 'repository-owner',
       repository_relative_path: path,
@@ -475,4 +475,123 @@ test('legacy singleton session artifacts and missing plan paths are rejected', (
     missingResult.closures[0].blockers.join(' '),
     /active plan path is missing/iu,
   );
+});
+
+test('Git secret gate binds the staged blob, screens names and returns only categories', async t => {
+  const { execFileSync } = await import('node:child_process');
+  const { mkdtemp, writeFile, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const path = await import('node:path');
+  const root = await mkdtemp(path.join(tmpdir(), 'staged-screen-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', args, { cwd: root, stdio: 'pipe' });
+  git('init', '-q');
+  const cli = new URL('../../_refs/shared/git-secret-screening.mjs', import.meta.url);
+  const { screenStagedChanges } = await import(cli);
+  const fakeValue = ['fixture', 'value'].join('-');
+  const file = path.join(root, 'picture.png');
+  await writeFile(file, 'token=' + fakeValue);
+  git('add', 'picture.png');
+  await writeFile(file, 'clean working copy');
+  const blocked = screenStagedChanges(root);
+  assert.equal(blocked.status, 'blocked');
+  assert.deepEqual(blocked.findings, [{ path: 'picture.png', categories: ['secret-like-assignment'] }]);
+  assert.ok(!JSON.stringify(blocked).includes(fakeValue));
+  git('add', 'picture.png');
+  const clean = screenStagedChanges(root);
+  assert.equal(clean.status, 'clear');
+  assert.notEqual(clean.snapshot, blocked.snapshot);
+  git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'clean');
+  git('mv', 'picture.png', '.env');
+  assert.equal(screenStagedChanges(root).findings[0].categories[0], 'environment-secret-file');
+  git('rm', '-qf', '.env');
+  assert.equal(screenStagedChanges(root).status, 'clear');
+  assert.equal(screenStagedChanges(path.join(root, 'absent')).status, 'blocked');
+});
+
+test('PR screening reads the exact base and committed head independently of the index', async t => {
+  const { execFileSync } = await import('node:child_process');
+  const { mkdtemp, writeFile, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const cli = new URL('../../_refs/shared/git-secret-screening.mjs', import.meta.url);
+  const { screenStagedChanges } = await import(cli);
+  const root = await mkdtemp(join(tmpdir(), 'pr-screen-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', ...args], { cwd: root, encoding: 'utf8' }).trim();
+  git('init', '-q');
+  git('commit', '-qm', 'base', '--allow-empty');
+  const base = git('rev-parse', 'HEAD');
+  await writeFile(join(root, 'guide.md'), 'Guide\n');
+  git('add', 'guide.md');
+  git('commit', '-qm', 'guide');
+  const cleanHead = git('rev-parse', 'HEAD');
+  const cleanRange = screenStagedChanges(root, base, cleanHead);
+  assert.equal(cleanRange.status, 'clear');
+  await writeFile(join(root, '.env'), 'EXAMPLE=demo\n');
+  git('add', '.env');
+  assert.equal(screenStagedChanges(root).status, 'blocked');
+  assert.deepEqual(screenStagedChanges(root, base, cleanHead), cleanRange);
+  git('commit', '-qm', 'environment file fixture');
+  const head = git('rev-parse', 'HEAD');
+  git('rm', '-q', '.env');
+  assert.equal(screenStagedChanges(root).status, 'clear');
+  assert.equal(screenStagedChanges(root, base).status, 'blocked');
+  assert.equal(screenStagedChanges(root, base, head).status, 'blocked');
+  assert.deepEqual(screenStagedChanges(root, base, cleanHead), cleanRange);
+  assert.equal(screenStagedChanges(root, base, 'missing').status, 'blocked');
+  const { spawnSync } = await import('node:child_process');
+  const { fileURLToPath } = await import('node:url');
+  const output = spawnSync(process.execPath, [fileURLToPath(cli), base, head], { cwd: root, encoding: 'utf8' });
+  assert.equal(output.status, 1);
+  assert.deepEqual(JSON.parse(output.stdout).findings, [{ path: '.env', categories: ['environment-secret-file'] }]);
+});
+
+test('runtime memory evidence binds the exact shared note to its task and local checkout', () => {
+  const base = repository({ task_id:'change-42' });
+  const path = '.sdcorejs/memories/general/fact.md';
+  const entry = { ...base.changed_entries[0], path, kind:'memory', classification:'shared_owned',
+    content_hash:'sha256:'+'a'.repeat(64), sensitive_categories:[], commit_policy:'conditional' };
+  const receipt = { path, content_hash:entry.content_hash, repository_id:MODULE, task_id:base.task_id,
+    thread_id:base.thread_id, worktree_id:base.worktree_id, source_revision:REVISION, read_back:true };
+  function check(change={}, proof=receipt, entries=[{...entry,...change}]) {
+    return planRepositoryLocalClosures(contract([{...base, memory_receipts:proof?[proof]:[],
+      changed_entries:[...base.changed_entries,...entries]}]));
+  }
+  const ready=check();
+  assert.equal(ready.status,'complete');
+  assert.ok(ready.commit_units[0].included_paths.includes(path));
+  for (const change of [{kind:'artifact'}, {kind:'source'}, {classification:'local_only'},
+    {classification:'unrelated'}, {commit_policy:'never'}, {content_hash:'sha256:'+'b'.repeat(64)},
+    {thread_id:'other'}, {worktree_id:'other'}, {sensitive_categories:['provider-token']}]) {
+    assert.equal(check(change).status,'blocked');
+  }
+  for (const proof of [null,{...receipt,read_back:false},{...receipt,repository_id:PORTAL},
+    {...receipt,task_id:'other'}, {...receipt,source_revision:'a'}, {...receipt,path:'src/main.mjs'}]) {
+    assert.equal(check({},proof).status,'blocked');
+  }
+  assert.equal(check({},receipt,[]).status,'blocked');
+  assert.equal(check({},receipt,[entry,entry]).status,'blocked');
+  const other={...entry,path:'.sdcorejs/memories/general/other.md',classification:'unrelated'};
+  const isolated=check({},receipt,[entry,other]);
+  assert.equal(isolated.status,'complete');
+  assert.deepEqual(isolated.closures[0].excluded_paths,[other.path]);
+});
+
+test('verified deletion requires independently observed prior bytes and absence in the checkout',()=>{
+  const repo=repository({task_id:'change-42'});
+  const path='.sdcorejs/memories/general/drop.md';
+  const entry={...repo.changed_entries[0],path,kind:'memory',classification:'shared_owned',sensitive_categories:[],
+    commit_policy:'conditional',deleted:true,content_hash:'absent',previous_hash:'sha256:'+'2'.repeat(64)};
+  const receipt={path,task_id:repo.task_id,repository_id:repo.repository_id,thread_id:repo.thread_id,
+    worktree_id:repo.worktree_id,source_revision:REVISION,deleted:true,read_back:true,
+    content_hash:'absent',previous_hash:entry.previous_hash};
+  function check(override) {
+    return planRepositoryLocalClosures(contract([{...repo,changed_entries:[...repo.changed_entries,{...entry,...override}],
+      memory_receipts:[receipt]}])).status;
+  }
+  assert.equal(check({}),'complete');
+  for (const override of [{previous_hash:'old'},{deleted:false},{content_hash:entry.previous_hash}]) {
+    assert.equal(check(override),'blocked');
+  }
 });

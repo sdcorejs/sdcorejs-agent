@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { generateProject } from '../../../_refs/nestjs/generator/generate-project.mjs';
@@ -55,6 +56,16 @@ export async function runGoldenProfile(profile) {
   const commands = [];
   try {
     await generateProject({ profile, output: projectRoot, outputRoot: tempRoot, force: false, readOnly: false });
+    const source = `templates/${profile}/src/items/item.repository.ts.tpl`;
+    const [sourceBytes, generatedBytes] = await Promise.all([
+      readFile(new URL(`../../../_refs/nestjs/generator/${source}`, import.meta.url)),
+      readFile(path.join(projectRoot, 'src/items/item.repository.ts')),
+    ]);
+    const repositoryTemplate = {
+      source,
+      sourceDigest: createHash('sha256').update(sourceBytes).digest('hex'),
+      generatedDigest: createHash('sha256').update(generatedBytes).digest('hex'),
+    };
     const commandPlan = [
       [npmInvocation.command, [...npmInvocation.prefix, 'install', '--ignore-scripts', '--no-audit', '--no-fund']],
       [npmInvocation.command, [...npmInvocation.prefix, 'run', 'build']],
@@ -84,7 +95,7 @@ export async function runGoldenProfile(profile) {
       commands.push(result);
       if (result.exitCode !== 0) break;
     }
-    return { profile, projectRoot, commands };
+    return { profile, projectRoot, repositoryTemplate, commands };
   } finally {
     if (process.env.SDCOREJS_KEEP_NESTJS_GOLDEN !== '1') {
       await rm(tempRoot, { recursive: true, force: true });

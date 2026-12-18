@@ -19,7 +19,8 @@ Add to `src/i18n/messages/vi.json` (mirror in `en.json`):
       "submitting": "<localized text>",
       "success": "<localized text>",
       "error": "<localized text>",
-      "rateLimited": "<localized text>",
+      "rateLimited": "<localized text> {minutes}",
+      "invalid": "<localized text>",
       "errors": {
         "name_short": "<localized text>",
         "name_long": "<localized text>",

@@ -1,10 +1,11 @@
+import { isDeepStrictEqual } from 'node:util';
 import { verifyApprovedArtifactGraph } from './approved-artifact.mjs';
 import { evaluateConvergenceHandoff, projectUiSelfReviewContext } from './convergence-contract.mjs';
+import { blockingReviewReason } from './review-contract.mjs';
 import { evaluateCleanupLifecycle } from '../cleanup/offer-policy.mjs';
 
 const REVISION = /^[a-f0-9]{40}$/u;
 const PASS = 'PASSED';
-const BLOCKING_SEVERITIES = new Set(['CRITICAL', 'HIGH']);
 const REQUIRED_EVIDENCE = Object.freeze({
   'angular-golden': 'golden-build',
   'nextjs-production-build': 'production-build',
@@ -306,14 +307,15 @@ export function evaluateShipReadiness(contract) {
 
   const findings = Array.isArray(contract.findings) ? contract.findings : [];
   for (const finding of findings) {
+    const reason = blockingReviewReason(finding);
     if (
-      BLOCKING_SEVERITIES.has(String(finding.severity).toUpperCase()) &&
+      reason !== null &&
       !['RESOLVED', 'CLOSED', 'VERIFIED'].includes(
         String(finding.status).toUpperCase(),
       )
     ) {
       productionBlockers.push(
-        `unresolved ${String(finding.severity).toUpperCase()} finding: ${finding.id}`,
+        `unresolved ${reason} finding: ${finding.id}`,
       );
     }
   }
@@ -438,14 +440,51 @@ export function evaluateShipReadiness(contract) {
   };
 }
 
+function tagBlockers(action, tag, approval, state, currentIdentity) {
+  const blockers = [];
+  const local = action === 'local-tag';
+  if (!tag || typeof tag.name !== 'string' || !tag.name.trim() ||
+      typeof tag.repository_id !== 'string' || !tag.repository_id.trim() ||
+      !['annotated', 'lightweight'].includes(tag.kind) ||
+      typeof tag.target_sha !== 'string' || !REVISION.test(tag.target_sha) ||
+      (local ? tag.remote !== null : typeof tag.remote !== 'string' || !tag.remote.trim())) {
+    return ['tag requires a repository, name, kind, exact commit and scoped destination'];
+  }
+  if (!isDeepStrictEqual(approval, { ...tag, action })) blockers.push('exact tag action and scope approval required');
+  if (state?.repository_id !== tag.repository_id || state?.checked_ref !== `refs/tags/${tag.name}`) {
+    blockers.push('current Git repository and checked tag ref required');
+  }
+  const release = state?.release_readiness;
+  if (state?.clean_tree !== true || currentIdentity !== tag.target_sha ||
+      release?.repository_id !== tag.repository_id || release.source_revision !== tag.target_sha ||
+      release.stages?.release_ready?.status !== 'READY') {
+    blockers.push('current release readiness for the exact target commit required');
+  }
+  if (local) {
+    if (state?.local !== null) blockers.push('local tag already exists or its absence is unverified');
+  } else {
+    const ref = state?.local;
+    if (ref?.kind !== tag.kind || ref?.target_sha !== tag.target_sha ||
+        typeof ref?.object_id !== 'string' || !REVISION.test(ref.object_id) ||
+        (tag.kind === 'lightweight' && ref.object_id !== tag.target_sha)) {
+      blockers.push('matching local tag object and peeled target commit required');
+    }
+    if (state?.remote?.destination !== tag.remote || state.remote.object_id !== null) {
+      blockers.push('tag must be absent at the approved push destination');
+    }
+  }
+  return blockers;
+}
+
 // Narrow Git-artifact disposition; this never changes production readiness.
 // Inputs are host-observed checks and scoped session decisions, not user payload.
 export function evaluateGitArtifactDisposition({
   action, authorized_actions = [], current_identity, hygiene, acceptance,
   governed = false, convergence, commit_created = false, remote_branch_exists = false,
+  tag, tag_approval, tag_state,
 } = {}) {
   const blockers = [];
-  const actions = ['local-commit', 'manual-notes', 'push', 'draft-pr', 'ready-pr'];
+  const actions = ['local-commit', 'manual-notes', 'push', 'draft-pr', 'ready-pr', 'local-tag', 'push-tag'];
   if (!actions.includes(action)) blockers.push('unknown Git disposition');
   if (!Array.isArray(authorized_actions) || !authorized_actions.includes(action)) blockers.push('action is not authorized');
   const notes = action === 'manual-notes';
@@ -463,6 +502,9 @@ export function evaluateGitArtifactDisposition({
     if (!verified && !(['local-commit','push','draft-pr'].includes(action) && deferred)) blockers.push('acceptance is neither verified nor explicitly deferred for this action');
     if (['push','draft-pr','ready-pr'].includes(action) && commit_created !== true) blockers.push('no included commit');
     if (['draft-pr','ready-pr'].includes(action) && remote_branch_exists !== true) blockers.push('remote branch missing');
+  }
+  if (action === 'local-tag' || action === 'push-tag') {
+    blockers.push(...tagBlockers(action, tag, tag_approval, tag_state, current_identity));
   }
   return {allowed:blockers.length === 0, action, blockers,
     completion_claim_allowed:!notes && blockers.length === 0 && acceptance?.status === 'PASS',

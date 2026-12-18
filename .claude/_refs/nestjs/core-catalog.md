@@ -71,3 +71,11 @@ an unauditable inherited HTTP surface.
 Generated package metadata must agree with the installed core package's engines
 and peer dependencies. When declarations differ from this catalog, stop and
 update the catalog through an approved skill-pack change rather than guessing.
+
+## Golden repository coverage
+
+The simple and enterprise golden projects compile the profile's actual
+`src/items/item.repository.ts.tpl` and exercise its in-memory implementation.
+The enterprise tests cover tenant and department filtering within that fixture.
+Database-backed persistence and tenant predicates in SQL require tests against
+the consuming project's database adapter.

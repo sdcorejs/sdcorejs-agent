@@ -1,0 +1,8 @@
+<ng-template sdTableCellDef="isActivated" let-item="item">
+  <sd-switch
+    class="d-block text-center"
+    [(model)]="item.isActivated"
+    (sdChange)="onToggleActivation(item)"
+    [disabled]="!item.editable"
+  ></sd-switch>
+</ng-template>

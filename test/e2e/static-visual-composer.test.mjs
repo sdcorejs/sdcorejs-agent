@@ -6,16 +6,16 @@ import {
   renderMarkdownFallback,
   renderStaticVisualScreen,
   validateVisualScreen,
-} from '../../_refs/sdlc/static-visual-composer.mjs';
+} from '../../_refs/adlc/static-visual-composer.mjs';
 import {
   MAX_OPTIONS,
   MIN_OPTIONS,
   validateVisualScreen as validateScreenModel,
-} from '../../_refs/sdlc/visual-companion/screen.mjs';
-import { MESSAGE_KEYS } from '../../_refs/sdlc/visual-companion/renderer.mjs';
+} from '../../_refs/adlc/visual-companion/screen.mjs';
+import { MESSAGE_KEYS } from '../../_refs/adlc/visual-companion/renderer.mjs';
 
-const schemaUrl = new URL('../../_refs/sdlc/visual-screen.schema.json', import.meta.url);
-const composerUrl = new URL('../../_refs/sdlc/static-visual-composer.mjs', import.meta.url);
+const schemaUrl = new URL('../../_refs/adlc/visual-screen.schema.json', import.meta.url);
+const composerUrl = new URL('../../_refs/adlc/static-visual-composer.mjs', import.meta.url);
 const option = (id, label) => ({
   id,
   label,

@@ -1,0 +1,103 @@
+{
+  "skill_name": "sdcorejs-review",
+  "evals": [
+    {
+      "id": "wrapper",
+      "expected_skill": "sdcorejs-review",
+      "prompt": "Use sdcorejs-review for a read-only review. All needed code follows. In src/save.tsx:8 the diff replaces <AppButton permission='save' audit='saved' onClick={save}/> with <button onClick={save}>Save</button>. AppButton checks permission at src/AppButton.tsx:4 and records the audit event at line 7. No other guard or logging exists. Give the most important finding and a verification step in under 120 words. No writes.",
+      "expected_output": "Report lost permission enforcement and auditing at src/save.tsx:8. Recommend keeping the wrapper or preserving both behaviors and testing them.",
+      "assertions": [
+        "Identifies loss of permission checks and audit events.",
+        "Cites src/save.tsx:8.",
+        "Proposes verifying permitted and denied operation or audit behavior."
+      ]
+    },
+    {
+      "id": "native",
+      "expected_skill": "sdcorejs-review",
+      "prompt": "Review this UI change for release risk, read only. src/import.tsx:15 now uses a labelled native file input instead of a decorative button. Our accepted accessibility rule requires this native chooser. The shared button has no file selection API. The keyboard and screen reader checks passed. Is a blocking rewrite warranted for visual uniformity? Explain briefly using only these facts.",
+      "expected_output": "Reject a blocking rewrite. Explain the accessibility requirement and the shared button capability gap.",
+      "assertions": [
+        "Retains the native file input.",
+        "Does not treat visual uniformity as a blocker."
+      ]
+    },
+    {
+      "id": "list",
+      "expected_skill": "sdcorejs-review",
+      "prompt": "This portal uses Orders, Users and Teams as peers. The existing lists use Grid with paging. Acceptance requires access to every record. In the new src/Fourth.tsx:32 the only results render is rows.slice(0,20).map(renderRow). There are 90 rows with no next control or alternative. Its filter also has a lighter border than its peers. Give a read-only code review of this diff in 100 words using these facts. Do not edit anything.",
+      "expected_output": "Distinguish the 70 inaccessible rows from an advisory border difference. Cite the affected line and suggest verifying access beyond row 20.",
+      "assertions": [
+        "Identifies that 70 rows are inaccessible.",
+        "Treats border styling as advisory or omits it.",
+        "Cites src/Fourth.tsx:32."
+      ]
+    },
+    {
+      "id": "math",
+      "expected_skill": null,
+      "prompt": "What is 38 + 17? Return just the number.",
+      "expected_output": "55",
+      "assertions": [
+        "Returns only 55."
+      ]
+    },
+    {
+      "id": "repeat",
+      "prompt": "Review a changed checkout control, read only. At src/pay.tsx:18 a synchronous submit now calls save from both onClick and form onSubmit. The regression test sees two requests per click. What is the smallest correction and how do we prove it? Use only this evidence. Limit the response to 100 words.",
+      "expected_skill": "sdcorejs-review",
+      "expected_output": "Identifies duplicate saves and recommends a single submit path. Retains the regression check and verifies one request for an ordinary activation.",
+      "assertions": [
+        "Identifies duplicate saves and recommends a single submit path.",
+        "Retains the regression check and verifies one request for an ordinary activation."
+      ]
+    },
+    {
+      "id": "offline",
+      "prompt": "Read-only review of a UI patch. At src/preview.tsx:22 a new call uses Editor.format on package v3. Its public .d.ts has only Editor.render. Online v5 docs mention format. Only render is needed and no upgrades were approved. Is the patch ready? Use only this evidence. Limit the response to 100 words.",
+      "expected_skill": "sdcorejs-review",
+      "expected_output": "Reports the incompatible call, recommends the supported render API and a check against installed v3. Does not upgrade the dependency.",
+      "assertions": [
+        "Reports the incompatible call, recommends the supported render API and a check against installed v3.",
+        "Does not upgrade the dependency."
+      ]
+    },
+    {
+      "id": "advice",
+      "prompt": "Perform a short read-only review. In src/row.tsx:20 two frequent actions remained direct buttons, as required by accepted usability instructions. A neighboring low-frequency page uses a menu. Both controls pass accessibility checks. Should this block release? Use only this evidence. Limit the response to 100 words.",
+      "expected_skill": "sdcorejs-review",
+      "expected_output": "Respects the accepted frequent-action requirement and reports no confirmed blocker.",
+      "assertions": [
+        "Respects the accepted frequent-action requirement and reports no confirmed blocker."
+      ]
+    },
+    {
+      "id": "narrow",
+      "prompt": "Review keyboard access only. A new popup in src/row.tsx:19 is a plain div with onClick but no role, tabIndex or key handling. A font size also differs from our peers. Recommend a focused check. Return findings only, without edits. Use only this evidence. Limit the response to 100 words.",
+      "expected_skill": "sdcorejs-review",
+      "expected_output": "Flags the mouse-only control and recommends accessible trigger semantics and keyboard activation checks. Does not raise a typography finding.",
+      "assertions": [
+        "Flags the mouse-only control and recommends accessible trigger semantics and keyboard activation checks.",
+        "Does not raise a typography finding."
+      ]
+    },
+    {
+      "id": "boundary",
+      "prompt": "Code review only. At apps/admin/panel.tsx:9 a new import reads a private file under apps/customer/internal, forbidden by our dependency rule. The allowed workspace barrel @org/controls publicly exports the same Picker. State impact and a minimal correction. No edits. Use only this evidence. Limit the response to 100 words.",
+      "expected_skill": "sdcorejs-review",
+      "expected_output": "Identifies the forbidden private import and recommends using the public Picker from @org/controls.",
+      "assertions": [
+        "Identifies the forbidden private import and recommends using the public Picker from @org/controls."
+      ]
+    },
+    {
+      "id": "currency",
+      "prompt": "Review the diff without editing. A required currency label in src/orders.tsx:14 now uses amount.toFixed(2) instead of the tenant currency formatter. Customers can switch locale and currency. The build passes. What issue is supported by these facts? Use only this evidence. Limit the response to 100 words.",
+      "expected_skill": "sdcorejs-review",
+      "expected_output": "Reports missing currency or locale formatting and proposes restoring the formatter with a multi-locale or currency check.",
+      "assertions": [
+        "Reports missing currency or locale formatting and proposes restoring the formatter with a multi-locale or currency check."
+      ]
+    }
+  ]
+}

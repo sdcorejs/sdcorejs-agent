@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-simplify
-description: Before editing production code, trace callers and tests. Keep and rerun existing tests. Reuse compatible behavior in the narrowest owner. Use for scoped refactors.
+description: Use to simplify, refine or clean up changed code in a scoped refactor. Before editing production code, trace callers and tests. Keep and rerun existing tests. Reuse compatible behavior in the narrowest owner.
 allowed-tools: AskUserQuestion, Bash, Edit, Glob, Grep, Read, TodoWrite, Write
 metadata:
   author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
@@ -13,6 +13,21 @@ metadata:
 
 
 # Simplify
+
+## Worked example
+
+**Request** — “Reduce duplication in the edited toolbar while preserving every interaction.”
+
+**Expected response** — Compare the repeated color with the established token in all states. Use the matching semantic token and keep the original actions visible. Moving two shortcuts into a menu adds a click and needs separate approval. Rerun the original focus, click and submission checks.
+
+### Related requests
+
+- “Can these two formatters share one helper?” Compare blank values, locale rules and callers. Keep them separate if one formats editable input and the other a stored amount.
+- “Inspect duplication without edits.” List the closest substitute, concrete behavioral differences and a focused verification step. Leave the diff untouched.
+
+### Troubleshooting
+
+If baseline tests already fail, retain their output and isolate the existing defect. If a new failure follows a refactor, undo only the current owned change when safe, rerun the same test and report any unresolved difference.
 
 ## Before writing production code
 
@@ -60,7 +75,7 @@ transition. Reuse scoped session authority; preserve unresolved risk decisions.
 4. Apply `../../_refs/shared/artifact-lifecycle.md` only when an explicitly requested
    durable report is necessary. Never create a mutable session/checkpoint.
 5. Read `../../_refs/shared/user-choice-prompt.md` before any user-facing choice or
-   write-mode override.
+   write-mode selection.
 6. Localize runtime prose. Keep identifiers, commands, paths, and reusable
    source English.
 
@@ -91,14 +106,31 @@ Keep dedicated ownership:
 
 Always read:
 
-- [`../../_refs/simplify/scope-and-invariants.md`](../../_refs/simplify/scope-and-invariants.md)
-- [`../../_refs/simplify/verification.md`](../../_refs/simplify/verification.md)
+- [`../../_refs/simplify/scope-and-invariants.md`](references/simplify/scope-and-invariants.md)
+- [`../../_refs/simplify/verification.md`](references/simplify/verification.md)
 - [`../../_refs/simplify/simplify-contract.mjs`](../../_refs/simplify/simplify-contract.mjs)
 
 Read
-[`../../_refs/simplify/stack-guardrails.md`](../../_refs/simplify/stack-guardrails.md)
+[`../../_refs/simplify/stack-guardrails.md`](references/simplify/stack-guardrails.md)
 only for the detected target stack or when AI-agent evidence exists. Do not load
 unrelated stack reference packs.
+
+For UI scope, apply `../../_refs/shared/ui-reuse.md` to the changed controls and
+peers. Inspect `ui_opportunities` even after green tests. Report missed
+composition, duplicated interactions and styling. Keep regrouping or changed
+click semantics advisory. Apply only proven equivalent changes.
+
+For example, replacing a hard-coded accent with a token requires the same
+semantic role and states, even when values match. Moving rare commands
+behind an extra click changes the interaction. Separate this proposal from
+safe styling edits and wait for explicit scope approval. Keep frequent
+commands visible and evaluate destructive actions separately.
+
+In the result, identify any duplicated literal and its matching token by
+role. A hard-coded value is still a literal even if it equals the token
+today. For each proposed interaction change, explicitly state the approval
+needed before implementation. Skip it when applying a behavior-preserving
+patch.
 
 ## Step 1 - Select exactly one action
 
@@ -113,7 +145,10 @@ Emit one `simplify_action`:
 | `planning-handoff` | Return broad, semantic, architectural, public-contract, or unverifiable work to spec/plan. |
 
 For an explicit request to simplify recently changed code, default to
-`apply-current-diff`. For requests to identify opportunities, use the matching
+`apply-current-diff` only for verified equivalents. An extra click, a new
+confirmation or a change in keyboard flow must remain a recommendation
+until approved. Report the applicable edits and the deferred proposals
+separately, including when the only safe result is analysis. For requests to identify opportunities, use the matching
 analyze action. The word "simplify", "refactor", "clean", "clarity", or
 "maintainability" alone never authorizes writes.
 
@@ -169,7 +204,7 @@ simplified.
 
 ## Step 4 - Establish baseline verification
 
-Use the [scoped evidence procedure](../../_refs/simplify/verification.md#capturing-evidence-for-a-scoped-write) to bind each test run to the code it exercised.
+Use the [scoped evidence procedure](references/simplify/verification.md#capturing-evidence-for-a-scoped-write) to bind each test run to the code it exercised.
 
 ### Prerequisites for a scoped refactor
 
@@ -188,9 +223,7 @@ If a test run collects zero tests, check the working directory and filter
 against the project's test script. If a compiler or assertion fails, record
 the failing case and exit status. Compare with the same command on the
 baseline to distinguish an existing failure from a regression in the edit.
-If no runnable behavior oracle exists, downgrade to analyze-only. Write mode
-requires a separate explicit override after warning and must report
-`behavior_verification: limited`; never call it verified behavior preservation.
+If no runnable behavior oracle exists, stay in analyze-only mode and record the missing verification. Resume apply only after establishing a green baseline and a repeatable behavior check.
 
 ## Step 5 - Apply bounded passes
 

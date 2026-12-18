@@ -1,3 +1,4 @@
+import { uiOpportunities, validUiCapabilities } from './ui-reuse-policy.mjs';
 import {
   CONSISTENCY_FINDING_KINDS,
   validateConsistencyFinding,
@@ -11,6 +12,13 @@ const UIUX_DIMENSIONS = Object.freeze({ functional: 'code', accessibility: 'acce
 const REVIEW_DIMENSIONS = new Map(
   systemRegistry.review_dimensions.map((dimension) => [dimension.id, dimension]),
 );
+
+export function blockingReviewReason(finding) {
+  const severity = String(finding?.severity).toUpperCase();
+  if (['CRITICAL', 'HIGH', 'IMPORTANT'].includes(severity)) return severity;
+  const gate = finding?.gate;
+  return ['BLOCKER', 'REQUIRED'].includes(gate) ? gate : null;
+}
 
 /**
  * How much of the consistency dimension a requested review actually runs.
@@ -91,6 +99,8 @@ export function evaluateReviewContract(context) {
   // narrow request is never widened into a full audit behind the user's back.
   const consistencyReportingAllowed = consistency.scope !== 'none';
 
+  const capabilities = ['complete','applicable'].includes(consistency.scope) ? context?.ui_capabilities : undefined;
+  if (capabilities !== undefined && !validUiCapabilities(capabilities)) blockers.push('invalid UI capability scope');
   const findings = [];
   let sequence = 1;
   for (const item of context?.reported_findings ?? []) {
@@ -111,9 +121,9 @@ export function evaluateReviewContract(context) {
       const uiux = item.uiux;
       const text = (value) => typeof value === 'string' && value.trim().length > 0;
       if (!uiux || !['functional', 'accessibility', 'convention', 'aesthetic'].includes(uiux.classification) ||
-        !['source', 'rendered', 'interaction'].includes(uiux.evidence_kind) ||
+        !['source', 'design-frame', 'rendered', 'interaction'].includes(uiux.evidence_kind) ||
         !text(uiux.rule_id) || !text(uiux.verification) ||
-        (uiux.evidence_kind === 'source' && !text(uiux.limitation))) {
+        (['source', 'design-frame'].includes(uiux.evidence_kind) && !text(uiux.limitation))) {
         blockers.push(`finding ${item.id ?? sequence} lacks UI/UX classification, evidence scope, verification, or source-only limitation`);
         continue;
       }
@@ -305,6 +315,7 @@ export function evaluateReviewContract(context) {
     requested_dimensions: [...requestedDimensions],
     consistency_scope: consistency.scope,
     consistency_scope_reason: consistency.reason,
+    ...(capabilities && { ui_opportunities: uiOpportunities(capabilities) }),
     risk_coverage: riskAssessment.coverage,
     risk_gaps: riskAssessment.gaps,
     convention_context_read_only:
@@ -312,7 +323,7 @@ export function evaluateReviewContract(context) {
         ? null
         : conventionContext.mode === 'read-only' &&
           (conventionContext.write_actions ?? []).length === 0,
-    findings,
+    findings: findings.map((item) => ({ ...item, blocking: blockingReviewReason(item) !== null })),
     blockers,
   };
 }

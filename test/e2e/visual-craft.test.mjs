@@ -689,7 +689,10 @@ test('the rubric maps scores and findings onto the unchanged review contract', a
   const declared = (name) => JSON.parse(collector.match(new RegExp(`const ${name} = new Set\\((\\[[^\\]]*\\])`))[1].replace(/'/g, '"'));
   assert.deepEqual(listed(regionLine[1]), declared('regionTags'), 'every landmark element the collector uses');
   assert.deepEqual(listed(regionLine[2]), declared('regionRoles'), 'every landmark role the collector uses');
-  for (const [link, target] of [['../design/uiux/craft.md', '_refs/design/uiux/craft.md'], ['visual-craft.mjs', MODULE],
+  // The probe is a pack asset: guides copied into a standalone skill must name it by path, never link it.
+  assert.ok(rubric.includes('`' + MODULE + '`'), 'rubric names the probe by its pack path');
+  assert.doesNotMatch(rubric, /\]\([^)]*\.mjs\)/);
+  for (const [link, target] of [['../design/uiux/craft.md', '_refs/design/uiux/craft.md'],
     ['ui-self-review.md', '_refs/shared/ui-self-review.md']]) {
     assert.ok(rubric.includes(`](${link}`), `rubric links ${link}`);
     assert.equal(path.resolve(path.dirname(path.join(root, RUBRIC)), link), path.join(root, target));
@@ -754,12 +757,13 @@ test('one craft finding per classification passes the unchanged review contract'
 
 test('review, ui-self-review and design consumers link the rubric and keep their invariants', async () => {
   const review = await read('skills/shared/workflow/review.md');
-  const reviewLink = '../../../_refs/shared/review-visual-craft.md';
-  assert.ok(review.includes(`](${reviewLink})`));
-  assert.match(flatten(review), /\]\(\.\.\/\.\.\/\.\.\/_refs\/shared\/review-visual-craft\.md\) \(separate from scored review mode\)/);
-  assert.equal(path.resolve(path.join(root, 'skills/shared/workflow'), reviewLink), path.join(root, RUBRIC));
+  // Review owns no local markdown guide; it names the shared rubric by its pack path.
+  assert.match(flatten(review), /visual craft rubric in `_refs\/shared\/review-visual-craft\.md` \(separate from scored review mode\)/);
+  assert.doesNotMatch(review, /\]\([^)]*review-visual-craft\.md\)/);
+  const workflow = await read('_refs/shared/review-workflow.md');
+  assert.ok(workflow.includes('](review-visual-craft.md)'), 'review workflow links the rubric');
   for (const sentence of ['observed convention candidates stay advisory', 'read-only and aesthetic preferences advisory']) {
-    assert.ok(flatten(review).includes(sentence), `review keeps: ${sentence}`);
+    assert.ok(flatten(workflow).includes(sentence), `review workflow keeps: ${sentence}`);
   }
 
   const selfReview = await read('_refs/shared/ui-self-review.md');

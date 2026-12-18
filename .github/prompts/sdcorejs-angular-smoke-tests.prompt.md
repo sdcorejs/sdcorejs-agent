@@ -23,7 +23,7 @@ Detail has sections, child table items, and attachment review.
 
 ## Prompt 6
 Initialize a new portal starter from the Angular init refs and templates in sdcorejs-agent/_refs/angular.
-Keep starter shell plus mandatory src/libs/sample scaffold.
+Create the shell only. No sample entities or seed records are requested.
 Do not keep unnecessary tsconfig settings.
 
 ## Prompt 7
@@ -31,17 +31,13 @@ Initialize a portal starter in a brand-new workspace.
 Package versions must match the package guidance in sdcorejs-agent/_refs/angular/core-version.md and the Angular init refs.
 Do not infer or upgrade versions from any external sample repository.
 Support starter home page under src/app/pages/home and wire LayoutConfiguration.homeUrl.
-Generate src/libs/sample with employee and product seeded.
+Include sample Employee and Product entities with two seed records each, using the agreed fixture fields.
 
 ## What to validate
-- Missing module asks clarification first
-- Missing module fallback creates module first
-- Vague fields start with minimal skeleton
-- Simple forms default to side-drawer
-- Complex workflow defaults to full page + detail/list workflow actions
-- For portal init, tsconfig should not keep `compilerOptions.baseUrl` unless there is a clear import-resolution reason
-- For portal init, generated starter must include src/libs/sample scaffold with seeded employee and product entities
-- For portal init in new workspace, generated package versions must match internal package template baseline (no version drift)
-- For portal init, `@sdcorejs/angular` must be a normal npm version string (not `file:*.tgz`)
-- For portal init, home page is customizable via `src/app/pages/home` + `LayoutConfiguration.homeUrl`
-- For portal init, create `src/libs/sample/modules/employee` and `src/libs/sample/modules/product`
+
+- Resolve module ownership, service shape and approved fields from the request and target project.
+- Use a drawer or a full page according to the workflow, public links and host convention.
+- Guard routed detail/update before activation. Verify published URL and action-specific access.
+- A confirmed save refreshes an open list once. A rejected write leaves it unchanged.
+- Prompt 6 produces a runnable shell without samples. Prompt 7 includes only the requested entities and seed counts.
+- Resolve compatible package versions from the local baseline and installed peers. Reuse the target feature root and home route. Wire the requested custom home in Prompt 7.

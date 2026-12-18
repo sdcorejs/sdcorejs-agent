@@ -5,7 +5,8 @@ import { createHash } from 'node:crypto';
 import { access, lstat, readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { matchesMemoryIndex } from './memory-git.mjs';
+import { sensitiveKinds } from './secret-screening.mjs';
 import { systemRegistry } from './system-registry.mjs';
 import { classifyTicketArtifactPath, readTicketSnapshot, readTicketDelivery } from '../product/ticket-intake.mjs';
 import {
@@ -113,6 +114,7 @@ const ARTIFACT_KIND_BY_PATH = [
   [/^\.sdcorejs\/documentation\//i, 'documentation-asset'],
   [/^\.sdcorejs\/handoffs\//i, 'handoff'],
   [/^\.sdcorejs\/memories\//i, 'memory'],
+  [/^\.sdcorejs\/memory-policy\.json$/i, 'project-config'],
   [new RegExp(`^${escapeForPattern(PROJECT_WORKSPACE_ROOT)}/[a-z0-9]+(?:-[a-z0-9]+)*/(?:project|task-breakdown\\.config)\\.md$`, 'i'), 'project-config'],
   [new RegExp(`^${escapeForPattern(PROJECT_WORKSPACE_ROOT)}/[a-z0-9]+(?:-[a-z0-9]+)*/tasks/[a-z0-9]+(?:-[a-z0-9]+)*\\.md$`, 'i'), 'task-breakdown'],
   [/^\.sdcorejs\/tasks\//i, 'task'],
@@ -180,6 +182,16 @@ function escapeForPattern(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 }
 
+async function committedMemoryHash(root, name, revision = 'HEAD') {
+  if (!isSafeArtifactPath(name)) return null;
+  try {
+    const {stdout} = await execFileAsync('git', ['show', revision+':'+name], {cwd:root,encoding:'buffer',maxBuffer:65536});
+    return 'sha256:' + createHash('sha256').update(stdout).digest('hex');
+  } catch { return null; }
+}
+
+const isMemoryPath = value => /^\.sdcorejs\/memories\//iu.test(value);
+
 export async function buildArtifactClosure({
   root,
   changeRef,
@@ -187,6 +199,7 @@ export async function buildArtifactClosure({
   owner,
   mode = 'commit',
   ownedSharedPaths = [],
+  customerNames = [],
 } = {}) {
   const targetRoot = path.resolve(root ?? process.cwd());
   const discovery = await discoverChangedArtifacts(targetRoot);
@@ -287,9 +300,12 @@ export async function buildArtifactClosure({
     const sensitiveCategories =
       file.scan_text === null
         ? scanSensitiveArtifactPath(relativePath)
-        : scanSensitiveArtifactContent(relativePath, file.scan_text);
+        : scanSensitiveArtifactContent(relativePath, file.scan_text, { customerNames });
     classifications.push({
       ...classification,
+      ...(isMemoryPath(relativePath) ? {metadata:{}} : {}),
+      // Even on failure the CLI projection must never echo a rejected header or JSON payload.
+      ...(sensitiveCategories.length ? { metadata: {}, kind: inferArtifactKind(relativePath), commit_policy: 'never' } : {}),
       git_status: discovery.statusByPath[relativePath] ?? [],
       sensitive_categories: sensitiveCategories,
       binary: file.binary,
@@ -325,6 +341,7 @@ export async function buildArtifactClosure({
   const conditionalIncludedPaths = conditionalPaths.filter((candidatePath) => {
     if (ownedSharedPaths.map(normalizePath).includes(candidatePath)) return true;
     const classification = classifications.find((item) => item.path === candidatePath);
+    if (isMemoryPath(candidatePath)) return false;
     const metadataOwner = normalizeRef(classification?.metadata?.owner);
     return Boolean(owner && metadataOwner && normalizeRef(owner) === metadataOwner);
   });
@@ -354,6 +371,35 @@ export async function buildArtifactClosure({
         !(await existsAtHead(targetRoot, requiredPath))) uncommittedIncludedPaths.push(requiredPath);
   }
   const blockers = [];
+  const owned = new Set(ownedSharedPaths.map(normalizePath));
+  const expected = unique([...owned, ...runtimeBuckets.shared_owned, ...runtimeBuckets.required_with_change].filter(isMemoryPath));
+  for (const name of expected) {
+    const item = classifications.find(row => row.path === name);
+    const proof = runtimeBuckets.entries.get(`shared_owned:${name}`);
+    const claimed = proof?.content_hash;
+    if (claimed && (!isSafeArtifactPath(name) ||
+        !await matchesMemoryIndex(targetRoot,name,proof,{ pending: Boolean(item) }).catch(()=>false))) {
+      blockers.push('project memory revision or staged bytes differ from the verified receipt');
+      break;
+    }
+    if (proof?.deleted === true && proof.read_back === true && claimed === 'absent' && owned.has(name) &&
+        /^sha256:[a-f0-9]{64}$/u.test(proof.previous_hash) && isSafeArtifactPath(name)) {
+      const absent = await lstat(path.join(targetRoot,name)).then(()=>false, error=>error.code==='ENOENT');
+      if (absent && item?.read_error && item.git_status.some(status=>status.includes('D')) &&
+          includedPaths.includes(name) && await committedMemoryHash(targetRoot,name) === proof.previous_hash) {
+        Object.assign(item,{deleted:true,previous_hash:proof.previous_hash,content_hash:'absent'});
+        continue;
+      }
+      if (absent && !item && !await existsAtHead(targetRoot,name) &&
+          await committedMemoryHash(targetRoot,name,'HEAD^') === proof.previous_hash) continue;
+    }
+    const committed = !item && await committedMemoryHash(targetRoot,name);
+    const current = item && !item.read_error && !item.binary && includedPaths.includes(name) && item.content_hash;
+    if (!owned.has(name) || !(current || committed) || (claimed && claimed !== (current || committed))) {
+      blockers.push('declared memory requires an exact owned path and readable, eligible content');
+      break;
+    }
+  }
   if (invalidContextPaths.length > 0) blockers.push('artifact_context contains an invalid or out-of-root path');
   if (runtimeBuckets.conflicting_paths.length > 0) blockers.push('artifact_context contains conflicting inclusion and exclusion');
   if (discoveryFailures.length > 0) blockers.push('artifact discovery failed');
@@ -574,11 +620,19 @@ export function classifyArtifact({
     }
   }
 
+  if ((isMemoryPath(normalizedPath) && kind !== 'memory') ||
+      (kind === 'memory' && !isMemoryPath(normalizedPath))) {
+    return unknown(normalizedPath, 'memory', {}, 'memory path and kind disagree');
+  }
   if (SHARED_KINDS.has(kind)) {
     const explicitlyOwned =
       ownedSharedPaths.map(normalizePath).includes(normalizedPath) ||
-      (currentOwner && metadataOwner && currentOwner === metadataOwner);
+      (kind !== 'memory' && currentOwner && metadataOwner && currentOwner === metadataOwner);
 
+    if (kind === 'memory' && commitPolicy === 'never') {
+      return { path: normalizedPath, kind, lifecycle: 'diagnostic-local', commit_policy: 'never',
+        bucket: 'local_only', reason: 'memory is excluded from commits', metadata };
+    }
     if (runtimeBucket === 'local_only' || runtimeBucket === 'unrelated') {
       return {
         path: normalizedPath,
@@ -724,7 +778,7 @@ export function scanSensitiveArtifactPath(artifactPath) {
   return [...categories].sort();
 }
 
-export function scanSensitiveArtifactContent(artifactPath, content) {
+export function scanSensitiveArtifactContent(artifactPath, content, { customerNames = [] } = {}) {
   const categories = new Set(scanSensitiveArtifactPath(artifactPath));
   if (typeof content !== 'string') return [...categories].sort();
   if (/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(content)) {
@@ -733,6 +787,10 @@ export function scanSensitiveArtifactContent(artifactPath, content) {
   const secretAssignment =
     /^\s*(?:api[_-]?key|authorization|client[_-]?secret|password|private[_-]?key|refresh[_-]?token|secret|token)\s*[:=]\s*(?!<|\[REDACTED\]|none\b|null\b|unknown\b|false\b|true\b)(?:"[^"]+"|'[^']+'|\S+)/gim;
   if (secretAssignment.test(content)) categories.add('secret-like-assignment');
+  const normalized = normalizePath(artifactPath);
+  for (const kind of sensitiveKinds(content, {
+    artifact: normalized.startsWith('.sdcorejs/'), memory: isMemoryPath(normalized), customerNames,
+  })) categories.add(kind);
   return [...categories].sort();
 }
 
@@ -772,7 +830,7 @@ function emptyArtifactFile(relativePath) {
  */
 async function readArtifactFile(root, relativePath) {
   const normalizedPath = normalizePath(relativePath);
-  if (normalizedPath.startsWith(`${TICKET_ROOT}/`)) {
+  if (isMemoryPath(normalizedPath) || normalizedPath.startsWith(`${TICKET_ROOT}/`)) {
     let current = root;
     for (const segment of normalizedPath.split('/')) {
       current = path.join(current, segment);
@@ -1340,14 +1398,39 @@ async function exists(target) {
   }
 }
 
+// Read runtime evidence separately from the path list. It must never come from note metadata.
+async function readMemoryReceipts(paths) {
+  let raw = '';
+  process.stdin.setEncoding('utf8');
+  for await (const chunk of process.stdin) {
+    raw += chunk;
+    if (Buffer.byteLength(raw)>65536) throw new Error('memory receipts too large');
+  }
+  let rows;
+  try { rows = JSON.parse(raw); } catch { throw new Error('invalid memory receipts'); }
+  const expected = new Set(paths.map(normalizePath).filter(isMemoryPath));
+  if (!Array.isArray(rows) || rows.some(row => !row || row.read_back!==true ||
+      !/^sha256:[a-f0-9]{64}$/u.test(row.checkout_hash) || !row.repository_id ||
+      typeof row.source_revision !== 'string' || !/^(?:unborn|[a-f0-9]{40}|[a-f0-9]{64})$/u.test(row.source_revision) ||
+      !isSafeArtifactPath(row.path) || !expected.delete(row.path) ||
+      !(row.deleted===true ? row.content_hash==='absent' : /^sha256:[a-f0-9]{64}$/u.test(row.content_hash))) ||
+      expected.size) throw new Error('memory receipt mismatch');
+  return {shared_owned:rows};
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
+  const owned=args['owned-shared'] ?? [];
+  if (owned.some(name=>isMemoryPath(normalizePath(name))) && !args['memory-receipts-stdin']) {
+    throw new Error('Shared memory requires verified receipts on --memory-receipts-stdin.');
+  }
   const result = await buildArtifactClosure({
     root: args.root,
     changeRef: args['change-ref'],
     owner: args.owner,
     mode: args.mode ?? 'commit',
-    ownedSharedPaths: args['owned-shared'] ?? [],
+    ownedSharedPaths: owned,
+    artifactContext: args['memory-receipts-stdin'] ? await readMemoryReceipts(owned) : undefined,
   });
   process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
   if (result.sdcorejs_artifacts.closure_result !== 'complete') process.exitCode = 2;
@@ -1359,6 +1442,10 @@ function parseArgs(argv) {
     const key = argv[index];
     if (!key.startsWith('--')) throw new Error(`Unknown argument: ${key}`);
     const name = key.slice(2);
+    if (name === 'memory-receipts-stdin') {
+      result[name] = true;
+      continue;
+    }
     const value = argv[index + 1];
     if (value === undefined || value.startsWith('--')) throw new Error(`Missing value for --${name}`);
     index += 1;
@@ -1372,11 +1459,7 @@ function parseArgs(argv) {
   return result;
 }
 
-const isDirectRun =
-  process.argv[1] &&
-  pathToFileURL(path.resolve(process.argv[1])).href === pathToFileURL(fileURLToPath(import.meta.url)).href;
-
-if (isDirectRun) {
+if (import.meta.main) {
   main().catch((error) => {
     process.stderr.write(`${error?.stack ?? error}\n`);
     process.exitCode = 1;

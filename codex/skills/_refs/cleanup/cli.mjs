@@ -1,11 +1,11 @@
 import { readFile } from 'node:fs/promises';
-import { pathToFileURL } from 'node:url';
 import { scanCleanup, freezeCleanupPlan, applyCleanupPlan, restoreCleanup } from './cleanup-engine.mjs';
 import { runStorageAudit } from './storage-audit.mjs';
 import path from 'node:path';
 import { planPostMergeCleanup } from './post-merge.mjs';
 import { auditResources, parseResourceAuditArgs } from './resource-audit.mjs';
-import { coordinateResourceCleanup } from './resource-lifecycle.mjs';
+import { assessLifecycle } from './resource-lifecycle.mjs';
+import { localResourcePath } from './cleanup-contract.mjs';
 import { planWorkspaceBatch, applyWorkspaceBatch } from './workspace-batch.mjs';
 
 /** Portable harness entrypoint. Analysis is default; mutations require exact supplied authority. */
@@ -21,6 +21,7 @@ export async function runCleanupCli(argv) {
     if (!value || !['--root', '--scope', '--reference-scope', '--input'].includes(flag)) throw new Error('INVALID_ARGUMENTS');
     if (flag === '--scope') options.scope.push(value);
     else if (flag === '--reference-scope') options.reference_scope.push(value);
+    else if (Object.hasOwn(options, flag.slice(2))) throw new Error('INVALID_ARGUMENTS');
     else options[flag.slice(2)] = value;
   }
   if (!options.root) throw new Error('EXPLICIT_ROOT_REQUIRED');
@@ -33,12 +34,13 @@ export async function runCleanupCli(argv) {
   if (mode === 'lifecycle-assess') {
     if (!options.input || options.scope.length || options.reference_scope.length) throw new Error('INVALID_ARGUMENTS');
     const roots = [input.repository?.root, input.snapshot?.repository?.root, input.audit?.repository?.root].filter(value => value !== undefined);
-    if (!roots.length || roots.some(value => typeof value !== 'string' || value !== path.resolve(options.root))) throw new Error('RESOURCE_LIFECYCLE_ROOT_MISMATCH');
-    return coordinateResourceCleanup(input);
+    const root = localResourcePath(options.root);
+    if (!root || !roots.length || roots.some(value => value !== root)) throw new Error('RESOURCE_LIFECYCLE_ROOT_MISMATCH');
+    return assessLifecycle(input);
   }
   if (mode === 'post-merge-cleanup') {
     if (!options.input || options.scope.length || options.reference_scope.length) throw new Error('INVALID_ARGUMENTS');
-    if (path.resolve(options.root) !== input.repository?.root) throw new Error('POST_MERGE_ROOT_MISMATCH');
+    if (!input.repository?.root || localResourcePath(options.root) !== input.repository.root) throw new Error('POST_MERGE_ROOT_MISMATCH');
     return planPostMergeCleanup(input);
   }
   if (mode === 'analyze') {
@@ -54,7 +56,7 @@ export async function runCleanupCli(argv) {
     ...(mode === 'task-tail-cleanup' ? { approval: null } : {}) });
 }
 
-if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+if (import.meta.main) {
   runCleanupCli(process.argv.slice(2)).then((result) => {
     process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
     if (['blocked', 'partial'].includes(result.status)) process.exitCode = 1;

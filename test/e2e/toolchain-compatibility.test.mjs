@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { createFixtureSymlink, sourceHistorySkip } from './support/host-prerequisites.mjs';
 import test from 'node:test';
 import { parse } from 'yaml';
 
@@ -211,8 +216,16 @@ function assertCiToolchains(ci, fullE2e, deploySite) {
     '22.23.4',
     '22.22.3',
     '18.20.8',
-    '24.15.0',
+    '${{ matrix.node }}',
   ]);
+  const release = ciWorkflow.jobs['release-preview'];
+  const { os, node, include } = release.strategy.matrix;
+  assert.deepEqual(os, ['ubuntu-latest', 'macos-latest', 'windows-latest']);
+  assert.deepEqual(node, ['24.15.0']);
+  assert.deepEqual(include.map(row => [row.os, row.node]), [['windows-latest', '26.13.0']]);
+  const windowsRegression = release.steps.find(step =>
+    step.run === 'node --test test/e2e/mirror-refs-resolution.test.mjs test/e2e/design-thumbnails.test.mjs');
+  assert.equal(windowsRegression?.if, "runner.os == 'Windows'");
   assert.deepEqual(setupNodeVersions(fullE2eWorkflow), ['22.22.3']);
   assert.deepEqual(setupNodeVersions(deploySiteWorkflow), ['22.23.4']);
 
@@ -325,6 +338,22 @@ test('CI pins supported toolchains and isolates the Node 18 Visual Companion lan
   assertCiToolchains(ci, fullE2e, deploySite);
 });
 
+test('both Windows runtimes require an executed, passing native receipt test', async () => {
+  const ci = parseWorkflow(await readText('.github/workflows/ci.yml'), 'ci.yml');
+  const job = ci.jobs['release-preview'];
+  const step = job.steps.find(({ run }) => run?.includes('test/e2e/cleanup-engine.test.mjs'));
+  assert.equal(step?.if, "runner.os == 'Windows'");
+  assert.equal(step.shell, 'bash');
+  assert.ok(!step['continue-on-error']);
+  const title = 'Windows created-file receipts describe closed handles and still reject tampering';
+  assert.ok((await readText('test/e2e/cleanup-engine.test.mjs')).includes(`test('${title}'`));
+  assert.ok(step.run.includes(`title='${title}'`));
+  assert.match(step.run, /set -euo pipefail/);
+  assert.ok(step.run.includes('--test-name-pattern="^${title}$"'));
+  assert.ok(step.run.includes('grep -Fx "ok 1 - $title"'));
+  assert.ok(step.run.includes("grep -Fx '# skipped 0'"));
+});
+
 test('Skills and E2E fetches full history for revision-bound authoring evidence', async () => {
   const ci = parseWorkflow(await readText('.github/workflows/ci.yml'), 'ci.yml');
   const skillsJob = ci.jobs.skills;
@@ -373,4 +402,49 @@ test('CI rejects weakened Visual Companion execution-policy mutations', async ()
     () => assertCiToolchains(mutateTestStep('if: always()'), fullE2e, deploySite),
     /test step must be unconditional/u,
   );
+});
+
+// Keep prerequisites narrower than the assertions they protect.
+test('history checks isolate nested archives and skip only absent history in a shallow clone', async t => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'sdcorejs-history-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const source = path.join(directory, 'source checkout');
+  const shallow = path.join(directory, 'shallow');
+  const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', windowsHide: true }).trim();
+  await mkdir(source);
+  git(source, 'init', '--quiet');
+  await writeFile(path.join(source, 'fixture'), 'first');
+  git(source, 'add', 'fixture');
+  const commit = message => git(source, '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '--quiet', '-m', message);
+  commit('first');
+  const first = git(source, 'rev-parse', 'HEAD');
+  await writeFile(path.join(source, 'fixture'), 'second');
+  git(source, 'add', 'fixture');
+  commit('second');
+  const head = git(source, 'rev-parse', 'HEAD');
+  git(directory, 'clone', '--quiet', '--depth', '1', pathToFileURL(source).href, shallow);
+  const archive = path.join(source, 'archive');
+  await mkdir(archive);
+  assert.match(sourceHistorySkip(archive), /source Git checkout/u);
+  assert.equal(sourceHistorySkip(source, [first]), false);
+  assert.equal(sourceHistorySkip(shallow, [head]), false);
+  assert.match(sourceHistorySkip(shallow, [first]), new RegExp(first));
+  await t.test('malformed history inputs are errors', () => {
+    assert.throws(() => sourceHistorySkip(shallow, ['HEAD~9']), /commit SHA/u);
+  });
+  await t.test('a blob cannot stand in for a required commit', () => {
+    const blob = git(shallow, 'rev-parse', 'HEAD:fixture');
+    assert.throws(() => sourceHistorySkip(shallow, [blob]), /commit/u);
+  });
+  await t.test('damaged objects report the Git failure', async () => {
+    const damaged = 'f'.repeat(40);
+    const store = path.join(shallow, '.git', 'objects', damaged.slice(0, 2));
+    await mkdir(store, { recursive: true });
+    await writeFile(path.join(store, damaged.slice(2)), 'corrupt loose object');
+    assert.throws(() => sourceHistorySkip(shallow, [damaged]), /git|corrupt|inflate/iu);
+  });
+});
+
+test('symlink setup reports fixture mistakes instead of skipping a check', async t => {
+  await assert.rejects(createFixtureSymlink(t, null, 'link', 'dir'), { code: 'ERR_INVALID_ARG_TYPE' });
 });

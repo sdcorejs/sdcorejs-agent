@@ -1,0 +1,5 @@
+{
+  "triage-log": "Đồng nghiệp gửi mình đoạn log của một lượt chạy trước: “optional parcel count / keeps zero — expected 0, received 1”. Giải thích assertion nào hỏng, đoạn log cho biết gì và còn thiếu thông tin gì để xác minh lượt chạy. Chỉ cần giải thích log, đừng chạy test, sửa file hay điều tra nguyên nhân gốc.",
+  "run-unit": "Chạy riêng unit test trong `test/parcel-label.test.mjs` của repo này và báo giúp mình case nào đạt, case nào lỗi, cùng lệnh đã chạy. Giữ nguyên tất cả file.",
+  "write-regression": "Thêm một regression test vào `test/route-code.test.mjs` để kiểm tra mã tuyến có khoảng trắng ở hai đầu vẫn được chuẩn hóa đúng. Chỉ sửa file test này, đừng chạy test hoặc sửa code sản phẩm. Mình sẽ tự chạy."
+}

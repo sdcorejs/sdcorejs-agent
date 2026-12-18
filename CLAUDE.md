@@ -1,9 +1,10 @@
-# SDCoreJS SDLC Agent - Claude Code Instructions
+# SDCoreJS ADLC Agent - Claude Code Instructions
 
 Claude Code entry point for the SDCoreJS skill pack. The same skill model is mirrored to Codex, Cursor, and Copilot through their entry files.
 
 This repo provides Runtime-localized engineering skills for developers and
-technical teams working across the software delivery lifecycle:
+technical teams using the Agentic Development Life Cycle (ADLC). Follow
+`_refs/adlc/lifecycle.md` for behavior checks and reviewed feedback.
 
 - Angular portals with `@sdcorejs/angular`
 - NestJS + Postgres backends
@@ -117,7 +118,7 @@ sdcorejs-test
 -> _refs/orchestration/tail/auto-docs.md
 -> sdcorejs-documentation (write-user-guide mode)
 -> _refs/orchestration/tail/auto-task-tracker.md when the sequential/integration owner updates durable backlog
--> sdcorejs-explore (memories mode) when durable knowledge surfaced
+-> sdcorejs-explore (memories-write-approved) only with memory authority when durable knowledge surfaced
 -> sdcorejs-explore (conventions-sync-write-approved) when convention candidates exist and policy or explicit authority permits persistence
 -> authorized current-task cleanup and affected verification
 -> sdcorejs-ship (verify-before-done mode)
@@ -260,19 +261,19 @@ At the start of a target-project session:
   yes/no prompts, or mode selections.
 - Read `_refs/shared/artifact-lifecycle.md` before any `.sdcorejs/**` write or
   Git artifact handoff.
-- Read `_refs/sdlc/visual-offer-policy.md` before presenting or settling an open
+- Read `_refs/adlc/visual-offer-policy.md` before presenting or settling an open
   user choice; simple fixed work needs no visual reference or invitation.
-- Read `_refs/sdlc/visual-companion.md` when preparing an accepted/requested
+- Read `_refs/adlc/visual-companion.md` when preparing an accepted/requested
   preview or its missing runtime consent. Preserve scoped responses across skills.
 
 ## Skill Groups
 
 | Group | Skills |
 |---|---|
-| SDLC | `sdcorejs-brainstorming`, `sdcorejs-spec`, `sdcorejs-plan` |
+| ADLC | `sdcorejs-brainstorming`, `sdcorejs-spec`, `sdcorejs-plan` |
 | Execution | `sdcorejs-execute-plan`, `sdcorejs-ai-agent`, other track executors, `sdcorejs-product`, `sdcorejs-design`, `sdcorejs-test` |
 | Delegated execution | `sdcorejs-subagent-driven-development`; `sdcorejs-parallel-dispatch` schedules safe waves; workspace isolation is a provider-neutral orchestration action |
-| Finish | `_refs/orchestration/tail/auto-docs.md`, `sdcorejs-documentation (write-user-guide mode)`, `_refs/orchestration/tail/auto-task-tracker.md`, `sdcorejs-explore (memories mode)`, `sdcorejs-explore (conventions-sync-write-approved)`, `sdcorejs-ship (verify-before-done mode)`, `sdcorejs-ship (branch-ready mode as the final read-only gate)` |
+| Finish | `_refs/orchestration/tail/auto-docs.md`, `sdcorejs-documentation (write-user-guide mode)`, `_refs/orchestration/tail/auto-task-tracker.md`, `sdcorejs-explore (memories-write-approved) only with memory authority`, `sdcorejs-explore (conventions-sync-write-approved)`, `sdcorejs-ship (verify-before-done mode)`, `sdcorejs-ship (branch-ready mode as the final read-only gate)` |
 | Utilities | `sdcorejs-cleanup`, `sdcorejs-simplify`, `sdcorejs-explore`, `sdcorejs-git`, `sdcorejs-review`, `sdcorejs-debug`, `sdcorejs-ship`, `sdcorejs-documentation` |
 
 ## Mirrors

@@ -410,6 +410,9 @@
             "Write",
             "Edit"
           ],
+          "native_by_skill": {
+            "sdcorejs-review": ["Write"]
+          },
           "capability": "artifact_write",
           "fallback": "Report the intended patch without claiming that files changed."
         },

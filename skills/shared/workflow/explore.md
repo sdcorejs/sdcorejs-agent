@@ -6,6 +6,16 @@ required-actions: artifact.read, artifact.write, context.pass, verification.run,
 
 # Explore
 
+## Worked example
+
+**Request** — “Where is a saved search restored on startup? Trace the flow without edits.”
+
+**Expected response** — Follow the public entry point into the settings reader and its storage adapter. Report the observed caller chain, the key used and a test covering reload. Distinguish the read path from the code that originally saves the setting.
+
+### Troubleshooting
+
+If two adapters match, inspect the active profile and registration. When the binding is generated or absent, list both candidates, cite the missing evidence and request the active configuration. Leave source and project records unchanged.
+
 ## Purpose
 
 `sdcorejs-explore` is the canonical producer of project context, stack profile evidence, and safe exploration output for downstream SDCoreJS skills.
@@ -24,7 +34,7 @@ Use it to:
   start its local runtime when the current task authorizes it;
 - recover context after a break;
 - read or write the target project's persona after approval;
-- read or write durable memories after approval and redaction;
+- read advisory project notes or perform guarded, screened memory capture;
 - read project conventions, or persist them once authorized;
 - harvest documentation facts for `sdcorejs-documentation`.
 
@@ -52,6 +62,13 @@ Use `_refs/shared/system-registry.json` for every track/profile classification
 and `_refs/shared/explore-contract.mjs` for write authority and read-only
 repository-topology discovery. Never reproduce their enums in prompts.
 
+For UI work, resolve only missing or stale intents and comparable screens
+through `_refs/shared/ui-reuse.md`. Pass `ui_capabilities` to the next owner.
+
+For example, a missing split button may still have a viable trigger and
+item composition. Follow the consuming app's public entry and a peer.
+Report an unresolved binding when the declaration cannot be verified.
+
 Project-context must never recursively invoke `sdcorejs-explore` while
 `sdcorejs-explore` is already running.
 
@@ -69,7 +86,7 @@ anything:
 | `code-map-readonly` | Map architecture, reusable paths, modules, routes, services, or code ownership after targeted reads are insufficient | Return a task-scoped map. Query an existing graph/index provider read-only when available. No map or cache writes. |
 | `code-map-write-approved` | User explicitly requests a durable, task-scoped code map and approves its exact owner/path | Explore may write only that bounded map after topology, authoring-repo, redaction, and artifact gates. Never write a repository-wide codegraph. |
 | `trace-flow-readonly` | Trace one behavior, feature, route, job, command, or test flow | Read-only trace output. No diagram/file writes unless the user separately asks. |
-| `env-setup-readonly` | Explain local setup, prerequisites, scripts, env keys, or first-run steps | Read README/config/examples and output instructions. No env/config writes. |
+| `env-setup-readonly` | Explain local setup, prerequisites, scripts, env keys, or first-run steps | Summarize setup steps from the README, configuration and examples. No env/config writes. |
 | `env-setup-write-approved` | User explicitly approves safe env file creation from an example | May create a missing env file with placeholders only. Never overwrite existing env files. |
 | `runtime-check-readonly` | Inspect whether the relevant local project is running and ready | Read-only probes; report missing, unknown, unhealthy or conflicting runtime. |
 | `runtime-start-authorized` | Run/setup request or authorized implementation/test work requires a local runtime | Execute verified local commands and check readiness; reuse scoped session authority. No durable artifact writes. |
@@ -77,7 +94,7 @@ anything:
 | `persona-read` | Read current project persona or explanation mode | Read-only. |
 | `persona-write-approved` | User explicitly asks to set/change persona or approves persona storage | May write `.sdcorejs/persona.md` after authoring-repo guard and redaction. |
 | `memories-read` | Load durable project memory context | Read relevant memory index/frontmatter first. Bodies only on match. No writes. |
-| `memories-write-approved` | User explicitly asks to remember durable knowledge | May write redacted durable memory after approval and duplicate search. |
+| `memories-write-approved` | Explicit project note or guarded completion | Apply `_refs/shared/explore-memory-actions.md`. Only a validated, deduplicated decision permits its exact file and bytes. |
 | `documentation-harvest-readonly` | Harvest user-guide or technical-doc facts/gaps for documentation | Read-only facts for documentation renderer. No docs written by explore. |
 | `conventions-read` | A caller needs project convention rules or capture-policy state | Read-only. Load relevant categories, validate every file, apply precedence, report invalid/conflicted/stale/unavailable rules. No writes, no evidence refresh, no policy creation. |
 | `conventions-sync-write-approved` | Explicit authorization, approved convention setup, an approved capture policy, or integration-owner authority allows persisting conventions | May write `.sdcorejs/conventions/**` after revalidating final code/config. Never from a parallel worker; never a portal fallback for a module-owned rule. |
@@ -113,7 +130,9 @@ semantic owner, requested scope and current source/proof hashes. Stale/conflicti
 lessons stay advisory review candidates. `planLessonCapture` deduplicates by
 concept and scope and requires existing `memories-write-approved` authority;
 convention promotion and AGENTS.md projection use their separate existing gates.
-A request to implement code alone does not authorize unlimited memory writes.
+During implementation, retain possible team corrections, pitfalls, environment
+facts, decisions and mismatches in runtime only. Run guarded memory capture
+before final verification. Never promote a note into instructions or policy.
 
 ## Independent Exploration Check
 
@@ -375,7 +394,8 @@ For authorized project AGENTS projection, follow `_refs/shared/project-bootstrap
 ## Action-specific authority
 
 `resolveExploreWriteAuthority` requires explicit authority for the exact env,
-persona or memory action. Integration ownership alone is not that permission.
+persona or manual memory action. A validated `memory_capture` authorizes only
+its exact Markdown note. Integration ownership alone grants no write.
 Approved initialization or an assigned refresh may authorize summary-refresh;
 the committed after-review policy may authorize convention sync. Unknown roles
 and parallel workers never write shared state. Carry existing session decisions

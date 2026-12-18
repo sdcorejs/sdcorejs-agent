@@ -1,13 +1,15 @@
 import { execFile } from 'node:child_process';
-import { lstat, opendir, realpath } from 'node:fs/promises';
+import { lstat, opendir, readFile, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { cleanupFingerprint, isCleanupRuntimePath } from './cleanup-contract.mjs';
+import { localResourcePath as localPath, cleanupFingerprint, isCleanupRuntimePath } from './cleanup-contract.mjs';
 
 const exec = promisify(execFile);
 const text = value => typeof value === 'string' && value.trim().length > 0 && !/[\0\r\n]/u.test(value);
 const ref = value => text(value) && /^refs\/(?:heads|remotes)\//u.test(value) &&
-  !/[\x00-\x20\x7f~^:?*\[\\]/u.test(value) && !value.includes('..') && !value.includes('@{');
+  !/[\x00-\x20\x7f~^:?*\[\\]/u.test(value) && !value.includes('..') && !value.includes('@{') &&
+  value.split('/').every(part => part && !part.startsWith('.') && !part.endsWith('.') && !part.endsWith('.lock'));
+const sha = value => typeof value === 'string' && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/u.test(value);
 const within = (root, child) => { const relative = path.relative(root, child); return relative === '' || !path.isAbsolute(relative) && relative !== '..' && !relative.startsWith(`..${path.sep}`); };
 const stores = ['node_modules', '.next', '.angular/cache', '.turbo', 'dist', 'build', 'coverage'];
 
@@ -17,12 +19,77 @@ function parseWorktrees(stdout) {
   })));
 }
 
-async function physicalDirectory(directory) {
-  const info = await lstat(directory);
-  return info.isDirectory() && !info.isSymbolicLink() && await realpath(directory) === directory;
+async function directoryId(directory) {
+  if (!directory) return null;
+  const info = await lstat(directory, { bigint: true });
+  if (!info.isDirectory() || info.isSymbolicLink() || !info.ino || localPath(await realpath(directory)) !== directory) return null;
+  return [info.dev, info.ino].join(':');
 }
 
-async function trackedMetadataChanged(root, output, budget) {
+const physicalDirectory = async directory => Boolean(await directoryId(directory));
+const rootError = () => new Error('EXACT_PHYSICAL_GIT_ROOT_REQUIRED');
+
+async function checkoutIdentity(root, git) {
+  const id = await directoryId(root);
+  if (!id) throw rootError();
+  const marker = path.join(root, '.git');
+  const info = await lstat(marker);
+  if (info.isSymbolicLink() || !(info.isDirectory() || info.isFile())) throw rootError();
+  const output = await git(root, ['rev-parse', '--path-format=absolute', '--show-toplevel', '--git-common-dir', '--absolute-git-dir']);
+  const lines = output.replace(/\r?\n$/u, '').split(/\r?\n/u);
+  const [top, common, admin] = lines.map(localPath);
+  if (lines.length !== 3 || top !== root || !common || !admin) throw rootError();
+  if (info.isDirectory()) {
+    if (common !== marker || admin !== common) throw rootError();
+  } else {
+    // A copied .git pointer can make --show-toplevel report the impostor.
+    // Require Git's reciprocal registration before inspecting the worktree.
+    if (path.dirname(admin) !== path.join(common, 'worktrees') || !await physicalDirectory(admin)) throw rootError();
+    const backlink = path.join(admin, 'gitdir');
+    const pointer = await lstat(backlink);
+    if (!pointer.isFile() || pointer.size > 32768) throw rootError();
+    const registered = (await readFile(backlink, 'utf8')).replace(/\r?\n$/u, '');
+    if (!text(registered) || localPath(path.isAbsolute(registered) ? registered : path.resolve(admin, registered)) !== marker) throw rootError();
+  }
+  const commonId = await directoryId(common);
+  if (!commonId || await directoryId(root) !== id) throw rootError();
+  return { id, common, commonId, admin };
+}
+
+/** Bind the explicit checkout and target to this observation. Never fetch. */
+export async function observeGitTarget({ root, target_ref: targetRef, deadline, merge_sha: mergeSha }) {
+  root = localPath(root);
+  if (!root) throw rootError();
+  if (!ref(targetRef)) throw new Error('EXPLICIT_TARGET_REF_REQUIRED');
+  const git = (directory, args) => readGitMetadata(directory, args, { deadline });
+  const checkout = await checkoutIdentity(root, git);
+  const resolveTarget = async () => {
+    // rev-parse can fall back to refs/heads/refs/... for an absent full name.
+    const output = await git(root, ['for-each-ref', '--count=1', '--format=%(refname)%00%(objecttype)%00%(objectname)%00%(symref)', targetRef]);
+    const [name, type, value, symbolic] = output.replace(/\r?\n$/u, '').split('\0');
+    if (name !== targetRef || type !== 'commit' || !sha(value) || symbolic !== '') throw new Error('INVALID_TARGET_SHA');
+    return value;
+  };
+  const targetSha = await resolveTarget();
+  const trees = parseWorktrees(await git(root, ['worktree', 'list', '--porcelain', '-z']));
+  const worktrees = trees.map(entry => ({ ...entry, worktree: localPath(entry.worktree) }));
+  if (!worktrees.some(entry => entry.worktree === root)) throw rootError();
+  if (mergeSha !== undefined) {
+    if (!sha(mergeSha)) throw new Error('INVALID_MERGE_SHA');
+    await git(root, ['merge-base', '--is-ancestor', mergeSha, targetSha]);
+  }
+  const revalidate = async () => {
+    const current = await checkoutIdentity(root, git);
+    if (Object.keys(checkout).some(key => current[key] !== checkout[key])) throw rootError();
+    return await resolveTarget() === targetSha;
+  };
+  return { root, checkout, targetSha, worktrees, revalidate };
+}
+
+async function trackedMetadataChanged(root, output, budget, admin) {
+  const windows = process.platform === 'win32';
+  const index = windows && output && await lstat(path.join(admin, 'index'), { bigint: true });
+  if (index && !index.isFile()) return true;
   let remaining = output;
   while (remaining.length) {
     if (Date.now() >= budget.deadline) throw new Error('AUDIT_BUDGET_EXHAUSTED');
@@ -46,8 +113,11 @@ async function trackedMetadataChanged(root, output, budget) {
     }
     try {
       const info = await lstat(file, { bigint: true });
+      // Git for Windows records creation time in the index ctime field.
+      // Also hold later metadata changes, even if a writer restored mtime.
       if (!info.isFile() || info.size !== BigInt(cached[5]) ||
-        info.ctimeNs !== BigInt(cached[1]) * 1000000000n + BigInt(cached[2]) ||
+        (windows ? info.birthtimeNs : info.ctimeNs) !== BigInt(cached[1]) * 1000000000n + BigInt(cached[2]) ||
+        (windows && info.ctimeNs > index.mtimeNs) ||
         info.mtimeNs !== BigInt(cached[3]) * 1000000000n + BigInt(cached[4])) return true;
     } catch { return true; }
   }
@@ -55,21 +125,24 @@ async function trackedMetadataChanged(root, output, budget) {
 }
 
 async function readGitMetadata(directory, args, budget) {
+  if (['GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR', 'GIT_INDEX_FILE', 'GIT_OBJECT_DIRECTORY',
+    'GIT_NAMESPACE', 'GIT_ALTERNATE_OBJECT_DIRECTORIES'].some(key => process.env[key])) throw rootError();
   const remaining = budget.deadline - Date.now();
   if (remaining <= 0) throw new Error('AUDIT_BUDGET_EXHAUSTED');
   const { stdout } = await exec('git', ['--no-optional-locks', '--no-replace-objects',
     '-c', 'core.fsmonitor=false', '-c', 'core.untrackedCache=false', '-c', 'submodule.recurse=false',
-    '-C', directory, ...args], { encoding: 'utf8', timeout: remaining, maxBuffer: 4 * 1024 * 1024, windowsHide: true });
+    '-C', directory, ...args], { encoding: 'utf8', timeout: remaining, maxBuffer: 4 * 1024 * 1024, windowsHide: true,
+      env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } });
   return stdout;
 }
 
-async function localGitChanges(root, git, budget, { ignoreCleanupRuntime = false } = {}) {
+async function localGitChanges(root, git, budget, admin, { ignoreCleanupRuntime = false } = {}) {
   const cached = await git(root, ['ls-files', '--stage', '--debug', '-z']);
   const untracked = await git(root, ['ls-files', '--others', '--exclude-standard', '-z',
     ...(!ignoreCleanupRuntime ? ['--directory', '--no-empty-directory'] : [])]);
   const staged = await git(root, ['diff-index', '--cached', '--name-only', '--no-ext-diff', '--no-textconv', 'HEAD', '--']);
   const hasUntracked = ignoreCleanupRuntime ? untracked.split('\0').some(file => file && !isCleanupRuntimePath(file)) : Boolean(untracked);
-  return Boolean(hasUntracked || staged || await trackedMetadataChanged(root, cached, budget));
+  return Boolean(hasUntracked || staged || await trackedMetadataChanged(root, cached, budget, admin));
 }
 
 /** Conservative metadata observation without invoking repository clean filters. */
@@ -81,8 +154,8 @@ export async function observeLocalRepository(root, deadline, options = {}) {
     const marker = await lstat(path.join(root, '.git'));
     if (marker.isFile()) return 'worktree-or-external-git-metadata';
     if (!marker.isDirectory() || marker.isSymbolicLink() || !await physicalDirectory(path.join(root, '.git'))) return 'state-unknown';
-    if (path.relative(root, (await git(root, ['rev-parse', '--show-toplevel'])).trim()) !== '') return 'state-unknown';
-    return await localGitChanges(root, git, budget, options) ? 'dirty-or-untracked' : 'no-local-changes-observed';
+    const { admin } = await checkoutIdentity(root, git);
+    return await localGitChanges(root, git, budget, admin, options) ? 'dirty-or-untracked' : 'no-local-changes-observed';
   } catch { return 'state-unknown'; }
 }
 
@@ -134,8 +207,6 @@ async function measureStore(root, relative, budget) {
 export async function auditResources({ root, target_ref: targetRef, measure = false, max_entries: maxEntries = 10000,
   max_worktrees: maxWorktrees = 32, max_branches: maxBranches = 256, max_seconds: maxSeconds = 15,
   docker_context: dockerContext, repository_id: repositoryId } = {}) {
-  if (!text(root) || !path.isAbsolute(root) || path.normalize(root) !== root || !await physicalDirectory(root)) throw new Error('EXACT_PHYSICAL_GIT_ROOT_REQUIRED');
-  if (!ref(targetRef)) throw new Error('EXPLICIT_TARGET_REF_REQUIRED');
   if (typeof measure !== 'boolean' || ![maxEntries, maxWorktrees, maxBranches].every(value => Number.isSafeInteger(value) && value > 0) ||
     !Number.isFinite(maxSeconds) || maxSeconds <= 0 || maxSeconds > 300) throw new Error('INVALID_AUDIT_BUDGET');
   if (dockerContext !== undefined && (!text(dockerContext) || !/^[A-Za-z0-9][A-Za-z0-9_.-]*$/u.test(dockerContext) ||
@@ -143,10 +214,10 @@ export async function auditResources({ root, target_ref: targetRef, measure = fa
   const budget = { entries: 0, max: maxEntries, deadline: Date.now() + maxSeconds * 1000 };
   const issues = [], findings = [];
   const git = (directory, args) => readGitMetadata(directory, args, budget);
-  if ((await git(root, ['rev-parse', '--show-toplevel'])).trim() !== root) throw new Error('EXACT_PHYSICAL_GIT_ROOT_REQUIRED');
-  const commonDir = (await git(root, ['rev-parse', '--path-format=absolute', '--git-common-dir'])).trim();
-  const targetSha = (await git(root, ['rev-parse', '--verify', '--end-of-options', `${targetRef}^{commit}`])).trim();
-  const worktrees = parseWorktrees(await git(root, ['worktree', 'list', '--porcelain', '-z']));
+  const observation = await observeGitTarget({ root, target_ref: targetRef, deadline: budget.deadline });
+  root = observation.root;
+  const { checkout, targetSha, worktrees } = observation;
+  const commonDir = checkout.common;
   const merged = async source => {
     if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/u.test(source ?? '')) return 'unknown';
     try { await git(root, ['merge-base', '--is-ancestor', source, targetSha]); return 'observed'; }
@@ -173,11 +244,12 @@ export async function auditResources({ root, target_ref: targetRef, measure = fa
       physical = await physicalDirectory(identity);
       if (!physical) finding.reasons.push('linked-or-missing-worktree');
       else {
-        associated = (await git(identity, ['rev-parse', '--path-format=absolute', '--git-common-dir'])).trim() === commonDir &&
+        const other = await checkoutIdentity(identity, git);
+        associated = other.common === commonDir && other.commonId === checkout.commonId &&
           (await git(identity, ['rev-parse', 'HEAD'])).trim() === entry.HEAD;
         if (!associated) finding.reasons.push('worktree-identity-changed');
         else {
-          if (await localGitChanges(identity, git, budget)) finding.reasons.push('dirty-or-untracked');
+          if (await localGitChanges(identity, git, budget, other.admin)) finding.reasons.push('dirty-or-untracked');
         }
       }
     } catch { finding.reasons.push('worktree-state-unknown'); associated = false; issues.push('worktree-observation-incomplete'); }
@@ -241,7 +313,7 @@ export async function auditResources({ root, target_ref: targetRef, measure = fa
   }
   // A moving target is stale evidence, never a license to infer completion.
   try {
-    if ((await git(root, ['rev-parse', '--verify', '--end-of-options', `${targetRef}^{commit}`])).trim() !== targetSha) {
+    if (!await observation.revalidate()) {
       issues.push('target-moved-during-audit');
       for (const finding of findings) { finding.status = 'held'; finding.reasons.push('target-moved-during-audit'); }
     }
@@ -250,6 +322,7 @@ export async function auditResources({ root, target_ref: targetRef, measure = fa
     measurement: measure ? 'bounded-logical-bytes' : 'metadata-only', size_basis: 'Logical file sizes; partial values are lower bounds, not reclaimed or physical bytes.',
     coverage: issues.length ? 'partial' : 'complete', issues: [...new Set(issues)], mutation_authorized: false, findings, docker,
     limitations: ['Git association does not prove task creation or inactivity.', 'Local refs are not fetched; provider merge proof may be needed for squash/rebase.',
+      'Index timestamps and sizes cannot prove byte equality. Verify content independently before any retirement.',
       'Metadata can change during observation; revalidate separately before an approved mutation.'] };
   return { ...result, observation_id: cleanupFingerprint(result) };
 }

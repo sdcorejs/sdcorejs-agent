@@ -21,8 +21,13 @@ Design describes layout, states, copy, responsive rules and the component/data m
 | admin-screens | Account/role/permission surfaces when authorized by scope |
 | init-module | Module boundary and route registration |
 | init-entity | CRUD contracts, data access, list/detail and focused tests |
-| screen-list | Requested filters, table, paging, selection and bulk actions |
-| screen-detail | Create/update/detail, validation and state coverage |
+| `list.md` | Collection query, filters, paging and authorized row actions |
+| `detail.md` | Read-only view of the record supplied by the guard |
+| `create.md` | New draft, validation and create request |
+| `update.md` | Editable draft, immutable fields and update request |
+| `routes.md` | Permissions, detail/update pre-activation guard and error destinations |
+| `model.md` | List rows, detail DTOs and request types |
+| `service.md` | API methods, mapping and status propagation |
 | actions | Workflow/export/custom side effects within the approved contract |
 
 Do not require admin/auth/export in every scope by default. Routes with several responsibilities need appropriate feature-local boundaries; extraction need not create a shared/public component.

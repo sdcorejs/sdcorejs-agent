@@ -43,15 +43,17 @@ new authority. Storage reports never bypass these action boundaries.
 
 Use `scanCleanup` -> `freezeCleanupPlan` -> `approveCleanupPlan` or the already
 approved `approveCleanupPolicy` -> `applyCleanupPlan`. Globs may identify
-candidates; frozen actions contain exact files. Never use recursive deletion,
-destructive shell wildcards, or `git clean -fdx` as the engine.
+candidates only. Apply each approved action to the exact file in the frozen
+plan after revalidation. Never substitute recursive deletion, shell wildcards
+or Git working-tree cleanup for the executor. This prohibition includes
+removing untracked directories or ignored files in bulk, even with force flags.
 
 [Workspace batches](workspace-inventory.md) use one frozen engine plan per
 independent scope and one explicit approval over the combined batch identity.
 Retain stale units without widening any other action. A shared unsafe writer
 boundary stops further effects on that root.
 
-Analysis and planning are portable. Windows mutation uses the supported
+Analysis and planning are read-only. The storage-audit CLI requires a selected absolute CPython 3.11-3.14 executable on every platform, including Windows. Windows mutation uses the supported
 local-drive native handle boundary. Linux/macOS use the explicit POSIX
 maintenance boundary below. Unsupported platforms, volumes or physical
 identity checks fail closed. Revalidation and the admitted native boundary
@@ -89,9 +91,12 @@ The canonical `_refs/cleanup/safe-file-operation.py` runs with `-I -S -B`.
 Initial profiles require CPython 3.11-3.14, x64/arm64, Linux local read-write
 ext4 with `renameat2(RENAME_NOREPLACE)`, or macOS local read-write APFS with
 `renameatx_np(RENAME_EXCL)`. Network/FUSE/overlay/removable profiles, unknown
-ABI, ignored ownership, unsafe owner/write access, extended ACLs and BSD
-flags are unsupported initially. Exact selected interpreter/helper ancestors
-and all mutation parents are inspected; existing metadata is never changed.
+ABI, ignored ownership, unsafe owner/write access and extended ACLs are
+unsupported. Reject BSD flags on the workspace, descendants, helper and
+interpreter. Only on Darwin, the exact root-owned system directories `/`
+and `/Users` may carry `SF_NOUNLINK` alone as strict ancestors. Verify each
+descriptor against its physical identity and retain owner, mode and ACL checks.
+Inspect all mutation parents. Never change existing metadata.
 
 Display the maintenance prerequisite before asking for mutation authority.
 The trusted harness supplies `maintenance`: exact root/task, current generation,

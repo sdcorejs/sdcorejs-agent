@@ -40,7 +40,7 @@ the existing task-breakdown safety functions, and canonical
 | `ticketIdentity(identity)` | Canonical identity, SHA-256 identity hash and collision-safe directory. |
 | `createTicketSnapshot(input, decisionContext?)` | `{snapshot, assets, files}` with sanitized bytes and a separate `conflict_review` when findings or decision context are supplied. |
 | `readTicketSnapshot(bytes, path)` | Verified snapshot hydrated from its exact immutable file bytes. |
-| `readTicketDelivery(bytes, path)` | Verified plan or receipt, including identity, ownership, source and recorded write/read-back consistency. |
+| `readTicketDelivery(bytes, path)` | Verified v1 or v2 plan/receipt, including source, identity and exact readback. The v2 purpose distinguishes a pending QC handoff from final acceptance. |
 | `compareTicketSnapshots(previous, next, decisionContext?)` | Source delta and Spec review need. The decision context also recovers pending proposals and can capture new findings. |
 | `classifyTicketArtifactPath(path)` | Valid kind/hash/role, invalid-under-root code, or `null` for unrelated paths. |
 | `createTicketUpdatePlan(input)` | Canonical implementation status, separate sync status, blockers, and an exact comment plan when ready. |

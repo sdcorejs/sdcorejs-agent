@@ -419,6 +419,55 @@ test('repair metadata and body derive every supported track from the central reg
   }
 });
 
+test('repair resolves the finding producer independently of the subject track', () => {
+  for (const source of ['review-code', 'verify-before-done', 'simplify', 'linter', 'typecheck', 'test', 'manual']) {
+    for (const fields of [{ source }, { source: undefined, repair_source: { kind: source } }]) {
+      const result = evaluateRepairContract(contract({ ...fields, subject_track: 'documentation' }));
+      assert.equal(result.status, 'resolved', source);
+      assert.equal(result.source_kind, source);
+      assert.equal(result.subject_track, 'documentation');
+    }
+  }
+});
+
+test('unknown, missing and contradictory sources cannot authorize repair', () => {
+  for (const fields of [
+    { source: 'documentation' }, { source: 'unrecognized' }, { source: undefined },
+    { source: undefined, repair_source: { kind: 'unrecognized' } },
+    { source: 'manual', repair_source: { kind: 'review-code' } },
+    { source: 'manual', repair_source: { kind: 'unrecognized' } },
+    { source: 'manual', repair_source: {} },
+    { source: 'manual', repair_source: null },
+    { source: 'simplify', subject_track: 'simplify' },
+  ]) {
+    const result = evaluateRepairContract(contract(fields));
+    assert.equal(result.repair_authorized, false, JSON.stringify(fields));
+  }
+  for (const kind of ['review-code', 'external-review-feedback']) {
+    const result = evaluateRepairContract(contract({
+      source: undefined, repair_source: { kind },
+      finding: { ...contract().finding, selected_for_repair: false },
+    }));
+    assert.equal(result.repair_authorized, false);
+    assert.match(result.blockers.join(' '), /not selected/iu);
+    if (kind === 'external-review-feedback') assert.match(result.blockers.join(' '), /external review_id/u);
+  }
+});
+
+test('repair derives a blocking finding from its severity or an explicit gate', () => {
+  const cases = [
+    ['High', undefined, true], ['Critical', undefined, true], ['Important', 'ADVISORY', true],
+    ['Minor', 'BLOCKER', true], ['Info', 'REQUIRED', true], ['Medium', 'OPTIONAL', false],
+    ['Low', undefined, false], ['Minor', 'ADVISORY', false], ['Info', undefined, false],
+  ];
+  for (const [severity, gate, blocking] of cases) {
+    const finding = { ...contract().finding, severity, gate, blocking: !blocking };
+    const result = evaluateRepairContract(contract({ finding, attempts: [] }));
+    assert.equal(result.finding_blocking, blocking, JSON.stringify({ severity, gate }));
+    assert.equal(result.status, 'repairing');
+  }
+});
+
 test('AI-agent repair from portal stays in module owner and links evidence', () => {
   const result = evaluateRepairContract(contract());
   assert.equal(result.repair_authorized, true);
@@ -591,7 +640,7 @@ test('correct external feedback is verified before tier selection and exact re-v
   assert.equal(integrated.repair_authorized, true, integrated.blockers.join('\n'));
 });
 
-test('signed review assessment binds conflicts, change kind, and migration decision identity', () => {
+test('hash-bound review assessment binds conflicts, change kind, and migration decision identity', () => {
   const conflictMutation = structuredClone(externalFeedback());
   conflictMutation.verification.conflicts = [{
     kind: 'approved-architecture',
@@ -730,7 +779,7 @@ test('incorrect feedback returns evidence-backed technical pushback without edit
   assert.deepEqual(result.pushback.evidence_refs, ['test/approval.test.ts#L88']);
 });
 
-test('external feedback rejects fabricated repository evidence and malformed top-level input', () => {
+test('external feedback rejects evidence absent from its snapshot and malformed top-level input', () => {
   assert.doesNotThrow(() => evaluateExternalReviewFeedback(null));
   assert.equal(evaluateExternalReviewFeedback(null).valid, false);
 
@@ -1036,7 +1085,7 @@ test('migration and write authority resolve verified artifacts instead of inline
   assert.equal(resolved.status, 'resolved', resolved.blockers.join('\n'));
 });
 
-test('repair evidence is revision-bound, changes are nonempty, and test integrity is independently compared', () => {
+test('repair evidence is revision-bound, changes are nonempty, and test integrity checks assertion identities', () => {
   const feedback = externalFeedback({
     verification: {
       ...externalFeedback().verification,
@@ -1084,7 +1133,24 @@ test('repair evidence is revision-bound, changes are nonempty, and test integrit
   assert.match(weakened.blockers.join(' '), /assertion.*removed|weaken/iu);
 });
 
-test('repository snapshots and command receipts defeat co-mutated repair projections', () => {
+test('a caller-created command receipt can match every binding without proving execution', () => {
+  const input = contract({
+    artifact_provenance: 'verified',
+    attempts: [repairAttempt({ verification_command: 'fixture-command-never-executed' })],
+  });
+  const result = evaluateRepairContract(input);
+  assert.equal(result.status, 'resolved', result.blockers.join(' '));
+  assert.equal(result.artifact_provenance, 'not-checked');
+});
+
+test('a caller-created review assessment cannot authenticate its verifier', () => {
+  const input = externalFeedback({ artifact_provenance: 'verified' });
+  const result = evaluateExternalReviewFeedback(input);
+  assert.equal(result.valid, true, result.blockers.join(' '));
+  assert.equal(result.artifact_provenance, 'not-checked');
+});
+
+test('repair rejects inconsistent projections and modified command receipt bytes', () => {
   const statusMutation = contract();
   statusMutation.attempts[0].validation_result = 'FAILED';
   const statusResult = evaluateRepairContract(statusMutation);
