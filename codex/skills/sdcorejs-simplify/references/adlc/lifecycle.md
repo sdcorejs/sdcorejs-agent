@@ -56,7 +56,9 @@ reopen, edit again and cancel to catch stale resets.
 Run an independent probe through the real entry points, even on a fast fix.
 A new test can encode the same misunderstanding as the implementation.
 Pair each relevant case with an action, an observable result and a plausible
-false positive. Preserve existing tests and rerun them with the new cases.
+false positive. When adding coverage, keep each existing test title, input and
+assertion intact so test references still resolve. Add separate regression
+cases and rerun the existing tests with them.
 Exercise relevant cancel, failure, empty, retry and cross-feature paths.
 Record the initial failure, smallest fix, rerun and nearby regression checks.
 
@@ -67,13 +69,33 @@ before editing. Build `observed_views` from the probe. Never copy expected
 values into observations. Use short sanitized strings and at least two
 observers per checkpoint. Use different test values so at least one
 checkpoint exposes the distinction. Pipe stdout from a probe like this one
-to the checker. Use the real API of the project under test.
+to the checker. Adapt the example to the real API. Here the store starts
+with the title `original`. Keep the same editor open through both cancellations.
+Include the sequence in the regression test as well as the independent probe.
 
 ```js
-const expected_views = { edit: { author: 'draft', peer: 'saved' } };
+const read = () => ({
+  author: editor.current(), peer: openEditor(store).current(), stored: store.read().title
+});
+const expected_views = {
+  edit: { author: 'draft', peer: 'original', stored: 'original' },
+  cancel: { author: 'original', peer: 'original', stored: 'original' },
+  retry: { author: 'revision', peer: 'original', stored: 'original' },
+  saved: { author: 'revision', peer: 'revision', stored: 'revision' },
+  restore: { author: 'revision', peer: 'revision', stored: 'revision' }
+};
 editor.rename('draft');
-const observed_views = { edit: { author: editor.current(), peer: openEditor(store).current() } };
-console.log(JSON.stringify({ expected_views, observed_views }));
+const edit = read();
+editor.cancel();
+const cancel = read();
+editor.rename('revision');
+const retry = read();
+editor.save();
+const saved = read();
+editor.rename('discard');
+editor.cancel();
+const restore = read();
+console.log(JSON.stringify({ expected_views, observed_views: { edit, cancel, retry, saved, restore } }));
 ```
 
 Use `node --input-type=module -` with the probe on stdin and pipe stdout
@@ -92,7 +114,7 @@ manual acknowledgement, and as `source.associated_HEAD_or_diff` for
 convergence. A clean checkout gives HEAD. Otherwise it gives a `sha256:v1`
 hash of HEAD, the staged tree and the working tree. It covers every staged, unstaged, untracked
 (not ignored) and index-flagged change, including the worktrees of submodules
-and nested repositories. A later edit or commit makes older evidence stale.
+and nested repositories. Staging alone can change the identity. Recheck after staging and after any edit or commit.
 Commit or ignore a nested repository that has no commit before you run it.
 
 Then pipe the existing validation evidence input plus a `behaviors` array into
@@ -159,6 +181,8 @@ exactly. For package or observation evidence use the existing memory session
 with an independently verified descriptor. The template leaves `source` unset.
 Set it to `user` only for a direct correction of an earlier approach. A task,
 assertion or file digest alone cannot establish that the user corrected you.
+Skip capture if file limits exclude project notes. Set
+`memory_write_allowed` to true only for in-scope writes.
 Complete the file template with real task context,
 a short fact, why it matters and how to recheck it. Use a stable feature name
 and scope. Keep the prerequisite itself in the description. Recompute the

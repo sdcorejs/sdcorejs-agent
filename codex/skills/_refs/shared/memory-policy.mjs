@@ -17,6 +17,7 @@ const skipped = {status:'skip'};
 export function isMemoryOwner(context) {
   return ['sequential-owner','integration-owner','fan-in-owner'].includes(context?.worker_role) &&
     context.target_root_kind === 'target-project' && context.deferred === false &&
+    (!Object.hasOwn(context, 'memory_write_allowed') || context.memory_write_allowed === true) &&
     ['repository_id','task_id','thread_id','worktree_id','source_revision'].every(key =>
       typeof context[key] === 'string' && context[key].trim().length > 0);
 }

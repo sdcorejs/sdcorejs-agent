@@ -25,17 +25,15 @@ For every authorized fix or implementation, including fast fixes, set
    `node --input-type=module - | node "$workflow" check-views` before finishing. Write inline
    probes per `../../_refs/adlc/lifecycle.md`. Require `views_match:true` even if tests pass.
 
-For user corrections to shared prerequisites, rerun start with `--file="$check"`
-using a stable tracked test or config.
-Verify the rule and reason. For a durable team fact, fill only the nulls in
-`correction_template`. Set `source` to `user` only for a direct correction of
-an earlier approach. A fix request or green test alone never qualifies.
-**Copy its recheck unchanged. Never invent a hash.**
-Before final checks, pipe the JSON to `../../_refs/shared/memory-session.mjs` via
-Node with `--markdown` per `../../_refs/shared/explore-memory-actions.md`.
-Keep line one private and show the full localized notice after every save.
-For edit, drop or add replies use the same helper and retained receipts.
-Never edit note files directly. Exclude tickets and patch summaries.
+Skip notes outside file limits. Set `memory_write_allowed` true only in scope.
+For a direct user correction to a team prerequisite, verify the rule and reason.
+A request or passing test alone never qualifies. Rerun start with `--file="$check"`
+for a stable tracked check. Fill only nulls in `correction_template` for durable
+facts. Reserve `source: user` for direct corrections. Keep the exact recheck. Never invent a hash.
+Before final checks, pipe JSON to `../../_refs/shared/memory-session.mjs` via Node
+with `--markdown` per `../../_refs/shared/explore-memory-actions.md`. Hide line one. Show every full
+localized save notice. Reuse the helper and receipts for replies.
+Exclude tickets and patch summaries. Never edit notes directly.
 
 ## Examples
 

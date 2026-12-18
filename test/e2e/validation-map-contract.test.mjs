@@ -1334,6 +1334,10 @@ test('ADLC check binds evidence to the checkout it runs in and to tracked test c
   rmSync(join(dir, 'untracked.mjs'));
 
   git('add', '.');
+  const staged = checkoutIdentity(dir);
+  assert.notEqual(staged.associated_HEAD_or_diff, dirty.associated_HEAD_or_diff);
+  assert.ok(blockers(behaviorInput(dirty.associated_HEAD_or_diff)).includes('CHECKOUT_MISMATCH'));
+  assert.equal(workflowRun(dir, ['check'], behaviorInput(staged.associated_HEAD_or_diff)).status, 0);
   git('-c', 'user.name=Owner', '-c', 'user.email=owner@example.invalid', 'commit', '-qm', 'next');
   const moved = checkoutIdentity(dir);
   assert.notEqual(moved.revision, first.revision);
@@ -1345,6 +1349,21 @@ test('ADLC check binds evidence to the checkout it runs in and to tracked test c
     input.test_evidence.cases[0].test_ref = test_ref;
     assert.ok(blockers(input).includes('TEST_REF_NOT_FOUND'), test_ref);
   }
+});
+
+test('ADLC keeps existing evidence resolvable only when adding coverage preserves the original case', t => {
+  const { dir, git } = behaviorCheckout(t);
+  const spec = join(dir, 'test/api/orders-auth.test.ts');
+  const original = git('show', 'HEAD:test/api/orders-auth.test.ts');
+  const extra = "test('editor allowed', () => {});\n";
+  writeFileSync(spec, extra);
+  const renamed = behaviorInput(checkoutIdentity(dir).associated_HEAD_or_diff);
+  const rejected = workflowRun(dir, ['check'], renamed);
+  assert.equal(rejected.status, 1);
+  assert.ok(JSON.parse(rejected.stdout).blockers.includes('TEST_REF_NOT_FOUND'));
+  writeFileSync(spec, original + '\n' + extra);
+  const extended = behaviorInput(checkoutIdentity(dir).associated_HEAD_or_diff);
+  assert.equal(workflowRun(dir, ['check'], extended).status, 0);
 });
 
 test('ADLC check reports a non-root or non-Git directory instead of passing', t => {
@@ -1573,6 +1592,21 @@ test('any run of the same checkout that is not strictly earlier and shows the ci
   recorded.runs.push(failing({ command: 'npm test', started_at: '2026-08-09T00:00:05.000Z', finished_at: '2026-08-09T00:00:06.000Z' }));
   recorded.cases.push({ ...recorded.cases[0], case_id: 'case-orders-viewer-denied-rerun', evidence_run_id: 'run-api-2', result: 'fail' });
   assert.equal(blockedBy(recorded), true);
+  for (const alias of ['./test/api/orders-auth.test.ts#viewer denied',
+    'test\\api\\orders-auth.test.ts#viewer denied', 'test/temp/../api/orders-auth.test.ts#viewer denied',
+    'packages/orders/test/api/orders-auth.test.ts#viewer denied']) {
+    const bySpec = structuredClone(named);
+    bySpec.runs[1].failed_specs = [alias];
+    assert.equal(blockedBy(bySpec), true, alias);
+    const byCase = structuredClone(recorded);
+    byCase.cases[1].test_ref = alias;
+    assert.equal(blockedBy(byCase), true, alias);
+    byCase.cases[1].test_ref = alias.replace('viewer denied', 'viewer allowed');
+    assert.equal(blockedBy(byCase), false, 'another case in the same suite');
+  }
+  const separate = structuredClone(named);
+  separate.runs[1].failed_specs = ['other/test/api/orders-auth.test.ts#viewer denied'];
+  assert.equal(blockedBy(separate), false, 'a distinct repository path');
   // Same-command failures that tie or overlap in time are not earlier.
   for (const times of [{ started_at: '2026-08-09T00:00:00.000Z', finished_at: '2026-08-09T00:00:01.000Z' },
     { started_at: '2026-08-09T00:00:00.200Z', finished_at: '2026-08-09T00:00:00.800Z' }]) {

@@ -751,15 +751,35 @@ export function hasCurrentSkips(run, runs) {
     (other === run || !isEarlier(other, run))));
 }
 
+// Use the same repository-relative and runner-relative spellings in lookup
+// and contradiction checks. Only paths are normalized, never case labels.
+export function testReference(reference, cwd) {
+  const at = typeof reference === 'string' ? reference.indexOf('#') : -1;
+  if (at < 1) return null;
+  const names = reference.slice(at + 1).split(' > ').map(part => part.trim());
+  if (names.some(name => !name)) return null;
+  const path = reference.slice(0, at).replaceAll('\\', '/');
+  const paths = new Set([posix.normalize(path)]);
+  if (isText(cwd) && cwd !== '.') paths.add(posix.join(directory(cwd), path));
+  return { names, paths };
+}
+
+function sameTest(left, leftRun, right, rightRun) {
+  if (left === right) return true;
+  const a = testReference(left, leftRun?.cwd);
+  const b = testReference(right, rightRun?.cwd);
+  return Boolean(a && b && isDeepStrictEqual(a.names, b.names) && [...a.paths].some(path => b.paths.has(path)));
+}
+
 // Citing an older green run cannot hide a newer, tied or overlapping failure of
 // the same check, or newer evidence that the cited test itself did not pass.
 function hasLaterUnsuccessfulRun(run, evidenceCase, runs, cases) {
   const current = (other) => other && other.associated_HEAD_or_diff === run.associated_HEAD_or_diff && !isEarlier(other, run);
   const failedRun = [...runs.values()].some((other) => other !== run && current(other) && (
     (sameCommand(other, run) && !isPassingRun(other)) ||
-    (Array.isArray(other.failed_specs) && other.failed_specs.includes(evidenceCase.test_ref))));
+    (Array.isArray(other.failed_specs) && other.failed_specs.some(ref => sameTest(ref, other, evidenceCase.test_ref, run)))));
   return failedRun || [...cases.values()].some((other) => other !== evidenceCase &&
-    other.test_ref === evidenceCase.test_ref && other.result !== 'pass' &&
+    other.result !== 'pass' && sameTest(other.test_ref, runs.get(other.evidence_run_id), evidenceCase.test_ref, run) &&
     isText(other.evidence_run_id) && (runs.get(other.evidence_run_id) === run || current(runs.get(other.evidence_run_id))));
 }
 
