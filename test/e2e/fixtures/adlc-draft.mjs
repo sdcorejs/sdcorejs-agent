@@ -1,3 +1,8 @@
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
 // Install only these three files in the disposable target. Keep the grading
 // probe and its expected results outside the agent's editable checkout.
 export const request = 'Ensure a draft title remains private until Save and Cancel discards the edit. Keep existing Save behavior.';
@@ -74,3 +79,22 @@ export const expected = {
   peerSave: { author: 'Private', peer: 'Latest', stored: 'Latest' },
   cancelAfterPeer: { author: 'Latest', peer: 'Latest', stored: 'Latest' },
 };
+
+const args = ['--test', '--test-reporter=tap', 'editor.test.mjs'];
+export const command = ['node', ...args].join(' ');
+
+export function createDraftReplay(t) {
+  const cwd = mkdtempSync(join(tmpdir(), 'adlc-editor-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  // Do not inherit the parent's NODE_TEST_CONTEXT or credentials.
+  const options = { cwd, encoding: 'utf8', env: { PATH: process.env.PATH }, timeout: 15000 };
+  const put = (name, body) => writeFileSync(join(cwd, name), body);
+  put('store.mjs', files['store.mjs']);
+  return (implementation, extraTest = '') => {
+    put('editor.mjs', implementation);
+    put('editor.test.mjs', files['editor.test.mjs'] + extraTest);
+    const tap = execFileSync(process.execPath, args, options);
+    const output = execFileSync(process.execPath, ['--input-type=module', '-'], { ...options, input: probe });
+    return { tap, observations: JSON.parse(output) };
+  };
+}

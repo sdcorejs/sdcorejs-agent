@@ -162,7 +162,12 @@ test('ADLC prompts for both sides of visibility before edits even without memory
       writeFileSync(join(cwd, '.sdcorejs/memory-policy.json'), JSON.stringify({ mode }));
     }
     const result = JSON.parse(run(cwd, workflow, ['start', 'private draft']));
-    assert.match(result.next?.join(' ') ?? '', /before editing.*author.*other.*save.*cancel/iu);
+    if (mode === 'disabled') {
+      assert.deepEqual(result.next, []);
+      assert.deepEqual(start(cwd).next, []);
+    }
+    assert.match(result.behavior_check ?? '', /before editing.*author.*other.*save.*cancel/iu);
+    assert.match(result.behavior_check, /check-views/u);
     assert.equal(result.correction_template, null);
   }
 });

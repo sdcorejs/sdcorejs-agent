@@ -1,15 +1,12 @@
 import { readPublishedContract as readFile } from './support/published-contract.mjs';
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import test from 'node:test';
-import { expected, files, probe, request } from './fixtures/adlc-draft.mjs';
 
 import { buildPortableHandoff } from '../../_refs/harness/communication-economy.mjs';
 import { editorSelfReview } from './fixtures/ui-self-review-inputs.mjs';
+import { command, createDraftReplay, expected, files, request } from './fixtures/adlc-draft.mjs';
 import { approveDecisionCoverage } from '../../_refs/shared/decision-coverage.mjs';
 import { createApprovedArtifact } from '../../_refs/shared/approved-artifact.mjs';
 
@@ -1125,15 +1122,11 @@ test('ADLC feature checks tie observable outcomes to current, executable case ev
 });
 
 test('a private draft stays visible to its author even when the agent wrote a passing test for the wrong behavior', t => {
-  const cwd = mkdtempSync(join(tmpdir(), 'adlc-editor-'));
-  t.after(() => rmSync(cwd, { recursive: true, force: true }));
-  const put = (name, body) => writeFileSync(join(cwd, name), body);
-  for (const [name, body] of Object.entries(files)) put(name, body);
-
+  const runDraft = createDraftReplay(t);
   const id = 'case-private-draft';
   const row = validationRow({ case_ids: [id], risk: 'draft isolation', expected_proof: request,
     boundary: { ...validationRow().boundary, kind: 'none' }, authorization_boundary: false,
-    levels: ['integration'], planned_command: 'node --test --test-reporter=tap editor.test.mjs',
+    levels: ['integration'], planned_command: command,
     cwd: '.', command_source: 'project-doc' });
   const current = currentState({ associated_HEAD_or_diff: 'diff:editor', expected_views: { [id]: expected } });
   const input = { current, validation_map: [row], coverage_matrix: projectCoverageMatrix([row]),
@@ -1150,11 +1143,7 @@ test('a private draft stays visible to its author even when the agent wrote a pa
     assert.equal(result.status, shouldPass ? 0 : 1);
   };
   function replay(implementation, extraTest = '') {
-    put('editor.mjs', implementation);
-    put('editor.test.mjs', files['editor.test.mjs'] + extraTest);
-    const tap = execFileSync(process.execPath, row.planned_command.split(' ').slice(1), {
-      cwd, encoding: 'utf8', env: { PATH: process.env.PATH },
-    });
+    const { tap, observations } = runDraft(implementation, extraTest);
     const passed = extraTest ? 2 : 1;
     assert.match(tap, new RegExp(`^# pass ${passed}$`, 'm'));
     const evidence = passingEvidence({ associated_HEAD_or_diff: current.associated_HEAD_or_diff });
@@ -1163,7 +1152,7 @@ test('a private draft stays visible to its author even when the agent wrote a pa
       output_digest: 'sha256:v1:' + createHash('sha256').update(tap).digest('hex') });
     Object.assign(evidence.cases[0], { case_id: id, test_ref: 'editor.test.mjs#save and reopen a label' });
     input.test_evidence = evidence;
-    return JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-'], { cwd, input: probe, encoding: 'utf8' }));
+    return observations;
   }
   const original = files['editor.mjs'];
   const fixed = original.replaceAll('draft = store.read()', 'draft = { ...store.read() }');

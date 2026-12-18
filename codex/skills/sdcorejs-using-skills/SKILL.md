@@ -17,12 +17,12 @@ transition. Reuse scoped session authority; preserve unresolved risk decisions.
 
 ## Agentic Development Life Cycle (ADLC)
 
-For authorized fixes and implementations, set `workflow` to the absolute
-path of this pack's `../_refs/adlc/workflow.mjs`. In the target root, run
+For authorized fixes and implementations, set `workflow` to this pack's
+absolute `../_refs/adlc/workflow.mjs` path. In the target root, run
 `node "$workflow" start "feature words"` with the topic before edits or tests.
-Recheck advice against source per `../_refs/adlc/lifecycle.md`.
+Verify advice in source per `../_refs/adlc/lifecycle.md`.
 For selective visibility, probe both sides and run `node "$workflow" check-views`.
-A private draft stays visible to its author until Save or Cancel.
+Show private drafts to their authors until Save or Cancel.
 
 For a direct user correction to a shared prerequisite, set `check` to a
 stable tracked test or config path. Run start with `--file="$check"`.

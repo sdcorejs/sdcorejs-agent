@@ -65,11 +65,14 @@ For selective visibility, even in a fast fix, pipe one JSON object to
 before editing. Build `observed_views` from the probe. Never copy expected
 values into observations. Use short sanitized strings and at least two
 observers per checkpoint. Use different test values so at least one
-checkpoint exposes the distinction. For example, the input for one edit
-could be the following.
+checkpoint exposes the distinction. Pipe stdout from a probe like this one
+to the checker. Use the real API of the project under test.
 
-```json
-{"expected_views":{"edit":{"author":"draft","peer":"saved"}},"observed_views":{"edit":{"author":"draft","peer":"saved"}}}
+```js
+const expected_views = { edit: { author: 'draft', peer: 'saved' } };
+editor.rename('draft');
+const observed_views = { edit: { author: editor.current(), peer: openEditor(store).current() } };
+console.log(JSON.stringify({ expected_views, observed_views }));
 ```
 
 Failing, missing or indistinguishable results block completion. A match
