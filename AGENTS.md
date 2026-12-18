@@ -20,33 +20,32 @@ Localization test prompts may use non-English input for dispatch/runtime-localiz
 
 ## Dispatch
 
-At startup read frontmatter only. Dispatch by `name:` and `description:`, then load the selected body.
+Read frontmatter first (`name:`, `description:`), then only the selected body.
 
 Use `_refs/shared/system-registry.json` for routing, artifact kinds and evidence.
 Separate track, stack profile, capability profile, artifact owner, repository
 role and execution host. Never infer ownership from the working directory.
 
-Resolve overlapping skills in this order:
+Resolve overlapping intents in order.
 
-1. Explicit skill name from the user.
-2. Approved spec: architecture when required; approved plan:
-   `sdcorejs-execute-plan`; explicit delegated execution:
-   `sdcorejs-subagent-driven-development`.
-3. Product, design, or direct test work: `sdcorejs-product`,
-   `sdcorejs-design`, or `sdcorejs-test`; failing-test diagnosis uses
-   `sdcorejs-debug`.
-4. Dedicated utility intent: `sdcorejs-cleanup`, `sdcorejs-simplify`, `sdcorejs-explore`,
-   `sdcorejs-documentation`, `sdcorejs-review`, `sdcorejs-repair-loop`,
-   `sdcorejs-debug`, `sdcorejs-ship`, or `sdcorejs-git`.
-5. Confirmed track implementation: `sdcorejs-ai-agent`, `sdcorejs-angular`,
-   `sdcorejs-nestjs`, or `sdcorejs-nextjs`.
-6. Open-ended, ambiguous, or under-specified scope: `sdcorejs-brainstorming`.
+1. User-named skill.
+2. Approved spec → architecture if required. Approved plan → `sdcorejs-execute-plan`
+   or `sdcorejs-subagent-driven-development` for explicit delegation.
+3. `sdcorejs-product`, `sdcorejs-design` or `sdcorejs-test` for direct requests.
+   A missing or read-only module checkout blocks module E2E writes, even in a portal.
+4. Match utility requests to `sdcorejs-cleanup`, `sdcorejs-explore`, `sdcorejs-simplify`, `sdcorejs-documentation`
+   and `sdcorejs-review` by intent. Use `sdcorejs-debug` for failing tests,
+   `sdcorejs-repair-loop` for review fixes, `sdcorejs-ship` for readiness
+   and Node engine parity, `sdcorejs-git` for Git artifacts after ship evidence.
+5. Confirmed tracks use `sdcorejs-ai-agent`, `sdcorejs-nestjs`, `sdcorejs-nextjs`
+   or `sdcorejs-angular`. Start concrete Angular forms, drawers and dialogs
+   with `sdcorejs-angular` even with missing fields. Confirm stack and details
+   there before edits.
+6. Use `sdcorejs-brainstorming` for open choices, ambiguous scope, broad
+   refactors and under-specified AI-agent work.
 
-Review repair belongs to `sdcorejs-repair-loop`; readiness belongs to
-`sdcorejs-ship`; Git artifacts belong to `sdcorejs-git` after the required
-ship evidence. Broad refactors and under-specified AI-agent work return to
-brainstorming. Apply `_refs/simplify/before-writing-code.md` before coding.
-Post-test Simplify edits stay bounded and behavior-preserving.
+Apply `_refs/simplify/before-writing-code.md` before coding.
+Keep post-test Simplify edits behavior-preserving and within the current diff.
 
 `sdcorejs-cleanup` owns file hygiene and post-merge resources (default read-only).
 Offers grant analysis only; mutations need exact authority. Load

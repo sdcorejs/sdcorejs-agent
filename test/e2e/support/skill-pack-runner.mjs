@@ -171,13 +171,15 @@ const PRIORITY_RULES = [
   },
   {
     skill: 'sdcorejs-brainstorming',
-    when: ({ prompt, tokens }) =>
+    when: ({ prompt, tokens, formIntent, engineIntent }) =>
+      formIntent === 'choice' ||
       /\bphan\s+van\b/.test(prompt) ||
-      /\bnot\s+sure\b/.test(prompt) ||
+      (/\bnot\s+sure\b/.test(prompt) && !formIntent && !engineIntent) ||
       /\bchua\s+ro\b/.test(prompt) ||
       /\bplan(n?ing)?\b.*\b(migrat(e|ing|ion)|adopt(ing)?|install)\b/.test(prompt) ||
       (
         hasAny(tokens, ['brainstorm', 'unsure', 'deciding', 'between', 'compare', 'should', 'clarify']) &&
+        !formIntent && !engineIntent &&
         !hasDirectTestWorkIntent(prompt, tokens) &&
         !hasArchitectureDesignIntent(prompt, tokens)
       )
@@ -314,8 +316,9 @@ const PRIORITY_RULES = [
   },
   {
     skill: 'sdcorejs-debug',
-    when: ({ prompt, tokens }) =>
+    when: ({ prompt, tokens, engineIntent }) =>
       (
+        engineIntent === 'diagnose' ||
         hasDiagnosticRequest(prompt) ||
         hasAny(tokens, ['debug', 'root-cause', 'repro', 'failing', 'failure', 'failed', 'fail', 'error', 'wrong', 'bug', 'flaky', 'investigate', 'resolve', 'broken', 'throws']) ||
         /\bfix\b.*\bbug\b/.test(prompt) ||
@@ -347,7 +350,8 @@ const PRIORITY_RULES = [
   },
   {
     skill: 'sdcorejs-explore',
-    when: ({ prompt, tokens }) =>
+    when: ({ prompt, tokens, formIntent, engineIntent }) =>
+      !formIntent && !engineIntent &&
       (
         hasAny(tokens, ['summary', 'overview', 'explore', 'codebase', 'repo', 'architecture', 'env', 'environment', 'resume', 'recover', 'context', 'persona', 'memory', 'memories', 'remember']) ||
         /\b(set\s+up|setup)\b.*\b(project|repo|codebase|local|locally|environment|env)\b/.test(prompt) ||
@@ -378,7 +382,8 @@ const PRIORITY_RULES = [
   },
   {
     skill: 'sdcorejs-explore',
-    when: ({ prompt, tokens }) =>
+    when: ({ prompt, tokens, formIntent, engineIntent }) =>
+      !formIntent && !engineIntent &&
       (hasAny(tokens, ['explore', 'overview', 'codebase', 'repo', 'architecture', 'env', 'environment', 'resume', 'recover']) ||
         /\bsummarize\b.*\b(project|repo|codebase)\b/.test(prompt) ||
         /\bmap\b.*\b(architecture|flow|codebase)\b/.test(prompt)) &&
@@ -531,8 +536,14 @@ function matchPriorityRule(pack, prompt, tokens) {
     if (explicitSkill) return explicitSkill;
   }
 
+  // Resolve the subject of ambiguous words like "between", "check" and "should" once.
+  const context = {
+    prompt: normalizedPrompt, tokens,
+    formIntent: angularFormIntent(normalizedPrompt, tokens),
+    engineIntent: nodeEngineIntent(normalizedPrompt)
+  };
   for (const rule of PRIORITY_RULES) {
-    if (!rule.when({ prompt: normalizedPrompt, tokens })) continue;
+    if (!rule.when(context)) continue;
     if (rule.skill === null) return null;
     const skill = findSkill(pack, rule.skill);
     if (skill) return skill;
@@ -690,6 +701,20 @@ function hasUnsupportedChatGptAppBuildIntent(prompt, tokens) {
     /\bchatgpt\s+app\b/.test(prompt) &&
     hasAny(tokens, ['build', 'create', 'implement', 'scaffold'])
   );
+}
+
+function angularFormIntent(prompt, tokens) {
+  if (!tokens.has('angular') || !hasAny(tokens, ['form', 'drawer', 'dialog', 'modal'])) return null;
+  if (hasDirectTestWorkIntent(prompt, tokens) || hasDiagnosticRequest(prompt) ||
+      hasAny(tokens, ['review', 'document', 'docs', 'explore', 'map', 'trace', 'overview'])) return null;
+  // Choosing the UI is open design. Confirming fields on a chosen UI is intake.
+  const alternatives = /\b(?:form|drawer|dialog|modal|page|screen|wizard|inline) or (?:\w+ ){0,4}(?:form|drawer|dialog|modal|page|screen|wizard|inline)\b/u;
+  const openLayout = /\bwhether\b[^.?!]*\b(?:form|drawer|dialog|modal|page|screen|wizard|inline|layout)\b/u;
+  if (alternatives.test(prompt) || openLayout.test(prompt)) return 'choice';
+  if (!hasAny(tokens, ['add', 'build', 'create', 'make', 'implement', 'need', 'needs'])) return null;
+  if (hasAny(tokens, ['brainstorm', 'between', 'compare', 'deciding'])) return null;
+  const uncertain = /\b(?:not sure|unsure|clarify|should|choose)\b/u.test(prompt);
+  return !uncertain || hasAny(tokens, ['field', 'fields']) ? 'intake' : null;
 }
 
 function hasUnderSpecifiedApplicationBuildIntent(prompt, tokens) {
@@ -1089,8 +1114,9 @@ function hasDedicatedAiOwnerIntent(prompt, tokens) {
 function hasReviewIntent(prompt, tokens) {
   if (hasProductIntent(prompt, tokens) || hasRepairLoopIntent(prompt, tokens)) return false;
   if (hasDependencyDeliveryIntent(prompt, tokens)) return false;
-  if (hasAny(tokens, ['update', 'bump', 'dependency', 'dependencies', 'package', 'outdated'])) return false;
   if (hasDirectTestWorkIntent(prompt, tokens)) return false;
+  if (nodeEngineIntent(prompt) === 'review') return true;
+  if (hasAny(tokens, ['update', 'bump', 'dependency', 'dependencies', 'package', 'outdated'])) return false;
 
   const explicitReviewWord = /\b(review|audit)\b/.test(prompt);
   const reviewDimension = hasAny(tokens, ['security', 'performance', 'accessibility', 'a11y', 'architecture']);
@@ -1143,7 +1169,23 @@ function hasDependencyDeliveryIntent(prompt, tokens) {
   );
 }
 
+function nodeEngineIntent(prompt) {
+  if (!/\b(?:engines\.node|node(?:\.js)? (?:engines?|requirements?|versions?|ranges?))\b/u.test(prompt) ||
+      !/\b(?:lock[ -]?file|package-lock|manifest|package\.json)\b/u.test(prompt)) return null;
+  const request = prompt.replace(/^(?:(?:can|could|would) you |please )+/u, '');
+  if (/^(?:review|audit)\b/u.test(request)) return 'review';
+  if (/^document\b/u.test(request)) return 'document';
+  if (hasDiagnosticRequest(prompt) || /\b(?:why|caused?|failing|failed|fails?|failure|error)\b/u.test(request)) return 'diagnose';
+  if (/\b(?:choose|decide|recommend)\b/u.test(request)) return null;
+  if (/^(?:check|verify|compare|confirm|mind checking)\b/u.test(request) ||
+      /\b(?:accept|acceptable|approve|sign off|ready to ship|block readiness)\b/u.test(request) ||
+      /^(?:does|do|is|are)\b.*\b(?:match|consistent|aligned|same)\b/u.test(request)) return 'verify';
+  return null;
+}
+
 function hasShipVerificationIntent(prompt, tokens) {
+  const engineIntent = nodeEngineIntent(prompt);
+  if (engineIntent) return engineIntent === 'verify';
   return (
     hasAny(tokens, ['verify', 'verification']) &&
     (

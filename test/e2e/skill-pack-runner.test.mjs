@@ -1633,6 +1633,67 @@ test('skill descriptions fit the shared Codex and Claude Code listing budget', a
   }
 });
 
+test('Node range acceptance belongs to Ship without absorbing review, test or diagnosis', async () => {
+  const pack = await loadSkillPack(new URL('../..', import.meta.url));
+  for (const [prompt, owner] of [
+    ['Check Node engine parity between package.json and package-lock.json.', 'ship'],
+    ['Please check engines.node parity in this repo between package.json and package-lock.json.', 'ship'],
+    ['Can you please check Node engine parity between package.json and package-lock.json?', 'ship'],
+    ['Would you check Node engine parity between package.json and package-lock.json?', 'ship'],
+    ['Does engines.node match between package.json and package-lock.json?', 'ship'],
+    ['Will engines.node drift between the package.json and lockfile block readiness?', 'ship'],
+    ['Can you confirm that engines.node is the same between package.json and package-lock.json?', 'ship'],
+    ['Compare engines.node between package.json and package-lock.json.', 'ship'],
+    ['Can we accept mismatched Node ranges between package.json and package-lock.json?', 'ship'],
+    ['Approve the drift in engines.node in our project lockfile.', 'ship'],
+    ['Can we sign off on manifest and lockfile Node engine drift?', 'ship'],
+    ['Review the Node engine check in the lockfile.', 'review'],
+    ['Review the Node engine check between package.json and package-lock.json.', 'review'],
+    ['Write tests for Node engine checks in the lockfile.', 'test'],
+    ['Explain why the Node engine check failed in the lockfile.', 'debug'],
+    ['Debug the failing Node engine check in package-lock.json.', 'debug'],
+    ['Check why the Node engine check failed in package-lock.json.', 'debug'],
+    ['Check why the Node engine check fails in package-lock.json.', 'debug'],
+    ['Check why package.json and package-lock.json disagree on engines.node.', 'debug'],
+    ['Please check what caused the Node engine check in package-lock.json to fail.', 'debug'],
+    ['Find out why our Node engine check between package.json and package-lock.json failed.', 'debug'],
+    ['Debug the failing Node engine check between package.json and package-lock.json.', 'debug'],
+    ['Which Node version should we choose for the manifest after this check?', 'brainstorming'],
+    ['Compare Node versions for package.json to help me choose which version to support.', 'brainstorming'],
+    ['Document Node engines in package.json and the lockfile.', 'documentation'],
+    ['Document the Node engine check between package.json and package-lock.json.', 'documentation'],
+  ]) assert.equal(dispatchPrompt(pack, prompt)?.name, 'sdcorejs-' + owner, prompt);
+});
+
+test('a bounded Angular form and an open design choice have different entry points', async () => {
+  const pack = await loadSkillPack(new URL('../..', import.meta.url));
+  for (const [prompt, owner] of [
+    ['Add an Angular edit dialog for two contact fields.', 'angular'],
+    ['Add an Angular form to this repo. Clarify which fields before editing.', 'angular'],
+    ['Add an Angular form. Which fields should we include?', 'angular'],
+    ['Build an Angular form to add or edit a profile on the Settings page.', 'angular'],
+    ['Add an Angular form accepting either phone or email on the registration page.', 'angular'],
+    ['Add an Angular form. Which input fields should be required?', 'angular'],
+    ['Make a two-field Angular drawer. Clarify the field names before editing.', 'angular'],
+    ['Add an Angular form. Ask whether both fields should be required.', 'angular'],
+    ['Add an Angular form. Please clarify its missing fields first.', 'angular'],
+    ['Create a 4-field Angular dialog. Ask which fields should be included.', 'angular'],
+    ['Our Angular app needs a form, but I am not sure which fields to include.', 'angular'],
+    ['Build an Angular form or a new page? I am unsure which fields to include.', 'brainstorming'],
+    ['Should we use a drawer or a new Angular page?', 'brainstorming'],
+    ['Build an Angular drawer or a dialog?', 'brainstorming'],
+    ['Add an Angular form. Not sure which fields to include. Should it be inline or in a drawer?', 'brainstorming'],
+    ['Build an Angular form. I am not sure which fields to include or whether we should use a wizard.', 'brainstorming'],
+    ['Add an Angular form. Help me choose which fields are required, and whether this should be a wizard.', 'brainstorming'],
+    ['Choose the best Angular UI: drawer or dialog?', 'brainstorming'],
+    ['Create an Angular dialog or use an inline form? I am undecided.', 'brainstorming'],
+    ['Fix broken tests in the Angular UI drawer.', 'debug'],
+    ['Write tests for the Angular edit dialog.', 'test'],
+    ['Map the existing Angular form in this repo so I can add a field.', 'explore'],
+    ['Explore the repo and tell me where I need to add an Angular form.', 'explore'],
+  ]) assert.equal(dispatchPrompt(pack, prompt)?.name, 'sdcorejs-' + owner, prompt);
+});
+
 test('concise descriptions retain routing for short requests', async () => {
   const pack = await loadSkillPack(new URL('../..', import.meta.url));
   for (const [prompt, owner] of [
