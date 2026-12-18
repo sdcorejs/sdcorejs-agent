@@ -30,8 +30,8 @@ For a direct user correction to a team prerequisite, verify the rule and reason.
 A request or passing test alone never qualifies. Rerun start with `--file="$check"`
 for a stable tracked check. Fill only nulls in `correction_template` for durable
 facts. Reserve `source: user` for direct corrections. Keep the exact recheck. Never invent a hash.
-Before final checks, pipe JSON to `node ../../_refs/shared/memory-session.mjs --markdown`
-per `../../_refs/shared/explore-memory-actions.md`. Hide line one. Show every full
+Before final checks, pipe JSON to `../../_refs/shared/memory-session.mjs` via Node
+with `--markdown` per `../../_refs/shared/explore-memory-actions.md`. Hide line one. Show every full
 localized save notice. Reuse the helper and receipts for replies.
 Exclude tickets and patch summaries. Never edit notes directly.
 

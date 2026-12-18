@@ -328,14 +328,8 @@ session state.
     closure check that proves no task-owned required artifact remains
     uncommitted.
 
-Conventional Commit format:
-
-```text
-<type>(<scope>): <imperative subject>
-```
-
-Types: `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `perf`, `ci`,
-`build`, `style`, `revert`.
+Use the Conventional Commit format `<type>(<scope>): <imperative subject>`.
+Choose `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `perf`, `ci`, `build`, `style` or `revert`.
 
 Scope hints:
 
