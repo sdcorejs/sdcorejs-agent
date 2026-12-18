@@ -1,7 +1,7 @@
 ---
 schema_version: 2
 kind: project-summary
-generated_at: 2026-12-17T09:40:09.837Z
+generated_at: 2026-12-18T08:15:32.779Z
 generator: sdcorejs-explore
 target_root_kind: sdcorejs-agent-authoring-repo
 tracks:
@@ -43,7 +43,7 @@ evidence:
     - site/src/pages/index.astro
 fingerprints:
   workspace_structure: sha256:44d9390379118559369560c6f65c59fc20d8bfb8a059a73a888912f301acd753
-  dependency_manifests: sha256:e39da735789cff20a7d0f685c0a02a89c07557cc750d5f20116a192f84c00d01
+  dependency_manifests: sha256:273fffbf23db4f316ca0c0170beb12f544c3b2ded340389aa470662e62105edb
   source_roots: sha256:508baa56dd6505fd53a32eda54b77fa80c253c0d67e29f6b93e939bafa41cad2
   entrypoint_contract: sha256:37bb58022d576a0464ca7981e86c4d3d568b863a775e91d10a7fd48fb7212f69
 redaction_applied: true
@@ -214,7 +214,10 @@ canonical source and rerun synchronization.
 - `npm run sync:skills` regenerates all mirrors.
 - `npm run check:skills` checks mirror parity without repository writes.
 - `npm test` runs repository, NestJS contract, and golden-project suites.
-- `npm run test:e2e:repository` runs repository-level contract tests.
+- `npm run test:e2e:repository` runs repository-level contract tests, including
+  the pinned skill consumer and host fallback simulation.
+- `npm run eval:review:offline` checks review routing, single and multi-file
+  input projection, and fixture behavior without a model call.
 - `npm run test:e2e:decision-coverage` validates decision identities and
   goal-backward task/path/evidence completeness.
 - `npm run test:e2e:architecture` validates conditional applicability,

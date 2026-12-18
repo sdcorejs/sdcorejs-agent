@@ -1,4 +1,5 @@
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir, readFile, realpath } from 'node:fs/promises';
+import { reviewSources } from '../../../authoring/evals/review-behavior/evidence-contract.mjs';
 import path from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { fileURLToPath } from 'node:url';
@@ -233,7 +234,7 @@ const PRIORITY_RULES = [
   {
     skill: 'sdcorejs-spec',
     when: ({ prompt, tokens }) =>
-      tokens.has('spec') &&
+      (tokens.has('spec') || /^(?:write|create)\s+(?:(?:a|the)\s+)?specification\b/.test(prompt)) &&
       (
         hasAny(tokens, ['confirmed', 'approved', 'requirements', 'requirement', 'revise', 'revision', 'changed', 'change', 'write', 'create']) ||
         /\b(chot|approve|approved)\b/.test(prompt)
@@ -358,6 +359,14 @@ const PRIORITY_RULES = [
       ) &&
       !hasDependencyDeliveryIntent(prompt, tokens) &&
       !hasGitArtifactIntent(prompt, tokens)
+  },
+  {
+    skill: 'sdcorejs-brainstorming',
+    when: ({ prompt, tokens }) =>
+      /^(improve|change|implement)\b/.test(prompt) && tokens.has('scope') && tokens.has('unclear') &&
+      !hasDirectTestWorkIntent(prompt, tokens) && !hasGitArtifactIntent(prompt, tokens) &&
+      !hasDependencyDeliveryIntent(prompt, tokens) && !hasShipVerificationIntent(prompt, tokens) &&
+      !hasDocumentationIntent(prompt, new Set([...tokens].filter(word => word !== 'improve')))
   },
   {
     skill: 'sdcorejs-documentation',
@@ -1242,11 +1251,16 @@ function toPath(rootUrlOrPath) {
 
 /** Explicit projection: oracle and author conversation never become reviewer input. */
 export async function buildReviewScenarioInput(rootUrlOrPath, scenario) {
-  const root = rootUrlOrPath instanceof URL ? fileURLToPath(rootUrlOrPath) : path.resolve(rootUrlOrPath);
-  if (!/^[a-z-]+\.(?:mjs|ts)$/u.test(scenario.source ?? '')) throw new Error('invalid review fixture source');
-  const relative = 'test/e2e/fixtures/review-behavior/' + scenario.source;
-  const content = await readFile(path.join(root, relative), 'utf8');
-  if (!/^[A-Za-z_$][\w$]*$/u.test(scenario.symbol ?? '') || !content.includes(scenario.symbol)) throw new Error('review fixture symbol is missing');
-  return { scenario_id: scenario.id, prompt: scenario.prompt, target_symbol: scenario.symbol,
-    source: { path: relative, content } };
+  const names = reviewSources(scenario);
+  if (!names) throw new Error('invalid review fixture source');
+  const root = await realpath(toPath(rootUrlOrPath));
+  const [source, ...related_sources] = await Promise.all(names.map(async name => {
+    const relative = 'test/e2e/fixtures/review-behavior/' + name;
+    const file = path.join(root, relative);
+    if (await realpath(file) !== file) throw new Error('invalid linked review fixture source');
+    return { path: relative, content: await readFile(file, 'utf8') };
+  }));
+  if (!/^[A-Za-z_$][\w$]*$/u.test(scenario.symbol ?? '') || !source.content.includes(scenario.symbol)) throw new Error('review fixture symbol is missing');
+  return { scenario_id: scenario.id, prompt: scenario.prompt, target_symbol: scenario.symbol, source,
+    ...(related_sources.length ? { related_sources } : {}) };
 }

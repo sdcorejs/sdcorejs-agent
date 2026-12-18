@@ -7,6 +7,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { projectRuntimeContext } from '../../_refs/harness/communication-economy.mjs';
 import { selectPresentation, taskPresentationData } from '../../_refs/shared/output-presentation.mjs';
 import { ALL_ON, CASES, TASKS } from './fixtures/output-presentation-fixtures.mjs';
 import { RUBRIC_FACTORS, scoreTask } from '../../_refs/product/task-breakdown/sizing.mjs';
@@ -2026,3 +2027,128 @@ test('work-first staging preserves mixed prose, extra evidence columns and alrea
     assert.deepEqual(after.output.result.request, approved.output.result.request);
   } finally { cleanup(env); }
 });
+
+// A host keeps the approval pin and capture private. Only bounded operation
+// references travel across the channel. Each check starts a new CLI process.
+function resumeTrackerTasks(capabilityStatus, session, refs, remaining) {
+  const transfer = projectRuntimeContext({
+    contextType: 'execution_context', consumer: 'sdcorejs-ship', capabilityStatus,
+    currentHeadOrDiff: HEAD,
+    context: {
+      contract_id: 'tracker-recovery', approved_spec_path: 'spec.md', approved_spec_hash: 'sha256:spec',
+      approved_plan_path: 'plan.md', approved_plan_hash: session.digest, working_tree_preflight: { current_HEAD: HEAD },
+      decision_coverage: { task_refs: refs.map(op => op.task_id) }, goal_backward_review: { goals: ['settlement'] },
+      architecture_gate: { required: false }, architecture_context: null,
+      validation_map: [], convergence_trace: [], files_changed: [], artifact_context: { change_ref: 'tracker-recovery' },
+      commands_run: [], commands_skipped: [], tasks_remaining: remaining,
+      ship_handoff: { operations: refs }, redaction_applied: true,
+    },
+  });
+  let resumed;
+  if (capabilityStatus === 'supported') {
+    assert.equal(transfer.handoff_mode, 'runtime-context-channel');
+    resumed = structuredClone(transfer.authoritative_context);
+  } else {
+    assert.equal(transfer.handoff_mode, 'portable-handoff');
+    const markdown = ['```json', JSON.stringify(transfer.portable_handoff), '```'].join('\n');
+    assert.doesNotMatch(markdown, /"payload"|"capture"/u);
+    resumed = JSON.parse(markdown.split('\n')[1]).authoritative;
+  }
+  assert.equal(resumed.approved_plan_hash, session.digest);
+  assert.deepEqual(resumed.tasks_remaining, remaining);
+  return resumed.ship_handoff.operations;
+}
+
+function runTrackerRecovery(capabilityStatus, scenario, interrupted) {
+  const fault = interrupted ? scenario : null;
+  const env = fixture();
+  try {
+    const input = nativeInput();
+    input.ops[0].title += ' (' + scenario + ')';
+    const a = CREATE_ID;
+    const b = UPDATE_ID; // Both tasks create new children for this scenario.
+    input.ops.push({ ...input.ops[0], task_id: b, title: 'List settlements' });
+    input.targets[b] = DESTINATION;
+    const session = nativeSession(env, input);
+    const tracker = new MemoryTracker();
+    const prepare = id => session.check('pre-write', id, { inventory: tracker.inventory() });
+    const first = prepare(a);
+    const second = prepare(b);
+    const refs = [first, second].map(verdict => {
+      const { task_id, idempotency_key } = verdict.output.result.request;
+      return { task_id, idempotency_key };
+    });
+    assert.notEqual(refs[0].idempotency_key, refs[1].idempotency_key);
+    const verify = (id, ack) => session.check('post-write', id, {
+      inventory: tracker.inventory(), ticket: tracker.tickets.get(ack.id), ack,
+    });
+    refs[0].status = 'pending';
+    if (fault !== 'not applied' && fault !== 'intent changed') {
+      const receiptA = tracker.apply(first);
+      if (!interrupted) {
+        const { status, mapping } = verify(a, receiptA).output.result;
+        assert.equal(status, 'verified');
+        assert.deepEqual(mapping, { key: receiptA.key });
+        Object.assign(refs[0], { status, mapping });
+      }
+    }
+    const receiptB = tracker.apply(second);
+    const mappingB = { key: receiptB.key };
+    assert.deepEqual(verify(b, receiptB).output.result.mapping, mappingB);
+
+    Object.assign(refs[1], { status: 'verified', mapping: mappingB });
+    const resumed = resumeTrackerTasks(capabilityStatus, session, interrupted ? refs.toReversed() : refs, interrupted ? [a] : []);
+    const operationA = resumed.find(op => op.task_id === a);
+    assert.deepEqual(operationA, refs[0]);
+    assert.equal(operationA.status, interrupted ? 'pending' : 'verified');
+    if (interrupted) assert.equal(operationA.mapping, undefined);
+    assert.deepEqual(resumed.find(op => op.task_id === b), refs[1]);
+    const ack = tracker.receipts.get(operationA.idempotency_key);
+    if (fault === 'intent changed') {
+      const changed = structuredClone(session.capture);
+      changed.operations[0].request.destination.project = 'another-project';
+      blocked(session.check('pre-write', a, { capture: changed, inventory: tracker.inventory() }));
+      assert.equal(tracker.creates, 1);
+    } else if (fault === 'unknown') {
+      const inventory = { ...tracker.inventory(), complete: false, children: [] };
+      blocked(session.check('pre-write', a, { inventory }));
+      blocked(session.check('post-write', a, { inventory }), 'pending');
+    } else {
+      let confirmed = ack;
+      if (fault === 'not applied') {
+        for (const capability of ['issue_tracker_write', 'idempotent_create']) {
+          blocked(session.check('pre-write', a, {
+            inventory: tracker.inventory(), capabilities: { ...NATIVE_CAPABILITIES, [capability]: 'unknown' },
+          }), 'draft');
+        }
+        const retry = prepare(a);
+        assert.deepEqual(retry.output.result.request, first.output.result.request);
+        confirmed = tracker.apply(retry);
+      } else if (interrupted) {
+        if (fault === 'timeout') blocked(session.check('post-write', a, { inventory: tracker.inventory() }), 'pending');
+        if (fault === 'swapped') {
+          blocked(verify(a, receiptB), 'pending');
+          blocked(verify(b, ack), 'pending');
+        }
+        const recovery = prepare(a).output.result;
+        assert.equal(recovery.status, 'readback-required');
+        assert.equal(recovery.request, undefined);
+        assert.equal(recovery.key, ack.key);
+      }
+      assert.deepEqual(verify(a, confirmed).output.result.mapping, { key: confirmed.key });
+      assert.notEqual(confirmed.key, receiptB.key);
+    }
+    assert.deepEqual(verify(b, receiptB).output.result.mapping, mappingB);
+    assert.equal(tracker.calls, fault === 'intent changed' ? 1 : 2);
+    assert.equal(tracker.creates, tracker.calls);
+  } finally { cleanup(env); }
+}
+
+for (const channel of ['supported', 'unknown']) {
+  for (const fault of ['timeout', 'unknown', 'not applied', 'swapped', 'intent changed']) {
+    for (const interrupted of [false, true]) {
+      test(`recovery pair: ${fault} / ${channel} / ${interrupted ? 'interrupted' : 'control'}`,
+        () => runTrackerRecovery(channel, fault, interrupted));
+    }
+  }
+}

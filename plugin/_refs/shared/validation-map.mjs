@@ -712,10 +712,129 @@ function validateRunFreshness({ row, run, evidence, current, path, blockers }) {
 
 // Unknown totals are allowed for runners that only report individual cases.
 // An explicit zero or a failure list contradicts a claimed passing case.
+export function runCountsSupportPass(run, { compact = false } = {}) {
+  // Compact handoffs can omit totals. Full validation still requires all three fields.
+  return ((compact && run.failed == null) || run.failed === 0) &&
+    ((compact && run.passed === undefined) || run.passed === null ||
+      (Number.isInteger(run.passed) && run.passed > 0)) &&
+    ((compact && run.failed_specs === undefined) ||
+      (Array.isArray(run.failed_specs) && run.failed_specs.length === 0));
+}
+
 function isPassingRun(run) {
-  return run.exit_code === 0 && run.interrupted === false && run.failed === 0 &&
-    (run.passed === null || (Number.isInteger(run.passed) && run.passed > 0)) &&
-    Array.isArray(run.failed_specs) && run.failed_specs.length === 0;
+  return run.exit_code === 0 && run.interrupted === false && runCountsSupportPass(run);
+}
+
+// Both consumers need real run identities, well-formed cases and consistent results.
+// Only the full validation gate has a verified decision graph for checking references.
+function indexTestEvidence(testEvidence, blockerValues, evidenceRecordsById) {
+  const runs = new Map();
+  for (const [index, run] of testEvidence.runs.entries()) {
+    const runPath = `validation_evidence.test_evidence.runs[${index}]`;
+    if (!isObject(run) || !isText(run.run_id)) {
+      blockerValues.push(issue('RUN_INVALID', runPath, 'must have a stable run_id'));
+      continue;
+    }
+    for (const field of ['command', 'command_source', 'cwd', 'runner', 'package_manager', 'environment_id', 'environment_class', 'associated_HEAD_or_diff', 'repository_id', 'source_fingerprint', 'started_at', 'finished_at', 'duration', 'output_digest']) {
+      if (!isText(run[field])) blockerValues.push(issue('RUN_INVALID', `${runPath}.${field}`, 'must be a non-empty string'));
+    }
+    if (!FINGERPRINT.test(run.config_fingerprint ?? '') || !FINGERPRINT.test(run.environment_fingerprint ?? '')) {
+      blockerValues.push(issue('RUN_INVALID', runPath, 'must preserve config and environment sha256:v1 fingerprints'));
+    }
+    if (!SHA256.test(run.source_fingerprint ?? '')) {
+      blockerValues.push(issue('RUN_INVALID', `${runPath}.source_fingerprint`, 'must be a SHA-256 digest'));
+    }
+    for (const field of ['persona_ids', 'failed_specs', 'artifacts_created']) {
+      if (!Array.isArray(run[field])) blockerValues.push(issue('RUN_INVALID', `${runPath}.${field}`, 'must be an explicit array'));
+    }
+    if (!isObject(run.artifact_hashes)) blockerValues.push(issue('RUN_INVALID', `${runPath}.artifact_hashes`, 'must be an object'));
+    if (!Number.isInteger(run.exit_code) || !Number.isInteger(run.failed) || run.failed < 0 || !Number.isInteger(run.skipped) || run.skipped < 0 || (run.passed !== null && (!Number.isInteger(run.passed) || run.passed < 0))) {
+      blockerValues.push(issue('RUN_INVALID', runPath, 'must preserve real exit and case counts'));
+    }
+    if (typeof run.interrupted !== 'boolean' || typeof run.stale !== 'boolean' || run.redactions_applied !== true) {
+      blockerValues.push(issue('RUN_INVALID', runPath, 'must preserve interruption, staleness, and redaction state'));
+    }
+    if (runs.has(run.run_id)) blockerValues.push(issue('RUN_ID_DUPLICATE', 'validation_evidence.test_evidence.runs', `duplicates ${run.run_id}`));
+    runs.set(run.run_id, run);
+  }
+  const cases = new Map();
+  for (const [index, evidenceCase] of testEvidence.cases.entries()) {
+    const casePath = `validation_evidence.test_evidence.cases[${index}]`;
+    if (!isObject(evidenceCase) || !isText(evidenceCase.case_id)) {
+      blockerValues.push(issue('CASE_EVIDENCE_INVALID', casePath, 'must have a stable case_id'));
+      continue;
+    }
+    const requirementRefs = validateStringArray({
+      value: evidenceCase.requirement_refs,
+      path: `${casePath}.requirement_refs`,
+      code: 'CASE_REQUIREMENT_TRACE_INVALID',
+      blockers: blockerValues,
+    });
+    const invariantRefs = validateStringArray({
+      value: evidenceCase.invariant_refs,
+      path: `${casePath}.invariant_refs`,
+      code: 'CASE_INVARIANT_TRACE_INVALID',
+      blockers: blockerValues,
+    });
+    if (evidenceRecordsById && requirementRefs.some((reference) => {
+      const record = evidenceRecordsById.get(reference);
+      return !record || !['requirement', 'acceptance-criterion'].includes(record.type);
+    })) {
+      blockerValues.push(issue('CASE_REQUIREMENT_TRACE_INVALID', `${casePath}.requirement_refs`, 'may contain only current R-* and AC-* identities'));
+    }
+    if (invariantRefs.some((reference) => !INVARIANT_ID.test(reference))) {
+      blockerValues.push(issue('CASE_INVARIANT_TRACE_INVALID', `${casePath}.invariant_refs`, 'may contain only INV-* identities'));
+    }
+    if (evidenceRecordsById && invariantRefs.some((reference) => evidenceRecordsById.get(reference)?.type !== 'invariant')) {
+      blockerValues.push(issue('CASE_INVARIANT_TRACE_DANGLING', `${casePath}.invariant_refs`, 'must resolve every INV-* identity against current decision coverage'));
+    }
+    if (!['pass', 'fail', 'blocked', 'skipped', 'not-run'].includes(evidenceCase.result)) {
+      blockerValues.push(issue('CASE_EVIDENCE_INVALID', `${casePath}.result`, 'has an unsupported result'));
+    }
+    if (testEvidence.status?.result === 'pass' && ['fail', 'blocked'].includes(evidenceCase.result)) {
+      blockerValues.push(issue('EXECUTION_NOT_PASSED', `${casePath}.result`, 'a pass cannot include a failed or blocked case'));
+    }
+    if (cases.has(evidenceCase.case_id)) blockerValues.push(issue('CASE_EVIDENCE_DUPLICATE', 'validation_evidence.test_evidence.cases', `duplicates ${evidenceCase.case_id}`));
+    cases.set(evidenceCase.case_id, evidenceCase);
+  }
+  return { runs, cases };
+}
+
+// Direct completion receives observer-approved rows, without the decision graph.
+// Reuse the run checks here. Full approval and trace validation stay with Ship.
+export function mappedTestsSupportCompletion(rows, evidence, current) {
+  const required = rows.filter(row => row.automation === 'automated' && row.status !== 'not-applicable');
+  if (!required.length) return true;
+  // A convergence UI projection can carry case IDs without a functional check.
+  // Only the underlying plan rows carry the commands that must be verified.
+  const uiOnly = evidence?.status === undefined && evidence?.runs === undefined && evidence?.cases === undefined &&
+    ['ui_self_review', 'ui_handoff'].some(field => Array.isArray(evidence?.[field]) && evidence[field].length);
+  if (uiOnly && required.every(row => !Object.hasOwn(row, 'planned_command'))) return true;
+  const blockers = [];
+  if (!validateEvidenceEnvelope(evidence, blockers) || blockers.length ||
+      !FINGERPRINT.test(current.config_fingerprint ?? '') ||
+      !FINGERPRINT.test(current.environment_fingerprint ?? '')) return false;
+  const { runs, cases } = indexTestEvidence(evidence, blockers);
+  if (blockers.length) return false;
+  const includesAll = (actual, expected) => Array.isArray(actual) && Array.isArray(expected) &&
+    expected.every(id => actual.includes(id));
+  for (const row of required) {
+    if (row.status !== 'covered' || !Array.isArray(row.case_ids) || !row.case_ids.length ||
+        !includesAll(evidence.convergence_evidence_refs, row.evidence_refs)) return false;
+    for (const id of row.case_ids) {
+      const item = cases.get(id);
+      if (item?.result !== 'pass' || !isText(item.test_ref) ||
+          !includesAll(item.requirement_refs, [row.requirement_id, row.acceptance_criterion_id]) ||
+          !includesAll(item.invariant_refs, row.invariant_refs)) return false;
+      const run = runs.get(item.evidence_run_id);
+      if (!run || !isPassingRun(run)) return false;
+      const check = { row, run, evidence, current, path: 'test_evidence.runs', blockers };
+      validateRunFreshness(check);
+      if (row.module_e2e === true) validateModuleProvenance(check);
+      if (blockers.length) return false;
+    }
+  }
+  return true;
 }
 
 function validateModuleProvenance({ row, run, current, path, blockers }) {
@@ -868,72 +987,7 @@ export function evaluateValidationEvidence({
       blockerValues.push(issue('CURRENT_EVIDENCE_REF_DANGLING', 'validation_evidence.test_evidence.convergence_evidence_refs', `references unavailable evidence identity ${reference}`));
     }
   }
-  const runs = new Map();
-  for (const [index, run] of testEvidence.runs.entries()) {
-    const runPath = `validation_evidence.test_evidence.runs[${index}]`;
-    if (!isObject(run) || !isText(run.run_id)) {
-      blockerValues.push(issue('RUN_INVALID', runPath, 'must have a stable run_id'));
-      continue;
-    }
-    for (const field of ['command', 'command_source', 'cwd', 'runner', 'package_manager', 'environment_id', 'environment_class', 'associated_HEAD_or_diff', 'repository_id', 'source_fingerprint', 'started_at', 'finished_at', 'duration', 'output_digest']) {
-      if (!isText(run[field])) blockerValues.push(issue('RUN_INVALID', `${runPath}.${field}`, 'must be a non-empty string'));
-    }
-    if (!FINGERPRINT.test(run.config_fingerprint ?? '') || !FINGERPRINT.test(run.environment_fingerprint ?? '')) {
-      blockerValues.push(issue('RUN_INVALID', runPath, 'must preserve config and environment sha256:v1 fingerprints'));
-    }
-    if (!SHA256.test(run.source_fingerprint ?? '')) {
-      blockerValues.push(issue('RUN_INVALID', `${runPath}.source_fingerprint`, 'must be a SHA-256 digest'));
-    }
-    for (const field of ['persona_ids', 'failed_specs', 'artifacts_created']) {
-      if (!Array.isArray(run[field])) blockerValues.push(issue('RUN_INVALID', `${runPath}.${field}`, 'must be an explicit array'));
-    }
-    if (!isObject(run.artifact_hashes)) blockerValues.push(issue('RUN_INVALID', `${runPath}.artifact_hashes`, 'must be an object'));
-    if (!Number.isInteger(run.exit_code) || !Number.isInteger(run.failed) || run.failed < 0 || !Number.isInteger(run.skipped) || run.skipped < 0 || (run.passed !== null && (!Number.isInteger(run.passed) || run.passed < 0))) {
-      blockerValues.push(issue('RUN_INVALID', runPath, 'must preserve real exit and case counts'));
-    }
-    if (typeof run.interrupted !== 'boolean' || typeof run.stale !== 'boolean' || run.redactions_applied !== true) {
-      blockerValues.push(issue('RUN_INVALID', runPath, 'must preserve interruption, staleness, and redaction state'));
-    }
-    if (runs.has(run.run_id)) blockerValues.push(issue('RUN_ID_DUPLICATE', 'validation_evidence.test_evidence.runs', `duplicates ${run.run_id}`));
-    runs.set(run.run_id, run);
-  }
-  const cases = new Map();
-  for (const [index, evidenceCase] of testEvidence.cases.entries()) {
-    const casePath = `validation_evidence.test_evidence.cases[${index}]`;
-    if (!isObject(evidenceCase) || !isText(evidenceCase.case_id)) {
-      blockerValues.push(issue('CASE_EVIDENCE_INVALID', casePath, 'must have a stable case_id'));
-      continue;
-    }
-    const requirementRefs = validateStringArray({
-      value: evidenceCase.requirement_refs,
-      path: `${casePath}.requirement_refs`,
-      code: 'CASE_REQUIREMENT_TRACE_INVALID',
-      blockers: blockerValues,
-    });
-    const invariantRefs = validateStringArray({
-      value: evidenceCase.invariant_refs,
-      path: `${casePath}.invariant_refs`,
-      code: 'CASE_INVARIANT_TRACE_INVALID',
-      blockers: blockerValues,
-    });
-    if (requirementRefs.some((reference) => {
-      const record = evidenceRecordsById.get(reference);
-      return !record || !['requirement', 'acceptance-criterion'].includes(record.type);
-    })) {
-      blockerValues.push(issue('CASE_REQUIREMENT_TRACE_INVALID', `${casePath}.requirement_refs`, 'may contain only current R-* and AC-* identities'));
-    }
-    if (invariantRefs.some((reference) => !INVARIANT_ID.test(reference))) {
-      blockerValues.push(issue('CASE_INVARIANT_TRACE_INVALID', `${casePath}.invariant_refs`, 'may contain only INV-* identities'));
-    }
-    if (invariantRefs.some((reference) => evidenceRecordsById.get(reference)?.type !== 'invariant')) {
-      blockerValues.push(issue('CASE_INVARIANT_TRACE_DANGLING', `${casePath}.invariant_refs`, 'must resolve every INV-* identity against current decision coverage'));
-    }
-    if (!['pass', 'fail', 'blocked', 'skipped', 'not-run'].includes(evidenceCase.result)) {
-      blockerValues.push(issue('CASE_EVIDENCE_INVALID', `${casePath}.result`, 'has an unsupported result'));
-    }
-    if (cases.has(evidenceCase.case_id)) blockerValues.push(issue('CASE_EVIDENCE_DUPLICATE', 'validation_evidence.test_evidence.cases', `duplicates ${evidenceCase.case_id}`));
-    cases.set(evidenceCase.case_id, evidenceCase);
-  }
+  const { runs, cases } = indexTestEvidence(testEvidence, blockerValues, evidenceRecordsById);
   const acknowledgements = Array.isArray(testEvidence.acknowledgements)
     ? testEvidence.acknowledgements
     : [];

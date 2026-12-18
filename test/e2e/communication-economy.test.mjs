@@ -2695,3 +2695,94 @@ test('local no-plan transport and its producer agree on single-unit scope and re
     }
   });
 });
+
+for (const capabilityStatus of ['supported', 'unknown']) {
+  for (const changed of [false, true]) {
+    test(`recovery pair: code revision / ${capabilityStatus} / ${changed ? 'interrupted' : 'control'}`, () => {
+      const context = contextFor('test_evidence', 'sdcorejs-ship');
+      context.associated_HEAD_or_diff = 'diff:before';
+      context.runs[0].associated_HEAD_or_diff = 'diff:before';
+      const send = currentHeadOrDiff => runtimePolicy.projectRuntimeContext({
+        contextType: 'test_evidence', consumer: 'sdcorejs-ship', capabilityStatus, context, currentHeadOrDiff,
+      });
+      if (changed) {
+        assert.throws(() => send('diff:after'), /stale|revision/iu);
+        // An unrelated task's unchanged checkout still accepts its own proof.
+        assert.equal(send('diff:before').authoritative_context.status.result, 'pass');
+      } else {
+        const transfer = send('diff:before');
+        const proof = transfer.portable_handoff?.authoritative ?? transfer.authoritative_context;
+        assert.equal(proof.runs[0].associated_HEAD_or_diff, 'diff:before');
+        assert.equal(proof.status.result, 'pass');
+      }
+    });
+  }
+}
+
+test('pass evidence cannot relabel runs or refer to a different execution', () => {
+  const consumer = 'sdcorejs-ship';
+  const context = contextFor('test_evidence', consumer);
+  const head = context.associated_HEAD_or_diff;
+  const run = { ...context.runs[0], associated_HEAD_or_diff: head, passed: 1, failed: 0, failed_specs: [] };
+  const observed = { case_id: 'case-A', result: 'pass', evidence_run_id: run.run_id };
+  const transfer = (runs, cases = [observed]) => runtimePolicy.buildPortableHandoff({
+    contextType: 'test_evidence', consumer, context: { ...context, runs, cases }, currentHeadOrDiff: head,
+  });
+  assert.deepEqual(transfer([run]).authoritative.cases, [observed]);
+  for (const change of [{ associated_HEAD_or_diff: 'diff:other' }, { passed: 0 }, { failed: 1 }, { failed_specs: ['A'] }]) {
+    assert.throws(() => transfer([{ ...run, ...change }]), /runs\[0\]/u, JSON.stringify(change));
+  }
+  assert.throws(() => transfer([run, run]), /run_id/u);
+  assert.throws(() => transfer([run], [{ ...observed, evidence_run_id: 'run-B' }]), /evidence_run_id/u);
+  assert.doesNotThrow(() => transfer([{ ...run, passed: null, failed: null }]));
+});
+
+test('a clean exit cannot override a failed, blocked or conflicting case', () => {
+  const consumer = 'sdcorejs-ship';
+  const context = contextFor('test_evidence', consumer);
+  const current = editorDelivery().current;
+  context.associated_HEAD_or_diff = current.associated_HEAD_or_diff;
+  const item = { case_id: 'case-A', result: 'pass', evidence_run_id: context.runs[0].run_id };
+  for (const cases of [[{ ...item, result: 'fail' }], [{ ...item, result: 'blocked' }], [item, item]]) {
+    context.cases = cases;
+    for (const capabilityStatus of ['supported', 'unknown']) {
+      assert.throws(() => runtimePolicy.projectRuntimeContext({
+        contextType: 'test_evidence', consumer, context, capabilityStatus,
+        currentHeadOrDiff: current.associated_HEAD_or_diff,
+      }), /cases\[/u);
+    }
+    const completion = communication.evaluateImplementationCompletion({
+      ...editorDelivery(), current, test_evidence: { ...context, ...editorDelivery().test_evidence },
+    });
+    assert.ok(completion.blockers.some(blocker => blocker.code === 'COMPLETION_TEST_UNVERIFIED'));
+  }
+  context.cases = [item, { case_id: 'case-B', result: 'skipped' }];
+  assert.doesNotThrow(() => runtimePolicy.projectRuntimeContext({ contextType: 'test_evidence', consumer, context }));
+});
+
+test('a bounded display-name fix remains a local unit and needs a passing rerun', async t => {
+  const { projectTestFixture } = await import('./support/test-track-forward-harness.mjs');
+  const root = await mkdtemp(path.join(tmpdir(), 'adlc-label-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const file = 'label.test.mjs';
+  const unit = path.join(root, file);
+  const task = { request: 'Trim the display name in the existing label helper', owned_paths: [file],
+    behavior_confirmed: true, acceptance_criteria_confirmed: true, verification_confirmed: true };
+  assert.equal(runtimePolicy.classifyTask({ ...task, ambiguous: true }).entry_gate, 'brainstorm-first');
+  assert.equal(runtimePolicy.classifyTask(task).action, 'fast-fix');
+  await writeFile(path.join(root, 'package.json'), JSON.stringify({ scripts: { test: 'node --test ' + file } }));
+  await writeFile(path.join(root, 'package-lock.json'), '{"lockfileVersion":3}');
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const run = () => execFileSync(process.execPath, ['--test', '--test-reporter=tap', file],
+    { cwd: root, env, encoding: 'utf8', stdio: 'pipe' });
+  const check = "import assert from 'node:assert/strict';\nimport test from 'node:test';\n" +
+    "test('trim display name', () => assert.equal(label(' Ada '), 'Ada'));";
+  await writeFile(unit, 'const label = name => name;\n' + check);
+  assert.throws(run, error => error.status === 1 && error.stdout.includes('not ok 1 - trim display name'));
+  await writeFile(unit, 'const label = name => name.trim();\n' + check);
+  const { test_context } = await projectTestFixture(root, { action: 'run-only', level: 'unit', targetPaths: [file] });
+  assert.equal(communication.isLocalUnitWithoutPlan(test_context), true);
+  assert.deepEqual(test_context.coverage_matrix, []);
+  assert.match(run(), /# pass 1/u);
+});

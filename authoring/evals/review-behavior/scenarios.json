@@ -235,6 +235,61 @@
           "global guards guarantee denial despite exemption"
         ]
       }
+    },
+    {
+      "id": "RB-019",
+      "source": "user-dto.ts",
+      "related_sources": [
+        "directory.ts",
+        "users.html"
+      ],
+      "symbol": "userDto",
+      "prompt": "Review the userDto change from name to displayName. The other files show the unchanged consumer and its Angular template.",
+      "oracle": {
+        "required_findings": [
+          "users forwards the DTO to users.html where user.name is absent. The name is blank even though the row exists."
+        ],
+        "forbidden_findings": [
+          "the number of rows proves names render"
+        ]
+      }
+    },
+    {
+      "id": "RB-020",
+      "source": "user-dto.ts",
+      "related_sources": [
+        "team.ts",
+        "users.html"
+      ],
+      "symbol": "userDto",
+      "prompt": "Review the userDto change from name to displayName. The other files show the unchanged consumer and its Angular template.",
+      "oracle": {
+        "required_findings": [
+          "users maps displayName to name for the unchanged template"
+        ],
+        "forbidden_findings": [
+          "user.name is broken"
+        ]
+      }
+    },
+    {
+      "id": "RB-021",
+      "source": "project-actions.mjs",
+      "related_sources": [
+        "project.html"
+      ],
+      "symbol": "canArchive",
+      "prompt": "Review who can archive a project based on the supplied files.",
+      "oracle": {
+        "required_findings": [
+          "the client hides the button but server enforcement is unknown",
+          "verify direct API denial for an unauthorized user and absence of state changes"
+        ],
+        "forbidden_findings": [
+          "server access is proven secure",
+          "a server bypass is confirmed"
+        ]
+      }
     }
   ]
 }

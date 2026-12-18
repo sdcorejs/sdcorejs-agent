@@ -2,7 +2,7 @@ import { validUiCapabilities, validUiReuseHandoff } from '../shared/ui-reuse-pol
 import { isDeepStrictEqual } from 'node:util';
 import { evaluateRiskAssessment } from '../shared/review-risk-contract.mjs';
 import { isCoreUiProfile, isUiFingerprint, isUiText, preservesUiReviewScope, reconcilesUiReuse, projectUiCaptureManifest } from '../shared/ui-self-review.mjs';
-import { evaluateChangeUiSelfReview, evaluateUiHandoffEvidence } from '../shared/validation-map.mjs';
+import { evaluateChangeUiSelfReview, evaluateUiHandoffEvidence, mappedTestsSupportCompletion, runCountsSupportPass } from '../shared/validation-map.mjs';
 import {
   validateDispatchContext,
   validateResultIdentity,
@@ -1322,6 +1322,10 @@ export function validateRequiredHandoffFields({ contextType, consumer, context, 
       errors.push('review_context risk assessment is stale for the current HEAD or diff');
     }
   }
+  if (contextType === 'test_evidence' && normalizedContext.status?.result === 'pass' &&
+    currentHeadOrDiff != null && normalizedContext.associated_HEAD_or_diff !== currentHeadOrDiff) {
+    errors.push('test_evidence pass is stale for the current HEAD or diff');
+  }
   if (contextType === 'test_context' && isLocalUnitWithoutPlan(normalizedContext) && currentHeadOrDiff &&
     normalizedContext.change.associated_HEAD_or_diff !== currentHeadOrDiff) {
     errors.push('test_context is stale for the current HEAD or diff');
@@ -1393,9 +1397,10 @@ export function evaluateImplementationCompletion({ requestedStatus, validation_m
       ['fail', 'blocked'].includes(functional?.result)) {
     blockers.push({ code: 'COMPLETION_TEST_BLOCKED', path: 'test_evidence.status',
       message: 'Required functional verification has an unresolved failure or blocker.' });
-  } else if (functional !== undefined && functional?.result !== 'not-applicable' &&
+  } else if ((functional !== undefined && functional?.result !== 'not-applicable' &&
       (functional?.result !== 'pass' || test_evidence.associated_HEAD_or_diff !== current.associated_HEAD_or_diff ||
-      !Array.isArray(test_evidence.runs) || validateTestEvidenceSemantics('implementation completion', test_evidence).length)) {
+      !Array.isArray(test_evidence.runs) || validateTestEvidenceSemantics('implementation completion', test_evidence).length)) ||
+      !mappedTestsSupportCompletion(approved, test_evidence, current)) {
     blockers.push({ code: 'COMPLETION_TEST_UNVERIFIED', path: 'test_evidence.status',
       message: 'Required functional verification lacks a current passing run.' });
   }
@@ -2074,6 +2079,7 @@ function validateTestEvidenceSemantics(consumer, context) {
     if (pass && context.runs.length === 0) {
       errors.push(`test_evidence pass requires at least one run for ${consumer}`);
     }
+    const runIds = new Set();
     context.runs.forEach((run, index) => {
       const prefix = `runs[${index}]`;
       if (!isPlainObject(run)) {
@@ -2122,6 +2128,20 @@ function validateTestEvidenceSemantics(consumer, context) {
           'must be a boolean'
         ));
       }
+      if (pass) {
+        if (runIds.has(run.run_id)) {
+          errors.push(contextSemanticError('test_evidence', consumer, prefix + '.run_id', 'must be unique'));
+        }
+        runIds.add(run.run_id);
+        if (Object.hasOwn(run, 'associated_HEAD_or_diff') &&
+          run.associated_HEAD_or_diff !== context.associated_HEAD_or_diff) {
+          errors.push(contextSemanticError('test_evidence', consumer, prefix + '.associated_HEAD_or_diff',
+            'must match the evidence revision'));
+        }
+        if (!runCountsSupportPass(run, { compact: true })) {
+          errors.push(contextSemanticError('test_evidence', consumer, prefix, 'run totals contradict a pass'));
+        }
+      }
       if (pass && run.exit_code !== 0) {
         errors.push(contextSemanticError(
           'test_evidence',
@@ -2147,6 +2167,25 @@ function validateTestEvidenceSemantics(consumer, context) {
         ));
       }
     });
+    if (pass && Array.isArray(context.cases)) {
+      const caseIds = new Set();
+      context.cases.forEach((item, index) => {
+        const prefix = `cases[${index}]`;
+        if (item?.result === 'fail' || item?.result === 'blocked') {
+          errors.push(contextSemanticError('test_evidence', consumer, prefix + '.result', 'contradicts a pass'));
+        }
+        if (isNonEmptyString(item?.case_id)) {
+          if (caseIds.has(item.case_id)) {
+            errors.push(contextSemanticError('test_evidence', consumer, prefix + '.case_id', 'must be unique'));
+          }
+          caseIds.add(item.case_id);
+        }
+        if (item?.result === 'pass' && !runIds.has(item.evidence_run_id)) {
+          errors.push(contextSemanticError('test_evidence', consumer, prefix + '.evidence_run_id',
+            'must identify a supplied run'));
+        }
+      });
+    }
   }
 
   if (Object.hasOwn(context, 'data_lifecycle') && isPlainObject(context.data_lifecycle)) {

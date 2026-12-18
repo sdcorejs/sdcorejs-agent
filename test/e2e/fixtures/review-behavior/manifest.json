@@ -6,7 +6,13 @@
     "protection-server.mjs",
     "naming-routing.ts",
     "screens.ts",
-    "protection-inheritance.mjs"
+    "protection-inheritance.mjs",
+    "user-dto.ts",
+    "directory.ts",
+    "team.ts",
+    "users.html",
+    "project-actions.mjs",
+    "project.html"
   ],
   "oracle_visibility": "adjudicator-only",
   "cases": [
