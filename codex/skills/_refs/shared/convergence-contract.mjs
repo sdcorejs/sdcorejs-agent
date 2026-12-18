@@ -42,7 +42,7 @@ export function projectUiSelfReviewContext(source) {
   const fields = ['ui_capabilities', 'ui_reuse', 'ui_self_review', 'ui_handoff_sources', 'associated_HEAD_or_diff', 'config_fingerprint', 'environment_fingerprint', 'stack_profile'];
   const context = Object.fromEntries(fields.filter(field => source?.[field] !== undefined).map(field => [field, source[field]]));
   if (source?.ui_captures !== undefined) context.ui_captures = projectUiCaptureManifest(source.ui_captures);
-  if (REVISION.test(source?.associated_HEAD_or_diff) && source?.dirty !== undefined) context.dirty = source.dirty;
+  if ((source?.associated_HEAD_or_diff === undefined || REVISION.test(source.associated_HEAD_or_diff)) && source?.dirty !== undefined) context.dirty = source.dirty;
   return context;
 }
 

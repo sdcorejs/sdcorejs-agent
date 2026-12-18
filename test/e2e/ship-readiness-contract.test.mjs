@@ -186,6 +186,15 @@ test('current full evidence can be release-ready without claiming publication', 
   assert.deepEqual(result.automatic_actions, []);
 });
 
+test('Ship rejects a clean behavior receipt after a dirty change with no fresh identity', () => {
+  const contract = validContract();
+  contract.source_identity.dirty = true;
+  const stages = evaluateShipReadiness(contract).stages;
+  assert.equal(stages.ready_to_ship.status, 'BLOCKED');
+  assert.equal(stages.commit_ready.status, 'BLOCKED');
+  assert.equal(stages.release_ready.status, 'BLOCKED');
+});
+
 test('UI self-review binds verification and branch readiness to independently current render inputs', () => {
   const input = convergenceInput();
   const { current, review } = editorSelfReview({ associated_HEAD_or_diff: input.source.revision });

@@ -221,6 +221,14 @@ test('module and portal produce independent complete closures and commit units',
   );
 });
 
+test('Git closure cannot reuse a clean behavior receipt for dirty work even without a supplied diff', () => {
+  for (const identity of [{ dirty: true }, { dirty: true, associated_HEAD_or_diff: REVISION },
+    { dirty: true, associated_HEAD_or_diff: FINGERPRINT }]) {
+    assert.equal(planRepositoryLocalClosures(contract([repository()], identity)).status, 'blocked');
+  }
+  assert.equal(planRepositoryLocalClosures(contract([repository()], { dirty: false })).status, 'complete');
+});
+
 test('UI self-review in Git closure uses current inputs independently of the old convergence identity', () => {
   const input = convergenceInput();
   const { current, review } = editorSelfReview({ associated_HEAD_or_diff: input.source.fingerprint });
