@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "kind": "rendered-html-thumbnails",
-  "library_revision": "sha256:95624bb86ecb2c13c11f79035e7f6472ac5925ae0bf873537254a940b00eb6a2",
+  "library_revision": "sha256:6ad99a4b5e23361358a7683c07c6540c72e65adb97f1b45307dd8b0b3de1416b",
   "capture": {
     "browser": "153.0.8010.12",
     "viewport_width": 1360,
