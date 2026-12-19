@@ -45,6 +45,64 @@ custom project content requires an exact matching capture or full HTML fallback.
    response from that current published screen before binding it. A choice is
    `design-feedback-only`, never spec/plan approval.
 
+## Design templates, themes and handoff
+
+The v2 catalog (`catalog/*.json`, read with `loadCatalogV2`) keeps four layers
+apart so each can change alone:
+
+- **Template**: a job-shaped screen for one profile (`ops`, `dashboard` or
+  `web`) with declared domains and states, such as `op-approval-inbox`,
+  `dash-sales` or `web-page-saas`. The 22 legacy patterns appear as templates
+  marked `legacy_pattern` and keep rendering unchanged.
+- **Layout variant**: a spatial arrangement of one template, such as `split`
+  or `focused`. Variants compare structure, never colour.
+- **Block**: a reusable region (`blk-op-*`, `blk-dash-*`, `blk-web-*`) that
+  renders validated content into a variant's regions.
+- **Theme**: tokens only (`themes/v2/*.json`): colour, type, spacing, radius,
+  elevation, density and declared expressiveness. A theme never moves a region.
+
+Content packs (`content-packs/**`, read with `loadContentPacks`) give every
+template realistic sample content: CRM, ERP, HRM, Sales and Inventory for ops,
+and one pack per dashboard and landing type. A record keeps one identity across
+the screens of its pack. Packs are illustrative data, never business facts.
+
+State model: exactly one base state (`data`, `loading`, `empty`,
+`no-results`, `error` or `permission-denied`) plus modifiers that apply on
+`data` only (`stale`, `read-only`, `bulk-select`, `validation`, `saving`,
+`conflict`). A template declares the states it supports; previews and the
+handoff `states.json` list exactly those.
+
+From brief to handoff:
+
+1. **Brief.** Record profile, jobs, domain, audience, brand inputs and
+   constraints. Ask about a blocker before generating options.
+2. **Options.** `recommendDesignOptions(intent)` in `advisor.mjs` returns two or
+   three options that differ in layout family or by a theme distance of at least
+   four, each with pros, cons, trade-off and a recommendation, or clarifying
+   questions when the brief is too thin. `toComparisonScreen` turns the result
+   into a companion comparison screen; a choice stays design feedback.
+3. **Theme swap.** `designForScreen(screen, { theme_id })` renders the same layout
+   and data under another theme, and the gallery compares three themes on one
+   layout per profile. Profile defaults are `DEFAULT_THEME_BY_PROFILE`: ops
+   `enterprise`, dashboard `data-dense`, web `modern-saas`.
+4. **Brand.** `deriveTheme(brand)` in `brand-tokens.mjs` builds a theme from a
+   brand colour, fonts, radius and density; `importTokens` reads CSS variables
+   or W3C DTCG tokens. Every contrast adjustment is reported with its reason.
+5. **Handoff.** `buildHandoffPackage(design, { target })` in `handoff-package.mjs`
+   writes six editable files: `preview.html`, `design.json`, `tokens.json`
+   (DTCG), `tokens.css`, `component-map.json` and `states.json`.
+   `handoffPackagePaths` places `preview.html` at
+   `.sdcorejs/design/wireframes/<feature>/<screen>.html` and the other files in
+   `.sdcorejs/design/packages/<feature>/<screen>/`; `packageRefs` binds them to
+   the Design handoff. Component targets are `angular_core_ui` and `nextjs`.
+
+Browse every design with `node _refs/design/visual-library/compose-preview.mjs
+--design-gallery > <authorized-gallery.html>`: profile, domain, job, state, theme and
+text filters, a per-card theme switch and the same-data theme comparison. Every
+catalog design is scored with the visual craft rubric at 1440, 768 and 390 in
+`test/e2e/design-visual-browser.mjs`; landing pages are also scored under each
+expressive theme with the `web` profile.
+
 ## Executable recipes
 
 Run relative to the installed pack root. Commands print results; the owner
@@ -105,6 +163,7 @@ from string content.
 | `content.column_roles` | `id`, `text`, `number`, `date`, `status`, `person` | one per entry of `columns` |
 | `content.status_tones` | exact status label → `neutral`, `info`, `success`, `warning`, `danger` | at most 12 labels, 1–1000 characters |
 | `content.navigation_icons` | `inbox`, `overview`, `people`, `reports`, `settings`, `files`, `messages`, `calendar`, `catalog`, `docs` | one per entry of `navigation` |
+| `content.navigation_current` | integer index into `navigation` | optional, default `0`; marks the current screen so screens of one app keep one navigation order |
 | `metrics[].delta` / `delta_tone` / `period` | text ≤ 40; `positive`, `negative`, `neutral`; text ≤ 120 | `delta_tone` only with `delta` |
 | `sections[].body` | text, 1–1000 characters | optional; only `title` is required |
 | `tokens.success` / `warning` / `danger` / `info` | `#rrggbb` | replaces that tone's text and dot color |
@@ -164,8 +223,10 @@ file previews never read or upload files, and conversation previews never send.
 
 ## Coverage and boundaries
 
-There are 22 families, 42 spatial variants, six optional themes and 12 paired
-comparisons. Themes and recommendation records are not additional templates.
+The legacy pattern set has 22 families, 42 spatial variants, six optional
+themes and 12 paired comparisons. The v2 catalog adds 27 templates, 47 variants,
+50 blocks, 23 content packs and nine v2 themes. Themes and recommendation
+records are not additional templates.
 
 Fourteen operational families: list, tree, split, detail, form, wizard, drawer,
 hierarchy selection, dashboard, board, settings, files, messages and review.

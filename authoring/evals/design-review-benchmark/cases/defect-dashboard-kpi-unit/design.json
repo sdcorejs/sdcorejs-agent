@@ -1,0 +1,466 @@
+{
+  "schema_version": 1,
+  "kind": "sdcorejs-design",
+  "template": {
+    "id": "dash-analytics",
+    "variant": "standard"
+  },
+  "theme": {
+    "id": "data-dense"
+  },
+  "mode": "light",
+  "switch_themes": [],
+  "overrides": {
+    "tokens": {}
+  },
+  "content": {
+    "regions": {
+      "header": {
+        "scope": "Kestrel Outdoor \u00b7 Online store",
+        "title": "Store analytics",
+        "summary": "Traffic, conversion and landing quality for the online store.",
+        "freshness": {
+          "updated": {
+            "date": "2026-12-19T07:30Z",
+            "text": "19 Dec 2026, 07:30 UTC"
+          },
+          "cadence": "Refreshes hourly",
+          "last_success": {
+            "date": "2026-12-19T03:30Z",
+            "text": "19 Dec 2026, 03:30 UTC"
+          },
+          "stale": "The analytics export has failed since 03:30 UTC, so late-arriving November sessions may be missing."
+        },
+        "actions": [
+          {
+            "label": "Create segment",
+            "kind": "primary"
+          },
+          {
+            "label": "Export CSV"
+          }
+        ]
+      },
+      "filters": {
+        "period": {
+          "from": {
+            "date": "2026-11-01",
+            "text": "1 Nov 2026"
+          },
+          "to": {
+            "date": "2026-11-30",
+            "text": "30 Nov 2026"
+          }
+        },
+        "compare": "Compared with October 2026",
+        "search": {
+          "value": ""
+        },
+        "filters": [
+          {
+            "label": "All devices",
+            "active": true
+          },
+          {
+            "label": "Desktop"
+          },
+          {
+            "label": "Mobile"
+          },
+          {
+            "label": "Tablet"
+          }
+        ]
+      },
+      "kpis": {
+        "kpis": [
+          {
+            "type": "kpi",
+            "title": "Sessions",
+            "description": "Sessions grew from 398.2 k in June to 486.2 k in November.",
+            "unit": "k sessions",
+            "period": "Nov 2026",
+            "categories": [
+              "Jun",
+              "Jul",
+              "Aug",
+              "Sep",
+              "Oct",
+              "Nov"
+            ],
+            "series": [
+              {
+                "name": "Sessions",
+                "values": [
+                  398.2,
+                  412.5,
+                  405.8,
+                  431.9,
+                  452.3,
+                  486.2
+                ]
+              }
+            ],
+            "baseline": 452.3,
+            "labels": {
+              "versus": "vs Oct"
+            }
+          },
+          {
+            "type": "kpi",
+            "title": "Conversion rate",
+            "description": "Conversion rate rose from 2.58% in June to 2.84% in November.",
+            "period": "Nov 2026",
+            "categories": [
+              "Jun",
+              "Jul",
+              "Aug",
+              "Sep",
+              "Oct",
+              "Nov"
+            ],
+            "series": [
+              {
+                "name": "Conversion rate",
+                "values": [
+                  2.58,
+                  2.61,
+                  2.66,
+                  2.69,
+                  2.71,
+                  2.84
+                ]
+              }
+            ],
+            "baseline": 2.71,
+            "labels": {
+              "versus": "vs Oct"
+            }
+          },
+          {
+            "type": "kpi",
+            "title": "Average order value",
+            "description": "Average order value fell from 101.2 USD in June to 96.4 USD in November.",
+            "unit": "USD",
+            "period": "Nov 2026",
+            "categories": [
+              "Jun",
+              "Jul",
+              "Aug",
+              "Sep",
+              "Oct",
+              "Nov"
+            ],
+            "series": [
+              {
+                "name": "Average order value",
+                "values": [
+                  101.2,
+                  99.8,
+                  98.9,
+                  99.4,
+                  98.1,
+                  96.4
+                ]
+              }
+            ],
+            "baseline": 98.1,
+            "labels": {
+              "versus": "vs Oct"
+            }
+          },
+          {
+            "type": "kpi",
+            "title": "Bounce rate",
+            "description": "Bounce rate rose from 36.1% in June to 38.2% in November; lower is better.",
+            "unit": "%",
+            "period": "Nov 2026",
+            "categories": [
+              "Jun",
+              "Jul",
+              "Aug",
+              "Sep",
+              "Oct",
+              "Nov"
+            ],
+            "series": [
+              {
+                "name": "Bounce rate",
+                "values": [
+                  36.1,
+                  36.4,
+                  37,
+                  36.5,
+                  36.9,
+                  38.2
+                ]
+              }
+            ],
+            "baseline": 36.9,
+            "better": "down",
+            "labels": {
+              "versus": "vs Oct"
+            }
+          }
+        ]
+      },
+      "attention": {
+        "items": [
+          {
+            "severity": "critical",
+            "title": "Checkout errors on one browser version",
+            "reason": "The payment step fails for 4.6% of sessions on one browser version against 0.4% on all others since 27 Nov.",
+            "meta": [
+              "Owner: Web team",
+              "Since 27 Nov 2026"
+            ],
+            "action": {
+              "label": "Open error report"
+            }
+          },
+          {
+            "severity": "warning",
+            "title": "Paid search bounce rate up",
+            "reason": "Bounce rate on paid search rose to 52% from 44% because the winter campaign lands on an out-of-stock page.",
+            "meta": [
+              "Owner: Growth marketing"
+            ],
+            "action": {
+              "label": "Review landing pages"
+            },
+            "selected": true
+          },
+          {
+            "severity": "watch",
+            "title": "Email traffic below forecast",
+            "reason": "74.8 k sessions against a 90 k forecast after the 18 Nov send was delayed.",
+            "meta": [
+              "Owner: CRM marketing"
+            ],
+            "action": {
+              "label": "Check send schedule"
+            }
+          },
+          {
+            "severity": "watch",
+            "title": "Mobile product pages slower",
+            "reason": "Product pages load in 3.1 s on mobile against a 2.5 s budget since the 2 Dec release.",
+            "meta": [
+              "Owner: Web team"
+            ],
+            "action": {
+              "label": "Review page weight"
+            }
+          }
+        ],
+        "bulk_actions": [
+          {
+            "label": "Assign owner"
+          }
+        ]
+      },
+      "trend": {
+        "chart": {
+          "type": "line",
+          "title": "Sessions by month",
+          "description": "Sessions grew from 398.2 k in June to 486.2 k in November and passed the 470 k monthly target for the first time.",
+          "unit": "k sessions",
+          "period": "Jun\u2013Nov 2026",
+          "categories": [
+            "Jun",
+            "Jul",
+            "Aug",
+            "Sep",
+            "Oct",
+            "Nov"
+          ],
+          "series": [
+            {
+              "name": "Sessions",
+              "values": [
+                398.2,
+                412.5,
+                405.8,
+                431.9,
+                452.3,
+                486.2
+              ]
+            }
+          ],
+          "target": 470
+        }
+      },
+      "compare": {
+        "chart": {
+          "type": "bar",
+          "title": "Sessions by channel",
+          "description": "Organic search brought 182.4 k sessions, paid search 121.5 k, email 74.8 k, social 61.3 k and direct 46.2 k.",
+          "unit": "k sessions",
+          "period": "Nov 2026",
+          "categories": [
+            "Organic",
+            "Paid",
+            "Email",
+            "Social",
+            "Direct"
+          ],
+          "series": [
+            {
+              "name": "Sessions",
+              "values": [
+                182.4,
+                121.5,
+                74.8,
+                61.3,
+                46.2
+              ]
+            }
+          ]
+        }
+      },
+      "dist": {
+        "chart": {
+          "type": "histogram",
+          "title": "Time on site",
+          "description": "Most sessions last under three minutes; 36.8 k sessions lasted more than ten minutes.",
+          "unit": "k sessions",
+          "period": "Nov 2026",
+          "categories": [
+            "0-1 min",
+            "1-3 min",
+            "3-5 min",
+            "5-10 min",
+            "10+ min"
+          ],
+          "series": [
+            {
+              "name": "Sessions",
+              "values": [
+                142.1,
+                151.6,
+                88.4,
+                67.3,
+                36.8
+              ]
+            }
+          ]
+        }
+      },
+      "table": {
+        "title": "Channel performance",
+        "table": {
+          "caption": "Channel performance for November 2026",
+          "drill": {
+            "column": "channel",
+            "target": "channel-detail"
+          },
+          "sortable": {
+            "columns": [
+              "sessions",
+              "orders",
+              "conversion"
+            ],
+            "active": "sessions",
+            "direction": "descending"
+          },
+          "columns": [
+            {
+              "id": "channel",
+              "label": "Channel"
+            },
+            {
+              "id": "sessions",
+              "label": "Sessions (k)",
+              "role": "number"
+            },
+            {
+              "id": "orders",
+              "label": "Orders",
+              "role": "number"
+            },
+            {
+              "id": "conversion",
+              "label": "Conversion (%)",
+              "role": "number"
+            },
+            {
+              "id": "bounce",
+              "label": "Bounce (%)",
+              "role": "number"
+            },
+            {
+              "id": "status",
+              "label": "Status",
+              "role": "status"
+            }
+          ],
+          "rows": [
+            [
+              "Organic search",
+              "182.4",
+              5654,
+              "3.10",
+              "30.0",
+              {
+                "text": "Growing",
+                "tone": "success"
+              }
+            ],
+            [
+              "Paid search",
+              "121.5",
+              3159,
+              "2.60",
+              "52.0",
+              {
+                "text": "Bounce up",
+                "tone": "warning"
+              }
+            ],
+            [
+              "Email",
+              "74.8",
+              3142,
+              "4.20",
+              "24.8",
+              {
+                "text": "Below forecast",
+                "tone": "info"
+              }
+            ],
+            [
+              "Social",
+              "61.3",
+              736,
+              "1.20",
+              "55.0",
+              {
+                "text": "Stable",
+                "tone": "neutral"
+              }
+            ],
+            [
+              "Direct",
+              "46.2",
+              1117,
+              "2.42",
+              "34.0",
+              {
+                "text": "Stable",
+                "tone": "neutral"
+              }
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "state": {
+    "base": "data",
+    "modifiers": []
+  },
+  "viewport": "desktop",
+  "locale": "en",
+  "labels": {},
+  "library_revision": "current"
+}

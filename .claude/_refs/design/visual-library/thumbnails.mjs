@@ -5,9 +5,14 @@ import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
 import { libraryRevision } from './library.mjs';
 import { renderPatternDocument } from './render-pattern.mjs';
+import { renderDesignDocument } from './render-template.mjs';
 
 export const DEFAULT_THUMBNAIL_DIRECTORY=fileURLToPath(new URL('./thumbnails/',import.meta.url));
 export const MAX_THUMBNAIL_BYTES=512*1024;
+/** PC-013: the v2 index sits beside index.json; its PNGs live in thumbnails/v2/ and `file` is a bare name. */
+export const THUMBNAIL_V2_INDEX='index-v2.json';
+export const THUMBNAIL_V2_FOLDER='v2';
+export const MAX_THUMBNAIL_V2_ENTRIES=512;
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const digest=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
 const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
@@ -85,11 +90,50 @@ export function resolveThumbnail(preview,{directory=DEFAULT_THUMBNAIL_DIRECTORY}
   }catch{return {status:'invalid',reason:'Thumbnail asset failed identity, containment or byte verification'};}
 }
 
-/** All-or-nothing presentation keeps comparison options at the same fidelity. */
+/** Integrity-bound thumbnail for one design (the profile default theme is what capture records). */
+export function resolveDesignThumbnail(design,{directory=DEFAULT_THUMBNAIL_DIRECTORY,catalog}={}){
+  let html_sha256;
+  try{html_sha256=hash(renderDesignDocument(design,{catalog}));}catch{return {status:'invalid',reason:'Design does not render'};}
+  let root,index;
+  try{
+    if(typeof directory!=='string'||!directory||lstatSync(directory).isSymbolicLink())throw new TypeError('Invalid thumbnail directory');
+    root=realpathSync(resolve(directory));
+    index=JSON.parse(readBoundedFile(join(root,THUMBNAIL_V2_INDEX),2*1024*1024));
+  }catch(error){return {status:error.code==='ENOENT'?'unavailable':'invalid',reason:'Missing or invalid local thumbnail index'};}
+  if(!object(index))return {status:'invalid',reason:'Invalid thumbnail index shape'};
+  if(index.library_revision!==libraryRevision())return {status:'stale',reason:'Thumbnail source revision differs from the current library'};
+  if(index.schema_version!==2||index.kind!=='rendered-design-thumbnails'||!Array.isArray(index.entries)||!index.entries.length||index.entries.length>MAX_THUMBNAIL_V2_ENTRIES)return {status:'invalid',reason:'Invalid thumbnail index shape'};
+  const capture=index.capture;
+  if(!object(capture)||typeof capture.browser!=='string'||!capture.browser.trim()||capture.browser.length>128||capture.viewport_width!==1360||capture.device_scale_factor!==0.5||capture.region!=='.pp-frame')return {status:'invalid',reason:'Invalid thumbnail capture contract'};
+  const matches=index.entries.filter(entry=>object(entry)&&entry.html_sha256===html_sha256);
+  if(!matches.length)return {status:'unavailable',reason:'No capture for this exact design'};
+  if(matches.length!==1)return {status:'invalid',reason:'Ambiguous thumbnail identity'};
+  const entry=matches[0];
+  try{
+    if(entry.template_id!==design.template.id||entry.variant!==design.template.variant||entry.theme_id!==(design.theme.id??null)||!digest(entry.png_sha256)||!digest(entry.html_sha256)||
+      typeof entry.file!=='string'||!/^[a-z0-9][a-z0-9-]*\.png$/.test(entry.file)||entry.file.length>160)throw new TypeError('Invalid thumbnail identity');
+    const asset_path=join(root,THUMBNAIL_V2_FOLDER,entry.file),bytes=readBoundedFile(asset_path,MAX_THUMBNAIL_BYTES),size=inspectThumbnailPng(bytes);
+    if(hash(bytes)!==entry.png_sha256||bytes.length!==entry.bytes||size.width!==entry.width||size.height!==entry.height)throw new TypeError('Thumbnail bytes differ from the manifest');
+    return {status:'available',asset_path,data_url:'data:image/png;base64,'+bytes.toString('base64'),html_sha256,png_sha256:entry.png_sha256,...size};
+  }catch{return {status:'invalid',reason:'Thumbnail asset failed identity, containment or byte verification'};}
+}
+
+/**
+ * Pattern-only screens keep all-or-nothing presentation so comparison options share one fidelity.
+ * A screen with design previews falls back per option (PC-013): a missing thumbnail shows the live preview.
+ */
 export function resolveScreenThumbnails(screen,runtime={}){
   const mode=runtime.pattern_view??'full';
   if(!['full','thumbnails'].includes(mode))throw new TypeError('pattern_view must be full or thumbnails');
   if(mode==='full')return null;
+  if(screen.options.some(option=>option.preview?.kind==='design')){
+    const perOption=screen.options.map(option=>{
+      const preview=option.preview;
+      const image=preview?.kind==='design'?resolveDesignThumbnail(preview.design,{directory:runtime.thumbnail_directory}):preview?.kind==='pattern'?resolveThumbnail(preview,{directory:runtime.thumbnail_directory}):null;
+      return image?.status==='available'?image:null;
+    });
+    return perOption.some(Boolean)?perOption:null;
+  }
   const images=screen.options.map(option=>option.preview?.kind==='pattern'?resolveThumbnail(option.preview,{directory:runtime.thumbnail_directory}):{status:'unavailable'});
   return images.every(image=>image.status==='available')?images:null;
 }

@@ -43,7 +43,9 @@ topics; missing topics return no match rather than expanding the workflow.
 | hierarchy, layout, typography, color, icon, spacing, motion | [Visual hierarchy](visual.md) |
 | craft, polish, visual-craft, trope | [Visual craft](craft.md) |
 | chart, metric, dashboard | [Charts](charts.md) |
+| dashboard, kpi, attention, drill-down | [Dashboards](dashboards.md) |
 | public-web, landing, content, conversion | [Public web](public-web.md) |
+| design-review, rubric, review-score | [Design review rubric](../../shared/review-design-rubric.md) |
 | mobile, navigation on mobile web/native, touch, gesture, safe-area, interruption | [Existing mobile guidance](../mobile-design.md) |
 | accessibility, focus, keyboard, accessible-name, contrast, responsive, reflow, reduced-motion | [Shared accessibility baseline](../../shared/review-accessibility.md) |
 

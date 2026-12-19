@@ -1,0 +1,101 @@
+{
+  "id": "pack-web-ecommerce",
+  "kind": "content-pack",
+  "domain": "sales",
+  "screens": [
+    {
+      "id": "ecommerce-collection",
+      "template": "web-page-ecommerce",
+      "variant": "collection",
+      "content": {
+        "regions": {
+          "appbar": {
+            "brand": "Ridgeway Supply",
+            "links": ["Bags", "Travel", "Accessories", "Repairs", "Journal"],
+            "sign_in": "Sign in",
+            "action": "Bag (2)"
+          },
+          "header": {
+            "eyebrow": "Autumn collection 2026",
+            "title": "Waxed canvas bags made to outlast the trip.",
+            "lead": "Cut and sewn in our Portland workshop from 18 oz waxed cotton canvas and full-grain leather, then repaired free for life.",
+            "primary": "Shop the collection",
+            "secondary": "Our repair promise",
+            "note": "Free shipping over $150. Free returns within 30 days.",
+            "media": { "kind": "tote", "tone": "ink", "alt": "The Field Tote in charcoal waxed canvas with leather handles and a front pocket" }
+          },
+          "products": {
+            "eyebrow": "Shop",
+            "title": "Bestsellers this season",
+            "action": "View all 42 products",
+            "filters": [
+              { "label": "All bags", "active": true },
+              { "label": "Totes" },
+              { "label": "Backpacks" },
+              { "label": "Duffels" },
+              { "label": "Small goods" }
+            ],
+            "items": [
+              { "name": "Field Tote", "meta": "Charcoal waxed canvas", "price": "$168", "rating": "4.8", "reviews": "312", "flag": "Bestseller", "media": { "kind": "tote", "tone": "ink", "alt": "Field Tote in charcoal" } },
+              { "name": "Commuter Backpack 22L", "meta": "Olive waxed canvas", "price": "$228", "rating": "4.9", "reviews": "187", "media": { "kind": "backpack", "tone": "accent", "alt": "Commuter Backpack 22L in olive with a roll-down top and two buckles" } },
+              { "name": "Weekender Duffel", "meta": "Tan waxed canvas", "price": "$264", "compare_at": "$310", "rating": "4.7", "reviews": "96", "flag": "Sale", "media": { "kind": "duffel", "tone": "muted", "alt": "Weekender Duffel in tan with leather handles and end pockets" } },
+              { "name": "Wash Bag", "meta": "Charcoal waxed canvas", "price": "$58", "rating": "4.8", "reviews": "421", "media": { "kind": "pouch", "tone": "ink", "alt": "Wash Bag in charcoal with a top zip and side loop" } },
+              { "name": "Market Tote", "meta": "Natural canvas", "price": "$98", "rating": "4.6", "reviews": "14", "flag": "New", "media": { "kind": "tote", "tone": "soft", "alt": "Market Tote in natural canvas with long handles" } },
+              { "name": "Roll-top Backpack 28L", "meta": "Navy waxed canvas", "price": "$248", "rating": "4.8", "reviews": "9", "flag": "New", "media": { "kind": "backpack", "tone": "ink", "alt": "Roll-top Backpack 28L in navy" } },
+              { "name": "Card Wallet", "meta": "Brown full-grain leather", "price": "$42", "rating": "4.9", "reviews": "512", "media": { "kind": "pouch", "tone": "muted", "alt": "Card Wallet in brown leather" } },
+              { "name": "Carry-on Duffel", "meta": "Olive waxed canvas", "price": "$238", "rating": "4.7", "reviews": "88", "media": { "kind": "duffel", "tone": "accent", "alt": "Carry-on Duffel in olive with a shoulder strap" } }
+            ]
+          },
+          "features": {
+            "eyebrow": "Why Ridgeway",
+            "title": "Bought once, carried for decades",
+            "items": [
+              { "icon": "truck", "title": "Free shipping over $150", "body": "Orders placed before 14:00 Pacific ship the same day from Portland." },
+              { "icon": "return", "title": "30-day returns", "body": "Unused items come back free with a prepaid label. Refunds land within five days." },
+              { "icon": "shield", "title": "Free repairs for life", "body": "Broken strap or worn zip? Send it to our workshop and we fix it at no cost." },
+              { "icon": "pin", "title": "Made in Portland", "body": "Every bag is cut and sewn by our team of 26 in Portland, Oregon." }
+            ]
+          },
+          "testimonials": {
+            "eyebrow": "Reviews",
+            "title": "Carried for years, not seasons",
+            "items": [
+              { "quote": "Eight years, four continents and one free strap repair. My Field Tote looks better now than the day it arrived.", "name": "Marcus Bell", "role": "Verified buyer", "company": "Field Tote" },
+              { "quote": "The 22L fits a 16-inch laptop, lunch and a rain jacket, and it shrugged off a soaking on my bike commute.", "name": "Elena Petrova", "role": "Verified buyer", "company": "Commuter Backpack 22L" },
+              { "quote": "Fits the carry-on limit exactly and still holds a week of clothes. The leather handles keep getting better.", "name": "Kenji Watanabe", "role": "Verified buyer", "company": "Carry-on Duffel" }
+            ]
+          },
+          "faq": {
+            "eyebrow": "Help",
+            "title": "Shipping, returns and care",
+            "note": "Need help choosing? Chat with our workshop team, Monday to Saturday, 9:00 to 17:00 Pacific.",
+            "items": [
+              { "question": "How long does shipping take?", "answer": "Standard shipping takes 2 to 5 working days within the US and is free over $150. Express delivery is $18 and arrives in 1 to 2 working days.", "open": true },
+              { "question": "How do free lifetime repairs work?", "answer": "Request a repair from your account, print the prepaid label and send the bag to our Portland workshop. Most repairs are back with you within three weeks." },
+              { "question": "How do I care for waxed canvas?", "answer": "Brush off dirt when dry and rinse with cold water. Re-wax once a year with our $16 care bar to keep it waterproof." },
+              { "question": "Do you ship internationally?", "answer": "Yes, to 38 countries. Duties and taxes are calculated at checkout, so there is nothing extra to pay on delivery." }
+            ]
+          },
+          "cta": {
+            "title": "Find the bag you will carry for the next ten years",
+            "lead": "Every piece in the autumn collection ships free over $150 and is repaired free for life.",
+            "primary": "Shop the collection",
+            "secondary": "Find a stockist",
+            "note": "Free returns within 30 days."
+          },
+          "footer": {
+            "brand": "Ridgeway Supply",
+            "tagline": "Waxed canvas bags and leather goods, made in Portland and repaired for life.",
+            "columns": [
+              { "title": "Shop", "links": ["Bags", "Travel", "Small goods", "Gift cards"] },
+              { "title": "Help", "links": ["Shipping", "Returns", "Repairs", "Care guide"] },
+              { "title": "About", "links": ["Workshop", "Stockists", "Journal", "Careers"] }
+            ],
+            "legal": "Copyright 2026 Ridgeway Supply Co., Portland, Oregon.",
+            "links": ["Privacy", "Terms", "Accessibility"]
+          }
+        }
+      }
+    }
+  ]
+}

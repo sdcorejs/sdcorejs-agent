@@ -1,0 +1,28 @@
+{
+  "id": "defect-ops-missing-state",
+  "class": "defect",
+  "profile": "ops",
+  "input": {
+    "kind": "design-json",
+    "path": "design.json"
+  },
+  "viewports": [
+    "desktop",
+    "tablet",
+    "mobile"
+  ],
+  "states": [
+    "data",
+    "loading",
+    "empty",
+    "error"
+  ],
+  "labels": [
+    {
+      "rubric_dimension": "interaction",
+      "rule_id": "UX-CRAFT-10",
+      "target": "region:stages",
+      "detectable": "deterministic"
+    }
+  ]
+}

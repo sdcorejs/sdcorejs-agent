@@ -27,6 +27,9 @@ artifacts, and a score is self-review evidence, never approval.
   screenshot path or evidence ID).
 - Rule Verify items that no probe measures, such as UX-CRAFT-03 shared start
   edges or monospace identifiers, are reported as findings, not scored.
+- Ops, dashboard and web screens score through `scoreCraftEvidence`, which
+  needs capture provenance; the design review rubric
+  (`_refs/shared/review-design-rubric.md`) explains the surface profiles.
 
 ## Dimensions
 

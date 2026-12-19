@@ -1,0 +1,266 @@
+{
+  "schema_version": 1,
+  "kind": "sdcorejs-design",
+  "template": {
+    "id": "web-page-nonprofit",
+    "variant": "standard"
+  },
+  "theme": {
+    "id": "modern-saas"
+  },
+  "mode": "light",
+  "switch_themes": [],
+  "overrides": {
+    "tokens": {}
+  },
+  "content": {
+    "regions": {
+      "appbar": {
+        "brand": "Keel & Co.",
+        "links": [
+          "Services",
+          "Pricing",
+          "Reviews",
+          "FAQ"
+        ],
+        "sign_in": "Client login"
+      },
+      "header": {
+        "eyebrow": "Bookkeeping for small businesses",
+        "title": "Books closed every month. Clean numbers at tax time.",
+        "lead": "Keel pairs you with a dedicated bookkeeper who reconciles your accounts, runs payroll and sends a plain-English report by the 10th of each month, for one fixed fee.",
+        "primary": "Book a free call",
+        "secondary": "See pricing",
+        "note": "30-minute video call. No obligation.",
+        "media": {
+          "kind": "window",
+          "tone": "accent",
+          "alt": "Keel monthly report for a client showing revenue, expenses and cash on hand for November"
+        }
+      },
+      "features": {
+        "eyebrow": "What is included",
+        "title": "Everything a growing business needs from its books",
+        "lead": "One team handles the monthly work, so you can stop doing it at midnight.",
+        "items": [
+          {
+            "icon": "sync",
+            "title": "Monthly reconciliation",
+            "body": "Every bank, card and payment account matched and categorised before the 10th of the following month."
+          },
+          {
+            "icon": "users",
+            "title": "Payroll included",
+            "body": "Pay stubs, retirement plan contributions and payroll tax filings handled on your pay date, for teams of up to 75 people."
+          },
+          {
+            "icon": "doc",
+            "title": "Sales tax filings",
+            "body": "Returns prepared, checked and filed on time, with a reminder a week before anything is due."
+          },
+          {
+            "icon": "chart",
+            "title": "A report you can read",
+            "body": "Profit, cash and what changed since last month, explained in three short paragraphs."
+          },
+          {
+            "icon": "card",
+            "title": "Receipts by photo",
+            "body": "Snap a receipt or forward an email. Your bookkeeper matches it to the transaction."
+          },
+          {
+            "icon": "chat",
+            "title": "A real person to ask",
+            "body": "Message your bookkeeper directly and get an answer within one working day."
+          }
+        ]
+      },
+      "steps": {
+        "eyebrow": "Getting started",
+        "title": "From first call to your first monthly report",
+        "steps": [
+          {
+            "title": "Free consultation",
+            "body": "We look at how you keep your books today and recommend a package. You get a fixed quote on the call.",
+            "meta": "30 minutes"
+          },
+          {
+            "title": "Catch-up, if needed",
+            "body": "Behind on your books? We bring them up to date first, quoted separately and agreed before we start.",
+            "meta": "1 to 3 weeks"
+          },
+          {
+            "title": "Monthly rhythm",
+            "body": "Connect your accounts once. From then on, your report arrives by the 10th of every month.",
+            "meta": "Every month"
+          }
+        ]
+      },
+      "stats": {
+        "eyebrow": "Track record",
+        "title": "Small businesses trust Keel with their numbers",
+        "items": [
+          {
+            "value": "1,140",
+            "label": "small businesses served since 2018"
+          },
+          {
+            "value": "10th",
+            "label": "of every month, your report arrives"
+          },
+          {
+            "value": "4.9 / 5",
+            "label": "average client rating from 640 reviews"
+          },
+          {
+            "value": "11 hrs",
+            "label": "saved per month, client survey average"
+          }
+        ],
+        "source": "Client survey of 412 businesses, September 2026. Ratings from verified client reviews."
+      },
+      "testimonials": {
+        "eyebrow": "Clients",
+        "title": "Owners who stopped doing their own books",
+        "items": [
+          {
+            "quote": "I used to spend every other Sunday on receipts. Now I read one email on the 10th and know exactly where the bakery stands.",
+            "name": "Sofia Marchetti",
+            "role": "Owner",
+            "company": "Forno Bakery"
+          },
+          {
+            "quote": "Our bookkeeper spotted a duplicate supplier charge in the first month that paid for the whole year.",
+            "name": "James Whitaker",
+            "role": "Director",
+            "company": "Whitaker Joinery"
+          },
+          {
+            "quote": "Payroll for 14 people used to be my most stressful day. Now it just happens.",
+            "name": "Amara Nwosu",
+            "role": "Founder",
+            "company": "Bloom Physio"
+          }
+        ]
+      },
+      "pricing": {
+        "eyebrow": "Pricing",
+        "title": "One fixed monthly fee. No hourly surprises.",
+        "lead": "Packages are based on your annual revenue. Change or cancel with 30 days' notice.",
+        "plans": [
+          {
+            "name": "Starter",
+            "price": "$290",
+            "period": "per month",
+            "description": "For businesses with up to $250k in annual revenue.",
+            "features": [
+              "Dedicated bookkeeper",
+              "Monthly reconciliation and report",
+              "Sales tax filings",
+              "Payroll for up to 5 people",
+              "Year-end package for your accountant"
+            ],
+            "action": "Choose Starter"
+          },
+          {
+            "name": "Growth",
+            "price": "$490",
+            "period": "per month",
+            "description": "For businesses with $250k to $1M in annual revenue.",
+            "features": [
+              "Everything in Starter",
+              "Payroll for up to 25 people",
+              "Bill pay and invoicing",
+              "Quarterly review call"
+            ],
+            "action": "Book a free call",
+            "highlighted": true,
+            "flag": "Most chosen"
+          },
+          {
+            "name": "Scale",
+            "price": "$890",
+            "period": "per month",
+            "description": "For businesses with $1M to $5M in annual revenue.",
+            "features": [
+              "Everything in Growth",
+              "Payroll for up to 75 people",
+              "Cash flow forecast",
+              "Monthly call with a senior accountant"
+            ],
+            "action": "Choose Scale"
+          }
+        ],
+        "note": "Prices in US dollars, excluding sales tax. Catch-up work is quoted separately."
+      },
+      "faq": {
+        "eyebrow": "FAQ",
+        "title": "Common questions",
+        "note": "Something else? Call (617) 555-0142, Monday to Friday, 9:00 to 17:00 ET.",
+        "items": [
+          {
+            "question": "Which accounting software do you use?",
+            "answer": "We work in the cloud accounting system you already use, or set one up for you at no extra cost. You always own the account and the data.",
+            "open": true
+          },
+          {
+            "question": "Do you file my annual income tax return?",
+            "answer": "No. We prepare a year-end package for your accountant or tax preparer, which usually cuts their fee because the books are already clean."
+          },
+          {
+            "question": "What if I am months behind?",
+            "answer": "We will quote a one-off catch-up on the consultation call and agree it with you before any work starts."
+          },
+          {
+            "question": "Can I cancel?",
+            "answer": "Yes, with 30 days' notice. We hand over your books, reports and a summary of anything still open."
+          }
+        ]
+      },
+      "cta": {
+        "title": "Get your evenings back",
+        "lead": "Book a free 30-minute consultation and leave with a fixed monthly quote.",
+        "primary": "Book a free call",
+        "secondary": "See pricing",
+        "note": "Usually available within three working days."
+      },
+      "footer": {
+        "brand": "Keel & Co.",
+        "tagline": "Fixed-fee bookkeeping and payroll for small businesses.",
+        "columns": [
+          {
+            "title": "Services",
+            "links": [
+              "Bookkeeping",
+              "Payroll",
+              "Sales tax",
+              "Catch-up"
+            ]
+          },
+          {
+            "title": "Company",
+            "links": [
+              "About",
+              "Reviews",
+              "Careers",
+              "Contact"
+            ]
+          }
+        ],
+        "legal": "Copyright 2026 Keel & Co. Bookkeeping LLC, Boston, Massachusetts.",
+        "links": [
+          "Privacy",
+          "Terms"
+        ]
+      }
+    }
+  },
+  "state": {
+    "base": "data",
+    "modifiers": []
+  },
+  "viewport": "desktop",
+  "locale": "en",
+  "labels": {},
+  "library_revision": "current"
+}

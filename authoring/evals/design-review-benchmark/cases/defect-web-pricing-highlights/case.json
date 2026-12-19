@@ -1,0 +1,25 @@
+{
+  "id": "defect-web-pricing-highlights",
+  "class": "defect",
+  "profile": "web",
+  "input": {
+    "kind": "design-json",
+    "path": "design.json"
+  },
+  "viewports": [
+    "desktop",
+    "tablet",
+    "mobile"
+  ],
+  "states": [
+    "data"
+  ],
+  "labels": [
+    {
+      "rubric_dimension": "conversion",
+      "rule_id": "UX-WEB-ACTION",
+      "target": "region:pricing",
+      "detectable": "deterministic"
+    }
+  ]
+}

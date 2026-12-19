@@ -1,0 +1,85 @@
+{
+  "id": "pack-web-portfolio",
+  "kind": "content-pack",
+  "domain": "generic",
+  "screens": [
+    {
+      "id": "portfolio-selected-work",
+      "template": "web-page-portfolio",
+      "variant": "selected-work",
+      "content": {
+        "regions": {
+          "appbar": {
+            "brand": "Mara Lindqvist",
+            "links": ["Work", "About", "Writing"],
+            "action": "Download CV"
+          },
+          "header": {
+            "eyebrow": "Independent product designer in Stockholm",
+            "title": "I help small product teams ship calm, considered software.",
+            "lead": "Twelve years designing tools for clinicians, freight planners and finance teams. I join as a senior designer for three to six months and leave behind a system your team can run.",
+            "primary": "Book an intro call",
+            "secondary": "View selected work",
+            "note": "Booking projects from March 2027.",
+            "media": { "kind": "portrait", "tone": "ink", "alt": "Illustrated portrait of Mara Lindqvist" }
+          },
+          "work": {
+            "eyebrow": "Selected work",
+            "title": "Four projects from the last three years",
+            "filters": [
+              { "label": "All", "active": true },
+              { "label": "Healthcare" },
+              { "label": "Logistics" },
+              { "label": "Finance" }
+            ],
+            "items": [
+              { "title": "Route planning for Skarvenes Freight", "client": "Skarvenes Freight", "category": "Logistics", "year": "2026", "summary": "A planning tool that turned a four-hour spreadsheet ritual into a 25-minute review for 40 dispatchers.", "media": { "kind": "map", "tone": "accent", "alt": "Skarvenes route planner showing daily routes between six depots" } },
+              { "title": "Ward handover for Ostervik Hospital", "client": "Ostervik Hospital", "category": "Healthcare", "year": "2025", "summary": "A shift handover screen for nurses on 12 wards, designed in the ward with the people who use it at 07:00.", "media": { "kind": "window", "tone": "ink", "alt": "Ward handover screen listing patients, open tasks and alerts for the morning shift" } },
+              { "title": "Expense approvals in two taps", "client": "Penny Finance", "category": "Finance", "year": "2025", "summary": "A mobile approval flow that cut median approval time from two days to four hours.", "media": { "kind": "phone", "tone": "accent", "alt": "Penny Finance mobile screen with an expense awaiting approval" } },
+              { "title": "A shared design system for four teams", "client": "Penny Finance", "category": "Finance", "year": "2024", "summary": "Tokens, components and guidelines adopted by four product teams within one quarter.", "media": { "kind": "abstract", "tone": "soft", "alt": "Penny Finance design system components arranged on a grid" } }
+            ]
+          },
+          "case": {
+            "eyebrow": "Featured case study",
+            "title": "Rebuilding daily route planning at Skarvenes Freight",
+            "summary": "Dispatchers planned 380 daily routes in a shared spreadsheet that broke whenever a truck was off the road. Over five months we observed planning shifts, prototyped with dispatchers and shipped a planner that suggests routes and explains its choices.",
+            "results": [
+              { "value": "25 min", "label": "to plan the day, down from 4 hours" },
+              { "value": "-12%", "label": "kilometres driven per delivery" },
+              { "value": "40", "label": "dispatchers using it daily" }
+            ],
+            "quote": { "text": "Mara spent her first two weeks in our dispatch room. The planner works because she understood the job before she drew anything.", "name": "Erik Dahl", "role": "Head of Operations, Skarvenes Freight" },
+            "action": "Read the case study",
+            "media": { "kind": "map", "tone": "ink", "alt": "Before and after view of Skarvenes' route plan for one day" }
+          },
+          "testimonials": {
+            "eyebrow": "Kind words",
+            "title": "From the teams I have worked with",
+            "items": [
+              { "quote": "She asks the question everyone has been avoiding, then sketches three ways to answer it before lunch.", "name": "Johanna Berg", "role": "Product Lead", "company": "Ostervik Hospital" },
+              { "quote": "Our engineers still build on the component guidelines Mara wrote for us in 2024.", "name": "Oliver Grant", "role": "CTO", "company": "Penny Finance" }
+            ]
+          },
+          "cta": {
+            "title": "Have a product that needs a calmer interface?",
+            "lead": "Tell me about your team and your users on a free 30-minute call. I will tell you honestly whether I am the right fit.",
+            "primary": "Book an intro call",
+            "secondary": "Email me",
+            "secondary_href": "mailto:hello@maralindqvist.example",
+            "note": "Usually replies within one working day."
+          },
+          "footer": {
+            "brand": "Mara Lindqvist",
+            "tagline": "Independent product designer working with teams across Europe.",
+            "columns": [
+              { "title": "Site", "links": ["Work", "About", "Writing", "Speaking"] },
+              { "title": "Elsewhere", "links": ["Newsletter", "Reading list", "Talks archive"] }
+            ],
+            "legal": "Copyright 2026 Mara Lindqvist Design AB.",
+            "links": ["Privacy"]
+          }
+        }
+      }
+    }
+  ]
+}

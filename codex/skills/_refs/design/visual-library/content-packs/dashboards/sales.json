@@ -1,0 +1,975 @@
+{
+  "id": "pack-dash-sales",
+  "kind": "content-pack",
+  "domain": "sales",
+  "screens": [
+    {
+      "id": "sales-standard",
+      "template": "dash-sales",
+      "variant": "standard",
+      "content": {
+        "regions": {
+          "header": {
+            "scope": "Kestrel Outdoor · Wholesale sales",
+            "title": "Sales performance",
+            "summary": "Bookings, pipeline and team results for wholesale accounts.",
+            "freshness": {
+              "updated": {
+                "date": "2026-12-19T06:00Z",
+                "text": "19 Dec 2026, 06:00 UTC"
+              },
+              "cadence": "Refreshes every 6 hours",
+              "last_success": {
+                "date": "2026-12-18T18:00Z",
+                "text": "18 Dec 2026, 18:00 UTC"
+              },
+              "stale": "The CRM sync paused at 18:00 UTC yesterday, so deals updated since then are not included."
+            },
+            "actions": [
+              {
+                "label": "Update forecast",
+                "kind": "primary"
+              },
+              {
+                "label": "Export CSV"
+              }
+            ]
+          },
+          "filters": {
+            "period": {
+              "from": {
+                "date": "2026-11-01",
+                "text": "1 Nov 2026"
+              },
+              "to": {
+                "date": "2026-11-30",
+                "text": "30 Nov 2026"
+              }
+            },
+            "compare": "Compared with October 2026",
+            "filters": [
+              {
+                "label": "All teams",
+                "active": true
+              },
+              {
+                "label": "West"
+              },
+              {
+                "label": "Central"
+              },
+              {
+                "label": "East"
+              },
+              {
+                "label": "International"
+              }
+            ]
+          },
+          "kpis": {
+            "kpis": [
+              {
+                "type": "kpi",
+                "title": "Bookings",
+                "description": "Bookings grew from 1,842 USD k in June to 2,316 USD k in November.",
+                "unit": "USD k",
+                "period": "Nov 2026",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "series": [
+                  {
+                    "name": "Bookings",
+                    "values": [
+                      1842,
+                      1910,
+                      2034,
+                      1968,
+                      2105,
+                      2316
+                    ]
+                  }
+                ],
+                "baseline": 2105,
+                "labels": {
+                  "versus": "vs Oct"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Win rate",
+                "description": "Win rate rose from 24.8% in June to 27.4% in November: 60 of 219 closed deals.",
+                "unit": "%",
+                "period": "Nov 2026",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "series": [
+                  {
+                    "name": "Win rate",
+                    "values": [
+                      24.8,
+                      25.6,
+                      26.1,
+                      25.2,
+                      25.9,
+                      27.4
+                    ]
+                  }
+                ],
+                "baseline": 25.9,
+                "labels": {
+                  "versus": "vs Oct"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Open pipeline",
+                "description": "Open pipeline grew from 12,840 USD k in June to 14,260 USD k in November.",
+                "unit": "USD k",
+                "period": "At 30 Nov 2026",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "series": [
+                  {
+                    "name": "Open pipeline",
+                    "values": [
+                      12840,
+                      13120,
+                      13560,
+                      13290,
+                      13610,
+                      14260
+                    ]
+                  }
+                ],
+                "baseline": 13610,
+                "labels": {
+                  "versus": "vs Oct"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Average deal size",
+                "description": "Average won deal size fell from 41.3 USD k in October to 38.6 USD k in November.",
+                "unit": "USD k",
+                "period": "Nov 2026",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "series": [
+                  {
+                    "name": "Average deal size",
+                    "values": [
+                      37.9,
+                      39.2,
+                      40.1,
+                      40.6,
+                      41.3,
+                      38.6
+                    ]
+                  }
+                ],
+                "baseline": 41.3,
+                "labels": {
+                  "versus": "vs Oct"
+                }
+              }
+            ]
+          },
+          "attention": {
+            "items": [
+              {
+                "severity": "critical",
+                "title": "Arbor Ridge renewal at risk",
+                "reason": "The 184 USD k renewal closes on 31 Dec; the champion left and no meeting is booked.",
+                "meta": [
+                  "Owner: Dana Whitfield",
+                  "Closes 31 Dec 2026"
+                ],
+                "action": {
+                  "label": "Plan executive call"
+                }
+              },
+              {
+                "severity": "warning",
+                "title": "East pipeline coverage at 2.1x",
+                "reason": "Q1 coverage is below the 3x target and four reps have fewer than ten open deals.",
+                "meta": [
+                  "Team: East"
+                ],
+                "action": {
+                  "label": "Review pipeline"
+                },
+                "selected": true
+              },
+              {
+                "severity": "warning",
+                "title": "12 proposals without follow-up",
+                "reason": "Sent more than 14 days ago with no logged activity since.",
+                "meta": [
+                  "All teams"
+                ],
+                "action": {
+                  "label": "Assign follow-ups"
+                },
+                "selected": true
+              },
+              {
+                "severity": "watch",
+                "title": "Discounts above 20% on 7 deals",
+                "reason": "Finance must approve them before the quotes expire on 23 Dec.",
+                "meta": [
+                  "Owner: Sales operations"
+                ],
+                "action": {
+                  "label": "Open approvals"
+                }
+              }
+            ],
+            "bulk_actions": [
+              {
+                "label": "Assign owner"
+              },
+              {
+                "label": "Snooze 7 days"
+              }
+            ]
+          },
+          "trend": {
+            "chart": {
+              "type": "line",
+              "title": "Bookings against quota",
+              "description": "Bookings stayed under the 2,200 USD k monthly quota until November, when they reached 2,316 USD k.",
+              "unit": "USD k",
+              "period": "Jun–Nov 2026",
+              "categories": [
+                "Jun",
+                "Jul",
+                "Aug",
+                "Sep",
+                "Oct",
+                "Nov"
+              ],
+              "series": [
+                {
+                  "name": "Bookings",
+                  "values": [
+                    1842,
+                    1910,
+                    2034,
+                    1968,
+                    2105,
+                    2316
+                  ]
+                }
+              ],
+              "target": 2200,
+              "labels": {
+                "target": "Quota"
+              }
+            }
+          },
+          "compare": {
+            "chart": {
+              "type": "grouped-bar",
+              "title": "Bookings by team",
+              "description": "Every team booked more than in October; East led with 752 USD k.",
+              "unit": "USD k",
+              "period": "Oct vs Nov 2026",
+              "categories": [
+                "West",
+                "Central",
+                "East",
+                "Intl"
+              ],
+              "series": [
+                {
+                  "name": "Oct",
+                  "values": [
+                    612,
+                    498,
+                    701,
+                    294
+                  ]
+                },
+                {
+                  "name": "Nov",
+                  "values": [
+                    688,
+                    541,
+                    752,
+                    335
+                  ]
+                }
+              ]
+            }
+          },
+          "dist": {
+            "chart": {
+              "type": "histogram",
+              "title": "Won deals by size",
+              "description": "Most of the 60 won deals were worth 10 to 50 USD k; five were above 100 USD k.",
+              "unit": "deals",
+              "period": "Nov 2026",
+              "categories": [
+                "<10 k",
+                "10-25 k",
+                "25-50 k",
+                "50-100 k",
+                "100 k+"
+              ],
+              "series": [
+                {
+                  "name": "Deals",
+                  "values": [
+                    8,
+                    17,
+                    19,
+                    11,
+                    5
+                  ]
+                }
+              ]
+            }
+          },
+          "funnel": {
+            "chart": {
+              "type": "funnel",
+              "title": "Pipeline conversion",
+              "description": "412 qualified deals led to 236 proposals, 118 negotiations and 60 won deals in November.",
+              "unit": "deals",
+              "period": "Nov 2026",
+              "categories": [
+                "Qualified",
+                "Proposal",
+                "Negotiation",
+                "Won"
+              ],
+              "series": [
+                {
+                  "name": "Deals",
+                  "values": [
+                    412,
+                    236,
+                    118,
+                    60
+                  ]
+                }
+              ]
+            }
+          },
+          "table": {
+            "title": "Team results",
+            "table": {
+              "caption": "Team results for November 2026",
+              "drill": {
+                "column": "team",
+                "target": "team-detail"
+              },
+              "sortable": {
+                "columns": [
+                  "bookings",
+                  "attainment"
+                ],
+                "active": "attainment",
+                "direction": "descending"
+              },
+              "columns": [
+                {
+                  "id": "team",
+                  "label": "Team"
+                },
+                {
+                  "id": "bookings",
+                  "label": "Bookings (USD k)",
+                  "role": "number"
+                },
+                {
+                  "id": "quota",
+                  "label": "Quota (USD k)",
+                  "role": "number"
+                },
+                {
+                  "id": "attainment",
+                  "label": "Attainment (%)",
+                  "role": "number"
+                },
+                {
+                  "id": "won",
+                  "label": "Won deals",
+                  "role": "number"
+                },
+                {
+                  "id": "winrate",
+                  "label": "Win rate (%)",
+                  "role": "number"
+                },
+                {
+                  "id": "status",
+                  "label": "Status",
+                  "role": "status"
+                }
+              ],
+              "rows": [
+                [
+                  "West",
+                  688,
+                  620,
+                  "111.0",
+                  17,
+                  "29.3",
+                  {
+                    "text": "Above quota",
+                    "tone": "success"
+                  }
+                ],
+                [
+                  "Central",
+                  541,
+                  560,
+                  "96.6",
+                  15,
+                  "24.6",
+                  {
+                    "text": "Below quota",
+                    "tone": "warning"
+                  }
+                ],
+                [
+                  "East",
+                  752,
+                  700,
+                  "107.4",
+                  19,
+                  "28.8",
+                  {
+                    "text": "Above quota",
+                    "tone": "success"
+                  }
+                ],
+                [
+                  "International",
+                  335,
+                  320,
+                  "104.7",
+                  9,
+                  "26.5",
+                  {
+                    "text": "Above quota",
+                    "tone": "success"
+                  }
+                ]
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "sales-compact",
+      "template": "dash-sales",
+      "variant": "compact",
+      "content": {
+        "regions": {
+          "header": {
+            "scope": "Kestrel Outdoor · Wholesale sales",
+            "title": "Sales performance",
+            "summary": "Bookings, pipeline and team results for wholesale accounts.",
+            "freshness": {
+              "updated": {
+                "date": "2026-12-19T06:00Z",
+                "text": "19 Dec 2026, 06:00 UTC"
+              },
+              "cadence": "Refreshes every 6 hours",
+              "last_success": {
+                "date": "2026-12-18T18:00Z",
+                "text": "18 Dec 2026, 18:00 UTC"
+              },
+              "stale": "The CRM sync paused at 18:00 UTC yesterday, so deals updated since then are not included."
+            },
+            "actions": [
+              {
+                "label": "Update forecast",
+                "kind": "primary"
+              },
+              {
+                "label": "Export CSV"
+              }
+            ]
+          },
+          "filters": {
+            "period": {
+              "from": {
+                "date": "2026-11-01",
+                "text": "1 Nov 2026"
+              },
+              "to": {
+                "date": "2026-11-30",
+                "text": "30 Nov 2026"
+              }
+            },
+            "compare": "Compared with October 2026",
+            "filters": [
+              {
+                "label": "All teams",
+                "active": true
+              },
+              {
+                "label": "West"
+              },
+              {
+                "label": "Central"
+              },
+              {
+                "label": "East"
+              },
+              {
+                "label": "International"
+              }
+            ]
+          },
+          "kpis": {
+            "kpis": [
+              {
+                "type": "kpi",
+                "title": "Bookings",
+                "description": "Bookings grew from 1,842 USD k in June to 2,316 USD k in November.",
+                "unit": "USD k",
+                "period": "Nov 2026",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "series": [
+                  {
+                    "name": "Bookings",
+                    "values": [
+                      1842,
+                      1910,
+                      2034,
+                      1968,
+                      2105,
+                      2316
+                    ]
+                  }
+                ],
+                "baseline": 2105,
+                "labels": {
+                  "versus": "vs Oct"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Win rate",
+                "description": "Win rate rose from 24.8% in June to 27.4% in November: 60 of 219 closed deals.",
+                "unit": "%",
+                "period": "Nov 2026",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "series": [
+                  {
+                    "name": "Win rate",
+                    "values": [
+                      24.8,
+                      25.6,
+                      26.1,
+                      25.2,
+                      25.9,
+                      27.4
+                    ]
+                  }
+                ],
+                "baseline": 25.9,
+                "labels": {
+                  "versus": "vs Oct"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Open pipeline",
+                "description": "Open pipeline grew from 12,840 USD k in June to 14,260 USD k in November.",
+                "unit": "USD k",
+                "period": "At 30 Nov 2026",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "series": [
+                  {
+                    "name": "Open pipeline",
+                    "values": [
+                      12840,
+                      13120,
+                      13560,
+                      13290,
+                      13610,
+                      14260
+                    ]
+                  }
+                ],
+                "baseline": 13610,
+                "labels": {
+                  "versus": "vs Oct"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Average deal size",
+                "description": "Average won deal size fell from 41.3 USD k in October to 38.6 USD k in November.",
+                "unit": "USD k",
+                "period": "Nov 2026",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "series": [
+                  {
+                    "name": "Average deal size",
+                    "values": [
+                      37.9,
+                      39.2,
+                      40.1,
+                      40.6,
+                      41.3,
+                      38.6
+                    ]
+                  }
+                ],
+                "baseline": 41.3,
+                "labels": {
+                  "versus": "vs Oct"
+                }
+              }
+            ]
+          },
+          "attention": {
+            "items": [
+              {
+                "severity": "critical",
+                "title": "Arbor Ridge renewal at risk",
+                "reason": "The 184 USD k renewal closes on 31 Dec; the champion left and no meeting is booked.",
+                "meta": [
+                  "Owner: Dana Whitfield",
+                  "Closes 31 Dec 2026"
+                ],
+                "action": {
+                  "label": "Plan executive call"
+                }
+              },
+              {
+                "severity": "warning",
+                "title": "East pipeline coverage at 2.1x",
+                "reason": "Q1 coverage is below the 3x target and four reps have fewer than ten open deals.",
+                "meta": [
+                  "Team: East"
+                ],
+                "action": {
+                  "label": "Review pipeline"
+                },
+                "selected": true
+              },
+              {
+                "severity": "warning",
+                "title": "12 proposals without follow-up",
+                "reason": "Sent more than 14 days ago with no logged activity since.",
+                "meta": [
+                  "All teams"
+                ],
+                "action": {
+                  "label": "Assign follow-ups"
+                },
+                "selected": true
+              },
+              {
+                "severity": "watch",
+                "title": "Discounts above 20% on 7 deals",
+                "reason": "Finance must approve them before the quotes expire on 23 Dec.",
+                "meta": [
+                  "Owner: Sales operations"
+                ],
+                "action": {
+                  "label": "Open approvals"
+                }
+              }
+            ],
+            "bulk_actions": [
+              {
+                "label": "Assign owner"
+              },
+              {
+                "label": "Snooze 7 days"
+              }
+            ]
+          },
+          "table": {
+            "title": "Team results",
+            "table": {
+              "caption": "Team results for November 2026",
+              "drill": {
+                "column": "team",
+                "target": "team-detail"
+              },
+              "sortable": {
+                "columns": [
+                  "bookings",
+                  "attainment"
+                ],
+                "active": "attainment",
+                "direction": "descending"
+              },
+              "columns": [
+                {
+                  "id": "team",
+                  "label": "Team"
+                },
+                {
+                  "id": "bookings",
+                  "label": "Bookings (USD k)",
+                  "role": "number"
+                },
+                {
+                  "id": "quota",
+                  "label": "Quota (USD k)",
+                  "role": "number"
+                },
+                {
+                  "id": "attainment",
+                  "label": "Attainment (%)",
+                  "role": "number"
+                },
+                {
+                  "id": "won",
+                  "label": "Won deals",
+                  "role": "number"
+                },
+                {
+                  "id": "winrate",
+                  "label": "Win rate (%)",
+                  "role": "number"
+                },
+                {
+                  "id": "status",
+                  "label": "Status",
+                  "role": "status"
+                }
+              ],
+              "rows": [
+                [
+                  "West",
+                  688,
+                  620,
+                  "111.0",
+                  17,
+                  "29.3",
+                  {
+                    "text": "Above quota",
+                    "tone": "success"
+                  }
+                ],
+                [
+                  "Central",
+                  541,
+                  560,
+                  "96.6",
+                  15,
+                  "24.6",
+                  {
+                    "text": "Below quota",
+                    "tone": "warning"
+                  }
+                ],
+                [
+                  "East",
+                  752,
+                  700,
+                  "107.4",
+                  19,
+                  "28.8",
+                  {
+                    "text": "Above quota",
+                    "tone": "success"
+                  }
+                ],
+                [
+                  "International",
+                  335,
+                  320,
+                  "104.7",
+                  9,
+                  "26.5",
+                  {
+                    "text": "Above quota",
+                    "tone": "success"
+                  }
+                ]
+              ]
+            }
+          },
+          "trend": {
+            "chart": {
+              "type": "line",
+              "title": "Bookings against quota",
+              "description": "Bookings stayed under the 2,200 USD k monthly quota until November, when they reached 2,316 USD k.",
+              "unit": "USD k",
+              "period": "Jun–Nov 2026",
+              "categories": [
+                "Jun",
+                "Jul",
+                "Aug",
+                "Sep",
+                "Oct",
+                "Nov"
+              ],
+              "series": [
+                {
+                  "name": "Bookings",
+                  "values": [
+                    1842,
+                    1910,
+                    2034,
+                    1968,
+                    2105,
+                    2316
+                  ]
+                }
+              ],
+              "target": 2200,
+              "labels": {
+                "target": "Quota"
+              }
+            }
+          },
+          "funnel": {
+            "chart": {
+              "type": "funnel",
+              "title": "Pipeline conversion",
+              "description": "412 qualified deals led to 236 proposals, 118 negotiations and 60 won deals in November.",
+              "unit": "deals",
+              "period": "Nov 2026",
+              "categories": [
+                "Qualified",
+                "Proposal",
+                "Negotiation",
+                "Won"
+              ],
+              "series": [
+                {
+                  "name": "Deals",
+                  "values": [
+                    412,
+                    236,
+                    118,
+                    60
+                  ]
+                }
+              ]
+            }
+          },
+          "compare": {
+            "chart": {
+              "type": "grouped-bar",
+              "title": "Bookings by team",
+              "description": "Every team booked more than in October; East led with 752 USD k.",
+              "unit": "USD k",
+              "period": "Oct vs Nov 2026",
+              "categories": [
+                "West",
+                "Central",
+                "East",
+                "Intl"
+              ],
+              "series": [
+                {
+                  "name": "Oct",
+                  "values": [
+                    612,
+                    498,
+                    701,
+                    294
+                  ]
+                },
+                {
+                  "name": "Nov",
+                  "values": [
+                    688,
+                    541,
+                    752,
+                    335
+                  ]
+                }
+              ]
+            }
+          },
+          "dist": {
+            "chart": {
+              "type": "histogram",
+              "title": "Won deals by size",
+              "description": "Most of the 60 won deals were worth 10 to 50 USD k; five were above 100 USD k.",
+              "unit": "deals",
+              "period": "Nov 2026",
+              "categories": [
+                "<10 k",
+                "10-25 k",
+                "25-50 k",
+                "50-100 k",
+                "100 k+"
+              ],
+              "series": [
+                {
+                  "name": "Deals",
+                  "values": [
+                    8,
+                    17,
+                    19,
+                    11,
+                    5
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

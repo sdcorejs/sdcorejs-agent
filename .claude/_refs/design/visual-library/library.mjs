@@ -90,19 +90,28 @@ export function loadTheme(id) {
   return json(entry.path);
 }
 
+// Content hash memoized on a stat fingerprint (path, size, mtime) so repeated calls in one
+// render do not re-read every file; any edit changes the fingerprint and forces a re-hash.
+let revisionCache = null;
 export function libraryRevision() {
-  const hash = createHash('sha256');
+  const files = [];
   function visit(url, prefix='') {
     for (const name of readdirSync(url).sort()) {
       // Derived PNGs/index bind their source revision separately; including the
       // capture index here would make its own revision self-referential.
       if(prefix===''&&name==='thumbnails')continue;
-      const file = new URL(name, url); const relative = prefix + name;
-      if (statSync(file).isDirectory()) visit(new URL(name+'/', url), relative+'/');
-      else if (/\.(?:json|mjs|css|txt)$/.test(name)) hash.update(relative+'\0').update(readFileSync(file)).update('\0');
+      const file = new URL(name, url); const relative = prefix + name; const stat = statSync(file);
+      if (stat.isDirectory()) visit(new URL(name+'/', url), relative+'/');
+      else if (/\.(?:json|mjs|css|txt)$/.test(name)) files.push({ file, relative, stamp: relative+'\0'+stat.size+'\0'+stat.mtimeMs });
     }
   }
-  visit(root); return 'sha256:'+hash.digest('hex');
+  visit(root);
+  const fingerprint = files.map(f => f.stamp).join('\n');
+  if (revisionCache?.fingerprint === fingerprint) return revisionCache.revision;
+  const hash = createHash('sha256');
+  for (const { file, relative } of files) hash.update(relative+'\0').update(readFileSync(file)).update('\0');
+  revisionCache = { fingerprint, revision: 'sha256:'+hash.digest('hex') };
+  return revisionCache.revision;
 }
 
 export function validateTokens(tokens) {
@@ -151,7 +160,9 @@ export function validatePatternPreview(preview) {
   if (!object(preview.labels) || !only(preview.labels,[...Object.keys(PREVIEW_LABELS),...Object.keys(OPTIONAL_PREVIEW_LABELS)]) || Object.keys(PREVIEW_LABELS).some(k=>!text(preview.labels[k]))) errors.push('Complete preview labels required');
   else if (Object.keys(OPTIONAL_PREVIEW_LABELS).some(k=>preview.labels[k]!==undefined&&!text(preview.labels[k]))) errors.push('Invalid optional preview label');
   const c=preview.content;
-  if (!object(c) || !only(c,[...Object.keys(DEFAULT_CONTENT),'groups','field_groups',...Object.keys(ANNOTATED_ARRAYS)])) return [...errors,'Invalid preview content'];
+  if (!object(c) || !only(c,[...Object.keys(DEFAULT_CONTENT),'groups','field_groups','navigation_current',...Object.keys(ANNOTATED_ARRAYS)])) return [...errors,'Invalid preview content'];
+  // Optional index of the navigation item for this screen, so screens of one app keep one nav order.
+  if (c.navigation_current!==undefined && (!Number.isInteger(c.navigation_current) || c.navigation_current<0 || !Array.isArray(c.navigation) || c.navigation_current>=c.navigation.length)) errors.push('Invalid content navigation_current');
   if (c.groups !== undefined || preview.pattern_id === 'op-board') {
     if (!Array.isArray(c.groups) || c.groups.length > 6 || (preview.pattern_id === 'op-board' && !c.groups.length) || c.groups.some(group=>
       !object(group) || !only(group,['title','items']) || !text(group.title) || !Array.isArray(group.items) || group.items.length > 24 || group.items.some(item=>
@@ -552,4 +563,29 @@ export function validateDesign(design, { catalog: merged } = {}) {
   if (design.library_revision !== libraryRevision()) errors.push('Stale library revision');
   if (JSON.stringify(design).length > 200000) errors.push('Design exceeds bounds');
   return errors;
+}
+
+const CONTENT_PACK_AREAS = deepFreeze(['domains', 'dashboards', 'web']);
+
+/**
+ * Reads every content pack (PC-004) from content-packs/<area>/*.json in a fixed order and validates
+ * each against the merged catalog. Packs are sample content for previews, never production data.
+ */
+export function loadContentPacks({ catalog: merged } = {}) {
+  const cat = merged ?? loadCatalogV2();
+  const packs = [];
+  for (const area of CONTENT_PACK_AREAS) {
+    const dir = new URL(`content-packs/${area}/`, root);
+    if (!existsSync(dir)) continue;
+    for (const name of readdirSync(dir).filter((n) => n.endsWith('.json')).sort()) {
+      const pack = json(`content-packs/${area}/${name}`);
+      const errors = validateContentPack(pack, { catalog: cat });
+      if (errors.length) throw new TypeError(`content-packs/${area}/${name}: ${errors.join('; ')}`);
+      packs.push(pack);
+    }
+  }
+  const ids = packs.map((p) => p.id);
+  const dup = ids.find((id, i) => ids.indexOf(id) !== i);
+  if (dup) throw new TypeError(`Duplicate content pack id: ${dup}`);
+  return deepFreeze(packs);
 }

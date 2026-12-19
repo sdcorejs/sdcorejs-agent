@@ -1,0 +1,16 @@
+{
+  "id": "insufficient-web-no-input",
+  "class": "insufficient",
+  "profile": "web",
+  "input": {
+    "kind": "none"
+  },
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "states": [
+    "data"
+  ],
+  "labels": []
+}

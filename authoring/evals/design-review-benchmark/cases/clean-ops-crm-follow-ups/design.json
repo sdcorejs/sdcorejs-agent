@@ -1,0 +1,261 @@
+{
+  "schema_version": 1,
+  "kind": "sdcorejs-design",
+  "template": {
+    "id": "op-tasks",
+    "variant": "table"
+  },
+  "theme": {
+    "id": "enterprise"
+  },
+  "mode": "light",
+  "switch_themes": [],
+  "overrides": {
+    "tokens": {}
+  },
+  "content": {
+    "regions": {
+      "appbar": {
+        "brand": "Corvia",
+        "workspace": "Customer success",
+        "search_scope": "Search cases, accounts and people",
+        "alerts": "4",
+        "user": "Maya Okonkwo",
+        "role": "Support lead"
+      },
+      "nav": {
+        "title": "Customer success",
+        "items": [
+          {
+            "label": "Cases",
+            "icon": "inbox",
+            "count": "18"
+          },
+          {
+            "label": "Accounts",
+            "icon": "people"
+          },
+          {
+            "label": "Follow-ups",
+            "icon": "tasks",
+            "count": "7",
+            "active": true
+          },
+          {
+            "label": "Meetings",
+            "icon": "calendar"
+          },
+          {
+            "label": "Account history",
+            "icon": "history"
+          },
+          {
+            "label": "Notifications",
+            "icon": "bell",
+            "count": "4"
+          }
+        ],
+        "secondary": [
+          {
+            "label": "Settings",
+            "icon": "settings"
+          }
+        ]
+      },
+      "header": {
+        "breadcrumb": [
+          "Customer success",
+          "Follow-ups"
+        ],
+        "title": "Follow-ups",
+        "context": "7 open \u00b7 2 due today",
+        "actions": [
+          {
+            "label": "New follow-up",
+            "kind": "primary",
+            "restricted": true
+          }
+        ],
+        "updated": "Last synced 10:12, 18 minutes ago."
+      },
+      "filters": {
+        "search": {},
+        "filters": [
+          {
+            "label": "Team",
+            "active": true
+          },
+          {
+            "label": "Mine"
+          },
+          {
+            "label": "Due this week"
+          },
+          {
+            "label": "Overdue"
+          }
+        ]
+      },
+      "tasks": {
+        "title": "Open follow-ups",
+        "table": {
+          "caption": "Open follow-ups",
+          "columns": [
+            {
+              "id": "code",
+              "label": "Task",
+              "role": "id"
+            },
+            {
+              "id": "title",
+              "label": "Follow-up"
+            },
+            {
+              "id": "account",
+              "label": "Account"
+            },
+            {
+              "id": "owner",
+              "label": "Owner",
+              "role": "person"
+            },
+            {
+              "id": "due",
+              "label": "Due",
+              "role": "date"
+            },
+            {
+              "id": "priority",
+              "label": "Priority",
+              "role": "status"
+            }
+          ],
+          "rows": [
+            [
+              "TSK-8102",
+              "Call Lindqvist IT about the SSO rollback",
+              "Lindqvist Marine Supply",
+              "Maya Okonkwo",
+              "18 Dec",
+              {
+                "text": "High",
+                "tone": "warning"
+              }
+            ],
+            [
+              "TSK-8105",
+              "Send credit note for duplicate seats",
+              "Brightwater Logistics",
+              "Dana Whitfield",
+              "18 Dec",
+              {
+                "text": "High",
+                "tone": "warning"
+              }
+            ],
+            [
+              "TSK-8114",
+              "Review Outlook sync logs with engineering",
+              "Okafor Dental Group",
+              "Hana Sato",
+              "21 Dec",
+              {
+                "text": "High",
+                "tone": "warning"
+              }
+            ],
+            [
+              "TSK-8109",
+              "Prepare renewal review deck",
+              "Brightwater Logistics",
+              "Luis Ferreira",
+              "22 Dec",
+              {
+                "text": "Normal",
+                "tone": "neutral"
+              }
+            ],
+            [
+              "TSK-8120",
+              "Share the holiday rota template guide",
+              "Velde and Moss Bakeries",
+              "Maya Okonkwo",
+              "22 Dec",
+              {
+                "text": "Low",
+                "tone": "neutral"
+              }
+            ],
+            [
+              "TSK-8111",
+              "Confirm the 12-seat expansion quote",
+              "Kestrel Field Services",
+              "Dana Whitfield",
+              "23 Dec",
+              {
+                "text": "Normal",
+                "tone": "neutral"
+              }
+            ],
+            [
+              "TSK-8117",
+              "Schedule onboarding for 12 new technicians",
+              "Kestrel Field Services",
+              "Maya Okonkwo",
+              "4 Jan 2027",
+              {
+                "text": "Low",
+                "tone": "neutral"
+              }
+            ]
+          ],
+          "drill": {
+            "column": "code",
+            "target": "follow-up"
+          },
+          "row_actions": [
+            {
+              "label": "Complete"
+            }
+          ],
+          "sortable": {
+            "columns": [
+              "due",
+              "priority"
+            ],
+            "active": "due",
+            "direction": "ascending"
+          },
+          "selectable": {
+            "selected": [
+              4,
+              6
+            ],
+            "bulk_actions": [
+              {
+                "label": "Complete",
+                "kind": "primary"
+              },
+              {
+                "label": "Reassign"
+              }
+            ]
+          }
+        },
+        "pagination": {
+          "page": 1,
+          "pages": 1,
+          "total": 7
+        }
+      }
+    }
+  },
+  "state": {
+    "base": "data",
+    "modifiers": []
+  },
+  "viewport": "desktop",
+  "locale": "en",
+  "labels": {},
+  "library_revision": "current"
+}

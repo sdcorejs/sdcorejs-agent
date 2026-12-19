@@ -1,0 +1,1254 @@
+{
+  "id": "pack-crm",
+  "kind": "content-pack",
+  "domain": "crm",
+  "screens": [
+    {
+      "id": "crm-case-queue",
+      "template": "op-work-queue",
+      "variant": "split",
+      "content": {
+        "regions": {
+          "appbar": {
+            "brand": "Corvia",
+            "workspace": "Customer success",
+            "search_scope": "Search cases, accounts and people",
+            "alerts": "4",
+            "user": "Maya Okonkwo",
+            "role": "Support lead"
+          },
+          "nav": {
+            "title": "Customer success",
+            "items": [
+              {
+                "label": "Cases",
+                "icon": "inbox",
+                "count": "18",
+                "active": true
+              },
+              {
+                "label": "Accounts",
+                "icon": "people"
+              },
+              {
+                "label": "Follow-ups",
+                "icon": "tasks",
+                "count": "7"
+              },
+              {
+                "label": "Meetings",
+                "icon": "calendar"
+              },
+              {
+                "label": "Account history",
+                "icon": "history"
+              },
+              {
+                "label": "Notifications",
+                "icon": "bell",
+                "count": "4"
+              }
+            ],
+            "secondary": [
+              {
+                "label": "Settings",
+                "icon": "settings"
+              }
+            ]
+          },
+          "header": {
+            "breadcrumb": [
+              "Customer success",
+              "Cases"
+            ],
+            "title": "Support queue",
+            "context": "Tier 2 support · Friday 18 Dec 2026",
+            "actions": [
+              {
+                "label": "Export",
+                "kind": "secondary"
+              },
+              {
+                "label": "New case",
+                "kind": "primary",
+                "restricted": true
+              }
+            ],
+            "updated": "Last synced 10:12, 18 minutes ago."
+          },
+          "filters": {
+            "search": {},
+            "filters": [
+              {
+                "label": "All open",
+                "active": true
+              },
+              {
+                "label": "Unassigned"
+              },
+              {
+                "label": "Mine"
+              },
+              {
+                "label": "Breaching SLA"
+              }
+            ]
+          },
+          "summary": {
+            "title": "Queue summary",
+            "items": [
+              {
+                "label": "Open cases",
+                "value": "18",
+                "note": "6 unassigned"
+              },
+              {
+                "label": "At risk of breach",
+                "value": "3",
+                "note": "Next in 40 min",
+                "tone": "warning"
+              },
+              {
+                "label": "Median first reply",
+                "value": "38",
+                "unit": "min",
+                "note": "Target 60 min"
+              },
+              {
+                "label": "Solved today",
+                "value": "9",
+                "note": "3 more than yesterday"
+              }
+            ]
+          },
+          "queue": {
+            "title": "Cases",
+            "summary": "Showing 6 of 18, sorted by SLA",
+            "target": "item",
+            "bulk_actions": [
+              {
+                "label": "Assign to me",
+                "kind": "primary"
+              },
+              {
+                "label": "Change priority",
+                "kind": "secondary"
+              }
+            ],
+            "items": [
+              {
+                "code": "CASE-5521",
+                "title": "Technicians cannot sign in after SSO change",
+                "meta": [
+                  "Lindqvist Marine Supply",
+                  "Email",
+                  "Unassigned"
+                ],
+                "badges": [
+                  {
+                    "text": "Urgent",
+                    "tone": "danger"
+                  },
+                  {
+                    "text": "Breached 25 min",
+                    "tone": "danger"
+                  }
+                ],
+                "selected": true
+              },
+              {
+                "code": "CASE-5524",
+                "title": "Invoice lists duplicate seat charges",
+                "meta": [
+                  "Brightwater Logistics",
+                  "Phone",
+                  "Dana Whitfield"
+                ],
+                "badges": [
+                  {
+                    "text": "High",
+                    "tone": "warning"
+                  },
+                  {
+                    "text": "Due in 40 min",
+                    "tone": "warning"
+                  }
+                ]
+              },
+              {
+                "code": "CASE-5530",
+                "title": "Outlook calendar sync stopped",
+                "meta": [
+                  "Okafor Dental Group",
+                  "Chat",
+                  "Hana Sato"
+                ],
+                "badges": [
+                  {
+                    "text": "High",
+                    "tone": "warning"
+                  },
+                  {
+                    "text": "Due in 1 h 20 min",
+                    "tone": "warning"
+                  }
+                ]
+              },
+              {
+                "code": "CASE-5527",
+                "title": "Add 12 technician seats before 4 Jan",
+                "meta": [
+                  "Kestrel Field Services",
+                  "Portal",
+                  "Unassigned"
+                ],
+                "badges": [
+                  {
+                    "text": "Normal",
+                    "tone": "neutral"
+                  },
+                  {
+                    "text": "Due in 5 h",
+                    "tone": "neutral"
+                  }
+                ],
+                "checked": true
+              },
+              {
+                "code": "CASE-5533",
+                "title": "Timesheet export times out for December",
+                "meta": [
+                  "Tamsin Rowe Architects",
+                  "Email",
+                  "Luis Ferreira"
+                ],
+                "badges": [
+                  {
+                    "text": "Normal",
+                    "tone": "neutral"
+                  },
+                  {
+                    "text": "Due Mon 09:00",
+                    "tone": "neutral"
+                  }
+                ]
+              },
+              {
+                "code": "CASE-5536",
+                "title": "Question about holiday rota templates",
+                "meta": [
+                  "Velde and Moss Bakeries",
+                  "Portal",
+                  "Unassigned"
+                ],
+                "badges": [
+                  {
+                    "text": "Low",
+                    "tone": "neutral"
+                  },
+                  {
+                    "text": "Due Tue 12:00",
+                    "tone": "neutral"
+                  }
+                ],
+                "checked": true
+              }
+            ]
+          },
+          "item": {
+            "record": {
+              "code": "CASE-5521",
+              "title": "Technicians cannot sign in after SSO change",
+              "status": {
+                "text": "Open",
+                "tone": "info"
+              },
+              "meta": [
+                "Lindqvist Marine Supply",
+                "Email",
+                "Opened 08:05"
+              ],
+              "fields": [
+                {
+                  "label": "Priority",
+                  "value": "Urgent",
+                  "tone": "danger"
+                },
+                {
+                  "label": "First reply",
+                  "value": "Breached 25 min",
+                  "tone": "danger"
+                },
+                {
+                  "label": "Contact",
+                  "value": "Sofia Berg, IT manager"
+                },
+                {
+                  "label": "Account owner",
+                  "value": "Luis Ferreira"
+                },
+                {
+                  "label": "Account tier",
+                  "value": "Enterprise"
+                },
+                {
+                  "label": "Assignee",
+                  "value": "Unassigned"
+                }
+              ]
+            },
+            "body_title": "Customer message",
+            "body": "Since we switched to the new SSO provider this morning, none of our 46 technicians can sign in to the mobile app. Office staff can still sign in on the web. The app shows \"Identity provider response could not be verified\". Our first jobs start at 11:00.",
+            "attachments": [
+              {
+                "name": "sso-error-screenshot.png",
+                "meta": "240 KB"
+              },
+              {
+                "name": "idp-metadata.xml",
+                "meta": "6 KB"
+              }
+            ],
+            "actions": [
+              {
+                "label": "Escalate",
+                "kind": "ghost"
+              },
+              {
+                "label": "Reply",
+                "kind": "secondary"
+              },
+              {
+                "label": "Assign to me",
+                "kind": "primary"
+              }
+            ],
+            "saving": "Assigning case…",
+            "conflict": {
+              "message": "Dana Whitfield assigned this case to herself at 10:29.",
+              "fields": [
+                {
+                  "label": "Assignee",
+                  "yours": "Unassigned",
+                  "current": "Dana Whitfield"
+                },
+                {
+                  "label": "Status",
+                  "yours": "Open",
+                  "current": "In progress"
+                }
+              ],
+              "actions": [
+                {
+                  "label": "Open the next case",
+                  "kind": "primary"
+                },
+                {
+                  "label": "Ask Dana to hand over",
+                  "kind": "secondary"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "crm-follow-ups",
+      "template": "op-tasks",
+      "variant": "table",
+      "content": {
+        "regions": {
+          "appbar": {
+            "brand": "Corvia",
+            "workspace": "Customer success",
+            "search_scope": "Search cases, accounts and people",
+            "alerts": "4",
+            "user": "Maya Okonkwo",
+            "role": "Support lead"
+          },
+          "nav": {
+            "title": "Customer success",
+            "items": [
+              {
+                "label": "Cases",
+                "icon": "inbox",
+                "count": "18"
+              },
+              {
+                "label": "Accounts",
+                "icon": "people"
+              },
+              {
+                "label": "Follow-ups",
+                "icon": "tasks",
+                "count": "7",
+                "active": true
+              },
+              {
+                "label": "Meetings",
+                "icon": "calendar"
+              },
+              {
+                "label": "Account history",
+                "icon": "history"
+              },
+              {
+                "label": "Notifications",
+                "icon": "bell",
+                "count": "4"
+              }
+            ],
+            "secondary": [
+              {
+                "label": "Settings",
+                "icon": "settings"
+              }
+            ]
+          },
+          "header": {
+            "breadcrumb": [
+              "Customer success",
+              "Follow-ups"
+            ],
+            "title": "Follow-ups",
+            "context": "7 open · 2 due today",
+            "actions": [
+              {
+                "label": "New follow-up",
+                "kind": "primary",
+                "restricted": true
+              }
+            ],
+            "updated": "Last synced 10:12, 18 minutes ago."
+          },
+          "filters": {
+            "search": {},
+            "filters": [
+              {
+                "label": "Team",
+                "active": true
+              },
+              {
+                "label": "Mine"
+              },
+              {
+                "label": "Due this week"
+              },
+              {
+                "label": "Overdue"
+              }
+            ]
+          },
+          "tasks": {
+            "title": "Open follow-ups",
+            "table": {
+              "caption": "Open follow-ups",
+              "columns": [
+                {
+                  "id": "code",
+                  "label": "Task",
+                  "role": "id"
+                },
+                {
+                  "id": "title",
+                  "label": "Follow-up"
+                },
+                {
+                  "id": "account",
+                  "label": "Account"
+                },
+                {
+                  "id": "owner",
+                  "label": "Owner",
+                  "role": "person"
+                },
+                {
+                  "id": "due",
+                  "label": "Due",
+                  "role": "date"
+                },
+                {
+                  "id": "priority",
+                  "label": "Priority",
+                  "role": "status"
+                }
+              ],
+              "rows": [
+                [
+                  "TSK-8102",
+                  "Call Lindqvist IT about the SSO rollback",
+                  "Lindqvist Marine Supply",
+                  "Maya Okonkwo",
+                  "18 Dec",
+                  {
+                    "text": "High",
+                    "tone": "warning"
+                  }
+                ],
+                [
+                  "TSK-8105",
+                  "Send credit note for duplicate seats",
+                  "Brightwater Logistics",
+                  "Dana Whitfield",
+                  "18 Dec",
+                  {
+                    "text": "High",
+                    "tone": "warning"
+                  }
+                ],
+                [
+                  "TSK-8114",
+                  "Review Outlook sync logs with engineering",
+                  "Okafor Dental Group",
+                  "Hana Sato",
+                  "21 Dec",
+                  {
+                    "text": "High",
+                    "tone": "warning"
+                  }
+                ],
+                [
+                  "TSK-8109",
+                  "Prepare renewal review deck",
+                  "Brightwater Logistics",
+                  "Luis Ferreira",
+                  "22 Dec",
+                  {
+                    "text": "Normal",
+                    "tone": "neutral"
+                  }
+                ],
+                [
+                  "TSK-8120",
+                  "Share the holiday rota template guide",
+                  "Velde and Moss Bakeries",
+                  "Maya Okonkwo",
+                  "22 Dec",
+                  {
+                    "text": "Low",
+                    "tone": "neutral"
+                  }
+                ],
+                [
+                  "TSK-8111",
+                  "Confirm the 12-seat expansion quote",
+                  "Kestrel Field Services",
+                  "Dana Whitfield",
+                  "23 Dec",
+                  {
+                    "text": "Normal",
+                    "tone": "neutral"
+                  }
+                ],
+                [
+                  "TSK-8117",
+                  "Schedule onboarding for 12 new technicians",
+                  "Kestrel Field Services",
+                  "Maya Okonkwo",
+                  "4 Jan 2027",
+                  {
+                    "text": "Low",
+                    "tone": "neutral"
+                  }
+                ]
+              ],
+              "drill": {
+                "column": "code",
+                "target": "follow-up"
+              },
+              "row_actions": [
+                {
+                  "label": "Complete"
+                }
+              ],
+              "sortable": {
+                "columns": [
+                  "due",
+                  "priority"
+                ],
+                "active": "due",
+                "direction": "ascending"
+              },
+              "selectable": {
+                "selected": [
+                  4,
+                  6
+                ],
+                "bulk_actions": [
+                  {
+                    "label": "Complete",
+                    "kind": "primary"
+                  },
+                  {
+                    "label": "Reassign"
+                  }
+                ]
+              }
+            },
+            "pagination": {
+              "page": 1,
+              "pages": 1,
+              "total": 7
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "crm-meetings",
+      "template": "op-calendar",
+      "variant": "agenda",
+      "content": {
+        "regions": {
+          "appbar": {
+            "brand": "Corvia",
+            "workspace": "Customer success",
+            "search_scope": "Search cases, accounts and people",
+            "alerts": "4",
+            "user": "Maya Okonkwo",
+            "role": "Support lead"
+          },
+          "header": {
+            "breadcrumb": [
+              "Customer success",
+              "Meetings"
+            ],
+            "title": "Meetings",
+            "context": "Next 7 days · 6 meetings",
+            "actions": [
+              {
+                "label": "Schedule meeting",
+                "kind": "primary",
+                "restricted": true
+              }
+            ],
+            "updated": "Last synced 10:12, 18 minutes ago."
+          },
+          "toolbar": {
+            "period": {
+              "text": "21 to 27 Dec 2026"
+            },
+            "views": [
+              {
+                "label": "Month"
+              },
+              {
+                "label": "Week"
+              },
+              {
+                "label": "Agenda",
+                "active": true
+              }
+            ],
+            "filters": [
+              {
+                "label": "My meetings",
+                "active": true
+              },
+              {
+                "label": "Team"
+              }
+            ]
+          },
+          "agenda": {
+            "title": "Upcoming meetings",
+            "days": [
+              {
+                "label": "Monday 21 Dec",
+                "date": "2026-12-21",
+                "events": [
+                  {
+                    "start": "09:30",
+                    "end": "10:00",
+                    "title": "SSO recovery check-in",
+                    "meta": "Lindqvist Marine Supply · Sofia Berg",
+                    "location": "Video call",
+                    "status": {
+                      "text": "Confirmed",
+                      "tone": "success"
+                    }
+                  },
+                  {
+                    "start": "14:00",
+                    "end": "15:00",
+                    "title": "Outlook sync troubleshooting",
+                    "meta": "Okafor Dental Group · with engineering",
+                    "location": "Video call",
+                    "status": {
+                      "text": "Tentative",
+                      "tone": "warning"
+                    }
+                  }
+                ]
+              },
+              {
+                "label": "Tuesday 22 Dec",
+                "date": "2026-12-22",
+                "events": [
+                  {
+                    "start": "10:00",
+                    "end": "11:00",
+                    "title": "Renewal review",
+                    "meta": "Brightwater Logistics · Luis Ferreira",
+                    "location": "Brightwater depot, Leeds",
+                    "status": {
+                      "text": "Confirmed",
+                      "tone": "success"
+                    }
+                  },
+                  {
+                    "start": "15:30",
+                    "end": "16:00",
+                    "title": "Holiday rota walkthrough",
+                    "meta": "Velde and Moss Bakeries",
+                    "location": "Video call",
+                    "status": {
+                      "text": "Confirmed",
+                      "tone": "success"
+                    }
+                  }
+                ]
+              },
+              {
+                "label": "Wednesday 23 Dec",
+                "date": "2026-12-23",
+                "events": [
+                  {
+                    "start": "11:00",
+                    "end": "11:30",
+                    "title": "Seat expansion quote review",
+                    "meta": "Kestrel Field Services · Dana Whitfield",
+                    "location": "Phone",
+                    "status": {
+                      "text": "Awaiting reply",
+                      "tone": "neutral"
+                    }
+                  },
+                  {
+                    "start": "16:00",
+                    "end": "16:45",
+                    "title": "Quarterly health check",
+                    "meta": "Tamsin Rowe Architects · Hana Sato",
+                    "location": "Video call",
+                    "status": {
+                      "text": "Confirmed",
+                      "tone": "success"
+                    }
+                  }
+                ]
+              },
+              {
+                "label": "Thursday 24 Dec",
+                "date": "2026-12-24",
+                "events": [],
+                "empty": "No meetings. The office closes at 13:00."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "crm-account-history",
+      "template": "op-audit-log",
+      "variant": "record",
+      "content": {
+        "regions": {
+          "appbar": {
+            "brand": "Corvia",
+            "workspace": "Customer success",
+            "search_scope": "Search cases, accounts and people",
+            "alerts": "4",
+            "user": "Maya Okonkwo",
+            "role": "Support lead"
+          },
+          "header": {
+            "breadcrumb": [
+              "Accounts",
+              "Lindqvist Marine Supply",
+              "History"
+            ],
+            "title": "History: Lindqvist Marine Supply",
+            "status": {
+              "text": "At risk",
+              "tone": "danger"
+            },
+            "context": "ACC-2041 · Enterprise · Owner Luis Ferreira",
+            "actions": [
+              {
+                "label": "Export history",
+                "kind": "secondary"
+              }
+            ],
+            "updated": "Last synced 10:12, 18 minutes ago."
+          },
+          "trail": {
+            "title": "Changes",
+            "summary": "Showing the 6 most recent changes",
+            "days": [
+              {
+                "label": "Friday 18 Dec 2026",
+                "entries": [
+                  {
+                    "time": "2026-12-18T10:08",
+                    "time_text": "10:08",
+                    "actor": "Maya Okonkwo",
+                    "action": "Linked case CASE-5521",
+                    "source": "Web app",
+                    "changes": [
+                      {
+                        "field": "Open cases",
+                        "before": "2",
+                        "after": "3"
+                      }
+                    ]
+                  },
+                  {
+                    "time": "2026-12-18T09:02",
+                    "time_text": "09:02",
+                    "actor": "Corvia sync",
+                    "action": "Updated health from product usage",
+                    "status": {
+                      "text": "At risk",
+                      "tone": "danger"
+                    },
+                    "source": "Nightly usage sync",
+                    "changes": [
+                      {
+                        "field": "Health score",
+                        "before": "72",
+                        "after": "58"
+                      },
+                      {
+                        "field": "Health",
+                        "before": "Watch",
+                        "after": "At risk"
+                      }
+                    ],
+                    "note": "Mobile sign-ins dropped 81% after the SSO change."
+                  }
+                ]
+              },
+              {
+                "label": "Wednesday 16 Dec 2026",
+                "entries": [
+                  {
+                    "time": "2026-12-16T16:42",
+                    "time_text": "16:42",
+                    "actor": "Luis Ferreira",
+                    "action": "Renewed the contract",
+                    "source": "Web app",
+                    "changes": [
+                      {
+                        "field": "Tier",
+                        "before": "Growth",
+                        "after": "Enterprise"
+                      },
+                      {
+                        "field": "Annual value",
+                        "before": "62,000 USD",
+                        "after": "84,500 USD"
+                      },
+                      {
+                        "field": "Renewal date",
+                        "before": "31 Jan 2027",
+                        "after": "31 Jan 2028"
+                      }
+                    ]
+                  },
+                  {
+                    "time": "2026-12-16T11:05",
+                    "time_text": "11:05",
+                    "actor": "Luis Ferreira",
+                    "action": "Changed the primary contact",
+                    "source": "Web app",
+                    "changes": [
+                      {
+                        "field": "Primary contact",
+                        "before": "Erik Lindqvist",
+                        "after": "Sofia Berg"
+                      },
+                      {
+                        "field": "Contact role",
+                        "before": "Owner",
+                        "after": "IT manager"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "Wednesday 9 Dec 2026",
+                "entries": [
+                  {
+                    "time": "2026-12-09T14:20",
+                    "time_text": "14:20",
+                    "actor": "Hana Sato",
+                    "action": "Transferred account ownership",
+                    "source": "Web app",
+                    "changes": [
+                      {
+                        "field": "Account owner",
+                        "before": "Hana Sato",
+                        "after": "Luis Ferreira"
+                      }
+                    ],
+                    "note": "Moved to the enterprise team ahead of the renewal."
+                  },
+                  {
+                    "time": "2026-12-09T09:00",
+                    "time_text": "09:00",
+                    "actor": "Corvia sync",
+                    "action": "Updated health from product usage",
+                    "status": {
+                      "text": "Watch",
+                      "tone": "warning"
+                    },
+                    "source": "Nightly usage sync",
+                    "changes": [
+                      {
+                        "field": "Health score",
+                        "before": "81",
+                        "after": "72"
+                      },
+                      {
+                        "field": "Health",
+                        "before": "Healthy",
+                        "after": "Watch"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "crm-notifications",
+      "template": "op-notifications",
+      "variant": "feed",
+      "content": {
+        "regions": {
+          "appbar": {
+            "brand": "Corvia",
+            "workspace": "Customer success",
+            "search_scope": "Search cases, accounts and people",
+            "alerts": "4",
+            "user": "Maya Okonkwo",
+            "role": "Support lead"
+          },
+          "nav": {
+            "title": "Customer success",
+            "items": [
+              {
+                "label": "Cases",
+                "icon": "inbox",
+                "count": "18"
+              },
+              {
+                "label": "Accounts",
+                "icon": "people"
+              },
+              {
+                "label": "Follow-ups",
+                "icon": "tasks",
+                "count": "7"
+              },
+              {
+                "label": "Meetings",
+                "icon": "calendar"
+              },
+              {
+                "label": "Account history",
+                "icon": "history"
+              },
+              {
+                "label": "Notifications",
+                "icon": "bell",
+                "count": "4",
+                "active": true
+              }
+            ],
+            "secondary": [
+              {
+                "label": "Settings",
+                "icon": "settings"
+              }
+            ]
+          },
+          "header": {
+            "breadcrumb": [
+              "Customer success",
+              "Notifications"
+            ],
+            "title": "Notifications",
+            "context": "Cases, follow-ups and account alerts from the last 7 days",
+            "actions": [
+              {
+                "label": "Notification settings",
+                "kind": "ghost"
+              },
+              {
+                "label": "Mark all as read",
+                "kind": "secondary"
+              }
+            ],
+            "updated": "Last synced 10:12, 18 minutes ago."
+          },
+          "filters": {
+            "filters": [
+              {
+                "label": "All",
+                "active": true
+              },
+              {
+                "label": "Unread"
+              },
+              {
+                "label": "Mentions"
+              },
+              {
+                "label": "SLA alerts"
+              }
+            ]
+          },
+          "feed": {
+            "title": "All notifications",
+            "summary": "4 unread",
+            "bulk_actions": [
+              {
+                "label": "Mark as read",
+                "kind": "secondary"
+              },
+              {
+                "label": "Archive",
+                "kind": "secondary"
+              }
+            ],
+            "groups": [
+              {
+                "title": "Today",
+                "items": [
+                  {
+                    "unread": true,
+                    "icon": "alert",
+                    "title": "CASE-5521 breached its first-reply target",
+                    "body": "Technicians cannot sign in after SSO change · Lindqvist Marine Supply",
+                    "source": "SLA monitor",
+                    "time": "10:05",
+                    "action": {
+                      "label": "Open case"
+                    }
+                  },
+                  {
+                    "unread": true,
+                    "actor": "Dana Whitfield",
+                    "title": "Dana Whitfield mentioned you on CASE-5524",
+                    "body": "Maya, can you approve the credit note before the 11:00 call?",
+                    "source": "Cases",
+                    "time": "10:04",
+                    "action": {
+                      "label": "Reply"
+                    }
+                  },
+                  {
+                    "unread": true,
+                    "icon": "people",
+                    "title": "Lindqvist Marine Supply moved to At risk",
+                    "body": "Health score dropped from 72 to 58.",
+                    "source": "Account health",
+                    "time": "09:02"
+                  },
+                  {
+                    "unread": true,
+                    "icon": "tasks",
+                    "title": "TSK-8102 is due today",
+                    "body": "Call Lindqvist IT about the SSO rollback",
+                    "source": "Follow-ups",
+                    "time": "08:00"
+                  }
+                ]
+              },
+              {
+                "title": "Yesterday",
+                "items": [
+                  {
+                    "actor": "Luis Ferreira",
+                    "title": "Luis Ferreira shared the Brightwater renewal deck draft",
+                    "body": "Renewal review on Tuesday 22 Dec at 10:00",
+                    "source": "Accounts",
+                    "time": "Thu 16:20",
+                    "checked": true
+                  },
+                  {
+                    "icon": "calendar",
+                    "title": "Okafor Dental Group proposed a new time",
+                    "body": "Outlook sync troubleshooting, Monday 21 Dec at 14:00 (tentative)",
+                    "source": "Meetings",
+                    "time": "Thu 11:10",
+                    "checked": true
+                  }
+                ]
+              },
+              {
+                "title": "Earlier this week",
+                "items": [
+                  {
+                    "actor": "Hana Sato",
+                    "title": "Hana Sato completed TSK-8098",
+                    "body": "Send the updated data processing agreement to Tamsin Rowe Architects",
+                    "source": "Follow-ups",
+                    "time": "Tue 15 Dec"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "crm-accounts",
+      "template": "op-list",
+      "variant": "standard",
+      "content": {
+        "pattern": {
+          "brand": "Corvia",
+          "title": "Accounts",
+          "subtitle": "6 accounts · 3 enterprise · 1 at risk",
+          "primary_action": "New account",
+          "navigation": [
+            "Cases",
+            "Accounts",
+            "Follow-ups",
+            "Meetings"
+          ],
+          "navigation_icons": [
+            "inbox",
+            "people",
+            "reports",
+            "calendar"
+          ],
+          "navigation_current": 1,
+          "columns": [
+            "Account",
+            "Name",
+            "Tier",
+            "Owner",
+            "Annual value (USD)",
+            "Health"
+          ],
+          "column_roles": [
+            "id",
+            "text",
+            "text",
+            "person",
+            "number",
+            "status"
+          ],
+          "rows": [
+            [
+              "ACC-2041",
+              "Lindqvist Marine Supply",
+              "Enterprise",
+              "Luis Ferreira",
+              "84,500",
+              "At risk"
+            ],
+            [
+              "ACC-2058",
+              "Brightwater Logistics",
+              "Enterprise",
+              "Luis Ferreira",
+              "126,000",
+              "Watch"
+            ],
+            [
+              "ACC-2071",
+              "Kestrel Field Services",
+              "Enterprise",
+              "Dana Whitfield",
+              "97,200",
+              "Healthy"
+            ],
+            [
+              "ACC-2047",
+              "Okafor Dental Group",
+              "Growth",
+              "Hana Sato",
+              "22,800",
+              "Healthy"
+            ],
+            [
+              "ACC-2052",
+              "Tamsin Rowe Architects",
+              "Growth",
+              "Hana Sato",
+              "18,400",
+              "Healthy"
+            ],
+            [
+              "ACC-2063",
+              "Velde and Moss Bakeries",
+              "Starter",
+              "Dana Whitfield",
+              "6,900",
+              "Healthy"
+            ]
+          ],
+          "status_tones": {
+            "Healthy": "success",
+            "Watch": "warning",
+            "At risk": "danger"
+          },
+          "fields": [
+            "Account",
+            "Name",
+            "Tier",
+            "Owner",
+            "Annual value (USD)",
+            "Health"
+          ],
+          "tabs": [
+            "Overview",
+            "Cases",
+            "History"
+          ],
+          "steps": [
+            "Details",
+            "Owner",
+            "Confirm"
+          ],
+          "sections": [
+            {
+              "title": "Renewals",
+              "body": "Two enterprise renewals fall in Q1 2027."
+            },
+            {
+              "title": "Health",
+              "body": "Health combines product usage, open cases and payment history."
+            }
+          ],
+          "metrics": [
+            {
+              "label": "Accounts",
+              "value": "6"
+            },
+            {
+              "label": "Annual value",
+              "value": "355,800 USD"
+            },
+            {
+              "label": "At risk",
+              "value": "1",
+              "period": "Lindqvist Marine Supply"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

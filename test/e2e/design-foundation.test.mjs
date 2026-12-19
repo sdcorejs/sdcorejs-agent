@@ -100,6 +100,8 @@ test('escapeText, button and badge escape text and reject unknown kinds or tones
   assert.match(full, / data-record="REQ-1"/);
   assert.match(shared.button('Edit', { unless: 'read-only' }), / data-unless-modifier="read-only"/);
   assert.throws(() => shared.button('Go', { kind: 'link' }), TypeError);
+  assert.match(shared.button('Send', { kind: 'primary', type: 'submit' }), /^<button type="submit" class="pp-btn" data-kind="primary">Send<\/button>$/);
+  assert.throws(() => shared.button('Go', { type: 'reset' }), TypeError);
   assert.throws(() => shared.button('', {}), TypeError);
   assert.throws(() => shared.button('Go', { when: 'hover' }), TypeError);
   assert.throws(() => shared.button('Go', { data: { 'bad key': 'x' } }), TypeError);
@@ -137,7 +139,7 @@ test('sectionHeader, emptyHint, timelineItem and avatarInitials produce labelled
 test('filterBar, dateRange and pagination use shared labels and drop elements whose label is missing', () => {
   const labels = shared.SHARED_LABELS;
   const bar = shared.filterBar({ id: 'f1', search: { value: 'acme' }, filters: [{ label: 'Mine', active: true }, { label: 'Overdue' }], actions: shared.button('Export') }, labels);
-  assert.match(bar, /^<div class="pp-filters"><div class="pp-filter-search" role="search"><label class="pp-sr-only" for="f1-search">Search<\/label><input class="pp-input" id="f1-search" type="search" value="acme"><\/div>/);
+  assert.match(bar, /^<div class="pp-filters"><div class="pp-filter-search" role="search" aria-label="Search"><label class="pp-sr-only" for="f1-search">Search<\/label><input class="pp-input" id="f1-search" type="search" placeholder="Search" value="acme"><\/div>/);
   assert.match(bar, /<div class="pp-chips" role="group" aria-label="Filters"><button type="button" class="pp-chip" aria-pressed="true">Mine<\/button><button type="button" class="pp-chip" aria-pressed="false">Overdue<\/button><\/div>/);
   assert.match(bar, /<div class="pp-filter-actions"><button[^>]*>Export<\/button><\/div><\/div>$/);
   assert.doesNotMatch(shared.filterBar({ id: 'f2', search: {} }, {}), /<input/, 'search needs its label');

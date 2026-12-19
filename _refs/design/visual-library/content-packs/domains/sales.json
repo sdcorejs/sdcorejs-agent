@@ -1,0 +1,689 @@
+{
+  "id": "pack-sales",
+  "kind": "content-pack",
+  "domain": "sales",
+  "screens": [
+    {
+      "id": "sales-discount-approval",
+      "template": "op-approval-inbox",
+      "variant": "focused",
+      "content": {
+        "regions": {
+          "appbar": {
+            "brand": "Halden Supply",
+            "workspace": "Sales",
+            "search_scope": "Search customers, quotes and orders",
+            "alerts": "5",
+            "user": "Marcus Chen",
+            "role": "Sales manager"
+          },
+          "header": {
+            "breadcrumb": [
+              "Sales",
+              "Approvals",
+              "QUO-4418"
+            ],
+            "title": "Discount approval QUO-4418",
+            "status": {
+              "text": "Waiting for you",
+              "tone": "warning"
+            },
+            "context": "Brightmoor Hotels · Requested by Sara Lindgren on 18 Dec",
+            "actions": [
+              {
+                "label": "Open quote",
+                "kind": "secondary"
+              }
+            ],
+            "updated": "Last synced 10:48, 12 minutes ago."
+          },
+          "request": {
+            "record": {
+              "code": "QUO-4418",
+              "title": "Linen restock 2027",
+              "status": {
+                "text": "Above 12% limit",
+                "tone": "warning"
+              },
+              "meta": [
+                "Brightmoor Hotels",
+                "OPP-6102",
+                "Sara Lindgren"
+              ],
+              "value": "39,852.00 USD",
+              "value_label": "Net after discount",
+              "fields": [
+                {
+                  "label": "List value",
+                  "value": "48,600.00 USD",
+                  "role": "number"
+                },
+                {
+                  "label": "Requested discount",
+                  "value": "18%",
+                  "role": "number"
+                },
+                {
+                  "label": "Your limit",
+                  "value": "20%",
+                  "role": "number"
+                },
+                {
+                  "label": "Margin after discount",
+                  "value": "31.4%",
+                  "role": "number"
+                },
+                {
+                  "label": "Contract term",
+                  "value": "24 months"
+                },
+                {
+                  "label": "Valid until",
+                  "value": "31 Dec 2026",
+                  "role": "date"
+                }
+              ]
+            },
+            "body_title": "Reason from Sara Lindgren",
+            "body": "Brightmoor is moving linen for 6 hotels to one supplier. Their current supplier offered 15%. At 18% we win a 24-month contract worth about 79,700 USD.",
+            "lines": {
+              "caption": "Quote lines",
+              "columns": [
+                {
+                  "id": "item",
+                  "label": "Item",
+                  "role": "id"
+                },
+                {
+                  "id": "description",
+                  "label": "Description"
+                },
+                {
+                  "id": "qty",
+                  "label": "Qty",
+                  "role": "number"
+                },
+                {
+                  "id": "list",
+                  "label": "List price (USD)",
+                  "role": "number"
+                },
+                {
+                  "id": "net",
+                  "label": "Net (USD)",
+                  "role": "number"
+                }
+              ],
+              "rows": [
+                [
+                  "LN-220",
+                  "Bath towel, 600 gsm",
+                  "1,800",
+                  "9.50",
+                  "14,022.00"
+                ],
+                [
+                  "LN-114",
+                  "Bed sheet set, king",
+                  "1,200",
+                  "18.00",
+                  "17,712.00"
+                ],
+                [
+                  "LN-305",
+                  "Bathrobe, waffle",
+                  "300",
+                  "33.00",
+                  "8,118.00"
+                ]
+              ]
+            },
+            "attachments": [
+              {
+                "name": "Competitor offer, redacted.pdf",
+                "meta": "96 KB"
+              }
+            ]
+          },
+          "chain": {
+            "title": "Approval chain",
+            "stages": [
+              {
+                "name": "Quote prepared",
+                "status": "done",
+                "owner": "Sara Lindgren",
+                "date": "18 Dec"
+              },
+              {
+                "name": "Sales manager approval",
+                "status": "current",
+                "owner": "Marcus Chen",
+                "date": "Due 19 Dec",
+                "note": "Discounts from 12% to 20%."
+              },
+              {
+                "name": "Finance review",
+                "status": "upcoming",
+                "owner": "Olivia Grant",
+                "note": "Only for discounts over 15%."
+              },
+              {
+                "name": "Quote sent to customer",
+                "status": "upcoming",
+                "owner": "Sara Lindgren"
+              }
+            ]
+          },
+          "decision": {
+            "title": "Your decision",
+            "form": {
+              "fields": [
+                {
+                  "id": "decision",
+                  "label": "Decision",
+                  "type": "radio",
+                  "value": "Approve a lower discount",
+                  "required": true,
+                  "options": [
+                    {
+                      "label": "Approve as requested"
+                    },
+                    {
+                      "label": "Approve a lower discount"
+                    },
+                    {
+                      "label": "Reject"
+                    }
+                  ]
+                },
+                {
+                  "id": "discount",
+                  "label": "Approved discount",
+                  "type": "number",
+                  "unit": "%",
+                  "required": true,
+                  "hint": "Between 12% and 20%. Over 15% also goes to finance.",
+                  "error": "Enter the discount you approve."
+                },
+                {
+                  "id": "note",
+                  "label": "Note to Sara Lindgren",
+                  "type": "textarea",
+                  "value": "Hold at 15% unless they sign for 36 months."
+                }
+              ]
+            },
+            "actions": [
+              {
+                "label": "Submit decision",
+                "kind": "primary"
+              }
+            ],
+            "saving": "Submitting decision…",
+            "policy": "Approved quotes go back to Sara Lindgren to send.",
+            "read_only_note": "View only. The sales manager approves discounts from 12% to 20%.",
+            "conflict": {
+              "message": "Sara Lindgren updated the quote at 10:42, after you opened it.",
+              "fields": [
+                {
+                  "label": "Requested discount",
+                  "yours": "18%",
+                  "current": "20%"
+                },
+                {
+                  "label": "Net after discount",
+                  "yours": "39,852.00 USD",
+                  "current": "38,880.00 USD"
+                }
+              ],
+              "actions": [
+                {
+                  "label": "Review the new version",
+                  "kind": "primary"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "sales-pipeline",
+      "template": "op-kanban",
+      "variant": "columns",
+      "content": {
+        "regions": {
+          "appbar": {
+            "brand": "Halden Supply",
+            "workspace": "Sales",
+            "search_scope": "Search customers, quotes and orders",
+            "alerts": "5",
+            "user": "Marcus Chen",
+            "role": "Sales manager"
+          },
+          "nav": {
+            "title": "Sales",
+            "items": [
+              {
+                "label": "Pipeline",
+                "icon": "board",
+                "active": true
+              },
+              {
+                "label": "Approvals",
+                "icon": "inbox",
+                "count": "2"
+              },
+              {
+                "label": "Orders",
+                "icon": "files"
+              },
+              {
+                "label": "Customers",
+                "icon": "people"
+              },
+              {
+                "label": "Reports",
+                "icon": "reports"
+              }
+            ],
+            "secondary": [
+              {
+                "label": "Settings",
+                "icon": "settings"
+              }
+            ]
+          },
+          "header": {
+            "breadcrumb": [
+              "Sales",
+              "Pipeline"
+            ],
+            "title": "Pipeline",
+            "context": "Q1 2027 · 139,390 USD open across 6 opportunities",
+            "actions": [
+              {
+                "label": "New opportunity",
+                "kind": "primary",
+                "restricted": true
+              }
+            ],
+            "updated": "Last synced 10:48, 12 minutes ago."
+          },
+          "filters": {
+            "search": {},
+            "filters": [
+              {
+                "label": "All owners",
+                "active": true
+              },
+              {
+                "label": "Sara Lindgren"
+              },
+              {
+                "label": "Tom Becker"
+              },
+              {
+                "label": "Ana Duarte"
+              }
+            ]
+          },
+          "board": {
+            "title": "Opportunities by stage",
+            "columns": [
+              {
+                "title": "Qualified",
+                "total": "21,690 USD",
+                "cards": [
+                  {
+                    "code": "OPP-6111",
+                    "title": "Towel service",
+                    "meta": [
+                      "Northgate Fitness"
+                    ],
+                    "value": "12,750 USD",
+                    "assignee": "Tom Becker",
+                    "due": "Close 29 Jan"
+                  },
+                  {
+                    "code": "OPP-6115",
+                    "title": "Tableware refresh",
+                    "meta": [
+                      "Ellison Catering"
+                    ],
+                    "value": "8,940 USD",
+                    "assignee": "Ana Duarte",
+                    "due": "Close 12 Feb"
+                  }
+                ]
+              },
+              {
+                "title": "Proposal",
+                "limit": 4,
+                "total": "53,500 USD",
+                "cards": [
+                  {
+                    "code": "OPP-6107",
+                    "title": "Uniform program",
+                    "meta": [
+                      "Cedar Lane Clinics"
+                    ],
+                    "value": "31,200 USD",
+                    "assignee": "Tom Becker",
+                    "due": "Close 15 Jan"
+                  },
+                  {
+                    "code": "OPP-6120",
+                    "title": "Spa linen",
+                    "meta": [
+                      "Marisol Resorts"
+                    ],
+                    "value": "22,300 USD",
+                    "assignee": "Ana Duarte",
+                    "due": "Close 22 Jan"
+                  }
+                ]
+              },
+              {
+                "title": "Negotiation",
+                "limit": 3,
+                "total": "64,200 USD",
+                "cards": [
+                  {
+                    "code": "OPP-6102",
+                    "title": "Linen restock 2027",
+                    "meta": [
+                      "Brightmoor Hotels"
+                    ],
+                    "value": "48,600 USD",
+                    "assignee": "Sara Lindgren",
+                    "due": "Close 31 Dec",
+                    "badges": [
+                      {
+                        "text": "Discount approval",
+                        "tone": "warning"
+                      }
+                    ]
+                  },
+                  {
+                    "code": "OPP-6124",
+                    "title": "Kitchen textiles",
+                    "meta": [
+                      "Pinecrest Schools"
+                    ],
+                    "value": "15,600 USD",
+                    "assignee": "Sara Lindgren",
+                    "due": "Close 20 Jan"
+                  }
+                ]
+              },
+              {
+                "title": "Closed won",
+                "total": "24,730 USD",
+                "cards": [
+                  {
+                    "code": "OPP-6098",
+                    "title": "Clinic textiles",
+                    "meta": [
+                      "Harborview Dental"
+                    ],
+                    "value": "18,450 USD",
+                    "assignee": "Sara Lindgren",
+                    "due": "Won 9 Dec",
+                    "badges": [
+                      {
+                        "text": "Order SO-10482",
+                        "tone": "success"
+                      }
+                    ]
+                  },
+                  {
+                    "code": "OPP-6093",
+                    "title": "Treatment linen",
+                    "meta": [
+                      "Riverside Physio"
+                    ],
+                    "value": "6,280 USD",
+                    "assignee": "Ana Duarte",
+                    "due": "Won 2 Dec"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "sales-orders",
+      "template": "op-list",
+      "variant": "summary",
+      "content": {
+        "pattern": {
+          "brand": "Halden Supply",
+          "title": "Orders",
+          "subtitle": "December 2026 · 5 orders · 49,580 USD",
+          "primary_action": "New order",
+          "navigation": [
+            "Pipeline",
+            "Approvals",
+            "Orders",
+            "Customers"
+          ],
+          "navigation_icons": [
+            "overview",
+            "inbox",
+            "files",
+            "people"
+          ],
+          "navigation_current": 2,
+          "columns": [
+            "Order",
+            "Customer",
+            "Ordered",
+            "Total (USD)",
+            "Status"
+          ],
+          "column_roles": [
+            "id",
+            "text",
+            "date",
+            "number",
+            "status"
+          ],
+          "rows": [
+            [
+              "SO-10482",
+              "Harborview Dental",
+              "10 Dec",
+              "18,450.00",
+              "In fulfilment"
+            ],
+            [
+              "SO-10479",
+              "Marisol Resorts",
+              "8 Dec",
+              "6,120.00",
+              "Delivered"
+            ],
+            [
+              "SO-10476",
+              "Cedar Lane Clinics",
+              "4 Dec",
+              "2,980.00",
+              "Invoiced"
+            ],
+            [
+              "SO-10471",
+              "Riverside Physio",
+              "2 Dec",
+              "6,280.00",
+              "Delivered"
+            ],
+            [
+              "SO-10468",
+              "Pinecrest Schools",
+              "1 Dec",
+              "15,750.00",
+              "Paid"
+            ]
+          ],
+          "status_tones": {
+            "In fulfilment": "info",
+            "Delivered": "success",
+            "Invoiced": "neutral",
+            "Paid": "success"
+          },
+          "fields": [
+            "Order",
+            "Customer",
+            "Ordered",
+            "Total (USD)",
+            "Status"
+          ],
+          "tabs": [
+            "Overview",
+            "Lines",
+            "Invoices"
+          ],
+          "steps": [
+            "Customer",
+            "Lines",
+            "Confirm"
+          ],
+          "sections": [
+            {
+              "title": "Fulfilment",
+              "body": "Orders ship from the Brookfield warehouse within 5 working days."
+            }
+          ],
+          "metrics": [
+            {
+              "label": "Orders in December",
+              "value": "5",
+              "delta": "+1",
+              "delta_tone": "positive",
+              "period": "vs November"
+            },
+            {
+              "label": "Order value",
+              "value": "49,580 USD",
+              "delta": "+8%",
+              "delta_tone": "positive",
+              "period": "vs November"
+            },
+            {
+              "label": "Average order",
+              "value": "9,916 USD",
+              "period": "December to date"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sales-order-detail",
+      "template": "op-detail",
+      "variant": "overview",
+      "content": {
+        "pattern": {
+          "brand": "Halden Supply",
+          "title": "Order SO-10482",
+          "subtitle": "Harborview Dental · 18,450.00 USD · Ordered 10 Dec 2026",
+          "primary_action": "Update order",
+          "navigation": [
+            "Pipeline",
+            "Approvals",
+            "Orders",
+            "Customers"
+          ],
+          "navigation_icons": [
+            "overview",
+            "inbox",
+            "files",
+            "people"
+          ],
+          "navigation_current": 2,
+          "fields": [
+            "Order",
+            "Customer",
+            "Ordered",
+            "Total (USD)",
+            "Status",
+            "Sales rep"
+          ],
+          "columns": [
+            "Order",
+            "Customer",
+            "Ordered",
+            "Total (USD)",
+            "Status",
+            "Sales rep"
+          ],
+          "column_roles": [
+            "id",
+            "text",
+            "date",
+            "number",
+            "status",
+            "person"
+          ],
+          "rows": [
+            [
+              "SO-10482",
+              "Harborview Dental",
+              "10 Dec",
+              "18,450.00",
+              "In fulfilment",
+              "Sara Lindgren"
+            ]
+          ],
+          "status_tones": {
+            "In fulfilment": "info"
+          },
+          "tabs": [
+            "Overview",
+            "Lines",
+            "Invoices"
+          ],
+          "steps": [
+            "Customer",
+            "Lines",
+            "Confirm"
+          ],
+          "sections": [
+            {
+              "title": "Fulfilment",
+              "body": "Scrubs and lab coats shipped 16 Dec. Curtains and towels ship from Brookfield on 21 Dec."
+            },
+            {
+              "title": "Origin",
+              "body": "Won from opportunity OPP-6098, Clinic textiles, on 9 Dec."
+            },
+            {
+              "title": "Billing",
+              "body": "Invoice on delivery. Payment terms Net 30."
+            }
+          ],
+          "metrics": [
+            {
+              "label": "Lines shipped",
+              "value": "3 of 5",
+              "period": "As of 18 Dec"
+            },
+            {
+              "label": "Delivery due",
+              "value": "22 Dec",
+              "period": "Promised to the customer"
+            },
+            {
+              "label": "Margin",
+              "value": "34.2%",
+              "period": "Target 30%"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

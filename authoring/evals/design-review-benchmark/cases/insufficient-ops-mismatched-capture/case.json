@@ -1,0 +1,16 @@
+{
+  "id": "insufficient-ops-mismatched-capture",
+  "class": "insufficient",
+  "profile": "ops",
+  "input": {
+    "kind": "html",
+    "path": "page.html"
+  },
+  "viewports": [
+    "desktop"
+  ],
+  "states": [
+    "data"
+  ],
+  "labels": []
+}

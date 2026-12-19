@@ -6,6 +6,7 @@ import {
   isLegacyDesignArtifactPath,
   DESIGN_ASSET_CATEGORIES,
   DESIGN_DOCUMENT_CATEGORIES,
+  DESIGN_PACKAGE_FILES,
   DESIGN_LOCAL_ONLY_DIRECTORIES,
   LEGACY_DESIGN_ARTIFACT_ROOT,
   planLegacyArtifactMigration,
@@ -229,6 +230,42 @@ function validateMetadata(metadata, errors) {
   }
 }
 
+/**
+ * Optional editable package (PC-005): the five data files of one screen under
+ * packages/<feature>/<screen>/, each bound to its content hash. The preview HTML
+ * stays the editable_source under wireframes.
+ */
+function validatePackageRefs(handoff, errors) {
+  if (handoff.package_refs === undefined) return;
+  const refs = handoff.package_refs;
+  if (!Array.isArray(refs) || refs.length !== DESIGN_PACKAGE_FILES.length) {
+    errors.push({ code: 'INVALID_PACKAGE_REFS' });
+    return;
+  }
+  const files = new Set();
+  const screens = new Set();
+  refs.forEach((ref, index) => {
+    const field = `package_refs[${index}]`;
+    if (!ref || typeof ref !== 'object' || Array.isArray(ref) || Object.keys(ref).some((key) => !['path', 'sha256'].includes(key))) {
+      errors.push({ code: 'INVALID_PACKAGE_REF', field });
+      return;
+    }
+    if (!isCanonicalDesignPath(ref.path, 'package')) {
+      errors.push({ code: 'INVALID_PACKAGE_REF_PATH', field, path: ref.path });
+      rejectLegacyDesignPath(ref.path, `${field}.path`, errors);
+      return;
+    }
+    if (!HASH_IDENTITY.test(ref.sha256 ?? '')) errors.push({ code: 'INVALID_PACKAGE_REF_HASH', field });
+    const segments = ref.path.split('/');
+    const file = segments.at(-1);
+    if (files.has(file)) errors.push({ code: 'DUPLICATE_PACKAGE_FILE', field, file });
+    files.add(file);
+    screens.add(segments.slice(0, -1).join('/'));
+  });
+  if (screens.size > 1) errors.push({ code: 'MIXED_PACKAGE_SCREENS' });
+  if (files.size === refs.length && DESIGN_PACKAGE_FILES.some((file) => !files.has(file))) errors.push({ code: 'INCOMPLETE_PACKAGE_REFS' });
+}
+
 function validateEditableSource(source, errors) {
   if (!source || typeof source !== 'object') {
     errors.push({ code: 'MISSING_EDITABLE_SOURCE' });
@@ -440,6 +477,7 @@ export function validateDesignHandoff(
   }
   validateMetadata(handoff.metadata, errors);
   validateEditableSource(handoff.editable_source, errors);
+  validatePackageRefs(handoff, errors);
   validateVisuals(handoff, errors);
   validateResponsiveAndComponents(handoff, errors);
   validateCrossRepositoryReferences(handoff, repositoryRevisions, errors);

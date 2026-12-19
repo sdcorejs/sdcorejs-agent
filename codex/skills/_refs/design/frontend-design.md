@@ -285,5 +285,13 @@ components. When codebase evidence exists, name the exact reuse candidate/path.
 When it does not, use `candidate` or `unknown`; do not invent a folder, provider,
 service, declaration, route registration, or public export.
 
+When the screen comes from the design library, also emit its editable handoff
+package with `buildHandoffPackage` (see
+[visual-library/README.md](visual-library/README.md#design-templates-themes-and-handoff)):
+`preview.html` beside the other wireframes, plus `design.json`, DTCG
+`tokens.json`, `tokens.css`, `component-map.json` and `states.json` in
+`.sdcorejs/design/packages/<feature>/<screen>/`. The component map lists
+candidates until the installed library confirms them.
+
 PNG previews are optional evidence. Editable specs and wireframes remain the
 source of truth.

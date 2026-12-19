@@ -1,0 +1,1210 @@
+{
+  "id": "pack-hrm",
+  "kind": "content-pack",
+  "domain": "hrm",
+  "screens": [
+    {
+      "id": "hrm-onboarding",
+      "template": "op-workflow",
+      "variant": "checklist",
+      "content": {
+        "regions": {
+          "appbar": {
+            "brand": "Fernhill",
+            "workspace": "People operations",
+            "search_scope": "Search people, tasks and policies",
+            "alerts": "2",
+            "user": "Grace Adeyemi",
+            "role": "HR business partner"
+          },
+          "header": {
+            "breadcrumb": [
+              "People",
+              "Onboarding",
+              "Jonah Whitaker"
+            ],
+            "title": "Onboarding: Jonah Whitaker",
+            "status": {
+              "text": "On track",
+              "tone": "success"
+            },
+            "context": "EMP-1042 · Field technician · Starts Monday 4 Jan 2027 · Manager Amara Nwosu",
+            "actions": [
+              {
+                "label": "Message new hire",
+                "kind": "secondary"
+              }
+            ],
+            "updated": "Last synced 11:50, 25 minutes ago."
+          },
+          "stages": {
+            "title": "Onboarding steps",
+            "progress": "3 of 6 completed",
+            "stages": [
+              {
+                "name": "Offer accepted",
+                "status": "done",
+                "owner": "Grace Adeyemi",
+                "date": "2 Dec"
+              },
+              {
+                "name": "Contract signed",
+                "status": "done",
+                "owner": "Jonah Whitaker",
+                "date": "5 Dec"
+              },
+              {
+                "name": "Background check",
+                "status": "done",
+                "owner": "Clearway Screening",
+                "date": "11 Dec"
+              },
+              {
+                "name": "Equipment and accounts",
+                "status": "current",
+                "owner": "IT service desk",
+                "date": "Due 30 Dec",
+                "note": "Laptop ordered 16 Dec. Field app account, fuel card and safety boots (HRT-324) still pending."
+              },
+              {
+                "name": "First-day plan",
+                "status": "upcoming",
+                "owner": "Amara Nwosu",
+                "date": "Due 31 Dec"
+              },
+              {
+                "name": "Probation review",
+                "status": "upcoming",
+                "owner": "Amara Nwosu",
+                "date": "2 Apr 2027"
+              }
+            ],
+            "sla": "Equipment must be ready two working days before the start date.",
+            "actions": [
+              {
+                "label": "Reassign step",
+                "kind": "secondary"
+              },
+              {
+                "label": "Mark step complete",
+                "kind": "primary"
+              }
+            ]
+          },
+          "activity": {
+            "title": "Activity",
+            "events": [
+              {
+                "time": "2026-12-16T13:20",
+                "time_text": "16 Dec, 13:20",
+                "title": "Laptop ordered",
+                "actor": "Noah Lindberg",
+                "body": "Rugged field laptop. Delivery expected 28 Dec.",
+                "tone": "info"
+              },
+              {
+                "time": "2026-12-11T09:45",
+                "time_text": "11 Dec, 09:45",
+                "title": "Background check cleared",
+                "actor": "Grace Adeyemi",
+                "tone": "success"
+              },
+              {
+                "time": "2026-12-05T17:02",
+                "time_text": "5 Dec, 17:02",
+                "title": "Contract signed",
+                "actor": "Jonah Whitaker",
+                "tone": "success"
+              },
+              {
+                "time": "2026-12-02T11:30",
+                "time_text": "2 Dec, 11:30",
+                "title": "Offer accepted",
+                "actor": "Jonah Whitaker",
+                "body": "Start date agreed for Monday 4 Jan 2027.",
+                "tone": "success"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "hrm-tasks",
+      "template": "op-tasks",
+      "variant": "grouped",
+      "content": {
+        "regions": {
+          "appbar": {
+            "brand": "Fernhill",
+            "workspace": "People operations",
+            "search_scope": "Search people, tasks and policies",
+            "alerts": "2",
+            "user": "Grace Adeyemi",
+            "role": "HR business partner"
+          },
+          "nav": {
+            "title": "People operations",
+            "items": [
+              {
+                "label": "People",
+                "icon": "people"
+              },
+              {
+                "label": "Onboarding",
+                "icon": "workflow"
+              },
+              {
+                "label": "Tasks",
+                "icon": "tasks",
+                "count": "9",
+                "active": true
+              },
+              {
+                "label": "Leave calendar",
+                "icon": "calendar"
+              },
+              {
+                "label": "Roles and access",
+                "icon": "shield"
+              },
+              {
+                "label": "Reports",
+                "icon": "reports"
+              }
+            ],
+            "secondary": [
+              {
+                "label": "Settings",
+                "icon": "settings"
+              }
+            ]
+          },
+          "header": {
+            "breadcrumb": [
+              "People",
+              "Tasks"
+            ],
+            "title": "HR tasks",
+            "context": "9 open · 2 overdue",
+            "actions": [
+              {
+                "label": "New task",
+                "kind": "primary",
+                "restricted": true
+              }
+            ],
+            "updated": "Last synced 11:50, 25 minutes ago."
+          },
+          "filters": {
+            "search": {},
+            "filters": [
+              {
+                "label": "My team",
+                "active": true
+              },
+              {
+                "label": "Assigned to me"
+              },
+              {
+                "label": "Onboarding"
+              },
+              {
+                "label": "Leave and absence"
+              }
+            ]
+          },
+          "summary": {
+            "title": "Task summary",
+            "items": [
+              {
+                "label": "Open tasks",
+                "value": "9"
+              },
+              {
+                "label": "Overdue",
+                "value": "2",
+                "note": "Oldest 3 days",
+                "tone": "danger"
+              },
+              {
+                "label": "Due in 7 days",
+                "value": "4"
+              },
+              {
+                "label": "Completed in December",
+                "value": "21",
+                "note": "5 more than November"
+              }
+            ]
+          },
+          "tasks": {
+            "bulk_actions": [
+              {
+                "label": "Complete",
+                "kind": "primary"
+              },
+              {
+                "label": "Reassign",
+                "kind": "secondary"
+              }
+            ],
+            "groups": [
+              {
+                "title": "Overdue",
+                "items": [
+                  {
+                    "code": "HRT-311",
+                    "title": "Collect signed policy acknowledgement",
+                    "related": "Felix Brandt · EMP-0877",
+                    "assignee": "Grace Adeyemi",
+                    "due": "15 Dec",
+                    "priority": {
+                      "text": "High",
+                      "tone": "warning"
+                    },
+                    "due_tone": "danger"
+                  },
+                  {
+                    "code": "HRT-308",
+                    "title": "Update emergency contacts",
+                    "related": "Rahul Iyer · EMP-1011",
+                    "assignee": "Tomas Reyes",
+                    "due": "16 Dec",
+                    "priority": {
+                      "text": "Normal",
+                      "tone": "neutral"
+                    },
+                    "due_tone": "danger"
+                  }
+                ]
+              },
+              {
+                "title": "Due in the next 7 days",
+                "items": [
+                  {
+                    "code": "HRT-318",
+                    "title": "Approve December overtime for the warehouse team",
+                    "related": "Warehouse B · 14 employees",
+                    "assignee": "Grace Adeyemi",
+                    "due": "18 Dec",
+                    "priority": {
+                      "text": "High",
+                      "tone": "warning"
+                    }
+                  },
+                  {
+                    "code": "HRT-320",
+                    "title": "Confirm parental leave dates",
+                    "related": "Rahul Iyer · EMP-1011",
+                    "assignee": "Grace Adeyemi",
+                    "due": "21 Dec",
+                    "priority": {
+                      "text": "Normal",
+                      "tone": "neutral"
+                    },
+                    "checked": true
+                  },
+                  {
+                    "code": "HRT-322",
+                    "title": "Schedule exit interview",
+                    "related": "Chloe Martin · EMP-0990",
+                    "assignee": "Ingrid Holm",
+                    "due": "22 Dec",
+                    "priority": {
+                      "text": "Normal",
+                      "tone": "neutral"
+                    },
+                    "checked": true
+                  },
+                  {
+                    "code": "HRT-324",
+                    "title": "Order safety boots for new hire",
+                    "related": "Jonah Whitaker · EMP-1042",
+                    "assignee": "Tomas Reyes",
+                    "due": "23 Dec",
+                    "priority": {
+                      "text": "Low",
+                      "tone": "neutral"
+                    }
+                  }
+                ]
+              },
+              {
+                "title": "Later",
+                "items": [
+                  {
+                    "code": "HRT-327",
+                    "title": "Plan the first-day welcome",
+                    "related": "Jonah Whitaker · EMP-1042",
+                    "assignee": "Grace Adeyemi",
+                    "due": "31 Dec",
+                    "priority": {
+                      "text": "Normal",
+                      "tone": "neutral"
+                    }
+                  },
+                  {
+                    "code": "HRT-330",
+                    "title": "Close out the leaver checklist",
+                    "related": "Chloe Martin · EMP-0990",
+                    "assignee": "Ingrid Holm",
+                    "due": "31 Dec",
+                    "priority": {
+                      "text": "Normal",
+                      "tone": "neutral"
+                    }
+                  },
+                  {
+                    "code": "HRT-326",
+                    "title": "Prepare probation review",
+                    "related": "Sofia Marchetti · EMP-0954",
+                    "assignee": "Grace Adeyemi",
+                    "due": "6 Jan 2027",
+                    "priority": {
+                      "text": "Low",
+                      "tone": "neutral"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "hrm-leave-calendar",
+      "template": "op-calendar",
+      "variant": "month",
+      "content": {
+        "regions": {
+          "appbar": {
+            "brand": "Fernhill",
+            "workspace": "People operations",
+            "search_scope": "Search people, tasks and policies",
+            "alerts": "2",
+            "user": "Grace Adeyemi",
+            "role": "HR business partner"
+          },
+          "nav": {
+            "title": "People operations",
+            "items": [
+              {
+                "label": "People",
+                "icon": "people"
+              },
+              {
+                "label": "Onboarding",
+                "icon": "workflow"
+              },
+              {
+                "label": "Tasks",
+                "icon": "tasks",
+                "count": "9"
+              },
+              {
+                "label": "Leave calendar",
+                "icon": "calendar",
+                "active": true
+              },
+              {
+                "label": "Roles and access",
+                "icon": "shield"
+              },
+              {
+                "label": "Reports",
+                "icon": "reports"
+              }
+            ],
+            "secondary": [
+              {
+                "label": "Settings",
+                "icon": "settings"
+              }
+            ]
+          },
+          "header": {
+            "breadcrumb": [
+              "People",
+              "Leave calendar"
+            ],
+            "title": "Leave calendar",
+            "context": "Operations team · 14 people",
+            "actions": [
+              {
+                "label": "Export",
+                "kind": "secondary"
+              },
+              {
+                "label": "Request leave",
+                "kind": "primary",
+                "restricted": true
+              }
+            ],
+            "updated": "Last synced 11:50, 25 minutes ago."
+          },
+          "toolbar": {
+            "period": {
+              "text": "December 2026"
+            },
+            "views": [
+              {
+                "label": "Month",
+                "active": true
+              },
+              {
+                "label": "Week"
+              },
+              {
+                "label": "Agenda"
+              }
+            ],
+            "filters": [
+              {
+                "label": "Operations team",
+                "active": true
+              },
+              {
+                "label": "Approved only"
+              }
+            ]
+          },
+          "calendar": {
+            "title": "Leave in December 2026",
+            "weekdays": [
+              {
+                "short": "Mon",
+                "long": "Monday"
+              },
+              {
+                "short": "Tue",
+                "long": "Tuesday"
+              },
+              {
+                "short": "Wed",
+                "long": "Wednesday"
+              },
+              {
+                "short": "Thu",
+                "long": "Thursday"
+              },
+              {
+                "short": "Fri",
+                "long": "Friday"
+              },
+              {
+                "short": "Sat",
+                "long": "Saturday"
+              },
+              {
+                "short": "Sun",
+                "long": "Sunday"
+              }
+            ],
+            "legend": [
+              {
+                "text": "Planned leave",
+                "tone": "info"
+              },
+              {
+                "text": "Sick leave",
+                "tone": "warning"
+              },
+              {
+                "text": "Training",
+                "tone": "success"
+              },
+              {
+                "text": "Public holiday",
+                "tone": "neutral"
+              }
+            ],
+            "weeks": [
+              [
+                {
+                  "day": "30",
+                  "date": "2026-11-30",
+                  "outside": true
+                },
+                {
+                  "day": "1",
+                  "date": "2026-12-01"
+                },
+                {
+                  "day": "2",
+                  "date": "2026-12-02"
+                },
+                {
+                  "day": "3",
+                  "date": "2026-12-03"
+                },
+                {
+                  "day": "4",
+                  "date": "2026-12-04"
+                },
+                {
+                  "day": "5",
+                  "date": "2026-12-05"
+                },
+                {
+                  "day": "6",
+                  "date": "2026-12-06"
+                }
+              ],
+              [
+                {
+                  "day": "7",
+                  "date": "2026-12-07"
+                },
+                {
+                  "day": "8",
+                  "date": "2026-12-08"
+                },
+                {
+                  "day": "9",
+                  "date": "2026-12-09",
+                  "events": [
+                    {
+                      "title": "Sofia Marchetti · Payroll training",
+                      "tone": "success"
+                    }
+                  ]
+                },
+                {
+                  "day": "10",
+                  "date": "2026-12-10"
+                },
+                {
+                  "day": "11",
+                  "date": "2026-12-11"
+                },
+                {
+                  "day": "12",
+                  "date": "2026-12-12"
+                },
+                {
+                  "day": "13",
+                  "date": "2026-12-13"
+                }
+              ],
+              [
+                {
+                  "day": "14",
+                  "date": "2026-12-14"
+                },
+                {
+                  "day": "15",
+                  "date": "2026-12-15",
+                  "events": [
+                    {
+                      "title": "Felix Brandt · Sick leave",
+                      "tone": "warning"
+                    }
+                  ]
+                },
+                {
+                  "day": "16",
+                  "date": "2026-12-16",
+                  "events": [
+                    {
+                      "title": "Felix Brandt · Sick leave",
+                      "tone": "warning"
+                    }
+                  ]
+                },
+                {
+                  "day": "17",
+                  "date": "2026-12-17"
+                },
+                {
+                  "day": "18",
+                  "date": "2026-12-18",
+                  "today": true,
+                  "events": [
+                    {
+                      "title": "Daniel Osei · Annual leave",
+                      "tone": "info"
+                    }
+                  ]
+                },
+                {
+                  "day": "19",
+                  "date": "2026-12-19"
+                },
+                {
+                  "day": "20",
+                  "date": "2026-12-20"
+                }
+              ],
+              [
+                {
+                  "day": "21",
+                  "date": "2026-12-21",
+                  "events": [
+                    {
+                      "title": "Amara Nwosu · Annual leave",
+                      "tone": "info"
+                    }
+                  ]
+                },
+                {
+                  "day": "22",
+                  "date": "2026-12-22",
+                  "events": [
+                    {
+                      "title": "Amara Nwosu · Annual leave",
+                      "tone": "info"
+                    }
+                  ]
+                },
+                {
+                  "day": "23",
+                  "date": "2026-12-23",
+                  "events": [
+                    {
+                      "title": "Amara Nwosu · Annual leave",
+                      "tone": "info"
+                    },
+                    {
+                      "title": "Daniel Osei · Annual leave",
+                      "tone": "info"
+                    },
+                    {
+                      "title": "Felix Brandt · Annual leave",
+                      "tone": "info"
+                    },
+                    {
+                      "title": "Tomas Reyes · Annual leave",
+                      "tone": "info"
+                    }
+                  ]
+                },
+                {
+                  "day": "24",
+                  "date": "2026-12-24",
+                  "events": [
+                    {
+                      "title": "Amara Nwosu · Annual leave",
+                      "tone": "info"
+                    }
+                  ]
+                },
+                {
+                  "day": "25",
+                  "date": "2026-12-25",
+                  "events": [
+                    {
+                      "title": "Christmas Day",
+                      "tone": "neutral"
+                    }
+                  ]
+                },
+                {
+                  "day": "26",
+                  "date": "2026-12-26"
+                },
+                {
+                  "day": "27",
+                  "date": "2026-12-27"
+                }
+              ],
+              [
+                {
+                  "day": "28",
+                  "date": "2026-12-28",
+                  "events": [
+                    {
+                      "title": "Boxing Day, substitute",
+                      "tone": "neutral"
+                    },
+                    {
+                      "title": "Rahul Iyer · Parental leave",
+                      "tone": "info"
+                    }
+                  ]
+                },
+                {
+                  "day": "29",
+                  "date": "2026-12-29",
+                  "events": [
+                    {
+                      "title": "Rahul Iyer · Parental leave",
+                      "tone": "info"
+                    }
+                  ]
+                },
+                {
+                  "day": "30",
+                  "date": "2026-12-30",
+                  "events": [
+                    {
+                      "title": "Rahul Iyer · Parental leave",
+                      "tone": "info"
+                    },
+                    {
+                      "title": "Chloe Martin · Annual leave",
+                      "tone": "info"
+                    }
+                  ]
+                },
+                {
+                  "day": "31",
+                  "date": "2026-12-31",
+                  "events": [
+                    {
+                      "title": "Rahul Iyer · Parental leave",
+                      "tone": "info"
+                    }
+                  ]
+                },
+                {
+                  "day": "1",
+                  "date": "2027-01-01",
+                  "outside": true,
+                  "events": [
+                    {
+                      "title": "New Year's Day",
+                      "tone": "neutral"
+                    }
+                  ]
+                },
+                {
+                  "day": "2",
+                  "date": "2027-01-02",
+                  "outside": true
+                },
+                {
+                  "day": "3",
+                  "date": "2027-01-03",
+                  "outside": true
+                }
+              ]
+            ]
+          },
+          "upcoming": {
+            "title": "Coming up",
+            "days": [
+              {
+                "label": "Monday 21 Dec",
+                "date": "2026-12-21",
+                "events": [
+                  {
+                    "start": "All day",
+                    "title": "Amara Nwosu",
+                    "meta": "Annual leave, 21 to 24 Dec",
+                    "status": {
+                      "text": "Approved",
+                      "tone": "success"
+                    }
+                  }
+                ]
+              },
+              {
+                "label": "Wednesday 23 Dec",
+                "date": "2026-12-23",
+                "events": [
+                  {
+                    "start": "All day",
+                    "title": "Felix Brandt",
+                    "meta": "Annual leave",
+                    "status": {
+                      "text": "Pending",
+                      "tone": "warning"
+                    }
+                  },
+                  {
+                    "start": "All day",
+                    "title": "Tomas Reyes",
+                    "meta": "Annual leave",
+                    "status": {
+                      "text": "Approved",
+                      "tone": "success"
+                    }
+                  }
+                ]
+              },
+              {
+                "label": "Friday 25 Dec",
+                "date": "2026-12-25",
+                "events": [
+                  {
+                    "start": "All day",
+                    "title": "Christmas Day",
+                    "meta": "Public holiday"
+                  }
+                ]
+              },
+              {
+                "label": "Monday 28 Dec",
+                "date": "2026-12-28",
+                "events": [
+                  {
+                    "start": "All day",
+                    "title": "Rahul Iyer",
+                    "meta": "Parental leave until 26 Mar 2027",
+                    "status": {
+                      "text": "Dates to confirm",
+                      "tone": "warning"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "hrm-access-matrix",
+      "template": "op-permissions",
+      "variant": "matrix",
+      "content": {
+        "regions": {
+          "appbar": {
+            "brand": "Fernhill",
+            "workspace": "People operations",
+            "search_scope": "Search people, tasks and policies",
+            "alerts": "2",
+            "user": "Grace Adeyemi",
+            "role": "HR business partner"
+          },
+          "nav": {
+            "title": "People operations",
+            "items": [
+              {
+                "label": "People",
+                "icon": "people"
+              },
+              {
+                "label": "Onboarding",
+                "icon": "workflow"
+              },
+              {
+                "label": "Tasks",
+                "icon": "tasks",
+                "count": "9"
+              },
+              {
+                "label": "Leave calendar",
+                "icon": "calendar"
+              },
+              {
+                "label": "Roles and access",
+                "icon": "shield",
+                "active": true
+              },
+              {
+                "label": "Reports",
+                "icon": "reports"
+              }
+            ],
+            "secondary": [
+              {
+                "label": "Settings",
+                "icon": "settings"
+              }
+            ]
+          },
+          "header": {
+            "breadcrumb": [
+              "Settings",
+              "Roles and access"
+            ],
+            "title": "HR roles and access",
+            "context": "5 roles · 3 permission areas",
+            "actions": [
+              {
+                "label": "New role",
+                "kind": "primary",
+                "restricted": true
+              }
+            ],
+            "updated": "Last synced 11:50, 25 minutes ago."
+          },
+          "filters": {
+            "search": {},
+            "filters": [
+              {
+                "label": "All areas",
+                "active": true
+              },
+              {
+                "label": "Employee records"
+              },
+              {
+                "label": "Pay"
+              },
+              {
+                "label": "Leave"
+              }
+            ]
+          },
+          "matrix": {
+            "title": "Permissions by role",
+            "roles": [
+              {
+                "name": "HR admin",
+                "meta": "2 people"
+              },
+              {
+                "name": "HR business partner",
+                "meta": "4 people"
+              },
+              {
+                "name": "People manager",
+                "meta": "31 people"
+              },
+              {
+                "name": "Payroll specialist",
+                "meta": "2 people"
+              },
+              {
+                "name": "Employee",
+                "meta": "412 people"
+              }
+            ],
+            "groups": [
+              {
+                "name": "Employee records",
+                "permissions": [
+                  {
+                    "name": "View employee profiles",
+                    "cells": [
+                      true,
+                      true,
+                      "Own team",
+                      true,
+                      "Own profile"
+                    ]
+                  },
+                  {
+                    "name": "Edit employee profiles",
+                    "cells": [
+                      true,
+                      true,
+                      false,
+                      false,
+                      false
+                    ]
+                  },
+                  {
+                    "name": "View emergency contacts",
+                    "cells": [
+                      true,
+                      true,
+                      "Own team",
+                      false,
+                      "Own profile"
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "Pay",
+                "permissions": [
+                  {
+                    "name": "View salary data",
+                    "cells": [
+                      true,
+                      false,
+                      false,
+                      true,
+                      "Own pay"
+                    ]
+                  },
+                  {
+                    "name": "Export pay reports",
+                    "description": "Includes salary columns",
+                    "cells": [
+                      true,
+                      true,
+                      false,
+                      true,
+                      false
+                    ],
+                    "changed": [
+                      1
+                    ],
+                    "error": "HR business partner needs View salary data to export pay reports."
+                  },
+                  {
+                    "name": "Run payroll",
+                    "cells": [
+                      false,
+                      false,
+                      false,
+                      true,
+                      false
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "Leave",
+                "permissions": [
+                  {
+                    "name": "Approve leave",
+                    "cells": [
+                      true,
+                      true,
+                      "Own team",
+                      false,
+                      false
+                    ],
+                    "changed": [
+                      2
+                    ]
+                  },
+                  {
+                    "name": "View leave calendar",
+                    "cells": [
+                      true,
+                      true,
+                      "Own team",
+                      false,
+                      "Own team"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "actions": [
+              {
+                "label": "Discard",
+                "kind": "ghost"
+              },
+              {
+                "label": "Save changes",
+                "kind": "primary"
+              }
+            ],
+            "saving": "Saving permissions…",
+            "read_only_note": "View only. Ask an HR admin to change role permissions.",
+            "conflict": {
+              "message": "Ingrid Holm saved changes to People manager at 11:48.",
+              "fields": [
+                {
+                  "label": "People manager: Approve leave",
+                  "yours": "Own team",
+                  "current": "Own team and delegated teams"
+                }
+              ],
+              "actions": [
+                {
+                  "label": "Load their version",
+                  "kind": "primary"
+                },
+                {
+                  "label": "Keep my changes",
+                  "kind": "secondary"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "hrm-employee",
+      "template": "op-detail",
+      "variant": "tabs",
+      "content": {
+        "pattern": {
+          "brand": "Fernhill",
+          "title": "Employee EMP-0918",
+          "subtitle": "Amara Nwosu · Service team lead · Operations",
+          "primary_action": "Update employee",
+          "navigation": [
+            "People",
+            "Onboarding",
+            "Tasks",
+            "Leave calendar"
+          ],
+          "navigation_icons": [
+            "people",
+            "overview",
+            "reports",
+            "calendar"
+          ],
+          "navigation_current": 0,
+          "fields": [
+            "Employee",
+            "Name",
+            "Job title",
+            "Team",
+            "Manager",
+            "Start date"
+          ],
+          "columns": [
+            "Employee",
+            "Name",
+            "Job title",
+            "Team",
+            "Manager",
+            "Start date"
+          ],
+          "column_roles": [
+            "id",
+            "text",
+            "text",
+            "text",
+            "person",
+            "date"
+          ],
+          "rows": [
+            [
+              "EMP-0918",
+              "Amara Nwosu",
+              "Service team lead",
+              "Operations",
+              "Helen Park",
+              "3 Mar 2021"
+            ]
+          ],
+          "tabs": [
+            "Overview",
+            "Leave",
+            "Documents"
+          ],
+          "steps": [
+            "Details",
+            "Team",
+            "Confirm"
+          ],
+          "sections": [
+            {
+              "title": "Role",
+              "body": "Leads 9 field technicians and onboards Jonah Whitaker in January."
+            },
+            {
+              "title": "Upcoming leave",
+              "body": "Annual leave 21 to 24 Dec 2026, approved by Helen Park."
+            },
+            {
+              "title": "Documents",
+              "body": "Employment contract and 2026 objectives are on file."
+            }
+          ],
+          "metrics": [
+            {
+              "label": "Annual leave left",
+              "value": "4 days",
+              "period": "Of 25 days in 2026"
+            },
+            {
+              "label": "Direct reports",
+              "value": "9",
+              "period": "Field service team"
+            },
+            {
+              "label": "Open onboarding tasks",
+              "value": "2",
+              "period": "For Jonah Whitaker"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

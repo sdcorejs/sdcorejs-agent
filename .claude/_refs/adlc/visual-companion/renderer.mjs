@@ -1,4 +1,6 @@
 import { renderPattern } from '../../design/visual-library/render-pattern.mjs';
+import { PATTERN_STYLES } from '../../design/visual-library/styles.mjs';
+import { renderDesignFragment } from '../../design/visual-library/render-template.mjs';
 
 /**
  * Visual Companion renderer.
@@ -19,6 +21,27 @@ import {
   isMultiSelect,
   validateInlineSvg,
 } from './screen.mjs';
+
+/** Pattern and design previews hold their own controls, so they render beside the option button, not inside it. */
+const LIVE_PREVIEW_KINDS = new Set(['pattern', 'design']);
+const livePreview = (option) => LIVE_PREVIEW_KINDS.has(option.preview?.kind);
+
+/** Scope id for a design option fragment (PC-012): stable per option position. */
+export const designScope = (index) => `vc-option-${index + 1}`;
+
+/**
+ * Template styles shared by every design option on a screen, inlined once in the page head.
+ * Scoped theme variables stay with each option.
+ */
+export function screenDesignStyles(screen) {
+  const shared = new Set();
+  screen.options.forEach((option, index) => {
+    if (option.preview?.kind !== 'design') return;
+    const { shared_css: css } = renderDesignFragment(option.preview.design, { scope: designScope(index) });
+    if (css !== PATTERN_STYLES) shared.add(css);
+  });
+  return [...shared].join('');
+}
 
 export const DEFAULT_MESSAGES = Object.freeze({
   criteria: 'Criteria',
@@ -170,7 +193,7 @@ function renderTablePreview(preview) {
  * route. The static surface passes `null`, which downgrades an image preview to
  * its accessible caption rather than emitting a link the file cannot resolve.
  */
-export function renderPreview(option, { assetUrl = null, messages = DEFAULT_MESSAGES } = {}) {
+export function renderPreview(option, { assetUrl = null, messages = DEFAULT_MESSAGES, scope = designScope(0) } = {}) {
   if (!hasRenderablePreview(option)) {
     return (
       `<span class="vc-asset" data-preview-asset="${escapeHtml(option.preview_asset)}">` +
@@ -183,6 +206,11 @@ export function renderPreview(option, { assetUrl = null, messages = DEFAULT_MESS
     : '';
 
   let body;
+  if (preview.kind === 'design') {
+    // Static, scoped and script-free: the theme variables live under [data-vc-option] (PC-012).
+    const fragment = renderDesignFragment(preview.design, { scope });
+    return `<figure class="vc-preview" data-preview-kind="design" data-vc-option="${scope}">${fragment.css ? `<style>${fragment.css}</style>` : ''}${fragment.html}${caption}</figure>`;
+  }
   if (preview.kind === 'pattern') body = renderPattern(preview);
   else if (preview.kind === 'wireframe') body = renderWireframePreview(preview);
   else if (preview.kind === 'flow') body = renderFlowPreview(preview);
@@ -206,18 +234,18 @@ export function renderOption(option, index, screen, { assetUrl = null, messages 
   const role = multiple ? 'checkbox' : 'radio';
   const recommended = screen.recommendation === option.id;
   return (
-    '<li role="none"' + (option.preview?.kind === 'pattern' ? ` class="vc-pattern-option${thumbnail?' vc-thumbnail-option':''}"` : '') + '><button type="button" class="vc-option" ' +
+    '<li role="none"' + (livePreview(option) ? ` class="vc-pattern-option${thumbnail?' vc-thumbnail-option':''}"` : '') + '><button type="button" class="vc-option" ' +
     `role="${role}" aria-checked="false" ` +
     `aria-label="${escapeHtml(messages.option)} ${index + 1}: ${escapeHtml(option.label)}" ` +
     `data-option-id="${escapeHtml(option.id)}"${recommended ? ' data-recommended="true"' : ''}>` +
     `<span class="vc-number" aria-hidden="true">${index + 1}</span>` +
-    `<span class="vc-label">${escapeHtml(option.label)}${recommended && option.preview?.kind === 'pattern' ? `<span class="vc-recommended">${escapeHtml(messages.recommendation)}</span>` : ''}</span>` +
+    `<span class="vc-label">${escapeHtml(option.label)}${recommended && livePreview(option) ? `<span class="vc-recommended">${escapeHtml(messages.recommendation)}</span>` : ''}</span>` +
     `<span class="vc-summary">${escapeHtml(option.summary)}</span>` +
     (thumbnail?`<img class="vc-thumbnail" src="${escapeHtml(thumbnail.data_url)}" alt="${escapeHtml(messages.preview_label+': '+option.label)}" width="${thumbnail.width}" height="${thumbnail.height}" decoding="async">`:'') +
-    (option.preview?.kind === 'pattern' ? '' : renderPreview(option, { assetUrl, messages })) +
+    (livePreview(option) ? '' : renderPreview(option, { assetUrl, messages })) +
     `<span class="vc-detail"><strong>${escapeHtml(messages.best_when)}:</strong> ${escapeHtml(option.best_when)}</span>` +
     `<span class="vc-detail"><strong>${escapeHtml(messages.tradeoff)}:</strong> ${escapeHtml(option.tradeoff)}</span>` +
-    '</button>' + (option.preview?.kind === 'pattern' ? (thumbnail?`<details data-thumbnail-detail><summary>${escapeHtml(messages.preview_label)}: ${escapeHtml(option.label)}</summary>${renderPreview(option,{assetUrl,messages})}</details>`:renderPreview(option, { assetUrl, messages })) : '') + '</li>'
+    '</button>' + (livePreview(option) ? (thumbnail?`<details data-thumbnail-detail><summary>${escapeHtml(messages.preview_label)}: ${escapeHtml(option.label)}</summary>${renderPreview(option,{assetUrl,messages,scope:designScope(index)})}</details>`:renderPreview(option, { assetUrl, messages, scope: designScope(index) })) : '') + '</li>'
   );
 }
 
@@ -257,6 +285,10 @@ export function renderMarkdownFallback(screen, runtime = {}) {
 export function describePreview(option, messages = DEFAULT_MESSAGES) {
   if (!hasRenderablePreview(option)) return option.preview_asset;
   const preview = option.preview;
+  if (preview.kind === 'design') {
+    const { design } = preview;
+    return `${design.template.id}/${design.template.variant}: theme ${design.theme.id ?? 'inline'} (${design.mode}); ${design.state.base}${design.state.modifiers.length ? ` + ${design.state.modifiers.join(', ')}` : ''}; ${design.viewport}`;
+  }
   if (preview.kind === 'pattern') return `${preview.pattern_id}/${preview.variant}: ${preview.content.title}; ${preview.content.subtitle}; ${preview.content.columns.join(' | ')}; ${preview.viewport}; ${preview.state}`;
   if (preview.kind === 'wireframe') {
     return `${preview.caption ?? 'wireframe'}: ${preview.regions.map((region) => `${region.area}/${region.label}`).join(', ')}`;

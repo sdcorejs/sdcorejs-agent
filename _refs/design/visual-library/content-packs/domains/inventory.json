@@ -1,0 +1,834 @@
+{
+  "id": "pack-inventory",
+  "kind": "content-pack",
+  "domain": "inventory",
+  "screens": [
+    {
+      "id": "inv-pick-queue",
+      "template": "op-work-queue",
+      "variant": "table",
+      "content": {
+        "regions": {
+          "appbar": {
+            "brand": "Brookfield DC",
+            "workspace": "Warehouse operations",
+            "search_scope": "Search SKUs, orders and locations",
+            "alerts": "4",
+            "user": "Nadia Haddad",
+            "role": "Shift supervisor"
+          },
+          "nav": {
+            "title": "Warehouse operations",
+            "items": [
+              {
+                "label": "Pick queue",
+                "icon": "queue",
+                "count": "46",
+                "active": true
+              },
+              {
+                "label": "Dock schedule",
+                "icon": "calendar"
+              },
+              {
+                "label": "Stock",
+                "icon": "box"
+              },
+              {
+                "label": "Alerts",
+                "icon": "bell",
+                "count": "9"
+              },
+              {
+                "label": "Reports",
+                "icon": "reports"
+              }
+            ],
+            "secondary": [
+              {
+                "label": "Settings",
+                "icon": "settings"
+              }
+            ]
+          },
+          "header": {
+            "breadcrumb": [
+              "Outbound",
+              "Pick queue"
+            ],
+            "title": "Pick queue",
+            "context": "Day shift · Carrier cutoff 16:00",
+            "actions": [
+              {
+                "label": "Release next wave",
+                "kind": "primary",
+                "restricted": true
+              }
+            ],
+            "updated": "Last synced 13:32, 8 minutes ago."
+          },
+          "filters": {
+            "search": {},
+            "filters": [
+              {
+                "label": "All zones",
+                "active": true
+              },
+              {
+                "label": "Zone A ambient"
+              },
+              {
+                "label": "Zone B cold"
+              },
+              {
+                "label": "Zone C bulk"
+              }
+            ]
+          },
+          "summary": {
+            "title": "Shift summary",
+            "items": [
+              {
+                "label": "Open picks",
+                "value": "46"
+              },
+              {
+                "label": "Units to pick",
+                "value": "1,284",
+                "note": "Across 7 waves"
+              },
+              {
+                "label": "Late for cutoff",
+                "value": "3",
+                "note": "Wave 12",
+                "tone": "danger"
+              },
+              {
+                "label": "Pickers on shift",
+                "value": "9",
+                "note": "2 on break"
+              }
+            ]
+          },
+          "queue": {
+            "title": "Open picks",
+            "summary": "Sorted by cutoff",
+            "table": {
+              "caption": "Open pick tasks",
+              "columns": [
+                {
+                  "id": "pick",
+                  "label": "Pick",
+                  "role": "id"
+                },
+                {
+                  "id": "order",
+                  "label": "Order",
+                  "role": "id"
+                },
+                {
+                  "id": "zone",
+                  "label": "Zone"
+                },
+                {
+                  "id": "lines",
+                  "label": "Lines",
+                  "role": "number"
+                },
+                {
+                  "id": "units",
+                  "label": "Units",
+                  "role": "number"
+                },
+                {
+                  "id": "cutoff",
+                  "label": "Cutoff",
+                  "role": "date"
+                },
+                {
+                  "id": "picker",
+                  "label": "Picker",
+                  "role": "person"
+                },
+                {
+                  "id": "status",
+                  "label": "Status",
+                  "role": "status"
+                }
+              ],
+              "rows": [
+                [
+                  "PCK-55120",
+                  "SO-88341",
+                  "A ambient",
+                  6,
+                  48,
+                  "14:30",
+                  "Unassigned",
+                  {
+                    "text": "Late risk",
+                    "tone": "danger"
+                  }
+                ],
+                [
+                  "PCK-55121",
+                  "SO-88342",
+                  "B cold",
+                  3,
+                  22,
+                  "14:30",
+                  "Lucia Moreno",
+                  {
+                    "text": "Picking",
+                    "tone": "info"
+                  }
+                ],
+                [
+                  "PCK-55124",
+                  "SO-88345",
+                  "A ambient",
+                  12,
+                  140,
+                  "15:00",
+                  "Ben Okafor",
+                  {
+                    "text": "Picking",
+                    "tone": "info"
+                  }
+                ],
+                [
+                  "PCK-55125",
+                  "SO-88346",
+                  "C bulk",
+                  2,
+                  8,
+                  "15:00",
+                  "Unassigned",
+                  {
+                    "text": "Waiting",
+                    "tone": "neutral"
+                  }
+                ],
+                [
+                  "PCK-55127",
+                  "SO-88349",
+                  "A ambient",
+                  8,
+                  64,
+                  "15:30",
+                  "Unassigned",
+                  {
+                    "text": "Waiting",
+                    "tone": "neutral"
+                  }
+                ],
+                [
+                  "PCK-55128",
+                  "SO-88350",
+                  "B cold",
+                  5,
+                  30,
+                  "15:30",
+                  "Arjun Patel",
+                  {
+                    "text": "Short pick",
+                    "tone": "warning"
+                  }
+                ],
+                [
+                  "PCK-55130",
+                  "SO-88352",
+                  "C bulk",
+                  1,
+                  4,
+                  "16:00",
+                  "Unassigned",
+                  {
+                    "text": "Waiting",
+                    "tone": "neutral"
+                  }
+                ]
+              ],
+              "drill": {
+                "column": "pick",
+                "target": "pick"
+              },
+              "row_actions": [
+                {
+                  "label": "Assign"
+                }
+              ],
+              "sortable": {
+                "columns": [
+                  "cutoff",
+                  "units"
+                ],
+                "active": "cutoff",
+                "direction": "ascending"
+              },
+              "selectable": {
+                "selected": [
+                  0,
+                  3
+                ],
+                "bulk_actions": [
+                  {
+                    "label": "Assign picker",
+                    "kind": "primary"
+                  },
+                  {
+                    "label": "Move to next wave"
+                  }
+                ]
+              }
+            },
+            "pagination": {
+              "page": 1,
+              "pages": 7,
+              "total": 46
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "inv-stock-alerts",
+      "template": "op-notifications",
+      "variant": "digest",
+      "content": {
+        "regions": {
+          "appbar": {
+            "brand": "Brookfield DC",
+            "workspace": "Warehouse operations",
+            "search_scope": "Search SKUs, orders and locations",
+            "alerts": "4",
+            "user": "Nadia Haddad",
+            "role": "Shift supervisor"
+          },
+          "header": {
+            "breadcrumb": [
+              "Stock",
+              "Alerts"
+            ],
+            "title": "Stock alerts",
+            "context": "Digest for Friday 18 Dec · 9 open alerts, 4 new since 06:00",
+            "actions": [
+              {
+                "label": "Alert settings",
+                "kind": "secondary"
+              }
+            ],
+            "updated": "Last synced 13:32, 8 minutes ago."
+          },
+          "digest": {
+            "groups": [
+              {
+                "title": "Low stock",
+                "icon": "box",
+                "count": {
+                  "text": "3 items",
+                  "tone": "warning"
+                },
+                "summary": "Below reorder point. Two have no open purchase order.",
+                "action": {
+                  "label": "Review low stock",
+                  "kind": "secondary"
+                },
+                "items": [
+                  {
+                    "code": "SKU-20431",
+                    "title": "Nitrile gloves, size M, box of 100",
+                    "value": "140 boxes",
+                    "note": "Reorder point 400 · no open PO"
+                  },
+                  {
+                    "code": "SKU-30117",
+                    "title": "Thermal labels, 100 x 150 mm",
+                    "value": "9 rolls",
+                    "note": "Reorder point 40 · no open PO"
+                  },
+                  {
+                    "code": "SKU-18802",
+                    "title": "Stretch wrap, 500 mm",
+                    "value": "22 rolls",
+                    "note": "Reorder point 60 · PO due 21 Dec"
+                  }
+                ]
+              },
+              {
+                "title": "Expiring lots",
+                "icon": "clock",
+                "count": {
+                  "text": "2 lots",
+                  "tone": "warning"
+                },
+                "summary": "Expire within 30 days in Zone B cold.",
+                "action": {
+                  "label": "Plan markdowns",
+                  "kind": "secondary"
+                },
+                "items": [
+                  {
+                    "code": "LOT-7756",
+                    "title": "Fresh pasta, 1 kg",
+                    "value": "210 units",
+                    "note": "Expires 28 Dec 2026 · B-02-1"
+                  },
+                  {
+                    "code": "LOT-7741",
+                    "title": "Yogurt cultures, 2 kg",
+                    "value": "86 units",
+                    "note": "Expires 3 Jan 2027 · B-04-2"
+                  }
+                ]
+              },
+              {
+                "title": "Receiving exceptions",
+                "icon": "alert",
+                "count": {
+                  "text": "2 receipts",
+                  "tone": "danger"
+                },
+                "summary": "Received quantities differ from the shipping notice.",
+                "action": {
+                  "label": "Resolve exceptions",
+                  "kind": "secondary"
+                },
+                "items": [
+                  {
+                    "code": "INB-4416",
+                    "title": "Arlen Foods, 6 pallets",
+                    "value": "-18 cases",
+                    "note": "Dock 2 · received 10:15"
+                  },
+                  {
+                    "code": "INB-4421",
+                    "title": "Polar Freight, 4 pallets",
+                    "value": "+2 cases",
+                    "note": "Dock 4 · received 12:40"
+                  }
+                ]
+              },
+              {
+                "title": "Count variances",
+                "icon": "reports",
+                "count": {
+                  "text": "2 locations",
+                  "tone": "neutral"
+                },
+                "summary": "Cycle counts that differ by more than 2%.",
+                "action": {
+                  "label": "Recount",
+                  "kind": "secondary"
+                },
+                "items": [
+                  {
+                    "code": "SKU-11240",
+                    "title": "Paper towels, 6-pack",
+                    "value": "-12 packs",
+                    "note": "A-12-03 · counted by Ben Okafor"
+                  },
+                  {
+                    "code": "SKU-17763",
+                    "title": "Pallet labels, A5",
+                    "value": "+3 packs",
+                    "note": "A-03-02 · counted by Lucia Moreno"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "inv-dock-schedule",
+      "template": "op-calendar",
+      "variant": "week",
+      "content": {
+        "regions": {
+          "appbar": {
+            "brand": "Brookfield DC",
+            "workspace": "Warehouse operations",
+            "search_scope": "Search SKUs, orders and locations",
+            "alerts": "4",
+            "user": "Nadia Haddad",
+            "role": "Shift supervisor"
+          },
+          "nav": {
+            "title": "Warehouse operations",
+            "items": [
+              {
+                "label": "Pick queue",
+                "icon": "queue",
+                "count": "46"
+              },
+              {
+                "label": "Dock schedule",
+                "icon": "calendar",
+                "active": true
+              },
+              {
+                "label": "Stock",
+                "icon": "box"
+              },
+              {
+                "label": "Alerts",
+                "icon": "bell",
+                "count": "9"
+              },
+              {
+                "label": "Reports",
+                "icon": "reports"
+              }
+            ],
+            "secondary": [
+              {
+                "label": "Settings",
+                "icon": "settings"
+              }
+            ]
+          },
+          "header": {
+            "breadcrumb": [
+              "Inbound",
+              "Dock schedule"
+            ],
+            "title": "Dock schedule",
+            "context": "Docks 1 to 4 · 13 bookings this week",
+            "actions": [
+              {
+                "label": "Book appointment",
+                "kind": "primary",
+                "restricted": true
+              }
+            ],
+            "updated": "Last synced 13:32, 8 minutes ago."
+          },
+          "toolbar": {
+            "period": {
+              "text": "14 to 18 Dec 2026"
+            },
+            "views": [
+              {
+                "label": "Month"
+              },
+              {
+                "label": "Week",
+                "active": true
+              },
+              {
+                "label": "Agenda"
+              }
+            ],
+            "filters": [
+              {
+                "label": "All docks",
+                "active": true
+              },
+              {
+                "label": "Dock 1"
+              },
+              {
+                "label": "Dock 2"
+              },
+              {
+                "label": "Dock 3"
+              },
+              {
+                "label": "Dock 4"
+              }
+            ]
+          },
+          "calendar": {
+            "title": "Dock bookings, week of 14 Dec 2026",
+            "legend": [
+              {
+                "text": "Inbound",
+                "tone": "info"
+              },
+              {
+                "text": "Outbound",
+                "tone": "success"
+              },
+              {
+                "text": "Maintenance",
+                "tone": "warning"
+              }
+            ],
+            "hours": [
+              "07:00",
+              "08:00",
+              "09:00",
+              "10:00",
+              "11:00",
+              "12:00",
+              "13:00",
+              "14:00",
+              "15:00"
+            ],
+            "days": [
+              {
+                "label": "Mon 14",
+                "date": "2026-12-14",
+                "events": [
+                  {
+                    "start": "07:30",
+                    "end": "09:00",
+                    "title": "INB-4398 Arlen Foods",
+                    "meta": "Dock 2 · 6 pallets",
+                    "tone": "info"
+                  },
+                  {
+                    "start": "10:00",
+                    "end": "11:00",
+                    "title": "INB-4399 Meridian Paper",
+                    "meta": "Dock 1 · 3 pallets",
+                    "tone": "info"
+                  }
+                ]
+              },
+              {
+                "label": "Tue 15",
+                "date": "2026-12-15",
+                "events": [
+                  {
+                    "start": "08:00",
+                    "end": "09:30",
+                    "title": "INB-4402 Polar Freight",
+                    "meta": "Dock 4 · 4 pallets",
+                    "tone": "info"
+                  },
+                  {
+                    "start": "11:00",
+                    "end": "12:00",
+                    "title": "Dock 3 door seal repair",
+                    "meta": "Maintenance",
+                    "tone": "warning"
+                  },
+                  {
+                    "start": "14:00",
+                    "end": "15:00",
+                    "title": "INB-4405 Kestrel Plastics",
+                    "meta": "Dock 1 · 2 pallets",
+                    "tone": "info"
+                  }
+                ]
+              },
+              {
+                "label": "Wed 16",
+                "date": "2026-12-16",
+                "events": [
+                  {
+                    "start": "07:00",
+                    "end": "08:30",
+                    "title": "INB-4407 Arlen Foods",
+                    "meta": "Dock 2 · 5 pallets",
+                    "tone": "info"
+                  },
+                  {
+                    "start": "12:00",
+                    "end": "13:30",
+                    "title": "INB-4409 Northline Beverages",
+                    "meta": "Dock 1 · 8 pallets",
+                    "tone": "info"
+                  }
+                ]
+              },
+              {
+                "label": "Thu 17",
+                "date": "2026-12-17",
+                "events": [
+                  {
+                    "start": "09:00",
+                    "end": "10:00",
+                    "title": "INB-4411 Meridian Paper",
+                    "meta": "Dock 1 · 3 pallets",
+                    "tone": "info"
+                  },
+                  {
+                    "start": "13:00",
+                    "end": "15:00",
+                    "title": "INB-4413 Polar Freight",
+                    "meta": "Dock 4 · 10 pallets",
+                    "tone": "info"
+                  }
+                ]
+              },
+              {
+                "label": "Fri 18",
+                "date": "2026-12-18",
+                "today": true,
+                "events": [
+                  {
+                    "start": "09:00",
+                    "end": "10:30",
+                    "title": "INB-4416 Arlen Foods",
+                    "meta": "Dock 2 · 6 pallets",
+                    "tone": "info"
+                  },
+                  {
+                    "start": "09:30",
+                    "end": "10:30",
+                    "title": "INB-4419 Meridian Paper",
+                    "meta": "Dock 1 · 2 pallets",
+                    "tone": "info"
+                  },
+                  {
+                    "start": "12:00",
+                    "end": "13:00",
+                    "title": "INB-4421 Polar Freight",
+                    "meta": "Dock 4 · 4 pallets",
+                    "tone": "info"
+                  },
+                  {
+                    "start": "14:00",
+                    "end": "15:30",
+                    "title": "Carrier pickup, wave 12",
+                    "meta": "Dock 3 · outbound",
+                    "tone": "success"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "inv-stock-items",
+      "template": "op-list",
+      "variant": "standard",
+      "content": {
+        "pattern": {
+          "brand": "Brookfield DC",
+          "title": "Stock items",
+          "subtitle": "1,920 active SKUs · 3 below reorder point",
+          "primary_action": "Adjust stock",
+          "navigation": [
+            "Pick queue",
+            "Dock schedule",
+            "Stock",
+            "Alerts"
+          ],
+          "navigation_icons": [
+            "inbox",
+            "calendar",
+            "catalog",
+            "reports"
+          ],
+          "navigation_current": 2,
+          "columns": [
+            "SKU",
+            "Item",
+            "Location",
+            "On hand",
+            "Reorder point",
+            "Status"
+          ],
+          "column_roles": [
+            "id",
+            "text",
+            "text",
+            "number",
+            "number",
+            "status"
+          ],
+          "rows": [
+            [
+              "SKU-20431",
+              "Nitrile gloves, size M, box of 100",
+              "A-07-02",
+              "140",
+              "400",
+              "Below reorder"
+            ],
+            [
+              "SKU-30117",
+              "Thermal labels, 100 x 150 mm",
+              "A-03-01",
+              "9",
+              "40",
+              "Below reorder"
+            ],
+            [
+              "SKU-18802",
+              "Stretch wrap, 500 mm",
+              "C-01-04",
+              "22",
+              "60",
+              "Below reorder"
+            ],
+            [
+              "SKU-17763",
+              "Pallet labels, A5",
+              "A-03-02",
+              "64",
+              "50",
+              "Near reorder"
+            ],
+            [
+              "SKU-11240",
+              "Paper towels, 6-pack",
+              "A-12-03",
+              "318",
+              "150",
+              "In stock"
+            ],
+            [
+              "SKU-25508",
+              "Cold chain gel packs",
+              "B-01-05",
+              "1,240",
+              "600",
+              "In stock"
+            ]
+          ],
+          "status_tones": {
+            "Below reorder": "danger",
+            "Near reorder": "warning",
+            "In stock": "success"
+          },
+          "fields": [
+            "SKU",
+            "Item",
+            "Location",
+            "On hand",
+            "Reorder point",
+            "Status"
+          ],
+          "tabs": [
+            "Overview",
+            "Movements",
+            "Locations"
+          ],
+          "steps": [
+            "Item",
+            "Quantity",
+            "Confirm"
+          ],
+          "sections": [
+            {
+              "title": "Replenishment",
+              "body": "Purchasing reviews items below reorder point every morning at 08:00."
+            }
+          ],
+          "metrics": [
+            {
+              "label": "Active SKUs",
+              "value": "1,920"
+            },
+            {
+              "label": "Below reorder point",
+              "value": "3"
+            },
+            {
+              "label": "Stock value",
+              "value": "2.14 M USD"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

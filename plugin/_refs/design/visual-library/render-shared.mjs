@@ -73,13 +73,14 @@ const modifierAttr = (name, value) => {
 };
 
 /** A button. `when`/`unless` take modifier ids; `data` adds escaped data-* attributes. */
-export function button(text, { kind = 'secondary', disabled = false, aria_label, when, unless, data = {} } = {}) {
+export function button(text, { kind = 'secondary', type = 'button', disabled = false, aria_label, when, unless, data = {} } = {}) {
   if (!isText(text, 120)) fail('Button needs a label');
   if (!BUTTON_KINDS.includes(kind)) fail(`Unknown button kind: ${kind}`);
+  if (type !== 'button' && type !== 'submit') fail(`Unknown button type: ${type}`);
   if (aria_label !== undefined && !isText(aria_label, 200)) fail('Invalid button aria_label');
   if (!isObject(data) || !Object.entries(data).every(([k, v]) => /^[a-z][a-z0-9-]{0,31}$/.test(k) && (typeof v === 'string' || typeof v === 'number'))) fail('Invalid button data');
   const attrs = Object.entries(data).map(([k, v]) => ` data-${k}="${e(v)}"`).join('');
-  return `<button type="button" class="pp-btn" data-kind="${kind}"${disabled ? ' disabled' : ''}${aria_label ? ` aria-label="${e(aria_label)}"` : ''}${modifierAttr('when', when)}${modifierAttr('unless', unless)}${attrs}>${e(text)}</button>`;
+  return `<button type="${type}" class="pp-btn" data-kind="${kind}"${disabled ? ' disabled' : ''}${aria_label ? ` aria-label="${e(aria_label)}"` : ''}${modifierAttr('when', when)}${modifierAttr('unless', unless)}${attrs}>${e(text)}</button>`;
 }
 
 /** A status tag. The text carries the meaning; tone only reinforces it. */
@@ -113,7 +114,7 @@ export function filterBar({ id, search, filters = [], actions } = {}, labels = {
   const searchLabel = label(labels, 'filter_search');
   const parts = [];
   if (search && searchLabel) {
-    parts.push(`<div class="pp-filter-search" role="search"><label class="pp-sr-only" for="${id}-search">${e(searchLabel)}</label><input class="pp-input" id="${id}-search" type="search" value="${e(search.value ?? '')}"></div>`);
+    parts.push(`<div class="pp-filter-search" role="search" aria-label="${e(searchLabel)}"><label class="pp-sr-only" for="${id}-search">${e(searchLabel)}</label><input class="pp-input" id="${id}-search" type="search" placeholder="${e(searchLabel)}" value="${e(search.value ?? '')}"></div>`);
   }
   if (filters.length) {
     const group = label(labels, 'filters');
@@ -266,7 +267,7 @@ ${modifierRules}
 .pp-btn[data-kind=ghost]:hover:not(:disabled){background:var(--pp-soft)}
 .pp-btn[data-kind=danger]{color:var(--pp-status-danger-fg);border-color:var(--pp-status-danger-fg)}
 .pp-btn[data-kind=danger]:hover:not(:disabled){background:var(--pp-status-danger-bg)}
-.pp-btn:disabled{opacity:.5;cursor:not-allowed}
+.pp-btn:disabled{cursor:not-allowed;background:var(--pp-surface);border-color:var(--pp-border);border-style:dashed;color:var(--pp-muted)}
 .pp-tag{display:inline-flex;align-items:center;gap:var(--pp-space-1);padding:0 var(--pp-space-2);border-radius:var(--pp-radius-pill);font-size:var(--pp-type-1);font-weight:var(--pp-weight-medium);line-height:var(--pp-lh-normal);white-space:nowrap}
 .pp-tag::before{content:"";width:.5em;height:.5em;border-radius:50%;background:currentColor;flex:none}
 ${toneRules}
@@ -290,20 +291,22 @@ div.pp-hint p{margin:0}
 .pp-daterange{display:flex;flex-wrap:wrap;gap:var(--pp-space-3);margin:0;font-size:var(--pp-type-2);font-variant-numeric:tabular-nums}
 .pp-daterange-label{color:var(--pp-muted)}
 .pp-pagination{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--pp-space-2);margin-top:var(--pp-space-3)}
+.pp-pagination-controls .pp-btn{min-width:2.5rem;padding-block:var(--pp-space-1);font-size:var(--pp-type-4)}
 .pp-pagination-status{margin:0;color:var(--pp-muted);font-size:var(--pp-type-2);font-variant-numeric:tabular-nums}
 .pp-table-block{display:grid;gap:var(--pp-space-2);min-width:0}
 .pp-bulk-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--pp-space-2);padding:var(--pp-space-2) var(--pp-space-3);border-radius:var(--pp-radius-md);background:var(--pp-soft)}
 .pp-bulk-count{margin:0;font-weight:var(--pp-weight-semibold)}
-.pp-table-wrap{overflow-x:auto;border:var(--pp-border-width) solid var(--pp-border);border-radius:var(--pp-radius-md);background:var(--pp-surface)}
+.pp-table-wrap{position:relative;overflow-x:auto;border:var(--pp-border-width) solid var(--pp-border);border-radius:var(--pp-radius-md);background:var(--pp-surface)}
 .pp-data-table{width:100%;border-collapse:collapse;font-size:var(--pp-type-3)}
 .pp-data-table th,.pp-data-table td{padding:var(--pp-space-2) var(--pp-space-3);text-align:start;vertical-align:middle;border-top:1px solid color-mix(in srgb,var(--pp-border) 40%,transparent)}
 .pp-data-table thead th,.pp-data-table thead td{border-top:0;background:var(--pp-surface-alt);color:var(--pp-muted);font-size:var(--pp-type-2);font-weight:var(--pp-weight-semibold);white-space:nowrap}
 .pp-data-table tbody th{font-weight:var(--pp-weight-medium)}
 .pp-data-table tbody tr:hover{background:var(--pp-surface-alt)}
 .pp-data-table [data-role=number]{text-align:end;font-variant-numeric:tabular-nums}
-.pp-data-table [data-role=id],.pp-data-table [data-role=date]{font-family:var(--pp-font-mono);font-size:var(--pp-type-2);white-space:nowrap}
+.pp-data-table :is(td,th[scope=row]):is([data-role=id],[data-role=date]){font-family:var(--pp-font-mono);font-size:var(--pp-type-2);white-space:nowrap}
 .pp-data-table .pp-select{width:1%}
-.pp-data-table .pp-row-actions{justify-content:flex-end;flex-wrap:nowrap}
+.pp-data-table td.pp-row-actions{display:table-cell;text-align:end;white-space:nowrap}
+.pp-data-table td.pp-row-actions .pp-btn+.pp-btn{margin-inline-start:var(--pp-space-2)}
 .pp-data-table .pp-row-actions .pp-btn{padding:var(--pp-space-1) var(--pp-space-2)}
 .pp-sort{display:inline-flex;align-items:center;gap:var(--pp-space-1);padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
 .pp-sort-icon{color:var(--pp-muted)}

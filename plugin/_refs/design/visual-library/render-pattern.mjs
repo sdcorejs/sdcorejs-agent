@@ -137,7 +137,7 @@ export function renderPattern(preview){
   const isWeb=p.pattern_id.startsWith('web-');
   const heading=isWeb?'':`<header class="pp-heading"><div><h2>${e(c.title)}</h2><p data-preview-subtitle${SUBTITLE_STATES.has(p.state)?'':' hidden'}>${e(c.subtitle)}</p></div>${FOOTER_ACTION_PATTERNS.has(p.pattern_id)?'':button(c.primary_action,'data-preview-action',true)}</header>`;
   const content=`<div class="pp-main ${isWeb?'pp-web '+p.variant:''}">${heading}${stateRegions(isWeb?website(p):operational(p),l,p.state)}${statePanels}</div>`;
-  const shell=p.shell?`<div class="pp-shell"><nav class="pp-nav" aria-label="${e(c.brand)}"><strong class="pp-brand">${e(c.brand)}</strong><ul>${c.navigation.map((n,i)=>`<li${i===0?' aria-current="page"':''}>${navItem(c,n,i)}</li>`).join('')}</ul></nav>${content}</div>`:content;
+  const shell=p.shell?`<div class="pp-shell"><nav class="pp-nav" aria-label="${e(c.brand)}"><strong class="pp-brand">${e(c.brand)}</strong><ul>${c.navigation.map((n,i)=>`<li${i===(c.navigation_current??0)?' aria-current="page"':''}>${navItem(c,n,i)}</li>`).join('')}</ul></nav>${content}</div>`:content;
   return `<section class="pp" lang="${e(p.locale)}" style="${e(style)}" data-pattern-id="${e(p.pattern_id)}" data-variant="${e(p.variant)}" data-viewport="${p.viewport}" data-local-status="${e(l.status)}" aria-label="${e(c.title)}">${controls}<div class="pp-frame">${shell}</div><p class="pp-status" data-preview-status role="status" aria-live="polite"></p></section>`;
 }
 

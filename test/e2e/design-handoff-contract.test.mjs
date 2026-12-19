@@ -11,6 +11,12 @@ import {
 
 import { createApprovedArtifact, verifyApprovedArtifactGraph } from '../../_refs/shared/approved-artifact.mjs';
 import { resolveProductDocumentSources } from '../../_refs/shared/product-ledger.mjs';
+import { loadCatalogV2, loadContentPacks, validateDesign } from '../../_refs/design/visual-library/library.mjs';
+import { designForScreen, designTheme, renderDesignDocument } from '../../_refs/design/visual-library/render-template.mjs';
+import { HANDOFF_PACKAGE_FILES, buildHandoffPackage, handoffPackagePaths, packageRefs, stableJson } from '../../_refs/design/visual-library/handoff-package.mjs';
+import { importTokens } from '../../_refs/design/visual-library/brand-tokens.mjs';
+import { createVisualSelection, visualScreenDigest } from '../../_refs/design/visual-library/selection.mjs';
+import { recommendDesignOptions, toComparisonScreen } from '../../_refs/design/visual-library/advisor.mjs';
 
 const root = path.resolve('.');
 const SHA_A = 'a'.repeat(40);
@@ -679,4 +685,102 @@ test('design craft loop scores previews and handoff without changing approval ga
     await readFile(path.join(root, target), 'utf8');
   }
   assert.ok(guide.replace(/\s+/g, ' ').includes('Derive radius, borders and shadow from the existing system and grouping needs; do not enforce a universal radius limit.'));
+});
+
+// ---------------------------------------------------------------------------
+// Editable FE handoff package (PC-005): design.json, DTCG tokens, CSS variables,
+// preview HTML, component map and states, bound to the design handoff validator.
+// ---------------------------------------------------------------------------
+
+const designCatalog = loadCatalogV2();
+const designPacks = loadContentPacks({ catalog: designCatalog });
+const packScreen = (template) => designPacks.flatMap((p) => p.screens).find((s) => s.template === template);
+const PACKAGE_AT = { feature: 'orders', screen: 'list' };
+
+function packagedHandoff(pkg) {
+  const preview = `sha256:v1:${pkg.editable_preview_sha256}`;
+  const base = handoff();
+  return handoff({
+    editable_source: { ...base.editable_source, path: handoffPackagePaths(PACKAGE_AT)['preview.html'], artifact_hash: preview },
+    static_exports: base.static_exports.map((item) => ({ ...item, source_editable_artifact_hash: preview })),
+    package_refs: packageRefs(pkg, PACKAGE_AT),
+  });
+}
+
+test('a handoff package holds six deterministic files that round-trip into the design system', () => {
+  for (const template of ['op-approval-inbox', 'dash-sales', 'web-page-saas']) {
+    const design = designForScreen(packScreen(template), { catalog: designCatalog });
+    const pkg = buildHandoffPackage(design, { catalog: designCatalog });
+    assert.deepEqual(Object.keys(pkg.files), [...HANDOFF_PACKAGE_FILES], template);
+    const again = buildHandoffPackage(structuredClone(design), { catalog: designCatalog });
+    assert.deepEqual(again.files, pkg.files, `${template}: byte-identical for the same input`);
+    assert.deepEqual(again.sha256, pkg.sha256);
+    for (const file of HANDOFF_PACKAGE_FILES) assert.match(pkg.sha256[file], /^sha256:v1:[a-f0-9]{64}$/);
+    assert.equal(pkg.files['design.json'], stableJson(design));
+    assert.deepEqual(validateDesign(JSON.parse(pkg.files['design.json']), { catalog: designCatalog }), []);
+    assert.equal(pkg.files['preview.html'], renderDesignDocument(design, { catalog: designCatalog }));
+    const theme = designTheme(design, { catalog: designCatalog });
+    const imported = importTokens(JSON.parse(pkg.files['tokens.json']), { format: 'dtcg' });
+    assert.equal(imported.unknown.length, 0, `${template}: every DTCG token maps back`);
+    assert.equal(imported.theme.color.light.accent, theme.color.light.accent);
+    assert.match(pkg.files['tokens.css'], new RegExp(`--pp-accent:\\s*${theme.color.light.accent}`, 'i'));
+    const rows = JSON.parse(pkg.files['component-map.json']);
+    assert.ok(rows.length > 0, `${template}: component map is not empty`);
+    for (const row of rows) {
+      assert.deepEqual(Object.keys(row).sort(), ['component', 'evidence_refs', 'need', 'status']);
+      for (const ref of row.evidence_refs) assert.match(ref.revision, /^[a-f0-9]{40}$/);
+    }
+    assert.equal(pkg.target, template.startsWith('web-') ? 'nextjs' : 'angular_core_ui');
+    const states = JSON.parse(pkg.files['states.json']);
+    assert.deepEqual(states.selected, design.state);
+    const declared = designCatalog.templates.find((t) => t.id === template).states;
+    assert.deepEqual([...states.base_states, ...states.modifiers].sort(), [...declared].sort(), `${template}: states.json lists exactly the declared states`);
+    assert.ok(states.base_states.includes('data'));
+  }
+});
+
+test('editing a design changes its preview and hashes, and the handoff validator still accepts it', () => {
+  const design = designForScreen(packScreen('op-approval-inbox'), { catalog: designCatalog });
+  const pkg = buildHandoffPackage(design, { catalog: designCatalog });
+  const accepted = validateDesignHandoff(packagedHandoff(pkg));
+  assert.deepEqual(accepted.errors.filter((e) => /PACKAGE|EDITABLE/.test(e.code)), []);
+  const edited = structuredClone(design);
+  edited.overrides.tokens = { 'color.light.accent': '#0b5394' };
+  const changed = buildHandoffPackage(edited, { catalog: designCatalog });
+  assert.notEqual(changed.editable_preview_sha256, pkg.editable_preview_sha256);
+  assert.notEqual(changed.sha256['design.json'], pkg.sha256['design.json']);
+  assert.notEqual(changed.files['tokens.json'], pkg.files['tokens.json']);
+  assert.deepEqual(validateDesignHandoff(packagedHandoff(changed)).errors.filter((e) => /PACKAGE|EDITABLE/.test(e.code)), []);
+});
+
+test('package refs fail closed on missing, duplicate, mixed, misplaced or unhashed files', () => {
+  const pkg = buildHandoffPackage(designForScreen(packScreen('dash-sales'), { catalog: designCatalog }), { catalog: designCatalog });
+  const codes = (mutate) => {
+    const input = packagedHandoff(pkg);
+    mutate(input.package_refs, input);
+    return validateDesignHandoff(input).errors.map((e) => e.code);
+  };
+  assert.ok(codes((refs) => refs.pop()).includes('INVALID_PACKAGE_REFS'));
+  assert.ok(codes((refs) => { refs[1] = { ...refs[0] }; }).includes('DUPLICATE_PACKAGE_FILE'));
+  assert.ok(codes((refs) => { refs[0] = { ...refs[0], path: refs[0].path.replace('/orders/list/', '/orders/detail/') }; }).includes('MIXED_PACKAGE_SCREENS'));
+  assert.ok(codes((refs) => { refs[0] = { ...refs[0], path: '.sdcorejs/design/packages/orders/design.json' }; }).includes('INVALID_PACKAGE_REF_PATH'));
+  assert.ok(codes((refs) => { refs[0] = { ...refs[0], sha256: 'abc' }; }).includes('INVALID_PACKAGE_REF_HASH'));
+  assert.ok(codes((refs) => { refs[0] = { ...refs[0], extra: true }; }).includes('INVALID_PACKAGE_REF'));
+  assert.ok(codes((refs, input) => { input.package_refs = 'design.json'; }).includes('INVALID_PACKAGE_REFS'));
+  assert.deepEqual(validateDesignHandoff(handoff()).errors.filter((e) => /PACKAGE/.test(e.code)), [], 'package_refs stay optional');
+  assert.throws(() => handoffPackagePaths({ feature: 'Orders', screen: 'list' }), TypeError);
+  assert.throws(() => buildHandoffPackage({ ...designForScreen(packScreen('dash-sales'), { catalog: designCatalog }), library_revision: 'stale' }, { catalog: designCatalog }), TypeError);
+  assert.throws(() => buildHandoffPackage(designForScreen(packScreen('dash-sales'), { catalog: designCatalog }), { catalog: designCatalog, target: 'vue' }), /Unknown component target/);
+});
+
+test('a design selection binds the handoff to the exact selected preview bytes', () => {
+  const screen = toComparisonScreen(recommendDesignOptions({ profile: 'ops', jobs: ['approve-requests'], domain: 'erp' }, { catalog: designCatalog, packs: designPacks }));
+  const response = { screen_id: screen.screen_id, screen_digest: visualScreenDigest(screen), selected_option_ids: ['option-1'], feedback: '' };
+  const result = createVisualSelection({ screen, response });
+  const pkg = buildHandoffPackage(screen.options[0].preview.design, { catalog: designCatalog });
+  const bound = validateDesignHandoff({ ...packagedHandoff(pkg), visual_selection: { screen, response, result } });
+  assert.deepEqual(bound.errors.filter((e) => /VISUAL_SELECTION/.test(e.code)), []);
+  const other = buildHandoffPackage(screen.options[1].preview.design, { catalog: designCatalog });
+  const mismatch = validateDesignHandoff({ ...packagedHandoff(other), visual_selection: { screen, response, result } });
+  assert.ok(mismatch.errors.some((e) => e.code === 'VISUAL_SELECTION_SOURCE_MISMATCH'));
 });

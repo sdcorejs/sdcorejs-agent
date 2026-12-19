@@ -12,6 +12,9 @@
  *   dimensions, plus issues and the dimensions that still need judgement.
  * - `combineCraftScore` adds judgement scores and tropes and returns the total
  *   out of 16 with a verdict.
+ * - `scoreCraftEvidence` scores captured records under a surface profile from
+ *   CRAFT_SURFACE_PROFILES and returns `not-run` without capture provenance;
+ *   `review-design-rubric.md` explains the profiles.
  *
  * Same input always yields the same output. Malformed input throws TypeError;
  * a region beyond the collector's visit cap throws RangeError.
@@ -107,6 +110,53 @@ export const CRAFT_TOLERANCES = deepFreeze({
   off_scale_radius_count: 1,
   container_radii_per_role: 1,
   nested_container_count: 1,
+});
+
+/** Named capture viewports in CSS px; the design review rubric uses the same names. */
+export const CRAFT_CAPTURE_VIEWPORTS = deepFreeze({ desktop: 1440, tablet: 768, mobile: 390 });
+
+/**
+ * Craft surface profiles. Ops and dashboard keep one accent hue and every
+ * trope whatever the theme declares. On web, a theme expressiveness flag lifts
+ * only its mapped rule: `gradient` allows `gradient-glass`, `centered_hero`
+ * allows `centered-hero-portal`, and `multi_accent` takes `max_accent_hues`
+ * from the theme scale. Contrast and the minimum text sizes never relax.
+ */
+export const CRAFT_SURFACE_PROFILES = deepFreeze({
+  ops: {
+    id: 'ops',
+    max_accent_hues: 1,
+    expressive_flags: {},
+    a11y_floors: {
+      min_content_font_px: CRAFT_SCALE_FALLBACK.min_content_font_px,
+      min_data_font_px: CRAFT_SCALE_FALLBACK.min_data_font_px,
+    },
+    contrast_policy: 'never-relaxed',
+  },
+  dashboard: {
+    id: 'dashboard',
+    max_accent_hues: 1,
+    expressive_flags: {},
+    a11y_floors: {
+      min_content_font_px: CRAFT_SCALE_FALLBACK.min_content_font_px,
+      min_data_font_px: CRAFT_SCALE_FALLBACK.min_data_font_px,
+    },
+    contrast_policy: 'never-relaxed',
+  },
+  web: {
+    id: 'web',
+    max_accent_hues: 1,
+    expressive_flags: {
+      gradient: { allows_trope: 'gradient-glass' },
+      centered_hero: { allows_trope: 'centered-hero-portal' },
+      multi_accent: { max_accent_hues: 'scale' },
+    },
+    a11y_floors: {
+      min_content_font_px: CRAFT_SCALE_FALLBACK.min_content_font_px,
+      min_data_font_px: CRAFT_SCALE_FALLBACK.min_data_font_px,
+    },
+    contrast_policy: 'never-relaxed',
+  },
 });
 
 // Measurement settings used by scoreCraft; the rubric's "Measurement
@@ -1249,4 +1299,110 @@ export function combineCraftScore(measured, { scores = {}, tropes = [] } = {}) {
   const { craft_ready_min: ready, polish_min: polish } = CRAFT_THRESHOLDS.verdict;
   const verdict = total >= ready ? 'craft-ready' : total >= polish ? 'polish' : 'rework';
   return { total, max: CRAFT_THRESHOLDS.max_score, verdict, capped, dimensions };
+}
+
+const CRAFT_EXPRESSIVE_FLAGS = Object.freeze(['gradient', 'multi_accent', 'centered_hero']);
+const CRAFT_EVIDENCE_KEYS = Object.freeze(['records', 'profile', 'scale', 'expressiveness', 'provenance', 'tropes']);
+/** SHA-256 of a capture: 64 lowercase hex characters (equal to the design review pattern). */
+export const CRAFT_CAPTURE_SHA256 = Object.freeze(/^[0-9a-f]{64}$/);
+const CRAFT_VIEWPORT_TEXT = Object.entries(CRAFT_CAPTURE_VIEWPORTS).map(([name, width]) => `${name} ${width}`)
+  .join(', ').replace(/, ([^,]*)$/, ' or $1');
+
+/** Normalized capture provenance, or the list of missing provenance fields. */
+function craftProvenance(provenance) {
+  if (provenance === undefined || provenance === null) return { missing: ['capture_sha256', 'viewport'] };
+  if (!isPlainObject(provenance)) throw new TypeError('provenance must be an object with capture_sha256 and viewport');
+  for (const key of Object.keys(provenance)) {
+    if (key !== 'capture_sha256' && key !== 'viewport') throw new TypeError(`provenance has unknown field ${key}`);
+  }
+  const absent = (value) => value === undefined || value === null || value === '';
+  const missing = [];
+  const hash = provenance.capture_sha256;
+  if (absent(hash)) missing.push('capture_sha256');
+  else if (typeof hash !== 'string' || !CRAFT_CAPTURE_SHA256.test(hash)) {
+    throw new TypeError('provenance.capture_sha256 must be 64 lowercase hex characters');
+  }
+  const view = provenance.viewport;
+  let named = null;
+  if (absent(view)) missing.push('viewport');
+  else {
+    const name = typeof view === 'string' ? view : view?.name;
+    const exact = typeof view === 'string' ||
+      (isPlainObject(view) && Object.keys(view).every((key) => key === 'name' || key === 'width_px') &&
+        view.width_px === CRAFT_CAPTURE_VIEWPORTS[name]);
+    if (typeof name !== 'string' || !Object.hasOwn(CRAFT_CAPTURE_VIEWPORTS, name) || !exact) {
+      throw new TypeError(`provenance.viewport must be ${CRAFT_VIEWPORT_TEXT}`);
+    }
+    named = { name, width_px: CRAFT_CAPTURE_VIEWPORTS[name] };
+  }
+  return missing.length > 0 ? { missing } : { capture_sha256: hash, viewport: named };
+}
+
+/**
+ * Score captured craft records under a surface profile.
+ *
+ * Input: `{records, profile, scale?, expressiveness?, provenance, tropes?}`.
+ * `profile` is `ops`, `dashboard` or `web`; `scale` comes from the theme
+ * (`themeCraftScale`) or defaults to CRAFT_SCALE_FALLBACK; `expressiveness`
+ * holds the theme's boolean `gradient`, `multi_accent` and `centered_hero`
+ * flags; `provenance` is `{capture_sha256, viewport}` with a viewport name or
+ * `{name, width_px}`; `tropes` lists observed trope ids.
+ *
+ * Without `provenance.capture_sha256` or `provenance.viewport` the result is
+ * `{status: 'not-run', profile, missing}` and no score: a craft score needs a
+ * capture. Otherwise the effective scale sets `max_accent_hues` to the
+ * profile's value (one accent) whatever the scale says, unless the web
+ * `multi_accent` flag lets the scale value through; it keeps the content and
+ * data text floors at least at the fallback values, and the records are scored
+ * with `scoreCraft`. Flags have no effect on ops and dashboard. Observed tropes
+ * allowed by a declared web flag move from `tropes` to `allowed_tropes`; a
+ * flag-allowed trope that was not observed is not listed.
+ *
+ * @param {object} evidence
+ * @returns {object} `{status: 'not-run', profile, missing}` or
+ *   `{status: 'verified', profile, provenance, scale, contrast_policy, allowed_tropes, tropes, scores, issues, judgement, metrics}`
+ */
+export function scoreCraftEvidence(evidence) {
+  if (!isPlainObject(evidence)) throw new TypeError('evidence must be an object with records, profile and provenance');
+  for (const key of Object.keys(evidence)) {
+    if (!CRAFT_EVIDENCE_KEYS.includes(key)) throw new TypeError(`evidence has unknown field ${key}`);
+  }
+  const { profile: profileId, scale = CRAFT_SCALE_FALLBACK, expressiveness = {}, tropes = [] } = evidence;
+  if (typeof profileId !== 'string' || !Object.hasOwn(CRAFT_SURFACE_PROFILES, profileId)) {
+    throw new TypeError('profile must be ops, dashboard or web');
+  }
+  const surface = CRAFT_SURFACE_PROFILES[profileId];
+  validateScale(scale);
+  if (!isPlainObject(expressiveness)) throw new TypeError('expressiveness must be an object of boolean flags');
+  for (const [flag, value] of Object.entries(expressiveness)) {
+    if (!CRAFT_EXPRESSIVE_FLAGS.includes(flag)) throw new TypeError(`unknown expressiveness flag ${flag}`);
+    if (typeof value !== 'boolean') throw new TypeError(`expressiveness flag ${flag} must be a boolean`);
+  }
+  if (!Array.isArray(tropes)) throw new TypeError('tropes must be an array of trope ids');
+  for (const trope of tropes) {
+    if (!TROPE_IDS.has(trope)) throw new TypeError(`unknown trope ${trope}`);
+  }
+  const captured = craftProvenance(evidence.provenance);
+  if (captured.missing) return { status: 'not-run', profile: profileId, missing: captured.missing };
+
+  const declared = Object.entries(surface.expressive_flags).filter(([flag]) => expressiveness[flag] === true);
+  const allowedTropes = CRAFT_TROPES.map(({ id }) => id)
+    .filter((id) => tropes.includes(id) && declared.some(([, rule]) => rule.allows_trope === id));
+  const scaleAccents = declared.some(([, rule]) => rule.max_accent_hues === 'scale');
+  const effective = {};
+  for (const [key, value] of Object.entries(scale)) effective[key] = Array.isArray(value) ? [...value] : value;
+  effective.max_accent_hues = scaleAccents ? scale.max_accent_hues : surface.max_accent_hues;
+  effective.min_content_font_px = Math.max(scale.min_content_font_px, surface.a11y_floors.min_content_font_px);
+  effective.min_data_font_px = Math.max(scale.min_data_font_px, surface.a11y_floors.min_data_font_px);
+  const measured = scoreCraft(evidence.records, { scale: effective });
+  return {
+    status: 'verified',
+    profile: profileId,
+    provenance: captured,
+    scale: effective,
+    contrast_policy: surface.contrast_policy,
+    allowed_tropes: allowedTropes,
+    tropes: tropes.filter((trope) => !allowedTropes.includes(trope)),
+    ...measured,
+  };
 }

@@ -1,0 +1,905 @@
+{
+  "id": "pack-dash-customer",
+  "kind": "content-pack",
+  "domain": "crm",
+  "screens": [
+    {
+      "id": "customer-standard",
+      "template": "dash-customer",
+      "variant": "standard",
+      "content": {
+        "regions": {
+          "header": {
+            "scope": "Kestrel Outdoor · Customers",
+            "title": "Customer health",
+            "summary": "Growth, retention and satisfaction for direct customers.",
+            "freshness": {
+              "updated": {
+                "date": "2026-12-19T07:00Z",
+                "text": "19 Dec 2026, 07:00 UTC"
+              },
+              "cadence": "Daily refresh",
+              "last_success": {
+                "date": "2026-12-18T07:00Z",
+                "text": "18 Dec 2026, 07:00 UTC"
+              },
+              "stale": "The CRM export failed at 07:00 UTC, so churn and NPS exclude responses since 18 Dec."
+            },
+            "actions": [
+              {
+                "label": "Create campaign",
+                "kind": "primary"
+              },
+              {
+                "label": "Export CSV"
+              }
+            ]
+          },
+          "filters": {
+            "period": {
+              "from": {
+                "date": "2026-11-01",
+                "text": "1 Nov 2026"
+              },
+              "to": {
+                "date": "2026-11-30",
+                "text": "30 Nov 2026"
+              }
+            },
+            "compare": "Compared with October 2026",
+            "filters": [
+              {
+                "label": "All segments",
+                "active": true
+              },
+              {
+                "label": "First-year"
+              },
+              {
+                "label": "Regular"
+              },
+              {
+                "label": "Loyalty"
+              }
+            ]
+          },
+          "kpis": {
+            "kpis": [
+              {
+                "type": "kpi",
+                "title": "Active customers",
+                "description": "Active customers grew from 11,620 in June to 12,846 in November.",
+                "unit": "customers",
+                "period": "Nov 2026",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "series": [
+                  {
+                    "name": "Active customers",
+                    "values": [
+                      11620,
+                      11840,
+                      12010,
+                      12220,
+                      12410,
+                      12846
+                    ]
+                  }
+                ],
+                "baseline": 12410,
+                "labels": {
+                  "versus": "vs Oct"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "90-day retention",
+                "description": "90-day retention rose from 69.5% in June to 71.4% in November.",
+                "unit": "%",
+                "period": "Nov 2026",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "series": [
+                  {
+                    "name": "90-day retention",
+                    "values": [
+                      69.5,
+                      69.9,
+                      70.4,
+                      70,
+                      70.2,
+                      71.4
+                    ]
+                  }
+                ],
+                "baseline": 70.2,
+                "labels": {
+                  "versus": "vs Oct"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Net promoter score",
+                "description": "NPS fell from 46 in October to 42 in November.",
+                "unit": "score",
+                "period": "Nov 2026",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "series": [
+                  {
+                    "name": "Net promoter score",
+                    "values": [
+                      44,
+                      45,
+                      47,
+                      46,
+                      46,
+                      42
+                    ]
+                  }
+                ],
+                "baseline": 46,
+                "change": "points",
+                "labels": {
+                  "versus": "vs Oct"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Churned customers",
+                "description": "Churned customers rose from 214 in October to 268 in November; lower is better.",
+                "unit": "customers",
+                "period": "Nov 2026",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "series": [
+                  {
+                    "name": "Churned customers",
+                    "values": [
+                      196,
+                      204,
+                      188,
+                      201,
+                      214,
+                      268
+                    ]
+                  }
+                ],
+                "baseline": 214,
+                "better": "down",
+                "labels": {
+                  "versus": "vs Oct"
+                }
+              }
+            ]
+          },
+          "attention": {
+            "items": [
+              {
+                "severity": "critical",
+                "title": "First-year churn up 29%",
+                "reason": "152 first-year customers left in November against 118 in October; 61% cite late deliveries.",
+                "meta": [
+                  "Segment: First-year"
+                ],
+                "action": {
+                  "label": "Open churn cohort"
+                }
+              },
+              {
+                "severity": "warning",
+                "title": "NPS down 4 points",
+                "reason": "Detractors mention late deliveries from the Atlanta warehouse.",
+                "meta": [
+                  "Owner: Customer insights"
+                ],
+                "action": {
+                  "label": "Read feedback"
+                },
+                "selected": true
+              },
+              {
+                "severity": "warning",
+                "title": "38 return complaints over 3 days old",
+                "reason": "The returns queue is above the 3-day response target.",
+                "meta": [
+                  "Owner: Customer care"
+                ],
+                "action": {
+                  "label": "Assign complaints"
+                },
+                "selected": true
+              },
+              {
+                "severity": "watch",
+                "title": "Second-order rate below target",
+                "reason": "39.9% of first-time buyers ordered again against a 45% target.",
+                "meta": [
+                  "Owner: CRM marketing"
+                ],
+                "action": {
+                  "label": "Review win-back flow"
+                }
+              }
+            ],
+            "bulk_actions": [
+              {
+                "label": "Assign owner"
+              }
+            ]
+          },
+          "trend": {
+            "chart": {
+              "type": "line",
+              "title": "Active customers",
+              "description": "Active customers grew every month and passed the 12,500 target in November with 12,846.",
+              "unit": "customers",
+              "period": "Jun–Nov 2026",
+              "categories": [
+                "Jun",
+                "Jul",
+                "Aug",
+                "Sep",
+                "Oct",
+                "Nov"
+              ],
+              "series": [
+                {
+                  "name": "Active",
+                  "values": [
+                    11620,
+                    11840,
+                    12010,
+                    12220,
+                    12410,
+                    12846
+                  ]
+                }
+              ],
+              "target": 12500
+            }
+          },
+          "compare": {
+            "chart": {
+              "type": "grouped-bar",
+              "title": "Churn by segment",
+              "description": "Churn rose in every segment; first-year churn grew most, from 118 to 152.",
+              "unit": "customers",
+              "period": "Oct vs Nov 2026",
+              "categories": [
+                "First-year",
+                "Regular",
+                "Loyalty"
+              ],
+              "series": [
+                {
+                  "name": "Oct",
+                  "values": [
+                    118,
+                    71,
+                    25
+                  ]
+                },
+                {
+                  "name": "Nov",
+                  "values": [
+                    152,
+                    86,
+                    30
+                  ]
+                }
+              ]
+            }
+          },
+          "dist": {
+            "chart": {
+              "type": "donut",
+              "title": "Active customers by segment",
+              "description": "Regular customers are 47% of the 12,846 active customers, first-year 32% and loyalty members 21%.",
+              "unit": "customers",
+              "period": "Nov 2026",
+              "categories": [
+                "First-year",
+                "Regular",
+                "Loyalty"
+              ],
+              "series": [
+                {
+                  "name": "Customers",
+                  "values": [
+                    4120,
+                    6034,
+                    2692
+                  ]
+                }
+              ]
+            }
+          },
+          "funnel": {
+            "chart": {
+              "type": "funnel",
+              "title": "New customer funnel",
+              "description": "3,420 sign-ups led to 2,860 verified accounts, 1,284 first orders and 512 second orders.",
+              "unit": "customers",
+              "period": "Nov 2026",
+              "categories": [
+                "Signed up",
+                "Verified",
+                "First order",
+                "Second order"
+              ],
+              "series": [
+                {
+                  "name": "Customers",
+                  "values": [
+                    3420,
+                    2860,
+                    1284,
+                    512
+                  ]
+                }
+              ]
+            }
+          },
+          "table": {
+            "title": "Segment health",
+            "table": {
+              "caption": "Segment health for November 2026",
+              "drill": {
+                "column": "segment",
+                "target": "segment-detail"
+              },
+              "columns": [
+                {
+                  "id": "segment",
+                  "label": "Segment"
+                },
+                {
+                  "id": "active",
+                  "label": "Active",
+                  "role": "number"
+                },
+                {
+                  "id": "churned",
+                  "label": "Churned",
+                  "role": "number"
+                },
+                {
+                  "id": "retention",
+                  "label": "Retention (%)",
+                  "role": "number"
+                },
+                {
+                  "id": "orders",
+                  "label": "Orders per year",
+                  "role": "number"
+                },
+                {
+                  "id": "nps",
+                  "label": "NPS",
+                  "role": "number"
+                },
+                {
+                  "id": "status",
+                  "label": "Status",
+                  "role": "status"
+                }
+              ],
+              "rows": [
+                [
+                  "First-year",
+                  4120,
+                  152,
+                  "58.2",
+                  "1.4",
+                  31,
+                  {
+                    "text": "At risk",
+                    "tone": "danger"
+                  }
+                ],
+                [
+                  "Regular",
+                  6034,
+                  86,
+                  "75.2",
+                  "3.1",
+                  44,
+                  {
+                    "text": "Stable",
+                    "tone": "neutral"
+                  }
+                ],
+                [
+                  "Loyalty",
+                  2692,
+                  30,
+                  "83.0",
+                  "6.8",
+                  53,
+                  {
+                    "text": "Healthy",
+                    "tone": "success"
+                  }
+                ]
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "customer-compact",
+      "template": "dash-customer",
+      "variant": "compact",
+      "content": {
+        "regions": {
+          "header": {
+            "scope": "Kestrel Outdoor · Customers",
+            "title": "Customer health",
+            "summary": "Growth, retention and satisfaction for direct customers.",
+            "freshness": {
+              "updated": {
+                "date": "2026-12-19T07:00Z",
+                "text": "19 Dec 2026, 07:00 UTC"
+              },
+              "cadence": "Daily refresh",
+              "last_success": {
+                "date": "2026-12-18T07:00Z",
+                "text": "18 Dec 2026, 07:00 UTC"
+              },
+              "stale": "The CRM export failed at 07:00 UTC, so churn and NPS exclude responses since 18 Dec."
+            },
+            "actions": [
+              {
+                "label": "Create campaign",
+                "kind": "primary"
+              },
+              {
+                "label": "Export CSV"
+              }
+            ]
+          },
+          "filters": {
+            "period": {
+              "from": {
+                "date": "2026-11-01",
+                "text": "1 Nov 2026"
+              },
+              "to": {
+                "date": "2026-11-30",
+                "text": "30 Nov 2026"
+              }
+            },
+            "compare": "Compared with October 2026",
+            "filters": [
+              {
+                "label": "All segments",
+                "active": true
+              },
+              {
+                "label": "First-year"
+              },
+              {
+                "label": "Regular"
+              },
+              {
+                "label": "Loyalty"
+              }
+            ]
+          },
+          "kpis": {
+            "kpis": [
+              {
+                "type": "kpi",
+                "title": "Active customers",
+                "description": "Active customers grew from 11,620 in June to 12,846 in November.",
+                "unit": "customers",
+                "period": "Nov 2026",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "series": [
+                  {
+                    "name": "Active customers",
+                    "values": [
+                      11620,
+                      11840,
+                      12010,
+                      12220,
+                      12410,
+                      12846
+                    ]
+                  }
+                ],
+                "baseline": 12410,
+                "labels": {
+                  "versus": "vs Oct"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "90-day retention",
+                "description": "90-day retention rose from 69.5% in June to 71.4% in November.",
+                "unit": "%",
+                "period": "Nov 2026",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "series": [
+                  {
+                    "name": "90-day retention",
+                    "values": [
+                      69.5,
+                      69.9,
+                      70.4,
+                      70,
+                      70.2,
+                      71.4
+                    ]
+                  }
+                ],
+                "baseline": 70.2,
+                "labels": {
+                  "versus": "vs Oct"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Net promoter score",
+                "description": "NPS fell from 46 in October to 42 in November.",
+                "unit": "score",
+                "period": "Nov 2026",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "series": [
+                  {
+                    "name": "Net promoter score",
+                    "values": [
+                      44,
+                      45,
+                      47,
+                      46,
+                      46,
+                      42
+                    ]
+                  }
+                ],
+                "baseline": 46,
+                "change": "points",
+                "labels": {
+                  "versus": "vs Oct"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Churned customers",
+                "description": "Churned customers rose from 214 in October to 268 in November; lower is better.",
+                "unit": "customers",
+                "period": "Nov 2026",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "series": [
+                  {
+                    "name": "Churned customers",
+                    "values": [
+                      196,
+                      204,
+                      188,
+                      201,
+                      214,
+                      268
+                    ]
+                  }
+                ],
+                "baseline": 214,
+                "better": "down",
+                "labels": {
+                  "versus": "vs Oct"
+                }
+              }
+            ]
+          },
+          "attention": {
+            "items": [
+              {
+                "severity": "critical",
+                "title": "First-year churn up 29%",
+                "reason": "152 first-year customers left in November against 118 in October; 61% cite late deliveries.",
+                "meta": [
+                  "Segment: First-year"
+                ],
+                "action": {
+                  "label": "Open churn cohort"
+                }
+              },
+              {
+                "severity": "warning",
+                "title": "NPS down 4 points",
+                "reason": "Detractors mention late deliveries from the Atlanta warehouse.",
+                "meta": [
+                  "Owner: Customer insights"
+                ],
+                "action": {
+                  "label": "Read feedback"
+                },
+                "selected": true
+              },
+              {
+                "severity": "warning",
+                "title": "38 return complaints over 3 days old",
+                "reason": "The returns queue is above the 3-day response target.",
+                "meta": [
+                  "Owner: Customer care"
+                ],
+                "action": {
+                  "label": "Assign complaints"
+                },
+                "selected": true
+              },
+              {
+                "severity": "watch",
+                "title": "Second-order rate below target",
+                "reason": "39.9% of first-time buyers ordered again against a 45% target.",
+                "meta": [
+                  "Owner: CRM marketing"
+                ],
+                "action": {
+                  "label": "Review win-back flow"
+                }
+              }
+            ],
+            "bulk_actions": [
+              {
+                "label": "Assign owner"
+              }
+            ]
+          },
+          "table": {
+            "title": "Segment health",
+            "table": {
+              "caption": "Segment health for November 2026",
+              "drill": {
+                "column": "segment",
+                "target": "segment-detail"
+              },
+              "columns": [
+                {
+                  "id": "segment",
+                  "label": "Segment"
+                },
+                {
+                  "id": "active",
+                  "label": "Active",
+                  "role": "number"
+                },
+                {
+                  "id": "churned",
+                  "label": "Churned",
+                  "role": "number"
+                },
+                {
+                  "id": "retention",
+                  "label": "Retention (%)",
+                  "role": "number"
+                },
+                {
+                  "id": "orders",
+                  "label": "Orders per year",
+                  "role": "number"
+                },
+                {
+                  "id": "nps",
+                  "label": "NPS",
+                  "role": "number"
+                },
+                {
+                  "id": "status",
+                  "label": "Status",
+                  "role": "status"
+                }
+              ],
+              "rows": [
+                [
+                  "First-year",
+                  4120,
+                  152,
+                  "58.2",
+                  "1.4",
+                  31,
+                  {
+                    "text": "At risk",
+                    "tone": "danger"
+                  }
+                ],
+                [
+                  "Regular",
+                  6034,
+                  86,
+                  "75.2",
+                  "3.1",
+                  44,
+                  {
+                    "text": "Stable",
+                    "tone": "neutral"
+                  }
+                ],
+                [
+                  "Loyalty",
+                  2692,
+                  30,
+                  "83.0",
+                  "6.8",
+                  53,
+                  {
+                    "text": "Healthy",
+                    "tone": "success"
+                  }
+                ]
+              ]
+            }
+          },
+          "trend": {
+            "chart": {
+              "type": "line",
+              "title": "Active customers",
+              "description": "Active customers grew every month and passed the 12,500 target in November with 12,846.",
+              "unit": "customers",
+              "period": "Jun–Nov 2026",
+              "categories": [
+                "Jun",
+                "Jul",
+                "Aug",
+                "Sep",
+                "Oct",
+                "Nov"
+              ],
+              "series": [
+                {
+                  "name": "Active",
+                  "values": [
+                    11620,
+                    11840,
+                    12010,
+                    12220,
+                    12410,
+                    12846
+                  ]
+                }
+              ],
+              "target": 12500
+            }
+          },
+          "funnel": {
+            "chart": {
+              "type": "funnel",
+              "title": "New customer funnel",
+              "description": "3,420 sign-ups led to 2,860 verified accounts, 1,284 first orders and 512 second orders.",
+              "unit": "customers",
+              "period": "Nov 2026",
+              "categories": [
+                "Signed up",
+                "Verified",
+                "First order",
+                "Second order"
+              ],
+              "series": [
+                {
+                  "name": "Customers",
+                  "values": [
+                    3420,
+                    2860,
+                    1284,
+                    512
+                  ]
+                }
+              ]
+            }
+          },
+          "compare": {
+            "chart": {
+              "type": "grouped-bar",
+              "title": "Churn by segment",
+              "description": "Churn rose in every segment; first-year churn grew most, from 118 to 152.",
+              "unit": "customers",
+              "period": "Oct vs Nov 2026",
+              "categories": [
+                "First-year",
+                "Regular",
+                "Loyalty"
+              ],
+              "series": [
+                {
+                  "name": "Oct",
+                  "values": [
+                    118,
+                    71,
+                    25
+                  ]
+                },
+                {
+                  "name": "Nov",
+                  "values": [
+                    152,
+                    86,
+                    30
+                  ]
+                }
+              ]
+            }
+          },
+          "dist": {
+            "chart": {
+              "type": "donut",
+              "title": "Active customers by segment",
+              "description": "Regular customers are 47% of the 12,846 active customers, first-year 32% and loyalty members 21%.",
+              "unit": "customers",
+              "period": "Nov 2026",
+              "categories": [
+                "First-year",
+                "Regular",
+                "Loyalty"
+              ],
+              "series": [
+                {
+                  "name": "Customers",
+                  "values": [
+                    4120,
+                    6034,
+                    2692
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

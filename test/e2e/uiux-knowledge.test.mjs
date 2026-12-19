@@ -21,6 +21,7 @@ const selectionCases = [
   ['portal-crud', 'enterprise-portal', 'implement', ['table', 'form', 'state'], ['tables', 'forms', 'states']],
   ['landing', 'landing-page', 'design-new', [], ['public-web', 'visual', 'craft', 'accessibility']],
   ['review', 'dashboard', 'review', ['chart', 'accessibility'], ['charts', 'accessibility']],
+  ['dashboard build', 'dashboard', 'design-new', ['dashboard', 'kpi'], ['charts', 'dashboards']],
   ['focus-fix', 'enterprise-portal', 'fix', ['focus'], ['accessibility']],
   ['spacing-fix', 'enterprise-portal', 'fix', ['spacing'], ['visual']],
   ['new search control', 'enterprise-portal', 'implement', ['form', 'custom-control'], ['forms', 'states']],

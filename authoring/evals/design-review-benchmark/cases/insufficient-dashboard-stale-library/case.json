@@ -1,0 +1,19 @@
+{
+  "id": "insufficient-dashboard-stale-library",
+  "class": "insufficient",
+  "profile": "dashboard",
+  "input": {
+    "kind": "design-json",
+    "path": "design.json"
+  },
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "states": [
+    "data",
+    "loading",
+    "error"
+  ],
+  "labels": []
+}

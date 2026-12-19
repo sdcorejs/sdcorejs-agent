@@ -51,7 +51,7 @@ track enum in this skill.
 
 ## Design artifact review
 
-When the user supplies a frame or prototype and asks for design findings, start with the artifact and `_refs/shared/review-design.md`. This bounded route can answer from the brief and supplied frame alone. Load a UI/UX topic when the finding needs an applicable external rule. Open the governed workflow for a change gate, formal score or durable report, and the running-app review when implementation fidelity is in scope.
+When the user supplies a frame or prototype and asks for design findings, start with the artifact and `_refs/shared/review-design.md`; score ops, dashboard and web surfaces with `_refs/shared/review-design-rubric.md`. This bounded route can answer from the brief and supplied frame alone. Load a UI/UX topic when the finding needs an applicable external rule. Open the governed workflow for a change gate, formal score or durable report, and the running-app review when implementation fidelity is in scope.
 
 ## Bounded code review
 

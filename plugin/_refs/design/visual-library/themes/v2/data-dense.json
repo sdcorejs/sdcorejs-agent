@@ -1,0 +1,175 @@
+{
+  "schema_version": 2,
+  "id": "data-dense",
+  "name": "Data Dense",
+  "direction": "data-dense",
+  "source_refs": [
+    "sdcorejs-agent-in-house"
+  ],
+  "description": "Compact analytics theme: tight 2 px spacing unit, small headings, tabular mono figures, cool slate canvas with a teal accent and a rich ten-series chart palette. Default for the dashboard profile.",
+  "expressiveness": {
+    "gradient": false,
+    "multi_accent": false,
+    "centered_hero": false
+  },
+  "color": {
+    "light": {
+      "bg": "#edf0f4",
+      "surface": "#ffffff",
+      "surface_alt": "#f4f6f9",
+      "text": "#0f1729",
+      "muted": "#475467",
+      "border": "#8591a3",
+      "accent": "#0f766e",
+      "accent_text": "#ffffff",
+      "soft": "#e0f2ef",
+      "focus": "#0f766e",
+      "status": {
+        "neutral": {
+          "fg": "#364152",
+          "bg": "#eceff3"
+        },
+        "info": {
+          "fg": "#1856c4",
+          "bg": "#e8f0fe"
+        },
+        "success": {
+          "fg": "#0a6b44",
+          "bg": "#e4f5ec"
+        },
+        "warning": {
+          "fg": "#994700",
+          "bg": "#fdf0de"
+        },
+        "danger": {
+          "fg": "#b8201f",
+          "bg": "#fdeceb"
+        }
+      }
+    },
+    "dark": {
+      "bg": "#0b0f14",
+      "surface": "#121820",
+      "surface_alt": "#18202a",
+      "text": "#e3e8ef",
+      "muted": "#98a4b5",
+      "border": "#5d6a7e",
+      "accent": "#2dd4bf",
+      "accent_text": "#04201c",
+      "soft": "#0d2b28",
+      "focus": "#5eead4",
+      "status": {
+        "neutral": {
+          "fg": "#d0d7e1",
+          "bg": "#1f2834"
+        },
+        "info": {
+          "fg": "#93bbff",
+          "bg": "#13284a"
+        },
+        "success": {
+          "fg": "#6fdca8",
+          "bg": "#0b2c1f"
+        },
+        "warning": {
+          "fg": "#f7c25e",
+          "bg": "#352408"
+        },
+        "danger": {
+          "fg": "#ff9c94",
+          "bg": "#42181a"
+        }
+      }
+    }
+  },
+  "typography": {
+    "family": {
+      "body": "\"Segoe UI\",-apple-system,system-ui,Roboto,\"Helvetica Neue\",Arial,sans-serif",
+      "heading": "\"Segoe UI Semibold\",\"Segoe UI\",-apple-system,system-ui,Roboto,sans-serif",
+      "mono": "\"Cascadia Mono\",\"SF Mono\",Menlo,Consolas,\"Liberation Mono\",ui-monospace,monospace"
+    },
+    "scale": [
+      12,
+      13,
+      14,
+      15,
+      16,
+      20,
+      24,
+      32
+    ],
+    "weight": {
+      "regular": 400,
+      "medium": 500,
+      "semibold": 600,
+      "bold": 700
+    },
+    "line_height": {
+      "tight": 1.2,
+      "normal": 1.4,
+      "relaxed": 1.55
+    },
+    "tracking": {
+      "heading": 0,
+      "body": 0
+    }
+  },
+  "spacing": {
+    "unit": 2,
+    "scale": [
+      4,
+      6,
+      8,
+      12,
+      16,
+      20,
+      24,
+      32
+    ]
+  },
+  "density": "compact",
+  "radius": {
+    "sm": 2,
+    "md": 4,
+    "lg": 6,
+    "pill": 6
+  },
+  "elevation": {
+    "flat": "none",
+    "raised": "0 1px 1px rgba(15,23,41,0.05)",
+    "overlay": "0 8px 24px rgba(15,23,41,0.18)",
+    "border_width": 1
+  },
+  "chart": {
+    "categorical": [
+      "#0f8a80",
+      "#3d6fe0",
+      "#dc6a08",
+      "#9b51e0",
+      "#d23f7a",
+      "#6f8f12",
+      "#b07d10",
+      "#5b6b80",
+      "#1c9bc4",
+      "#a8553a"
+    ],
+    "sequential": [
+      "#e0f4f1",
+      "#b3e2db",
+      "#7fc9bf",
+      "#4aa99e",
+      "#1d877c",
+      "#0f655e",
+      "#0a4440"
+    ],
+    "diverging": [
+      "#b8201f",
+      "#df7a6a",
+      "#f2c2b6",
+      "#eef0f3",
+      "#a9d6cf",
+      "#4aa99e",
+      "#0f655e"
+    ]
+  }
+}

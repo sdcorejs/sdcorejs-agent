@@ -1,0 +1,273 @@
+{
+  "schema_version": 1,
+  "kind": "sdcorejs-design",
+  "template": {
+    "id": "op-calendar",
+    "variant": "week"
+  },
+  "theme": {
+    "id": "enterprise"
+  },
+  "mode": "light",
+  "switch_themes": [],
+  "overrides": {
+    "tokens": {}
+  },
+  "content": {
+    "regions": {
+      "appbar": {
+        "brand": "Brookfield DC",
+        "workspace": "Warehouse operations",
+        "search_scope": "Search SKUs, orders and locations",
+        "alerts": "4",
+        "user": "Nadia Haddad",
+        "role": "Shift supervisor"
+      },
+      "nav": {
+        "title": "Warehouse operations",
+        "items": [
+          {
+            "label": "Pick queue",
+            "icon": "queue",
+            "count": "46"
+          },
+          {
+            "label": "Dock schedule",
+            "icon": "calendar",
+            "active": true
+          },
+          {
+            "label": "Stock",
+            "icon": "box"
+          },
+          {
+            "label": "Alerts",
+            "icon": "bell",
+            "count": "9"
+          },
+          {
+            "label": "Reports",
+            "icon": "reports"
+          }
+        ],
+        "secondary": [
+          {
+            "label": "Settings",
+            "icon": "settings"
+          }
+        ]
+      },
+      "header": {
+        "breadcrumb": [
+          "Inbound",
+          "Dock schedule"
+        ],
+        "title": "Dock schedule",
+        "context": "Docks 1 to 4 \u00b7 13 bookings this week",
+        "actions": [
+          {
+            "label": "Book appointment",
+            "kind": "primary",
+            "restricted": true
+          }
+        ],
+        "updated": "Last synced 13:32, 8 minutes ago."
+      },
+      "toolbar": {
+        "period": {
+          "text": "14 to 18 Dec 2026"
+        },
+        "views": [
+          {
+            "label": "Month"
+          },
+          {
+            "label": "Week",
+            "active": true
+          },
+          {
+            "label": "Agenda"
+          }
+        ],
+        "filters": [
+          {
+            "label": "All docks",
+            "active": true
+          },
+          {
+            "label": "Dock 1"
+          },
+          {
+            "label": "Dock 2"
+          },
+          {
+            "label": "Dock 3"
+          },
+          {
+            "label": "Dock 4"
+          }
+        ]
+      },
+      "calendar": {
+        "title": "Dock bookings, week of 14 Dec 2026",
+        "legend": [
+          {
+            "text": "Inbound",
+            "tone": "info"
+          },
+          {
+            "text": "Outbound",
+            "tone": "success"
+          },
+          {
+            "text": "Maintenance",
+            "tone": "warning"
+          }
+        ],
+        "hours": [
+          "07:00",
+          "08:00",
+          "09:00",
+          "10:00",
+          "11:00",
+          "12:00",
+          "13:00",
+          "14:00",
+          "15:00"
+        ],
+        "days": [
+          {
+            "label": "Mon 14",
+            "date": "2026-12-14",
+            "events": [
+              {
+                "start": "07:30",
+                "end": "09:00",
+                "title": "INB-4398 Arlen Foods",
+                "meta": "Dock 2 \u00b7 6 pallets",
+                "tone": "info"
+              },
+              {
+                "start": "10:00",
+                "end": "11:00",
+                "title": "INB-4399 Meridian Paper",
+                "meta": "Dock 1 \u00b7 3 pallets",
+                "tone": "info"
+              }
+            ]
+          },
+          {
+            "label": "Tue 15",
+            "date": "2026-12-15",
+            "events": [
+              {
+                "start": "08:00",
+                "end": "09:30",
+                "title": "INB-4402 Polar Freight",
+                "meta": "Dock 4 \u00b7 4 pallets",
+                "tone": "info"
+              },
+              {
+                "start": "11:00",
+                "end": "12:00",
+                "title": "Dock 3 door seal repair",
+                "meta": "Maintenance",
+                "tone": "warning"
+              },
+              {
+                "start": "14:00",
+                "end": "15:00",
+                "title": "INB-4405 Kestrel Plastics",
+                "meta": "Dock 1 \u00b7 2 pallets",
+                "tone": "info"
+              }
+            ]
+          },
+          {
+            "label": "Wed 16",
+            "date": "2026-12-16",
+            "events": [
+              {
+                "start": "07:00",
+                "end": "08:30",
+                "title": "INB-4407 Arlen Foods",
+                "meta": "Dock 2 \u00b7 5 pallets",
+                "tone": "info"
+              },
+              {
+                "start": "12:00",
+                "end": "13:30",
+                "title": "INB-4409 Northline Beverages",
+                "meta": "Dock 1 \u00b7 8 pallets",
+                "tone": "info"
+              }
+            ]
+          },
+          {
+            "label": "Thu 17",
+            "date": "2026-12-17",
+            "events": [
+              {
+                "start": "09:00",
+                "end": "10:00",
+                "title": "INB-4411 Meridian Paper",
+                "meta": "Dock 1 \u00b7 3 pallets",
+                "tone": "info"
+              },
+              {
+                "start": "13:00",
+                "end": "15:00",
+                "title": "INB-4413 Polar Freight",
+                "meta": "Dock 4 \u00b7 10 pallets",
+                "tone": "info"
+              }
+            ]
+          },
+          {
+            "label": "Fri 18",
+            "date": "2026-12-18",
+            "today": true,
+            "events": [
+              {
+                "start": "09:00",
+                "end": "10:30",
+                "title": "INB-4416 Arlen Foods",
+                "meta": "Dock 2 \u00b7 6 pallets",
+                "tone": "info"
+              },
+              {
+                "start": "09:30",
+                "end": "10:30",
+                "title": "INB-4419 Meridian Paper",
+                "meta": "Dock 1 \u00b7 2 pallets",
+                "tone": "info"
+              },
+              {
+                "start": "12:00",
+                "end": "13:00",
+                "title": "INB-4421 Polar Freight",
+                "meta": "Dock 4 \u00b7 4 pallets",
+                "tone": "info"
+              },
+              {
+                "start": "14:00",
+                "end": "15:30",
+                "title": "Carrier pickup, wave 12",
+                "meta": "Dock 3 \u00b7 outbound",
+                "tone": "success"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "state": {
+    "base": "data",
+    "modifiers": []
+  },
+  "viewport": "desktop",
+  "locale": "en",
+  "labels": {},
+  "library_revision": "current"
+}

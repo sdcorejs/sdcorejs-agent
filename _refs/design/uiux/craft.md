@@ -220,6 +220,15 @@ Tropes on work surfaces; classify each like any craft finding above.
 - `off-scale-values`: Spacing or radius off the project scale beyond the
   UX-CRAFT-04 tolerance in one task region. (UX-CRAFT-04, UX-CRAFT-08)
 
+## Surface profiles
+
+Ops and dashboard screens keep one accent hue and every trope above, whatever
+the theme declares. On a public web page, a theme that declares `gradient`,
+`centered_hero` or `multi_accent` lifts only `gradient-glass`,
+`centered-hero-portal` or the one-accent limit. Contrast and accessibility
+floors never relax. The shared design review rubric
+(`_refs/shared/review-design-rubric.md`) explains the profiles.
+
 ## Constants
 
 The shared `visual-craft.mjs` module owns these values; keep this block equal.

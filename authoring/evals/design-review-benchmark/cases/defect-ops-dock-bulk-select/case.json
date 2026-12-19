@@ -1,0 +1,28 @@
+{
+  "id": "defect-ops-dock-bulk-select",
+  "class": "defect",
+  "profile": "ops",
+  "input": {
+    "kind": "design-json",
+    "path": "design.json"
+  },
+  "viewports": [
+    "desktop",
+    "tablet",
+    "mobile"
+  ],
+  "states": [
+    "data",
+    "loading",
+    "empty",
+    "bulk-select"
+  ],
+  "labels": [
+    {
+      "rubric_dimension": "interaction",
+      "rule_id": "UX-TABLE-SELECTION",
+      "target": "region:calendar",
+      "detectable": "deterministic"
+    }
+  ]
+}

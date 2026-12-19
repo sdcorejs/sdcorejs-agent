@@ -1,0 +1,309 @@
+{
+  "schema_version": 1,
+  "kind": "sdcorejs-design",
+  "template": {
+    "id": "op-work-queue",
+    "variant": "table"
+  },
+  "theme": {
+    "id": "enterprise"
+  },
+  "mode": "light",
+  "switch_themes": [],
+  "overrides": {
+    "tokens": {
+      "color.light.muted": "#9aa5b1"
+    }
+  },
+  "content": {
+    "regions": {
+      "appbar": {
+        "brand": "Brookfield DC",
+        "workspace": "Warehouse operations",
+        "search_scope": "Search SKUs, orders and locations",
+        "alerts": "4",
+        "user": "Nadia Haddad",
+        "role": "Shift supervisor"
+      },
+      "nav": {
+        "title": "Warehouse operations",
+        "items": [
+          {
+            "label": "Pick queue",
+            "icon": "queue",
+            "count": "46",
+            "active": true
+          },
+          {
+            "label": "Dock schedule",
+            "icon": "calendar"
+          },
+          {
+            "label": "Stock",
+            "icon": "box"
+          },
+          {
+            "label": "Alerts",
+            "icon": "bell",
+            "count": "9"
+          },
+          {
+            "label": "Reports",
+            "icon": "reports"
+          }
+        ],
+        "secondary": [
+          {
+            "label": "Settings",
+            "icon": "settings"
+          }
+        ]
+      },
+      "header": {
+        "breadcrumb": [
+          "Outbound",
+          "Pick queue"
+        ],
+        "title": "Pick queue",
+        "context": "Day shift \u00b7 Carrier cutoff 16:00",
+        "actions": [
+          {
+            "label": "Release next wave",
+            "kind": "primary",
+            "restricted": true
+          }
+        ],
+        "updated": "Last synced 13:32, 8 minutes ago."
+      },
+      "filters": {
+        "search": {},
+        "filters": [
+          {
+            "label": "All zones",
+            "active": true
+          },
+          {
+            "label": "Zone A ambient"
+          },
+          {
+            "label": "Zone B cold"
+          },
+          {
+            "label": "Zone C bulk"
+          }
+        ]
+      },
+      "summary": {
+        "title": "Shift summary",
+        "items": [
+          {
+            "label": "Open picks",
+            "value": "46"
+          },
+          {
+            "label": "Units to pick",
+            "value": "1,284",
+            "note": "Across 7 waves"
+          },
+          {
+            "label": "Late for cutoff",
+            "value": "3",
+            "note": "Wave 12",
+            "tone": "danger"
+          },
+          {
+            "label": "Pickers on shift",
+            "value": "9",
+            "note": "2 on break"
+          }
+        ]
+      },
+      "queue": {
+        "title": "Open picks",
+        "summary": "Sorted by cutoff",
+        "table": {
+          "caption": "Open pick tasks",
+          "columns": [
+            {
+              "id": "pick",
+              "label": "Pick",
+              "role": "id"
+            },
+            {
+              "id": "order",
+              "label": "Order",
+              "role": "id"
+            },
+            {
+              "id": "zone",
+              "label": "Zone"
+            },
+            {
+              "id": "lines",
+              "label": "Lines",
+              "role": "number"
+            },
+            {
+              "id": "units",
+              "label": "Units",
+              "role": "number"
+            },
+            {
+              "id": "cutoff",
+              "label": "Cutoff",
+              "role": "date"
+            },
+            {
+              "id": "picker",
+              "label": "Picker",
+              "role": "person"
+            },
+            {
+              "id": "status",
+              "label": "Status",
+              "role": "status"
+            }
+          ],
+          "rows": [
+            [
+              "PCK-55120",
+              "SO-88341",
+              "A ambient",
+              6,
+              48,
+              "14:30",
+              "Unassigned",
+              {
+                "text": "Late risk",
+                "tone": "danger"
+              }
+            ],
+            [
+              "PCK-55121",
+              "SO-88342",
+              "B cold",
+              3,
+              22,
+              "14:30",
+              "Lucia Moreno",
+              {
+                "text": "Picking",
+                "tone": "info"
+              }
+            ],
+            [
+              "PCK-55124",
+              "SO-88345",
+              "A ambient",
+              12,
+              140,
+              "15:00",
+              "Ben Okafor",
+              {
+                "text": "Picking",
+                "tone": "info"
+              }
+            ],
+            [
+              "PCK-55125",
+              "SO-88346",
+              "C bulk",
+              2,
+              8,
+              "15:00",
+              "Unassigned",
+              {
+                "text": "Waiting",
+                "tone": "neutral"
+              }
+            ],
+            [
+              "PCK-55127",
+              "SO-88349",
+              "A ambient",
+              8,
+              64,
+              "15:30",
+              "Unassigned",
+              {
+                "text": "Waiting",
+                "tone": "neutral"
+              }
+            ],
+            [
+              "PCK-55128",
+              "SO-88350",
+              "B cold",
+              5,
+              30,
+              "15:30",
+              "Arjun Patel",
+              {
+                "text": "Short pick",
+                "tone": "warning"
+              }
+            ],
+            [
+              "PCK-55130",
+              "SO-88352",
+              "C bulk",
+              1,
+              4,
+              "16:00",
+              "Unassigned",
+              {
+                "text": "Waiting",
+                "tone": "neutral"
+              }
+            ]
+          ],
+          "drill": {
+            "column": "pick",
+            "target": "pick"
+          },
+          "row_actions": [
+            {
+              "label": "Assign"
+            }
+          ],
+          "sortable": {
+            "columns": [
+              "cutoff",
+              "units"
+            ],
+            "active": "cutoff",
+            "direction": "ascending"
+          },
+          "selectable": {
+            "selected": [
+              0,
+              3
+            ],
+            "bulk_actions": [
+              {
+                "label": "Assign picker",
+                "kind": "primary"
+              },
+              {
+                "label": "Move to next wave"
+              }
+            ]
+          }
+        },
+        "pagination": {
+          "page": 1,
+          "pages": 7,
+          "total": 46
+        }
+      }
+    }
+  },
+  "state": {
+    "base": "data",
+    "modifiers": []
+  },
+  "viewport": "desktop",
+  "locale": "en",
+  "labels": {},
+  "library_revision": "current"
+}

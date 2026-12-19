@@ -1,0 +1,16 @@
+{
+  "id": "insufficient-dashboard-unbound-capture",
+  "class": "insufficient",
+  "profile": "dashboard",
+  "input": {
+    "kind": "html",
+    "path": "page.html"
+  },
+  "viewports": [
+    "desktop"
+  ],
+  "states": [
+    "data"
+  ],
+  "labels": []
+}

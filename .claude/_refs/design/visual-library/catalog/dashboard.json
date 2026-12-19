@@ -1,0 +1,1498 @@
+{
+  "schema_version": 1,
+  "kind": "catalog-fragment",
+  "profile": "dashboard",
+  "labels": {
+    "key_metrics": "Key metrics",
+    "period": "Period",
+    "updated": "Updated",
+    "stale_badge": "Stale",
+    "stale_title": "Data may be out of date",
+    "refresh": "Refresh data",
+    "attention_title": "Needs attention",
+    "attention_count": "{count} open",
+    "severity_critical": "Critical",
+    "severity_warning": "Warning",
+    "severity_watch": "Watch",
+    "invalid_content": "Not shown: this content does not fit the block."
+  },
+  "templates": [
+    {
+      "id": "dash-executive",
+      "kind": "template",
+      "name": "Executive dashboard",
+      "profile": "dashboard",
+      "surfaces": [
+        "dashboard"
+      ],
+      "jobs": [
+        "monitor-kpis",
+        "monitor-overview",
+        "investigate-anomalies"
+      ],
+      "domains": [
+        "generic",
+        "erp",
+        "sales"
+      ],
+      "data_shapes": [
+        "summary",
+        "time-series",
+        "categorical",
+        "tabular"
+      ],
+      "style_tags": [
+        "narrative",
+        "calm"
+      ],
+      "layout_family": "dash-narrative",
+      "variants": [
+        {
+          "id": "standard",
+          "name": "Briefing: summary above key metrics",
+          "regions": [
+            {
+              "id": "header",
+              "block": "blk-dash-header"
+            },
+            {
+              "id": "filters",
+              "block": "blk-dash-filters"
+            },
+            {
+              "id": "insight",
+              "block": "blk-dash-insight"
+            },
+            {
+              "id": "kpis",
+              "block": "blk-dash-kpis"
+            },
+            {
+              "id": "attention",
+              "block": "blk-dash-attention"
+            },
+            {
+              "id": "trend",
+              "block": "blk-dash-trend"
+            },
+            {
+              "id": "compare",
+              "block": "blk-dash-comparison"
+            },
+            {
+              "id": "dist",
+              "block": "blk-dash-distribution"
+            },
+            {
+              "id": "table",
+              "block": "blk-dash-table"
+            }
+          ]
+        },
+        {
+          "id": "single-column",
+          "name": "Single-column report",
+          "regions": [
+            {
+              "id": "header",
+              "block": "blk-dash-header"
+            },
+            {
+              "id": "filters",
+              "block": "blk-dash-filters"
+            },
+            {
+              "id": "insight",
+              "block": "blk-dash-insight"
+            },
+            {
+              "id": "kpis",
+              "block": "blk-dash-kpis"
+            },
+            {
+              "id": "attention",
+              "block": "blk-dash-attention"
+            },
+            {
+              "id": "trend",
+              "block": "blk-dash-trend"
+            },
+            {
+              "id": "compare",
+              "block": "blk-dash-comparison"
+            },
+            {
+              "id": "dist",
+              "block": "blk-dash-distribution"
+            },
+            {
+              "id": "table",
+              "block": "blk-dash-table"
+            }
+          ]
+        }
+      ],
+      "states": [
+        "data",
+        "loading",
+        "empty",
+        "no-results",
+        "error",
+        "permission-denied",
+        "stale",
+        "bulk-select"
+      ],
+      "source_refs": [
+        "astryx-dashboard",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "dash-analytics",
+      "kind": "template",
+      "name": "Analytics dashboard",
+      "profile": "dashboard",
+      "surfaces": [
+        "dashboard"
+      ],
+      "jobs": [
+        "analyze-trends",
+        "investigate-anomalies",
+        "monitor-kpis"
+      ],
+      "domains": [
+        "generic",
+        "sales",
+        "crm"
+      ],
+      "data_shapes": [
+        "time-series",
+        "categorical",
+        "distribution",
+        "tabular"
+      ],
+      "style_tags": [
+        "data-dense",
+        "calm"
+      ],
+      "layout_family": "dash-grid",
+      "variants": [
+        {
+          "id": "standard",
+          "name": "Overview: charts beside the attention list",
+          "regions": [
+            {
+              "id": "header",
+              "block": "blk-dash-header"
+            },
+            {
+              "id": "filters",
+              "block": "blk-dash-filters"
+            },
+            {
+              "id": "kpis",
+              "block": "blk-dash-kpis"
+            },
+            {
+              "id": "attention",
+              "block": "blk-dash-attention"
+            },
+            {
+              "id": "trend",
+              "block": "blk-dash-trend"
+            },
+            {
+              "id": "compare",
+              "block": "blk-dash-comparison"
+            },
+            {
+              "id": "dist",
+              "block": "blk-dash-distribution"
+            },
+            {
+              "id": "table",
+              "block": "blk-dash-table"
+            }
+          ]
+        },
+        {
+          "id": "compact",
+          "name": "Compact triage: attention and table first",
+          "regions": [
+            {
+              "id": "header",
+              "block": "blk-dash-header"
+            },
+            {
+              "id": "filters",
+              "block": "blk-dash-filters"
+            },
+            {
+              "id": "kpis",
+              "block": "blk-dash-kpis"
+            },
+            {
+              "id": "attention",
+              "block": "blk-dash-attention"
+            },
+            {
+              "id": "table",
+              "block": "blk-dash-table"
+            },
+            {
+              "id": "trend",
+              "block": "blk-dash-trend"
+            },
+            {
+              "id": "compare",
+              "block": "blk-dash-comparison"
+            },
+            {
+              "id": "dist",
+              "block": "blk-dash-distribution"
+            }
+          ]
+        }
+      ],
+      "states": [
+        "data",
+        "loading",
+        "empty",
+        "no-results",
+        "error",
+        "permission-denied",
+        "stale",
+        "bulk-select"
+      ],
+      "source_refs": [
+        "astryx-dashboard",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "dash-operations",
+      "kind": "template",
+      "name": "Operations dashboard",
+      "profile": "dashboard",
+      "surfaces": [
+        "dashboard"
+      ],
+      "jobs": [
+        "monitor-overview",
+        "investigate-anomalies",
+        "track-work"
+      ],
+      "domains": [
+        "erp",
+        "inventory"
+      ],
+      "data_shapes": [
+        "real-time",
+        "time-series",
+        "categorical",
+        "tabular"
+      ],
+      "style_tags": [
+        "monitor",
+        "data-dense"
+      ],
+      "layout_family": "dash-monitor",
+      "variants": [
+        {
+          "id": "standard",
+          "name": "Monitor with an attention rail",
+          "regions": [
+            {
+              "id": "header",
+              "block": "blk-dash-header"
+            },
+            {
+              "id": "filters",
+              "block": "blk-dash-filters"
+            },
+            {
+              "id": "kpis",
+              "block": "blk-dash-kpis"
+            },
+            {
+              "id": "attention",
+              "block": "blk-dash-attention"
+            },
+            {
+              "id": "trend",
+              "block": "blk-dash-trend"
+            },
+            {
+              "id": "compare",
+              "block": "blk-dash-comparison"
+            },
+            {
+              "id": "dist",
+              "block": "blk-dash-distribution"
+            },
+            {
+              "id": "table",
+              "block": "blk-dash-table"
+            }
+          ]
+        },
+        {
+          "id": "compact",
+          "name": "Compact monitor: table beside the attention rail",
+          "regions": [
+            {
+              "id": "header",
+              "block": "blk-dash-header"
+            },
+            {
+              "id": "filters",
+              "block": "blk-dash-filters"
+            },
+            {
+              "id": "kpis",
+              "block": "blk-dash-kpis"
+            },
+            {
+              "id": "attention",
+              "block": "blk-dash-attention"
+            },
+            {
+              "id": "table",
+              "block": "blk-dash-table"
+            },
+            {
+              "id": "trend",
+              "block": "blk-dash-trend"
+            },
+            {
+              "id": "compare",
+              "block": "blk-dash-comparison"
+            },
+            {
+              "id": "dist",
+              "block": "blk-dash-distribution"
+            }
+          ]
+        }
+      ],
+      "states": [
+        "data",
+        "loading",
+        "empty",
+        "no-results",
+        "error",
+        "permission-denied",
+        "stale",
+        "bulk-select"
+      ],
+      "source_refs": [
+        "astryx-dashboard",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "dash-sales",
+      "kind": "template",
+      "name": "Sales dashboard",
+      "profile": "dashboard",
+      "surfaces": [
+        "dashboard"
+      ],
+      "jobs": [
+        "monitor-kpis",
+        "analyze-trends",
+        "track-work"
+      ],
+      "domains": [
+        "sales",
+        "crm"
+      ],
+      "data_shapes": [
+        "time-series",
+        "funnel",
+        "categorical",
+        "tabular"
+      ],
+      "style_tags": [
+        "data-dense",
+        "calm"
+      ],
+      "layout_family": "dash-grid",
+      "variants": [
+        {
+          "id": "standard",
+          "name": "Overview: charts beside the attention list",
+          "regions": [
+            {
+              "id": "header",
+              "block": "blk-dash-header"
+            },
+            {
+              "id": "filters",
+              "block": "blk-dash-filters"
+            },
+            {
+              "id": "kpis",
+              "block": "blk-dash-kpis"
+            },
+            {
+              "id": "attention",
+              "block": "blk-dash-attention"
+            },
+            {
+              "id": "trend",
+              "block": "blk-dash-trend"
+            },
+            {
+              "id": "compare",
+              "block": "blk-dash-comparison"
+            },
+            {
+              "id": "dist",
+              "block": "blk-dash-distribution"
+            },
+            {
+              "id": "funnel",
+              "block": "blk-dash-funnel"
+            },
+            {
+              "id": "table",
+              "block": "blk-dash-table"
+            }
+          ]
+        },
+        {
+          "id": "compact",
+          "name": "Compact triage: attention and table first",
+          "regions": [
+            {
+              "id": "header",
+              "block": "blk-dash-header"
+            },
+            {
+              "id": "filters",
+              "block": "blk-dash-filters"
+            },
+            {
+              "id": "kpis",
+              "block": "blk-dash-kpis"
+            },
+            {
+              "id": "attention",
+              "block": "blk-dash-attention"
+            },
+            {
+              "id": "table",
+              "block": "blk-dash-table"
+            },
+            {
+              "id": "trend",
+              "block": "blk-dash-trend"
+            },
+            {
+              "id": "funnel",
+              "block": "blk-dash-funnel"
+            },
+            {
+              "id": "compare",
+              "block": "blk-dash-comparison"
+            },
+            {
+              "id": "dist",
+              "block": "blk-dash-distribution"
+            }
+          ]
+        }
+      ],
+      "states": [
+        "data",
+        "loading",
+        "empty",
+        "no-results",
+        "error",
+        "permission-denied",
+        "stale",
+        "bulk-select"
+      ],
+      "source_refs": [
+        "astryx-dashboard",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "dash-finance",
+      "kind": "template",
+      "name": "Finance dashboard",
+      "profile": "dashboard",
+      "surfaces": [
+        "dashboard"
+      ],
+      "jobs": [
+        "monitor-kpis",
+        "analyze-trends",
+        "investigate-anomalies"
+      ],
+      "domains": [
+        "erp",
+        "generic"
+      ],
+      "data_shapes": [
+        "summary",
+        "time-series",
+        "categorical",
+        "tabular"
+      ],
+      "style_tags": [
+        "narrative",
+        "calm"
+      ],
+      "layout_family": "dash-narrative",
+      "variants": [
+        {
+          "id": "standard",
+          "name": "Briefing: summary above key metrics",
+          "regions": [
+            {
+              "id": "header",
+              "block": "blk-dash-header"
+            },
+            {
+              "id": "filters",
+              "block": "blk-dash-filters"
+            },
+            {
+              "id": "insight",
+              "block": "blk-dash-insight"
+            },
+            {
+              "id": "kpis",
+              "block": "blk-dash-kpis"
+            },
+            {
+              "id": "attention",
+              "block": "blk-dash-attention"
+            },
+            {
+              "id": "trend",
+              "block": "blk-dash-trend"
+            },
+            {
+              "id": "compare",
+              "block": "blk-dash-comparison"
+            },
+            {
+              "id": "dist",
+              "block": "blk-dash-distribution"
+            },
+            {
+              "id": "table",
+              "block": "blk-dash-table"
+            }
+          ]
+        },
+        {
+          "id": "single-column",
+          "name": "Single-column report",
+          "regions": [
+            {
+              "id": "header",
+              "block": "blk-dash-header"
+            },
+            {
+              "id": "filters",
+              "block": "blk-dash-filters"
+            },
+            {
+              "id": "insight",
+              "block": "blk-dash-insight"
+            },
+            {
+              "id": "kpis",
+              "block": "blk-dash-kpis"
+            },
+            {
+              "id": "attention",
+              "block": "blk-dash-attention"
+            },
+            {
+              "id": "trend",
+              "block": "blk-dash-trend"
+            },
+            {
+              "id": "compare",
+              "block": "blk-dash-comparison"
+            },
+            {
+              "id": "dist",
+              "block": "blk-dash-distribution"
+            },
+            {
+              "id": "table",
+              "block": "blk-dash-table"
+            }
+          ]
+        }
+      ],
+      "states": [
+        "data",
+        "loading",
+        "empty",
+        "no-results",
+        "error",
+        "permission-denied",
+        "stale",
+        "bulk-select"
+      ],
+      "source_refs": [
+        "astryx-dashboard",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "dash-inventory",
+      "kind": "template",
+      "name": "Inventory dashboard",
+      "profile": "dashboard",
+      "surfaces": [
+        "dashboard"
+      ],
+      "jobs": [
+        "monitor-overview",
+        "investigate-anomalies",
+        "monitor-kpis"
+      ],
+      "domains": [
+        "inventory",
+        "erp"
+      ],
+      "data_shapes": [
+        "real-time",
+        "categorical",
+        "distribution",
+        "tabular"
+      ],
+      "style_tags": [
+        "monitor",
+        "data-dense"
+      ],
+      "layout_family": "dash-monitor",
+      "variants": [
+        {
+          "id": "standard",
+          "name": "Monitor with an attention rail",
+          "regions": [
+            {
+              "id": "header",
+              "block": "blk-dash-header"
+            },
+            {
+              "id": "filters",
+              "block": "blk-dash-filters"
+            },
+            {
+              "id": "kpis",
+              "block": "blk-dash-kpis"
+            },
+            {
+              "id": "attention",
+              "block": "blk-dash-attention"
+            },
+            {
+              "id": "trend",
+              "block": "blk-dash-trend"
+            },
+            {
+              "id": "compare",
+              "block": "blk-dash-comparison"
+            },
+            {
+              "id": "dist",
+              "block": "blk-dash-distribution"
+            },
+            {
+              "id": "table",
+              "block": "blk-dash-table"
+            }
+          ]
+        },
+        {
+          "id": "compact",
+          "name": "Compact monitor: table beside the attention rail",
+          "regions": [
+            {
+              "id": "header",
+              "block": "blk-dash-header"
+            },
+            {
+              "id": "filters",
+              "block": "blk-dash-filters"
+            },
+            {
+              "id": "kpis",
+              "block": "blk-dash-kpis"
+            },
+            {
+              "id": "attention",
+              "block": "blk-dash-attention"
+            },
+            {
+              "id": "table",
+              "block": "blk-dash-table"
+            },
+            {
+              "id": "trend",
+              "block": "blk-dash-trend"
+            },
+            {
+              "id": "compare",
+              "block": "blk-dash-comparison"
+            },
+            {
+              "id": "dist",
+              "block": "blk-dash-distribution"
+            }
+          ]
+        }
+      ],
+      "states": [
+        "data",
+        "loading",
+        "empty",
+        "no-results",
+        "error",
+        "permission-denied",
+        "stale",
+        "bulk-select"
+      ],
+      "source_refs": [
+        "astryx-dashboard",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "dash-customer",
+      "kind": "template",
+      "name": "Customer dashboard",
+      "profile": "dashboard",
+      "surfaces": [
+        "dashboard"
+      ],
+      "jobs": [
+        "analyze-trends",
+        "monitor-kpis",
+        "investigate-anomalies"
+      ],
+      "domains": [
+        "crm",
+        "sales"
+      ],
+      "data_shapes": [
+        "time-series",
+        "funnel",
+        "categorical",
+        "tabular"
+      ],
+      "style_tags": [
+        "data-dense",
+        "calm"
+      ],
+      "layout_family": "dash-grid",
+      "variants": [
+        {
+          "id": "standard",
+          "name": "Overview: charts beside the attention list",
+          "regions": [
+            {
+              "id": "header",
+              "block": "blk-dash-header"
+            },
+            {
+              "id": "filters",
+              "block": "blk-dash-filters"
+            },
+            {
+              "id": "kpis",
+              "block": "blk-dash-kpis"
+            },
+            {
+              "id": "attention",
+              "block": "blk-dash-attention"
+            },
+            {
+              "id": "trend",
+              "block": "blk-dash-trend"
+            },
+            {
+              "id": "compare",
+              "block": "blk-dash-comparison"
+            },
+            {
+              "id": "dist",
+              "block": "blk-dash-distribution"
+            },
+            {
+              "id": "funnel",
+              "block": "blk-dash-funnel"
+            },
+            {
+              "id": "table",
+              "block": "blk-dash-table"
+            }
+          ]
+        },
+        {
+          "id": "compact",
+          "name": "Compact triage: attention and table first",
+          "regions": [
+            {
+              "id": "header",
+              "block": "blk-dash-header"
+            },
+            {
+              "id": "filters",
+              "block": "blk-dash-filters"
+            },
+            {
+              "id": "kpis",
+              "block": "blk-dash-kpis"
+            },
+            {
+              "id": "attention",
+              "block": "blk-dash-attention"
+            },
+            {
+              "id": "table",
+              "block": "blk-dash-table"
+            },
+            {
+              "id": "trend",
+              "block": "blk-dash-trend"
+            },
+            {
+              "id": "funnel",
+              "block": "blk-dash-funnel"
+            },
+            {
+              "id": "compare",
+              "block": "blk-dash-comparison"
+            },
+            {
+              "id": "dist",
+              "block": "blk-dash-distribution"
+            }
+          ]
+        }
+      ],
+      "states": [
+        "data",
+        "loading",
+        "empty",
+        "no-results",
+        "error",
+        "permission-denied",
+        "stale",
+        "bulk-select"
+      ],
+      "source_refs": [
+        "astryx-dashboard",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "dash-project",
+      "kind": "template",
+      "name": "Project dashboard",
+      "profile": "dashboard",
+      "surfaces": [
+        "dashboard"
+      ],
+      "jobs": [
+        "track-work",
+        "monitor-overview"
+      ],
+      "domains": [
+        "generic",
+        "erp"
+      ],
+      "data_shapes": [
+        "time-series",
+        "categorical",
+        "tabular"
+      ],
+      "style_tags": [
+        "monitor",
+        "data-dense"
+      ],
+      "layout_family": "dash-monitor",
+      "variants": [
+        {
+          "id": "standard",
+          "name": "Monitor with an attention rail",
+          "regions": [
+            {
+              "id": "header",
+              "block": "blk-dash-header"
+            },
+            {
+              "id": "filters",
+              "block": "blk-dash-filters"
+            },
+            {
+              "id": "kpis",
+              "block": "blk-dash-kpis"
+            },
+            {
+              "id": "attention",
+              "block": "blk-dash-attention"
+            },
+            {
+              "id": "trend",
+              "block": "blk-dash-trend"
+            },
+            {
+              "id": "compare",
+              "block": "blk-dash-comparison"
+            },
+            {
+              "id": "dist",
+              "block": "blk-dash-distribution"
+            },
+            {
+              "id": "table",
+              "block": "blk-dash-table"
+            }
+          ]
+        },
+        {
+          "id": "compact",
+          "name": "Compact monitor: table beside the attention rail",
+          "regions": [
+            {
+              "id": "header",
+              "block": "blk-dash-header"
+            },
+            {
+              "id": "filters",
+              "block": "blk-dash-filters"
+            },
+            {
+              "id": "kpis",
+              "block": "blk-dash-kpis"
+            },
+            {
+              "id": "attention",
+              "block": "blk-dash-attention"
+            },
+            {
+              "id": "table",
+              "block": "blk-dash-table"
+            },
+            {
+              "id": "trend",
+              "block": "blk-dash-trend"
+            },
+            {
+              "id": "compare",
+              "block": "blk-dash-comparison"
+            },
+            {
+              "id": "dist",
+              "block": "blk-dash-distribution"
+            }
+          ]
+        }
+      ],
+      "states": [
+        "data",
+        "loading",
+        "empty",
+        "no-results",
+        "error",
+        "permission-denied",
+        "stale",
+        "bulk-select"
+      ],
+      "source_refs": [
+        "astryx-dashboard",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "dash-performance",
+      "kind": "template",
+      "name": "Performance dashboard",
+      "profile": "dashboard",
+      "surfaces": [
+        "dashboard"
+      ],
+      "jobs": [
+        "monitor-kpis",
+        "analyze-trends",
+        "track-work"
+      ],
+      "domains": [
+        "hrm",
+        "generic"
+      ],
+      "data_shapes": [
+        "time-series",
+        "categorical",
+        "distribution",
+        "tabular"
+      ],
+      "style_tags": [
+        "data-dense",
+        "calm"
+      ],
+      "layout_family": "dash-grid",
+      "variants": [
+        {
+          "id": "standard",
+          "name": "Overview: charts beside the attention list",
+          "regions": [
+            {
+              "id": "header",
+              "block": "blk-dash-header"
+            },
+            {
+              "id": "filters",
+              "block": "blk-dash-filters"
+            },
+            {
+              "id": "kpis",
+              "block": "blk-dash-kpis"
+            },
+            {
+              "id": "attention",
+              "block": "blk-dash-attention"
+            },
+            {
+              "id": "trend",
+              "block": "blk-dash-trend"
+            },
+            {
+              "id": "compare",
+              "block": "blk-dash-comparison"
+            },
+            {
+              "id": "dist",
+              "block": "blk-dash-distribution"
+            },
+            {
+              "id": "table",
+              "block": "blk-dash-table"
+            }
+          ]
+        },
+        {
+          "id": "compact",
+          "name": "Compact triage: attention and table first",
+          "regions": [
+            {
+              "id": "header",
+              "block": "blk-dash-header"
+            },
+            {
+              "id": "filters",
+              "block": "blk-dash-filters"
+            },
+            {
+              "id": "kpis",
+              "block": "blk-dash-kpis"
+            },
+            {
+              "id": "attention",
+              "block": "blk-dash-attention"
+            },
+            {
+              "id": "table",
+              "block": "blk-dash-table"
+            },
+            {
+              "id": "trend",
+              "block": "blk-dash-trend"
+            },
+            {
+              "id": "compare",
+              "block": "blk-dash-comparison"
+            },
+            {
+              "id": "dist",
+              "block": "blk-dash-distribution"
+            }
+          ]
+        }
+      ],
+      "states": [
+        "data",
+        "loading",
+        "empty",
+        "no-results",
+        "error",
+        "permission-denied",
+        "stale",
+        "bulk-select"
+      ],
+      "source_refs": [
+        "astryx-dashboard",
+        "sdcorejs-agent-in-house"
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "blk-dash-header",
+      "kind": "block",
+      "name": "Dashboard header with freshness",
+      "profile": "dashboard",
+      "slots": {
+        "scope": "text",
+        "title": "text",
+        "summary": "text",
+        "freshness": "record",
+        "actions": "list"
+      },
+      "modifiers": [
+        "stale"
+      ],
+      "component_refs": {
+        "angular_core_ui": [
+          {
+            "need": "Page title, summary and header actions",
+            "component": "sd-page",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:angular/ui-patterns.md"
+            ]
+          },
+          {
+            "need": "One primary header action",
+            "component": "sd-button",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:angular/ui-patterns.md"
+            ]
+          }
+        ],
+        "nextjs": [
+          {
+            "need": "Freshness and lost-connection status for live data",
+            "component": "Connection status banner",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/operations.md"
+            ]
+          }
+        ]
+      },
+      "source_refs": [
+        "astryx-dashboard",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "blk-dash-filters",
+      "kind": "block",
+      "name": "Period and filters",
+      "profile": "dashboard",
+      "slots": {
+        "period": "record",
+        "compare": "text",
+        "filters": "list",
+        "search": "record",
+        "actions": "list"
+      },
+      "modifiers": [],
+      "component_refs": {
+        "angular_core_ui": [
+          {
+            "need": "External filters and quick search",
+            "component": "sd-table filter options",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:angular/ui-patterns.md"
+            ]
+          }
+        ],
+        "nextjs": [
+          {
+            "need": "Filters and period kept in the URL",
+            "component": "URL search params filter",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/interactions.md"
+            ]
+          }
+        ]
+      },
+      "source_refs": [
+        "core-list",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "blk-dash-kpis",
+      "kind": "block",
+      "name": "KPI row",
+      "profile": "dashboard",
+      "slots": {
+        "title": "text",
+        "kpis": "list"
+      },
+      "modifiers": [],
+      "component_refs": {
+        "angular_core_ui": [
+          {
+            "need": "Score cards at the top of the body",
+            "component": "sd-card / sd-card-group",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:angular/ui-patterns.md"
+            ]
+          }
+        ],
+        "nextjs": []
+      },
+      "source_refs": [
+        "astryx-dashboard",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "blk-dash-insight",
+      "kind": "block",
+      "name": "Narrative insight",
+      "profile": "dashboard",
+      "slots": {
+        "title": "text",
+        "lead": "text",
+        "points": "list",
+        "source": "text"
+      },
+      "modifiers": [],
+      "component_refs": {
+        "angular_core_ui": [
+          {
+            "need": "Summary section with its own header",
+            "component": "sd-section",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:angular/ui-patterns.md"
+            ]
+          }
+        ],
+        "nextjs": []
+      },
+      "source_refs": [
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "blk-dash-attention",
+      "kind": "block",
+      "name": "Needs attention list",
+      "profile": "dashboard",
+      "slots": {
+        "title": "text",
+        "items": "list",
+        "bulk_actions": "list"
+      },
+      "modifiers": [
+        "bulk-select"
+      ],
+      "component_refs": {
+        "angular_core_ui": [
+          {
+            "need": "Attention list section",
+            "component": "sd-section",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:angular/ui-patterns.md"
+            ]
+          },
+          {
+            "need": "Next-action buttons shown by permission",
+            "component": "sd-button with *sdPermission",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:angular/conventions/permission.md"
+            ]
+          }
+        ],
+        "nextjs": [
+          {
+            "need": "Next action submitted and re-checked on the server",
+            "component": "Server Action",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/actions.md"
+            ]
+          }
+        ]
+      },
+      "source_refs": [
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "blk-dash-trend",
+      "kind": "block",
+      "name": "Trend chart",
+      "profile": "dashboard",
+      "slots": {
+        "chart": "chart",
+        "note": "text"
+      },
+      "modifiers": [],
+      "component_refs": {
+        "angular_core_ui": [
+          {
+            "need": "Card that frames one chart",
+            "component": "sd-card",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:angular/ui-patterns.md"
+            ]
+          }
+        ],
+        "nextjs": []
+      },
+      "source_refs": [
+        "astryx-dashboard",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "blk-dash-comparison",
+      "kind": "block",
+      "name": "Comparison chart",
+      "profile": "dashboard",
+      "slots": {
+        "chart": "chart",
+        "note": "text"
+      },
+      "modifiers": [],
+      "component_refs": {
+        "angular_core_ui": [
+          {
+            "need": "Card that frames one chart",
+            "component": "sd-card",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:angular/ui-patterns.md"
+            ]
+          }
+        ],
+        "nextjs": []
+      },
+      "source_refs": [
+        "astryx-dashboard",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "blk-dash-distribution",
+      "kind": "block",
+      "name": "Distribution chart",
+      "profile": "dashboard",
+      "slots": {
+        "chart": "chart",
+        "note": "text"
+      },
+      "modifiers": [],
+      "component_refs": {
+        "angular_core_ui": [
+          {
+            "need": "Card that frames one chart",
+            "component": "sd-card",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:angular/ui-patterns.md"
+            ]
+          }
+        ],
+        "nextjs": []
+      },
+      "source_refs": [
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "blk-dash-funnel",
+      "kind": "block",
+      "name": "Funnel chart",
+      "profile": "dashboard",
+      "slots": {
+        "chart": "chart",
+        "note": "text"
+      },
+      "modifiers": [],
+      "component_refs": {
+        "angular_core_ui": [
+          {
+            "need": "Card that frames one chart",
+            "component": "sd-card",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:angular/ui-patterns.md"
+            ]
+          }
+        ],
+        "nextjs": []
+      },
+      "source_refs": [
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "blk-dash-table",
+      "kind": "block",
+      "name": "Drill-down table",
+      "profile": "dashboard",
+      "slots": {
+        "title": "text",
+        "table": "table",
+        "pagination": "record",
+        "actions": "list",
+        "note": "text"
+      },
+      "modifiers": [],
+      "component_refs": {
+        "angular_core_ui": [
+          {
+            "need": "Drill-down table with sorting and pagination",
+            "component": "sd-table",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:angular/ui-patterns.md"
+            ]
+          }
+        ],
+        "nextjs": [
+          {
+            "need": "Table rendered from URL state",
+            "component": "Server Component list",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/rendering.md"
+            ]
+          },
+          {
+            "need": "Drill target opens the record by ID",
+            "component": "Detail route by ID",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/rendering.md"
+            ]
+          }
+        ]
+      },
+      "source_refs": [
+        "core-list",
+        "portal-pages",
+        "astryx-dashboard"
+      ]
+    }
+  ],
+  "themes": []
+}

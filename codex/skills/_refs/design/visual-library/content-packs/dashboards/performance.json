@@ -1,0 +1,923 @@
+{
+  "id": "pack-dash-performance",
+  "kind": "content-pack",
+  "domain": "hrm",
+  "screens": [
+    {
+      "id": "performance-standard",
+      "template": "dash-performance",
+      "variant": "standard",
+      "content": {
+        "regions": {
+          "header": {
+            "scope": "Kestrel Outdoor · People",
+            "title": "People performance",
+            "summary": "Goal progress, review completion and retention for 486 employees.",
+            "freshness": {
+              "updated": {
+                "date": "2026-12-19T06:00Z",
+                "text": "19 Dec 2026, 06:00 UTC"
+              },
+              "cadence": "Daily refresh",
+              "last_success": {
+                "date": "2026-12-17T06:00Z",
+                "text": "17 Dec 2026, 06:00 UTC"
+              },
+              "stale": "The HR system export has failed for two days, so reviews submitted since 17 Dec are not counted."
+            },
+            "actions": [
+              {
+                "label": "Plan calibration",
+                "kind": "primary"
+              },
+              {
+                "label": "Export CSV"
+              }
+            ]
+          },
+          "filters": {
+            "period": {
+              "from": {
+                "date": "2026-10-01",
+                "text": "1 Oct 2026"
+              },
+              "to": {
+                "date": "2026-11-30",
+                "text": "30 Nov 2026"
+              }
+            },
+            "compare": "Compared with Q3 2026",
+            "filters": [
+              {
+                "label": "All departments",
+                "active": true
+              },
+              {
+                "label": "Operations"
+              },
+              {
+                "label": "Engineering"
+              },
+              {
+                "label": "Sales"
+              },
+              {
+                "label": "Customer care"
+              }
+            ]
+          },
+          "kpis": {
+            "kpis": [
+              {
+                "type": "kpi",
+                "title": "Goals on track",
+                "description": "The share of goals on track rose from 69.8% in June to 74.6% in November, against a Q3 average of 71.4%.",
+                "unit": "%",
+                "period": "Q4 2026 to date",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "series": [
+                  {
+                    "name": "Goals on track",
+                    "values": [
+                      69.8,
+                      70.4,
+                      71.2,
+                      72.6,
+                      73.9,
+                      74.6
+                    ]
+                  }
+                ],
+                "baseline": 71.4,
+                "labels": {
+                  "versus": "vs Q3 avg"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Reviews completed",
+                "description": "412 of 486 reviews are complete, 84.8% against a 95% target.",
+                "unit": "%",
+                "period": "Q4 2026 to date",
+                "categories": [
+                  "Oct",
+                  "Nov"
+                ],
+                "series": [
+                  {
+                    "name": "Reviews completed",
+                    "values": [
+                      41.2,
+                      84.8
+                    ]
+                  }
+                ],
+                "baseline": 95,
+                "labels": {
+                  "versus": "vs target"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Attrition, annualised",
+                "description": "Annualised voluntary attrition fell from 11.8% in June to 9.8% in November, against a Q3 average of 11.2%; lower is better.",
+                "unit": "%",
+                "period": "Q4 2026 to date",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "series": [
+                  {
+                    "name": "Attrition, annualised",
+                    "values": [
+                      11.8,
+                      11.6,
+                      11.4,
+                      10.6,
+                      10.1,
+                      9.8
+                    ]
+                  }
+                ],
+                "baseline": 11.2,
+                "better": "down",
+                "labels": {
+                  "versus": "vs Q3 avg"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Training per employee",
+                "description": "Training hours per employee rose from 5.1 in Q3 to 6.2 in Q4 to date.",
+                "unit": "hours",
+                "period": "Q4 2026 to date",
+                "categories": [
+                  "Q1",
+                  "Q2",
+                  "Q3",
+                  "Q4"
+                ],
+                "series": [
+                  {
+                    "name": "Training per employee",
+                    "values": [
+                      4.2,
+                      4.8,
+                      5.1,
+                      6.2
+                    ]
+                  }
+                ],
+                "baseline": 5.1,
+                "labels": {
+                  "versus": "vs Q3"
+                }
+              }
+            ]
+          },
+          "attention": {
+            "items": [
+              {
+                "severity": "critical",
+                "title": "74 reviews overdue",
+                "reason": "Engineering has 24 and Sales 18 overdue, and calibration starts on 5 Jan.",
+                "meta": [
+                  "Owner: People team",
+                  "Due 31 Dec 2026"
+                ],
+                "action": {
+                  "label": "Send reminders"
+                }
+              },
+              {
+                "severity": "warning",
+                "title": "Flight risk in Customer care",
+                "reason": "Six high performers are flagged as flight risks after the shift-pattern change.",
+                "meta": [
+                  "Owner: Care manager"
+                ],
+                "action": {
+                  "label": "Plan stay interviews"
+                },
+                "selected": true
+              },
+              {
+                "severity": "warning",
+                "title": "Improvement plans missing",
+                "reason": "5 of the 9 employees rated 1 have no plan on file; policy requires one within 30 days.",
+                "meta": [
+                  "Owner: HR business partners"
+                ],
+                "action": {
+                  "label": "Open plans"
+                },
+                "selected": true
+              },
+              {
+                "severity": "watch",
+                "title": "Training below target in Operations",
+                "reason": "4.1 hours per employee against a 6-hour target during peak season.",
+                "meta": [
+                  "Owner: Operations training"
+                ],
+                "action": {
+                  "label": "Schedule sessions"
+                }
+              },
+              {
+                "severity": "watch",
+                "title": "Overtime above plan in Operations",
+                "reason": "1,240 overtime hours in November against a 900-hour plan during peak season.",
+                "meta": [
+                  "Owner: Operations manager"
+                ],
+                "action": {
+                  "label": "Review shift plan"
+                }
+              }
+            ],
+            "bulk_actions": [
+              {
+                "label": "Assign owner"
+              }
+            ]
+          },
+          "trend": {
+            "chart": {
+              "type": "line",
+              "title": "Goals on track",
+              "description": "The share of goals on track rose every month from 69.8% to 74.6% but remains under the 80% target.",
+              "unit": "%",
+              "period": "Jun–Nov 2026",
+              "categories": [
+                "Jun",
+                "Jul",
+                "Aug",
+                "Sep",
+                "Oct",
+                "Nov"
+              ],
+              "series": [
+                {
+                  "name": "On track",
+                  "values": [
+                    69.8,
+                    70.4,
+                    71.2,
+                    72.6,
+                    73.9,
+                    74.6
+                  ]
+                }
+              ],
+              "target": 80
+            }
+          },
+          "compare": {
+            "chart": {
+              "type": "bar",
+              "title": "Review completion by department",
+              "description": "Only Finance reached the 95% target; Engineering is lowest at 78.6%.",
+              "unit": "%",
+              "period": "Q4 2026 to date",
+              "categories": [
+                "Ops",
+                "Eng",
+                "Sales",
+                "Care",
+                "Finance"
+              ],
+              "series": [
+                {
+                  "name": "Completed",
+                  "values": [
+                    86.9,
+                    78.6,
+                    80.9,
+                    88.9,
+                    95
+                  ]
+                }
+              ],
+              "target": 95
+            }
+          },
+          "dist": {
+            "chart": {
+              "type": "histogram",
+              "title": "Ratings in completed reviews",
+              "description": "Of 412 completed reviews, 218 rate employees 3 of 5; 9 rate them 1 and 34 rate them 5.",
+              "unit": "employees",
+              "period": "Q4 2026 to date",
+              "categories": [
+                "1 low",
+                "2",
+                "3",
+                "4",
+                "5 high"
+              ],
+              "series": [
+                {
+                  "name": "Employees",
+                  "values": [
+                    9,
+                    47,
+                    218,
+                    104,
+                    34
+                  ]
+                }
+              ]
+            }
+          },
+          "table": {
+            "title": "Department results",
+            "table": {
+              "caption": "Department results for Q4 2026 to date",
+              "drill": {
+                "column": "department",
+                "target": "department-detail"
+              },
+              "sortable": {
+                "columns": [
+                  "completion",
+                  "goals"
+                ],
+                "active": "completion",
+                "direction": "ascending"
+              },
+              "columns": [
+                {
+                  "id": "department",
+                  "label": "Department"
+                },
+                {
+                  "id": "headcount",
+                  "label": "Headcount",
+                  "role": "number"
+                },
+                {
+                  "id": "done",
+                  "label": "Reviews done",
+                  "role": "number"
+                },
+                {
+                  "id": "completion",
+                  "label": "Completion (%)",
+                  "role": "number"
+                },
+                {
+                  "id": "goals",
+                  "label": "Goals on track (%)",
+                  "role": "number"
+                },
+                {
+                  "id": "attrition",
+                  "label": "Attrition (%)",
+                  "role": "number"
+                },
+                {
+                  "id": "status",
+                  "label": "Status",
+                  "role": "status"
+                }
+              ],
+              "rows": [
+                [
+                  "Operations",
+                  168,
+                  146,
+                  "86.9",
+                  "72.0",
+                  "11.2",
+                  {
+                    "text": "Behind",
+                    "tone": "warning"
+                  }
+                ],
+                [
+                  "Engineering",
+                  112,
+                  88,
+                  "78.6",
+                  "76.5",
+                  "8.1",
+                  {
+                    "text": "At risk",
+                    "tone": "danger"
+                  }
+                ],
+                [
+                  "Sales",
+                  94,
+                  76,
+                  "80.9",
+                  "70.2",
+                  "12.4",
+                  {
+                    "text": "At risk",
+                    "tone": "danger"
+                  }
+                ],
+                [
+                  "Customer care",
+                  72,
+                  64,
+                  "88.9",
+                  "78.9",
+                  "9.6",
+                  {
+                    "text": "Behind",
+                    "tone": "warning"
+                  }
+                ],
+                [
+                  "Finance",
+                  40,
+                  38,
+                  "95.0",
+                  "82.5",
+                  "3.0",
+                  {
+                    "text": "On track",
+                    "tone": "success"
+                  }
+                ]
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "performance-compact",
+      "template": "dash-performance",
+      "variant": "compact",
+      "content": {
+        "regions": {
+          "header": {
+            "scope": "Kestrel Outdoor · People",
+            "title": "People performance",
+            "summary": "Goal progress, review completion and retention for 486 employees.",
+            "freshness": {
+              "updated": {
+                "date": "2026-12-19T06:00Z",
+                "text": "19 Dec 2026, 06:00 UTC"
+              },
+              "cadence": "Daily refresh",
+              "last_success": {
+                "date": "2026-12-17T06:00Z",
+                "text": "17 Dec 2026, 06:00 UTC"
+              },
+              "stale": "The HR system export has failed for two days, so reviews submitted since 17 Dec are not counted."
+            },
+            "actions": [
+              {
+                "label": "Plan calibration",
+                "kind": "primary"
+              },
+              {
+                "label": "Export CSV"
+              }
+            ]
+          },
+          "filters": {
+            "period": {
+              "from": {
+                "date": "2026-10-01",
+                "text": "1 Oct 2026"
+              },
+              "to": {
+                "date": "2026-11-30",
+                "text": "30 Nov 2026"
+              }
+            },
+            "compare": "Compared with Q3 2026",
+            "filters": [
+              {
+                "label": "All departments",
+                "active": true
+              },
+              {
+                "label": "Operations"
+              },
+              {
+                "label": "Engineering"
+              },
+              {
+                "label": "Sales"
+              },
+              {
+                "label": "Customer care"
+              }
+            ]
+          },
+          "kpis": {
+            "kpis": [
+              {
+                "type": "kpi",
+                "title": "Goals on track",
+                "description": "The share of goals on track rose from 69.8% in June to 74.6% in November, against a Q3 average of 71.4%.",
+                "unit": "%",
+                "period": "Q4 2026 to date",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "series": [
+                  {
+                    "name": "Goals on track",
+                    "values": [
+                      69.8,
+                      70.4,
+                      71.2,
+                      72.6,
+                      73.9,
+                      74.6
+                    ]
+                  }
+                ],
+                "baseline": 71.4,
+                "labels": {
+                  "versus": "vs Q3 avg"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Reviews completed",
+                "description": "412 of 486 reviews are complete, 84.8% against a 95% target.",
+                "unit": "%",
+                "period": "Q4 2026 to date",
+                "categories": [
+                  "Oct",
+                  "Nov"
+                ],
+                "series": [
+                  {
+                    "name": "Reviews completed",
+                    "values": [
+                      41.2,
+                      84.8
+                    ]
+                  }
+                ],
+                "baseline": 95,
+                "labels": {
+                  "versus": "vs target"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Attrition, annualised",
+                "description": "Annualised voluntary attrition fell from 11.8% in June to 9.8% in November, against a Q3 average of 11.2%; lower is better.",
+                "unit": "%",
+                "period": "Q4 2026 to date",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "series": [
+                  {
+                    "name": "Attrition, annualised",
+                    "values": [
+                      11.8,
+                      11.6,
+                      11.4,
+                      10.6,
+                      10.1,
+                      9.8
+                    ]
+                  }
+                ],
+                "baseline": 11.2,
+                "better": "down",
+                "labels": {
+                  "versus": "vs Q3 avg"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Training per employee",
+                "description": "Training hours per employee rose from 5.1 in Q3 to 6.2 in Q4 to date.",
+                "unit": "hours",
+                "period": "Q4 2026 to date",
+                "categories": [
+                  "Q1",
+                  "Q2",
+                  "Q3",
+                  "Q4"
+                ],
+                "series": [
+                  {
+                    "name": "Training per employee",
+                    "values": [
+                      4.2,
+                      4.8,
+                      5.1,
+                      6.2
+                    ]
+                  }
+                ],
+                "baseline": 5.1,
+                "labels": {
+                  "versus": "vs Q3"
+                }
+              }
+            ]
+          },
+          "attention": {
+            "items": [
+              {
+                "severity": "critical",
+                "title": "74 reviews overdue",
+                "reason": "Engineering has 24 and Sales 18 overdue, and calibration starts on 5 Jan.",
+                "meta": [
+                  "Owner: People team",
+                  "Due 31 Dec 2026"
+                ],
+                "action": {
+                  "label": "Send reminders"
+                }
+              },
+              {
+                "severity": "warning",
+                "title": "Flight risk in Customer care",
+                "reason": "Six high performers are flagged as flight risks after the shift-pattern change.",
+                "meta": [
+                  "Owner: Care manager"
+                ],
+                "action": {
+                  "label": "Plan stay interviews"
+                },
+                "selected": true
+              },
+              {
+                "severity": "warning",
+                "title": "Improvement plans missing",
+                "reason": "5 of the 9 employees rated 1 have no plan on file; policy requires one within 30 days.",
+                "meta": [
+                  "Owner: HR business partners"
+                ],
+                "action": {
+                  "label": "Open plans"
+                },
+                "selected": true
+              },
+              {
+                "severity": "watch",
+                "title": "Training below target in Operations",
+                "reason": "4.1 hours per employee against a 6-hour target during peak season.",
+                "meta": [
+                  "Owner: Operations training"
+                ],
+                "action": {
+                  "label": "Schedule sessions"
+                }
+              },
+              {
+                "severity": "watch",
+                "title": "Overtime above plan in Operations",
+                "reason": "1,240 overtime hours in November against a 900-hour plan during peak season.",
+                "meta": [
+                  "Owner: Operations manager"
+                ],
+                "action": {
+                  "label": "Review shift plan"
+                }
+              }
+            ],
+            "bulk_actions": [
+              {
+                "label": "Assign owner"
+              }
+            ]
+          },
+          "table": {
+            "title": "Department results",
+            "table": {
+              "caption": "Department results for Q4 2026 to date",
+              "drill": {
+                "column": "department",
+                "target": "department-detail"
+              },
+              "sortable": {
+                "columns": [
+                  "completion",
+                  "goals"
+                ],
+                "active": "completion",
+                "direction": "ascending"
+              },
+              "columns": [
+                {
+                  "id": "department",
+                  "label": "Department"
+                },
+                {
+                  "id": "headcount",
+                  "label": "Headcount",
+                  "role": "number"
+                },
+                {
+                  "id": "done",
+                  "label": "Reviews done",
+                  "role": "number"
+                },
+                {
+                  "id": "completion",
+                  "label": "Completion (%)",
+                  "role": "number"
+                },
+                {
+                  "id": "goals",
+                  "label": "Goals on track (%)",
+                  "role": "number"
+                },
+                {
+                  "id": "attrition",
+                  "label": "Attrition (%)",
+                  "role": "number"
+                },
+                {
+                  "id": "status",
+                  "label": "Status",
+                  "role": "status"
+                }
+              ],
+              "rows": [
+                [
+                  "Operations",
+                  168,
+                  146,
+                  "86.9",
+                  "72.0",
+                  "11.2",
+                  {
+                    "text": "Behind",
+                    "tone": "warning"
+                  }
+                ],
+                [
+                  "Engineering",
+                  112,
+                  88,
+                  "78.6",
+                  "76.5",
+                  "8.1",
+                  {
+                    "text": "At risk",
+                    "tone": "danger"
+                  }
+                ],
+                [
+                  "Sales",
+                  94,
+                  76,
+                  "80.9",
+                  "70.2",
+                  "12.4",
+                  {
+                    "text": "At risk",
+                    "tone": "danger"
+                  }
+                ],
+                [
+                  "Customer care",
+                  72,
+                  64,
+                  "88.9",
+                  "78.9",
+                  "9.6",
+                  {
+                    "text": "Behind",
+                    "tone": "warning"
+                  }
+                ],
+                [
+                  "Finance",
+                  40,
+                  38,
+                  "95.0",
+                  "82.5",
+                  "3.0",
+                  {
+                    "text": "On track",
+                    "tone": "success"
+                  }
+                ]
+              ]
+            }
+          },
+          "trend": {
+            "chart": {
+              "type": "line",
+              "title": "Goals on track",
+              "description": "The share of goals on track rose every month from 69.8% to 74.6% but remains under the 80% target.",
+              "unit": "%",
+              "period": "Jun–Nov 2026",
+              "categories": [
+                "Jun",
+                "Jul",
+                "Aug",
+                "Sep",
+                "Oct",
+                "Nov"
+              ],
+              "series": [
+                {
+                  "name": "On track",
+                  "values": [
+                    69.8,
+                    70.4,
+                    71.2,
+                    72.6,
+                    73.9,
+                    74.6
+                  ]
+                }
+              ],
+              "target": 80
+            }
+          },
+          "compare": {
+            "chart": {
+              "type": "bar",
+              "title": "Review completion by department",
+              "description": "Only Finance reached the 95% target; Engineering is lowest at 78.6%.",
+              "unit": "%",
+              "period": "Q4 2026 to date",
+              "categories": [
+                "Ops",
+                "Eng",
+                "Sales",
+                "Care",
+                "Finance"
+              ],
+              "series": [
+                {
+                  "name": "Completed",
+                  "values": [
+                    86.9,
+                    78.6,
+                    80.9,
+                    88.9,
+                    95
+                  ]
+                }
+              ],
+              "target": 95
+            }
+          },
+          "dist": {
+            "chart": {
+              "type": "histogram",
+              "title": "Ratings in completed reviews",
+              "description": "Of 412 completed reviews, 218 rate employees 3 of 5; 9 rate them 1 and 34 rate them 5.",
+              "unit": "employees",
+              "period": "Q4 2026 to date",
+              "categories": [
+                "1 low",
+                "2",
+                "3",
+                "4",
+                "5 high"
+              ],
+              "series": [
+                {
+                  "name": "Employees",
+                  "values": [
+                    9,
+                    47,
+                    218,
+                    104,
+                    34
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

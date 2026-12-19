@@ -8,7 +8,46 @@ import { renderPatternDocument } from '../../_refs/design/visual-library/render-
 import { EXAMPLES, createExampleScreen } from '../../_refs/design/visual-library/compose-preview.mjs';
 import { renderStaticVisualScreen } from '../../_refs/adlc/static-visual-composer.mjs';
 import { renderLiveDocument } from '../../_refs/adlc/visual-companion/live-document.mjs';
-import { collectCraftRecords, scoreCraft } from '../../_refs/shared/visual-craft.mjs';
+import { collectCraftRecords, scoreCraft, scoreCraftEvidence, CRAFT_CAPTURE_VIEWPORTS } from '../../_refs/shared/visual-craft.mjs';
+import { createHash } from 'node:crypto';
+import { loadCatalogV2, loadThemeV2, BASE_STATES } from '../../_refs/design/visual-library/library.mjs';
+import { catalogDesigns, designForScreen, designTheme, renderDesignDocument } from '../../_refs/design/visual-library/render-template.mjs';
+import { resolveTheme, themeCraftScale } from '../../_refs/design/visual-library/tokens.mjs';
+import { renderDesignGallery } from '../../_refs/design/visual-library/gallery.mjs';
+
+// Text cut off by a clipping ancestor, an overflowing ellipsis or a line clamp inside `root`. Screen-reader-only
+// boxes (at most 1px on an axis) and the chart data tables are hidden on purpose and skipped.
+function clippedText(root){
+  const frame=document.querySelector(root),found=[];
+  if(!frame)return ['no '+root];
+  const label=el=>`${el.tagName.toLowerCase()}.${[...el.classList].join('.')}`;
+  const clips=value=>value==='hidden'||value==='clip';
+  for(const el of frame.querySelectorAll('*')){
+    if(el.closest('svg,.pp-chart-data,[hidden]')||!el.getClientRects().length)continue;
+    const style=getComputedStyle(el);
+    if(style.display==='none'||style.visibility==='hidden')continue;
+    const own=[...el.childNodes].filter(node=>node.nodeType===3&&node.textContent.trim());
+    if(!own.length)continue;
+    if(style.textOverflow==='ellipsis'&&el.scrollWidth>el.clientWidth+1){found.push(`${label(el)} ellipsis`);continue;}
+    if(style.webkitLineClamp&&style.webkitLineClamp!=='none'&&el.scrollHeight>el.clientHeight+1){found.push(`${label(el)} line clamp`);continue;}
+    const range=document.createRange();
+    for(const node of own){
+      range.selectNodeContents(node);
+      const text=range.getBoundingClientRect();
+      for(let a=el;a&&a!==frame.parentElement;a=a.parentElement){
+        const s=getComputedStyle(a);
+        if(!clips(s.overflowX)&&!clips(s.overflowY))continue;
+        const box=a.getBoundingClientRect();
+        if(box.width<=1||box.height<=1)break;
+        const tolerance=(parseFloat(s.overflowClipMargin)||0)+1;
+        if((clips(s.overflowX)&&(text.left<box.left-tolerance||text.right>box.right+tolerance))||(clips(s.overflowY)&&(text.top<box.top-tolerance||text.bottom>box.bottom+tolerance))){
+          found.push(`${label(el)} clipped by ${label(a)} "${node.textContent.trim().slice(0,40)}"`);break;
+        }
+      }
+    }
+  }
+  return found;
+}
 
 // A missing browser capability is reported as NOT RUN with a non-zero exit, never as a pass.
 const notRun=reason=>new Error('NOT RUN: '+reason+'; missing browser is not a pass.');
@@ -276,7 +315,95 @@ try{
     });
     await check(visible,id+'/'+variant.id+': enlarged action stays inside the heading, not clipped by the frame');
   }
+  // TASK-013: every catalog design at 1440/768/390 in every declared base state (AC-014), measured craft on
+  // the data state (AC-015, expressive landing themes included) and the gallery theme comparison (AC-004, AC-013).
+  const v2=loadCatalogV2();
+  const designCraft={};
+  const expressiveThemes=v2.themes.map(t=>t.id).filter(id=>Object.values(resolveTheme(loadThemeV2(id,{catalog:v2})).expressiveness??{}).some(Boolean));
+  const craftRun=async(key,profile,theme,design,name,width)=>{
+    const png=await page.screenshot({path:join(output,`design-${key.replace('/','--')}-${width}.png`),fullPage:true});
+    const records=await page.evaluate(collectCraftRecords,{region:'.pp-frame'});
+    const scored=scoreCraftEvidence({records,profile,scale:themeCraftScale(theme),expressiveness:resolveTheme(theme,{mode:design.mode}).expressiveness,provenance:{capture_sha256:createHash('sha256').update(png).digest('hex'),viewport:name}});
+    designCraft[`${key}@${width}`]=scored.scores;
+    await check(scored.status==='verified',`${key} at ${width}: craft evidence verified`);
+    const low=Object.entries(scored.scores).filter(([,value])=>typeof value==='number'&&value!==2);
+    await check(low.length===0,`${key} at ${width}: every measured dimension scores 2, got ${JSON.stringify(low)} ${JSON.stringify(scored.issues.slice(0,3))}`);
+  };
+  // AC-010: a landing page shows its primary CTA inside the first viewport on desktop and phone, and repeats it later.
+  const foldCheck=async(key)=>{
+    for(const [width,height] of [[1440,900],[390,844]]){
+      await page.setViewportSize({width,height});
+      const fold=await page.evaluate(()=>{const ctas=[...document.querySelectorAll('[data-cta="primary"]')].filter(el=>el.getClientRects().length);return {count:ctas.length,bottom:ctas[0]?ctas[0].getBoundingClientRect().bottom:Infinity,height:innerHeight};});
+      await check(fold.count>=2&&fold.bottom<=fold.height,`${key} at ${width}x${height}: primary CTA in the first viewport and repeated, got ${JSON.stringify(fold)}`);
+    }
+  };
+  for(const {template,variant,screen} of catalogDesigns({catalog:v2})){
+    const key=`${template.id}/${variant.id}`;
+    for(const base of template.states.filter(state=>BASE_STATES.includes(state))){
+      const design=designForScreen(screen,{catalog:v2,state:{base,modifiers:[]}});
+      const theme=designTheme(design,{catalog:v2});
+      const html=renderDesignDocument(design,{catalog:v2});
+      if(base==='data')await writeFile(join(output,`design-${key.replace('/','--')}.html`),html);
+      await page.goto('about:blank');await page.setContent(html);
+      for(const [name,width] of Object.entries(CRAFT_CAPTURE_VIEWPORTS)){
+        await page.setViewportSize({width,height:1000});
+        await check(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),`${key} ${base} at ${width}: no horizontal overflow`);
+        const clipped=await page.evaluate(clippedText,'.pp-frame');
+        await check(clipped.length===0,`${key} ${base} at ${width}: no clipped text: ${clipped.slice(0,3).join(' | ')}`);
+        if(base==='data')await craftRun(key,template.profile,theme,design,name,width);
+      }
+      if(base==='data'&&template.profile==='web')await foldCheck(key);
+    }
+    if(template.profile==='web')for(const theme_id of expressiveThemes){
+      const design=designForScreen(screen,{catalog:v2,theme_id});
+      await page.goto('about:blank');await page.setContent(renderDesignDocument(design,{catalog:v2}));
+      for(const [name,width] of Object.entries(CRAFT_CAPTURE_VIEWPORTS)){
+        await page.setViewportSize({width,height:1000});
+        await check(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),`${key} ${theme_id} at ${width}: no horizontal overflow`);
+        await craftRun(`${key}-${theme_id}`,'web',designTheme(design,{catalog:v2}),design,name,width);
+      }
+      await foldCheck(`${key} ${theme_id}`);
+    }
+  }
+  await check(expressiveThemes.length>0,'at least one expressive theme exercises the landing profile');
+  // Gallery: filters, theme swap on the same layout and data, comparison rows.
+  const designs=catalogDesigns({catalog:v2});
+  for(const width of [1440,768,390]){
+    await page.setViewportSize({width,height:1000});
+    await open('design-gallery-'+width,renderDesignGallery({catalog:v2}));
+    await check(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),`gallery at ${width}: no horizontal overflow`);
+    const visible=()=>page.locator('[data-gallery-card]:visible').count();
+    await check(await visible()===designs.length,`gallery at ${width}: every design listed`);
+    await page.selectOption('[data-filter=profile]','dashboard');
+    await check(await visible()===designs.filter(d=>d.template.profile==='dashboard').length,`gallery at ${width}: profile filter`);
+    await page.selectOption('[data-filter=profile]','');
+    await page.selectOption('[data-filter=domain]','hrm');
+    await check(await visible()===designs.filter(d=>d.template.domains.includes('hrm')).length,`gallery at ${width}: domain filter`);
+    await page.selectOption('[data-filter=domain]','');
+    await page.selectOption('[data-filter=state]','no-results');
+    await check(await visible()===designs.filter(d=>d.template.states.includes('no-results')).length,`gallery at ${width}: state filter`);
+    await page.selectOption('[data-filter=state]','');
+    await page.selectOption('[data-filter=job]',designs[designs.length-1].template.jobs[0]);
+    await check(await visible()===designs.filter(d=>d.template.jobs.includes(designs[designs.length-1].template.jobs[0])).length,`gallery at ${width}: job filter`);
+    await page.selectOption('[data-filter=job]','');
+    await page.fill('[data-filter=text]','kanban');
+    await check(await visible()===designs.filter(d=>d.template.id.includes('kanban')).length,`gallery at ${width}: text filter`);
+    await page.locator('[data-gallery-card]:visible summary').first().click();
+    const frame=page.locator('[data-gallery-card]:visible .pp-frame').first();
+    const before=await frame.evaluate(f=>({text:f.textContent,accent:getComputedStyle(f).getPropertyValue('--pp-accent'),bg:getComputedStyle(f).backgroundColor}));
+    await page.selectOption('[data-filter=theme]','dark');
+    const after=await frame.evaluate(f=>({text:f.textContent,accent:getComputedStyle(f).getPropertyValue('--pp-accent'),bg:getComputedStyle(f).backgroundColor,mode:f.dataset.mode}));
+    await check(after.text===before.text&&after.mode==='dark'&&(after.accent!==before.accent||after.bg!==before.bg),`gallery at ${width}: theme swap keeps text and changes computed style`);
+    await page.screenshot({path:join(output,`design-gallery-${width}-kanban-dark.png`)});
+    await page.fill('[data-filter=text]','no such layout');
+    await check(await page.locator('[data-gallery-empty]').isVisible(),`gallery at ${width}: empty result message`);
+    const rows=await page.locator('[data-compare-profile]').evaluateAll(sections=>sections.map(section=>{
+      const frames=[...section.querySelectorAll('[data-compare-theme] .pp-frame')];
+      return {texts:new Set(frames.map(f=>f.textContent)).size,styles:new Set(frames.map(f=>getComputedStyle(f).getPropertyValue('--pp-accent')+getComputedStyle(f).backgroundColor)).size,count:frames.length};
+    }));
+    await check(rows.length===3&&rows.every(row=>row.count===3&&row.texts===1&&row.styles===3),`gallery at ${width}: comparison rows share text and differ in style, got ${JSON.stringify(rows)}`);
+  }
   await check(requests.length===0,'No remote requests');await check(errors.length===0,'No page script errors: '+errors.join('; '));
-  const receipt={status:'passed',assertions,library_revision:libraryRevision(),browser:await browser.version(),remote_requests:requests,script_errors:errors,craft_at_1280:craft,limitations:['Live socket authentication/reconnect is covered by the separate runtime suite; this probe checks the rendered live document.','No claim of full assistive-technology certification.']};
+  const receipt={status:'passed',assertions,library_revision:libraryRevision(),browser:await browser.version(),remote_requests:requests,script_errors:errors,craft_at_1280:craft,design_craft:designCraft,limitations:['Live socket authentication/reconnect is covered by the separate runtime suite; this probe checks the rendered live document.','No claim of full assistive-technology certification.']};
   await writeFile(join(output,'receipt.json'),JSON.stringify(receipt,null,2)+'\n');console.log(JSON.stringify(receipt));
 }finally{await browser.close();}

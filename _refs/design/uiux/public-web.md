@@ -29,3 +29,34 @@ Next.js website features, content and assets remain the implementation scope.
   design suggestion, or importing a font/icon/motion package to imitate upstream.
 - Verify: each approved action's destination, submission/pending/error/success
   states, keyboard behavior, narrow-screen occlusion and actual integration result.
+
+## Composable Sections, CTA Rules and Expressiveness
+
+These notes apply the two rules above to the visual-library `blk-web-*` sections
+and `web-page-*` templates.
+
+- Sections: compose a page from the section library in content order and
+  include a section only when real content exists for it. The `web-page-*`
+  templates open with the site header and a hero and close with the footer; a
+  page outside them needs no hero (UX-WEB-PURPOSE). Pricing, testimonials, team,
+  FAQ and contact are optional sections, never quotas.
+- Primary CTA: in a template with a hero, exactly one primary action in the
+  hero, visible in the first viewport at desktop and mobile widths under every
+  theme, marked `data-cta="primary"`. Repeat the same label later (CTA band,
+  highlighted plan or form submit); never introduce a second competing primary.
+  Header and secondary actions stay visually secondary.
+- Links and buttons: navigation (CTAs, header, section and plan actions) is a
+  link styled as a button; keep `<button>` for in-page actions and form
+  submits. On narrow layouts the header links move into a native disclosure
+  menu while one compact header action stays visible. Action labels stay on
+  one line, so keep CTA, section, plan and submit labels to 24 characters and
+  the header action to 20; strict rendering rejects longer labels and a
+  preview marks them. On phones a plan comparison shows one card per plan
+  instead of a sideways-scrolling table.
+- Expressiveness: gradient, multi-accent and centered-hero treatments apply only
+  when the theme enables them (`data-expressive` on the frame). Every page must
+  read as finished without them; flags add emphasis, never structure or content.
+  Text keeps the accent or text colour; extra hues mark only non-text elements
+  that reach 3:1, and contrast is never relaxed for a flag.
+- Media: render product and proof imagery as theme-drawn art with a text
+  alternative until approved assets exist; never hot-link external images.

@@ -35,3 +35,21 @@ is adopted. Confirm accessibility with the actual renderer and data alternative.
 - Verify: axis/units against source data, refresh/error/partial states, tooltip
   keyboard/touch behavior, non-color identification, zoom and the text/table
   alternative. Separate visual inspection from source-only review.
+
+## Library chart types
+
+The design visual library renders `kpi`, `line`, `area`, `bar`, `grouped-bar`,
+`stacked-bar`, `histogram`, `donut` and `funnel` through
+`_refs/design/visual-library/charts.mjs`. Each chart needs a title, a unit, a
+period and a description of the main finding; it renders a labelled SVG with a
+hidden data table. Label every baseline or target (for example `Quota`), and
+set `better` so a KPI change is colored by direction, not by sign. A KPI in
+percent changes by points; set `change: 'points'` for a score or index too.
+The renderer prints one precision per chart and never compacts ticks of a unit
+that already names a scale (`USD k`). A bar chart takes at most twelve named
+categories, each labelled; rank longer lists in a table. Ordered axis and value
+labels show only in cards with room for them. A line's reference label sits
+where no series, reference or other label crosses it, otherwise in a key row
+above the plot. Multi-series bars and more than four lines use an HTML key;
+under a 30rem card line end labels move to one too. For layout, KPI anatomy,
+attention lists and drill-down see [Dashboards](dashboards.md).
