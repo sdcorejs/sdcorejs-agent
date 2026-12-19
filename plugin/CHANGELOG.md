@@ -7,9 +7,23 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+## 1.2.0 — 2026-12-18
+
+- The Agentic Development Life Cycle (ADLC) connects each requested outcome
+  to the work, tests, independent review and delivery evidence across 25 skills.
+- For private drafts and other role-specific state, agents run a separate
+  public API probe. Once the host declares that scope, completion automatically
+  compares each observer's results against the expected views. Missing or
+  contradictory evidence keeps delivery partial, including after UI repairs.
+- Governed feature checks now record the checkout used for the test run and
+  verify the cited test references. A conflicting run or a changed checkout
+  blocks delivery until the evidence is refreshed. Ship and Git recheck
+  the checkout when work changes hands.
+- Windows CI exercises visibility, checkout and delivery checks on Node 24
+  and 26.
 - Eligible fixes and implementations in initialized projects now save up to
-  three verified team notes. The final response identifies each note, explains
-  why and offers correction or undo. Ask to propose notes first or disable
+  three verified team notes within the task's file limits. The final response
+  identifies each note, explains why and offers correction or undo. Ask to propose notes first or disable
   capture to change the project policy. Read-only work stays read-only.
 - Memory lookup now crosses ticket IDs and recognizes accented search terms.
   Git requires exact current-task ownership and screens notes before staging.

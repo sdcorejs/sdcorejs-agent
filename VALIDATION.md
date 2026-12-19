@@ -1250,10 +1250,10 @@ selected source bytes, not actual token use or live recall.
 
 | Measure | Baseline | Current working tree |
 |---|---:|---:|
-| Always-loaded bootstrap UTF-8 bytes | 20,173 | 19,888 |
-| Always-loaded bootstrap words | 2,361 | 2,273 |
-| Aggregate just-in-time scenario bytes | 514,603 | 739,719 |
-| Total measured communication bytes | 577,334 | 789,611 |
+| Always-loaded bootstrap UTF-8 bytes | 20,173 | 19,906 |
+| Always-loaded bootstrap words | 2,361 | 2,262 |
+| Aggregate just-in-time scenario bytes | 514,603 | 743,639 |
+| Total measured communication bytes | 577,334 | 793,549 |
 
 ## Visual craft communication measurements
 
@@ -1270,8 +1270,10 @@ The design review skill now points ops, dashboard and web design findings at the
 v2 rubric. `npm run report:communication-economy` measures 152 more bytes
 across the ten scenarios; the bootstrap, visible output, handoff and repeated
 block measures are unchanged and all 361 required fields remain present.
+Measured after merging the 1.2.0 release, the visual craft and design system
+upgrade links together add 416 bytes to the release measurement above.
 
 | Measure | Baseline | Current working tree |
 |---|---:|---:|
-| Aggregate just-in-time scenario bytes | 514,603 | 740,135 |
-| Total measured communication bytes | 577,334 | 790,027 |
+| Aggregate just-in-time scenario bytes | 514,603 | 744,055 |
+| Total measured communication bytes | 577,334 | 793,965 |

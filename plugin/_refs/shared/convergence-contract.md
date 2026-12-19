@@ -60,6 +60,17 @@ top-level projections:
 - approved path and symbol bounds in `approved_scope`;
 - `requirements`, `acceptance_criteria`, `invariants`, `risks`, and `tasks`;
 - `changes`, `validation_map`, and current `evidence` with exact references;
+- for `feature`, `behavior_check`: the exact `_refs/adlc/workflow.mjs check`
+  output for the evaluated checkout. Its `revision` must equal
+  `source.revision` and its `associated_HEAD_or_diff` must equal
+  `source.associated_HEAD_or_diff`, or `source.revision` when the source names
+  no state and the checkout is clean. Dirty work needs the exact diff identity
+  through Git handoff. It needs `behavior_coverage: true`, a `sha256:v1` `input_hash`,
+  and exactly the active case IDs, including manual cases for mixed work.
+  Its only remaining `blockers` may correspond to manual or deferred rows in
+  the map. Both `ready` and `evidence_result` must agree. Otherwise the result is blocked with
+  `BEHAVIOR_CHECK_REQUIRED`. Fully manual or deferred validation needs no
+  check, and a partial deferral stays `DEFERRED`;
 - architecture, convention, and public-contract conformance;
 - generated mirrors, summary, dependency/toolchain, and engine state;
 - Product, Design, and documentation ledger requirements;

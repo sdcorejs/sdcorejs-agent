@@ -1,3 +1,4 @@
+import { posix } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
 import {
@@ -718,6 +719,70 @@ function isPassingRun(run) {
     Array.isArray(run.failed_specs) && run.failed_specs.length === 0;
 }
 
+const INSTANT = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,9})?(?:Z|[+-](\d{2}):(\d{2}))$/u;
+
+// Date.parse rolls impossible dates over (Feb 30, hour 24), so check every field.
+function isInstant(value) {
+  const match = typeof value === 'string' ? INSTANT.exec(value) : null;
+  if (!match || !Number.isFinite(Date.parse(value))) return false;
+  const [year, month, day, hour, minute, second, offsetHour, offsetMinute] = match.slice(1).map((part) => Number(part ?? 0));
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day &&
+    hour <= 23 && minute <= 59 && second <= 59 && offsetHour <= 23 && offsetMinute <= 59;
+}
+
+// Preserve up to nine fractional digits. Date.parse alone truncates sub-millisecond overlaps.
+function compareTime(left, right) {
+  const delta = Date.parse(left) - Date.parse(right);
+  if (delta !== 0) return delta;
+  const fraction = value => Number((/\.(\d{1,9})/u.exec(value)?.[1] ?? '').padEnd(9, '0'));
+  return fraction(left) - fraction(right);
+}
+
+// Adjacent attempts are allowed, but a zero-duration tie is not an earlier attempt.
+const isEarlier = (other, run) => compareTime(other.finished_at, run.started_at) <= 0 &&
+  compareTime(other.started_at, run.started_at) < 0;
+const directory = cwd => typeof cwd === 'string' ? posix.normalize(cwd.replaceAll('\\', '/')).replace(/(?<=.)\/$/u, '') : cwd;
+const sameCommand = (other, run) => other.command === run.command && directory(other.cwd) === directory(run.cwd);
+
+export function hasCurrentSkips(run, runs) {
+  return Boolean(run && Array.isArray(runs) && runs.some(other => other?.skipped > 0 &&
+    other.associated_HEAD_or_diff === run.associated_HEAD_or_diff && sameCommand(other, run) &&
+    (other === run || !isEarlier(other, run))));
+}
+
+// Use the same repository-relative and runner-relative spellings in lookup
+// and contradiction checks. Only paths are normalized, never case labels.
+export function testReference(reference, cwd) {
+  const at = typeof reference === 'string' ? reference.indexOf('#') : -1;
+  if (at < 1) return null;
+  const names = reference.slice(at + 1).split(' > ').map(part => part.trim());
+  if (names.some(name => !name)) return null;
+  const path = reference.slice(0, at).replaceAll('\\', '/');
+  const paths = new Set([posix.normalize(path)]);
+  if (isText(cwd) && cwd !== '.') paths.add(posix.join(directory(cwd), path));
+  return { names, paths };
+}
+
+function sameTest(left, leftRun, right, rightRun) {
+  if (left === right) return true;
+  const a = testReference(left, leftRun?.cwd);
+  const b = testReference(right, rightRun?.cwd);
+  return Boolean(a && b && isDeepStrictEqual(a.names, b.names) && [...a.paths].some(path => b.paths.has(path)));
+}
+
+// Citing an older green run cannot hide a newer, tied or overlapping failure of
+// the same check, or newer evidence that the cited test itself did not pass.
+function hasLaterUnsuccessfulRun(run, evidenceCase, runs, cases) {
+  const current = (other) => other && other.associated_HEAD_or_diff === run.associated_HEAD_or_diff && !isEarlier(other, run);
+  const failedRun = [...runs.values()].some((other) => other !== run && current(other) && (
+    (sameCommand(other, run) && !isPassingRun(other)) ||
+    (Array.isArray(other.failed_specs) && other.failed_specs.some(ref => sameTest(ref, other, evidenceCase.test_ref, run)))));
+  return failedRun || [...cases.values()].some((other) => other !== evidenceCase &&
+    other.result !== 'pass' && sameTest(other.test_ref, runs.get(other.evidence_run_id), evidenceCase.test_ref, run) &&
+    isText(other.evidence_run_id) && (runs.get(other.evidence_run_id) === run || current(runs.get(other.evidence_run_id))));
+}
+
 function validateModuleProvenance({ row, run, current, path, blockers }) {
   const scope = current?.module_e2e;
   if (
@@ -894,6 +959,9 @@ export function evaluateValidationEvidence({
     if (typeof run.interrupted !== 'boolean' || typeof run.stale !== 'boolean' || run.redactions_applied !== true) {
       blockerValues.push(issue('RUN_INVALID', runPath, 'must preserve interruption, staleness, and redaction state'));
     }
+    if (!isInstant(run.started_at) || !isInstant(run.finished_at) || compareTime(run.started_at, run.finished_at) > 0) {
+      blockerValues.push(issue('RUN_TIME_INVALID', runPath, 'must record real ISO-8601 start and finish instants in order'));
+    }
     if (runs.has(run.run_id)) blockerValues.push(issue('RUN_ID_DUPLICATE', 'validation_evidence.test_evidence.runs', `duplicates ${run.run_id}`));
     runs.set(run.run_id, run);
   }
@@ -933,6 +1001,21 @@ export function evaluateValidationEvidence({
     }
     if (cases.has(evidenceCase.case_id)) blockerValues.push(issue('CASE_EVIDENCE_DUPLICATE', 'validation_evidence.test_evidence.cases', `duplicates ${evidenceCase.case_id}`));
     cases.set(evidenceCase.case_id, evidenceCase);
+  }
+  // A runner that reported its passes bounds how many distinct tests may cite it
+  // as passing. Several mapped cases may share one test outcome.
+  const claimedPasses = new Map();
+  for (const evidenceCase of cases.values()) {
+    if (evidenceCase.result !== 'pass' || !isText(evidenceCase.evidence_run_id)) continue;
+    const tests = claimedPasses.get(evidenceCase.evidence_run_id) ?? new Set();
+    tests.add(isText(evidenceCase.test_ref) ? evidenceCase.test_ref : `case:${evidenceCase.case_id}`);
+    claimedPasses.set(evidenceCase.evidence_run_id, tests);
+  }
+  for (const [runId, tests] of claimedPasses) {
+    const run = runs.get(runId);
+    if (run && Number.isInteger(run.passed) && tests.size > run.passed) {
+      blockerValues.push(issue('CASE_PASSES_EXCEED_RUN', `validation_evidence.test_evidence.runs.${runId}`, `${tests.size} distinct tests claim a pass but the run reported ${run.passed}`));
+    }
   }
   const acknowledgements = Array.isArray(testEvidence.acknowledgements)
     ? testEvidence.acknowledgements
@@ -1035,6 +1118,9 @@ export function evaluateValidationEvidence({
       }
       const runPath = `validation_evidence.test_evidence.runs.${run.run_id}`;
       validateRunFreshness({ row, run, evidence: testEvidence, current: current ?? {}, path: runPath, blockers: blockerValues });
+      if (hasLaterUnsuccessfulRun(run, evidenceCase, runs, cases)) {
+        blockerValues.push(issue('LATER_RUN_NOT_PASSED', runPath, 'a run of this checkout that is not earlier failed this test or its command; cite the latest run'));
+      }
       if (row.module_e2e === true) {
         validateModuleProvenance({ row, run, current, path: runPath, blockers: blockerValues });
       }

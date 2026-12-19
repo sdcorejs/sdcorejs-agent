@@ -5,6 +5,8 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
+import { files } from './fixtures/adlc-draft.mjs';
+
 const installed = resolve('codex/skills/_refs');
 const workflow = join(installed, 'adlc/workflow.mjs');
 const session = join(installed, 'shared/memory-session.mjs');
@@ -28,7 +30,7 @@ const start = (cwd, ticket = 'FIX-1') => JSON.parse(run(cwd, workflow,
   ['start', 'parcel labels', ticket, '--file=check.mjs']));
 function correction(entry) {
   const payload = entry.correction_template;
-  Object.assign(payload.context, { worker_role: 'sequential-owner', deferred: false,
+  Object.assign(payload.context, { worker_role: 'sequential-owner', deferred: false, memory_write_allowed: true,
     task_type: 'fix', task_id: 'FIX-1', worktree_id: 'tree-1', thread_id: 'thread-1' });
   Object.assign(payload.candidates[0], { source: 'user', name: 'Parcel checks', track: 'parcel', applies_to: 'parcel labels',
     team_shared: true, durable: true, description: 'Parcel checks use PARCEL_TZ=UTC.',
@@ -43,6 +45,7 @@ test('installed ADLC entry transfers a screened team correction to a new task, r
   const initial = start(cwd);
   assert.equal(initial.authority, 'advisory');
   assert.equal(initial.correction_template.context.worker_role, null);
+  assert.equal(initial.correction_template.context.memory_write_allowed, null);
   assert.equal(initial.correction_template.candidates[0].durable, null);
   assert.equal(git(cwd, 'status', '--porcelain'), '');
   const payload = correction(initial);
@@ -126,6 +129,22 @@ test('a rejected checkout binding explains how to recover without echoing inputs
   assert.equal(JSON.parse(run(cwd, session, [], fresh)).resume.length, 1);
 });
 
+test('installed ADLC respects a file-only fix even with a valid correction and auto-notify enabled', t => {
+  const cwd = checkout(t);
+  mkdirSync(join(cwd, '.sdcorejs'));
+  const entry = start(cwd);
+  assert.equal(entry.mode, 'auto-notify');
+  const payload = correction(entry);
+  for (const allowed of [false, null, 'true']) {
+    payload.context.memory_write_allowed = allowed;
+    const output = JSON.parse(run(cwd, session, [], payload));
+    assert.deepEqual(output.resume, []);
+    assert.equal(existsSync(join(cwd, '.sdcorejs/memories')), false);
+    assert.equal(git(cwd, 'status', '--porcelain'), '');
+  }
+  assert.match(entry.behavior_check, /file limits.*project notes/iu);
+});
+
 test('authoring, corrupted policy, incomplete templates and checkout drift never grant capture authority', t => {
   const cwd = checkout(t);
   const base = join(cwd, '.sdcorejs');
@@ -152,6 +171,45 @@ test('direct implementation and verification routes preserve ADLC entry and case
   assert.match(entry, /adlc\/lifecycle\.md/u);
   assert.match(ship, /checkBehaviorEvidence[\s\S]{0,80}adlc\/workflow\.mjs/u);
   assert.match(ship, /evaluateValidationEvidence/u);
+  assert.match(ship, /behavior_check/u);
+  const context = readFileSync(join(installed, 'orchestration/tail/ship-context.md'), 'utf8');
+  assert.match(context, /behavior_check:[\s\S]{0,200}input_hash/u);
+  const lifecycle = readFileSync(join(installed, 'adlc/lifecycle.md'), 'utf8');
+  assert.match(lifecycle, /workflow\.mjs identity/u);
+  assert.match(lifecycle, /"observed"/u);
+  const convergence = readFileSync(join(installed, 'shared/convergence-contract.md'), 'utf8');
+  assert.match(convergence, /BEHAVIOR_CHECK_REQUIRED/u);
+  const gitSkill = readFileSync(join(installed, '../sdcorejs-git/SKILL.md'), 'utf8');
+  assert.match(gitSkill, /after staging run `node "\$workflow" identity`[\s\S]{0,280}sdcorejs-ship[\s\S]{0,100}before committing/iu);
+});
+
+test('the installed draft probe rejects a leak after Cancel and a reset to the first title after Save', t => {
+  const cwd = checkout(t);
+  const guide = readFileSync(join(installed, 'adlc/lifecycle.md'), 'utf8');
+  const example = guide.replaceAll('\r\n', '\n').split('```js\n')[1]?.split('```')[0];
+  assert.ok(example, 'missing executable example');
+  writeFileSync(join(cwd, 'store.mjs'), files['store.mjs']);
+  const script = `import { openEditor } from './editor.mjs';
+import { createStore } from './store.mjs';
+const store = createStore();
+store.write({ title: 'original' });
+const editor = openEditor(store);
+${example}`;
+  const check = (implementation, pass) => {
+    writeFileSync(join(cwd, 'editor.mjs'), implementation);
+    const env = { PATH: process.env.PATH };
+    const input = execFileSync(process.execPath, ['--input-type=module', '-'], { cwd, env, input: script });
+    const checked = spawnSync(process.execPath, [workflow, 'check-views'], { cwd, env, input, encoding: 'utf8' });
+    assert.equal(checked.status, pass ? 0 : 1, checked.stdout + checked.stderr);
+    assert.deepEqual(JSON.parse(checked.stdout), { views_match: pass });
+  };
+  const original = files['editor.mjs'];
+  const fixed = original.replaceAll('draft = store.read()', 'draft = { ...store.read() }');
+  check(fixed, true);
+  check(original, false);
+  check(fixed.replace('return draft.title', 'return store.read().title'), false);
+  check(original.replace('draft = store.read()', 'draft = { ...store.read() }'), false);
+  check(fixed.replace('cancel() { draft = { ...store.read() }; }', "cancel() { draft = { title: 'original' }; }"), false);
 });
 
 test('ADLC prompts for both sides of visibility before edits even without memory', t => {
@@ -167,7 +225,8 @@ test('ADLC prompts for both sides of visibility before edits even without memory
       assert.deepEqual(start(cwd).next, []);
     }
     assert.match(result.behavior_check ?? '', /before editing.*author.*other.*save.*cancel/iu);
-    assert.match(result.behavior_check, /check-views/u);
+    assert.match(result.behavior_check, /test title.*input.*assertion.*append.*separately/iu);
+    assert.match(result.behavior_check, /\| node "\$workflow" check-views.*views_match.*true/u);
     assert.equal(result.correction_template, null);
   }
 });
