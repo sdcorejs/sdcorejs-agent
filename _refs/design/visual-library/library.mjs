@@ -160,9 +160,7 @@ export function validatePatternPreview(preview) {
   if (!object(preview.labels) || !only(preview.labels,[...Object.keys(PREVIEW_LABELS),...Object.keys(OPTIONAL_PREVIEW_LABELS)]) || Object.keys(PREVIEW_LABELS).some(k=>!text(preview.labels[k]))) errors.push('Complete preview labels required');
   else if (Object.keys(OPTIONAL_PREVIEW_LABELS).some(k=>preview.labels[k]!==undefined&&!text(preview.labels[k]))) errors.push('Invalid optional preview label');
   const c=preview.content;
-  if (!object(c) || !only(c,[...Object.keys(DEFAULT_CONTENT),'groups','field_groups','navigation_current',...Object.keys(ANNOTATED_ARRAYS)])) return [...errors,'Invalid preview content'];
-  // Optional index of the navigation item for this screen, so screens of one app keep one nav order.
-  if (c.navigation_current!==undefined && (!Number.isInteger(c.navigation_current) || c.navigation_current<0 || !Array.isArray(c.navigation) || c.navigation_current>=c.navigation.length)) errors.push('Invalid content navigation_current');
+  if (!object(c) || !only(c,[...Object.keys(DEFAULT_CONTENT),'groups','field_groups',...Object.keys(ANNOTATED_ARRAYS)])) return [...errors,'Invalid preview content'];
   if (c.groups !== undefined || preview.pattern_id === 'op-board') {
     if (!Array.isArray(c.groups) || c.groups.length > 6 || (preview.pattern_id === 'op-board' && !c.groups.length) || c.groups.some(group=>
       !object(group) || !only(group,['title','items']) || !text(group.title) || !Array.isArray(group.items) || group.items.length > 24 || group.items.some(item=>
@@ -326,7 +324,7 @@ export function validateTemplate(template, { blocks = new Map() } = {}) {
       if (!Array.isArray(variant.regions) || variant.regions.length < 1 || variant.regions.length > 16) { errors.push(`Variant ${variant.id} needs one to sixteen regions`); continue; }
       if (new Set(variant.regions.map((r) => r?.id)).size !== variant.regions.length) errors.push(`Variant ${variant.id} has a duplicate region id`);
       for (const region of variant.regions) {
-        if (!object(region) || !only(region, ['id', 'block', 'bind']) || !REGION_ID.test(region.id ?? '')) { errors.push(`Variant ${variant.id} has an invalid region`); continue; }
+        if (!object(region) || !only(region, ['id', 'block', 'bind', 'persistent']) || (region.persistent !== undefined && region.persistent !== true) || !REGION_ID.test(region.id ?? '')) { errors.push(`Variant ${variant.id} has an invalid region`); continue; }
         if (region.bind !== undefined && (typeof region.bind !== 'string' || !POINTER.test(region.bind))) errors.push(`Region ${region.id} bind must be a JSON pointer`);
         const declared = blocks.get(region.block);
         if (!declared) errors.push(`Unknown block ${region.block} in region ${region.id}`);
@@ -504,7 +502,9 @@ export function validateContentPack(pack, { catalog: merged } = {}) {
   const blocks = new Map(cat.blocks.map((b) => [b.id, b]));
   const seen = new Set();
   for (const screen of pack.screens) {
-    if (!object(screen) || !only(screen, ['id', 'template', 'variant', 'content']) || !KEBAB.test(screen.id ?? '')) { errors.push('Invalid content pack screen'); continue; }
+    if (!object(screen) || !only(screen, ['id', 'template', 'variant', 'content', 'labels']) || !KEBAB.test(screen.id ?? '')) { errors.push('Invalid content pack screen'); continue; }
+    // Screen labels override catalog copy for this screen only, such as its state titles and actions.
+    if (screen.labels !== undefined && (!object(screen.labels) || !Object.entries(screen.labels).every(([k, v]) => /^[a-z][a-z0-9_-]{0,63}$/.test(k) && typeof v === 'string' && v.trim() && v.length <= 300))) errors.push(`Screen ${screen.id}: labels must map label keys to text`);
     if (seen.has(screen.id)) errors.push(`Duplicate screen id: ${screen.id}`);
     seen.add(screen.id);
     const tpl = templates.get(screen.template);

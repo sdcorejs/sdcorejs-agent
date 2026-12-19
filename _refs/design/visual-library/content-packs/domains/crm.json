@@ -66,7 +66,8 @@
             "actions": [
               {
                 "label": "Export",
-                "kind": "secondary"
+                "kind": "secondary",
+                "needs_data": true
               },
               {
                 "label": "New case",
@@ -103,10 +104,10 @@
                 "note": "6 unassigned"
               },
               {
-                "label": "At risk of breach",
-                "value": "3",
-                "note": "Next in 40 min",
-                "tone": "warning"
+                "label": "Breached or at risk",
+                "value": "4",
+                "note": "1 breached · 3 at risk, next in 40 min",
+                "tone": "danger"
               },
               {
                 "label": "Median first reply",
@@ -351,6 +352,13 @@
             }
           }
         }
+      },
+      "labels": {
+        "state_empty_title": "No open cases",
+        "state_empty": "New cases from email, chat and the customer portal appear here.",
+        "state_empty_action": "New case",
+        "state_no_results": "No cases match this search and the selected filters.",
+        "state_permission_denied": "Case queues are limited to support agents. Ask a CRM administrator to add you to a support team."
       }
     },
     {
@@ -420,7 +428,8 @@
                 "restricted": true
               }
             ],
-            "updated": "Last synced 10:12, 18 minutes ago."
+            "updated": "Last synced 10:12, 18 minutes ago.",
+            "read_only_note": "View only. Account owners edit their follow-ups; ask a CRM administrator to change an owner."
           },
           "filters": {
             "search": {},
@@ -455,15 +464,6 @@
                   "label": "Follow-up"
                 },
                 {
-                  "id": "account",
-                  "label": "Account"
-                },
-                {
-                  "id": "owner",
-                  "label": "Owner",
-                  "role": "person"
-                },
-                {
                   "id": "due",
                   "label": "Due",
                   "role": "date"
@@ -472,85 +472,94 @@
                   "id": "priority",
                   "label": "Priority",
                   "role": "status"
+                },
+                {
+                  "id": "owner",
+                  "label": "Owner",
+                  "role": "person"
+                },
+                {
+                  "id": "account",
+                  "label": "Account"
                 }
               ],
               "rows": [
                 [
                   "TSK-8102",
                   "Call Lindqvist IT about the SSO rollback",
-                  "Lindqvist Marine Supply",
-                  "Maya Okonkwo",
                   "18 Dec",
                   {
                     "text": "High",
                     "tone": "warning"
-                  }
+                  },
+                  "Maya Okonkwo",
+                  "Lindqvist Marine Supply"
                 ],
                 [
                   "TSK-8105",
                   "Send credit note for duplicate seats",
-                  "Brightwater Logistics",
-                  "Dana Whitfield",
                   "18 Dec",
                   {
                     "text": "High",
                     "tone": "warning"
-                  }
+                  },
+                  "Dana Whitfield",
+                  "Brightwater Logistics"
                 ],
                 [
                   "TSK-8114",
                   "Review Outlook sync logs with engineering",
-                  "Okafor Dental Group",
-                  "Hana Sato",
                   "21 Dec",
                   {
                     "text": "High",
                     "tone": "warning"
-                  }
+                  },
+                  "Hana Sato",
+                  "Okafor Dental Group"
                 ],
                 [
                   "TSK-8109",
                   "Prepare renewal review deck",
-                  "Brightwater Logistics",
-                  "Luis Ferreira",
                   "22 Dec",
                   {
                     "text": "Normal",
                     "tone": "neutral"
-                  }
+                  },
+                  "Luis Ferreira",
+                  "Brightwater Logistics"
                 ],
                 [
                   "TSK-8120",
                   "Share the holiday rota template guide",
-                  "Velde and Moss Bakeries",
-                  "Maya Okonkwo",
                   "22 Dec",
                   {
                     "text": "Low",
                     "tone": "neutral"
-                  }
+                  },
+                  "Maya Okonkwo",
+                  "Velde and Moss Bakeries"
                 ],
                 [
                   "TSK-8111",
                   "Confirm the 12-seat expansion quote",
-                  "Kestrel Field Services",
-                  "Dana Whitfield",
                   "23 Dec",
                   {
                     "text": "Normal",
                     "tone": "neutral"
-                  }
+                  },
+                  "Dana Whitfield",
+                  "Kestrel Field Services"
                 ],
                 [
                   "TSK-8117",
                   "Schedule onboarding for 12 new technicians",
-                  "Kestrel Field Services",
-                  "Maya Okonkwo",
                   "4 Jan 2027",
                   {
                     "text": "Low",
                     "tone": "neutral"
-                  }
+                  },
+                  "Maya Okonkwo",
+                  "Kestrel Field Services"
                 ]
               ],
               "drill": {
@@ -593,6 +602,13 @@
             }
           }
         }
+      },
+      "labels": {
+        "state_empty_title": "No follow-ups due",
+        "state_empty": "Follow-ups you create from cases and accounts appear here.",
+        "state_empty_action": "New follow-up",
+        "state_no_results": "No follow-ups match this search and the selected filters.",
+        "state_permission_denied": "Follow-ups are visible to account owners. Ask the account owner or a CRM administrator for access."
       }
     },
     {
@@ -609,6 +625,45 @@
             "user": "Maya Okonkwo",
             "role": "Support lead"
           },
+          "nav": {
+            "title": "Customer success",
+            "items": [
+              {
+                "label": "Cases",
+                "icon": "inbox",
+                "count": "18"
+              },
+              {
+                "label": "Accounts",
+                "icon": "people"
+              },
+              {
+                "label": "Follow-ups",
+                "icon": "tasks",
+                "count": "7"
+              },
+              {
+                "label": "Meetings",
+                "icon": "calendar",
+                "active": true
+              },
+              {
+                "label": "Account history",
+                "icon": "history"
+              },
+              {
+                "label": "Notifications",
+                "icon": "bell",
+                "count": "4"
+              }
+            ],
+            "secondary": [
+              {
+                "label": "Settings",
+                "icon": "settings"
+              }
+            ]
+          },
           "header": {
             "breadcrumb": [
               "Customer success",
@@ -623,7 +678,8 @@
                 "restricted": true
               }
             ],
-            "updated": "Last synced 10:12, 18 minutes ago."
+            "updated": "Last synced 10:12, 18 minutes ago.",
+            "read_only_note": "View only. Meetings are booked from each account owner's calendar."
           },
           "toolbar": {
             "period": {
@@ -747,6 +803,13 @@
             ]
           }
         }
+      },
+      "labels": {
+        "state_empty_title": "No meetings in the next 7 days",
+        "state_empty": "Customer meetings you schedule appear here.",
+        "state_empty_action": "Schedule meeting",
+        "state_no_results": "No meetings match the selected filters.",
+        "state_permission_denied": "Customer meetings are visible to account teams. Ask the account owner to add you to the account team."
       }
     },
     {
@@ -763,11 +826,50 @@
             "user": "Maya Okonkwo",
             "role": "Support lead"
           },
+          "nav": {
+            "title": "Customer success",
+            "items": [
+              {
+                "label": "Cases",
+                "icon": "inbox",
+                "count": "18"
+              },
+              {
+                "label": "Accounts",
+                "icon": "people"
+              },
+              {
+                "label": "Follow-ups",
+                "icon": "tasks",
+                "count": "7"
+              },
+              {
+                "label": "Meetings",
+                "icon": "calendar"
+              },
+              {
+                "label": "Account history",
+                "icon": "history",
+                "active": true
+              },
+              {
+                "label": "Notifications",
+                "icon": "bell",
+                "count": "4"
+              }
+            ],
+            "secondary": [
+              {
+                "label": "Settings",
+                "icon": "settings"
+              }
+            ]
+          },
           "header": {
             "breadcrumb": [
-              "Accounts",
-              "Lindqvist Marine Supply",
-              "History"
+              "Customer success",
+              "Account history",
+              "Lindqvist Marine Supply"
             ],
             "title": "History: Lindqvist Marine Supply",
             "status": {
@@ -778,7 +880,8 @@
             "actions": [
               {
                 "label": "Export history",
-                "kind": "secondary"
+                "kind": "secondary",
+                "needs_data": true
               }
             ],
             "updated": "Last synced 10:12, 18 minutes ago."
@@ -924,6 +1027,11 @@
             ]
           }
         }
+      },
+      "labels": {
+        "state_empty_title": "No changes recorded yet",
+        "state_empty": "Changes to this account appear here with who made them and when.",
+        "state_permission_denied": "Account history is limited to account owners and CRM administrators. Ask your CRM administrator for access."
       }
     },
     {
@@ -993,7 +1101,8 @@
               },
               {
                 "label": "Mark all as read",
-                "kind": "secondary"
+                "kind": "secondary",
+                "needs_data": true
               }
             ],
             "updated": "Last synced 10:12, 18 minutes ago."
@@ -1025,7 +1134,8 @@
               },
               {
                 "label": "Archive",
-                "kind": "secondary"
+                "kind": "danger",
+                "undo": "Archived notifications stay in Archive for 30 days, where you can restore them."
               }
             ],
             "groups": [
@@ -1108,146 +1218,253 @@
             ]
           }
         }
+      },
+      "labels": {
+        "state_empty_title": "You are all caught up",
+        "state_empty": "New case, follow-up and account alerts appear here."
       }
     },
     {
       "id": "crm-accounts",
-      "template": "op-list",
+      "template": "op-records",
       "variant": "standard",
       "content": {
-        "pattern": {
-          "brand": "Corvia",
-          "title": "Accounts",
-          "subtitle": "6 accounts · 3 enterprise · 1 at risk",
-          "primary_action": "New account",
-          "navigation": [
-            "Cases",
-            "Accounts",
-            "Follow-ups",
-            "Meetings"
-          ],
-          "navigation_icons": [
-            "inbox",
-            "people",
-            "reports",
-            "calendar"
-          ],
-          "navigation_current": 1,
-          "columns": [
-            "Account",
-            "Name",
-            "Tier",
-            "Owner",
-            "Annual value (USD)",
-            "Health"
-          ],
-          "column_roles": [
-            "id",
-            "text",
-            "text",
-            "person",
-            "number",
-            "status"
-          ],
-          "rows": [
-            [
-              "ACC-2041",
-              "Lindqvist Marine Supply",
-              "Enterprise",
-              "Luis Ferreira",
-              "84,500",
-              "At risk"
-            ],
-            [
-              "ACC-2058",
-              "Brightwater Logistics",
-              "Enterprise",
-              "Luis Ferreira",
-              "126,000",
-              "Watch"
-            ],
-            [
-              "ACC-2071",
-              "Kestrel Field Services",
-              "Enterprise",
-              "Dana Whitfield",
-              "97,200",
-              "Healthy"
-            ],
-            [
-              "ACC-2047",
-              "Okafor Dental Group",
-              "Growth",
-              "Hana Sato",
-              "22,800",
-              "Healthy"
-            ],
-            [
-              "ACC-2052",
-              "Tamsin Rowe Architects",
-              "Growth",
-              "Hana Sato",
-              "18,400",
-              "Healthy"
-            ],
-            [
-              "ACC-2063",
-              "Velde and Moss Bakeries",
-              "Starter",
-              "Dana Whitfield",
-              "6,900",
-              "Healthy"
-            ]
-          ],
-          "status_tones": {
-            "Healthy": "success",
-            "Watch": "warning",
-            "At risk": "danger"
+        "regions": {
+          "appbar": {
+            "brand": "Corvia",
+            "workspace": "Customer success",
+            "search_scope": "Search cases, accounts and people",
+            "alerts": "4",
+            "user": "Maya Okonkwo",
+            "role": "Support lead"
           },
-          "fields": [
-            "Account",
-            "Name",
-            "Tier",
-            "Owner",
-            "Annual value (USD)",
-            "Health"
-          ],
-          "tabs": [
-            "Overview",
-            "Cases",
-            "History"
-          ],
-          "steps": [
-            "Details",
-            "Owner",
-            "Confirm"
-          ],
-          "sections": [
-            {
-              "title": "Renewals",
-              "body": "Two enterprise renewals fall in Q1 2027."
+          "nav": {
+            "title": "Customer success",
+            "items": [
+              {
+                "label": "Cases",
+                "icon": "inbox",
+                "count": "18"
+              },
+              {
+                "label": "Accounts",
+                "icon": "people",
+                "active": true
+              },
+              {
+                "label": "Follow-ups",
+                "icon": "tasks",
+                "count": "7"
+              },
+              {
+                "label": "Meetings",
+                "icon": "calendar"
+              },
+              {
+                "label": "Account history",
+                "icon": "history"
+              },
+              {
+                "label": "Notifications",
+                "icon": "bell",
+                "count": "4"
+              }
+            ],
+            "secondary": [
+              {
+                "label": "Settings",
+                "icon": "settings"
+              }
+            ]
+          },
+          "header": {
+            "breadcrumb": [
+              "Customer success",
+              "Accounts"
+            ],
+            "title": "Accounts",
+            "context": "6 accounts · 3 enterprise · 1 at risk",
+            "actions": [
+              {
+                "label": "Export",
+                "kind": "secondary",
+                "needs_data": true
+              },
+              {
+                "label": "New account",
+                "kind": "primary",
+                "restricted": true
+              }
+            ],
+            "updated": "Last synced 10:12, 18 minutes ago.",
+            "read_only_note": "View only. Account owners and CRM administrators edit account records."
+          },
+          "filters": {
+            "search": {},
+            "filters": [
+              {
+                "label": "All tiers",
+                "active": true
+              },
+              {
+                "label": "Enterprise"
+              },
+              {
+                "label": "Growth"
+              },
+              {
+                "label": "Starter"
+              },
+              {
+                "label": "At risk"
+              }
+            ]
+          },
+          "records": {
+            "title": "All accounts",
+            "summary": "6 accounts · 355,800 USD annual value",
+            "table": {
+              "caption": "Accounts",
+              "columns": [
+                {
+                  "id": "code",
+                  "label": "Account",
+                  "role": "id"
+                },
+                {
+                  "id": "name",
+                  "label": "Name"
+                },
+                {
+                  "id": "health",
+                  "label": "Health",
+                  "role": "status"
+                },
+                {
+                  "id": "owner",
+                  "label": "Owner",
+                  "role": "person"
+                },
+                {
+                  "id": "tier",
+                  "label": "Tier"
+                },
+                {
+                  "id": "value",
+                  "label": "Annual value (USD)",
+                  "role": "number"
+                }
+              ],
+              "rows": [
+                [
+                  "ACC-2058",
+                  "Brightwater Logistics",
+                  {
+                    "text": "Watch",
+                    "tone": "warning"
+                  },
+                  "Luis Ferreira",
+                  "Enterprise",
+                  "126,000"
+                ],
+                [
+                  "ACC-2071",
+                  "Kestrel Field Services",
+                  {
+                    "text": "Healthy",
+                    "tone": "success"
+                  },
+                  "Dana Whitfield",
+                  "Enterprise",
+                  "97,200"
+                ],
+                [
+                  "ACC-2041",
+                  "Lindqvist Marine Supply",
+                  {
+                    "text": "At risk",
+                    "tone": "danger"
+                  },
+                  "Luis Ferreira",
+                  "Enterprise",
+                  "84,500"
+                ],
+                [
+                  "ACC-2047",
+                  "Okafor Dental Group",
+                  {
+                    "text": "Healthy",
+                    "tone": "success"
+                  },
+                  "Hana Sato",
+                  "Growth",
+                  "22,800"
+                ],
+                [
+                  "ACC-2052",
+                  "Tamsin Rowe Architects",
+                  {
+                    "text": "Healthy",
+                    "tone": "success"
+                  },
+                  "Hana Sato",
+                  "Growth",
+                  "18,400"
+                ],
+                [
+                  "ACC-2063",
+                  "Velde and Moss Bakeries",
+                  {
+                    "text": "Healthy",
+                    "tone": "success"
+                  },
+                  "Dana Whitfield",
+                  "Starter",
+                  "6,900"
+                ]
+              ],
+              "drill": {
+                "column": "code",
+                "target": "account"
+              },
+              "sortable": {
+                "columns": [
+                  "name",
+                  "value"
+                ],
+                "active": "value",
+                "direction": "descending"
+              },
+              "selectable": {
+                "selected": [
+                  0,
+                  1
+                ],
+                "bulk_actions": [
+                  {
+                    "label": "Change owner",
+                    "kind": "primary"
+                  },
+                  {
+                    "label": "Export selected"
+                  }
+                ]
+              }
             },
-            {
-              "title": "Health",
-              "body": "Health combines product usage, open cases and payment history."
+            "pagination": {
+              "page": 1,
+              "pages": 1,
+              "total": 6
             }
-          ],
-          "metrics": [
-            {
-              "label": "Accounts",
-              "value": "6"
-            },
-            {
-              "label": "Annual value",
-              "value": "355,800 USD"
-            },
-            {
-              "label": "At risk",
-              "value": "1",
-              "period": "Lindqvist Marine Supply"
-            }
-          ]
+          }
         }
+      },
+      "labels": {
+        "state_empty_title": "No accounts yet",
+        "state_empty": "Accounts you create or import appear here.",
+        "state_empty_action": "New account",
+        "state_no_results": "No accounts match this search and the selected tier.",
+        "state_permission_denied": "Account lists are visible to customer success staff. Ask a CRM administrator for access."
       }
     }
   ]

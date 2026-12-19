@@ -198,10 +198,15 @@ test('preview controls offer only the modifiers the active variant draws', () =>
 
 test('a disabled button keeps its text at full opacity', async () => {
   const { SHARED_STYLES } = await import('../../_refs/design/visual-library/render-shared.mjs');
-  const rule = SHARED_STYLES.match(/\.pp-btn:disabled\{[^}]*\}/)?.[0] ?? '';
+  const rule = SHARED_STYLES.match(/\.pp-btn:is\(:disabled,\[aria-disabled="true"\]\)\{[^}]*\}/)?.[0] ?? '';
   assert.match(rule, /color:var\(--pp-muted\)/);
   assert.match(rule, /background:var\(--pp-surface\)/);
-  assert.doesNotMatch(SHARED_STYLES, /\.pp-btn:disabled\{[^}]*opacity/);
+  assert.doesNotMatch(SHARED_STYLES, /\.pp-btn:is\(:disabled[^{]*\{[^}]*opacity/);
+  assert.ok(rule.length > 0, 'one rule styles disabled and aria-disabled buttons alike');
+  // A busy submit keeps focus through aria-disabled; hover must not repaint it as active.
+  const hovers = [...SHARED_STYLES.matchAll(/\.pp-btn\[data-kind=\w+\]:hover[^{]*\{/g)].map((m) => m[0]);
+  assert.equal(hovers.length, 4);
+  for (const h of hovers) assert.ok(h.includes(':not(:disabled,[aria-disabled="true"])'), h);
 });
 
 test('every design keeps ids within 64 characters under the longest fragment scope', () => {
@@ -253,4 +258,24 @@ test('a handoff lists only modifiers a block draws, and regions are link targets
     for (const [, target] of html.matchAll(/href="#([^"]+)"/g)) if (regionIds.has(target)) linked += 1;
   }
   assert.ok(linked > 0, 'some in-page links target a region, and those resolve');
+});
+
+test('state panels follow the first data region, so they read where the data was', async () => {
+  const lib = await import('../../_refs/design/visual-library/library.mjs');
+  const rt = await import('../../_refs/design/visual-library/render-template.mjs');
+  const catalog = lib.loadCatalogV2();
+  const screens = lib.loadContentPacks({ catalog }).flatMap((p) => p.screens);
+  let checked = 0;
+  for (const id of ['web-page-ecommerce', 'op-approval-inbox', 'dash-sales']) {
+    const screen = screens.find((s) => s.template === id);
+    const html = rt.renderDesignDocument(rt.designForScreen(screen, { catalog, state: { base: 'empty', modifiers: [] } }), { catalog });
+    const main = html.slice(html.indexOf('<main class="pp-content">'), html.indexOf('</main>'));
+    const firstData = main.search(/<[a-z]+[^>]* data-data-region/);
+    const panel = main.indexOf('data-state-panel=');
+    assert.ok(firstData >= 0 && panel > firstData, `${id}: the panel comes after the first data region`);
+    const between = main.slice(main.indexOf('>', firstData), panel);
+    assert.equal((between.match(/ data-region="/g) ?? []).length, 0, `${id}: no other region sits between the data region and its panel`);
+    checked += 1;
+  }
+  assert.equal(checked, 3);
 });

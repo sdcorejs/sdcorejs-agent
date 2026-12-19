@@ -59,7 +59,7 @@
       },
       "header": {
         "breadcrumb": [
-          "Inbound",
+          "Warehouse operations",
           "Dock schedule"
         ],
         "title": "Dock schedule",
@@ -71,7 +71,8 @@
             "restricted": true
           }
         ],
-        "updated": "Last synced 13:32, 8 minutes ago."
+        "updated": "Last synced 13:32, 8 minutes ago.",
+        "read_only_note": "View only. Inbound planners book and move dock appointments."
       },
       "toolbar": {
         "period": {
@@ -268,6 +269,12 @@
   },
   "viewport": "desktop",
   "locale": "en",
-  "labels": {},
+  "labels": {
+    "state_empty_title": "No dock bookings this week",
+    "state_empty": "Inbound and outbound appointments appear here.",
+    "state_empty_action": "Book appointment",
+    "state_no_results": "No bookings match the selected filters.",
+    "state_permission_denied": "Dock scheduling is limited to warehouse staff. Ask the warehouse manager for access."
+  },
   "library_revision": "current"
 }

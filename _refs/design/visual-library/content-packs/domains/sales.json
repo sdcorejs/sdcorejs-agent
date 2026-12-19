@@ -17,6 +17,39 @@
             "user": "Marcus Chen",
             "role": "Sales manager"
           },
+          "nav": {
+            "title": "Sales",
+            "items": [
+              {
+                "label": "Pipeline",
+                "icon": "board"
+              },
+              {
+                "label": "Approvals",
+                "icon": "inbox",
+                "count": "2",
+                "active": true
+              },
+              {
+                "label": "Orders",
+                "icon": "files"
+              },
+              {
+                "label": "Customers",
+                "icon": "people"
+              },
+              {
+                "label": "Reports",
+                "icon": "reports"
+              }
+            ],
+            "secondary": [
+              {
+                "label": "Settings",
+                "icon": "settings"
+              }
+            ]
+          },
           "header": {
             "breadcrumb": [
               "Sales",
@@ -24,6 +57,7 @@
               "QUO-4418"
             ],
             "title": "Discount approval QUO-4418",
+            "empty_title": "Discount approval",
             "status": {
               "text": "Waiting for you",
               "tone": "warning"
@@ -32,7 +66,8 @@
             "actions": [
               {
                 "label": "Open quote",
-                "kind": "secondary"
+                "kind": "secondary",
+                "needs_data": true
               }
             ],
             "updated": "Last synced 10:48, 12 minutes ago."
@@ -182,8 +217,8 @@
                   "id": "decision",
                   "label": "Decision",
                   "type": "radio",
-                  "value": "Approve a lower discount",
                   "required": true,
+                  "submitted": "Approve a lower discount",
                   "options": [
                     {
                       "label": "Approve as requested"
@@ -202,6 +237,7 @@
                   "type": "number",
                   "unit": "%",
                   "required": true,
+                  "submitted": "15",
                   "hint": "Between 12% and 20%. Over 15% also goes to finance.",
                   "error": "Enter the discount you approve."
                 },
@@ -221,7 +257,7 @@
             ],
             "saving": "Submitting decision…",
             "policy": "Approved quotes go back to Sara Lindgren to send.",
-            "read_only_note": "View only. The sales manager approves discounts from 12% to 20%.",
+            "read_only_note": "View only. Sales operations locked discount approvals for the year-end close until 4 Jan 2027.",
             "conflict": {
               "message": "Sara Lindgren updated the quote at 10:42, after you opened it.",
               "fields": [
@@ -245,6 +281,12 @@
             }
           }
         }
+      },
+      "labels": {
+        "state_empty_title": "This request is no longer waiting",
+        "state_empty": "It was decided, withdrawn or reassigned. Your approvals queue shows what is waiting for you.",
+        "state_empty_action": "Back to approvals",
+        "state_permission_denied": "Discount approval is limited to the approvers named on each quote. Ask sales operations for access."
       }
     },
     {
@@ -452,237 +494,479 @@
             ]
           }
         }
+      },
+      "labels": {
+        "state_empty_title": "No open opportunities",
+        "state_empty": "Opportunities you create or are assigned to appear here.",
+        "state_empty_action": "New opportunity",
+        "state_no_results": "No opportunities match this search and the selected filters.",
+        "state_permission_denied": "The team pipeline is visible to the sales team. Ask sales operations for access."
       }
     },
     {
       "id": "sales-orders",
-      "template": "op-list",
+      "template": "op-records",
       "variant": "summary",
       "content": {
-        "pattern": {
-          "brand": "Halden Supply",
-          "title": "Orders",
-          "subtitle": "December 2026 · 5 orders · 49,580 USD",
-          "primary_action": "New order",
-          "navigation": [
-            "Pipeline",
-            "Approvals",
-            "Orders",
-            "Customers"
-          ],
-          "navigation_icons": [
-            "overview",
-            "inbox",
-            "files",
-            "people"
-          ],
-          "navigation_current": 2,
-          "columns": [
-            "Order",
-            "Customer",
-            "Ordered",
-            "Total (USD)",
-            "Status"
-          ],
-          "column_roles": [
-            "id",
-            "text",
-            "date",
-            "number",
-            "status"
-          ],
-          "rows": [
-            [
-              "SO-10482",
-              "Harborview Dental",
-              "10 Dec",
-              "18,450.00",
-              "In fulfilment"
-            ],
-            [
-              "SO-10479",
-              "Marisol Resorts",
-              "8 Dec",
-              "6,120.00",
-              "Delivered"
-            ],
-            [
-              "SO-10476",
-              "Cedar Lane Clinics",
-              "4 Dec",
-              "2,980.00",
-              "Invoiced"
-            ],
-            [
-              "SO-10471",
-              "Riverside Physio",
-              "2 Dec",
-              "6,280.00",
-              "Delivered"
-            ],
-            [
-              "SO-10468",
-              "Pinecrest Schools",
-              "1 Dec",
-              "15,750.00",
-              "Paid"
-            ]
-          ],
-          "status_tones": {
-            "In fulfilment": "info",
-            "Delivered": "success",
-            "Invoiced": "neutral",
-            "Paid": "success"
+        "regions": {
+          "appbar": {
+            "brand": "Halden Supply",
+            "workspace": "Sales",
+            "search_scope": "Search customers, quotes and orders",
+            "alerts": "5",
+            "user": "Marcus Chen",
+            "role": "Sales manager"
           },
-          "fields": [
-            "Order",
-            "Customer",
-            "Ordered",
-            "Total (USD)",
-            "Status"
-          ],
-          "tabs": [
-            "Overview",
-            "Lines",
-            "Invoices"
-          ],
-          "steps": [
-            "Customer",
-            "Lines",
-            "Confirm"
-          ],
-          "sections": [
-            {
-              "title": "Fulfilment",
-              "body": "Orders ship from the Brookfield warehouse within 5 working days."
-            }
-          ],
-          "metrics": [
-            {
-              "label": "Orders in December",
-              "value": "5",
-              "delta": "+1",
-              "delta_tone": "positive",
-              "period": "vs November"
+          "nav": {
+            "title": "Sales",
+            "items": [
+              {
+                "label": "Pipeline",
+                "icon": "board"
+              },
+              {
+                "label": "Approvals",
+                "icon": "inbox",
+                "count": "2"
+              },
+              {
+                "label": "Orders",
+                "icon": "files",
+                "active": true
+              },
+              {
+                "label": "Customers",
+                "icon": "people"
+              },
+              {
+                "label": "Reports",
+                "icon": "reports"
+              }
+            ],
+            "secondary": [
+              {
+                "label": "Settings",
+                "icon": "settings"
+              }
+            ]
+          },
+          "header": {
+            "breadcrumb": [
+              "Sales",
+              "Orders"
+            ],
+            "title": "Orders",
+            "context": "December 2026 · 5 orders · 49,580 USD",
+            "actions": [
+              {
+                "label": "Export",
+                "kind": "secondary",
+                "needs_data": true
+              },
+              {
+                "label": "New order",
+                "kind": "primary",
+                "restricted": true
+              }
+            ],
+            "updated": "Last synced 10:48, 12 minutes ago.",
+            "read_only_note": "View only. The order desk creates and changes orders."
+          },
+          "filters": {
+            "search": {},
+            "filters": [
+              {
+                "label": "December",
+                "active": true
+              },
+              {
+                "label": "Open"
+              },
+              {
+                "label": "Delivered"
+              },
+              {
+                "label": "Invoiced"
+              }
+            ]
+          },
+          "summary": {
+            "title": "December summary",
+            "items": [
+              {
+                "label": "Orders in December",
+                "value": "5",
+                "note": "+1 vs November",
+                "tone": "success"
+              },
+              {
+                "label": "Order value",
+                "value": "49,580",
+                "unit": "USD",
+                "note": "+8% vs November",
+                "tone": "success"
+              },
+              {
+                "label": "Average order",
+                "value": "9,916",
+                "unit": "USD",
+                "note": "December to date"
+              }
+            ]
+          },
+          "records": {
+            "title": "All orders",
+            "summary": "Shipped from the Brookfield warehouse within 5 working days",
+            "table": {
+              "caption": "December orders",
+              "columns": [
+                {
+                  "id": "order",
+                  "label": "Order",
+                  "role": "id"
+                },
+                {
+                  "id": "customer",
+                  "label": "Customer"
+                },
+                {
+                  "id": "status",
+                  "label": "Status",
+                  "role": "status"
+                },
+                {
+                  "id": "total",
+                  "label": "Total (USD)",
+                  "role": "number"
+                },
+                {
+                  "id": "ordered",
+                  "label": "Ordered",
+                  "role": "date"
+                }
+              ],
+              "rows": [
+                [
+                  "SO-10482",
+                  "Harborview Dental",
+                  {
+                    "text": "In fulfilment",
+                    "tone": "info"
+                  },
+                  "18,450.00",
+                  "10 Dec"
+                ],
+                [
+                  "SO-10479",
+                  "Marisol Resorts",
+                  {
+                    "text": "Delivered",
+                    "tone": "success"
+                  },
+                  "6,120.00",
+                  "8 Dec"
+                ],
+                [
+                  "SO-10476",
+                  "Cedar Lane Clinics",
+                  {
+                    "text": "Invoiced",
+                    "tone": "neutral"
+                  },
+                  "2,980.00",
+                  "4 Dec"
+                ],
+                [
+                  "SO-10471",
+                  "Riverside Physio",
+                  {
+                    "text": "Delivered",
+                    "tone": "success"
+                  },
+                  "6,280.00",
+                  "2 Dec"
+                ],
+                [
+                  "SO-10468",
+                  "Pinecrest Schools",
+                  {
+                    "text": "Paid",
+                    "tone": "success"
+                  },
+                  "15,750.00",
+                  "1 Dec"
+                ]
+              ],
+              "drill": {
+                "column": "order",
+                "target": "order"
+              },
+              "sortable": {
+                "columns": [
+                  "total",
+                  "ordered"
+                ],
+                "active": "ordered",
+                "direction": "descending"
+              },
+              "selectable": {
+                "selected": [
+                  1,
+                  3
+                ],
+                "bulk_actions": [
+                  {
+                    "label": "Send invoices",
+                    "kind": "primary"
+                  },
+                  {
+                    "label": "Export selected"
+                  }
+                ]
+              }
             },
-            {
-              "label": "Order value",
-              "value": "49,580 USD",
-              "delta": "+8%",
-              "delta_tone": "positive",
-              "period": "vs November"
-            },
-            {
-              "label": "Average order",
-              "value": "9,916 USD",
-              "period": "December to date"
+            "pagination": {
+              "page": 1,
+              "pages": 1,
+              "total": 5
             }
-          ]
+          }
         }
+      },
+      "labels": {
+        "state_empty_title": "No orders this month",
+        "state_empty": "Orders appear here when a customer accepts a quote or you create one.",
+        "state_empty_action": "New order",
+        "state_no_results": "No orders match this search and the selected filters.",
+        "state_permission_denied": "Orders are visible to the sales team. Ask sales operations for access."
       }
     },
     {
       "id": "sales-order-detail",
-      "template": "op-detail",
+      "template": "op-record",
       "variant": "overview",
       "content": {
-        "pattern": {
-          "brand": "Halden Supply",
-          "title": "Order SO-10482",
-          "subtitle": "Harborview Dental · 18,450.00 USD · Ordered 10 Dec 2026",
-          "primary_action": "Update order",
-          "navigation": [
-            "Pipeline",
-            "Approvals",
-            "Orders",
-            "Customers"
-          ],
-          "navigation_icons": [
-            "overview",
-            "inbox",
-            "files",
-            "people"
-          ],
-          "navigation_current": 2,
-          "fields": [
-            "Order",
-            "Customer",
-            "Ordered",
-            "Total (USD)",
-            "Status",
-            "Sales rep"
-          ],
-          "columns": [
-            "Order",
-            "Customer",
-            "Ordered",
-            "Total (USD)",
-            "Status",
-            "Sales rep"
-          ],
-          "column_roles": [
-            "id",
-            "text",
-            "date",
-            "number",
-            "status",
-            "person"
-          ],
-          "rows": [
-            [
-              "SO-10482",
-              "Harborview Dental",
-              "10 Dec",
-              "18,450.00",
-              "In fulfilment",
-              "Sara Lindgren"
-            ]
-          ],
-          "status_tones": {
-            "In fulfilment": "info"
+        "regions": {
+          "appbar": {
+            "brand": "Halden Supply",
+            "workspace": "Sales",
+            "search_scope": "Search customers, quotes and orders",
+            "alerts": "5",
+            "user": "Marcus Chen",
+            "role": "Sales manager"
           },
-          "tabs": [
-            "Overview",
-            "Lines",
-            "Invoices"
-          ],
-          "steps": [
-            "Customer",
-            "Lines",
-            "Confirm"
-          ],
-          "sections": [
-            {
-              "title": "Fulfilment",
-              "body": "Scrubs and lab coats shipped 16 Dec. Curtains and towels ship from Brookfield on 21 Dec."
+          "nav": {
+            "title": "Sales",
+            "items": [
+              {
+                "label": "Pipeline",
+                "icon": "board"
+              },
+              {
+                "label": "Approvals",
+                "icon": "inbox",
+                "count": "2"
+              },
+              {
+                "label": "Orders",
+                "icon": "files",
+                "active": true
+              },
+              {
+                "label": "Customers",
+                "icon": "people"
+              },
+              {
+                "label": "Reports",
+                "icon": "reports"
+              }
+            ],
+            "secondary": [
+              {
+                "label": "Settings",
+                "icon": "settings"
+              }
+            ]
+          },
+          "header": {
+            "breadcrumb": [
+              "Sales",
+              "Orders",
+              "SO-10482"
+            ],
+            "title": "Order SO-10482",
+            "status": {
+              "text": "In fulfilment",
+              "tone": "info"
             },
-            {
-              "title": "Origin",
-              "body": "Won from opportunity OPP-6098, Clinic textiles, on 9 Dec."
+            "context": "Ordered 10 Dec 2026 · Delivery promised 22 Dec · Sales rep Sara Lindgren",
+            "actions": [
+              {
+                "label": "Download invoice",
+                "kind": "secondary",
+                "needs_data": true
+              },
+              {
+                "label": "Update order",
+                "kind": "primary",
+                "restricted": true,
+                "needs_data": true
+              }
+            ],
+            "updated": "Last synced 10:48, 12 minutes ago.",
+            "read_only_note": "View only. The order desk changes orders after the customer confirms them."
+          },
+          "record": {
+            "record": {
+              "code": "SO-10482",
+              "title": "Harborview Dental",
+              "value": "18,450.00 USD",
+              "value_label": "Order total",
+              "fields": [
+                {
+                  "label": "Customer",
+                  "value": "Harborview Dental"
+                },
+                {
+                  "label": "Ordered",
+                  "value": "10 Dec",
+                  "role": "date"
+                },
+                {
+                  "label": "Sales rep",
+                  "value": "Sara Lindgren",
+                  "role": "person"
+                },
+                {
+                  "label": "Lines shipped",
+                  "value": "3 of 5"
+                },
+                {
+                  "label": "Payment terms",
+                  "value": "Net 30, invoice on delivery"
+                },
+                {
+                  "label": "Margin",
+                  "value": "34.2%, target 30%"
+                }
+              ]
             },
-            {
-              "title": "Billing",
-              "body": "Invoice on delivery. Payment terms Net 30."
+            "body_title": "Fulfilment",
+            "body": "Scrubs and lab coats shipped 16 Dec. Curtains and towels ship from Brookfield on 21 Dec. Won from opportunity OPP-6098, Clinic textiles, on 9 Dec.",
+            "lines": {
+              "caption": "Order lines",
+              "columns": [
+                {
+                  "id": "item",
+                  "label": "Item",
+                  "role": "id"
+                },
+                {
+                  "id": "description",
+                  "label": "Description"
+                },
+                {
+                  "id": "qty",
+                  "label": "Qty",
+                  "role": "number"
+                },
+                {
+                  "id": "amount",
+                  "label": "Amount (USD)",
+                  "role": "number"
+                },
+                {
+                  "id": "shipping",
+                  "label": "Shipping",
+                  "role": "status"
+                }
+              ],
+              "rows": [
+                [
+                  "SCR-210",
+                  "Scrubs, ceil blue, size M",
+                  "120",
+                  "3,420.00",
+                  {
+                    "text": "Shipped 16 Dec",
+                    "tone": "success"
+                  }
+                ],
+                [
+                  "SCR-214",
+                  "Scrubs, ceil blue, size L",
+                  "80",
+                  "2,280.00",
+                  {
+                    "text": "Shipped 16 Dec",
+                    "tone": "success"
+                  }
+                ],
+                [
+                  "LBC-120",
+                  "Lab coats, white",
+                  "60",
+                  "2,520.00",
+                  {
+                    "text": "Shipped 16 Dec",
+                    "tone": "success"
+                  }
+                ],
+                [
+                  "CUR-300",
+                  "Privacy curtains, 2.4 m",
+                  "40",
+                  "3,840.00",
+                  {
+                    "text": "Ships 21 Dec",
+                    "tone": "info"
+                  }
+                ],
+                [
+                  "TWL-050",
+                  "Hand towels, bale of 50",
+                  "60",
+                  "6,390.00",
+                  {
+                    "text": "Ships 21 Dec",
+                    "tone": "info"
+                  }
+                ]
+              ]
             }
-          ],
-          "metrics": [
-            {
-              "label": "Lines shipped",
-              "value": "3 of 5",
-              "period": "As of 18 Dec"
-            },
-            {
-              "label": "Delivery due",
-              "value": "22 Dec",
-              "period": "Promised to the customer"
-            },
-            {
-              "label": "Margin",
-              "value": "34.2%",
-              "period": "Target 30%"
-            }
-          ]
+          },
+          "activity": {
+            "title": "Order activity",
+            "events": [
+              {
+                "time": "2026-12-16T14:20",
+                "time_text": "16 Dec, 14:20",
+                "title": "Partial shipment sent",
+                "actor": "Brookfield DC",
+                "body": "3 of 5 lines. Tracking sent to Harborview Dental.",
+                "tone": "success"
+              },
+              {
+                "time": "2026-12-11T09:05",
+                "time_text": "11 Dec, 09:05",
+                "title": "Delivery date confirmed",
+                "actor": "Sara Lindgren",
+                "body": "Promised for 22 Dec.",
+                "tone": "info"
+              },
+              {
+                "time": "2026-12-10T16:40",
+                "time_text": "10 Dec, 16:40",
+                "title": "Order created",
+                "actor": "Sara Lindgren",
+                "body": "From the accepted quote for opportunity OPP-6098."
+              }
+            ]
+          }
         }
+      },
+      "labels": {
+        "state_permission_denied": "Order details are visible to the sales team. Ask sales operations for access."
       }
     }
   ]

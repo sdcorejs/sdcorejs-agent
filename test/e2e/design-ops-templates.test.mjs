@@ -149,7 +149,7 @@ test('one renderer per fragment block and no extra renderers', () => {
 });
 
 test('new ops templates cover the AC-007 screens with portal surfaces and meaningful variants', () => {
-  const required = ['op-approval-inbox', 'op-workflow', 'op-tasks', 'op-work-queue', 'op-calendar', 'op-kanban', 'op-notifications', 'op-audit-log', 'op-permissions'];
+  const required = ['op-approval-inbox', 'op-workflow', 'op-tasks', 'op-work-queue', 'op-calendar', 'op-kanban', 'op-notifications', 'op-audit-log', 'op-permissions', 'op-records', 'op-record', 'op-record-form'];
   assert.deepEqual(fragment.templates.map((t) => t.id).sort(), [...required].sort());
   const calendar = fragment.templates.find((t) => t.id === 'op-calendar');
   assert.deepEqual(calendar.variants.map((v) => v.id).sort(), ['agenda', 'month', 'week']);
@@ -200,7 +200,8 @@ test('blocks declare only the modifiers they implement and cite blueprint eviden
 test('ops labels do not override shared or preview labels and every label a renderer needs exists', () => {
   for (const key of Object.keys(fragment.labels)) {
     assert.ok(!(key in SHARED_LABELS), `${key} collides with a shared label`);
-    assert.ok(!(key in library.PREVIEW_LABELS), `${key} collides with a preview label`);
+    // State panel copy is the one deliberate override: ops replaces the generic preview wording.
+    assert.ok(!(key in library.PREVIEW_LABELS) || /^state_/.test(key), `${key} collides with a preview label`);
   }
   const used = new Set([...blocksSource.matchAll(/label\(ctx, '([a-z_]+)'/g)].map((m) => m[1]));
   for (const state of ['done', 'current', 'upcoming', 'blocked', 'skipped']) used.add(`stage_${state}`);
@@ -226,7 +227,7 @@ test('each block emits every modifier it declares and none it does not', () => {
 
 // ---------------------------------------------------------------- modifier behaviour per screen
 
-const CONTROL_TAGS = new Set(['button', 'input', 'select', 'textarea']);
+const CONTROL_TAGS = new Set(['button', 'input', 'select', 'textarea', 'summary']);
 const VOID_TAGS = new Set(['input', 'br', 'img', 'hr', 'meta', 'link', 'col', 'source', 'wbr', 'path']);
 /** Every element in renderer markup with its ancestor chain (tags with parsed attributes); `name` is a control's accessible name. */
 function elementsOf(html) {
@@ -238,8 +239,8 @@ function elementsOf(html) {
     if (closing) { stack.pop(); continue; }
     const attrs = Object.fromEntries([...rawAttrs.matchAll(/([a-z][a-z-]*)(?:="([^"]*)")?/g)].map((a) => [a[1], a[2] ?? '']));
     const node = { tag, attrs, classes: (attrs.class ?? '').split(/\s+/) };
-    const text = tag === 'button' ? html.slice(m.index + m[0].length, html.indexOf('</button>', m.index)).replace(/<[^>]*>/g, '') : '';
-    out.push({ node, chain: [...stack, node], name: attrs['aria-label'] || text.trim() || attrs.value || tag });
+    const text = tag === 'button' || tag === 'summary' ? html.slice(m.index + m[0].length, html.indexOf(`</${tag}>`, m.index)).replace(/<[^>]*>/g, '') : '';
+    out.push({ node, chain: [...stack, node], text, name: attrs['aria-label'] || text.trim() || attrs.value || tag });
     if (!VOID_TAGS.has(tag) && !selfClosing) stack.push(node);
   }
   return out;
@@ -253,11 +254,12 @@ const TABLE_READ_ONLY_RULE = '.pp-frame[data-profile="ops"][data-modifiers~="rea
 /** Whether a control is hidden when the frame carries exactly the modifiers in `active`. */
 function hiddenUnder(chain, active) {
   const byMarkup = chain.some((n) => tokens(n, 'data-when-modifier').some((m) => !active.includes(m)) || tokens(n, 'data-unless-modifier').some((m) => active.includes(m)));
-  const byTableRule = active.includes('read-only') && hasClass(chain, 'pp-op-table-region') && hasClass(chain, 'pp-row-actions', 'pp-select', 'pp-bulk-bar');
+  const byTableRule = hasClass(chain, 'pp-op-table-region') && ((active.includes('read-only') && hasClass(chain, 'pp-row-actions', 'pp-select', 'pp-bulk-bar'))
+    || (active.includes('saving') && hasClass(chain, 'pp-row-actions', 'pp-bulk-bar')));
   return byMarkup || byTableRule;
 }
 // Controls that only change what is shown (search, filters, views, periods, sorting, paging, refresh) or open, export and message.
-const VIEW_CONTROLS = ['pp-op-appbar', 'pp-op-nav', 'pp-filters', 'pp-op-toolbar', 'pp-op-period', 'pp-op-segments', 'pp-pagination', 'pp-op-banner', 'pp-sort'];
+const VIEW_CONTROLS = ['pp-op-appbar', 'pp-op-nav', 'pp-filters', 'pp-op-toolbar', 'pp-op-period', 'pp-op-segments', 'pp-pagination', 'pp-op-banner', 'pp-sort', 'pp-op-card-open'];
 // Page-header actions are view actions unless the pack marks them `restricted` (the mutating ones).
 const restrictedHeaderActions = (screen, variant) => new Set(variant.regions.filter((r) => r.block === 'blk-op-page-header')
   .flatMap((r) => (screen.content.regions[r.id]?.actions ?? []).filter((a) => a.restricted === true).map((a) => a.label)));
@@ -567,34 +569,455 @@ test('labels longer than a button allows drop the button in a preview and fail s
   assert.throws(() => OPS_BLOCKS['blk-op-filter-bar'](blockById.get('blk-op-filter-bar'), { period: { text: 'Week of 14 Dec 2026' } }, { ...ctxFor('toolbar'), strict: true, labels: { ...ctxFor('toolbar').labels, period_today: long } }), /longer than 120 characters/);
 });
 
+// ---------------------------------------------------------------- phase 4 review repairs
+
+const docFor = (screen, base = 'data', modifiers = []) => renderTemplate.renderDesignDocument(renderTemplate.designForScreen(screen, { catalog: shipped, state: { base, modifiers } }), { catalog: shipped });
+const regionHtml = (html, id) => html.match(new RegExp(`<(?:section|div) class="pp-region" id="${id}"[\\s\\S]*?(?=<(?:section|div) class="pp-region" id=|<section class="pp-state-panel"|</main>)`))?.[0] ?? '';
+
+test('state panels speak to the user: what is missing, the next step and whom to ask (UX-P4-01)', () => {
+  const designer = /approved content|adjust your search|replace this sample|sample content|placeholder/i;
+  for (const key of ['state_empty_title', 'state_empty', 'state_no_results_title', 'state_no_results', 'state_no_results_action', 'state_error_title', 'state_error', 'state_permission_denied_title', 'state_permission_denied', 'state_permission_denied_action']) {
+    assert.ok(typeof fragment.labels[key] === 'string' && !designer.test(fragment.labels[key]), `ops label ${key} is user-facing copy`);
+  }
+  for (const template of fragment.templates) {
+    // A no-results state needs a search or filter bar in every variant that can show it.
+    if (template.states.includes('no-results')) for (const v of template.variants) assert.ok(v.regions.some((r) => r.block === 'blk-op-filter-bar'), `${template.id}/${v.id} offers no-results with a filter bar`);
+  }
+  let actions = 0;
+  for (const screen of opsScreens) {
+    const template = fragment.templates.find((x) => x.id === screen.template);
+    for (const base of template.states.filter((s) => ['empty', 'no-results', 'error', 'permission-denied'].includes(s))) {
+      const panel = docFor(screen, base).match(new RegExp(`<section class="pp-state-panel" data-state-panel="${base}"[^>]*>([\\s\\S]*?)</section>`));
+      assert.ok(panel && /<h2>[^<]+<\/h2>/.test(panel[1]) && /<p>[^<]+<\/p>/.test(panel[1]), `${screen.id} ${base}: the panel has a title and text`);
+      assert.doesNotMatch(panel[1], designer, `${screen.id} ${base}: no designer-facing copy`);
+      if (base === 'permission-denied') assert.match(panel[1], /Ask [^<]+/, `${screen.id}: denied says whom to ask`);
+      if (/data-state-action/.test(panel[1])) actions += 1;
+    }
+    if (screen.labels?.state_empty_action) assert.ok(template.states.includes('empty'), `${screen.id}: an empty action needs an empty state`);
+    // Each screen names who grants access to its own records instead of the generic fallback.
+    if (template.states.includes('permission-denied')) assert.match(screen.labels?.state_permission_denied ?? '', /Ask [^.]+\./, `${screen.id}: its own denied copy says whom to ask`);
+  }
+  assert.ok(actions >= 20, `${actions} state panels offer a next step`);
+});
+
+test('permissioned page actions are restricted, and loading leaves no live page action (UX-P4-02)', () => {
+  for (const screen of opsScreens) {
+    for (const a of screen.content.regions.header?.actions ?? []) {
+      if (a.kind === 'primary' || /^(New|Add|Book|Schedule|Request|Release|Duplicate|Delegate|Message)\b|^Alert settings$/.test(a.label)) assert.equal(a.restricted, true, `${screen.id}: ${a.label} is restricted`);
+    }
+    const loading = docFor(screen, 'loading');
+    for (const id of ['header', 'filters', 'toolbar']) {
+      const live = [...regionHtml(loading, id).matchAll(/<(button|input|select|textarea)\b[^>]*>/g)].filter((m) => !/\sdisabled\b/.test(m[0]));
+      assert.deepEqual(live.map((m) => m[0]), [], `${screen.id} loading: ${id} controls are disabled`);
+    }
+  }
+});
+
+test('every ops variant keeps the app navigation, and every pack screen marks its own section (UX-P4-03)', () => {
+  for (const template of fragment.templates) for (const v of template.variants) assert.ok(v.regions.some((r) => r.id === 'nav' && r.block === 'blk-op-nav'), `${template.id}/${v.id} has the nav region`);
+  for (const screen of opsScreens) {
+    const items = screen.content.regions.nav?.items ?? [];
+    assert.equal(items.filter((i) => i.active === true).length, 1, `${screen.id} marks one current section`);
+  }
+});
+
+test('task completion and selection are separate controls (UX-P4-14), and view-only tasks say why (UX-P4-24)', () => {
+  const item = boundRegions().find((x) => x.screen.id === 'hrm-tasks' && x.region.block === 'blk-op-task-list');
+  const controls = controlsOf(render(item));
+  const shown = (active) => controls.filter((c) => !hiddenUnder(c.chain, active)).map((c) => c.name);
+  assert.ok(shown([]).some((n) => /^Mark HRT-311 complete$/.test(n)) && !shown([]).some((n) => /^Select HRT-311$/.test(n)));
+  assert.ok(shown(['bulk-select']).includes('Mark HRT-311 complete') && shown(['bulk-select']).includes('Select HRT-311'), 'bulk-select adds selection next to completion');
+  // Completion is a round pressed-state toggle; selection is the square checkbox, so the two never look alike.
+  assert.equal(controls.find((c) => c.name === 'Mark HRT-311 complete').node.tag, 'button');
+  assert.match(render(item), /<button type="button" class="pp-op-complete" data-unless-modifier="read-only" aria-pressed="false" aria-label="Mark HRT-311 complete">/);
+  for (const c of controls.filter((x) => x.node.tag === 'input')) assert.equal(c.chain.at(-2).tag, 'label', `${c.name}: the whole hit area toggles the box`);
+  const notes = elementsOf(render(item)).filter(({ node, chain }) => node.classes.includes('pp-op-note') && !hiddenUnder(chain, ['read-only']));
+  assert.equal(notes.length, 1);
+  assert.match(render(item), /class="pp-op-note"[^>]*>[\s\S]*?HR operations owns these tasks/);
+});
+
+test('bulk reject asks for the shared comment a single reject needs and shows the selected total (UX-P4-15)', () => {
+  const html = render(boundRegions().find((x) => x.screen.id === 'erp-requisition-approvals' && x.region.id === 'queue'));
+  const bar = html.match(/<div class="pp-bulk-bar pp-op-bulk"[\s\S]*?<\/div><\/div>/)[0];
+  assert.match(bar, /data-when-modifier="bulk-select"/);
+  assert.match(bar, /<span class="pp-op-bulk-total">Total 10,115\.40 USD<\/span>/);
+  assert.match(bar, /<textarea[^>]*required aria-describedby="r-queue-bulk-comment-hint"><\/textarea>/);
+  assert.match(bar, /Reject selected/);
+});
+
+test('pack content stays consistent: legend words, role limits, SLA counts, picker commands and no preselected decision (UX-P4-19, J1)', () => {
+  const hrm = packs.hrm.screens.find((s) => s.id === 'hrm-leave-calendar').content.regions.calendar;
+  const legendWords = hrm.legend.map((l) => l.text);
+  const events = hrm.weeks.flat().flatMap((d) => d?.events ?? []).map((ev) => ev.title.split(' · ')[1]).filter(Boolean);
+  for (const kind of new Set(events)) assert.ok(legendWords.some((w) => kind.toLowerCase().includes(w.toLowerCase()) || w.toLowerCase().split(/ or | and /).some((p) => kind.toLowerCase().startsWith(p))), `${kind} is a legend category`);
+  const role = packs.erp.screens.find((s) => s.id === 'erp-approver-role').content.regions;
+  assert.ok(!role.members.table.rows.some((r) => r[0] === 'Martin Kowalski'), 'the plant director is not in the 10,000 USD role');
+  assert.match(role.header.context, new RegExp(`^${role.members.table.rows.length} members`));
+  const crm = packs.crm.screens.find((s) => s.id === 'crm-case-queue').content.regions.summary.items;
+  assert.ok(crm.some((i) => /breached/i.test(i.note ?? '')), 'the SLA count includes the breached case');
+  const pick = packs.inventory.screens.find((s) => s.id === 'inv-pick-queue').content.regions.queue.table;
+  assert.deepEqual(pick.columns.slice(0, 4).map((c) => c.id), ['pick', 'status', 'cutoff', 'picker'], 'the decisive columns lead');
+  assert.deepEqual(pick.row_actions.map((a) => a.label), ['Set picker']);
+  const followUps = packs.crm.screens.find((s) => s.id === 'crm-follow-ups').content.regions.tasks.table;
+  assert.deepEqual(followUps.columns.slice(0, 4).map((c) => c.id), ['code', 'title', 'due', 'priority'], 'due and priority lead, ahead of the pinned row command');
+  for (const screen of opsScreens) for (const region of Object.values(screen.content.regions)) for (const field of region.form?.fields ?? []) {
+    if (field.type === 'radio' && field.id === 'decision') assert.equal(field.value, undefined, `${screen.id}: no decision is preselected`);
+  }
+});
+
+test('kanban cards open their record and move without dragging (VIS-04)', () => {
+  for (const item of boundRegions().filter((x) => ['blk-op-kanban-board', 'blk-op-kanban-lanes'].includes(x.region.block))) {
+    const html = render(item);
+    const cards = html.split('<li class="pp-op-card">').slice(1);
+    assert.ok(cards.length > 4);
+    for (const card of cards) {
+      assert.match(card, /<button type="button" class="pp-op-card-open">[^<]+<\/button>/);
+      assert.match(card, /<button aria-haspopup="menu" type="button" class="pp-btn" data-kind="ghost" aria-label="Move to…, [^"]+" data-unless-modifier="read-only">Move to…<\/button>/);
+    }
+  }
+});
+
+test('calendar events name their category in words, not colour alone (VIS-21)', () => {
+  for (const item of boundRegions().filter((x) => ['blk-op-calendar-month', 'blk-op-calendar-week'].includes(x.region.block))) {
+    const html = render(item);
+    const kinds = new Set((item.slots.legend ?? []).map((l) => l.text.toLowerCase()));
+    for (const m of html.matchAll(/<li class="pp-op-(?:event|block)"[\s\S]*?<\/li>/g)) {
+      const text = m[0].replace(/<[^>]+>/g, ' ').toLowerCase();
+      assert.ok([...kinds].some((k) => k.split(/ or | and /).some((p) => text.includes(p))), `${item.screen.id}: "${text.trim().slice(0, 60)}" names its category`);
+    }
+  }
+});
+
+test('phone and focus rules: control edges, matrix scroll padding and stacking, sticky row commands, wrapping period and nav, touch targets (VIS-02/03/05/06/07/10/11/15, UX-P4-13)', () => {
+  const css = OPS_STYLES;
+  const phone = css.slice(css.indexOf('@container pattern (max-width:43.75rem){'));
+  assert.doesNotMatch(css, /pp-op-appbar-search \.pp-input\{[^}]*transparent/, 'the app bar search has a visible edge');
+  assert.match(css, /\.pp-input,[^{]*\.pp-chip:not\(\[aria-pressed=true\]\),[^{]*\.pp-btn\[data-kind=secondary\],[^{]*\.pp-op-choice\{border-color:var\(--pp-control-border\)\}/);
+  assert.match(css, /\.pp-op-matrix-wrap\{scroll-padding-inline-start:15rem\}/, 'focus scrolling clears the sticky name column');
+  assert.match(css, /\.pp-op-perm-group th>span\{position:sticky;inset-inline-start:/, 'group headings stay in view');
+  assert.match(css, /:is\(\.pp-op-board,\.pp-op-lanes-wrap,\.pp-table-wrap,\.pp-op-compare-wrap,\.pp-op-nav\) :focus-visible\{outline-offset:-2px\}/, 'focus rings inside scrollers are not clipped');
+  assert.match(css, /\.pp-data-table:has\(\.pp-row-actions\) tbody tr>:last-child\{position:sticky;inset-inline-end:0/, 'the row command stays in view while a wide table scrolls');
+  assert.match(phone, /\.pp-data-table:has\(\.pp-row-actions\) :is\(thead,tbody\) tr>:last-child\{position:static\}/, 'phones keep the decisive leading columns uncovered');
+  assert.match(phone, /\.pp-op-period\{flex-wrap:wrap\}/);
+  assert.match(phone, /\.pp-op-nav,[^{]*\.pp-op-nav-list\{flex-wrap:wrap\}/, 'the phone nav wraps instead of scrolling items off-screen');
+  assert.match(phone, /\.pp-op-matrix tbody tr:not\(\.pp-op-perm-group\)\{display:grid/, 'the phone matrix stacks every role under its permission');
+  assert.match(phone, /\.pp-op-perm-cell::before\{content:attr\(data-label\)/);
+  assert.match(phone, /:is\(\.pp-sort,\.pp-drill,\.pp-op-segment,\.pp-op-choice,\.pp-op-breadcrumb a,\.pp-op-card-open,\.pp-op-alert a\)\{[^}]*min-height:2\.75rem/, 'touch targets reach 44px');
+  assert.match(phone, /:is\(\.pp-op-item-select,\.pp-op-task-check,\.pp-op-perm-edit\)\{min-width:2\.75rem;min-height:2\.75rem/);
+  const matrix = render(boundRegions().find((x) => x.region.block === 'blk-op-permission-matrix'));
+  for (const m of matrix.matchAll(/<td class="pp-op-perm-cell"([^>]*)>/g)) assert.match(m[1], /data-label="[^"]+"/, 'each cell carries its role for the stacked layout');
+  assert.match(matrix, /aria-label="Permissions by role, table"/, 'the table region is named apart from its panel (VIS-14)');
+});
+
 test('every shipped ops design passes strict rendering in every base state', () => {
   for (const screen of opsScreens) assert.equal(renderTemplate.assertDesignRenders(renderTemplate.designForScreen(screen, { catalog: shipped }), { catalog: shipped }), true, screen.id);
 });
 
-test('legacy pattern screens keep the app navigation order and mark their own section current', () => {
-  const expected = { 'crm-accounts': 'Accounts', 'erp-requisition-form': 'Approvals', 'hrm-employee': 'People', 'sales-orders': 'Orders', 'sales-order-detail': 'Orders', 'inv-stock-items': 'Stock' };
-  const legacy = allScreens.filter((s) => !fragment.templates.some((t) => t.id === s.template));
-  assert.deepEqual(legacy.map((s) => s.id).sort(), Object.keys(expected).sort());
-  for (const s of legacy) {
-    const { navigation, navigation_current: current = 0 } = s.content.pattern;
-    assert.equal(navigation[current], expected[s.id], `${s.id} marks its own section current`);
-    // The legacy navigation lists the app's sections in the order the ops screens of the same pack use.
-    const appNav = allScreens.filter((o) => o.pack === s.pack && o.content.regions?.nav).map((o) => o.content.regions.nav.items.map((i) => i.label));
-    assert.ok(appNav.length > 0, `${s.pack} has ops navigation`);
-    for (const items of appNav) {
-      const order = navigation.map((n) => items.indexOf(n));
-      assert.ok(order.every((x, i) => x >= 0 && (i === 0 || x > order[i - 1])), `${s.id} lists ${navigation.join(', ')} in the app order`);
-    }
-    for (const other of legacy.filter((o) => o.pack === s.pack)) assert.deepEqual(other.content.pattern.navigation, navigation, `${other.id} and ${s.id} share one navigation order`);
-    const doc = renderTemplate.renderDesignDocument(renderTemplate.designForScreen(s, { catalog: shipped }), { catalog: shipped });
-    assert.equal((doc.match(/aria-current="page"/g) ?? []).length, 1, `${s.id} marks one current item`);
-    assert.ok(new RegExp(`<li aria-current="page">(?:(?!</li>).)*${expected[s.id]}`).test(doc), `${s.id} marks ${expected[s.id]} current`);
-    const iconOf = new Map();
-    for (const other of legacy.filter((o) => o.pack === s.pack)) other.content.pattern.navigation.forEach((n, i) => {
-      assert.equal(iconOf.get(n) ?? other.content.pattern.navigation_icons[i], other.content.pattern.navigation_icons[i], `${other.id}: ${n} keeps one icon`);
-      iconOf.set(n, other.content.pattern.navigation_icons[i]);
-    });
+test('the record list, detail and form succeed the legacy patterns in the v2 shell, and the legacy patterns stay as they were (UX-P4-04)', () => {
+  const successor = { 'op-records': 'op-list', 'op-record': 'op-detail', 'op-record-form': 'op-form' };
+  for (const [id, legacyId] of Object.entries(successor)) {
+    const t = fragment.templates.find((x) => x.id === id);
+    const legacy = catalog.templates.find((x) => x.id === legacyId);
+    assert.ok(legacy?.legacy_pattern, `${legacyId} is still a legacy pattern`);
+    for (const key of ['jobs', 'data_shapes', 'layout_family', 'surfaces']) assert.deepEqual(t[key], legacy[key], `${id} keeps the ${key} of ${legacyId}`);
+    for (const d of legacy.domains) assert.ok(t.domains.includes(d), `${id} keeps domain ${d}`);
+    for (const v of t.variants) assert.deepEqual(v.regions.slice(0, 3).map((r) => r.block), ['blk-op-appbar', 'blk-op-nav', 'blk-op-page-header'], `${id}/${v.id} uses the v2 shell`);
   }
+  const variantsOf = (id) => fragment.templates.find((x) => x.id === id).variants;
+  const blocksOf = (id, v) => variantsOf(id).find((x) => x.id === v).regions.map((r) => r.block);
+  assert.deepEqual(variantsOf('op-records').map((v) => v.id), ['standard', 'summary']);
+  assert.ok(!blocksOf('op-records', 'standard').includes('blk-op-stat-strip') && blocksOf('op-records', 'summary').includes('blk-op-stat-strip'), 'summary adds the stat strip');
+  for (const v of ['standard', 'summary']) assert.ok(blocksOf('op-records', v).includes('blk-op-filter-bar') && blocksOf('op-records', v).includes('blk-op-record-table'));
+  assert.deepEqual(variantsOf('op-record').map((v) => v.id), ['overview', 'tabs']);
+  for (const v of ['overview', 'tabs']) assert.ok(blocksOf('op-record', v).includes('blk-op-record-detail') && blocksOf('op-record', v).includes('blk-op-activity-timeline'));
+  assert.deepEqual(variantsOf('op-record-form').map((v) => v.id), ['sections', 'compact']);
+  for (const v of ['sections', 'compact']) assert.ok(blocksOf('op-record-form', v).includes('blk-op-form-panel'));
+  // No-results is offered only where every variant can filter.
+  for (const x of fragment.templates.filter((y) => y.states.includes('no-results'))) assert.ok(x.variants.every((v) => v.regions.some((r) => r.block === 'blk-op-filter-bar')), `${x.id} offers no results only with a filter bar in every variant`);
+  assert.deepEqual(Object.keys(successor).map((id) => fragment.templates.find((x) => x.id === id).states.includes('no-results')), [true, false, false]);
+  // The side rail wraps below the main column without a breakpoint, and the visual order stays the DOM order.
+  assert.match(OPS_STYLES, /\.pp-layout:is\(\[data-template="op-record"\],\[data-template="op-record-form"\]\[data-variant="sections"\]\)\[data-variant\] \.pp-content\{display:flex;flex-wrap:wrap/, 'record and form sections wrap their side rail');
+  assert.match(OPS_STYLES, /:is\(\[data-region="activity"\],\[data-region="route"\]\)\{flex:1 1 18rem\}/, 'the rail keeps 18rem before it wraps');
+  assert.doesNotMatch(OPS_STYLES, /[;{]order:/, 'no region is reordered visually');
+  // AC-024: the legacy library is unchanged.
+  const legacyTemplates = catalog.templates.filter((x) => x.legacy_pattern);
+  assert.equal(legacyTemplates.length, 22);
+  assert.equal(legacyTemplates.reduce((n, x) => n + x.variants.length, 0), 42);
+  assert.deepEqual(['op-list', 'op-detail', 'op-form'].map((id) => catalog.templates.find((x) => x.id === id).variants.map((v) => v.id)), [['standard', 'summary'], ['overview', 'tabs'], ['compact', 'sections', 'line-items']]);
+  // The six former legacy screens now use the record templates and mark their own section.
+  const moved = {
+    'crm-accounts': ['op-records', 'standard', 'Accounts'], 'inv-stock-items': ['op-records', 'standard', 'Stock'], 'sales-orders': ['op-records', 'summary', 'Orders'],
+    'erp-requisition-form': ['op-record-form', 'sections', 'Purchase orders'], 'hrm-employee': ['op-record', 'tabs', 'People'], 'sales-order-detail': ['op-record', 'overview', 'Orders'],
+  };
+  for (const [id, [template, variant, section]] of Object.entries(moved)) {
+    const s = allScreens.find((x) => x.id === id);
+    assert.deepEqual([s.template, s.variant], [template, variant], `${id} uses ${template}/${variant}`);
+    assert.equal(s.content.pattern, undefined, `${id} has no legacy pattern content`);
+    assert.deepEqual(s.content.regions.nav.items.filter((i) => i.active).map((i) => i.label), [section], `${id} marks ${section} current`);
+    assert.ok(Object.keys(s.labels ?? {}).some((k) => k === 'state_permission_denied'), `${id} says whom to ask for access`);
+  }
+});
+
+// ---------------------------------------------------------------- phase 5 UX re-review (UX-R)
+
+const DESTRUCTIVE_WORDS = /^(Discard|Remove|Reject|Delete|Archive)\b/;
+const textById = (html, id) => {
+  const m = new RegExp(`id="${id}"[^>]*>([\\s\\S]*?)</p>`).exec(html);
+  return m ? m[1].replace(/<[^>]*>/g, '').trim() : '';
+};
+test('destructive actions carry the danger kind, the handoff marker and a confirm step or undo note (UX-R-02)', () => {
+  let confirms = 0;
+  let undos = 0;
+  const seen = new Set();
+  for (const screen of opsScreens) {
+    const { html } = screenRegions(screen);
+    const els = elementsOf(html);
+    for (const c of els.filter(({ node }) => node.tag === 'button' || node.tag === 'summary')) {
+      const inPanel = hasClass(c.chain.slice(0, -1), 'pp-op-confirm-panel');
+      const kind = c.node.attrs['data-kind'];
+      if (DESTRUCTIVE_WORDS.test(c.name)) assert.equal(kind, 'danger', `${screen.id}: ${c.name} has the danger kind`);
+      if (kind !== 'danger' || inPanel) continue;
+      const guard = c.node.attrs['data-destructive'];
+      assert.ok(['confirm', 'undo'].includes(guard), `${screen.id}: ${c.name} is marked data-destructive`);
+      const target = c.node.attrs['aria-describedby'];
+      assert.ok(target && textById(html, target).split(/\s+/).length >= 6, `${screen.id}: ${c.name} is described by its consequence`);
+      const note = els.find(({ node }) => node.attrs.id === target).node;
+      if (guard === 'undo') {
+        assert.ok(note.classes.includes('pp-op-undo'), `${screen.id}: ${c.name} says how to undo`);
+        undos += 1;
+      } else if (c.node.tag === 'summary') {
+        const details = c.chain.at(-2);
+        assert.ok(details.tag === 'details' && details.classes.includes('pp-op-confirm'), `${screen.id}: ${c.name} opens an inline confirm step`);
+        assert.ok(els.some(({ node, chain }) => chain.includes(details) && node.tag === 'button' && node.attrs['data-kind'] === 'danger'), `${screen.id}: the confirm step of ${c.name} commits with a danger button`);
+        confirms += 1;
+      } else {
+        assert.ok(note.classes.includes('pp-op-consequence'), `${screen.id}: ${c.name} names what is lost`);
+      }
+      seen.add(`${screen.id}|${c.name.split(':')[0]}|${guard}`);
+    }
+  }
+  for (const key of ['erp-requisition-form|Discard draft|confirm', 'erp-requisition-form|Discard my changes|confirm', 'erp-approver-role|Remove|confirm', 'erp-approver-role|Remove from role|confirm',
+    'erp-requisition-approvals|Reject selected|confirm', 'hrm-access-matrix|Discard|confirm', 'crm-notifications|Archive|undo']) assert.ok(seen.has(key), `${key} is guarded`);
+  assert.ok(confirms >= 5 && undos >= 1, `${confirms} confirm steps and ${undos} undo notes`);
+  // Outside the data state there is nothing to act on: the trigger is a disabled danger button that opens nothing.
+  const form = allScreens.find((s) => s.id === 'erp-requisition-form');
+  const header = { region: { id: 'header', block: 'blk-op-page-header' }, slots: form.content.regions.header };
+  for (const state of ['loading', 'error']) {
+    const html = render(header, state);
+    assert.match(html, /<button type="button" class="pp-btn" data-kind="danger" disabled[^>]*data-destructive="confirm"[^>]*>Discard draft<\/button>/, `${state}: Discard draft is disabled`);
+    assert.doesNotMatch(html, /<details/, `${state}: no confirm step opens`);
+  }
+});
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const sortKey = (cell) => {
+  const text = String(typeof cell === 'object' && cell !== null ? cell.text : cell).trim();
+  let m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(text);
+  if (m) return Number(m[1]) * 60 + Number(m[2]);
+  m = /^(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?: (\d{4}))?$/.exec(text);
+  if (m) return Date.UTC(Number(m[3] ?? 2026), MONTHS.indexOf(m[2]), Number(m[1]));
+  const n = Number(text.replace(/,/g, ''));
+  return Number.isFinite(n) ? n : text.toLowerCase();
+};
+test('a sorted table lists its rows in the order its sort indicator claims (UX-R-03)', () => {
+  let checked = 0;
+  const walk = (v, where) => {
+    if (Array.isArray(v)) { v.forEach((x) => walk(x, where)); return; }
+    if (!v || typeof v !== 'object') return;
+    if (v.sortable?.active && Array.isArray(v.rows)) {
+      const col = v.columns.findIndex((c) => c.id === v.sortable.active);
+      const keys = v.rows.map((r) => sortKey(r[col]));
+      const sign = v.sortable.direction === 'descending' ? -1 : 1;
+      keys.slice(1).forEach((k, i) => assert.ok(sign * (k > keys[i] ? 1 : k < keys[i] ? -1 : 0) >= 0, `${where}: ${v.columns[col].label} is ${v.sortable.direction ?? 'ascending'} at row ${i + 2}`));
+      checked += 1;
+    }
+    Object.values(v).forEach((x) => walk(x, where));
+  };
+  for (const screen of opsScreens) walk(screen.content, screen.id);
+  assert.ok(checked >= 5, `${checked} sorted tables checked`);
+});
+
+test('a single-request screen whose request is gone drops the record and offers the way back (UX-R-04)', () => {
+  const focused = opsScreens.filter((s) => s.template === 'op-approval-inbox' && s.variant === 'focused');
+  assert.ok(focused.length > 0);
+  for (const screen of focused) {
+    const h = screen.content.regions.header;
+    assert.ok(typeof h.empty_title === 'string' && !h.empty_title.includes(h.breadcrumb.at(-1)), `${screen.id}: the empty title names no record`);
+    const doc = docFor(screen, 'empty');
+    assert.ok(doc.includes(`<h1 class="pp-op-title">${h.empty_title}</h1>`) && !doc.includes(h.title), `${screen.id}: the page no longer names the request`);
+    const head = render({ region: { id: 'header', block: 'blk-op-page-header' }, slots: h }, 'empty');
+    assert.ok(!head.includes(`>${h.breadcrumb.at(-1)}<`) && !head.includes('pp-op-header-actions'), `${screen.id}: the header drops the request crumb and its record actions`);
+    const action = screen.labels?.state_empty_action;
+    assert.ok(typeof action === 'string' && /^Back to /.test(action) && doc.includes(`>${action}</`), `${screen.id}: the empty state offers a way back`);
+  }
+});
+
+test('every breadcrumb starts with the app section, then the current nav item (UX-R-05)', () => {
+  for (const screen of allScreens) {
+    const { nav, header } = screen.content.regions;
+    const current = nav.items.filter((i) => i.active).map((i) => i.label);
+    assert.equal(current.length, 1, `${screen.id} marks one nav item`);
+    assert.deepEqual(header.breadcrumb.slice(0, 2), [nav.title, current[0]], `${screen.id}: breadcrumb root agrees with the nav`);
+  }
+});
+
+test('denied and view-only copy never sends the signed-in user to their own role (UX-R-06)', () => {
+  const stems = (role) => role.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 3).map((w) => w.slice(0, 6));
+  let checked = 0;
+  for (const name of PACK_NAMES) {
+    const roles = new Set(packs[name].screens.map((s) => s.content.regions.appbar.role));
+    assert.equal(roles.size, 1, `${name} has one signed-in persona`);
+    const own = stems([...roles][0]);
+    for (const screen of packs[name].screens) {
+      const texts = [screen.labels?.state_permission_denied, ...Object.values(screen.content.regions).map((r) => r?.read_only_note)].filter(Boolean);
+      for (const text of texts) {
+        assert.ok(!own.every((st) => text.toLowerCase().includes(st)), `${screen.id}: "${text}" names the viewer's own role`);
+        checked += 1;
+      }
+    }
+  }
+  assert.ok(checked >= 30, `${checked} messages checked`);
+});
+
+test('every view-only screen says why and who can change it (UX-R-07)', () => {
+  for (const screen of opsScreens) {
+    const { template, html } = screenRegions(screen);
+    if (!template.states.includes('read-only')) continue;
+    const reasons = [...html.matchAll(/<p class="pp-op-note" data-when-modifier="read-only">([\s\S]*?)<\/p>/g)].map((m) => ({ at: m.index, text: m[1].replace(/<[^>]*>/g, '').trim() }));
+    const visible = elementsOf(html).filter(({ node, chain }) => node.tag === 'p' && node.classes.includes('pp-op-note') && tokens(node, 'data-when-modifier').includes('read-only') && !hiddenUnder(chain, ['read-only']));
+    assert.ok(visible.length >= 1, `${screen.id}: view only carries a reason`);
+    for (const r of reasons) assert.ok(r.text.split(/\s+/).length >= 5 && /\.$/.test(r.text), `${screen.id}: "${r.text}" is a sentence`);
+  }
+});
+
+test('the leave calendar lists every absence the grid shows from today (UX-R-08)', () => {
+  const screen = allScreens.find((s) => s.id === 'hrm-leave-calendar');
+  const { calendar, upcoming } = screen.content.regions;
+  const cells = calendar.weeks.flat();
+  const today = cells.find((c) => c.today).date;
+  const names = (c) => (c?.events ?? []).map((ev) => ev.title.split(' · ')[0]);
+  const listed = new Map(upcoming.days.map((d) => [d.date, d.events.map((ev) => ev.title)]));
+  let checked = 0;
+  cells.forEach((c, i) => {
+    if (c.date < today) return;
+    for (const name of names(c)) {
+      if (i > 0 && cells[i - 1].date >= today && names(cells[i - 1]).includes(name)) continue;
+      assert.ok(listed.get(c.date)?.includes(name), `${name} on ${c.date} is in Coming up`);
+      checked += 1;
+    }
+  });
+  for (const [date, titles] of listed) for (const title of titles) assert.ok(names(cells.find((c) => c.date === date)).includes(title), `${title} on ${date} is in the grid`);
+  assert.ok(checked >= 9, `${checked} absences checked`);
+});
+
+test('no impossible states: saving submits filled forms, view-only drops editing copy, data actions need data, tables wait for a save (UX-R-09)', () => {
+  let busyForms = 0;
+  for (const screen of opsScreens) {
+    const { template, variant, html } = screenRegions(screen);
+    if (template.states.includes('saving')) {
+      for (const [, form] of html.matchAll(/<form class="pp-op-form" id="[^"]*form-saving"[^>]*>([\s\S]*?)<\/form>/g)) {
+        for (const [field] of form.matchAll(/<fieldset class="pp-op-field"[^>]*data-type="radio"[\s\S]*?<\/fieldset>/g)) if (/ required/.test(field)) assert.match(field, / checked/, `${screen.id}: a required choice is made while saving`);
+        for (const [input] of form.matchAll(/<input class="pp-input"[^>]*>/g)) if (/ required/.test(input)) assert.match(input, /value="[^"]+"/, `${screen.id}: ${input.slice(0, 80)} has a value while saving`);
+        for (const [, attrs, body] of form.matchAll(/<textarea([^>]*)>([^<]*)<\/textarea>/g)) if (/ required/.test(attrs)) assert.ok(body.trim(), `${screen.id}: a required text has a value while saving`);
+        busyForms += 1;
+      }
+      // Table commands stop while the save is pending.
+      const live = controlsOf(html).filter((c) => hasClass(c.chain, 'pp-op-table-region') && !hasClass(c.chain, 'pp-select', ...VIEW_CONTROLS) && !hiddenUnder(c.chain, ['saving']));
+      assert.deepEqual(live.map((c) => c.name), [], `${screen.id}: table commands wait for the save`);
+    }
+    if (template.states.includes('read-only')) {
+      const editing = elementsOf(html).filter(({ node, chain }) => hasClass(chain, 'pp-op-form-panel') && (node.classes.includes('pp-section-sub') || node.classes.includes('pp-op-policy')) && !hiddenUnder(chain, ['read-only']));
+      assert.deepEqual(editing.map(({ node }) => node.classes[0]), [], `${screen.id}: a view-only form drops editing instructions`);
+    }
+    // Header actions that work on the loaded data are disabled while there is none.
+    const header = variant.regions.find((r) => r.block === 'blk-op-page-header');
+    const actions = screen.content.regions[header.id].actions ?? [];
+    for (const a of actions) if (/^(Export|Download|Mark all|Open|Update|Duplicate|Message|Discard)\b/.test(a.label)) assert.equal(a.needs_data, true, `${screen.id}: ${a.label} needs data`);
+    for (const state of template.states.filter((x) => !MODIFIERS.includes(x) && x !== 'data')) {
+      const markup = render({ region: header, slots: screen.content.regions[header.id] }, state);
+      for (const a of actions.filter((x) => x.needs_data === true)) {
+        const tag = new RegExp(`<button[^>]*>${a.label}</button>`).exec(markup)?.[0];
+        if (tag) assert.match(tag, / disabled/, `${screen.id} ${state}: ${a.label} is disabled`);
+      }
+    }
+  }
+  assert.ok(busyForms >= 5, `${busyForms} busy forms checked`);
+  assert.ok(OPS_STYLES.includes('.pp-frame[data-profile="ops"][data-modifiers~="saving"] .pp-op-table-region :is(.pp-row-actions,.pp-bulk-bar)'), 'styles-ops hides dataTable commands while saving');
+});
+
+test('phones keep the matrix save bar in reach, and wide layouts keep the approval decision in view (UX-R-13, J1)', () => {
+  const blocks = Object.fromEntries([...OPS_STYLES.matchAll(/@container pattern \(max-width:([\d.]+)rem\)\{([\s\S]*?)\n\}/g)].map((m) => [m[1], m[2]]));
+  assert.match(blocks['43.75'], /\.pp-op-matrix-foot\{position:sticky;inset-block-end:0;/, 'the phone save bar sticks to the bottom');
+  assert.match(blocks['43.75'], /\.pp-op-matrix-panel>:not\(\.pp-op-matrix-foot\) :is\(a,button,input,summary\),\.pp-frame\[data-profile="ops"\] \.pp-op-matrix-panel>\[tabindex\]\{scroll-margin-block-end:10rem\}/, 'focus scrolling keeps matrix controls clear of the save bar');
+  assert.doesNotMatch(blocks['43.75'], /\.pp-op-matrix-foot\{[^}]*margin-inline:calc/, 'the save bar stays inside its panel');
+  const wide = OPS_STYLES.replace(/@container[\s\S]*?\n\}/g, '');
+  assert.match(wide, /\[data-template="op-approval-inbox"\] \.pp-content>\[data-region="decision"\]\{position:sticky;inset-block-start:var\(--pp-space-4\);align-self:start\}/, 'the decision sticks beside the request');
+  assert.match(blocks['56.25'], /\[data-template="op-approval-inbox"\] \.pp-content>\[data-region="decision"\]\{position:static\}/, 'stacked layouts let the decision scroll');
+});
+
+test('an accessible name contains the visible label of its control (WCAG 2.5.3, VIS-R-03)', () => {
+  let named = 0;
+  for (const screen of opsScreens) {
+    const { html } = screenRegions(screen);
+    for (const c of controlsOf(html).filter(({ node }) => node.tag === 'button' || node.tag === 'summary')) {
+      const aria = c.node.attrs['aria-label'];
+      // Sort arrows are glyphs, not words; the remaining visible words must appear in the name.
+      const visible = c.text.replace(/[\u2190-\u21ff\u25b2-\u25bf]/g, '').replace(/\s+/g, ' ').trim();
+      if (!aria || !visible || !/[a-z]{2}/i.test(visible)) continue;
+      assert.ok(aria.toLowerCase().includes(visible.toLowerCase()), `${screen.id}: "${aria}" starts with "${visible}"`);
+      named += 1;
+    }
+  }
+  assert.ok(named >= 10, `${named} named controls checked`);
+});
+
+test('two-column ops layouts never squeeze a panel below its content between the breakpoint and wide screens (VIS-R-01)', () => {
+  // Side-by-side regions use a wrapping side rail instead of fixed grid tracks.
+  for (const [template, variant, main, side] of [['op-permissions', 'role', 'role', 'members'], ['op-calendar', 'month', 'calendar', 'upcoming'], ['op-workflow', 'stages', 'summary', 'activity'], ['op-workflow', 'checklist', 'stages', 'activity'], ['op-work-queue', 'split', 'item', 'queue']]) {
+    const scope = `.pp-frame[data-profile="ops"][data-state="data"] .pp-layout[data-template="${template}"][data-variant="${variant}"] .pp-content`;
+    assert.ok(OPS_STYLES.includes(`${scope}{display:flex;flex-wrap:wrap;align-items:flex-start}`), `${template}/${variant} wraps its side rail`);
+    assert.match(OPS_STYLES, new RegExp(`${scope.replace(/[[\]().*+?^$|\\]/g, '\\$&')}>:is\\(\\[data-region="${main}"\\]\\)\\{flex:999 1 \\d+rem\\}`), `${template}/${variant}: ${main} keeps its basis`);
+    assert.match(OPS_STYLES, new RegExp(`${scope.replace(/[[\]().*+?^$|\\]/g, '\\$&')}>:is\\(\\[data-region="${side}"\\]\\)\\{flex:1 1 \\d+rem\\}`), `${template}/${variant}: ${side} is the rail`);
+    assert.ok(!OPS_STYLES.includes(`.pp-layout[data-template="${template}"][data-variant="${variant}"] .pp-content{grid-template-columns`), `${template}/${variant} has no fixed grid tracks`);
+  }
+  // A rail that spans two rows stays a grid track, but grows only to 40% before the main column gets space.
+  assert.match(OPS_STYLES, /\[data-template="op-approval-inbox"\]\[data-variant="split"\] \.pp-content\{grid-template-columns:minmax\(16rem,min\(24rem,40%\)\) minmax\(0,1fr\);/);
+  assert.match(OPS_STYLES, /\[data-template="op-approval-inbox"\]\[data-variant="focused"\] \.pp-content\{grid-template-columns:minmax\(0,1fr\) minmax\(16rem,min\(24rem,40%\)\);/);
+  // Controls inside a narrow panel shrink and wrap instead of escaping it.
+  assert.ok(OPS_STYLES.includes('.pp-op-field[data-type="radio"] .pp-op-choices{grid-template-columns:repeat(auto-fit,minmax(min(10rem,100%),1fr))}'), 'radio choices fit the panel');
+  assert.ok(OPS_STYLES.includes('.pp-op-field[data-type="checkbox-group"] .pp-op-choices{grid-template-columns:repeat(auto-fill,minmax(min(15rem,100%),1fr))}'), 'checkbox choices fit the panel');
+  assert.ok(OPS_STYLES.includes('.pp-op-input-unit{display:flex;flex-wrap:wrap;'), 'a unit wraps under its input');
+  assert.ok(OPS_STYLES.includes(':is(.pp-op-actions,.pp-op-header-actions,.pp-op-confirm-actions)>.pp-btn{max-width:100%;white-space:normal;overflow-wrap:anywhere}'), 'command labels wrap inside their buttons');
+  assert.ok(OPS_STYLES.includes('.pp-op-confirm:not([open])>.pp-op-confirm-panel{display:none}'), 'a closed confirm step lays out nothing');
+});
+
+test('a pending save keeps focus on its status button and marks the block busy (VIS-20)', () => {
+  let checked = 0;
+  for (const screen of opsScreens) {
+    const { template, html } = screenRegions(screen);
+    if (!template.states.includes('saving')) continue;
+    const els = elementsOf(html);
+    for (const c of els.filter(({ node, chain }) => node.tag === 'button' && tokens(node, 'data-when-modifier').length === 0 && chain.some((n) => n.classes.includes('pp-op-busy')))) {
+      assert.equal(c.node.attrs['aria-disabled'], 'true', `${screen.id}: ${c.name} is aria-disabled`);
+      assert.ok(!('disabled' in c.node.attrs), `${screen.id}: ${c.name} stays focusable`);
+      const wrap = c.chain.at(-2);
+      assert.ok(wrap.attrs['aria-busy'] === 'true' && tokens(wrap, 'data-when-modifier').includes('saving'), `${screen.id}: ${c.name} sits in a busy wrapper shown only while saving`);
+      checked += 1;
+    }
+    // No saving status is a disabled button any more.
+    assert.doesNotMatch(html, /<button [^>]*disabled[^>]*data-when-modifier="saving"/, `${screen.id}: no disabled saving button`);
+  }
+  assert.ok(checked >= 6, `${checked} saving status buttons checked`);
+});
+
+test('phone touch targets and focus rings in scrolling boards (VIS-06, VIS-11)', () => {
+  const phone = [...OPS_STYLES.matchAll(/@container pattern \(max-width:43\.75rem\)\{([\s\S]*?)\n\}/g)].map((m) => m[1]).join('\n');
+  assert.match(phone, /\.pp-op-nav-item\{[^}]*min-inline-size:2\.75rem;min-height:2\.75rem/, 'nav links are at least 44px wide and tall');
+  assert.match(phone, /\.pp-op-period \.pp-btn\{height:2\.75rem\}/, 'period buttons are 44px tall');
+  assert.match(phone, /\.pp-op-period \.pp-btn\[aria-label\]\{min-width:2\.75rem\}/, 'period buttons are 44px wide');
+  // Chrome scrolls a focused control into view only when it lies outside the padded scrollport, so the padding is wider than any card control.
+  assert.ok(OPS_STYLES.includes('.pp-frame[data-profile="ops"] .pp-op-board{scroll-padding-inline:min(20rem,50%)}'), 'a card cut by a board edge scrolls into view on focus');
+  assert.ok(OPS_STYLES.includes('.pp-frame[data-profile="ops"] .pp-op-lanes-wrap{scroll-padding-inline:calc(11rem + min(20rem,50%)) min(20rem,50%)}'), 'a card under the sticky lane head scrolls into view on focus');
 });
 
 test('the week grid only uses row and span values the stylesheet places', () => {
@@ -688,14 +1111,18 @@ test('persistent regions keep their controls in every base state and drop data-d
       assert.ok(balanced(html), `${where} is well formed`);
       const data = state === 'data';
       if (item.region.id === 'header') {
-        assert.ok(html.includes(`<h1 class="pp-op-title">${esc(s.title)}</h1>`), `${where} keeps the page title`);
+        // A single-record screen whose record is gone (empty) names the collection instead and drops the record crumb and actions (UX-R-04).
+        const gone = state === 'empty' && typeof s.empty_title === 'string';
+        assert.ok(html.includes(`<h1 class="pp-op-title">${esc(gone ? s.empty_title : s.title)}</h1>`), `${where} keeps the page title`);
+        if (gone) assert.ok(!html.includes(esc(s.title)) && !html.includes(`>${esc(s.breadcrumb.at(-1))}<`), `${where} no longer names the record`);
         if (s.breadcrumb) assert.match(html, /class="pp-op-breadcrumb"/, `${where} keeps the breadcrumb`);
         if (s.context) assert.equal(html.includes(esc(s.context)), data, `${where} shows the count-bearing context only with data`);
         const status = typeof s.status === 'string' ? s.status : s.status?.text;
         if (status) assert.equal(html.includes(`>${esc(status)}<`), data, `${where} shows the record status only with data`);
         for (const a of s.actions ?? []) {
-          const shown = html.includes(`>${esc(a.label)}</button>`);
-          assert.equal(shown, !(state === 'permission-denied' && a.restricted === true), `${where}: action ${a.label}`);
+          // A destructive action with a confirm step is a disclosure trigger (summary) in the data state.
+          const shown = html.includes(`>${esc(a.label)}</button>`) || html.includes(`>${esc(a.label)}</summary>`);
+          assert.equal(shown, !gone && !(state === 'permission-denied' && a.restricted === true), `${where}: action ${a.label}`);
         }
       } else {
         assert.ok(html.length > 0, `${where} renders`);
@@ -841,13 +1268,12 @@ test('all five domain packs are valid against the merged catalog', () => {
   }
 });
 
-test('each pack has at least four screens mixing new templates and legacy patterns', () => {
+test('each pack has at least four screens, all on block-rendered ops templates in the v2 shell', () => {
   const ours = new Set(fragment.templates.map((t) => t.id));
   for (const name of PACK_NAMES) {
     const screens = packs[name].screens;
     assert.ok(screens.length >= 4, `${name} has at least four screens`);
-    assert.ok(screens.some((s) => ours.has(s.template)), `${name} uses new ops templates`);
-    assert.ok(screens.some((s) => !ours.has(s.template) && s.content.pattern), `${name} reuses a legacy pattern`);
+    for (const s of screens) assert.ok(ours.has(s.template) && !s.content.pattern, `${name}/${s.id} uses a block-rendered ops template`);
     assert.equal(new Set(screens.map((s) => s.id)).size, screens.length, `${name} screen ids are unique`);
   }
 });

@@ -367,7 +367,14 @@ function applyAccent(theme, mode, primary, floor, log) {
   if (accent === null) throw new TypeError(`brand.primary cannot reach ${floor}:1 on the ${mode} surfaces of the base theme`);
   const reasons = [];
   if (accent !== primary) {
-    reasons.push(`brand primary ${primary} reaches ${ratioText(primary, c.surface)} on the ${mode} surface, below ${floor}:1 accent contrast; shifted ${luminance(accent) < luminance(primary) ? 'darker' : 'lighter'} to ${ratioText(accent, c.surface)}`);
+    // Name the check that failed: a page ground the accent sits on, or the text that sits on the accent.
+    const direction = luminance(accent) < luminance(primary) ? 'darker' : 'lighter';
+    const [ground, name] = contrastRatio(primary, c.surface) <= contrastRatio(primary, c.bg) ? [c.surface, 'surface'] : [c.bg, 'page background'];
+    if (contrastRatio(primary, ground) < floor) {
+      reasons.push(`brand primary ${primary} reaches ${ratioText(primary, ground)} on the ${mode} ${name}, below ${floor}:1 accent contrast; shifted ${direction} to ${ratioText(accent, ground)}`);
+    } else {
+      reasons.push(`no text colour reaches ${floor}:1 on brand primary ${primary} in ${mode} mode; shifted ${direction} so ${accentText} text reads at ${ratioText(accentText, accent)}`);
+    }
   }
 
   // Soft: a visible tint of the accent that keeps text and accent readable on
@@ -705,6 +712,8 @@ const COLOR_VARS = freeze({
   '--pp-accent': 'accent', '--pp-accent_text': 'accent_text', '--pp-soft': 'soft', '--pp-focus': 'focus',
 });
 
+const DERIVED_VARS = freeze(['--pp-control-border']);
+
 /** Maps a CSS custom property to a target, an alias {alias: true} or null. */
 function cssTarget(name, mode) {
   if (Object.hasOwn(COLOR_VARS, name)) return { path: `color.${mode}.${COLOR_VARS[name]}`, kind: 'color', mode };
@@ -947,6 +956,8 @@ function readCss(input) {
       const raw = declaration.slice(colon + 1).trim();
       // Theme CSS sets tokens only under :root and data-mode selectors; other blocks are reported with their selector.
       if (!mode) { unknown.add(`${block.selector} ${name}`); continue; }
+      // A derived variable (the control border is computed from border and text) maps to no token.
+      if (DERIVED_VARS.includes(name)) continue;
       const target = name.startsWith('--') ? cssTarget(name, mode) : null;
       if (!target) { unknown.add(name); continue; }
       if (!raw) throw new TypeError(`${name} has no value`);

@@ -51,6 +51,8 @@ const buttons = (html) => [...html.matchAll(/<(button|a)\b([^>]*)>([^<]*)<\/\1>/
   .filter((m) => m[1] === 'button' || /\sclass="pp-btn"/.test(m[2]))
   .map((m) => ({ tag: m[1], attrs: m[2], text: m[3] }));
 const isPrimary = (b) => b.attrs.includes('data-kind="primary"');
+/** The page as it reads with no modifier on: drops the copies only a modifier shows (the sending form). */
+const withoutModifierCopies = (html) => html.replace(/<form\b[^>]*\sdata-when-modifier="[^"]+"[^>]*>[\s\S]*?<\/form>/g, '');
 const isCta = (b) => b.attrs.includes('data-cta="primary"');
 const sampleSlots = new Map();
 for (const screen of screens) for (const r of variantOf(screen).regions) if (!sampleSlots.has(r.block)) sampleSlots.set(r.block, screen.content.regions[r.id]);
@@ -181,9 +183,9 @@ test('the web fragment validates and declares nine page templates across the web
   assert.deepEqual([...layouts].sort(), [...WEB_LAYOUTS].sort());
   // Public pages override the operational state copy (records, roles) for the states a web template lists;
   // every other web label is web_-prefixed and never shadows a shared label.
-  const STATE_COPY = ['loading', 'empty', 'error', 'state_loading', 'state_empty', 'state_error'];
+  const STATE_COPY = /^(?:loading|empty|error|state_(?:loading|empty|error)(?:_title|_action)?)$/;
   for (const [key, value] of Object.entries(fragment.labels)) {
-    if (STATE_COPY.includes(key)) {
+    if (STATE_COPY.test(key)) {
       assert.notEqual(value, library.PREVIEW_LABELS[key], `${key} overrides the operational default`);
       assert.doesNotMatch(value, /\b(?:record|records|role|approved content)\b/i, `${key} reads as public-page copy`);
       continue;
@@ -256,14 +258,14 @@ test('every screen has exactly one primary CTA in the hero and repeats it later'
     assert.ok(later.filter(isCta).length >= 1, `${screen.id}: the CTA is repeated`);
     const all = regions.flatMap((r) => buttons(r.html));
     for (const b of all.filter(isCta)) assert.equal(b.text, label, `${screen.id}: every CTA repeats "${label}"`);
-    for (const b of all.filter(isPrimary)) {
+    for (const b of regions.flatMap((r) => buttons(withoutModifierCopies(r.html))).filter(isPrimary)) {
       if (!b.attrs.includes('data-when-modifier=')) assert.ok(isCta(b), `${screen.id}: primary "${b.text}" must be the page CTA`);
     }
   }
 });
 
 test('navigation renders as links, buttons stay for actions and the header menu is a native disclosure', () => {
-  const NAVIGATION = ['See pricing', 'View all 42 products', 'Read the full story', 'Download CV', 'Call (415) 555-0136'];
+  const NAVIGATION = ['See pricing', 'View all 42 products', 'Read the full story', 'Download CV', 'Call (415) 555-0136', 'Call (617) 555-0142'];
   const seen = new Set();
   for (const screen of screens) {
     const regions = renderScreen(screen);
@@ -287,6 +289,7 @@ test('navigation renders as links, buttons stay for actions and the header menu 
   assert.match(html('lead-gen-form-first', 'blk-web-site-header'), /<a class="pp-btn" data-kind="secondary" href="tel:\+14155550136">Call \(415\) 555-0136<\/a>/);
   assert.match(html('corporate-overview', 'blk-web-contact-form'), /<dd><a class="pp-web-detail-link" href="mailto:solutions@halvorsen\.example">/);
   assert.match(html('portfolio-selected-work', 'blk-web-cta-band'), /href="mailto:hello@maralindqvist\.example">Email me<\/a>/);
+  assert.match(html('service-standard', 'blk-web-cta-band'), /<a class="pp-btn" data-kind="secondary" href="tel:\+16175550142">Call \(617\) 555-0142<\/a>/, 'the band offers a phone call, not a jump back to pricing');
   const headerBlock = blockById.get('blk-web-site-header');
   for (const bad of ['javascript:alert(1)', 'https://example.com/cv', '#" onclick="x', 'tel:555', 42]) {
     assert.throws(() => WEB_BLOCKS['blk-web-site-header'](headerBlock, { ...sampleSlots.get('blk-web-site-header'), action: 'Call us', action_href: bad }, ctxFor('h')), TypeError, String(bad));
@@ -364,8 +367,8 @@ test('only the contact form declares modifiers and its modifier markup covers bo
   assert.deepEqual(fragment.blocks.filter((b) => (b.modifiers ?? []).length).map((b) => b.id), ['blk-web-contact-form']);
   const form = WEB_BLOCKS['blk-web-contact-form'](blockById.get('blk-web-contact-form'), sampleSlots.get('blk-web-contact-form'), ctxFor('c'));
   assert.match(form, /role="alert" data-when-modifier="validation"/);
-  assert.match(form, /role="status" data-when-modifier="saving"/);
-  assert.match(form, /data-unless-modifier="saving"/);
+  assert.match(form, /<form class="pp-web-form" novalidate data-unless-modifier="saving">/);
+  assert.match(form, /<form class="pp-web-form" novalidate aria-busy="true" data-when-modifier="saving">(?:(?!<\/form>)[\s\S])*role="status"/);
   for (const tpl of webTemplates) {
     const hasForm = tpl.variants.some((v) => v.regions.some((r) => r.block === 'blk-web-contact-form'));
     const states = tpl.states ?? [];
@@ -469,7 +472,8 @@ function heroCtaBottom(screen, r, desktop) {
     const copyH = cta + (hero.note ? S(3) + lines(hero.note, T(2), copyW, BODY_GLYPH) * T(2) * lh.normal : 0);
     offset = Math.max(0, ((((inner - gap) * 1.1) / 2.1) * (h / w) + 2 - copyH) / 2);
   }
-  return PREVIEW_CHROME + (desktop ? 76 : 68) + (desktop ? Math.min(2 * S(8), 96) : Math.min(S(7), 40)) + offset + cta;
+  // The phone topbar allows a two-line brand inside its block padding (up to 80px); at 390 its tools never wrap to a second row.
+  return PREVIEW_CHROME + (desktop ? 76 : 80) + (desktop ? Math.min(2 * S(8), 96) : Math.min(S(7), 40)) + offset + cta;
 }
 
 test('the hero CTA fits the first viewport under every theme (token-level estimate)', () => {
@@ -573,20 +577,49 @@ test('invalid fields expose aria-invalid and their error only under the validati
     for (const m of html.matchAll(/<a href="#([^"]+)"/g)) assert.match(m[1], /-invalid$/, 'the error summary links to the invalid copy');
     const submits = buttons(html).filter((b) => b.attrs.includes('type="submit"'));
     assert.equal(submits.length, 2, `${screen.id}: submit and its saving state are submit buttons`);
+    // UX-P4-07: every empty required field carries an error, and the summary lists exactly those errors.
+    const form = screen.content.regions[variantOf(screen).regions.find((r) => r.block === 'blk-web-contact-form').id].form;
+    const emptyRequired = form.fields.filter((x) => x.required && (x.type === 'checkbox' ? x.value !== true : !x.value));
+    assert.ok(emptyRequired.length > 0);
+    for (const x of emptyRequired) {
+      assert.ok(x.error, `${screen.id}: required field ${x.id} has error copy`);
+      assert.match(html, new RegExp(`id="r-contact-field-${x.id}-invalid"[^>]*aria-invalid="true"`), `${screen.id}: ${x.id} is flagged under validation`);
+    }
+    const listed = [...html.matchAll(/<li><a href="#r-contact-field-([\w-]+)-invalid">/g)].map((m) => m[1]);
+    assert.deepEqual(listed, form.fields.filter((x) => x.error).map((x) => x.id), `${screen.id}: the summary matches the flagged fields`);
+    // VIS-20: the sending copy reports aria-busy, and its submit keeps focus (aria-disabled, never disabled).
+    const busy = html.match(/<form class="pp-web-form" novalidate aria-busy="true" data-when-modifier="saving">[\s\S]*?<\/form>/)?.[0];
+    assert.ok(busy, `${screen.id}: the saving state is a busy form`);
+    const sending = buttons(busy).filter((b) => b.attrs.includes('type="submit"'));
+    assert.equal(sending.length, 1);
+    assert.match(sending[0].attrs, /\saria-disabled="true"/);
+    assert.doesNotMatch(busy, /\sdisabled[\s>]|aria-invalid|data-(?:when|unless)-modifier="validation"/, `${screen.id}: the busy copy stays focusable and unflagged`);
+    assert.doesNotMatch(withoutModifierCopies(html), /aria-busy|aria-disabled/, `${screen.id}: the idle form is neither busy nor disabled`);
   }
+  const strictCtx = ctxFor('c', { strict: true });
+  const gap = { ...sampleSlots.get('blk-web-contact-form') };
+  gap.form = { ...gap.form, fields: gap.form.fields.map((x) => (x.required && x.error && x.type !== 'select' ? { ...x, error: undefined } : x)) };
+  assert.throws(() => WEB_BLOCKS['blk-web-contact-form'](blockById.get('blk-web-contact-form'), gap, strictCtx), /required and empty/);
+  assert.match(WEB_BLOCKS['blk-web-contact-form'](blockById.get('blk-web-contact-form'), gap, ctxFor('c')), /class="pp-web-invalid" role="note"/);
   // The saving submit is a disabled primary button. Its colours come from the shared `.pp-btn:disabled`
   // rule, which follows the primary kind in the cascade; no web rule fades or recolours a button.
   const shared = cssRules(SHARED_STYLES);
   const primaryAt = shared.findIndex((rule) => rule.selectors.includes('.pp-btn[data-kind=primary]'));
-  const disabledAt = shared.findIndex((rule) => rule.selectors.includes('.pp-btn:disabled'));
+  const disabledAt = shared.findIndex((rule) => rule.selectors.includes('.pp-btn:is(:disabled,[aria-disabled="true"])'));
   assert.ok(primaryAt >= 0 && disabledAt > primaryAt, 'the disabled style overrides the primary kind');
   assert.doesNotMatch(shared[disabledAt].body, /opacity|filter:/);
   const disabled = Object.fromEntries(declarations(shared[disabledAt].body));
   const webRules = cssRules(WEB_STYLES).filter((rule) => rule.selectors.some((sel) => /\.pp-btn|saving|pp-web-form/.test(sel)));
   assert.ok(webRules.some((rule) => rule.selectors.some((sel) => sel.includes('data-modifiers~="saving"'))));
+  // The shared rule styles an aria-disabled submit; the one web button colour rule only keeps that exact
+  // look under the pointer, where the shared kind hovers match `:not(:disabled)`.
+  const ariaDisabled = webRules.filter((rule) => rule.selectors.some((sel) => sel.includes('[aria-disabled="true"]')));
+  assert.equal(ariaDisabled.length, 1);
+  assert.deepEqual(ariaDisabled[0].selectors, ['.pp-frame[data-profile="web"] .pp-btn[aria-disabled="true"]:hover']);
+  assert.deepEqual(Object.fromEntries(declarations(ariaDisabled[0].body)), disabled, 'aria-disabled wears exactly the shared .pp-btn:disabled look');
   for (const rule of webRules) {
     assert.doesNotMatch(rule.body, /opacity|filter:/, `${rule.selectors[0]} never fades the saving submit`);
-    if (rule.selectors.some((sel) => sel.includes('.pp-btn'))) assert.doesNotMatch(rule.body, /(?:^|;)\s*(?:color|background(?:-color)?):/, `${rule.selectors[0]} leaves button colours to the shared kinds`);
+    if (rule.selectors.some((sel) => sel.includes('.pp-btn')) && rule !== ariaDisabled[0]) assert.doesNotMatch(rule.body, /(?:^|;)\s*(?:color|background(?:-color)?):/, `${rule.selectors[0]} leaves button colours to the shared kinds`);
   }
   for (const { theme, mode, r } of themeModes) {
     const pal = paletteOf(r);
@@ -605,14 +638,29 @@ test('states keep their recovery controls, and corporate and agency pages carry 
   assert.deepEqual(webTemplates.filter((tpl) => tpl.states.includes('no-results')).map((tpl) => tpl.id), []);
   const shop = webTemplates.find((tpl) => tpl.id === 'web-page-ecommerce');
   assert.deepEqual(shop.states, ['data', 'loading', 'empty', 'error']);
+  // UX-P4-09: static sections stay in every state; only the storefront grid gives way to a state panel.
+  const STRUCTURE = ['appbar', 'header', 'footer'];
+  for (const tpl of webTemplates) {
+    for (const v of tpl.variants) {
+      for (const r of v.regions) {
+        if (STRUCTURE.includes(r.id)) continue;
+        assert.equal(r.persistent === true, r.block !== 'blk-web-product-grid', `${tpl.id}/${v.id}: ${r.id} is ${r.persistent ? 'persistent' : 'a data region'}`);
+      }
+    }
+  }
   const shopScreen = screens.find((s) => s.template === shop.id);
   for (const base of ['empty', 'error']) {
     const doc = renderDesignDocument(designForScreen(shopScreen, { catalog: themeCatalog, state: { base, modifiers: [] } }), { catalog: themeCatalog });
     const panel = doc.match(new RegExp(`<section class="pp-state-panel" data-state-panel="${base}"[\\s\\S]*?</section>`))?.[0];
     assert.ok(panel, `the shop renders its ${base} panel`);
-    assert.ok(panel.includes(escapeText(fragment.labels[`state_${base}`])), `the ${base} panel uses the public-page copy`);
+    const copy = { ...fragment.labels, ...shopScreen.labels };
+    assert.ok(panel.includes(`<h2>${escapeText(copy[`state_${base}_title`])}</h2>`), `the ${base} panel names what happened to the collection`);
+    assert.ok(panel.includes(escapeText(copy[`state_${base}`])), `the ${base} panel uses the public-page copy`);
     assert.doesNotMatch(panel, /\brecords?\b|approved content/i, `the ${base} panel shows no operational copy`);
     if (base === 'error') assert.match(panel, /<button type="button" class="pp-btn"[^>]*data-state-action="retry"/, 'the error panel offers a retry control');
+    else assert.ok(panel.includes(`data-state-action="empty">${escapeText(copy.state_empty_action)}</button>`), 'the empty panel offers a way to the rest of the shop');
+    const data = [...doc.matchAll(/<section class="pp-region"[^>]*data-region="([\w-]+)"[^>]*>/g)].filter((m) => m[0].includes('data-data-region')).map((m) => m[1]);
+    assert.deepEqual(data, ['products'], `${base}: only the product grid gives way to the panel`);
   }
   for (const id of ['web-page-corporate', 'web-page-agency']) {
     const tpl = webTemplates.find((t) => t.id === id);
@@ -724,15 +772,57 @@ test('the comparison table becomes one card per plan on phones', () => {
   assert.ok(!rules.some((r) => r.query?.includes('56.25rem') && r.selectors.some((s) => s.startsWith('.pp-web-compare-')) && /display:/.test(r.body)), 'tablets keep the table');
 });
 
-test('detail links stay underlined, plan feature lists pack to the top and the phone brand wraps', () => {
+test('detail links, plan lists, the header, outline edges and error links keep their wrap, size and contrast rules', () => {
   const rules = cssRules(WEB_STYLES);
   const decl = (sel, query = null) => rules.filter((r) => (query ? r.query?.includes(query) : r.query === null) && r.selectors.includes(sel)).flatMap((r) => declarations(r.body));
   assert.ok(decl('.pp-web-detail-link').some(([p, v]) => p === 'text-decoration' && v === 'underline'), 'contact links are underlined, not colour-only');
   for (const r of rules.filter((x) => x.selectors.some((s) => s.includes('pp-web-detail-link')))) assert.doesNotMatch(r.body, /text-decoration:none/);
   assert.ok(decl('.pp-web-checks').some(([p, v]) => p === 'align-content' && v === 'start'), 'feature lists do not stretch to the row height');
+  // VIS-05: on phones the brand wraps between words, and when its longest word and the header tools
+  // cannot share a row the tools wrap under it instead of covering it (flex-basis 0 with the automatic
+  // minimum; overflow-wrap:anywhere would erase that minimum and break the name mid-word).
   const brand = Object.fromEntries(decl('.pp-web-brand', '43.75rem'));
   assert.equal(brand['white-space'], 'normal', 'a long brand wraps on phones instead of pushing the header action');
-  assert.equal(brand['min-width'], '0');
+  assert.equal(brand.flex, '1 1 0');
+  assert.equal(brand['max-inline-size'], '100%');
+  assert.ok(!('min-width' in brand), 'the brand keeps its longest word as its minimum');
+  assert.equal(Object.fromEntries(decl('.pp-web-brand span', '43.75rem'))['overflow-wrap'], 'break-word');
+  assert.equal(Object.fromEntries(decl('.pp-web-topbar-inner', '43.75rem'))['flex-wrap'], 'wrap');
+  // VIS-06: phone footer links are 44px line boxes; VIS-10: control edges use the 3:1 control border.
+  const foot = Object.fromEntries(decl('.pp-web-foot-col a', '43.75rem'));
+  assert.equal(foot['min-block-size'], '2.75rem');
+  assert.deepEqual(rules.find((r) => r.selectors.includes('.pp-web-foot-col a') && r.query?.includes('43.75rem')).selectors, ['.pp-web-foot-col a', '.pp-web-foot-links a']);
+  const edge = rules.find((r) => r.selectors.includes('.pp-frame[data-profile="web"] .pp-web-menu-toggle'));
+  assert.deepEqual(edge?.selectors, ['.pp-frame[data-profile="web"] .pp-input', '.pp-frame[data-profile="web"] .pp-chip:not([aria-pressed=true])', '.pp-frame[data-profile="web"] .pp-btn[data-kind=secondary]:not(:disabled)', '.pp-frame[data-profile="web"] .pp-web-menu-toggle']);
+  assert.equal(edge.body, 'border-color:var(--pp-control-border)');
+  // Plain --pp-border edges remain only on the step divider (decoration), the toggle's base rule (overridden
+  // above) and the disabled look; hairlines elsewhere are decorative colour mixes.
+  const plain = rules.filter((r) => declarations(r.body).some(([p, v]) => p.startsWith('border') && v.includes('var(--pp-border)') && !v.includes('color-mix')));
+  assert.deepEqual(plain.map((r) => r.selectors[0]), ['.pp-web-menu-toggle', '.pp-web-step', '.pp-frame[data-profile="web"] .pp-btn[aria-disabled="true"]:hover']);
+  // VIS-10 (web): on the tinted band and the gradient hero the outline edge is --pp-muted, which keeps 3:1
+  // against every tint those surfaces paint, where the control border can drop to about 2.1:1.
+  const tinted = rules.filter((r) => r.body === 'border-color:var(--pp-muted)').flatMap((r) => r.selectors);
+  assert.deepEqual(tinted, ['.pp-frame[data-profile="web"] .pp-web-band-panel .pp-btn[data-kind=secondary]:not(:disabled)', '.pp-frame[data-profile="web"][data-expressive~="gradient"] .pp-web-hero .pp-btn[data-kind=secondary]:not(:disabled)']);
+  for (const { theme, mode, r } of themeModes) {
+    const pal = paletteOf(r);
+    const hero = mix(pal.accent, pal.bg, 0.18);
+    const multi = mix(pal['chart-cat-2'], mix(pal.accent, pal.bg, 0.14), 0.1);
+    for (const [name, surface] of Object.entries({ soft: pal.soft, bandEnd: mix(pal.soft, pal.surface, 0.35), hero, multi })) {
+      assert.ok(contrastRatio(pal.muted, surface) >= 3, `${theme.id}/${mode}: the muted edge on ${name} is ${contrastRatio(pal.muted, surface).toFixed(2)}:1`);
+    }
+  }
+  // VIS-R-04: error summary links are 24px targets on their own rows.
+  assert.equal(Object.fromEntries(decl('.pp-web-error-summary a'))['min-block-size'], '1.5rem');
+  assert.equal(Object.fromEntries(decl('.pp-web-error-summary ul')).display, 'grid');
+  // VIS-R-02: the desktop nav wraps between links instead of running under the header tools, its links are
+  // 24px targets, and the topbar gaps stay capped so wide theme fonts keep room.
+  const links = Object.fromEntries(decl('.pp-web-menu-links'));
+  assert.equal(links['flex-wrap'], 'wrap');
+  assert.equal(Object.fromEntries(decl('.pp-web-menu-nav'))['min-width'], 'min-content');
+  assert.equal(Object.fromEntries(decl('.pp-web-menu-nav .pp-web-menu-link'))['min-block-size'], '1.5rem');
+  assert.equal(Object.fromEntries(decl('.pp-web-topbar-tools')).flex, 'none');
+  assert.equal(Object.fromEntries(decl('.pp-web-topbar-inner')).gap, 'min(var(--pp-space-7),3rem)');
+  assert.match(links.gap, /^var\(--pp-space-1\) min\(var\(--pp-space-6\),2rem\)$/);
 });
 
 test('plans, the CTA band and the contact form wrap intrinsically between the tablet breakpoint and wide desktop', () => {
@@ -772,4 +862,31 @@ test('plans, the CTA band and the contact form wrap intrinsically between the ta
   assert.equal(decl('.pp-web-contact-intro')['min-width'], 'min(100%,16rem)');
   const tablet = rules.find((r) => r.query?.includes('56.25rem') && /flex-basis:100%/.test(r.body));
   assert.deepEqual(tablet?.selectors, ['.pp-web-band-copy', '.pp-web-band-act', '.pp-web-contact-intro', '.pp-web-form'], 'tablets stack the band and the contact form');
+});
+
+test('a form-first page opens with its form, store and plan copy agree, and hero art varies', () => {
+  // UX-P4-10: the form follows the hero directly, so the hero CTA lands on it.
+  const lead = webTemplates.find((tpl) => tpl.id === 'web-page-lead-gen').variants.find((v) => v.id === 'form-first');
+  assert.deepEqual(lead.regions.slice(0, 3).map((r) => r.block), ['blk-web-site-header', 'blk-web-hero', 'blk-web-contact-form']);
+  // UX-P4-20: one name per category, no "New" item under a bestseller title, and no colour the theme art cannot draw.
+  const shop = screens.find((s) => s.template === 'web-page-ecommerce').content.regions;
+  const footerShop = shop.footer.columns.find((c) => c.title === 'Shop').links;
+  for (const link of shop.appbar.links.filter((l) => !['Repairs', 'Journal'].includes(l))) assert.ok(footerShop.includes(link), `header category "${link}" matches the footer`);
+  assert.ok(shop.products.filters.some((f) => f.label === 'Small goods') && footerShop.includes('Small goods'));
+  if (shop.products.items.some((x) => x.flag === 'New')) assert.doesNotMatch(shop.products.title, /^Bestsellers\b(?! and new)/, 'new arrivals are not called bestsellers');
+  const COLOUR = /\b(?:charcoal|olive|tan|navy|brown|black|grey|gray|green|blue|red|indigo|natural)\b/i;
+  for (const x of shop.products.items) {
+    assert.doesNotMatch(`${x.meta} ${x.media.alt}`, COLOUR, `${x.name}: theme art draws in theme tones, so the copy names no colour`);
+  }
+  assert.doesNotMatch(shop.header.media.alt, COLOUR);
+  // UX-P4-21: the highlighted plan repeats the page CTA, so its siblings ask for the same kind of next step.
+  const service = screens.find((s) => s.id === 'service-standard').content.regions;
+  const plans = service.pricing.plans;
+  assert.equal(plans.find((p) => p.highlighted).action, service.header.primary);
+  for (const p of plans.filter((x) => !x.highlighted)) assert.equal(p.action, `Ask about ${p.name}`);
+  // VIS-24: hero art varies across templates; only the two SaaS variants and the service page share a screen view.
+  const heroArt = new Map();
+  for (const sc of screens) { const m = sc.content.regions.header.media; if (m) heroArt.set(m.kind, [...(heroArt.get(m.kind) ?? []), sc.template]); }
+  assert.ok(heroArt.size >= 7, `${heroArt.size} hero compositions`);
+  for (const [kind, used] of heroArt) if (kind !== 'window') assert.equal(new Set(used).size, 1, `${kind} hero art is used by ${[...new Set(used)].join(', ')}`);
 });

@@ -12,6 +12,9 @@ const SCRIPT=PATTERN_SCRIPT+`document.querySelector('[data-gallery-search]').add
 const STYLE=`body{margin:0;background:#f3f5f8;color:#17283b;font:16px/1.65 system-ui;padding:36px 24px}body>main{max-width:1320px;margin:auto}h1{font-size:2.5rem;line-height:1.15;letter-spacing:-.05em;margin:0 0 16px}p{color:#506176}label{display:grid;gap:8px;max-width:32rem;margin:24px 0}input{font:inherit;padding:12px;border:1px solid #7c8b9d;border-radius:8px}[data-gallery-search]{box-sizing:border-box;min-width:0;width:100%;max-width:100%}input:focus-visible,summary:focus-visible{outline:3px solid #2457a7;outline-offset:3px}.vg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:24px}.vg-card{min-width:0;background:white;border:1px solid #c4ccd8;border-radius:12px;overflow:hidden}.vg-card[hidden]{display:none}.vg-card summary{cursor:pointer;list-style:none;padding:16px}.vg-card summary::-webkit-details-marker{display:none}.vg-thumb{display:block;width:100%;height:190px;object-fit:contain;background:#f3f5f8;border:1px solid #e0e5ed;border-radius:6px;margin-bottom:16px}.vg-title{display:block;font-size:1.0625rem;font-weight:650}.vg-caption{display:block;font-size:.8125rem;color:#506176;margin:8px 0}.vg-open{display:block;font-size:.8125rem;color:#2457a7;text-decoration:underline}.vg-card:has(>details[open]){grid-column:1/-1}.vg-card details[open]>summary{max-width:24rem}.vg-card .pp{margin:0 16px 16px}.vg-meta{font-size:.75rem;overflow-wrap:anywhere}body>main>p{max-width:75ch}@media(max-width:600px){body{padding:24px 12px}h1{font-size:2rem}}`;
 
 /** Library browsing uses English illustrative content; it does not record approval. */
+// An open preview sits inside the gallery's own main: its content area becomes a named region, so the page keeps one main landmark.
+const embedded = (html, title) => html.replace('<main class="pp-content">', () => `<div class="pp-content" role="region" aria-label="${e(`${title} preview content`)}">`).replace(/<\/main>(?![\s\S]*<\/main>)/, '</div>');
+
 export function renderThumbnailGallery({thumbnail_directory}={}){
   const cards=catalog.patterns.flatMap(entry=>{
     const pattern=loadPattern(entry.id);
@@ -92,7 +95,7 @@ export function renderDesignGallery({ thumbnail_directory, catalog } = {}) {
     const search = [template.id, variant.id, template.name, template.layout_family, ...template.jobs, ...template.domains, ...(template.style_tags ?? [])].join(' ').toLowerCase();
     return `<li class="vg-card" data-gallery-card data-template="${e(template.id)}" data-variant="${e(variant.id)}" data-profile="${e(template.profile)}" data-domains="${words(template.domains)}" data-jobs="${words(template.jobs)}" data-states="${words(states)}" data-search="${e(search)}" data-thumbnail="${image.status}">`
       + `<details><summary>${thumb}<span class="vg-title">${e(title)}</span><span class="vg-tags">${e(`${template.profile} - ${template.layout_family} - ${template.jobs.join(', ')}`)}</span><span class="vg-meta">${e(`${template.id}/${variant.id}`)}</span><span class="vg-open">Open live preview</span></summary>`
-      + `<div class="vg-live" data-vc-option="${scope}"><style>${live.css}</style>${live.html}</div></details></li>`;
+      + `<div class="vg-live" data-vc-option="${scope}"><style>${live.css}</style>${embedded(live.html, title)}</div></details></li>`;
   });
   const compare = Object.entries(GALLERY_THEME_COMPARISON).map(([profile, { template, themes: ids }]) => {
     const screen = screens.find((s) => s.template === template);
@@ -100,7 +103,10 @@ export function renderDesignGallery({ thumbnail_directory, catalog } = {}) {
       const design = designForScreen(screen, { catalog: cat, theme_id: id });
       const scope = `c-${profile}-${id}`;
       const live = fragment(design, scope);
-      return `<figure data-compare-theme="${e(id)}"><figcaption>${e(loadThemeV2(id, { catalog: cat }).name)}</figcaption><div class="vg-frame" data-vc-option="${scope}"><style>${live.css}</style>${live.html}</div></figure>`;
+      // A comparison preview is a picture of the theme: inert keeps its landmarks, headings and controls
+      // out of the gallery's own outline, while the focusable frame still scrolls by keyboard.
+      const name = loadThemeV2(id, { catalog: cat }).name;
+      return `<figure data-compare-theme="${e(id)}"><figcaption>${e(name)}</figcaption><div class="vg-frame" data-vc-option="${scope}" tabindex="0" role="group" aria-label="${e(`${name} preview, not interactive`)}"><div inert><style>${live.css}</style>${embedded(live.html, name)}</div></div></figure>`;
     }).join('');
     return `<section class="vg-compare-row" aria-label="${e(`${profile} theme comparison`)}" data-compare-profile="${e(profile)}">${figures}</section>`;
   }).join('');

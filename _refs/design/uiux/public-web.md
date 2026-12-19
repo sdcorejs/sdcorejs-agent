@@ -60,3 +60,12 @@ and `web-page-*` templates.
   that reach 3:1, and contrast is never relaxed for a flag.
 - Media: render product and proof imagery as theme-drawn art with a text
   alternative until approved assets exist; never hot-link external images.
+- Forms and states: the validation state flags every empty required field and
+  its summary lists the same errors. While sending, the form is `aria-busy`
+  and its submit stays focusable with `aria-disabled`. Previews draw no sent
+  or failed state: the FE adds a confirmation with the next step and reply
+  time, and on failure keeps the input, shows an error summary with retry and
+  an alternate contact. On a store page only the product grid gives way to an
+  empty or error panel, and that panel offers a way back into the shop.
+- Header menu handoff: the native disclosure does not close itself on Escape
+  or an outside click; the FE adds both and returns focus to the toggle.

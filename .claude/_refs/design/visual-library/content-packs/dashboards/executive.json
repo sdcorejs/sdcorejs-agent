@@ -7,6 +7,21 @@
       "id": "executive-standard",
       "template": "dash-executive",
       "variant": "standard",
+      "labels": {
+        "state_loading_title": "Loading the company performance review",
+        "state_loading": "Getting November revenue, margin, cash flow and orders.",
+        "state_empty_title": "November results are not closed yet",
+        "state_empty": "Revenue, margin and cash flow appear here once finance closes November in the ledger.",
+        "state_empty_action": "Show October 2026",
+        "state_no_results_title": "No results for these regions",
+        "state_no_results": "No November results match the selected region filter.",
+        "state_no_results_action": "Clear filters",
+        "state_error_title": "The company performance review could not be loaded",
+        "state_error": "The finance ledger did not respond. Nothing recorded there is lost.",
+        "state_permission_denied_title": "You do not have access to the company performance review",
+        "state_permission_denied": "The company performance review is limited to the executive team and finance leads. Ask the finance systems team for access.",
+        "state_permission_denied_action": "Request access"
+      },
       "content": {
         "regions": {
           "header": {
@@ -23,15 +38,17 @@
                 "date": "2026-12-18T08:00Z",
                 "text": "18 Dec 2026, 08:00 UTC"
               },
-              "stale": "The finance ledger has not synced since 18 Dec 2026, 08:00 UTC, so revenue and margin may miss late credit notes."
+              "stale": "The finance ledger has not synced since 18 Dec 2026, 08:00 UTC, so November revenue and margin may miss late credit notes."
             },
             "actions": [
               {
                 "label": "Share review",
-                "kind": "primary"
+                "kind": "primary",
+                "restricted": true
               },
               {
-                "label": "Export PDF"
+                "label": "Export PDF",
+                "restricted": true
               }
             ]
           },
@@ -79,8 +96,8 @@
                 "text": "gross margin, below the 43% target for a second month"
               },
               {
-                "value": "3 decisions",
-                "text": "need sign-off before the 23 Dec board meeting"
+                "value": "4 decisions",
+                "text": "need sign-off or an owner before the 23 Dec board meeting"
               }
             ],
             "source": "Source: finance ledger and order system, November closed on 3 Dec 2026."
@@ -462,6 +479,21 @@
       "id": "executive-single-column",
       "template": "dash-executive",
       "variant": "single-column",
+      "labels": {
+        "state_loading_title": "Loading the company performance review",
+        "state_loading": "Getting November revenue, margin, cash flow and orders.",
+        "state_empty_title": "November results are not closed yet",
+        "state_empty": "Revenue, margin and cash flow appear here once finance closes November in the ledger.",
+        "state_empty_action": "Show October 2026",
+        "state_no_results_title": "No results for these regions",
+        "state_no_results": "No November results match the selected region filter.",
+        "state_no_results_action": "Clear filters",
+        "state_error_title": "The company performance review could not be loaded",
+        "state_error": "The finance ledger did not respond. Nothing recorded there is lost.",
+        "state_permission_denied_title": "You do not have access to the company performance review",
+        "state_permission_denied": "The company performance review is limited to the executive team and finance leads. Ask the finance systems team for access.",
+        "state_permission_denied_action": "Request access"
+      },
       "content": {
         "regions": {
           "header": {
@@ -478,15 +510,17 @@
                 "date": "2026-12-18T08:00Z",
                 "text": "18 Dec 2026, 08:00 UTC"
               },
-              "stale": "The finance ledger has not synced since 18 Dec 2026, 08:00 UTC, so revenue and margin may miss late credit notes."
+              "stale": "The finance ledger has not synced since 18 Dec 2026, 08:00 UTC, so November revenue and margin may miss late credit notes."
             },
             "actions": [
               {
                 "label": "Share review",
-                "kind": "primary"
+                "kind": "primary",
+                "restricted": true
               },
               {
-                "label": "Export PDF"
+                "label": "Export PDF",
+                "restricted": true
               }
             ]
           },
@@ -534,8 +568,8 @@
                 "text": "gross margin, below the 43% target for a second month"
               },
               {
-                "value": "3 decisions",
-                "text": "need sign-off before the 23 Dec board meeting"
+                "value": "4 decisions",
+                "text": "need sign-off or an owner before the 23 Dec board meeting"
               }
             ],
             "source": "Source: finance ledger and order system, November closed on 3 Dec 2026."

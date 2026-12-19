@@ -51,7 +51,9 @@ for (const [name, intent, expected] of BRIEFS) {
         const a = result.options[i].design;
         const b = result.options[j].design;
         const familyDiffers = template(a.template.id).layout_family !== template(b.template.id).layout_family;
-        assert.ok(familyDiffers || themeDistance(themeOf(a), themeOf(b)) >= 4, `${name}: options ${i + 1} and ${j + 1} are distinct`);
+        // Another arrangement of the same template is a structural alternative too.
+        const arrangementDiffers = a.template.id === b.template.id && a.template.variant !== b.template.variant;
+        assert.ok(familyDiffers || arrangementDiffers || themeDistance(themeOf(a), themeOf(b)) >= 4, `${name}: options ${i + 1} and ${j + 1} are distinct`);
       }
     }
     const recommended = result.options.find((o) => o.id === result.recommendation.option_id);
@@ -113,4 +115,97 @@ test('the comparison screen is a valid screen v2 with live design previews', () 
 test('the advisor makes no model or network call and never approves (B-004, B-005)', () => {
   const src = readFileSync(new URL('../../_refs/design/visual-library/advisor.mjs', import.meta.url), 'utf8');
   assert.doesNotMatch(src, /fetch\(|https?:\/\/|child_process|process\.env|Date\.now|Math\.random|approv(?:ed|al)_(?:source|hash)/);
+});
+
+test('the advisor prefers structural alternatives, honours audience and domain samples, and warns about phones', () => {
+  const structural = (r) => new Set(r.options.map((o) => `${o.design.template.id}/${o.design.template.variant}`)).size;
+  for (const intent of [
+    { profile: 'ops', jobs: ['approve-requests'], domain: 'erp', density: 'compact' },
+    { profile: 'ops', jobs: ['schedule-work'], domain: 'hrm', tone: 'calm' },
+  ]) {
+    const r = recommendDesignOptions(intent);
+    assert.ok(structural(r) >= 2, `${intent.jobs[0]}: at least two options differ by template or arrangement`);
+    for (const o of r.options.filter((x) => x.label.includes('(same layout, other look)'))) assert.match(o.tradeoff, /^Same layout as option-\d/);
+  }
+  const exec = recommendDesignOptions({ profile: 'dashboard', jobs: ['monitor-kpis'], domain: 'sales', audience: 'executives reviewing monthly' });
+  const execBest = exec.options.find((o) => o.id === exec.recommendation.option_id);
+  assert.equal(execBest.design.template.id, 'dash-executive', 'executives get the briefing layout');
+  assert.match(exec.recommendation.reason, /suited to executives reviewing monthly/);
+  const queue = recommendDesignOptions({ profile: 'ops', jobs: ['process-queue'], domain: 'crm' });
+  const queueBest = queue.options.find((o) => o.id === queue.recommendation.option_id);
+  assert.equal(queueBest.design.template.id, 'op-work-queue', 'a template with sample content in the brief domain wins the tie');
+  for (const o of queue.options) {
+    const claimsCrm = o.id === queue.recommendation.option_id && /with crm sample content/.test(queue.recommendation.reason);
+    if (claimsCrm) assert.match(o.summary, /pack-crm/);
+  }
+  assert.doesNotMatch(JSON.stringify(queue), / a inbox| a ops| a [aeiou]\w* layout/, 'article agrees with the next word');
+  const phone = recommendDesignOptions({ profile: 'ops', jobs: ['manage-access'], domain: 'hrm', audience: 'store managers on phones', constraints: ['mobile-first'] });
+  for (const o of phone.options.filter((x) => x.design.template.id === 'op-permissions')) assert.ok(o.cons.some((c) => /phones/.test(c)), 'a wide layout carries a phone warning');
+  const thin = recommendDesignOptions({ profile: 'ops' });
+  const jobs = thin.questions.find((q) => q.id === 'jobs').options;
+  assert.ok(!jobs.includes('capture-leads') && jobs.includes('approve-requests'), 'the job question lists only ops jobs');
+  const work = recommendDesignOptions({ profile: 'web', jobs: ['show-work'], tone: 'editorial' });
+  assert.doesNotMatch(JSON.stringify(work.options.filter((o) => o.design.template.id === 'web-page-portfolio')), /comparing products/, 'a portfolio is not described as shopping');
+  assert.throws(() => recommendDesignOptions({ profile: 'ops', jobs: ['process-queue'], constraints: 'mobile' }), /constraints/);
+  const scoreOf = (r, id) => r.options.find((o) => o.design.template.id === id && !o.label.includes('other look')).score;
+  assert.ok(scoreOf(queue, 'op-work-queue') > scoreOf(queue, 'op-approval-inbox'), 'domain sample content outscores a declared domain alone');
+  assert.match(recommendDesignOptions({ profile: 'ops', jobs: ['approve-requests'], domain: 'erp' }).recommendation.reason, / on an inbox layout\.$/);
+  assert.doesNotMatch(recommendDesignOptions({ profile: 'web', jobs: ['sell-products'], domain: 'inventory' }).recommendation.reason, /inventory/, 'no claim of domain content the sample lacks');
+  const plans = recommendDesignOptions({ profile: 'web', jobs: ['compare-plans'], domain: 'sales' });
+  assert.equal(plans.options.find((o) => o.id === plans.recommendation.option_id).design.template.id, 'web-page-saas', 'equal scores keep catalog order, not alphabetical order');
+});
+
+test('re-review: ties are reported as ties, brief words and a single action steer the pick', () => {
+  const event = recommendDesignOptions({ profile: 'web', jobs: ['convert-visitors'], tone: 'bold', constraints: ['single ticket CTA'] }, opts);
+  const rec = event.options.find((o) => o.id === event.recommendation.option_id);
+  assert.equal(rec.design.template.id, 'web-page-campaign', 'an event brief with one ticket action gets the event page');
+  assert.ok(rec.pros.includes("Matches the brief's event focus") && rec.pros.includes('Keeps the page to one call to action'));
+  assert.ok(event.options.every((o) => o === rec || o.score < rec.score), 'naming the event outranks the other single-action page, not a catalog-order tie');
+  assert.match(event.recommendation.reason, /^Best fit for /);
+  const plans = recommendDesignOptions({ profile: 'web', jobs: ['compare-plans'], domain: 'sales' }, opts);
+  const best = plans.options.find((o) => o.id === plans.recommendation.option_id);
+  const tied = plans.options.filter((o) => o !== best && o.score === best.score);
+  assert.ok(tied.length > 0, 'this brief has a tie to report');
+  assert.match(plans.recommendation.reason, /^Fit for /, 'a tie is not called best fit');
+  assert.match(plans.recommendation.reason, new RegExp(`ties with ${tied.map((o) => o.id).join(' and ')} on fit; it is listed first because it comes first in the catalog\\.$`));
+  const clear = recommendDesignOptions({ profile: 'ops', jobs: ['approve-requests'], domain: 'erp' }, opts);
+  assert.match(clear.recommendation.reason, /^Best fit for /);
+  assert.doesNotMatch(clear.recommendation.reason, /ties with/);
+});
+
+test('re-review: variant options describe their own arrangement and what they add or leave out', () => {
+  const settings = recommendDesignOptions({ profile: 'ops', jobs: ['configure-preferences'], domain: 'erp' }, opts);
+  const role = settings.options.find((o) => o.design.template.id === 'op-permissions' && o.design.template.variant === 'role');
+  assert.ok(role, 'the role editor is offered for a settings brief');
+  {
+    assert.ok(role.pros.includes('One role with its permissions and members together'));
+    assert.ok(!role.pros.includes('Compact cross-tab of two dimensions'), 'the role editor is not described as the matrix');
+  }
+  const calendar = recommendDesignOptions({ profile: 'ops', jobs: ['schedule-work'], domain: 'hrm', tone: 'calm' }, opts);
+  const variants = calendar.options.filter((o) => o.design.template.id === 'op-calendar');
+  assert.ok(variants.length >= 2);
+  const signatures = new Set(variants.map((o) => JSON.stringify([o.pros, o.cons, o.best_when])));
+  assert.equal(signatures.size, variants.length, 'each arrangement has its own pros, cons and best_when');
+  const alternate = variants.find((o) => o.tradeoff.startsWith('Same template as'));
+  assert.ok(alternate.pros.some((p) => /compared with option-\d$/.test(p)) || alternate.cons.some((c) => /shown in option-\d$/.test(c)), 'an alternate names its difference');
+});
+
+test('re-review: a domain brief never offers an earlier pattern with generic sample content', () => {
+  for (const intent of [
+    { profile: 'ops', jobs: ['configure-preferences'], domain: 'erp' },
+    { profile: 'ops', jobs: ['manage-access'], domain: 'hrm' },
+    { profile: 'ops', jobs: ['browse-records'], domain: 'crm' },
+    { profile: 'ops', jobs: ['edit-record'], domain: 'erp' },
+    { profile: 'dashboard', jobs: ['monitor-kpis'], domain: 'inventory' },
+  ]) {
+    const result = recommendDesignOptions(intent, opts);
+    assert.equal(result.status, 'options');
+    for (const o of result.options) {
+      assert.ok(!template(o.design.template.id).legacy_pattern, `${intent.jobs}: ${o.id} is a current template`);
+      assert.doesNotMatch(o.summary, /legacy defaults/);
+    }
+  }
+  const docs = recommendDesignOptions({ profile: 'web', jobs: ['read-documentation'] }, opts);
+  assert.equal(docs.status, 'options');
+  assert.ok(docs.options.every((o) => template(o.design.template.id).legacy_pattern), 'with no current template for the job, the earlier pattern still answers');
 });

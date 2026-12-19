@@ -95,6 +95,12 @@ From brief to handoff:
    `.sdcorejs/design/wireframes/<feature>/<screen>.html` and the other files in
    `.sdcorejs/design/packages/<feature>/<screen>/`; `packageRefs` binds them to
    the Design handoff. Component targets are `angular_core_ui` and `nextjs`.
+   `states.json` carries each state's copy, behaviour notes for the declared
+   states only, restricted actions and, where a form saves, `form_outcomes`:
+   the sent and failed results the preview does not draw, marked `to-design`.
+   `destructive_actions` lists each destructive trigger with its `confirm` or
+   `undo` pattern, its consequence text and whether the preview draws the
+   confirm step (`drawn`) or leaves it `to-design`.
 
 Browse every design with `node _refs/design/visual-library/compose-preview.mjs
 --design-gallery > <authorized-gallery.html>`: profile, domain, job, state, theme and

@@ -9,7 +9,7 @@ import * as stylesModule from '../../_refs/design/visual-library/styles-dashboar
 import { SHARED_LABELS, escapeText } from '../../_refs/design/visual-library/render-shared.mjs';
 import { CHART_LABELS, formatChartNumber } from '../../_refs/design/visual-library/charts.mjs';
 import * as library from '../../_refs/design/visual-library/library.mjs';
-import { designForScreen, renderDesignDocument, renderDesignFragment, assertDesignRenders } from '../../_refs/design/visual-library/render-template.mjs';
+import { designForScreen, renderDesignDocument, renderDesignFragment, assertDesignRenders, FRAME_STYLES } from '../../_refs/design/visual-library/render-template.mjs';
 import { buildHandoffPackage } from '../../_refs/design/visual-library/handoff-package.mjs';
 
 const root = new URL('../../', import.meta.url);
@@ -225,14 +225,17 @@ test('read: trend, comparison, distribution and funnel charts answer their quest
         const value = '([\\d,]+(?:\\.\\d+)?)';
         const line = `<line class="pp-chart-ref" data-mark="${mark}" data-value="${escapeRegExp(String(chart[mark]))}"[^>]*/>`;
         assert.match(html[region], new RegExp(line), `${type}/${region}: the ${mark} line is drawn`);
-        // Line and area charts place the reference label clear of the data and tie it by data-ref;
-        // bar charts keep the label and value pair right after the line.
+        // A line or area chart labels a reference beside its line when the label clears the data;
+        // otherwise, and in every bar chart, the reference key above the plot names it with a line sample.
+        const key = `<li data-ref="${mark}"><svg class="pp-chart-key"[^>]*><line class="pp-chart-ref" data-mark="${mark}"[^>]*/></svg><span>${text} ${value}</span></li>`;
         const tied = ['line', 'area'].includes(chart.type)
-          ? new RegExp(`<text class="pp-chart-label pp-chart-ref-label" data-ref="${mark}"[^>]*>${text} ${value}</text>`)
-          : new RegExp(`${line}<text class="pp-chart-label pp-chart-ref-label"[^>]*>${text}(?: ${value}</text>|</text><text class="pp-chart-value-label pp-chart-ref-label"[^>]*>${value}</text>)`);
+          ? new RegExp(`<text class="pp-chart-label pp-chart-ref-label" data-ref="${mark}"[^>]*>${text} ${value}</text>|${key}`)
+          : new RegExp(key);
         const found = html[region].match(tied);
         assert.ok(found, `${type}/${region}: the ${mark} line carries its own label and value`);
         assert.equal(Number((found[1] ?? found[2]).replace(/,/g, '')), chart[mark], `${type}/${region}: the ${mark} label prints its value`);
+        assert.ok(['line', 'area'].includes(chart.type) || !html[region].includes(`pp-chart-ref-label" data-ref="${mark}"`), `${type}/${region}: a bar chart keys its references`);
+        assert.match(html[region], new RegExp(`<caption>[^<]*; ${text} [\\d,.]+[;)]`), `${type}/${region}: the data table states the ${mark}`);
       }
     }
     const trend = regions.trend.chart;
@@ -335,7 +338,7 @@ test('renderers are pure: identical bytes twice, frozen input, viewport and stat
   }
 });
 
-test('the header shows freshness only with data; other states keep title and actions', () => {
+test('the header shows freshness only with data; other states keep title and actions, permission-denied drops restricted ones', () => {
   for (const s of screens) {
     const region = s.variant.regions[0];
     const slots = s.regions.header;
@@ -345,9 +348,33 @@ test('the header shows freshness only with data; other states keep title and act
       const out = renderRegion(region, slots, { state });
       assert.doesNotMatch(out, /pp-dash-freshness|pp-dash-stale|<time /, `${s.screen.id}/${state}: no freshness without data`);
       assert.ok(out.includes(`>${escapeText(slots.title)}</h1>`), `${s.screen.id}/${state}: title stays`);
-      for (const action of slots.actions ?? []) assert.ok(out.includes(`>${escapeText(action.label)}</button>`), `${s.screen.id}/${state}: actions stay`);
+      for (const action of slots.actions ?? []) {
+        const dropped = state === 'permission-denied' && action.restricted === true;
+        assert.equal(out.includes(`>${escapeText(action.label)}</button>`), !dropped, `${s.screen.id}/${state}: ${action.label} ${dropped ? 'is dropped' : 'stays'}`);
+      }
     }
   }
+});
+
+test('UX-P4-02: create, update, share and export header actions are restricted; denied and loading offer no live action', () => {
+  const catalog = library.loadCatalogV2();
+  const PERMISSIONED = /^(Create|Update|Share|Export|Plan) /;
+  for (const s of screens) {
+    for (const action of s.regions.header.actions ?? []) {
+      assert.equal(action.restricted === true, PERMISSIONED.test(action.label), `${s.screen.id}: ${action.label} restricted only when it changes or exports data`);
+    }
+    const header = (state) => {
+      const html = renderDesignDocument(designForScreen(s.screen, { catalog, state: { base: state, modifiers: [] } }), { catalog });
+      return /<section class="pp-region"[^>]* data-region="header"[^>]*>(.*?)<\/section>/s.exec(html)[1];
+    };
+    const denied = header('permission-denied');
+    for (const action of (s.regions.header.actions ?? []).filter((a) => a.restricted === true)) assert.ok(!denied.includes(`>${escapeText(action.label)}</button>`), `${s.screen.id}: denied has no ${action.label}`);
+    const loading = header('loading');
+    const buttons = [...loading.matchAll(/<button\b[^>]*>/g)].map((m) => m[0]);
+    assert.ok(buttons.length >= 1 && buttons.every((b) => / disabled\b/.test(b)), `${s.screen.id}: every header button is disabled while loading`);
+  }
+  // The frame hides whatever header buttons remain in permission-denied.
+  assert.match(FRAME_STYLES, /\[data-state="permission-denied"\] :is\(\[data-region="header"\],\[data-region="toolbar"\]\) :is\(button,\.pp-btn\)[^{]*\{display:none!important\}/);
 });
 
 test('ids come from ctx.ids and stay unique; headings follow h1 then h2', () => {
@@ -402,7 +429,7 @@ test('declared modifiers are emitted and no undeclared modifier is referenced', 
   assert.match(header, /<div class="pp-dash-stale" data-when-modifier="stale">/, 'stale banner');
   assert.match(header, /data-unless-modifier="stale"/, 'fresh timestamp hides when stale');
   assert.match(rendered[0].html.attention, /<div class="pp-bulk-bar" data-when-modifier="bulk-select">/);
-  assert.match(rendered[0].html.attention, /class="pp-dash-attention-select" data-when-modifier="bulk-select"><input type="checkbox" aria-label="Select /);
+  assert.match(rendered[0].html.attention, /<label class="pp-select-hit pp-dash-attention-select" data-when-modifier="bulk-select"><input type="checkbox" aria-label="Select /);
   for (const pack of Object.values(packs)) assert.ok(pack.screens[0].content.regions.header.freshness.stale, `${pack.id}: stale explanation`);
 });
 
@@ -701,12 +728,19 @@ test('every shipped dashboard screen renders in strict mode for every base state
 /** Base (pre-breakpoint) rules of one layout family variant, in source order. */
 const rulesFor = (layout, variant) => [...DASHBOARD_STYLES.slice(0, DASHBOARD_STYLES.indexOf('@container')).matchAll(/([^{}]+)\{([^{}]*)\}/g)]
   .filter(([, sel]) => sel.includes(`[data-layout="${layout}"][data-variant="${variant}"]`)).map(([, sel, body]) => ({ sel, body }));
-/** Evaluates an integer span formula such as calc(4 + 2 * var(--pp-dash-wrap3)) for the given wrap flags. */
-const evalSpan = (expr, { wrap3 = 0, wrap2 = 0 } = {}) => {
-  const text = expr.replaceAll('var(--pp-dash-wrap3)', String(wrap3)).replaceAll('var(--pp-dash-wrap2)', String(wrap2));
-  const body = /^calc\(([\d\s+*]+)\)$/.exec(text)?.[1] ?? text;
-  assert.match(body, /^[\d\s+*]+$/, `span formula is integer arithmetic of the wrap flags: ${expr}`);
-  return body.split('+').reduce((sum, term) => sum + term.split('*').reduce((product, n) => product * Number(n.trim()), 1), 0);
+/** Evaluates an integer grid formula such as calc(9 - 8 * var(--pp-dash-stack)) for the given layout flags. */
+const evalSpan = (expr, { wrap3 = 0, wrap2 = 0, stack = 0 } = {}) => {
+  const text = expr.replaceAll('var(--pp-dash-wrap3)', String(wrap3)).replaceAll('var(--pp-dash-wrap2)', String(wrap2)).replaceAll('var(--pp-dash-stack)', String(stack));
+  const body = /^calc\(([\d\s+*-]+)\)$/.exec(text)?.[1] ?? text;
+  assert.match(body, /^[\d\s+*-]+$/, `grid formula is integer arithmetic of the layout flags: ${expr}`);
+  return body.replace(/\s+/g, '').split(/(?=[+-])/).reduce((sum, term) => sum + (term.startsWith('-') ? -1 : 1) * term.replace(/^[+-]/, '').split('*').reduce((product, n) => product * Number(n), 1), 0);
+};
+/** The value of --pp-dash-<name> the last matching base rule gives a region, evaluated for the flags. */
+const gridOf = (rules, regionId, name, flags = {}) => {
+  const body = rules.filter((r) => r.sel.includes(`[data-region="${regionId}"]`) && !r.sel.includes(':has(>[data-region="funnel"])'))
+    .map((r) => new RegExp(`--pp-dash-${name}:([^;]+)`).exec(r.body)?.[1]).filter(Boolean).at(-1);
+  assert.ok(body, `${regionId} sets --pp-dash-${name}`);
+  return evalSpan(body, flags);
 };
 /** The span the last matching base rule gives a region (12 when none); funnel rules only apply when a funnel is present. */
 const spanOf = (rules, regionId, { funnel = false, ...flags } = {}) => {
@@ -717,44 +751,55 @@ const spanOf = (rules, regionId, { funnel = false, ...flags } = {}) => {
 
 test('rails span only the rows they fill: standard beside KPIs and trend, compact beside table and trend; charts fill a full row', () => {
   const span = (rules, regionId, funnel = false) => spanOf(rules, regionId, { funnel });
+  const place = (rules, flags) => ['start', 'span', 'rows'].map((name) => gridOf(rules, 'attention', name, flags));
   for (const layout of FAMILIES) {
     const rules = rulesFor(layout, 'standard');
-    assert.ok(rules.some((r) => r.sel.includes('[data-region="attention"]') && /--pp-dash-start:9;--pp-dash-span:4;--pp-dash-rows:2/.test(r.body)), `${layout}: the rail spans two rows`);
+    assert.deepEqual(place(rules), [9, 4, 2], `${layout}: the rail takes columns 9-12 of two rows`);
+    assert.deepEqual(place(rules, { stack: 1 }), [1, 12, 1], `${layout}: a rail narrower than its minimum takes a full row`);
     assert.equal(span(rules, 'kpis'), 8, `${layout}: KPIs beside the rail`);
     assert.equal(span(rules, 'trend'), 8, `${layout}: trend beside the rail`);
+    assert.equal(spanOf(rules, 'kpis', { stack: 1 }) + spanOf(rules, 'trend', { stack: 1 }), 24, `${layout}: with a stacked rail KPIs and trend take full rows`);
     assert.equal(span(rules, 'compare') + span(rules, 'dist'), 12, `${layout}: two charts fill a row`);
     assert.equal(span(rules, 'compare', true) + span(rules, 'dist', true) + span(rules, 'funnel', true), 12, `${layout}: three charts fill a row`);
     assert.equal(span(rules, 'table'), 12, `${layout}: the table takes a full row`);
   }
   const compact = rulesFor('dash-grid', 'compact');
-  assert.ok(compact.some((r) => r.sel.includes('[data-region="attention"]') && /--pp-dash-span:4;--pp-dash-rows:2/.test(r.body)));
+  assert.deepEqual(['span', 'rows'].map((name) => gridOf(compact, 'attention', name)), [4, 2]);
+  assert.deepEqual(['span', 'rows'].map((name) => gridOf(compact, 'attention', name, { stack: 1 })), [12, 1]);
   assert.equal(span(compact, 'table'), 8);
   assert.equal(span(compact, 'trend'), 8);
-  // A rail never sets row heights: its size is contained, its card fills the rows and its list scrolls.
+  assert.equal(spanOf(compact, 'table', { stack: 1 }) + spanOf(compact, 'trend', { stack: 1 }), 24);
+  // UX-R-01: a rail shows whole items only. Nothing in a rail is size-contained or scrolls; the
+  // rail card fills its rows, hides the items the block marks extra and shows the shown count.
+  assert.doesNotMatch(DASHBOARD_STYLES, /contain:size|attention[^{}]*\{[^}]*overflow/, 'no rail contains its size or clips its list');
   for (const [layout, variant] of [...FAMILIES.map((f) => [f, 'standard']), ['dash-grid', 'compact']]) {
     const rules = rulesFor(layout, variant).filter((r) => r.sel.includes('[data-region="attention"])'));
-    assert.ok(rules.some((r) => /^\S+ :where\([^)]*\) :where\(\.pp-content>\[data-region="attention"\]\)$/.test(r.sel.trim()) && r.body === 'contain:size'), `${layout}/${variant}: contained rail`);
-    assert.ok(rules.some((r) => r.sel.endsWith(' .pp-dash-attention') && /height:100%/.test(r.body)), `${layout}/${variant}: the rail card fills its rows`);
-    assert.ok(rules.some((r) => r.sel.endsWith(' .pp-dash-attention-list') && /overflow-y:auto/.test(r.body)), `${layout}/${variant}: the list scrolls`);
+    assert.ok(rules.some((r) => r.sel.endsWith(' .pp-dash-attention') && r.body === 'height:100%'), `${layout}/${variant}: the rail card fills its rows`);
+    assert.ok(rules.some((r) => r.sel.endsWith(' .pp-dash-attention-item[data-rail="extra"]') && r.body === 'display:none'), `${layout}/${variant}: the rail hides items after the third`);
+    assert.ok(rules.some((r) => r.sel.endsWith(' .pp-dash-attention-shown') && r.body === 'display:block'), `${layout}/${variant}: the rail says how many it shows`);
   }
+  const base = DASHBOARD_STYLES.slice(0, DASHBOARD_STYLES.indexOf('@container'));
+  assert.equal([...base.matchAll(/\[data-rail="extra"\]\{display:none\}/g)].length, 4, 'only the four rail variants hide items');
+  assert.match(base, /\n\.pp-dash-attention-shown\{display:none;/, 'a full-width list has no shown count');
   const tablet = /@container pattern \(max-width:56\.25rem\)\{([\s\S]*?)\n\}/.exec(DASHBOARD_STYLES)[1];
-  assert.match(tablet, /:where\(\.pp-content>\*\)\{[^}]*contain:none/, 'below the tablet breakpoint the rail is an ordinary card');
+  assert.ok(tablet.includes(':where(.pp-content>*){--pp-dash-start:auto;--pp-dash-span:12;--pp-dash-rows:1}'), 'below the tablet breakpoint the rail is an ordinary card');
   assert.match(tablet, /\.pp-dash-attention\{height:auto\}/);
-  assert.match(tablet, /\.pp-dash-attention-list\{overflow-y:visible/);
+  assert.ok(tablet.includes(`${SCOPE} .pp-dash-attention-item[data-rail="extra"]{display:flex}`), 'below the tablet breakpoint every item shows');
+  assert.ok(tablet.includes(`${SCOPE} .pp-dash-attention-shown{display:none}`));
 });
 
 test('chart rows keep every chart figure at least 17.5rem wide and wrap without empty cells (track formulas)', () => {
   const css = DASHBOARD_STYLES;
   const base = css.slice(0, css.indexOf('@container'));
-  assert.match(base, /\.pp-content\{[^}]*--pp-dash-chart-min:17\.5rem;--pp-dash-wrap3:0;--pp-dash-wrap2:0;container:pp-dash\/inline-size;/, 'flags default to one row; .pp-content is the size container');
+  assert.match(base, /\.pp-content\{[^}]*--pp-dash-chart-min:17\.5rem;--pp-dash-rail-min:26rem;--pp-dash-wrap3:0;--pp-dash-wrap2:0;--pp-dash-stack:0;container:pp-dash\/inline-size;/, 'flags default to one row beside the rail; .pp-content is the size container');
   assert.match(base, /\.pp-dash-card\{[^}]*padding:var\(--pp-space-4\);border:max\(1px,var\(--pp-border-width\)\) solid/, 'the formula uses the card box');
-  const supports = /@supports \(z-index:sign\(1\)\) and \(width:1cqi\)\{\n(\S+ \.pp-content)\{--pp-dash-wrap3:([^;]+);--pp-dash-wrap2:([^}]+)\}\n\}/.exec(base);
+  const supports = /@supports \(z-index:sign\(1\)\) and \(width:1cqi\)\{\n(\S+ \.pp-content)\{--pp-dash-wrap3:([^;]+);--pp-dash-wrap2:([^;]+);--pp-dash-stack:([^}]+)\}\n\}/.exec(base);
   assert.ok(supports, 'the wrap flags are computed only where sign() and cq units exist');
   assert.equal(supports[1], `${SCOPE} .pp-content`);
   // Evaluate the CSS math with sample tokens: px numbers, rem = 16px, cqi = 1% of the content width.
   const evalFlag = (expr, { content, gap, pad, edge }) => {
     const js = expr
-      .replaceAll('var(--pp-dash-chart-min)', '280').replaceAll('var(--pp-space-4)', String(pad))
+      .replaceAll('var(--pp-dash-chart-min)', '280').replaceAll('var(--pp-dash-rail-min)', '416').replaceAll('var(--pp-space-4)', String(pad))
       .replaceAll('max(1px,var(--pp-border-width))', `Math.max(1, ${edge})`).replaceAll('var(--pp-dash-gap)', String(gap))
       .replaceAll('100cqi', String(content)).replace(/\bsign\(/g, 'Math.sign(').replace(/(^|[^.\w])max\(/g, '$1Math.max(');
     assert.match(js.replace(/Math\.(?:max|sign)\(/g, '('), /^[\d\s.+\-*(),]+$/, `flag formula only uses the documented tokens: ${expr}`);
@@ -768,6 +813,8 @@ test('chart rows keep every chart figure at least 17.5rem wide and wrap without 
     const wrap2 = evalFlag(supports[3], tokens);
     assert.equal(wrap3, figure(3, tokens) < 280 ? 1 : 0, `three across at ${content}px (gap ${gap}, pad ${pad}, edge ${edge})`);
     assert.equal(wrap2, figure(2, tokens) < 280 ? 1 : 0, `two across at ${content}px (gap ${gap}, pad ${pad}, edge ${edge})`);
+    // The rail is four of twelve columns: (content - 11 gaps) / 3 + 3 gaps, stacked below 26rem.
+    assert.equal(evalFlag(supports[4], tokens), (content - 11 * gap) / 3 + 3 * gap < 416 ? 1 : 0, `rail width at ${content}px (gap ${gap})`);
     samples += 1;
   }
   assert.ok(samples > 10000);
@@ -788,10 +835,11 @@ test('chart rows keep every chart figure at least 17.5rem wide and wrap without 
   for (const { layout, variant, ids } of variants.values()) {
     const rules = rulesFor(layout, variant);
     const funnel = ids.includes('funnel');
-    for (const flags of STATES) {
+    for (const flags of STATES.flatMap((state) => [{ ...state, stack: 0 }, { ...state, stack: 1 }])) {
       const charts = ids.filter((id) => CHART_REGIONS.includes(id)).map((id) => ({ id, span: spanOf(rules, id, { funnel, ...flags }) }));
       for (const { id, span } of charts) {
         assert.ok([4, 6, 8, 12].includes(span), `${layout}/${variant}/${id}: span ${span}`);
+        if (span === 8) assert.equal(flags.stack, 0, `${layout}/${variant}/${id}: eight columns only beside a rail`);
         if (span === 4) assert.equal(flags.wrap3, 0, `${layout}/${variant}/${id}: a third of a row only while three charts fit`);
         if (span === 6) assert.equal(flags.wrap2, 0, `${layout}/${variant}/${id}: half a row only while two charts fit`);
       }
@@ -855,4 +903,172 @@ test('wording: actions name the work, status text is not carried by tone alone a
       if (/score|index/i.test(kpi.unit)) assert.equal(kpi.change, 'points', `${type}/${kpi.title}: a score changes by points`);
     }
   }
+});
+
+test('UX-P4-01: every state panel names its dashboard, period or access and offers one next step', () => {
+  const catalog = library.loadCatalogV2();
+  const generic = new Set(Object.values(library.PREVIEW_LABELS));
+  const NEXT = { empty: true, 'no-results': true, 'permission-denied': true, error: true, loading: false };
+  for (const t of fragment.templates) {
+    const variants = screens.filter((s) => s.template.id === t.id);
+    const filterable = variants.every((s) => (s.regions.filters?.filters ?? []).length > 0 || s.regions.filters?.search !== undefined);
+    assert.equal(t.states.includes('no-results'), filterable, `${t.id}: no-results only with a search or filters`);
+  }
+  for (const s of screens) {
+    assert.ok(s.screen.labels, `${s.screen.id}: per-screen state copy`);
+    for (const state of s.template.states.filter((x) => Object.hasOwn(NEXT, x))) {
+      const html = renderDesignDocument(designForScreen(s.screen, { catalog, state: { base: state, modifiers: [] } }), { catalog });
+      const panel = new RegExp(`<section class="pp-state-panel" data-state-panel="${state}" role="status">(.*?)</section>`, 's').exec(html)?.[1];
+      assert.ok(panel, `${s.screen.id}/${state}: a state panel`);
+      const title = /<h2>([^<]+)<\/h2>/.exec(panel)?.[1];
+      const text = /<p>([^<]+)<\/p>/.exec(panel)?.[1];
+      const action = /<button[^>]*>([^<]+)<\/button>/.exec(panel)?.[1];
+      assert.ok(title && text, `${s.screen.id}/${state}: title and text`);
+      for (const value of [title, text]) assert.ok(!generic.has(value.replaceAll('&#39;', "'")), `${s.screen.id}/${state}: no generic preview copy (${value})`);
+      assert.equal(Boolean(action), NEXT[state], `${s.screen.id}/${state}: ${NEXT[state] ? 'one next step' : 'no action while loading'}`);
+      const key = state.replaceAll('-', '_');
+      assert.equal(title, escapeText(s.screen.labels[`state_${key}_title`]), `${s.screen.id}/${state}: the screen names its own state`);
+    }
+    const noResults = `${s.screen.labels.state_no_results_title} ${s.screen.labels.state_no_results}`;
+    assert.equal(/search/i.test(noResults), s.regions.filters?.search !== undefined, `${s.screen.id}: no-results mentions search only where the page has one`);
+    assert.match(s.screen.labels.state_no_results, /filter/, `${s.screen.id}: no-results names the filter`);
+    assert.equal(s.screen.labels.state_no_results_action, 'Clear filters');
+    assert.equal(s.screen.labels.state_permission_denied_action, 'Request access');
+    assert.match(s.screen.labels.state_permission_denied, /^.+ (?:is|are) limited to .+\. Ask .+ for access\.$/, `${s.screen.id}: denied names who has access and who grants it`);
+  }
+  for (const key of ['state_loading_title', 'state_empty_title', 'state_no_results_title', 'state_error_title', 'state_permission_denied_title', 'state_empty_action', 'state_no_results_action', 'state_permission_denied_action']) {
+    assert.ok(typeof fragment.labels[key] === 'string' && fragment.labels[key].length > 0, `profile default ${key}`);
+  }
+});
+
+test('UX-P4-06/17/18: narrative counts, stale banners and chart notes agree with what the screen shows', () => {
+  for (const s of screens) {
+    const { header, kpis, insight, attention } = s.regions;
+    // A count of decisions in the narrative is the number of items in the decisions list.
+    for (const point of insight?.points ?? []) {
+      const decisions = /^(\d+) decisions$/.exec(point.value);
+      if (decisions) assert.equal(Number(decisions[1]), attention.items.length, `${s.screen.id}: narrative decisions = attention items`);
+    }
+    // A stale banner on a closed period names the figures of that period it affects.
+    const updated = header.freshness.updated.date.slice(0, 10);
+    const closed = s.regions.filters.period.to.date < updated;
+    const token = kpis.kpis[0].period.split(/[\s,]/)[0].toLowerCase();
+    if (closed) assert.ok(header.freshness.stale.toLowerCase().includes(token), `${s.screen.id}: stale copy names the ${token} figures it affects`);
+    // A chart note only compares with what the chart draws.
+    for (const id of CHART_REGIONS) {
+      const region = s.regions[id];
+      if (!region?.note) continue;
+      const names = region.chart.series.map((x) => x.name.toLowerCase()).join(' ');
+      if (/last saturday|same hour|last week|last year/i.test(region.note)) assert.match(names, /last|sat/, `${s.screen.id}/${id}: the note's comparison is drawn`);
+      if (/target|plan|quota/i.test(region.note)) assert.ok(region.chart.target !== undefined || region.chart.baseline !== undefined, `${s.screen.id}/${id}: the note's target is drawn`);
+    }
+  }
+  const ops = screens.find((s) => s.screen.id === 'operations-standard').regions.trend;
+  assert.doesNotMatch(ops.note, /Saturday/);
+  assert.ok(ops.chart.series[0].values.slice(1, 6).every((v) => v >= ops.chart.target) && ops.chart.series[0].values[6] === ops.chart.target - 2, 'the operations note matches the plotted hours');
+});
+
+test('F5/F7: KPI track math keeps tiles at least 9.5rem wide, the tablet cap keeps a single KPI whole, and short plots are centred', () => {
+  const css = DASHBOARD_STYLES;
+  const base = css.slice(0, css.indexOf('@container'));
+  const grid = /\.pp-dash-kpi-grid\{--pp-dash-kpi-gap:var\(--pp-space-4\);display:grid;grid-template-columns:repeat\(auto-fill,minmax\((.+?),1fr\)\);gap:var\(--pp-dash-kpi-gap\)\}/.exec(base);
+  assert.ok(grid, 'the KPI grid uses one auto-fill track formula');
+  const counts = Object.fromEntries([...base.matchAll(/\.pp-dash-kpi-grid\[data-count="(\d)"\](?:,\.pp-dash-kpi-grid\[data-count="(\d)"\])?\{([^}]*)\}/g)]
+    .flatMap(([, a, b, body]) => [a, b].filter(Boolean).map((n) => [n, body])));
+  const vars = (count, extra) => {
+    const body = counts[count] ?? '';
+    return { cols: Number(/--pp-dash-kpi-cols:(\d)/.exec(body)?.[1] ?? 4), wrap: Number(/--pp-dash-kpi-wrap:(\d)/.exec(body)?.[1] ?? 2), max: 6, ...extra };
+  };
+  const track = (width, gap, v) => {
+    const js = grid[1]
+      .replaceAll('var(--pp-dash-kpi-cols,4)', String(v.cols)).replaceAll('var(--pp-dash-kpi-wrap,2)', String(v.wrap)).replaceAll('var(--pp-dash-kpi-max,6)', String(v.max))
+      .replaceAll('var(--pp-dash-kpi-gap)', String(gap)).replaceAll('var(--pp-dash-kpi-min,9.5rem)', '152').replaceAll('100%', String(width))
+      .replace(/(\d)px/g, '$1').replace(/\bcalc\(/g, '(').replace(/\bmax\(/g, 'Math.max(').replace(/\bmin\(/g, 'Math.min(');
+    assert.match(js.replace(/Math\.(?:max|min)\(/g, '('), /^[\d\s.+\-*/(),]+$/, `KPI track uses only the documented variables: ${grid[1]}`);
+    return Function(`"use strict"; return (${js});`)();
+  };
+  // auto-fill repeats the minimum track while it fits: columns = floor((width + gap) / (track + gap)).
+  const columns = (width, gap, v) => Math.max(1, Math.floor((width + gap) / (track(width, gap, v) + gap)));
+  let samples = 0;
+  for (const count of ['1', '2', '3', '4', '5', '6']) for (const gap of [12, 16]) for (let width = 320; width <= 1400; width += 3) {
+    const v = vars(count);
+    const n = Math.min(v.cols, v.max);
+    const fits = (width - (n - 1) * gap) / n >= 152;
+    const expected = fits ? n : Math.min(v.wrap, v.max);
+    assert.equal(columns(width, gap, v), expected, `count ${count} at ${width}px (gap ${gap})`);
+    const tile = (width - (expected - 1) * gap) / expected;
+    if (expected > 1) assert.ok(tile >= 152 || !fits, `count ${count} at ${width}px: tiles stay at least 9.5rem when a row fits`);
+    samples += 1;
+  }
+  assert.ok(samples > 2000);
+  // The tablet query caps the count instead of overriding it.
+  const tablet = /@container pattern \(max-width:56\.25rem\)\{([\s\S]*?)\n\}/.exec(css)[1];
+  assert.match(tablet, /\.pp-dash-kpi-grid\{--pp-dash-kpi-max:2\}/);
+  assert.doesNotMatch(tablet, /--pp-dash-kpi-cols/);
+  assert.equal(columns(700, 16, vars('1', { max: 2 })), 1, 'a single KPI keeps the whole row on tablets');
+  assert.equal(columns(700, 16, vars('4', { max: 2 })), 2, 'four KPIs are two by two on tablets');
+  assert.equal(columns(700, 16, vars('3', { max: 2 })), 2);
+  // Funnel and donut plots are centred in a card stretched by a taller neighbour.
+  assert.match(base, /\.pp-dash-chart-card \.pp-chart:is\(\[data-chart-type="donut"\],\[data-chart-type="funnel"\]\)\{grid-template-rows:auto minmax\(0,1fr\)\}/);
+  assert.match(base, /\.pp-dash-chart-card \.pp-chart\[data-chart-type="funnel"\]>\.pp-chart-svg\{align-self:center\}/);
+  assert.match(base, /\.pp-dash-chart-card \.pp-chart-split\{align-content:center\}/);
+});
+
+test('VIS-13/11 and UX-R-01: a rail shows whole items, says how many it shows and leads to the full list', () => {
+  for (const { type, regions, html } of rendered) {
+    const count = regions.attention.items.length;
+    const shown = count > 3 ? `<p class="pp-dash-attention-shown">Showing 3 of ${count}</p>` : '';
+    assert.ok(html.attention.endsWith(`</ol><div class="pp-dash-attention-more">${shown}<button type="button" class="pp-btn" data-kind="ghost">View all ${count}</button></div></div>`), `${type}: the list ends with the shown count and View all ${count}`);
+    const marks = [...html.attention.matchAll(/<li class="pp-dash-attention-item" data-severity="[a-z]+"( data-rail="extra")?>/g)].map((m) => Boolean(m[1]));
+    assert.deepEqual(marks, regions.attention.items.map((_, i) => i >= 3), `${type}: items after the third are marked for the rail`);
+  }
+  // The count covers valid items; a note on an invalid item is never hidden.
+  const block = blocks.get('blk-dash-attention');
+  const item = (title) => ({ severity: 'watch', title, reason: 'Reason text.', action: { label: 'Act now' } });
+  const out = DASHBOARD_BLOCKS[block.id](block, { items: [item('One'), { severity: 'odd', title: 'Bad' }, item('Two'), item('Three'), { title: '' }, item('Four')] }, ctxFor('a'));
+  assert.ok(out.includes('<p class="pp-dash-attention-shown">Showing 3 of 4</p>'), 'invalid entries do not count');
+  assert.equal((out.match(/data-rail="extra"/g) ?? []).length, 1, 'only the fourth valid item is extra');
+  assert.match(out, /data-rail="extra">(?:(?!<li).)*Four/);
+  assert.doesNotMatch(out, /pp-dash-attention-invalid"[^>]*data-rail/, 'notes on invalid items always show');
+  const three = DASHBOARD_BLOCKS[block.id](block, { items: [item('One'), item('Two'), item('Three')] }, ctxFor('a'));
+  assert.doesNotMatch(three, /data-rail|pp-dash-attention-shown/, 'three items need no count');
+});
+
+test('VIS-R-05 and VIS-06: item checkboxes and drill links have 24px hit areas, 44px on phones', () => {
+  for (const { type, html } of rendered) {
+    const boxes = [...html.attention.matchAll(/<label class="pp-select-hit pp-dash-attention-select" data-when-modifier="bulk-select"><input type="checkbox" aria-label="Select ([^"]+)"(?: checked)?><\/label>/g)].map((m) => m[1]);
+    const titles = [...html.attention.matchAll(/<p class="pp-dash-attention-title"><span class="pp-tag"[^>]*>[\s\S]*?<\/span><span>([^<]+)<\/span><\/p>/g)].map((m) => m[1]);
+    assert.ok(boxes.length > 0 && boxes.length === titles.length, `${type}: every item checkbox sits in its hit-area label`);
+    assert.deepEqual(boxes, titles, `${type}: each checkbox names the item it selects`);
+    assert.doesNotMatch(html.attention, /<span class="pp-dash-attention-select"/, `${type}: no bare checkbox`);
+  }
+  const base = DASHBOARD_STYLES.slice(0, DASHBOARD_STYLES.indexOf('@container'));
+  assert.match(base, /\n\.pp-dash-attention-select\{flex:none;min-inline-size:1\.5rem;min-block-size:1\.5rem\}/, '24px hit area everywhere');
+  const phone = /@container pattern \(max-width:43\.75rem\)\{([\s\S]*?)\n\}/.exec(DASHBOARD_STYLES)[1];
+  assert.ok(phone.includes(`${SCOPE} .pp-dash-attention-select{min-inline-size:2.75rem;min-block-size:2.75rem;margin:-0.625rem}`), '44px on phones, laid out as 24px');
+  assert.ok(phone.includes(`${SCOPE} .pp-dash-table :is(.pp-drill,.pp-sort){display:inline-flex;align-items:center;min-block-size:2.75rem;min-inline-size:2.75rem}`), 'drill links and sort buttons are 44px on phones');
+});
+
+test('UX-R-03: a table that declares an active sort lists its rows in that order', () => {
+  let tables = 0;
+  for (const { type, regions, html } of rendered) {
+    const spec = regions.table?.table;
+    if (!spec?.sortable?.active) continue;
+    tables += 1;
+    const index = spec.columns.findIndex((c) => c.id === spec.sortable.active);
+    const values = spec.rows.map((row) => Number(String(row[index] !== null && typeof row[index] === 'object' ? row[index].text : row[index]).replace(/,/g, '')));
+    assert.ok(values.every(Number.isFinite), `${type}: the sorted column is numeric`);
+    const sign = spec.sortable.direction === 'descending' ? -1 : 1;
+    values.forEach((v, i) => assert.ok(i === 0 || sign * (v - values[i - 1]) >= 0, `${type}: ${spec.sortable.active} ${spec.sortable.direction} at row ${i + 1}: ${values.join(' | ')}`));
+    assert.match(html.table, new RegExp(`aria-sort="${spec.sortable.direction}"`), `${type}: the header states the same direction`);
+  }
+  assert.ok(tables >= 5, 'the sorted tables are checked');
+});
+
+test('F6: dashboards.md documents the 390 px viewport floor and the 17.5rem chart minimum', () => {
+  const doc = read('_refs/design/uiux/dashboards.md').replace(/\s+/g, ' ');
+  assert.match(doc, /at least 17\.5rem \(280 px\) wide/);
+  assert.match(doc, /390 px is the dashboard viewport floor/);
+  assert.match(doc, /narrower than 26rem, its items would outgrow those rows/, 'the rail minimum');
+  assert.match(doc, /A rail never scrolls or cuts an item: it shows the first three items, says how many it shows \("Showing 3 of 5"\)/, 'UX-R-01');
 });

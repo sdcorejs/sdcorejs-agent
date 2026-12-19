@@ -56,7 +56,7 @@
           },
           "header": {
             "breadcrumb": [
-              "Purchasing",
+              "Finance operations",
               "Approvals"
             ],
             "title": "Requisition approvals",
@@ -96,9 +96,19 @@
               },
               {
                 "label": "Reject selected",
-                "kind": "secondary"
+                "kind": "danger",
+                "confirm": {
+                  "text": "Rejects PR-2294 and PR-2297, 10,115.40 USD in total. Each requester gets your comment and can submit again.",
+                  "action": "Reject 2 requisitions",
+                  "cancel": "Keep them"
+                }
               }
             ],
+            "bulk_total": "Total 10,115.40 USD",
+            "bulk_comment": {
+              "label": "Comment to requesters",
+              "hint": "Required to reject. Sent to each requester with the decision."
+            },
             "items": [
               {
                 "code": "PR-2291",
@@ -319,8 +329,8 @@
                   "id": "decision",
                   "label": "Decision",
                   "type": "radio",
-                  "value": "Request changes",
                   "required": true,
+                  "submitted": "Approve",
                   "options": [
                     {
                       "label": "Approve"
@@ -350,7 +360,7 @@
             ],
             "saving": "Submitting decision…",
             "policy": "Requisitions over 10,000 USD also need the plant director after you.",
-            "read_only_note": "View only. The finance controller approves requisitions at this step.",
+            "read_only_note": "View only. Cost center owners approve requisitions at this step.",
             "conflict": {
               "message": "Tomas Iglesias edited the requisition at 09:58, after you opened it.",
               "fields": [
@@ -374,6 +384,11 @@
             }
           }
         }
+      },
+      "labels": {
+        "state_empty_title": "No requisitions waiting for you",
+        "state_empty": "Requisitions that need your approval appear here as soon as they are submitted.",
+        "state_permission_denied": "Requisition approval is limited to approver roles. Ask a security administrator to add you to an approver role."
       }
     },
     {
@@ -429,7 +444,7 @@
           },
           "header": {
             "breadcrumb": [
-              "Purchasing",
+              "Finance operations",
               "Purchase orders",
               "PO-7776"
             ],
@@ -442,7 +457,8 @@
             "actions": [
               {
                 "label": "Download PO",
-                "kind": "secondary"
+                "kind": "secondary",
+                "needs_data": true
               }
             ],
             "updated": "Last synced 09:40, 22 minutes ago."
@@ -623,6 +639,9 @@
             ]
           }
         }
+      },
+      "labels": {
+        "state_permission_denied": "Purchase order tracking is limited to purchasing staff. Ask your purchasing lead for access."
       }
     },
     {
@@ -678,7 +697,7 @@
           },
           "header": {
             "breadcrumb": [
-              "Finance",
+              "Finance operations",
               "Month-end close"
             ],
             "title": "December close",
@@ -870,6 +889,13 @@
             ]
           }
         }
+      },
+      "labels": {
+        "state_empty_title": "No close tasks for this period",
+        "state_empty": "Add the close checklist tasks for December to start tracking them.",
+        "state_empty_action": "Add task",
+        "state_no_results": "No close tasks match this search and the selected filters.",
+        "state_permission_denied": "The close board is limited to the finance team. Ask the chief financial officer for access."
       }
     },
     {
@@ -925,16 +951,17 @@
           },
           "header": {
             "breadcrumb": [
-              "Purchasing",
-              "Vendors",
-              "Audit history"
+              "Finance operations",
+              "Audit history",
+              "Vendors"
             ],
             "title": "Vendor change history",
             "context": "Vendor master changes in the last 30 days",
             "actions": [
               {
                 "label": "Export CSV",
-                "kind": "secondary"
+                "kind": "secondary",
+                "needs_data": true
               }
             ],
             "updated": "Last synced 09:40, 22 minutes ago."
@@ -1124,6 +1151,11 @@
             "note": "Payments to this vendor stay on hold until a second reviewer confirms the change by calling a known contact."
           }
         }
+      },
+      "labels": {
+        "state_empty_title": "No vendor changes recorded",
+        "state_empty": "Changes to vendor records appear here with who made them and when.",
+        "state_permission_denied": "Vendor audit history is limited to finance and audit roles. Ask a security administrator for access."
       }
     },
     {
@@ -1179,7 +1211,7 @@
           },
           "header": {
             "breadcrumb": [
-              "Settings",
+              "Finance operations",
               "Roles and access",
               "Finance approver"
             ],
@@ -1188,12 +1220,13 @@
               "text": "Active",
               "tone": "success"
             },
-            "context": "3 members · Last changed 2 Dec 2026 by Priya Raman",
+            "context": "2 members · Last changed 2 Dec 2026 by Priya Raman",
             "actions": [
               {
                 "label": "Duplicate role",
                 "kind": "secondary",
-                "restricted": true
+                "restricted": true,
+                "needs_data": true
               }
             ],
             "updated": "Last synced 09:40, 22 minutes ago."
@@ -1282,6 +1315,7 @@
                   "label": "Reason for change",
                   "type": "textarea",
                   "required": true,
+                  "submitted": "Adds the bank detail review agreed with internal audit on 1 Dec.",
                   "hint": "Saved to the audit history with your name.",
                   "error": "Add a reason. Every access change is audited."
                 }
@@ -1317,14 +1351,20 @@
                 },
                 {
                   "label": "Discard my changes",
-                  "kind": "secondary"
+                  "kind": "danger",
+                  "confirm": {
+                    "text": "Your approval limit of 10,000 USD is lost. The role reloads with Jonas Weber's version.",
+                    "action": "Discard my changes",
+                    "cancel": "Keep my changes"
+                  }
                 }
               ]
             }
           },
           "members": {
             "title": "Members",
-            "summary": "3 people",
+            "summary": "2 people",
+            "consequence": "Removing a member ends their Finance approver rights at their next sign-in. Each removal asks you to confirm and is saved to the audit history.",
             "actions": [
               {
                 "label": "Add members",
@@ -1359,21 +1399,17 @@
                   "Jonas Weber",
                   "Accounts payable",
                   "Jun 2025"
-                ],
-                [
-                  "Martin Kowalski",
-                  "Plant management",
-                  "Jan 2026"
                 ]
               ],
               "row_actions": [
                 {
-                  "label": "Remove"
+                  "label": "Remove",
+                  "kind": "danger"
                 }
               ],
               "selectable": {
                 "selected": [
-                  2
+                  1
                 ],
                 "bulk_actions": [
                   {
@@ -1385,91 +1421,284 @@
             }
           }
         }
+      },
+      "labels": {
+        "state_permission_denied": "Roles and access are managed by security administrators. Ask a security administrator for access."
       }
     },
     {
       "id": "erp-requisition-form",
-      "template": "op-form",
+      "template": "op-record-form",
       "variant": "sections",
       "content": {
-        "pattern": {
-          "brand": "Halvorsen",
-          "title": "Requisition PR-2308",
-          "subtitle": "Draft · Forklift battery replacement for Warehouse B",
-          "primary_action": "Submit for approval",
-          "navigation": [
-            "Approvals",
-            "Purchase orders",
-            "Vendors",
-            "Audit history"
-          ],
-          "navigation_icons": [
-            "inbox",
-            "files",
-            "people",
-            "reports"
-          ],
-          "navigation_current": 0,
-          "fields": [
-            "Requisition",
-            "Title",
-            "Requester",
-            "Cost center",
-            "Supplier",
-            "Needed by"
-          ],
-          "columns": [
-            "Requisition",
-            "Title",
-            "Requester",
-            "Cost center",
-            "Supplier",
-            "Needed by"
-          ],
-          "column_roles": [
-            "id",
-            "text",
-            "person",
-            "text",
-            "text",
-            "date"
-          ],
-          "rows": [
-            [
-              "PR-2308",
-              "Forklift battery replacement",
-              "Oskar Brandt",
-              "CC-420 Warehouse operations",
-              "Voltline Industrial Power",
-              "15 Jan 2027"
+        "regions": {
+          "appbar": {
+            "brand": "Halvorsen",
+            "workspace": "Finance operations",
+            "search_scope": "Search requisitions, orders and vendors",
+            "alerts": "3",
+            "user": "Priya Raman",
+            "role": "Finance controller"
+          },
+          "nav": {
+            "title": "Finance operations",
+            "items": [
+              {
+                "label": "Approvals",
+                "icon": "inbox",
+                "count": "4"
+              },
+              {
+                "label": "Purchase orders",
+                "icon": "files",
+                "active": true
+              },
+              {
+                "label": "Month-end close",
+                "icon": "board"
+              },
+              {
+                "label": "Vendors",
+                "icon": "people"
+              },
+              {
+                "label": "Audit history",
+                "icon": "history"
+              },
+              {
+                "label": "Roles and access",
+                "icon": "shield"
+              }
+            ],
+            "secondary": [
+              {
+                "label": "Settings",
+                "icon": "settings"
+              }
             ]
-          ],
-          "sections": [
-            {
-              "title": "Request details"
+          },
+          "header": {
+            "breadcrumb": [
+              "Finance operations",
+              "Purchase orders",
+              "Requisitions",
+              "PR-2308"
+            ],
+            "title": "PR-2308 Forklift battery replacement",
+            "status": {
+              "text": "Draft",
+              "tone": "neutral"
             },
-            {
-              "title": "Sourcing",
-              "body": "Quotes over 5,000 USD need two suppliers."
+            "context": "Warehouse B · Requested by Oskar Brandt · Estimated 7,450.00 USD",
+            "actions": [
+              {
+                "label": "Discard draft",
+                "kind": "danger",
+                "restricted": true,
+                "needs_data": true,
+                "confirm": {
+                  "text": "Deletes draft PR-2308 and its 2 lines. This cannot be undone.",
+                  "action": "Discard PR-2308",
+                  "cancel": "Keep draft"
+                }
+              }
+            ],
+            "updated": "Last synced 09:40, 22 minutes ago."
+          },
+          "form": {
+            "title": "Request details",
+            "subtitle": "Fields marked * are required.",
+            "form": {
+              "fields": [
+                {
+                  "id": "title",
+                  "label": "Title",
+                  "type": "text",
+                  "value": "Forklift battery replacement",
+                  "required": true
+                },
+                {
+                  "id": "cost-center",
+                  "label": "Cost center",
+                  "type": "select",
+                  "value": "CC-420 Warehouse",
+                  "required": true,
+                  "hint": "Warehouse operations, owned by Mei Tanaka.",
+                  "options": [
+                    "CC-410 Inbound",
+                    "CC-420 Warehouse",
+                    "CC-430 Fleet"
+                  ]
+                },
+                {
+                  "id": "supplier",
+                  "label": "Supplier",
+                  "type": "select",
+                  "value": "Voltline Industrial Power",
+                  "required": true,
+                  "options": [
+                    "Voltline Industrial Power",
+                    "Ostmark Batteries",
+                    "Nordvik Hydraulics"
+                  ]
+                },
+                {
+                  "id": "second-quote",
+                  "label": "Second quote",
+                  "type": "text",
+                  "required": true,
+                  "submitted": "Ostmark Batteries, 7,390.00 USD",
+                  "hint": "Quotes over 5,000 USD need two suppliers. Name the second supplier and its amount.",
+                  "error": "Add the second quote. This request is over 5,000 USD."
+                },
+                {
+                  "id": "needed-by",
+                  "label": "Needed by",
+                  "type": "date",
+                  "value": "15 Jan 2027",
+                  "required": true
+                },
+                {
+                  "id": "justification",
+                  "label": "Justification",
+                  "type": "textarea",
+                  "value": "The battery on forklift FL-07 no longer holds a full shift charge.",
+                  "required": true
+                }
+              ]
+            },
+            "actions": [
+              {
+                "label": "Submit for approval",
+                "kind": "primary"
+              },
+              {
+                "label": "Save draft",
+                "kind": "secondary"
+              }
+            ],
+            "saving": "Submitting requisition…",
+            "policy": "Submitting sends the requisition to the cost center owner, then to a finance approver because the total is over 5,000 USD.",
+            "read_only_note": "View only. Oskar Brandt and purchasing staff can change this draft.",
+            "conflict": {
+              "message": "Mei Tanaka changed this draft at 10:05 while you were editing.",
+              "fields": [
+                {
+                  "label": "Needed by",
+                  "yours": "15 Jan 2027",
+                  "current": "8 Jan 2027"
+                }
+              ],
+              "actions": [
+                {
+                  "label": "Review their changes",
+                  "kind": "primary"
+                },
+                {
+                  "label": "Discard my changes",
+                  "kind": "danger",
+                  "confirm": {
+                    "text": "Your Needed by date of 15 Jan 2027 is lost. The draft reloads with Mei Tanaka's version.",
+                    "action": "Discard my changes",
+                    "cancel": "Keep my changes"
+                  }
+                }
+              ]
             }
-          ],
-          "tabs": [
-            "Details",
-            "Lines",
-            "Approvals"
-          ],
-          "steps": [
-            "Details",
-            "Lines",
-            "Review"
-          ],
-          "metrics": [
-            {
-              "label": "Estimated total",
-              "value": "7,450 USD"
+          },
+          "lines": {
+            "title": "Lines",
+            "summary": "Estimated total 7,450.00 USD",
+            "actions": [
+              {
+                "label": "Add line",
+                "kind": "secondary"
+              }
+            ],
+            "table": {
+              "caption": "Requisition lines",
+              "columns": [
+                {
+                  "id": "item",
+                  "label": "Item",
+                  "role": "id"
+                },
+                {
+                  "id": "description",
+                  "label": "Description"
+                },
+                {
+                  "id": "qty",
+                  "label": "Qty",
+                  "role": "number"
+                },
+                {
+                  "id": "price",
+                  "label": "Unit price (USD)",
+                  "role": "number"
+                },
+                {
+                  "id": "amount",
+                  "label": "Amount (USD)",
+                  "role": "number"
+                }
+              ],
+              "rows": [
+                [
+                  "BAT-480",
+                  "Traction battery, 48 V 625 Ah, for forklift FL-07",
+                  "1",
+                  "6,980.00",
+                  "6,980.00"
+                ],
+                [
+                  "CHG-220",
+                  "Charger cable set, 2 m",
+                  "2",
+                  "235.00",
+                  "470.00"
+                ]
+              ],
+              "row_actions": [
+                {
+                  "label": "Edit"
+                }
+              ]
             }
-          ]
+          },
+          "route": {
+            "title": "Approval route",
+            "progress": "Step 1 of 4",
+            "stages": [
+              {
+                "name": "Draft",
+                "status": "current",
+                "owner": "Oskar Brandt",
+                "note": "Submit once the second quote is added."
+              },
+              {
+                "name": "Cost center owner",
+                "status": "upcoming",
+                "owner": "Mei Tanaka"
+              },
+              {
+                "name": "Finance approver",
+                "status": "upcoming",
+                "owner": "Priya Raman or Jonas Weber",
+                "note": "Needed above 5,000 USD."
+              },
+              {
+                "name": "Purchase order",
+                "status": "upcoming",
+                "owner": "Elena Petrova"
+              }
+            ],
+            "sla": "Each approver has 2 working days before the request escalates."
+          }
         }
+      },
+      "labels": {
+        "state_permission_denied": "Requisitions are limited to requesters and purchasing staff. Ask your purchasing lead for access."
       }
     }
   ]

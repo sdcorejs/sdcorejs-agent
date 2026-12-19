@@ -19,7 +19,7 @@
             "lead": "Fieldwork is 28 designers and engineers in Lisbon and Toronto. We partner with founders and product teams from the first prototype to the tenth release.",
             "primary": "Start a project",
             "secondary": "See our work",
-            "media": { "kind": "abstract", "tone": "accent", "alt": "Collage of interface fragments from recent Fieldwork projects: a booking card, a chart and a mobile screen" }
+            "media": { "kind": "phone", "tone": "accent", "alt": "A class booking app Fieldwork designed and built, showing the next class, three upcoming sessions and a book button" }
           },
           "logos": {
             "title": "Selected clients",
@@ -83,11 +83,11 @@
             ],
             "form": {
               "fields": [
-                { "id": "name", "label": "Your name", "type": "text", "required": true, "autocomplete": "name", "width": "half" },
+                { "id": "name", "label": "Your name", "type": "text", "required": true, "autocomplete": "name", "width": "half", "error": "Enter your name so we know who to reply to." },
                 { "id": "email", "label": "Email", "type": "email", "required": true, "autocomplete": "email", "width": "half", "error": "Enter an email address so we can reply." },
                 { "id": "company", "label": "Company", "type": "text", "autocomplete": "organization", "width": "half" },
                 { "id": "budget", "label": "Budget", "type": "select", "required": true, "width": "half", "options": ["Under $50k", "$50k to $150k", "$150k to $400k", "More than $400k"], "error": "Choose a budget range so we can suggest the right team." },
-                { "id": "project", "label": "What are you building?", "type": "textarea", "required": true, "help": "A few sentences on the product, your users and your timeline is plenty." }
+                { "id": "project", "label": "What are you building?", "type": "textarea", "required": true, "help": "A few sentences on the product, your users and your timeline is plenty.", "error": "Tell us a little about the project so we can suggest the right team." }
               ],
               "submit": "Start a project",
               "saving": "Sending",

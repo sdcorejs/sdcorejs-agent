@@ -62,7 +62,7 @@
       },
       "header": {
         "breadcrumb": [
-          "Purchasing",
+          "Finance operations",
           "Approvals"
         ],
         "title": "Requisition approvals",
@@ -102,9 +102,19 @@
           },
           {
             "label": "Reject selected",
-            "kind": "secondary"
+            "kind": "danger",
+            "confirm": {
+              "text": "Rejects PR-2294 and PR-2297, 10,115.40 USD in total. Each requester gets your comment and can submit again.",
+              "action": "Reject 2 requisitions",
+              "cancel": "Keep them"
+            }
           }
         ],
+        "bulk_total": "Total 10,115.40 USD",
+        "bulk_comment": {
+          "label": "Comment to requesters",
+          "hint": "Required to reject. Sent to each requester with the decision."
+        },
         "items": [
           {
             "code": "PR-2291",
@@ -325,8 +335,8 @@
               "id": "decision",
               "label": "Decision",
               "type": "radio",
-              "value": "Request changes",
               "required": true,
+              "submitted": "Approve",
               "options": [
                 {
                   "label": "Approve"
@@ -356,7 +366,7 @@
         ],
         "saving": "Submitting decision\u2026",
         "policy": "Requisitions over 10,000 USD also need the plant director after you.",
-        "read_only_note": "View only. The finance controller approves requisitions at this step.",
+        "read_only_note": "View only. Cost center owners approve requisitions at this step.",
         "conflict": {
           "message": "Tomas Iglesias edited the requisition at 09:58, after you opened it.",
           "fields": [
@@ -387,6 +397,10 @@
   },
   "viewport": "desktop",
   "locale": "en",
-  "labels": {},
+  "labels": {
+    "state_empty_title": "No requisitions waiting for you",
+    "state_empty": "Requisitions that need your approval appear here as soon as they are submitted.",
+    "state_permission_denied": "Requisition approval is limited to approver roles. Ask a security administrator to add you to an approver role."
+  },
   "library_revision": "current"
 }

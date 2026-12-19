@@ -87,9 +87,9 @@
             ],
             "form": {
               "fields": [
-                { "id": "name", "label": "Full name", "type": "text", "required": true, "autocomplete": "name", "width": "half" },
+                { "id": "name", "label": "Full name", "type": "text", "required": true, "autocomplete": "name", "width": "half", "error": "Enter your name so our team knows who to contact." },
                 { "id": "email", "label": "Work email", "type": "email", "required": true, "autocomplete": "email", "width": "half", "error": "Enter your work email so we can send the quote." },
-                { "id": "company", "label": "Company", "type": "text", "required": true, "autocomplete": "organization", "width": "half" },
+                { "id": "company", "label": "Company", "type": "text", "required": true, "autocomplete": "organization", "width": "half", "error": "Enter your company name so we can prepare the quote." },
                 { "id": "phone", "label": "Phone", "type": "tel", "autocomplete": "tel", "width": "half", "help": "Optional. Useful if we need to clarify volumes." },
                 { "id": "service", "label": "Service needed", "type": "select", "required": true, "width": "half", "options": ["Contract warehousing", "Road freight", "Temperature-controlled storage", "E-commerce fulfilment", "Customs and documentation"], "error": "Choose the service you are interested in." },
                 { "id": "volume", "label": "Monthly volume", "type": "select", "width": "half", "options": ["50 to 200 pallets", "200 to 1,000 pallets", "1,000 to 5,000 pallets", "More than 5,000 pallets"] },

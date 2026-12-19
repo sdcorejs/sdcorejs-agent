@@ -14,7 +14,22 @@
     "severity_critical": "Critical",
     "severity_warning": "Warning",
     "severity_watch": "Watch",
-    "invalid_content": "Not shown: this content does not fit the block."
+    "invalid_content": "Not shown: this content does not fit the block.",
+    "attention_more": "View all {count}",
+    "attention_shown": "Showing {shown} of {count}",
+    "state_loading_title": "Loading dashboard",
+    "state_loading": "Getting the latest figures for this period.",
+    "state_empty_title": "No figures for this period yet",
+    "state_empty": "Figures appear here once the first records of the period are posted.",
+    "state_empty_action": "Choose another period",
+    "state_no_results_title": "Nothing matches these filters",
+    "state_no_results": "No records in this period match the selected filters.",
+    "state_no_results_action": "Clear filters",
+    "state_error_title": "This dashboard could not be loaded",
+    "state_error": "The reporting service did not respond. Nothing recorded in the source systems is lost.",
+    "state_permission_denied_title": "You do not have access to this dashboard",
+    "state_permission_denied": "Your role does not include these figures. Ask your administrator for access.",
+    "state_permission_denied_action": "Request access"
   },
   "templates": [
     {

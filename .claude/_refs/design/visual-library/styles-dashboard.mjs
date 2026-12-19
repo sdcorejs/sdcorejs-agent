@@ -12,10 +12,15 @@
  * @container blocks come last. Chart cards share their row height; text cards
  * (insight, attention, table) keep their content height, except a rail.
  *
- * A rail never sets row heights: on wide containers the attention rail has
- * `contain:size`, so its rows are sized by the cards beside it; the rail card
- * fills those rows and its list scrolls when it holds more than fits. Below the
- * tablet breakpoint the rail is an ordinary full-width card again.
+ * A rail shows whole items only: the attention rail lists its first three items
+ * (the block marks the rest data-rail="extra") and ends with "Showing 3 of N" and
+ * a way to the full list, so it never scrolls or clips an item. Its card fills the
+ * rows beside it. Below the tablet breakpoint the attention card is an ordinary
+ * full-width card that lists every item.
+ *
+ * Targets: the label around an attention checkbox is its hit area, 1.5rem everywhere and 2.75rem
+ * on phones, where a negative margin keeps its 1.5rem place beside the title while the hit area
+ * grows into the item padding. Table drill links and sort buttons are 2.75rem on phones.
  */
 const P = '.pp-frame[data-profile="dashboard"]';
 const family = (layout, variant) => `:where(.pp-layout[data-layout="${layout}"]${variant ? `[data-variant="${variant}"]` : ''})`;
@@ -49,6 +54,20 @@ const wrapFlag = (cards) => `max(0,sign(${cards} * (var(--pp-dash-chart-min) + 2
 const PAIR = 'calc(6 + 6 * var(--pp-dash-wrap2))';
 const THIRD = 'calc(4 + 2 * var(--pp-dash-wrap3) + 6 * var(--pp-dash-wrap2))';
 const LONE = 'calc(4 + 8 * var(--pp-dash-wrap3))';
+/**
+ * Rail width without a third container query. Three rail items only fit beside the KPI row and
+ * the trend while the four-column rail is at least --pp-dash-rail-min wide (narrower, their text
+ * wraps until they outgrow those rows). --pp-dash-stack is 1 below that width: the rail and the
+ * cards beside it then take full rows in source order (KPIs, attention, trend or table), so the
+ * rail never sets the height of a row it shares and no row is left with an empty band.
+ * Rail width = (100cqi - 11 gaps) / 3 + 3 gaps, so the rail is narrower than the minimum when
+ * 100cqi < 3 * min + 2 gaps.
+ */
+const stackFlag = 'max(0,sign(3 * var(--pp-dash-rail-min) + 2 * var(--pp-dash-gap) - 100cqi))';
+const MAIN = 'calc(8 + 4 * var(--pp-dash-stack))';
+const RAIL_START = 'calc(9 - 8 * var(--pp-dash-stack))';
+const RAIL_SPAN = 'calc(4 + 8 * var(--pp-dash-stack))';
+const RAIL_ROWS = 'calc(2 - var(--pp-dash-stack))';
 
 /**
  * KPI track width without a container query: the grid shows --pp-dash-kpi-cols tiles in one row
@@ -56,8 +75,8 @@ const LONE = 'calc(4 + 8 * var(--pp-dash-wrap3))';
  * tiles per row. A narrow 8-column KPI region at 1024 px therefore reflows to 2 x 2 instead of
  * squeezing four tiles until their captions overflow.
  */
-const KPI_N = 'var(--pp-dash-kpi-cols,4)';
-const KPI_W = 'var(--pp-dash-kpi-wrap,2)';
+const KPI_N = 'min(var(--pp-dash-kpi-cols,4),var(--pp-dash-kpi-max,6))';
+const KPI_W = 'min(var(--pp-dash-kpi-wrap,2),var(--pp-dash-kpi-max,6))';
 const KPI_G = 'var(--pp-dash-kpi-gap)';
 const KPI_MIN = 'var(--pp-dash-kpi-min,9.5rem)';
 const KPI_TRACK = `max(calc((100% - (${KPI_N} - 1) * ${KPI_G}) / ${KPI_N} - 1px),min(calc((100% - (${KPI_W} - 1) * ${KPI_G}) / ${KPI_W} - 1px),calc((${KPI_N} * ${KPI_MIN} + (${KPI_N} - 1) * ${KPI_G} - 100%) * 999)))`;
@@ -65,22 +84,22 @@ const KPI_TRACK = `max(calc((100% - (${KPI_N} - 1) * ${KPI_G}) / ${KPI_N} - 1px)
 export const DASHBOARD_STYLES = `
 ${P}{--pp-dash-line:color-mix(in srgb,var(--pp-border) 45%,transparent)}
 ${P} .pp-layout{grid-template-columns:minmax(0,1fr);align-content:start}
-${P} .pp-content{--pp-dash-gap:var(--pp-space-4);--pp-dash-chart-min:17.5rem;--pp-dash-wrap3:0;--pp-dash-wrap2:0;container:pp-dash/inline-size;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-flow:row dense;align-content:start;gap:var(--pp-dash-gap);width:100%;max-width:var(--pp-dash-max,none);margin-inline:auto;padding:var(--pp-space-6)}
+${P} .pp-content{--pp-dash-gap:var(--pp-space-4);--pp-dash-chart-min:17.5rem;--pp-dash-rail-min:26rem;--pp-dash-wrap3:0;--pp-dash-wrap2:0;--pp-dash-stack:0;container:pp-dash/inline-size;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-flow:row dense;align-content:start;gap:var(--pp-dash-gap);width:100%;max-width:var(--pp-dash-max,none);margin-inline:auto;padding:var(--pp-space-6)}
 ${P}:where([data-density="compact"]) .pp-content{--pp-dash-gap:var(--pp-space-3);padding:var(--pp-space-5)}
 ${P}:where([data-density="spacious"]) .pp-content{--pp-dash-gap:var(--pp-space-5);padding:var(--pp-space-7)}
 ${P} .pp-content>*{grid-column:var(--pp-dash-start,auto)/span var(--pp-dash-span,12);grid-row:span var(--pp-dash-rows,1);min-width:0}
 @supports (z-index:sign(1)) and (width:1cqi){
-${P} .pp-content{--pp-dash-wrap3:${wrapFlag(3)};--pp-dash-wrap2:${wrapFlag(2)}}
+${P} .pp-content{--pp-dash-wrap3:${wrapFlag(3)};--pp-dash-wrap2:${wrapFlag(2)};--pp-dash-stack:${stackFlag}}
 }
 ${P} .pp-content>.pp-state-panel{border:max(1px,var(--pp-border-width)) dashed var(--pp-dash-line);border-radius:var(--pp-radius-lg);background:var(--pp-surface)}
 
-${STANDARD.map(([layout, variant]) => `${inFamily(layout, variant, region('kpis', 'trend'))}{--pp-dash-span:8}
-${inFamily(layout, variant, region('attention'))}{--pp-dash-start:9;--pp-dash-span:4;--pp-dash-rows:2}
+${STANDARD.map(([layout, variant]) => `${inFamily(layout, variant, region('kpis', 'trend'))}{--pp-dash-span:${MAIN}}
+${inFamily(layout, variant, region('attention'))}{--pp-dash-start:${RAIL_START};--pp-dash-span:${RAIL_SPAN};--pp-dash-rows:${RAIL_ROWS}}
 ${inFamily(layout, variant, region('compare', 'dist'))}{--pp-dash-span:${PAIR}}
 ${withFunnel(layout, variant, region('compare', 'dist'))}{--pp-dash-span:${THIRD}}
 ${withFunnel(layout, variant, region('funnel'))}{--pp-dash-span:${LONE}}`).join('\n')}
-${inFamily('dash-grid', 'compact', region('attention'))}{--pp-dash-span:4;--pp-dash-rows:2}
-${inFamily('dash-grid', 'compact', region('table', 'trend'))}{--pp-dash-span:8}
+${inFamily('dash-grid', 'compact', region('attention'))}{--pp-dash-span:${RAIL_SPAN};--pp-dash-rows:${RAIL_ROWS}}
+${inFamily('dash-grid', 'compact', region('table', 'trend'))}{--pp-dash-span:${MAIN}}
 ${inFamily('dash-grid', 'compact', region('compare', 'dist'))}{--pp-dash-span:${PAIR}}
 ${withFunnel('dash-grid', 'compact', region('compare', 'dist'))}{--pp-dash-span:${THIRD}}
 ${withFunnel('dash-grid', 'compact', region('funnel'))}{--pp-dash-span:${LONE}}
@@ -92,9 +111,9 @@ ${inFamily('dash-narrative', 'single-column', region('compare', 'dist'))}{--pp-d
 ${inFamily('dash-monitor', 'compact', region('trend'))}{--pp-dash-span:${LONE}}
 ${inFamily('dash-monitor', 'compact', region('compare', 'dist'))}{--pp-dash-span:${THIRD}}
 ${withFunnel('dash-monitor', 'compact', region('trend', 'compare', 'dist', 'funnel'))}{--pp-dash-span:${PAIR}}
-${RAILS.map(([layout, variant]) => `${rail(layout, variant)}{contain:size}
-${rail(layout, variant)} .pp-dash-attention{height:100%;min-height:0}
-${rail(layout, variant)} .pp-dash-attention-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-inline-end:var(--pp-space-1)}`).join('\n')}
+${RAILS.map(([layout, variant]) => `${rail(layout, variant)} .pp-dash-attention{height:100%}
+${rail(layout, variant)} .pp-dash-attention-item[data-rail="extra"]{display:none}
+${rail(layout, variant)} .pp-dash-attention-shown{display:block}`).join('\n')}
 ${P} ${family('dash-monitor', 'compact')} .pp-dash-attention-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--pp-space-6)}
 ${P} ${family('dash-monitor', 'compact')} .pp-dash-attention-item:nth-child(2){padding-top:var(--pp-space-1);border-top:0}
 
@@ -157,7 +176,7 @@ ${P} :where([data-variant="compact"]) .pp-dash-kpi-grid .pp-kpi{padding:var(--pp
 .pp-dash-attention-item{display:flex;align-items:flex-start;gap:var(--pp-space-3);padding-block:var(--pp-space-3);border-top:max(1px,var(--pp-border-width)) solid var(--pp-dash-line)}
 .pp-dash-attention-item:first-child{padding-top:var(--pp-space-1);border-top:0}
 .pp-dash-attention-item:last-child{padding-bottom:0}
-.pp-dash-attention-select{flex:none;padding-top:var(--pp-space-1)}
+.pp-dash-attention-select{flex:none;min-inline-size:1.5rem;min-block-size:1.5rem}
 .pp-dash-attention-select input{width:1rem;height:1rem;margin:0;accent-color:var(--pp-accent)}
 .pp-dash-attention-body{flex:1 1 auto;min-width:0;display:grid;gap:var(--pp-space-1)}
 .pp-dash-attention-title{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:var(--pp-space-1) var(--pp-space-2);color:var(--pp-text);font-weight:var(--pp-weight-semibold);line-height:var(--pp-lh-tight)}
@@ -172,6 +191,9 @@ ${P} :where([data-variant="compact"]) .pp-dash-kpi-grid .pp-kpi{padding:var(--pp
 .pp-dash-table-actions{justify-content:flex-end}
 .pp-dash-invalid span{color:var(--pp-status-danger-fg);font-family:var(--pp-font-mono);overflow-wrap:anywhere}
 .pp-dash-attention-invalid{padding-block:var(--pp-space-2)}
+.pp-dash-attention-more{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--pp-space-1) var(--pp-space-3);margin-top:auto;padding-top:var(--pp-space-2);border-top:max(1px,var(--pp-border-width)) solid var(--pp-dash-line)}
+.pp-dash-attention-shown{display:none;margin:0;color:var(--pp-muted);font-size:var(--pp-type-2)}
+.pp-dash-attention-more .pp-btn{margin-inline:calc(-1 * var(--pp-space-3))}
 
 .pp-dash-table .pp-table-wrap{border-color:var(--pp-dash-line)}
 .pp-dash-table .pp-data-table thead th{white-space:normal;vertical-align:bottom}
@@ -181,11 +203,12 @@ ${P} :where([data-variant="compact"]) .pp-dash-table .pp-data-table :is(th,td){p
 
 @container pattern (max-width:56.25rem){
 ${P} .pp-content{padding:var(--pp-space-5)}
-${P} :where(.pp-content>*){--pp-dash-start:auto;--pp-dash-span:12;--pp-dash-rows:1;contain:none}
+${P} :where(.pp-content>*){--pp-dash-start:auto;--pp-dash-span:12;--pp-dash-rows:1}
 ${P} .pp-dash-attention{height:auto}
-${P} .pp-dash-attention-list{overflow-y:visible;padding-inline-end:0}
+${P} .pp-dash-attention-item[data-rail="extra"]{display:flex}
+${P} .pp-dash-attention-shown{display:none}
 ${P} :where(.pp-content>:is([data-region="compare"],[data-region="dist"])){--pp-dash-span:${PAIR}}
-${P} .pp-dash-kpi-grid{--pp-dash-kpi-cols:2}
+${P} .pp-dash-kpi-grid{--pp-dash-kpi-max:2}
 ${P} .pp-dash-filters .pp-filters{justify-content:flex-start}
 ${P} .pp-dash-table .pp-data-table :is(th,td){padding-inline:var(--pp-space-2)}
 ${P} ${family('dash-monitor', 'compact')} .pp-dash-attention-list{grid-template-columns:minmax(0,1fr)}
@@ -200,5 +223,7 @@ ${P} .pp-dash-kpi-grid .pp-chart-value{font-size:var(--pp-type-5)}
 ${P} .pp-dash-header-side{justify-content:flex-start}
 ${P} .pp-dash-filters .pp-filter-search{flex-basis:100%}
 ${P} .pp-dash-table .pp-data-table :is(th,td){white-space:nowrap}
+${P} .pp-dash-table :is(.pp-drill,.pp-sort){display:inline-flex;align-items:center;min-block-size:2.75rem;min-inline-size:2.75rem}
+${P} .pp-dash-attention-select{min-inline-size:2.75rem;min-block-size:2.75rem;margin:-0.625rem}
 }
 `;

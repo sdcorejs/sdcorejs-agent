@@ -34,10 +34,12 @@
         "actions": [
           {
             "label": "Create transfer",
-            "kind": "primary"
+            "kind": "primary",
+            "restricted": true
           },
           {
-            "label": "Export CSV"
+            "label": "Export CSV",
+            "restricted": true
           }
         ]
       },
@@ -481,6 +483,20 @@
   },
   "viewport": "desktop",
   "locale": "en",
-  "labels": {},
+  "labels": {
+    "state_loading_title": "Loading inventory health",
+    "state_loading": "Getting stock, stockouts and transfers for week 51.",
+    "state_empty_title": "No stock counts for week 51 yet",
+    "state_empty": "Stock levels, stockouts and transfers appear here once the first count of the week is synced.",
+    "state_empty_action": "Show week 50",
+    "state_no_results_title": "No SKUs match this search",
+    "state_no_results": "No week 51 SKUs match the search and the selected warehouse filter.",
+    "state_no_results_action": "Clear filters",
+    "state_error_title": "Inventory health could not be loaded",
+    "state_error": "The warehouse management system did not respond. Nothing recorded there is lost.",
+    "state_permission_denied_title": "You do not have access to inventory health",
+    "state_permission_denied": "Inventory figures are limited to planners, buyers and warehouse managers. Ask the supply chain systems team for access.",
+    "state_permission_denied_action": "Request access"
+  },
   "library_revision": "sha256:886e3be2c96ca19eb77aa22588561b52884edbdd012bfde93c44054174af7b12"
 }

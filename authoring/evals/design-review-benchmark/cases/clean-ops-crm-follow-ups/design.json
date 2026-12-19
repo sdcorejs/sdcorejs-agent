@@ -76,7 +76,8 @@
             "restricted": true
           }
         ],
-        "updated": "Last synced 10:12, 18 minutes ago."
+        "updated": "Last synced 10:12, 18 minutes ago.",
+        "read_only_note": "View only. Account owners edit their follow-ups; ask a CRM administrator to change an owner."
       },
       "filters": {
         "search": {},
@@ -111,15 +112,6 @@
               "label": "Follow-up"
             },
             {
-              "id": "account",
-              "label": "Account"
-            },
-            {
-              "id": "owner",
-              "label": "Owner",
-              "role": "person"
-            },
-            {
               "id": "due",
               "label": "Due",
               "role": "date"
@@ -128,85 +120,94 @@
               "id": "priority",
               "label": "Priority",
               "role": "status"
+            },
+            {
+              "id": "owner",
+              "label": "Owner",
+              "role": "person"
+            },
+            {
+              "id": "account",
+              "label": "Account"
             }
           ],
           "rows": [
             [
               "TSK-8102",
               "Call Lindqvist IT about the SSO rollback",
-              "Lindqvist Marine Supply",
-              "Maya Okonkwo",
               "18 Dec",
               {
                 "text": "High",
                 "tone": "warning"
-              }
+              },
+              "Maya Okonkwo",
+              "Lindqvist Marine Supply"
             ],
             [
               "TSK-8105",
               "Send credit note for duplicate seats",
-              "Brightwater Logistics",
-              "Dana Whitfield",
               "18 Dec",
               {
                 "text": "High",
                 "tone": "warning"
-              }
+              },
+              "Dana Whitfield",
+              "Brightwater Logistics"
             ],
             [
               "TSK-8114",
               "Review Outlook sync logs with engineering",
-              "Okafor Dental Group",
-              "Hana Sato",
               "21 Dec",
               {
                 "text": "High",
                 "tone": "warning"
-              }
+              },
+              "Hana Sato",
+              "Okafor Dental Group"
             ],
             [
               "TSK-8109",
               "Prepare renewal review deck",
-              "Brightwater Logistics",
-              "Luis Ferreira",
               "22 Dec",
               {
                 "text": "Normal",
                 "tone": "neutral"
-              }
+              },
+              "Luis Ferreira",
+              "Brightwater Logistics"
             ],
             [
               "TSK-8120",
               "Share the holiday rota template guide",
-              "Velde and Moss Bakeries",
-              "Maya Okonkwo",
               "22 Dec",
               {
                 "text": "Low",
                 "tone": "neutral"
-              }
+              },
+              "Maya Okonkwo",
+              "Velde and Moss Bakeries"
             ],
             [
               "TSK-8111",
               "Confirm the 12-seat expansion quote",
-              "Kestrel Field Services",
-              "Dana Whitfield",
               "23 Dec",
               {
                 "text": "Normal",
                 "tone": "neutral"
-              }
+              },
+              "Dana Whitfield",
+              "Kestrel Field Services"
             ],
             [
               "TSK-8117",
               "Schedule onboarding for 12 new technicians",
-              "Kestrel Field Services",
-              "Maya Okonkwo",
               "4 Jan 2027",
               {
                 "text": "Low",
                 "tone": "neutral"
-              }
+              },
+              "Maya Okonkwo",
+              "Kestrel Field Services"
             ]
           ],
           "drill": {
@@ -256,6 +257,12 @@
   },
   "viewport": "desktop",
   "locale": "en",
-  "labels": {},
+  "labels": {
+    "state_empty_title": "No follow-ups due",
+    "state_empty": "Follow-ups you create from cases and accounts appear here.",
+    "state_empty_action": "New follow-up",
+    "state_no_results": "No follow-ups match this search and the selected filters.",
+    "state_permission_denied": "Follow-ups are visible to account owners. Ask the account owner or a CRM administrator for access."
+  },
   "library_revision": "current"
 }

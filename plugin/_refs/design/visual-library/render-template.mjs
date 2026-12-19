@@ -30,6 +30,9 @@ export const FRAME_STYLES = `
 .pp-layout{display:grid;min-height:100%;align-content:start}
 .pp-content,.pp-region{min-width:0}
 .pp-frame:not([data-state="data"]) [data-data-region]{display:none!important}
+.pp-frame[data-state="permission-denied"] :is([data-region="header"],[data-region="toolbar"]) :is(button,.pp-btn),.pp-frame[data-state="permission-denied"] [data-region="filters"]{display:none!important}
+.pp-frame ::placeholder{color:var(--pp-muted);opacity:1}
+.pp-frame[data-mode="dark"]{color-scheme:dark}
 .pp-state-panel{display:none;justify-items:center;gap:var(--pp-space-2);padding:var(--pp-space-8) var(--pp-space-4);text-align:center;color:var(--pp-muted)}
 .pp-state-panel h2{margin:0;color:var(--pp-text);font-size:var(--pp-type-5);font-family:var(--pp-font-heading)}
 .pp-state-panel p{margin:0;max-width:40ch;font-size:var(--pp-type-3)}
@@ -45,7 +48,7 @@ html,body{margin:0;min-height:100%;background:Canvas;color:CanvasText}
 `;
 
 // Theme, viewport, state and modifier controls: attributes only.
-export const DESIGN_SCRIPT = `(function(){"use strict";document.querySelectorAll("[data-design-root]").forEach(function(root){var frame=root.querySelector(".pp-frame");root.querySelectorAll("[data-set]").forEach(function(c){c.addEventListener("change",function(){var key=c.dataset.set;if(key==="modifiers"){frame.dataset.modifiers=Array.from(root.querySelectorAll("[data-set=modifiers]")).filter(function(x){return x.checked;}).map(function(x){return x.value;}).join(" ");return;}if(key==="theme"){var o=c.selectedOptions[0];frame.dataset.mode=o.dataset.mode;frame.dataset.density=o.dataset.density;frame.dataset.expressive=o.dataset.expressive;}frame.dataset[key]=c.value;});});});})();`;
+export const DESIGN_SCRIPT = `(function(){"use strict";document.querySelectorAll("[data-design-root]").forEach(function(root){var frame=root.querySelector(".pp-frame");root.querySelectorAll("[data-set]").forEach(function(c){c.addEventListener("change",function(){var key=c.dataset.set;if(key==="modifiers"){frame.dataset.modifiers=Array.from(root.querySelectorAll("[data-set=modifiers]")).filter(function(x){return x.checked;}).map(function(x){return x.value;}).join(" ");return;}if(key==="theme"){var o=c.selectedOptions[0];frame.dataset.mode=o.dataset.mode;frame.dataset.density=o.dataset.density;frame.dataset.expressive=o.dataset.expressive;}frame.dataset[key]=c.value;if(key==="state"){frame.querySelectorAll("[data-region=header],[data-region=toolbar],[data-region=filters]").forEach(function(r){r.querySelectorAll("button,input,select,textarea").forEach(function(x){if(c.value==="loading"&&!x.disabled){x.disabled=true;x.dataset.stateDisabled="";}else if(c.value!=="loading"&&x.hasAttribute("data-state-disabled")){x.disabled=false;x.removeAttribute("data-state-disabled");}});});}});});});})();`;
 const SCRIPT_HASH = createHash('sha256').update(DESIGN_SCRIPT).digest('base64');
 
 const sha = (text) => createHash('sha256').update(text).digest('hex');
@@ -98,15 +101,32 @@ function themeBlock(selector, theme, mode) {
   return `${selector}{${Object.entries(vars).map(([k, v]) => `${k}:${v}`).join(';')}}`;
 }
 
+// A state panel takes its heading from state_<state>_title (else the state name), its text from
+// state_<state> and one next step from state_<state>_action: the way out of an empty list, a
+// request for access, or (for an error) the retry control.
+function copyOf(labels, s) {
+  const key = s.replaceAll('-', '_');
+  return { title: labels[`state_${key}_title`] ?? labels[s], body: labels[`state_${key}`], next: labels[`state_${key}_action`] ?? (s === 'error' ? labels.retry : undefined) };
+}
+
 function statePanels(labels, states) {
   return NON_DATA_STATES.filter((s) => states.includes(s)).map((s) => {
-    const title = labels[s];
-    const body = labels[`state_${s.replaceAll('-', '_')}`];
+    const { title, body, next } = copyOf(labels, s);
     if (!title && !body) return '';
-    // A recoverable failure offers its recovery as a control, not only as prose.
-    const action = s === 'error' && labels.retry ? `<button type="button" class="pp-btn" data-kind="secondary" data-state-action="retry">${e(labels.retry)}</button>` : '';
+    const action = next ? `<button type="button" class="pp-btn" data-kind="secondary" data-state-action="${s === 'error' ? 'retry' : s}">${e(next)}</button>` : '';
     return `<section class="pp-state-panel" data-state-panel="${s}" role="status">${title ? `<h2>${e(title)}</h2>` : ''}${body ? `<p>${e(body)}</p>` : ''}${action}</section>`;
   }).join('');
+}
+
+/** The copy each non-data state panel of a block-rendered design shows: heading, text and one next step. */
+export function stateCopy(design, { catalog } = {}) {
+  const cat = catalog ?? loadCatalogV2();
+  const template = cat.templates.find((t) => t.id === design.template.id);
+  const labels = labelsFor(design, cat, template.profile);
+  return Object.fromEntries(NON_DATA_STATES.filter((s) => template.states.includes(s)).map((s) => {
+    const { title, body, next } = copyOf(labels, s);
+    return [s, { title: title ?? null, text: body ?? null, action: next ?? null }];
+  }));
 }
 
 /** Modifiers the template declares that a block of this variant actually draws. */
@@ -132,13 +152,20 @@ function frame(design, prepared, { prefix, strict = false }) {
     }
     const attrs = `class="pp-region" id="${e(`${prefix}${region.id}`)}" data-region="${e(region.id)}" data-block="${e(region.block)}"`;
     if (CHROME_REGION_IDS.includes(region.id)) return { chrome: true, html: `<div ${attrs} data-chrome>${html}</div>` };
-    const data = PERSISTENT_REGION_IDS.includes(region.id) ? '' : ' data-data-region';
+    // A region the variant marks persistent (static page content) stays in every state.
+    const data = PERSISTENT_REGION_IDS.includes(region.id) || region.persistent === true ? '' : ' data-data-region';
+    // While a screen loads, its page actions and filters cannot act yet.
+    if (base === 'loading' && PERSISTENT_REGION_IDS.includes(region.id)) html = html.replace(/<(button|input|select|textarea)\b(?![^>]*\sdisabled\b)/g, '<$1 disabled data-state-disabled');
     return { chrome: false, html: `<section ${attrs}${data}>${html}</section>` };
   });
   const first = regions.findIndex((x) => !x.chrome);
   const before = regions.slice(0, first < 0 ? regions.length : first).filter((x) => x.chrome).map((x) => x.html).join('');
   const after = regions.filter((x, i) => first >= 0 && i > first && x.chrome).map((x) => x.html).join('');
-  const main = `<main class="pp-content">${regions.filter((x) => !x.chrome).map((x) => x.html).join('')}${statePanels(labels, template.states)}</main>`;
+  // State panels follow the first data region, so they read where the data was, in document and focus order.
+  const content = regions.filter((x) => !x.chrome);
+  const panels = statePanels(labels, template.states);
+  const at = content.findIndex((x) => x.html.includes(' data-data-region'));
+  const main = `<main class="pp-content">${content.map((x, i) => x.html + (i === at ? panels : '')).join('')}${at < 0 ? panels : ''}</main>`;
   const modifiers = base === 'data' ? design.state.modifiers : [];
   return {
     r, labels,
@@ -263,6 +290,6 @@ export function designForScreen(screen, { catalog, theme_id, mode, viewport = 'd
     theme: { id: themeId }, mode: mode ?? preferredMode(theme),
     switch_themes: [...switch_themes], overrides: { tokens: { ...(overrides.tokens ?? {}) } },
     content: structuredClone(screen.content), state: { base: state.base, modifiers: [...state.modifiers] },
-    viewport, locale, labels: { ...labels }, library_revision: libraryRevision(),
+    viewport, locale, labels: { ...(screen.labels ?? {}), ...labels }, library_revision: libraryRevision(),
   };
 }

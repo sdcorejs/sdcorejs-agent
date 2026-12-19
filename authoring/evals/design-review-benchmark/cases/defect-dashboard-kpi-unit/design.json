@@ -29,15 +29,17 @@
             "date": "2026-12-19T03:30Z",
             "text": "19 Dec 2026, 03:30 UTC"
           },
-          "stale": "The analytics export has failed since 03:30 UTC, so late-arriving November sessions may be missing."
+          "stale": "The analytics export has failed since 03:30 UTC, so November sessions and conversion rate may miss late-arriving visits."
         },
         "actions": [
           {
             "label": "Create segment",
-            "kind": "primary"
+            "kind": "primary",
+            "restricted": true
           },
           {
-            "label": "Export CSV"
+            "label": "Export CSV",
+            "restricted": true
           }
         ]
       },
@@ -461,6 +463,20 @@
   },
   "viewport": "desktop",
   "locale": "en",
-  "labels": {},
+  "labels": {
+    "state_loading_title": "Loading store analytics",
+    "state_loading": "Getting November sessions, conversion and landing pages.",
+    "state_empty_title": "No store sessions recorded for November",
+    "state_empty": "Sessions, conversion and landing pages appear here once the first November visits are exported from the store.",
+    "state_empty_action": "Show October 2026",
+    "state_no_results_title": "No landing pages match this search",
+    "state_no_results": "No November landing pages match the search and the selected device filter.",
+    "state_no_results_action": "Clear filters",
+    "state_error_title": "Store analytics could not be loaded",
+    "state_error": "The store analytics export did not respond. Nothing recorded there is lost.",
+    "state_permission_denied_title": "You do not have access to store analytics",
+    "state_permission_denied": "Store analytics is limited to the e-commerce and marketing teams. Ask the e-commerce manager for access.",
+    "state_permission_denied_action": "Request access"
+  },
   "library_revision": "current"
 }

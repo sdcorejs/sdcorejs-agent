@@ -16,7 +16,8 @@
     "empty": "Nothing here yet",
     "error": "This section did not load",
     "state_loading": "Loading this page.",
-    "state_empty": "There is nothing to show here yet. Check back soon or browse another category.",
+    "state_empty": "There is nothing to show here yet. Check back soon, or browse the full range in the meantime.",
+    "state_empty_action": "Browse the full range",
     "state_error": "Something went wrong on our side. Try again in a moment."
   },
   "templates": [
@@ -66,35 +67,43 @@
             },
             {
               "id": "logos",
-              "block": "blk-web-logo-strip"
+              "block": "blk-web-logo-strip",
+              "persistent": true
             },
             {
               "id": "features",
-              "block": "blk-web-features"
+              "block": "blk-web-features",
+              "persistent": true
             },
             {
               "id": "spotlight",
-              "block": "blk-web-spotlight"
+              "block": "blk-web-spotlight",
+              "persistent": true
             },
             {
               "id": "stats",
-              "block": "blk-web-stats"
+              "block": "blk-web-stats",
+              "persistent": true
             },
             {
               "id": "testimonials",
-              "block": "blk-web-testimonials"
+              "block": "blk-web-testimonials",
+              "persistent": true
             },
             {
               "id": "pricing",
-              "block": "blk-web-pricing"
+              "block": "blk-web-pricing",
+              "persistent": true
             },
             {
               "id": "faq",
-              "block": "blk-web-faq"
+              "block": "blk-web-faq",
+              "persistent": true
             },
             {
               "id": "cta",
-              "block": "blk-web-cta-band"
+              "block": "blk-web-cta-band",
+              "persistent": true
             },
             {
               "id": "footer",
@@ -116,27 +125,33 @@
             },
             {
               "id": "logos",
-              "block": "blk-web-logo-strip"
+              "block": "blk-web-logo-strip",
+              "persistent": true
             },
             {
               "id": "steps",
-              "block": "blk-web-steps"
+              "block": "blk-web-steps",
+              "persistent": true
             },
             {
               "id": "case",
-              "block": "blk-web-case-study"
+              "block": "blk-web-case-study",
+              "persistent": true
             },
             {
               "id": "compare",
-              "block": "blk-web-comparison"
+              "block": "blk-web-comparison",
+              "persistent": true
             },
             {
               "id": "faq",
-              "block": "blk-web-faq"
+              "block": "blk-web-faq",
+              "persistent": true
             },
             {
               "id": "cta",
-              "block": "blk-web-cta-band"
+              "block": "blk-web-cta-band",
+              "persistent": true
             },
             {
               "id": "footer",
@@ -198,31 +213,38 @@
             },
             {
               "id": "logos",
-              "block": "blk-web-logo-strip"
+              "block": "blk-web-logo-strip",
+              "persistent": true
             },
             {
               "id": "features",
-              "block": "blk-web-features"
+              "block": "blk-web-features",
+              "persistent": true
             },
             {
               "id": "spotlight",
-              "block": "blk-web-spotlight"
+              "block": "blk-web-spotlight",
+              "persistent": true
             },
             {
               "id": "stats",
-              "block": "blk-web-stats"
+              "block": "blk-web-stats",
+              "persistent": true
             },
             {
               "id": "testimonials",
-              "block": "blk-web-testimonials"
+              "block": "blk-web-testimonials",
+              "persistent": true
             },
             {
               "id": "faq",
-              "block": "blk-web-faq"
+              "block": "blk-web-faq",
+              "persistent": true
             },
             {
               "id": "cta",
-              "block": "blk-web-cta-band"
+              "block": "blk-web-cta-band",
+              "persistent": true
             },
             {
               "id": "footer",
@@ -283,27 +305,33 @@
             },
             {
               "id": "logos",
-              "block": "blk-web-logo-strip"
+              "block": "blk-web-logo-strip",
+              "persistent": true
             },
             {
               "id": "features",
-              "block": "blk-web-features"
+              "block": "blk-web-features",
+              "persistent": true
             },
             {
               "id": "stats",
-              "block": "blk-web-stats"
+              "block": "blk-web-stats",
+              "persistent": true
             },
             {
               "id": "case",
-              "block": "blk-web-case-study"
+              "block": "blk-web-case-study",
+              "persistent": true
             },
             {
               "id": "team",
-              "block": "blk-web-team"
+              "block": "blk-web-team",
+              "persistent": true
             },
             {
               "id": "contact",
-              "block": "blk-web-contact-form"
+              "block": "blk-web-contact-form",
+              "persistent": true
             },
             {
               "id": "footer",
@@ -364,27 +392,33 @@
             },
             {
               "id": "logos",
-              "block": "blk-web-logo-strip"
+              "block": "blk-web-logo-strip",
+              "persistent": true
             },
             {
               "id": "work",
-              "block": "blk-web-portfolio-grid"
+              "block": "blk-web-portfolio-grid",
+              "persistent": true
             },
             {
               "id": "steps",
-              "block": "blk-web-steps"
+              "block": "blk-web-steps",
+              "persistent": true
             },
             {
               "id": "testimonials",
-              "block": "blk-web-testimonials"
+              "block": "blk-web-testimonials",
+              "persistent": true
             },
             {
               "id": "team",
-              "block": "blk-web-team"
+              "block": "blk-web-team",
+              "persistent": true
             },
             {
               "id": "contact",
-              "block": "blk-web-contact-form"
+              "block": "blk-web-contact-form",
+              "persistent": true
             },
             {
               "id": "footer",
@@ -449,31 +483,38 @@
             },
             {
               "id": "features",
-              "block": "blk-web-features"
+              "block": "blk-web-features",
+              "persistent": true
             },
             {
               "id": "steps",
-              "block": "blk-web-steps"
+              "block": "blk-web-steps",
+              "persistent": true
             },
             {
               "id": "stats",
-              "block": "blk-web-stats"
+              "block": "blk-web-stats",
+              "persistent": true
             },
             {
               "id": "testimonials",
-              "block": "blk-web-testimonials"
+              "block": "blk-web-testimonials",
+              "persistent": true
             },
             {
               "id": "pricing",
-              "block": "blk-web-pricing"
+              "block": "blk-web-pricing",
+              "persistent": true
             },
             {
               "id": "faq",
-              "block": "blk-web-faq"
+              "block": "blk-web-faq",
+              "persistent": true
             },
             {
               "id": "cta",
-              "block": "blk-web-cta-band"
+              "block": "blk-web-cta-band",
+              "persistent": true
             },
             {
               "id": "footer",
@@ -538,19 +579,23 @@
             },
             {
               "id": "features",
-              "block": "blk-web-features"
+              "block": "blk-web-features",
+              "persistent": true
             },
             {
               "id": "testimonials",
-              "block": "blk-web-testimonials"
+              "block": "blk-web-testimonials",
+              "persistent": true
             },
             {
               "id": "faq",
-              "block": "blk-web-faq"
+              "block": "blk-web-faq",
+              "persistent": true
             },
             {
               "id": "cta",
-              "block": "blk-web-cta-band"
+              "block": "blk-web-cta-band",
+              "persistent": true
             },
             {
               "id": "footer",
@@ -611,19 +656,23 @@
             },
             {
               "id": "work",
-              "block": "blk-web-portfolio-grid"
+              "block": "blk-web-portfolio-grid",
+              "persistent": true
             },
             {
               "id": "case",
-              "block": "blk-web-case-study"
+              "block": "blk-web-case-study",
+              "persistent": true
             },
             {
               "id": "testimonials",
-              "block": "blk-web-testimonials"
+              "block": "blk-web-testimonials",
+              "persistent": true
             },
             {
               "id": "cta",
-              "block": "blk-web-cta-band"
+              "block": "blk-web-cta-band",
+              "persistent": true
             },
             {
               "id": "footer",
@@ -684,27 +733,33 @@
             },
             {
               "id": "stats",
-              "block": "blk-web-stats"
+              "block": "blk-web-stats",
+              "persistent": true
             },
             {
               "id": "features",
-              "block": "blk-web-features"
+              "block": "blk-web-features",
+              "persistent": true
             },
             {
               "id": "testimonials",
-              "block": "blk-web-testimonials"
+              "block": "blk-web-testimonials",
+              "persistent": true
             },
             {
               "id": "pricing",
-              "block": "blk-web-pricing"
+              "block": "blk-web-pricing",
+              "persistent": true
             },
             {
               "id": "faq",
-              "block": "blk-web-faq"
+              "block": "blk-web-faq",
+              "persistent": true
             },
             {
               "id": "cta",
-              "block": "blk-web-cta-band"
+              "block": "blk-web-cta-band",
+              "persistent": true
             },
             {
               "id": "footer",
@@ -765,28 +820,34 @@
               "block": "blk-web-hero"
             },
             {
+              "id": "contact",
+              "block": "blk-web-contact-form",
+              "persistent": true
+            },
+            {
               "id": "logos",
-              "block": "blk-web-logo-strip"
+              "block": "blk-web-logo-strip",
+              "persistent": true
             },
             {
               "id": "steps",
-              "block": "blk-web-steps"
+              "block": "blk-web-steps",
+              "persistent": true
             },
             {
               "id": "stats",
-              "block": "blk-web-stats"
-            },
-            {
-              "id": "contact",
-              "block": "blk-web-contact-form"
+              "block": "blk-web-stats",
+              "persistent": true
             },
             {
               "id": "testimonials",
-              "block": "blk-web-testimonials"
+              "block": "blk-web-testimonials",
+              "persistent": true
             },
             {
               "id": "faq",
-              "block": "blk-web-faq"
+              "block": "blk-web-faq",
+              "persistent": true
             },
             {
               "id": "footer",

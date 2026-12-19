@@ -70,9 +70,9 @@
             "title": "One fixed monthly fee. No hourly surprises.",
             "lead": "Packages are based on your annual revenue. Change or cancel with 30 days' notice.",
             "plans": [
-              { "name": "Starter", "price": "$290", "period": "per month", "description": "For businesses with up to $250k in annual revenue.", "features": ["Dedicated bookkeeper", "Monthly reconciliation and report", "Sales tax filings", "Payroll for up to 5 people", "Year-end package for your accountant"], "action": "Choose Starter" },
+              { "name": "Starter", "price": "$290", "period": "per month", "description": "For businesses with up to $250k in annual revenue.", "features": ["Dedicated bookkeeper", "Monthly reconciliation and report", "Sales tax filings", "Payroll for up to 5 people", "Year-end package for your accountant"], "action": "Ask about Starter" },
               { "name": "Growth", "price": "$490", "period": "per month", "description": "For businesses with $250k to $1M in annual revenue.", "features": ["Everything in Starter", "Payroll for up to 25 people", "Bill pay and invoicing", "Quarterly review call"], "action": "Book a free call", "highlighted": true, "flag": "Most chosen" },
-              { "name": "Scale", "price": "$890", "period": "per month", "description": "For businesses with $1M to $5M in annual revenue.", "features": ["Everything in Growth", "Payroll for up to 75 people", "Cash flow forecast", "Monthly call with a senior accountant"], "action": "Choose Scale" }
+              { "name": "Scale", "price": "$890", "period": "per month", "description": "For businesses with $1M to $5M in annual revenue.", "features": ["Everything in Growth", "Payroll for up to 75 people", "Cash flow forecast", "Monthly call with a senior accountant"], "action": "Ask about Scale" }
             ],
             "note": "Prices in US dollars, excluding sales tax. Catch-up work is quoted separately."
           },
@@ -91,7 +91,8 @@
             "title": "Get your evenings back",
             "lead": "Book a free 30-minute consultation and leave with a fixed monthly quote.",
             "primary": "Book a free call",
-            "secondary": "See pricing",
+            "secondary": "Call (617) 555-0142",
+            "secondary_href": "tel:+16175550142",
             "note": "Usually available within three working days."
           },
           "footer": {

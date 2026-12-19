@@ -62,7 +62,7 @@
       },
       "header": {
         "breadcrumb": [
-          "Settings",
+          "People operations",
           "Roles and access"
         ],
         "title": "HR roles and access",
@@ -262,7 +262,12 @@
         "actions": [
           {
             "label": "Discard",
-            "kind": "ghost"
+            "kind": "danger",
+            "confirm": {
+              "text": "Your 2 unsaved changes are lost. Saved permissions stay as they are.",
+              "action": "Discard 2 changes",
+              "cancel": "Keep editing"
+            }
           },
           {
             "label": "Save changes",
@@ -300,6 +305,8 @@
   },
   "viewport": "desktop",
   "locale": "en",
-  "labels": {},
+  "labels": {
+    "state_permission_denied": "Role permissions are managed by HR admins. Ask an HR admin for access."
+  },
   "library_revision": "current"
 }

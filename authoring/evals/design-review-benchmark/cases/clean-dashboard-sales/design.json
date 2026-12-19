@@ -29,15 +29,17 @@
             "date": "2026-12-18T18:00Z",
             "text": "18 Dec 2026, 18:00 UTC"
           },
-          "stale": "The CRM sync paused at 18:00 UTC yesterday, so deals updated since then are not included."
+          "stale": "The CRM sync paused at 18:00 UTC yesterday, so November bookings and win rate miss deals back-dated to November since then."
         },
         "actions": [
           {
             "label": "Update forecast",
-            "kind": "primary"
+            "kind": "primary",
+            "restricted": true
           },
           {
-            "label": "Export CSV"
+            "label": "Export CSV",
+            "restricted": true
           }
         ]
       },
@@ -452,18 +454,6 @@
               }
             ],
             [
-              "Central",
-              541,
-              560,
-              "96.6",
-              15,
-              "24.6",
-              {
-                "text": "Below quota",
-                "tone": "warning"
-              }
-            ],
-            [
               "East",
               752,
               700,
@@ -486,6 +476,18 @@
                 "text": "Above quota",
                 "tone": "success"
               }
+            ],
+            [
+              "Central",
+              541,
+              560,
+              "96.6",
+              15,
+              "24.6",
+              {
+                "text": "Below quota",
+                "tone": "warning"
+              }
             ]
           ]
         }
@@ -498,6 +500,20 @@
   },
   "viewport": "desktop",
   "locale": "en",
-  "labels": {},
+  "labels": {
+    "state_loading_title": "Loading sales performance",
+    "state_loading": "Getting November bookings, pipeline and team results.",
+    "state_empty_title": "No deals closed in November yet",
+    "state_empty": "Bookings, win rate and team results appear here once the first November deal is closed in the CRM.",
+    "state_empty_action": "Show October 2026",
+    "state_no_results_title": "No deals for these teams",
+    "state_no_results": "No November deals match the selected team filter.",
+    "state_no_results_action": "Clear filters",
+    "state_error_title": "Sales performance could not be loaded",
+    "state_error": "The CRM reporting service did not respond. Nothing recorded there is lost.",
+    "state_permission_denied_title": "You do not have access to sales performance",
+    "state_permission_denied": "Wholesale sales figures are limited to sales managers and sales operations. Ask a sales operations admin for access.",
+    "state_permission_denied_action": "Request access"
+  },
   "library_revision": "current"
 }

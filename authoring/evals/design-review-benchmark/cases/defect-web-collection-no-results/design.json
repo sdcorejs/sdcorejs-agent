@@ -20,7 +20,7 @@
         "links": [
           "Bags",
           "Travel",
-          "Accessories",
+          "Small goods",
           "Repairs",
           "Journal"
         ],
@@ -37,12 +37,12 @@
         "media": {
           "kind": "tote",
           "tone": "ink",
-          "alt": "The Field Tote in charcoal waxed canvas with leather handles and a front pocket"
+          "alt": "The Field Tote in waxed canvas with leather handles and a front pocket"
         }
       },
       "products": {
         "eyebrow": "Shop",
-        "title": "Bestsellers this season",
+        "title": "Bestsellers and new arrivals",
         "action": "View all 42 products",
         "filters": [
           {
@@ -65,7 +65,7 @@
         "items": [
           {
             "name": "Field Tote",
-            "meta": "Charcoal waxed canvas",
+            "meta": "Waxed canvas, 3 colors",
             "price": "$168",
             "rating": "4.8",
             "reviews": "312",
@@ -73,24 +73,24 @@
             "media": {
               "kind": "tote",
               "tone": "ink",
-              "alt": "Field Tote in charcoal"
+              "alt": "Field Tote with leather handles and a front pocket"
             }
           },
           {
             "name": "Commuter Backpack 22L",
-            "meta": "Olive waxed canvas",
+            "meta": "Waxed canvas, 4 colors",
             "price": "$228",
             "rating": "4.9",
             "reviews": "187",
             "media": {
               "kind": "backpack",
               "tone": "accent",
-              "alt": "Commuter Backpack 22L in olive with a roll-down top and two buckles"
+              "alt": "Commuter Backpack 22L with a roll-down top and two buckles"
             }
           },
           {
             "name": "Weekender Duffel",
-            "meta": "Tan waxed canvas",
+            "meta": "Waxed canvas, 2 colors",
             "price": "$264",
             "compare_at": "$310",
             "rating": "4.7",
@@ -99,24 +99,24 @@
             "media": {
               "kind": "duffel",
               "tone": "muted",
-              "alt": "Weekender Duffel in tan with leather handles and end pockets"
+              "alt": "Weekender Duffel with leather handles and end pockets"
             }
           },
           {
             "name": "Wash Bag",
-            "meta": "Charcoal waxed canvas",
+            "meta": "Waxed canvas, 3 colors",
             "price": "$58",
             "rating": "4.8",
             "reviews": "421",
             "media": {
               "kind": "pouch",
               "tone": "ink",
-              "alt": "Wash Bag in charcoal with a top zip and side loop"
+              "alt": "Wash Bag with a top zip and side loop"
             }
           },
           {
             "name": "Market Tote",
-            "meta": "Natural canvas",
+            "meta": "Unwaxed cotton canvas",
             "price": "$98",
             "rating": "4.6",
             "reviews": "14",
@@ -124,12 +124,12 @@
             "media": {
               "kind": "tote",
               "tone": "soft",
-              "alt": "Market Tote in natural canvas with long handles"
+              "alt": "Market Tote with long handles"
             }
           },
           {
             "name": "Roll-top Backpack 28L",
-            "meta": "Navy waxed canvas",
+            "meta": "Waxed canvas, 2 colors",
             "price": "$248",
             "rating": "4.8",
             "reviews": "9",
@@ -137,31 +137,31 @@
             "media": {
               "kind": "backpack",
               "tone": "ink",
-              "alt": "Roll-top Backpack 28L in navy"
+              "alt": "Roll-top Backpack 28L with a roll-down top and two buckles"
             }
           },
           {
             "name": "Card Wallet",
-            "meta": "Brown full-grain leather",
+            "meta": "Full-grain leather, 2 colors",
             "price": "$42",
             "rating": "4.9",
             "reviews": "512",
             "media": {
               "kind": "pouch",
               "tone": "muted",
-              "alt": "Card Wallet in brown leather"
+              "alt": "Card Wallet in full-grain leather with a flat card pocket"
             }
           },
           {
             "name": "Carry-on Duffel",
-            "meta": "Olive waxed canvas",
+            "meta": "Waxed canvas, 3 colors",
             "price": "$238",
             "rating": "4.7",
             "reviews": "88",
             "media": {
               "kind": "duffel",
               "tone": "accent",
-              "alt": "Carry-on Duffel in olive with a shoulder strap"
+              "alt": "Carry-on Duffel with a shoulder strap"
             }
           }
         ]
@@ -294,6 +294,12 @@
   },
   "viewport": "desktop",
   "locale": "en",
-  "labels": {},
+  "labels": {
+    "state_empty_title": "No bags in this collection yet",
+    "state_empty": "The autumn pieces are still in the workshop. Browse every bag we make in the meantime.",
+    "state_empty_action": "Browse all bags",
+    "state_error_title": "The collection did not load",
+    "state_error": "Something went wrong on our side. Try again in a moment; your bag is saved."
+  },
   "library_revision": "current"
 }

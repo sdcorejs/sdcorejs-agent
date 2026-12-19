@@ -159,7 +159,7 @@ test('filterBar, dateRange and pagination use shared labels and drop elements wh
   assert.throws(() => shared.pagination({ page: 0, pages: 3 }, labels), TypeError);
 });
 
-test('dataTable renders accessible rows with drill links, row actions, sorting and bulk selection', () => {
+test('dataTable renders accessible rows with drill links, row actions, sorting and bulk selection', async () => {
   const labels = shared.SHARED_LABELS;
   const html = shared.dataTable({
     caption: 'Open invoices',
@@ -174,13 +174,15 @@ test('dataTable renders accessible rows with drill links, row actions, sorting a
   assert.match(html, /<div class="pp-bulk-bar" data-when-modifier~?="bulk-select"/);
   assert.match(html, /<p class="pp-bulk-count">1 selected<\/p>/);
   assert.match(html, /<div class="pp-table-wrap" role="region" tabindex="0" aria-label="Open invoices"><table class="pp-data-table"><caption class="pp-sr-only">Open invoices<\/caption>/);
-  assert.match(html, /<th scope="col" class="pp-select" data-when-modifier="bulk-select"><input type="checkbox" aria-label="Select all rows"><\/th>/);
+  assert.match(html, /<th scope="col" class="pp-select" data-when-modifier="bulk-select"><label class="pp-select-hit"><input type="checkbox" aria-label="Select all rows"><\/label><\/th>/);
   assert.match(html, /<th scope="col" aria-sort="descending" data-role="number"><button type="button" class="pp-sort" aria-label="Sort by Amount">Amount<span class="pp-sort-icon" aria-hidden="true">↓<\/span><\/button><\/th>/);
   assert.match(html, /<th scope="col"><button type="button" class="pp-sort" aria-label="Sort by Customer">Customer<span class="pp-sort-icon" aria-hidden="true">↕<\/span><\/button><\/th>/);
   assert.match(html, /<th scope="col"><span class="pp-sr-only">Actions<\/span><\/th>/);
-  assert.match(html, /<td class="pp-select" data-when-modifier="bulk-select"><input type="checkbox" aria-label="Select INV-201" checked><\/td>/);
+  assert.match(html, /<td class="pp-select" data-when-modifier="bulk-select"><label class="pp-select-hit"><input type="checkbox" aria-label="Select INV-201" checked><\/label><\/td>/);
   assert.match(html, /<th scope="row" data-role="id"><a class="pp-drill" href="#invoice-detail" data-drill-key="INV-201" aria-label="Open INV-201">INV-201<\/a><\/th>/);
   assert.match(html, /<td>Northwind &lt;Ltd&gt;<\/td>/);
+  const { SHARED_STYLES: sharedCss } = await import('../../_refs/design/visual-library/render-shared.mjs');
+  assert.match(sharedCss, /@container pattern \(max-width:43\.75rem\)\{[^@]*\.pp-select-hit\{min-inline-size:2\.75rem;min-block-size:2\.75rem\}/, 'a row checkbox hit area reaches 44px on phones');
   assert.match(html, /<td data-role="number">12,840.5<\/td>/);
   assert.match(html, /<td data-role="status"><span class="pp-tag" data-tone="danger">Overdue<\/span><\/td>/);
   assert.match(html, /<button type="button" class="pp-btn" data-kind="ghost" aria-label="Remind: INV-201">Remind<\/button><button type="button" class="pp-btn" data-kind="danger" aria-label="Void: INV-201">Void<\/button>/);

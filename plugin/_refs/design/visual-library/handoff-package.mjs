@@ -5,7 +5,7 @@
 import { createHash } from 'node:crypto';
 import { BASE_STATES, MODIFIER_STATES, loadCatalogV2, validateDesign } from './library.mjs';
 import { exportTokens } from './tokens.mjs';
-import { PERSISTENT_REGION_IDS, designTheme, renderDesignDocument, assertDesignRenders, drawnModifiers } from './render-template.mjs';
+import { PERSISTENT_REGION_IDS, designTheme, renderDesignDocument, assertDesignRenders, drawnModifiers, stateCopy } from './render-template.mjs';
 
 const freeze = (v) => Object.freeze(v);
 export const HANDOFF_PACKAGE_FILES = freeze(['design.json', 'tokens.json', 'tokens.css', 'preview.html', 'component-map.json', 'states.json']);
@@ -31,33 +31,122 @@ function evidence(ref) {
   return { repository_id: BLUEPRINT_REPOSITORY, path: m[2], revision: m[1] };
 }
 
-/** Rows shaped like design-handoff `component_mapping`, one block at a time in region order. */
-function componentMap(template, variant, cat, target) {
-  if (template.legacy_pattern) return [];
+// Legacy pattern templates have no block regions; these blocks carry their nearest component evidence.
+const LEGACY_BLOCKS = freeze({
+  'op-list': ['blk-op-page-header', 'blk-op-filter-bar', 'blk-op-record-table'],
+  'op-tree': ['blk-op-page-header', 'blk-op-record-detail'],
+  'op-hierarchy': ['blk-op-page-header', 'blk-op-record-detail'],
+  'op-split': ['blk-op-page-header', 'blk-op-inbox-list', 'blk-op-record-detail'],
+  'op-detail': ['blk-op-page-header', 'blk-op-record-detail', 'blk-op-activity-timeline'],
+  'op-form': ['blk-op-page-header', 'blk-op-form-panel'],
+  'op-wizard': ['blk-op-page-header', 'blk-op-workflow-stages', 'blk-op-form-panel'],
+  'op-drawer': ['blk-op-record-table', 'blk-op-form-panel'],
+  'op-dashboard': ['blk-dash-header', 'blk-dash-kpis', 'blk-dash-trend', 'blk-dash-table'],
+  'op-board': ['blk-op-page-header', 'blk-op-kanban-board'],
+  'op-settings': ['blk-op-page-header', 'blk-op-form-panel'],
+  'op-files': ['blk-op-page-header', 'blk-op-record-table'],
+  'op-messages': ['blk-op-inbox-list', 'blk-op-activity-timeline'],
+  'op-review': ['blk-op-page-header', 'blk-op-record-detail', 'blk-op-form-panel'],
+  'web-product': ['blk-web-site-header', 'blk-web-hero', 'blk-web-features', 'blk-web-cta-band', 'blk-web-footer'],
+  'web-service': ['blk-web-site-header', 'blk-web-hero', 'blk-web-steps', 'blk-web-cta-band', 'blk-web-footer'],
+  'web-pricing': ['blk-web-site-header', 'blk-web-pricing', 'blk-web-comparison', 'blk-web-faq', 'blk-web-footer'],
+  'web-editorial': ['blk-web-site-header', 'blk-web-hero', 'blk-web-footer'],
+  'web-docs': ['blk-web-site-header', 'blk-web-footer'],
+  'web-catalog': ['blk-web-site-header', 'blk-web-product-grid', 'blk-web-footer'],
+  'web-contact': ['blk-web-site-header', 'blk-web-contact-form', 'blk-web-footer'],
+  'web-faq': ['blk-web-site-header', 'blk-web-faq', 'blk-web-footer'],
+});
+const CHART_COMPONENT = freeze({
+  angular_core_ui: 'sd-card hosting a chart component the project chooses, fed by this chart spec',
+  nextjs: 'Chart component the project chooses (server-rendered SVG preferred), fed by this chart spec',
+});
+
+/**
+ * Rows shaped like design-handoff `component_mapping`, one block at a time in region order, then one
+ * row per chart: no chart component exists in either target, so charts are new work with the
+ * design.json chart spec (type, unit, period, series, references) as their contract.
+ */
+function componentMap(design, template, variant, cat, target) {
   const blocks = new Map(cat.blocks.map((b) => [b.id, b]));
+  const ids = template.legacy_pattern ? LEGACY_BLOCKS[template.id] ?? [] : variant.regions.map((r) => r.block);
   const seen = new Set();
   const rows = [];
-  for (const region of variant.regions) {
-    const block = blocks.get(region.block);
-    for (const row of block.component_refs[target] ?? []) {
+  for (const id of ids) {
+    for (const row of blocks.get(id)?.component_refs[target] ?? []) {
       const key = `${row.need}\u0000${row.component}`;
       if (seen.has(key)) continue;
       seen.add(key);
       rows.push({ need: row.need, component: row.component, status: row.status, evidence_refs: row.evidence_refs.map(evidence) });
     }
   }
+  if (template.legacy_pattern) {
+    rows.push({ need: `${template.name} layout (${design.template.variant})`, component: 'Feature layout composed from the rows above; confirm against the installed framework', status: 'unknown', evidence_refs: [] });
+  }
+  for (const [region, slots] of Object.entries(design.content?.regions ?? {})) {
+    const chart = slots?.chart;
+    if (chart?.type) rows.push({ need: `${chart.type} chart in ${region}: ${chart.title}`, component: CHART_COMPONENT[target], status: 'new', evidence_refs: [] });
+  }
   return rows;
 }
 
+// Page actions marked restricted: true, which the screen hides from a role without access.
+const restrictedActions = (content) => Object.values(content?.regions ?? {}).flatMap((slots) => (Array.isArray(slots?.actions) ? slots.actions : []))
+  .filter((a) => a && typeof a === 'object' && a.restricted === true).map((a) => a.label);
+
+// Behaviour notes for the states this template declares; a page without loading or access states gets none.
+const STATE_BEHAVIOUR = Object.freeze({
+  loading: 'Header, toolbar and filter controls are disabled until data arrives; other regions show the loading panel.',
+  'permission-denied': 'Header and toolbar actions and the filters are hidden; the panel explains the access rule and offers its action.',
+  validation: 'Every invalid field shows its own error and the summary above the form lists each one.',
+  saving: 'The form is busy (aria-busy) and its submit keeps focus with aria-disabled until the request ends.',
+});
+// Submit outcomes the preview does not draw; the FE builds them from these rules and writes the copy.
+const FORM_OUTCOMES = Object.freeze({
+  status: 'to-design',
+  submitted: 'Replace the form with a confirmation that names the next step and when the person hears back; move focus to its heading.',
+  'submit-error': 'Keep the entered values, show an error summary above the form that says what failed and how to retry, and keep the submit available.',
+});
+
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", '#x27': "'" };
+const plain = (html) => html.replace(/<[^>]*>/g, ' ').replace(/&(amp|lt|gt|quot|#39|#x27);/g, (_, k) => ENTITIES[k]).replace(/\s+/g, ' ').trim();
+
+// Destructive triggers as the data state draws them: label, confirm or undo pattern, whether the
+// preview draws the confirm step, and the consequence text the trigger is described by.
+// Repeated row triggers collapse into one entry with a count.
+function destructiveActions(design, cat) {
+  const html = renderDesignDocument({ ...design, state: { base: 'data', modifiers: [] } }, { catalog: cat });
+  const seen = new Map();
+  for (const m of html.matchAll(/<(button|summary)\b([^>]*\bdata-destructive="(confirm|undo)"[^>]*)>([\s\S]*?)<\/\1>/g)) {
+    const describedBy = m[2].match(/\baria-describedby="([^"]+)"/)?.[1];
+    const target = describedBy && html.match(new RegExp(`<(\\w+)\\b[^>]*\\bid="${describedBy}"[^>]*>([\\s\\S]*?)</\\1>`));
+    // A summary trigger opens its drawn confirm panel; a confirm on a plain button is left to design.
+    const confirm_step = m[3] === 'undo' ? 'not-applicable' : m[1] === 'summary' ? 'drawn' : 'to-design';
+    const entry = { label: plain(m[4]), pattern: m[3], confirm_step, consequence: target ? plain(target[2]) : '' };
+    const key = JSON.stringify(entry);
+    if (seen.has(key)) seen.get(key).count += 1; else seen.set(key, { ...entry, count: 1 });
+  }
+  return [...seen.values()];
+}
+
 function statesDoc(design, template, variant, cat) {
+  const modifiers = drawnModifiers(template, variant, cat);
+  const declared = (s) => template.states.includes(s) && (BASE_STATES.includes(s) || modifiers.includes(s));
+  const behaviour = Object.fromEntries(Object.entries(STATE_BEHAVIOUR).filter(([s]) => declared(s)));
+  if (template.states.some((s) => BASE_STATES.includes(s) && s !== 'data')) behaviour.other = 'Regions not listed as persistent give way to the state panel; persistent regions stay visible.';
   return {
     schema_version: 1,
     template: { id: template.id, variant: variant?.id ?? design.template.variant },
     base_states: template.states.filter((s) => BASE_STATES.includes(s)),
     // Only modifiers a block of this variant draws; the rest would promise states the screen never shows.
-    modifiers: drawnModifiers(template, variant, cat),
+    modifiers,
     selected: { base: design.state.base, modifiers: [...design.state.modifiers] },
-    persistent_regions: (variant?.regions ?? []).filter((r) => PERSISTENT_REGION_IDS.includes(r.id)).map((r) => r.id),
+    persistent_regions: (variant?.regions ?? []).filter((r) => PERSISTENT_REGION_IDS.includes(r.id) || r.persistent === true).map((r) => r.id),
+    // What each state panel says and offers; legacy pattern templates draw their own state copy.
+    copy: template.legacy_pattern ? {} : stateCopy(design, { catalog: cat }),
+    behaviour,
+    ...(modifiers.includes('saving') ? { form_outcomes: { ...FORM_OUTCOMES } } : {}),
+    restricted_actions: restrictedActions(design.content),
+    destructive_actions: destructiveActions(design, cat),
   };
 }
 
@@ -82,7 +171,7 @@ export function buildHandoffPackage(design, { catalog, target } = {}) {
     'tokens.json': stableJson(exportTokens(theme, { format: 'dtcg' })),
     'tokens.css': exportTokens(theme, { format: 'css' }),
     'preview.html': preview,
-    'component-map.json': stableJson(componentMap(template, variant, cat, chosen)),
+    'component-map.json': stableJson(componentMap(design, template, variant, cat, chosen)),
     'states.json': stableJson(statesDoc(design, template, variant, cat)),
   };
   const sha256 = Object.fromEntries(HANDOFF_PACKAGE_FILES.map((f) => [f, `sha256:v1:${hex(files[f])}`]));

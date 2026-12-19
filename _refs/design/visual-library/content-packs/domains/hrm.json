@@ -17,9 +17,46 @@
             "user": "Grace Adeyemi",
             "role": "HR business partner"
           },
+          "nav": {
+            "title": "People operations",
+            "items": [
+              {
+                "label": "People",
+                "icon": "people"
+              },
+              {
+                "label": "Onboarding",
+                "icon": "workflow",
+                "active": true
+              },
+              {
+                "label": "Tasks",
+                "icon": "tasks",
+                "count": "9"
+              },
+              {
+                "label": "Leave calendar",
+                "icon": "calendar"
+              },
+              {
+                "label": "Roles and access",
+                "icon": "shield"
+              },
+              {
+                "label": "Reports",
+                "icon": "reports"
+              }
+            ],
+            "secondary": [
+              {
+                "label": "Settings",
+                "icon": "settings"
+              }
+            ]
+          },
           "header": {
             "breadcrumb": [
-              "People",
+              "People operations",
               "Onboarding",
               "Jonah Whitaker"
             ],
@@ -32,7 +69,9 @@
             "actions": [
               {
                 "label": "Message new hire",
-                "kind": "secondary"
+                "kind": "secondary",
+                "restricted": true,
+                "needs_data": true
               }
             ],
             "updated": "Last synced 11:50, 25 minutes ago."
@@ -127,6 +166,9 @@
             ]
           }
         }
+      },
+      "labels": {
+        "state_permission_denied": "Onboarding plans are visible to HR operations and the hiring manager. Ask HR operations for access."
       }
     },
     {
@@ -182,7 +224,7 @@
           },
           "header": {
             "breadcrumb": [
-              "People",
+              "People operations",
               "Tasks"
             ],
             "title": "HR tasks",
@@ -239,6 +281,7 @@
             ]
           },
           "tasks": {
+            "read_only_note": "View only. HR operations owns these tasks; ask an HR coordinator to change or reassign them.",
             "bulk_actions": [
               {
                 "label": "Complete",
@@ -371,6 +414,13 @@
             ]
           }
         }
+      },
+      "labels": {
+        "state_empty_title": "No HR tasks open",
+        "state_empty": "Tasks from onboarding, leave and employee changes appear here.",
+        "state_empty_action": "New task",
+        "state_no_results": "No HR tasks match this search and the selected filters.",
+        "state_permission_denied": "HR tasks are limited to HR operations. Ask an HR coordinator for access."
       }
     },
     {
@@ -426,7 +476,7 @@
           },
           "header": {
             "breadcrumb": [
-              "People",
+              "People operations",
               "Leave calendar"
             ],
             "title": "Leave calendar",
@@ -434,7 +484,8 @@
             "actions": [
               {
                 "label": "Export",
-                "kind": "secondary"
+                "kind": "secondary",
+                "needs_data": true
               },
               {
                 "label": "Request leave",
@@ -442,7 +493,8 @@
                 "restricted": true
               }
             ],
-            "updated": "Last synced 11:50, 25 minutes ago."
+            "updated": "Last synced 11:50, 25 minutes ago.",
+            "read_only_note": "View only. Managers approve leave; ask HR operations to correct a booking."
           },
           "toolbar": {
             "period": {
@@ -504,7 +556,7 @@
             ],
             "legend": [
               {
-                "text": "Planned leave",
+                "text": "Annual or parental leave",
                 "tone": "info"
               },
               {
@@ -784,7 +836,24 @@
           },
           "upcoming": {
             "title": "Coming up",
+            "summary": "From today to 1 Jan",
             "days": [
+              {
+                "label": "Today, Friday 18 Dec",
+                "date": "2026-12-18",
+                "today": true,
+                "events": [
+                  {
+                    "start": "All day",
+                    "title": "Daniel Osei",
+                    "meta": "Annual leave",
+                    "status": {
+                      "text": "Approved",
+                      "tone": "success"
+                    }
+                  }
+                ]
+              },
               {
                 "label": "Monday 21 Dec",
                 "date": "2026-12-21",
@@ -804,6 +873,15 @@
                 "label": "Wednesday 23 Dec",
                 "date": "2026-12-23",
                 "events": [
+                  {
+                    "start": "All day",
+                    "title": "Daniel Osei",
+                    "meta": "Annual leave",
+                    "status": {
+                      "text": "Approved",
+                      "tone": "success"
+                    }
+                  },
                   {
                     "start": "All day",
                     "title": "Felix Brandt",
@@ -841,6 +919,11 @@
                 "events": [
                   {
                     "start": "All day",
+                    "title": "Boxing Day, substitute",
+                    "meta": "Public holiday"
+                  },
+                  {
+                    "start": "All day",
                     "title": "Rahul Iyer",
                     "meta": "Parental leave until 26 Mar 2027",
                     "status": {
@@ -849,10 +932,43 @@
                     }
                   }
                 ]
+              },
+              {
+                "label": "Wednesday 30 Dec",
+                "date": "2026-12-30",
+                "events": [
+                  {
+                    "start": "All day",
+                    "title": "Chloe Martin",
+                    "meta": "Annual leave",
+                    "status": {
+                      "text": "Approved",
+                      "tone": "success"
+                    }
+                  }
+                ]
+              },
+              {
+                "label": "Friday 1 Jan",
+                "date": "2027-01-01",
+                "events": [
+                  {
+                    "start": "All day",
+                    "title": "New Year's Day",
+                    "meta": "Public holiday"
+                  }
+                ]
               }
             ]
           }
         }
+      },
+      "labels": {
+        "state_empty_title": "No leave booked this month",
+        "state_empty": "Approved and requested leave appears here.",
+        "state_empty_action": "Request leave",
+        "state_no_results": "No leave matches the selected filters.",
+        "state_permission_denied": "The team leave calendar is visible to managers and HR. Ask HR operations for access."
       }
     },
     {
@@ -908,7 +1024,7 @@
           },
           "header": {
             "breadcrumb": [
-              "Settings",
+              "People operations",
               "Roles and access"
             ],
             "title": "HR roles and access",
@@ -1072,7 +1188,12 @@
             "actions": [
               {
                 "label": "Discard",
-                "kind": "ghost"
+                "kind": "danger",
+                "confirm": {
+                  "text": "Your 2 unsaved changes are lost. Saved permissions stay as they are.",
+                  "action": "Discard 2 changes",
+                  "cancel": "Keep editing"
+                }
               },
               {
                 "label": "Save changes",
@@ -1103,107 +1224,236 @@
             }
           }
         }
+      },
+      "labels": {
+        "state_permission_denied": "Role permissions are managed by HR admins. Ask an HR admin for access."
       }
     },
     {
       "id": "hrm-employee",
-      "template": "op-detail",
+      "template": "op-record",
       "variant": "tabs",
       "content": {
-        "pattern": {
-          "brand": "Fernhill",
-          "title": "Employee EMP-0918",
-          "subtitle": "Amara Nwosu · Service team lead · Operations",
-          "primary_action": "Update employee",
-          "navigation": [
-            "People",
-            "Onboarding",
-            "Tasks",
-            "Leave calendar"
-          ],
-          "navigation_icons": [
-            "people",
-            "overview",
-            "reports",
-            "calendar"
-          ],
-          "navigation_current": 0,
-          "fields": [
-            "Employee",
-            "Name",
-            "Job title",
-            "Team",
-            "Manager",
-            "Start date"
-          ],
-          "columns": [
-            "Employee",
-            "Name",
-            "Job title",
-            "Team",
-            "Manager",
-            "Start date"
-          ],
-          "column_roles": [
-            "id",
-            "text",
-            "text",
-            "text",
-            "person",
-            "date"
-          ],
-          "rows": [
-            [
-              "EMP-0918",
-              "Amara Nwosu",
-              "Service team lead",
-              "Operations",
-              "Helen Park",
-              "3 Mar 2021"
+        "regions": {
+          "appbar": {
+            "brand": "Fernhill",
+            "workspace": "People operations",
+            "search_scope": "Search people, tasks and policies",
+            "alerts": "2",
+            "user": "Grace Adeyemi",
+            "role": "HR business partner"
+          },
+          "nav": {
+            "title": "People operations",
+            "items": [
+              {
+                "label": "People",
+                "icon": "people",
+                "active": true
+              },
+              {
+                "label": "Onboarding",
+                "icon": "workflow"
+              },
+              {
+                "label": "Tasks",
+                "icon": "tasks",
+                "count": "9"
+              },
+              {
+                "label": "Leave calendar",
+                "icon": "calendar"
+              },
+              {
+                "label": "Roles and access",
+                "icon": "shield"
+              },
+              {
+                "label": "Reports",
+                "icon": "reports"
+              }
+            ],
+            "secondary": [
+              {
+                "label": "Settings",
+                "icon": "settings"
+              }
             ]
-          ],
-          "tabs": [
-            "Overview",
-            "Leave",
-            "Documents"
-          ],
-          "steps": [
-            "Details",
-            "Team",
-            "Confirm"
-          ],
-          "sections": [
-            {
-              "title": "Role",
-              "body": "Leads 9 field technicians and onboards Jonah Whitaker in January."
+          },
+          "header": {
+            "breadcrumb": [
+              "People operations",
+              "People",
+              "Amara Nwosu"
+            ],
+            "title": "Amara Nwosu",
+            "status": {
+              "text": "Active",
+              "tone": "success"
             },
-            {
-              "title": "Upcoming leave",
-              "body": "Annual leave 21 to 24 Dec 2026, approved by Helen Park."
+            "context": "EMP-0918 · Service team lead · Operations",
+            "actions": [
+              {
+                "label": "Update employee",
+                "kind": "primary",
+                "restricted": true,
+                "needs_data": true
+              }
+            ],
+            "updated": "Last synced 11:50, 25 minutes ago.",
+            "read_only_note": "View only. HR operations edits employee records from an HR ticket."
+          },
+          "toolbar": {
+            "views": [
+              {
+                "label": "Overview",
+                "active": true
+              },
+              {
+                "label": "Leave"
+              },
+              {
+                "label": "Documents"
+              }
+            ]
+          },
+          "summary": {
+            "title": "At a glance",
+            "items": [
+              {
+                "label": "Annual leave left",
+                "value": "4",
+                "unit": "days",
+                "note": "Of 25 days in 2026"
+              },
+              {
+                "label": "Direct reports",
+                "value": "9",
+                "note": "Field service team"
+              },
+              {
+                "label": "Open onboarding tasks",
+                "value": "2",
+                "note": "For Jonah Whitaker"
+              }
+            ]
+          },
+          "record": {
+            "record": {
+              "title": "Employment details",
+              "fields": [
+                {
+                  "label": "Employee ID",
+                  "value": "EMP-0918",
+                  "role": "id"
+                },
+                {
+                  "label": "Job title",
+                  "value": "Service team lead"
+                },
+                {
+                  "label": "Team",
+                  "value": "Operations"
+                },
+                {
+                  "label": "Manager",
+                  "value": "Helen Park",
+                  "role": "person"
+                },
+                {
+                  "label": "Start date",
+                  "value": "3 Mar 2021",
+                  "role": "date"
+                },
+                {
+                  "label": "Contract",
+                  "value": "Permanent, full time"
+                }
+              ]
             },
-            {
-              "title": "Documents",
-              "body": "Employment contract and 2026 objectives are on file."
+            "body_title": "Role",
+            "body": "Leads 9 field technicians and onboards Jonah Whitaker in January. Employment contract and 2026 objectives are on file.",
+            "lines": {
+              "caption": "Direct reports, 4 of 9",
+              "columns": [
+                {
+                  "id": "employee",
+                  "label": "Employee",
+                  "role": "id"
+                },
+                {
+                  "id": "name",
+                  "label": "Name"
+                },
+                {
+                  "id": "job",
+                  "label": "Job title"
+                },
+                {
+                  "id": "start",
+                  "label": "Start date",
+                  "role": "date"
+                }
+              ],
+              "rows": [
+                [
+                  "EMP-1042",
+                  "Jonah Whitaker",
+                  "Field technician",
+                  "4 Jan 2027"
+                ],
+                [
+                  "EMP-1011",
+                  "Rahul Iyer",
+                  "Field technician",
+                  "14 Jun 2023"
+                ],
+                [
+                  "EMP-0954",
+                  "Sofia Marchetti",
+                  "Field technician",
+                  "2 Nov 2026"
+                ],
+                [
+                  "EMP-0877",
+                  "Felix Brandt",
+                  "Senior field technician",
+                  "9 Jan 2020"
+                ]
+              ]
             }
-          ],
-          "metrics": [
-            {
-              "label": "Annual leave left",
-              "value": "4 days",
-              "period": "Of 25 days in 2026"
-            },
-            {
-              "label": "Direct reports",
-              "value": "9",
-              "period": "Field service team"
-            },
-            {
-              "label": "Open onboarding tasks",
-              "value": "2",
-              "period": "For Jonah Whitaker"
-            }
-          ]
+          },
+          "activity": {
+            "title": "Recent changes",
+            "events": [
+              {
+                "time": "2026-12-14T09:30",
+                "time_text": "14 Dec, 09:30",
+                "title": "Annual leave approved",
+                "actor": "Helen Park",
+                "body": "21 to 24 Dec 2026, 4 days.",
+                "tone": "success"
+              },
+              {
+                "time": "2026-12-02T11:15",
+                "time_text": "2 Dec, 11:15",
+                "title": "Named onboarding manager",
+                "actor": "Grace Adeyemi",
+                "body": "For Jonah Whitaker, who starts on 4 Jan 2027.",
+                "tone": "info"
+              },
+              {
+                "time": "2026-11-20T16:00",
+                "time_text": "20 Nov, 16:00",
+                "title": "2026 objectives uploaded",
+                "actor": "Amara Nwosu"
+              }
+            ]
+          }
         }
+      },
+      "labels": {
+        "state_permission_denied": "Employee records are limited to HR and the employee's manager. Ask HR operations for access."
       }
     }
   ]

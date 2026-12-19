@@ -61,7 +61,7 @@
       },
       "header": {
         "breadcrumb": [
-          "Outbound",
+          "Warehouse operations",
           "Pick queue"
         ],
         "title": "Pick queue",
@@ -73,7 +73,8 @@
             "restricted": true
           }
         ],
-        "updated": "Last synced 13:32, 8 minutes ago."
+        "updated": "Last synced 13:32, 8 minutes ago.",
+        "read_only_note": "View only. Outbound team leads assign pickers and release waves."
       },
       "filters": {
         "search": {},
@@ -130,6 +131,21 @@
               "role": "id"
             },
             {
+              "id": "status",
+              "label": "Status",
+              "role": "status"
+            },
+            {
+              "id": "cutoff",
+              "label": "Cutoff",
+              "role": "date"
+            },
+            {
+              "id": "picker",
+              "label": "Picker",
+              "role": "person"
+            },
+            {
               "id": "order",
               "label": "Order",
               "role": "id"
@@ -147,114 +163,99 @@
               "id": "units",
               "label": "Units",
               "role": "number"
-            },
-            {
-              "id": "cutoff",
-              "label": "Cutoff",
-              "role": "date"
-            },
-            {
-              "id": "picker",
-              "label": "Picker",
-              "role": "person"
-            },
-            {
-              "id": "status",
-              "label": "Status",
-              "role": "status"
             }
           ],
           "rows": [
             [
               "PCK-55120",
-              "SO-88341",
-              "A ambient",
-              6,
-              48,
-              "14:30",
-              "Unassigned",
               {
                 "text": "Late risk",
                 "tone": "danger"
-              }
+              },
+              "14:30",
+              "Unassigned",
+              "SO-88341",
+              "A ambient",
+              6,
+              48
             ],
             [
               "PCK-55121",
+              {
+                "text": "Picking",
+                "tone": "info"
+              },
+              "14:30",
+              "Lucia Moreno",
               "SO-88342",
               "B cold",
               3,
-              22,
-              "14:30",
-              "Lucia Moreno",
-              {
-                "text": "Picking",
-                "tone": "info"
-              }
+              22
             ],
             [
               "PCK-55124",
-              "SO-88345",
-              "A ambient",
-              12,
-              140,
-              "15:00",
-              "Ben Okafor",
               {
                 "text": "Picking",
                 "tone": "info"
-              }
+              },
+              "15:00",
+              "Ben Okafor",
+              "SO-88345",
+              "A ambient",
+              12,
+              140
             ],
             [
               "PCK-55125",
+              {
+                "text": "Waiting",
+                "tone": "neutral"
+              },
+              "15:00",
+              "Unassigned",
               "SO-88346",
               "C bulk",
               2,
-              8,
-              "15:00",
-              "Unassigned",
-              {
-                "text": "Waiting",
-                "tone": "neutral"
-              }
+              8
             ],
             [
               "PCK-55127",
+              {
+                "text": "Waiting",
+                "tone": "neutral"
+              },
+              "15:30",
+              "Unassigned",
               "SO-88349",
               "A ambient",
               8,
-              64,
-              "15:30",
-              "Unassigned",
-              {
-                "text": "Waiting",
-                "tone": "neutral"
-              }
+              64
             ],
             [
               "PCK-55128",
-              "SO-88350",
-              "B cold",
-              5,
-              30,
-              "15:30",
-              "Arjun Patel",
               {
                 "text": "Short pick",
                 "tone": "warning"
-              }
+              },
+              "15:30",
+              "Arjun Patel",
+              "SO-88350",
+              "B cold",
+              5,
+              30
             ],
             [
               "PCK-55130",
-              "SO-88352",
-              "C bulk",
-              1,
-              4,
-              "16:00",
-              "Unassigned",
               {
                 "text": "Waiting",
                 "tone": "neutral"
-              }
+              },
+              "16:00",
+              "Unassigned",
+              "SO-88352",
+              "C bulk",
+              1,
+              4
             ]
           ],
           "drill": {
@@ -263,7 +264,7 @@
           },
           "row_actions": [
             {
-              "label": "Assign"
+              "label": "Set picker"
             }
           ],
           "sortable": {
@@ -304,6 +305,12 @@
   },
   "viewport": "desktop",
   "locale": "en",
-  "labels": {},
+  "labels": {
+    "state_empty_title": "No open picks",
+    "state_empty": "Released waves add their pick tasks here.",
+    "state_empty_action": "Release next wave",
+    "state_no_results": "No picks match this search and the selected zone.",
+    "state_permission_denied": "The pick queue is limited to outbound staff. Ask the warehouse manager for access."
+  },
   "library_revision": "current"
 }

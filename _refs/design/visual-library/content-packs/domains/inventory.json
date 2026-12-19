@@ -53,7 +53,7 @@
           },
           "header": {
             "breadcrumb": [
-              "Outbound",
+              "Warehouse operations",
               "Pick queue"
             ],
             "title": "Pick queue",
@@ -65,7 +65,8 @@
                 "restricted": true
               }
             ],
-            "updated": "Last synced 13:32, 8 minutes ago."
+            "updated": "Last synced 13:32, 8 minutes ago.",
+            "read_only_note": "View only. Outbound team leads assign pickers and release waves."
           },
           "filters": {
             "search": {},
@@ -122,6 +123,21 @@
                   "role": "id"
                 },
                 {
+                  "id": "status",
+                  "label": "Status",
+                  "role": "status"
+                },
+                {
+                  "id": "cutoff",
+                  "label": "Cutoff",
+                  "role": "date"
+                },
+                {
+                  "id": "picker",
+                  "label": "Picker",
+                  "role": "person"
+                },
+                {
                   "id": "order",
                   "label": "Order",
                   "role": "id"
@@ -139,114 +155,99 @@
                   "id": "units",
                   "label": "Units",
                   "role": "number"
-                },
-                {
-                  "id": "cutoff",
-                  "label": "Cutoff",
-                  "role": "date"
-                },
-                {
-                  "id": "picker",
-                  "label": "Picker",
-                  "role": "person"
-                },
-                {
-                  "id": "status",
-                  "label": "Status",
-                  "role": "status"
                 }
               ],
               "rows": [
                 [
                   "PCK-55120",
-                  "SO-88341",
-                  "A ambient",
-                  6,
-                  48,
-                  "14:30",
-                  "Unassigned",
                   {
                     "text": "Late risk",
                     "tone": "danger"
-                  }
+                  },
+                  "14:30",
+                  "Unassigned",
+                  "SO-88341",
+                  "A ambient",
+                  6,
+                  48
                 ],
                 [
                   "PCK-55121",
+                  {
+                    "text": "Picking",
+                    "tone": "info"
+                  },
+                  "14:30",
+                  "Lucia Moreno",
                   "SO-88342",
                   "B cold",
                   3,
-                  22,
-                  "14:30",
-                  "Lucia Moreno",
-                  {
-                    "text": "Picking",
-                    "tone": "info"
-                  }
+                  22
                 ],
                 [
                   "PCK-55124",
-                  "SO-88345",
-                  "A ambient",
-                  12,
-                  140,
-                  "15:00",
-                  "Ben Okafor",
                   {
                     "text": "Picking",
                     "tone": "info"
-                  }
+                  },
+                  "15:00",
+                  "Ben Okafor",
+                  "SO-88345",
+                  "A ambient",
+                  12,
+                  140
                 ],
                 [
                   "PCK-55125",
+                  {
+                    "text": "Waiting",
+                    "tone": "neutral"
+                  },
+                  "15:00",
+                  "Unassigned",
                   "SO-88346",
                   "C bulk",
                   2,
-                  8,
-                  "15:00",
-                  "Unassigned",
-                  {
-                    "text": "Waiting",
-                    "tone": "neutral"
-                  }
+                  8
                 ],
                 [
                   "PCK-55127",
+                  {
+                    "text": "Waiting",
+                    "tone": "neutral"
+                  },
+                  "15:30",
+                  "Unassigned",
                   "SO-88349",
                   "A ambient",
                   8,
-                  64,
-                  "15:30",
-                  "Unassigned",
-                  {
-                    "text": "Waiting",
-                    "tone": "neutral"
-                  }
+                  64
                 ],
                 [
                   "PCK-55128",
-                  "SO-88350",
-                  "B cold",
-                  5,
-                  30,
-                  "15:30",
-                  "Arjun Patel",
                   {
                     "text": "Short pick",
                     "tone": "warning"
-                  }
+                  },
+                  "15:30",
+                  "Arjun Patel",
+                  "SO-88350",
+                  "B cold",
+                  5,
+                  30
                 ],
                 [
                   "PCK-55130",
-                  "SO-88352",
-                  "C bulk",
-                  1,
-                  4,
-                  "16:00",
-                  "Unassigned",
                   {
                     "text": "Waiting",
                     "tone": "neutral"
-                  }
+                  },
+                  "16:00",
+                  "Unassigned",
+                  "SO-88352",
+                  "C bulk",
+                  1,
+                  4
                 ]
               ],
               "drill": {
@@ -255,7 +256,7 @@
               },
               "row_actions": [
                 {
-                  "label": "Assign"
+                  "label": "Set picker"
                 }
               ],
               "sortable": {
@@ -289,6 +290,13 @@
             }
           }
         }
+      },
+      "labels": {
+        "state_empty_title": "No open picks",
+        "state_empty": "Released waves add their pick tasks here.",
+        "state_empty_action": "Release next wave",
+        "state_no_results": "No picks match this search and the selected zone.",
+        "state_permission_denied": "The pick queue is limited to outbound staff. Ask the warehouse manager for access."
       }
     },
     {
@@ -305,9 +313,43 @@
             "user": "Nadia Haddad",
             "role": "Shift supervisor"
           },
+          "nav": {
+            "title": "Warehouse operations",
+            "items": [
+              {
+                "label": "Pick queue",
+                "icon": "queue",
+                "count": "46"
+              },
+              {
+                "label": "Dock schedule",
+                "icon": "calendar"
+              },
+              {
+                "label": "Stock",
+                "icon": "box"
+              },
+              {
+                "label": "Alerts",
+                "icon": "bell",
+                "count": "9",
+                "active": true
+              },
+              {
+                "label": "Reports",
+                "icon": "reports"
+              }
+            ],
+            "secondary": [
+              {
+                "label": "Settings",
+                "icon": "settings"
+              }
+            ]
+          },
           "header": {
             "breadcrumb": [
-              "Stock",
+              "Warehouse operations",
               "Alerts"
             ],
             "title": "Stock alerts",
@@ -315,7 +357,8 @@
             "actions": [
               {
                 "label": "Alert settings",
-                "kind": "secondary"
+                "kind": "secondary",
+                "restricted": true
               }
             ],
             "updated": "Last synced 13:32, 8 minutes ago."
@@ -439,6 +482,10 @@
             ]
           }
         }
+      },
+      "labels": {
+        "state_empty_title": "No open stock alerts",
+        "state_empty": "Low stock, count variance and expiry alerts appear here."
       }
     },
     {
@@ -491,7 +538,7 @@
           },
           "header": {
             "breadcrumb": [
-              "Inbound",
+              "Warehouse operations",
               "Dock schedule"
             ],
             "title": "Dock schedule",
@@ -503,7 +550,8 @@
                 "restricted": true
               }
             ],
-            "updated": "Last synced 13:32, 8 minutes ago."
+            "updated": "Last synced 13:32, 8 minutes ago.",
+            "read_only_note": "View only. Inbound planners book and move dock appointments."
           },
           "toolbar": {
             "period": {
@@ -693,141 +741,391 @@
             ]
           }
         }
+      },
+      "labels": {
+        "state_empty_title": "No dock bookings this week",
+        "state_empty": "Inbound and outbound appointments appear here.",
+        "state_empty_action": "Book appointment",
+        "state_no_results": "No bookings match the selected filters.",
+        "state_permission_denied": "Dock scheduling is limited to warehouse staff. Ask the warehouse manager for access."
       }
     },
     {
       "id": "inv-stock-items",
-      "template": "op-list",
+      "template": "op-records",
       "variant": "standard",
       "content": {
-        "pattern": {
-          "brand": "Brookfield DC",
-          "title": "Stock items",
-          "subtitle": "1,920 active SKUs · 3 below reorder point",
-          "primary_action": "Adjust stock",
-          "navigation": [
-            "Pick queue",
-            "Dock schedule",
-            "Stock",
-            "Alerts"
-          ],
-          "navigation_icons": [
-            "inbox",
-            "calendar",
-            "catalog",
-            "reports"
-          ],
-          "navigation_current": 2,
-          "columns": [
-            "SKU",
-            "Item",
-            "Location",
-            "On hand",
-            "Reorder point",
-            "Status"
-          ],
-          "column_roles": [
-            "id",
-            "text",
-            "text",
-            "number",
-            "number",
-            "status"
-          ],
-          "rows": [
-            [
-              "SKU-20431",
-              "Nitrile gloves, size M, box of 100",
-              "A-07-02",
-              "140",
-              "400",
-              "Below reorder"
-            ],
-            [
-              "SKU-30117",
-              "Thermal labels, 100 x 150 mm",
-              "A-03-01",
-              "9",
-              "40",
-              "Below reorder"
-            ],
-            [
-              "SKU-18802",
-              "Stretch wrap, 500 mm",
-              "C-01-04",
-              "22",
-              "60",
-              "Below reorder"
-            ],
-            [
-              "SKU-17763",
-              "Pallet labels, A5",
-              "A-03-02",
-              "64",
-              "50",
-              "Near reorder"
-            ],
-            [
-              "SKU-11240",
-              "Paper towels, 6-pack",
-              "A-12-03",
-              "318",
-              "150",
-              "In stock"
-            ],
-            [
-              "SKU-25508",
-              "Cold chain gel packs",
-              "B-01-05",
-              "1,240",
-              "600",
-              "In stock"
-            ]
-          ],
-          "status_tones": {
-            "Below reorder": "danger",
-            "Near reorder": "warning",
-            "In stock": "success"
+        "regions": {
+          "appbar": {
+            "brand": "Brookfield DC",
+            "workspace": "Warehouse operations",
+            "search_scope": "Search SKUs, orders and locations",
+            "alerts": "4",
+            "user": "Nadia Haddad",
+            "role": "Shift supervisor"
           },
-          "fields": [
-            "SKU",
-            "Item",
-            "Location",
-            "On hand",
-            "Reorder point",
-            "Status"
-          ],
-          "tabs": [
-            "Overview",
-            "Movements",
-            "Locations"
-          ],
-          "steps": [
-            "Item",
-            "Quantity",
-            "Confirm"
-          ],
-          "sections": [
-            {
-              "title": "Replenishment",
-              "body": "Purchasing reviews items below reorder point every morning at 08:00."
-            }
-          ],
-          "metrics": [
-            {
-              "label": "Active SKUs",
-              "value": "1,920"
+          "nav": {
+            "title": "Warehouse operations",
+            "items": [
+              {
+                "label": "Pick queue",
+                "icon": "queue",
+                "count": "46"
+              },
+              {
+                "label": "Dock schedule",
+                "icon": "calendar"
+              },
+              {
+                "label": "Stock",
+                "icon": "box",
+                "active": true
+              },
+              {
+                "label": "Alerts",
+                "icon": "bell",
+                "count": "9"
+              },
+              {
+                "label": "Reports",
+                "icon": "reports"
+              }
+            ],
+            "secondary": [
+              {
+                "label": "Settings",
+                "icon": "settings"
+              }
+            ]
+          },
+          "header": {
+            "breadcrumb": [
+              "Warehouse operations",
+              "Stock"
+            ],
+            "title": "Stock items",
+            "context": "1,920 active SKUs · 3 below reorder point",
+            "actions": [
+              {
+                "label": "Adjust stock",
+                "kind": "primary",
+                "restricted": true
+              }
+            ],
+            "updated": "Last synced 13:32, 8 minutes ago.",
+            "read_only_note": "View only. Inventory control changes stock levels and reorder points."
+          },
+          "filters": {
+            "search": {},
+            "filters": [
+              {
+                "label": "All zones",
+                "active": true
+              },
+              {
+                "label": "Zone A ambient"
+              },
+              {
+                "label": "Zone B cold"
+              },
+              {
+                "label": "Zone C bulk"
+              },
+              {
+                "label": "Below reorder"
+              }
+            ]
+          },
+          "records": {
+            "title": "Items to watch",
+            "summary": "Lowest cover first · purchasing reviews items below reorder point at 08:00",
+            "table": {
+              "caption": "Stock items",
+              "columns": [
+                {
+                  "id": "sku",
+                  "label": "SKU",
+                  "role": "id"
+                },
+                {
+                  "id": "item",
+                  "label": "Item"
+                },
+                {
+                  "id": "status",
+                  "label": "Status",
+                  "role": "status"
+                },
+                {
+                  "id": "on-hand",
+                  "label": "On hand",
+                  "role": "number"
+                },
+                {
+                  "id": "reorder",
+                  "label": "Reorder point",
+                  "role": "number"
+                },
+                {
+                  "id": "location",
+                  "label": "Location"
+                }
+              ],
+              "rows": [
+                [
+                  "SKU-30117",
+                  "Thermal labels, 100 x 150 mm",
+                  {
+                    "text": "Below reorder",
+                    "tone": "danger"
+                  },
+                  "9",
+                  "40",
+                  "A-03-01"
+                ],
+                [
+                  "SKU-18802",
+                  "Stretch wrap, 500 mm",
+                  {
+                    "text": "Below reorder",
+                    "tone": "danger"
+                  },
+                  "22",
+                  "60",
+                  "C-01-04"
+                ],
+                [
+                  "SKU-17763",
+                  "Pallet labels, A5",
+                  {
+                    "text": "Near reorder",
+                    "tone": "warning"
+                  },
+                  "64",
+                  "50",
+                  "A-03-02"
+                ],
+                [
+                  "SKU-20431",
+                  "Nitrile gloves, size M, box of 100",
+                  {
+                    "text": "Below reorder",
+                    "tone": "danger"
+                  },
+                  "140",
+                  "400",
+                  "A-07-02"
+                ],
+                [
+                  "SKU-11240",
+                  "Paper towels, 6-pack",
+                  {
+                    "text": "In stock",
+                    "tone": "success"
+                  },
+                  "318",
+                  "150",
+                  "A-12-03"
+                ],
+                [
+                  "SKU-25508",
+                  "Cold chain gel packs",
+                  {
+                    "text": "In stock",
+                    "tone": "success"
+                  },
+                  "1,240",
+                  "600",
+                  "B-01-05"
+                ]
+              ],
+              "drill": {
+                "column": "sku",
+                "target": "stock-item"
+              },
+              "row_actions": [
+                {
+                  "label": "Adjust"
+                }
+              ],
+              "sortable": {
+                "columns": [
+                  "on-hand",
+                  "reorder"
+                ],
+                "active": "on-hand",
+                "direction": "ascending"
+              },
+              "selectable": {
+                "selected": [
+                  0,
+                  1
+                ],
+                "bulk_actions": [
+                  {
+                    "label": "Request replenishment",
+                    "kind": "primary"
+                  }
+                ]
+              }
             },
-            {
-              "label": "Below reorder point",
-              "value": "3"
-            },
-            {
-              "label": "Stock value",
-              "value": "2.14 M USD"
+            "pagination": {
+              "page": 1,
+              "pages": 320,
+              "total": 1920
             }
-          ]
+          }
         }
+      },
+      "labels": {
+        "state_empty_title": "No stock items",
+        "state_empty": "Items appear here once purchasing adds them to the item master.",
+        "state_no_results": "No items match this search and the selected zone.",
+        "state_permission_denied": "Stock levels are visible to warehouse staff. Ask the warehouse manager for access."
+      }
+    },
+    {
+      "id": "inv-stock-adjust",
+      "template": "op-record-form",
+      "variant": "compact",
+      "content": {
+        "regions": {
+          "appbar": {
+            "brand": "Brookfield DC",
+            "workspace": "Warehouse operations",
+            "search_scope": "Search SKUs, orders and locations",
+            "alerts": "4",
+            "user": "Nadia Haddad",
+            "role": "Shift supervisor"
+          },
+          "nav": {
+            "title": "Warehouse operations",
+            "items": [
+              {
+                "label": "Pick queue",
+                "icon": "queue",
+                "count": "46"
+              },
+              {
+                "label": "Dock schedule",
+                "icon": "calendar"
+              },
+              {
+                "label": "Stock",
+                "icon": "box",
+                "active": true
+              },
+              {
+                "label": "Alerts",
+                "icon": "bell",
+                "count": "9"
+              },
+              {
+                "label": "Reports",
+                "icon": "reports"
+              }
+            ],
+            "secondary": [
+              {
+                "label": "Settings",
+                "icon": "settings"
+              }
+            ]
+          },
+          "header": {
+            "breadcrumb": [
+              "Warehouse operations",
+              "Stock",
+              "SKU-30117"
+            ],
+            "title": "Adjust stock",
+            "context": "SKU-30117 · Thermal labels, 100 x 150 mm · 9 rolls on hand",
+            "updated": "Last synced 13:32, 8 minutes ago."
+          },
+          "form": {
+            "title": "Count adjustment",
+            "subtitle": "Record what you counted at the location.",
+            "form": {
+              "fields": [
+                {
+                  "id": "location",
+                  "label": "Location",
+                  "type": "select",
+                  "value": "A-03-01",
+                  "required": true,
+                  "options": [
+                    "A-03-01",
+                    "A-03-02"
+                  ]
+                },
+                {
+                  "id": "counted",
+                  "label": "Counted quantity",
+                  "type": "number",
+                  "unit": "rolls",
+                  "required": true,
+                  "submitted": "7",
+                  "hint": "The system shows 9 rolls at A-03-01.",
+                  "error": "Enter the quantity you counted, 0 or more."
+                },
+                {
+                  "id": "reason",
+                  "label": "Reason",
+                  "type": "radio",
+                  "required": true,
+                  "submitted": "Cycle count difference",
+                  "options": [
+                    "Cycle count difference",
+                    "Damaged",
+                    "Found stock"
+                  ]
+                },
+                {
+                  "id": "note",
+                  "label": "Note",
+                  "type": "textarea",
+                  "hint": "Shown in the stock movement history."
+                }
+              ]
+            },
+            "actions": [
+              {
+                "label": "Save adjustment",
+                "kind": "primary"
+              },
+              {
+                "label": "Cancel",
+                "kind": "secondary"
+              }
+            ],
+            "saving": "Saving adjustment…",
+            "policy": "Adjustments of more than 50 units wait for supervisor approval before they post.",
+            "read_only_note": "View only. Inventory control is counting zone A until 14:00, so adjustments there wait until the count closes.",
+            "conflict": {
+              "message": "A pick at 13:28 changed the quantity at A-03-01 while you were counting.",
+              "fields": [
+                {
+                  "label": "On hand",
+                  "yours": "9 rolls",
+                  "current": "7 rolls"
+                }
+              ],
+              "actions": [
+                {
+                  "label": "Use the new quantity",
+                  "kind": "primary"
+                },
+                {
+                  "label": "Keep my count",
+                  "kind": "secondary"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "labels": {
+        "state_permission_denied": "Stock adjustments are limited to inventory control. Ask the warehouse manager for access."
       }
     }
   ]

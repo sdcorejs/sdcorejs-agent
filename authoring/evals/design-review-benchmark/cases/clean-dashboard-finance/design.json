@@ -29,7 +29,7 @@
             "date": "2026-12-18T08:00Z",
             "text": "18 Dec 2026, 08:00 UTC"
           },
-          "stale": "The ledger sync failed at 08:00 UTC, so journals posted since 18 Dec are not included."
+          "stale": "The ledger sync failed at 08:00 UTC, so November close adjustments posted since 18 Dec are not in revenue, expenses or cash."
         },
         "actions": [
           {
@@ -37,7 +37,8 @@
             "kind": "primary"
           },
           {
-            "label": "Export PDF"
+            "label": "Export PDF",
+            "restricted": true
           }
         ]
       },
@@ -483,6 +484,20 @@
   },
   "viewport": "desktop",
   "locale": "en",
-  "labels": {},
+  "labels": {
+    "state_loading_title": "Loading the finance close",
+    "state_loading": "Getting November revenue, expenses, cash and receivables.",
+    "state_empty_title": "November is not closed yet",
+    "state_empty": "Revenue, expenses and cash appear here once the November close is posted to the ledger.",
+    "state_empty_action": "Show October 2026",
+    "state_no_results_title": "No results for these entities",
+    "state_no_results": "No November ledger entries match the selected entity filter.",
+    "state_no_results_action": "Clear filters",
+    "state_error_title": "The finance close could not be loaded",
+    "state_error": "The finance ledger did not respond. Nothing recorded there is lost.",
+    "state_permission_denied_title": "You do not have access to the finance close",
+    "state_permission_denied": "The finance close is limited to the finance team and controllers. Ask the finance systems team for access.",
+    "state_permission_denied_action": "Request access"
+  },
   "library_revision": "current"
 }

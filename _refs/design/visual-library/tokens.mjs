@@ -105,6 +105,19 @@ export function contrastRatio(a, b) {
   return Math.round(ratio * 100) / 100;
 }
 
+/**
+ * The edge of an input or outlined control: the theme border, moved toward the text colour until it
+ * reaches 3:1 against the page, the surface and the alternate surface (WCAG 1.4.11).
+ */
+export function controlBorder(colors) {
+  const grounds = [colors.bg, colors.surface, colors.surface_alt ?? colors.surface];
+  for (let t = 0; t <= 1.0001; t += 0.05) {
+    const edge = mix(colors.border, colors.text, Math.min(1, t));
+    if (grounds.every((g) => contrastRatio(edge, g) >= 3)) return edge;
+  }
+  return colors.text;
+}
+
 // ---------------------------------------------------------------- validation
 
 function splitStack(stack) {
@@ -334,6 +347,7 @@ export function themeCssVariables(theme, { mode = 'light' } = {}) {
   for (const px of r.typography.scale) set(px < DISPLAY_MIN_PX ? `--pp-fs-${px}` : `--pp-display-${px}`, rem(px));
   for (const px of [r.radius.sm, r.radius.md, r.radius.lg]) set(`--pp-radius-${px}`, `${px}px`);
   set('--pp-surface-alt', r.colors.surface_alt);
+  set('--pp-control-border', controlBorder(r.colors));
   set('--pp-focus', r.colors.focus);
   for (const tone of STATUS_TONE_IDS) { set(`--pp-status-${tone}-fg`, r.status[tone].fg); set(`--pp-status-${tone}-bg`, r.status[tone].bg); }
   for (const kind of ['body', 'heading', 'mono']) set(`--pp-font-${kind}`, r.typography.family[kind]);

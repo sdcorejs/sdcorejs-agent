@@ -190,7 +190,7 @@ test('themeCssVariables emits the full PC-001 variable list per mode', () => {
     '--pp-success', '--pp-warning', '--pp-danger', '--pp-info',
     '--pp-fs-12', '--pp-fs-13', '--pp-fs-14', '--pp-fs-16', '--pp-fs-20', '--pp-fs-24', '--pp-fs-32', '--pp-display-40',
     '--pp-radius-4', '--pp-radius-6', '--pp-radius-10',
-    '--pp-surface-alt', '--pp-focus',
+    '--pp-surface-alt', '--pp-focus', '--pp-control-border',
     ...['neutral', 'info', 'success', 'warning', 'danger'].flatMap((tone) => [`--pp-status-${tone}-fg`, `--pp-status-${tone}-bg`]),
     '--pp-font-body', '--pp-font-heading', '--pp-font-mono',
     ...theme.typography.scale.map((_, i) => `--pp-type-${i + 1}`),
@@ -363,4 +363,41 @@ test('the in-house theme source is registered with its own license', () => {
   const license = readFileSync(new URL(source.license_path, VL), 'utf8');
   assert.ok(license.length >= 500);
   assert.match(license, /^MIT License/);
+});
+
+test('the control border reaches 3:1 against page, surface and alternate surface in every theme and mode', async () => {
+  const { loadCatalogV2, loadThemeV2 } = await import('../../_refs/design/visual-library/library.mjs');
+  const cat = loadCatalogV2();
+  let checked = 0;
+  for (const { id } of cat.themes) {
+    const theme = loadThemeV2(id, { catalog: cat });
+    for (const mode of Object.keys(theme.color ?? { light: 1 })) {
+      const vars = tokens.themeCssVariables(theme, { mode });
+      for (const ground of ['--pp-bg', '--pp-surface', '--pp-surface-alt']) assert.ok(tokens.contrastRatio(vars['--pp-control-border'], vars[ground]) >= 3, `${id} ${mode} control border on ${ground}`);
+      checked += 1;
+    }
+  }
+  assert.ok(checked >= 15);
+});
+
+test('a brand adjustment reason names the contrast check that actually failed', async () => {
+  const { deriveTheme } = await import('../../_refs/design/visual-library/brand-tokens.mjs');
+  const { loadThemeV2 } = await import('../../_refs/design/visual-library/library.mjs');
+  const base = loadThemeV2('enterprise');
+  for (const primary of ['#e11d48', '#facc15', '#22c55e', '#0ea5e9', '#a855f7', '#f97316', '#64748b', '#ffffff', '#111827']) {
+    let adjustments;
+    try { ({ adjustments } = deriveTheme({ primary, name: 'Probe' }, { base })); } catch { continue; }
+    for (const adj of adjustments) {
+      const reason = String(adj.reason ?? adj);
+      for (const m of reason.matchAll(/reaches ([\d.]+):1[^;]*below ([\d.]+):1/g)) assert.ok(Number(m[1]) < Number(m[2]), `${primary}: ${reason}`);
+    }
+  }
+});
+
+test('shared inputs, chips and secondary buttons draw their edge with the control border', async () => {
+  const { SHARED_STYLES } = await import('../../_refs/design/visual-library/render-shared.mjs');
+  for (const cls of ['pp-btn', 'pp-input', 'pp-chip']) {
+    assert.match(SHARED_STYLES, new RegExp(`\\.${cls}\\{[^}]*solid var\\(--pp-control-border`), cls);
+  }
+  assert.match(SHARED_STYLES, /\.pp-table-wrap :focus-visible\{outline-offset:-2px\}/, 'focus inside a scrolling table is not clipped');
 });

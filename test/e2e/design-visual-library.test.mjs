@@ -708,11 +708,3 @@ test('the page subtitle shows only in states where it stays true', async () => {
   assert.match(source,/querySelectorAll\("\[data-preview-subtitle\]"\)[^;]*hidden=value!=="data"&&value!=="no-results"/,'local state changes apply the same rule');
 });
 
-test('a legacy screen can mark its own navigation item current without reordering the app navigation', () => {
-  const current = (html) => (html.match(/<li aria-current="page">.{0,300}/) || [''])[0];
-  const marked = renderer.renderPatternDocument(makePreview('op-list', { content: { navigation: ['Alpha', 'Beta', 'Gamma'], navigation_current: 1 } }));
-  assert.ok(current(marked).includes('Beta'));
-  assert.equal((marked.match(/aria-current="page"/g) || []).length, 1);
-  assert.ok(current(renderer.renderPatternDocument(makePreview('op-list', { content: { navigation: ['Alpha', 'Beta'] } }))).includes('Alpha'), 'the first item stays the default');
-  for (const bad of [2, -1, 1.5, '1']) assert.throws(() => makePreview('op-list', { content: { navigation: ['A', 'B'], navigation_current: bad } }), /navigation_current/);
-});

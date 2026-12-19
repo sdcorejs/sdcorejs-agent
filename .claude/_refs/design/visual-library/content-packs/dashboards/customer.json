@@ -7,6 +7,21 @@
       "id": "customer-standard",
       "template": "dash-customer",
       "variant": "standard",
+      "labels": {
+        "state_loading_title": "Loading customer health",
+        "state_loading": "Getting November customers, retention, NPS and churn.",
+        "state_empty_title": "No customer activity for November yet",
+        "state_empty": "Customers, retention and churn appear here once the first November orders are synced from the CRM.",
+        "state_empty_action": "Show October 2026",
+        "state_no_results_title": "No customers in these segments",
+        "state_no_results": "No November customers match the selected segment filter.",
+        "state_no_results_action": "Clear filters",
+        "state_error_title": "Customer health could not be loaded",
+        "state_error": "The CRM export did not respond. Nothing recorded there is lost.",
+        "state_permission_denied_title": "You do not have access to customer health",
+        "state_permission_denied": "Customer health is limited to the customer and marketing teams. Ask the CRM administrator for access.",
+        "state_permission_denied_action": "Request access"
+      },
       "content": {
         "regions": {
           "header": {
@@ -23,15 +38,17 @@
                 "date": "2026-12-18T07:00Z",
                 "text": "18 Dec 2026, 07:00 UTC"
               },
-              "stale": "The CRM export failed at 07:00 UTC, so churn and NPS exclude responses since 18 Dec."
+              "stale": "The CRM export failed at 07:00 UTC, so November cancellations processed since 18 Dec are not yet in churned customers or retention."
             },
             "actions": [
               {
                 "label": "Create campaign",
-                "kind": "primary"
+                "kind": "primary",
+                "restricted": true
               },
               {
-                "label": "Export CSV"
+                "label": "Export CSV",
+                "restricted": true
               }
             ]
           },
@@ -456,6 +473,21 @@
       "id": "customer-compact",
       "template": "dash-customer",
       "variant": "compact",
+      "labels": {
+        "state_loading_title": "Loading customer health",
+        "state_loading": "Getting November customers, retention, NPS and churn.",
+        "state_empty_title": "No customer activity for November yet",
+        "state_empty": "Customers, retention and churn appear here once the first November orders are synced from the CRM.",
+        "state_empty_action": "Show October 2026",
+        "state_no_results_title": "No customers in these segments",
+        "state_no_results": "No November customers match the selected segment filter.",
+        "state_no_results_action": "Clear filters",
+        "state_error_title": "Customer health could not be loaded",
+        "state_error": "The CRM export did not respond. Nothing recorded there is lost.",
+        "state_permission_denied_title": "You do not have access to customer health",
+        "state_permission_denied": "Customer health is limited to the customer and marketing teams. Ask the CRM administrator for access.",
+        "state_permission_denied_action": "Request access"
+      },
       "content": {
         "regions": {
           "header": {
@@ -472,15 +504,17 @@
                 "date": "2026-12-18T07:00Z",
                 "text": "18 Dec 2026, 07:00 UTC"
               },
-              "stale": "The CRM export failed at 07:00 UTC, so churn and NPS exclude responses since 18 Dec."
+              "stale": "The CRM export failed at 07:00 UTC, so November cancellations processed since 18 Dec are not yet in churned customers or retention."
             },
             "actions": [
               {
                 "label": "Create campaign",
-                "kind": "primary"
+                "kind": "primary",
+                "restricted": true
               },
               {
-                "label": "Export CSV"
+                "label": "Export CSV",
+                "restricted": true
               }
             ]
           },

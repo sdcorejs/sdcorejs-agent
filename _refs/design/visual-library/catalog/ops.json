@@ -46,7 +46,24 @@
     "not_granted": "Not granted",
     "permission": "Permission",
     "changed": "Changed, not saved",
-    "unsaved_changes": "{count} unsaved changes"
+    "unsaved_changes": "{count} unsaved changes",
+    "move_to": "Move to…",
+    "move_card": "Move to…, {record}",
+    "matrix_table": "{name}, table",
+    "table_saving": "Row commands come back when the save finishes.",
+    "bulk_comment_required": "Required to reject the selected requests.",
+    "state_loading_title": "Loading",
+    "state_loading": "Getting the latest records.",
+    "state_empty_title": "Nothing here yet",
+    "state_empty": "New items appear here as soon as they are created.",
+    "state_no_results_title": "No matches",
+    "state_no_results": "Nothing matches the current search and filters.",
+    "state_no_results_action": "Clear filters",
+    "state_error_title": "This page could not be loaded",
+    "state_error": "The connection was interrupted. Nothing you saved is lost.",
+    "state_permission_denied_title": "You do not have access to this page",
+    "state_permission_denied": "Your role does not include this area. Ask your administrator to grant access.",
+    "state_permission_denied_action": "Request access"
   },
   "templates": [
     {
@@ -124,6 +141,10 @@
               "block": "blk-op-appbar"
             },
             {
+              "id": "nav",
+              "block": "blk-op-nav"
+            },
+            {
               "id": "header",
               "block": "blk-op-page-header"
             },
@@ -146,7 +167,6 @@
         "data",
         "loading",
         "empty",
-        "no-results",
         "error",
         "permission-denied",
         "stale",
@@ -231,6 +251,10 @@
             {
               "id": "appbar",
               "block": "blk-op-appbar"
+            },
+            {
+              "id": "nav",
+              "block": "blk-op-nav"
             },
             {
               "id": "header",
@@ -576,6 +600,10 @@
               "block": "blk-op-appbar"
             },
             {
+              "id": "nav",
+              "block": "blk-op-nav"
+            },
+            {
               "id": "header",
               "block": "blk-op-page-header"
             },
@@ -767,6 +795,10 @@
               "block": "blk-op-appbar"
             },
             {
+              "id": "nav",
+              "block": "blk-op-nav"
+            },
+            {
               "id": "header",
               "block": "blk-op-page-header"
             },
@@ -781,7 +813,6 @@
         "data",
         "loading",
         "empty",
-        "no-results",
         "error",
         "stale",
         "bulk-select"
@@ -861,6 +892,10 @@
               "block": "blk-op-appbar"
             },
             {
+              "id": "nav",
+              "block": "blk-op-nav"
+            },
+            {
               "id": "header",
               "block": "blk-op-page-header"
             },
@@ -875,7 +910,6 @@
         "data",
         "loading",
         "empty",
-        "no-results",
         "error",
         "permission-denied",
         "stale"
@@ -971,7 +1005,6 @@
       "states": [
         "data",
         "loading",
-        "no-results",
         "error",
         "permission-denied",
         "stale",
@@ -985,6 +1018,315 @@
         "portal-hierarchy",
         "core-patterns",
         "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "op-records",
+      "kind": "template",
+      "name": "Record list",
+      "profile": "ops",
+      "surfaces": [
+        "enterprise-portal",
+        "dashboard",
+        "mobile-web"
+      ],
+      "jobs": [
+        "browse-records"
+      ],
+      "domains": [
+        "generic",
+        "crm",
+        "erp",
+        "hrm",
+        "sales",
+        "inventory"
+      ],
+      "data_shapes": [
+        "flat",
+        "filterable"
+      ],
+      "style_tags": [
+        "dense"
+      ],
+      "layout_family": "list",
+      "variants": [
+        {
+          "id": "standard",
+          "name": "Filtered record table",
+          "regions": [
+            {
+              "id": "appbar",
+              "block": "blk-op-appbar"
+            },
+            {
+              "id": "nav",
+              "block": "blk-op-nav"
+            },
+            {
+              "id": "header",
+              "block": "blk-op-page-header"
+            },
+            {
+              "id": "filters",
+              "block": "blk-op-filter-bar"
+            },
+            {
+              "id": "records",
+              "block": "blk-op-record-table"
+            }
+          ]
+        },
+        {
+          "id": "summary",
+          "name": "Summary counts above the record table",
+          "regions": [
+            {
+              "id": "appbar",
+              "block": "blk-op-appbar"
+            },
+            {
+              "id": "nav",
+              "block": "blk-op-nav"
+            },
+            {
+              "id": "header",
+              "block": "blk-op-page-header"
+            },
+            {
+              "id": "filters",
+              "block": "blk-op-filter-bar"
+            },
+            {
+              "id": "summary",
+              "block": "blk-op-stat-strip"
+            },
+            {
+              "id": "records",
+              "block": "blk-op-record-table"
+            }
+          ]
+        }
+      ],
+      "states": [
+        "data",
+        "loading",
+        "empty",
+        "no-results",
+        "error",
+        "permission-denied",
+        "stale",
+        "read-only",
+        "bulk-select"
+      ],
+      "source_refs": [
+        "core-list",
+        "portal-pages"
+      ]
+    },
+    {
+      "id": "op-record",
+      "kind": "template",
+      "name": "Record detail",
+      "profile": "ops",
+      "surfaces": [
+        "enterprise-portal",
+        "dashboard",
+        "mobile-web"
+      ],
+      "jobs": [
+        "inspect-record"
+      ],
+      "domains": [
+        "generic",
+        "crm",
+        "erp",
+        "hrm",
+        "sales",
+        "inventory"
+      ],
+      "data_shapes": [
+        "flat",
+        "relational"
+      ],
+      "style_tags": [
+        "calm"
+      ],
+      "layout_family": "detail",
+      "variants": [
+        {
+          "id": "overview",
+          "name": "Record with lines and activity",
+          "regions": [
+            {
+              "id": "appbar",
+              "block": "blk-op-appbar"
+            },
+            {
+              "id": "nav",
+              "block": "blk-op-nav"
+            },
+            {
+              "id": "header",
+              "block": "blk-op-page-header"
+            },
+            {
+              "id": "record",
+              "block": "blk-op-record-detail"
+            },
+            {
+              "id": "activity",
+              "block": "blk-op-activity-timeline"
+            }
+          ]
+        },
+        {
+          "id": "tabs",
+          "name": "Record sections with summary counts",
+          "regions": [
+            {
+              "id": "appbar",
+              "block": "blk-op-appbar"
+            },
+            {
+              "id": "nav",
+              "block": "blk-op-nav"
+            },
+            {
+              "id": "header",
+              "block": "blk-op-page-header"
+            },
+            {
+              "id": "toolbar",
+              "block": "blk-op-filter-bar"
+            },
+            {
+              "id": "summary",
+              "block": "blk-op-stat-strip"
+            },
+            {
+              "id": "record",
+              "block": "blk-op-record-detail"
+            },
+            {
+              "id": "activity",
+              "block": "blk-op-activity-timeline"
+            }
+          ]
+        }
+      ],
+      "states": [
+        "data",
+        "loading",
+        "error",
+        "permission-denied",
+        "stale",
+        "read-only"
+      ],
+      "source_refs": [
+        "core-patterns",
+        "portal-detail",
+        "portal-pages"
+      ]
+    },
+    {
+      "id": "op-record-form",
+      "kind": "template",
+      "name": "Record form",
+      "profile": "ops",
+      "surfaces": [
+        "enterprise-portal",
+        "dashboard",
+        "mobile-web"
+      ],
+      "jobs": [
+        "edit-record"
+      ],
+      "domains": [
+        "generic",
+        "crm",
+        "erp",
+        "hrm",
+        "sales",
+        "inventory"
+      ],
+      "data_shapes": [
+        "flat",
+        "sectioned",
+        "parent-lines"
+      ],
+      "style_tags": [
+        "calm"
+      ],
+      "layout_family": "form",
+      "variants": [
+        {
+          "id": "sections",
+          "name": "Form with lines and approval route",
+          "regions": [
+            {
+              "id": "appbar",
+              "block": "blk-op-appbar"
+            },
+            {
+              "id": "nav",
+              "block": "blk-op-nav"
+            },
+            {
+              "id": "header",
+              "block": "blk-op-page-header"
+            },
+            {
+              "id": "form",
+              "block": "blk-op-form-panel"
+            },
+            {
+              "id": "lines",
+              "block": "blk-op-record-table"
+            },
+            {
+              "id": "route",
+              "block": "blk-op-workflow-stages"
+            }
+          ]
+        },
+        {
+          "id": "compact",
+          "name": "Single-column form",
+          "regions": [
+            {
+              "id": "appbar",
+              "block": "blk-op-appbar"
+            },
+            {
+              "id": "nav",
+              "block": "blk-op-nav"
+            },
+            {
+              "id": "header",
+              "block": "blk-op-page-header"
+            },
+            {
+              "id": "form",
+              "block": "blk-op-form-panel"
+            }
+          ]
+        }
+      ],
+      "states": [
+        "data",
+        "loading",
+        "error",
+        "permission-denied",
+        "stale",
+        "read-only",
+        "validation",
+        "saving",
+        "conflict"
+      ],
+      "source_refs": [
+        "core-patterns",
+        "portal-form",
+        "portal-pages"
       ]
     }
   ],
@@ -1084,7 +1426,9 @@
         "status": "record",
         "context": "text",
         "actions": "list",
-        "updated": "text"
+        "updated": "text",
+        "read_only_note": "text",
+        "empty_title": "text"
       },
       "modifiers": [
         "stale",
@@ -1226,6 +1570,8 @@
         "summary": "text",
         "items": "list",
         "bulk_actions": "list",
+        "bulk_total": "text",
+        "bulk_comment": "record",
         "target": "text"
       },
       "modifiers": [
@@ -1482,7 +1828,8 @@
         "title": "text",
         "summary": "text",
         "groups": "list",
-        "bulk_actions": "list"
+        "bulk_actions": "list",
+        "read_only_note": "text"
       },
       "modifiers": [
         "bulk-select",
@@ -1525,11 +1872,13 @@
         "summary": "text",
         "actions": "list",
         "table": "table",
-        "pagination": "record"
+        "pagination": "record",
+        "consequence": "text"
       },
       "modifiers": [
         "bulk-select",
-        "read-only"
+        "read-only",
+        "saving"
       ],
       "component_refs": {
         "angular_core_ui": [

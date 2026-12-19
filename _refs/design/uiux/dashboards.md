@@ -41,14 +41,18 @@ for that sequence first and for decoration never.
   trend so the records sit next to the attention list. Use one grid with
   shared edges. Chart cards in the same row share a top edge and height, and
   a shorter plot (a donut or funnel beside bars) is centred in its card; text
-  cards (summary, attention list, table) keep their content height. A rail
-  never sets row heights: in standard variants the attention rail sits beside
-  the KPI row and the trend, in compact triage beside the table and the trend;
-  it takes the height of those rows and its list scrolls when it holds more
-  than fits. The supporting charts then fill one full row, so no empty cell is
-  left beside or under the rail. Every chart figure outside the KPI row stays
+  cards (summary, attention list, table) keep their content height. In
+  standard variants the attention rail sits beside the KPI row and the trend,
+  in compact triage beside the table and the trend; it fills the height of
+  those rows and shows whole items only (see UX-DASH-ATTENTION). Where the
+  rail would be narrower than 26rem, its items would outgrow those rows, so
+  the rail and the cards beside it take full rows in reading order instead.
+  The supporting charts then fill one full row, so no empty cell is left
+  beside or under the rail. Every chart figure outside the KPI row stays
   at least 17.5rem (280 px) wide: three chart cards that would be narrower
   wrap to a pair plus one full-width card, and two to one card per row.
+  390 px is the dashboard viewport floor, the narrowest width at which a
+  full-width chart card still holds a 280 px figure.
   Choose a layout family by the job:
   - Grid (`dash-grid`): balanced monitoring of KPIs and trends; the default.
   - Narrative (`dash-narrative`): periodic reviews (executive, finance) that
@@ -78,8 +82,8 @@ for that sequence first and for decoration never.
   comparison it is measured against. Use one decimal precision per metric
   across the page. A sparkline is optional context; it never replaces the
   value or the comparison. When the tiles would get narrower than about
-  9.5rem (four KPIs beside the rail at 1024 px), the row reflows to two
-  tiles per row rather than clip a label, caption or value.
+  9.5rem, the row reflows to two tiles per row rather than clip a label,
+  caption or value.
 - Avoid: a value without a unit, a percentage change without its base, red
   for every decrease (costs going down is good), rounded values that disagree
   with the table below, or more than six KPIs in one row.
@@ -93,7 +97,10 @@ for that sequence first and for decoration never.
 - Do: list each item with severity (tone, dot and label), a specific title, a
   reason with the evidence number, an owner or scope, and one next-action
   button named for the action ("Book carrier", not "View"). Sort by severity,
-  then by impact or due date. Show the open count in the heading. Offer bulk
+  then by impact or due date. Show the open count in the heading. A rail
+  never scrolls or cuts an item: it shows the first three items, says how
+  many it shows ("Showing 3 of 5"), and ends with a "View all" action to the
+  full list; a full-width list shows every item. Offer bulk
   selection only when an approved bulk action exists, state the selected
   count and scope, and disable bulk actions while nothing is selected. When
   the same status text appears twice it keeps one tone; a different tone
@@ -129,9 +136,16 @@ for that sequence first and for decoration never.
   names the cause and the next step. Show freshness from real evidence (last
   successful update and cadence) only while data is shown, so a loading or
   error state never claims a fresh update; when data is stale, mark it in the
-  header, show a banner with what is out of date and a refresh action, and
-  keep the last known values readable. Hide restricted values behind a
-  permission message instead of showing zeros.
+  header, show a banner that names the figures of the period shown that the
+  delay affects, with a refresh action, and keep the last known values
+  readable. Hide restricted values behind a permission
+  message instead of showing zeros. Write each state for its screen: the
+  title names the dashboard or object, the text names the period, filter or
+  missing access, and one action leads on (choose another period, clear
+  filters, request access, try again). Offer no-results only where the page
+  has a search or filters. Mark header actions that create, update, share or
+  export as restricted: permission-denied removes them and loading disables
+  every page action, so neither state offers an action that must fail.
 - Avoid: zero-filled charts during loading, a blank page for no results, an
   error that removes the filters, or a stale value presented as current.
 - Verify: render each state with the persistent regions present and one clear
@@ -172,4 +186,10 @@ authored content silently: content a helper rejects (a chart, KPI, attention
 item, filter, period or action) shows a visible note in a preview, and strict
 rendering, which the handoff package runs, names the region and refuses the
 handoff. A score KPI such as NPS sets `change: "points"` so its delta reads in
-points.
+points. State copy lives in the fragment labels (`state_<state>_title`,
+`state_<state>`, `state_<state>_action`) with per-screen overrides in each
+pack screen's `labels`; header actions carry `restricted: true` when they
+need the role the screen checks. The attention block marks items after the
+third `data-rail="extra"` and adds the `attention_shown` count; only a rail
+hides those items. A table that declares an active sort lists its rows in
+that order.

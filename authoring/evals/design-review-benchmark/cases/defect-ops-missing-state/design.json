@@ -62,7 +62,7 @@
       },
       "header": {
         "breadcrumb": [
-          "Purchasing",
+          "Finance operations",
           "Purchase orders",
           "PO-7776"
         ],
@@ -75,7 +75,8 @@
         "actions": [
           {
             "label": "Download PO",
-            "kind": "secondary"
+            "kind": "secondary",
+            "needs_data": true
           }
         ],
         "updated": "Last synced 09:40, 22 minutes ago."
@@ -263,6 +264,8 @@
   },
   "viewport": "desktop",
   "locale": "en",
-  "labels": {},
+  "labels": {
+    "state_permission_denied": "Purchase order tracking is limited to purchasing staff. Ask your purchasing lead for access."
+  },
   "library_revision": "current"
 }

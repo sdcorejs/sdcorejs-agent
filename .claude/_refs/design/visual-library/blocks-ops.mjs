@@ -70,7 +70,34 @@ const icon = (name) => (Object.hasOwn(ICONS, name)
 const tag = (text, tone) => (isText(text, 80) ? badge(text, toneOf(tone)) : isText(text) ? e(text) : '');
 const statusTag = (s) => (isObj(s) ? tag(s.text, s.tone) : tag(s, 'neutral'));
 const validActions = (v, max = 3) => list(v, max).filter((a) => isObj(a) && isText(a.label, 120));
-const actionButtons = (v, extra = () => ({})) => validActions(v).map((a) => button(a.label, { kind: kindOf(a.kind), ...extra(a) })).join('');
+/** Whether an action removes, rejects or throws away work: it carries the danger kind or a confirm or undo guard. */
+const isDestructive = (a) => a.kind === 'danger' || isObj(a.confirm) || isText(a.undo, 300);
+const modAttrs = ({ when, unless } = {}) => `${when ? ` data-when-modifier="${when}"` : ''}${unless ? ` data-unless-modifier="${unless}"` : ''}`;
+/**
+ * A destructive action (UX-R-02): the danger kind, marked `data-destructive` on its trigger for the handoff,
+ * with the consequence as the trigger's description. `confirm: {text, action, cancel?}` draws an inline
+ * confirm step (a disclosure: no script and no modifier) that names what is lost; `undo: text` acts at
+ * once and its note says how to take it back. A disabled trigger (no data loaded) opens nothing.
+ */
+function destructive(a, ctx, { when, unless, disabled: off = false } = {}) {
+  // A persistent region outside the data state has nothing to act on yet.
+  const disabled = off || (ctx ? !loaded(ctx) : false);
+  const key = slug(a.label);
+  const c = isObj(a.confirm) && isText(a.confirm.text, 300) && isText(a.confirm.action, 120) ? a.confirm : null;
+  if (c && !disabled && ctx) {
+    const sid = ids(ctx, `confirm-${key}`);
+    const tid = ids(ctx, `confirm-${key}-text`);
+    const cancel = isText(c.cancel, 120) ? button(c.cancel, { kind: 'secondary' }) : '';
+    return `<details class="pp-op-confirm"${modAttrs({ when, unless })}><summary class="pp-btn" data-kind="danger" data-destructive="confirm" id="${sid}" aria-describedby="${tid}">${e(a.label)}</summary><div class="pp-op-confirm-panel" role="group" aria-labelledby="${sid}"><p class="pp-op-confirm-text" id="${tid}">${icon('alert')}<span>${e(c.text)}</span></p><p class="pp-op-confirm-actions">${button(c.action, { kind: 'danger' })}${cancel}</p></div></details>`;
+  }
+  const undo = isText(a.undo, 300) && !disabled && ctx ? a.undo : null;
+  const nid = undo ? ids(ctx, `undo-${key}`) : '';
+  const trigger = button(a.label, { kind: 'danger', disabled, when, unless, data: { destructive: undo ? 'undo' : 'confirm' } });
+  return undo ? `${trigger.replace('<button ', `<button aria-describedby="${nid}" `)}<p class="pp-op-undo" id="${nid}"${modAttrs({ when, unless })}>${icon('history')}<span>${e(undo)}</span></p>` : trigger;
+}
+/** One action of a block: a destructive one goes through `destructive`, the rest are plain buttons. */
+const actionControl = (a, ctx, options = {}) => (isDestructive(a) ? destructive(a, ctx, options) : button(a.label, { kind: kindOf(a.kind), ...options }));
+const actionButtons = (v, extra = () => ({}), ctx = null) => validActions(v).map((a) => actionControl(a, ctx, extra(a))).join('');
 const head = (ctx, title, { sub, actions, level = 2, name = 'title' } = {}) => (isText(title, 200)
   ? sectionHeader({ title, level, id: ids(ctx, name), ...(isText(sub, 300) ? { subtitle: sub } : {}), ...(actions ? { actions } : {}) })
   : '');
@@ -139,13 +166,18 @@ function conflictPanel(conflict, ctx, prefix) {
   const rows = list(conflict.fields, 12).filter((f) => isObj(f) && isText(f.yours, 200) && isText(f.current, 200)).map((f) => ({ field: f.label, from: f.yours, to: f.current }));
   const table = compareTable(rows, [label(ctx, 'conflict_field'), label(ctx, 'conflict_yours'), label(ctx, 'conflict_current')], title);
   const titleId = ids(ctx, `${prefix}-conflict`);
-  return `<section class="pp-op-alert" data-tone="warning" role="alert" aria-labelledby="${titleId}" data-when-modifier="conflict" data-unless-modifier="read-only"><h3 class="pp-op-alert-title" id="${titleId}">${e(title)}</h3>${isText(conflict.message, 400) ? `<p>${e(conflict.message)}</p>` : ''}${table}${validActions(conflict.actions).length ? `<div class="pp-op-actions">${actionButtons(conflict.actions)}</div>` : ''}</section>`;
+  return `<section class="pp-op-alert" data-tone="warning" role="alert" aria-labelledby="${titleId}" data-when-modifier="conflict" data-unless-modifier="read-only"><h3 class="pp-op-alert-title" id="${titleId}">${e(title)}</h3>${isText(conflict.message, 400) ? `<p>${e(conflict.message)}</p>` : ''}${table}${validActions(conflict.actions).length ? `<div class="pp-op-actions">${actionButtons(conflict.actions, undefined, ctx)}</div>` : ''}</section>`;
 }
 
-/** Saving: the regular actions hide and one disabled status button takes their place. */
+/**
+ * Saving: the regular actions hide and one status button takes their place. It is aria-disabled, not
+ * disabled, so focus stays on the pending command (VIS-20); the wrapper, shown only while saving, marks the
+ * block busy.
+ */
 function savingButton(text, ctx) {
   const value = isText(text, 120) ? text : label(ctx, 'saving');
-  return value ? labelButton(value, { kind: 'primary', disabled: true, when: 'saving' }, ctx) : '';
+  const status = value ? labelButton(value, { kind: 'primary' }, ctx) : '';
+  return status ? `<span class="pp-op-busy" aria-busy="true" data-when-modifier="saving">${status.replace('<button ', '<button aria-disabled="true" ')}</span>` : '';
 }
 
 /**
@@ -157,7 +189,7 @@ function actionRow(actions, ctx, { cls = '', conflict = false, saving = false, s
   const acts = validActions(actions);
   if (!acts.length) return '';
   const hide = conflict ? 'read-only conflict' : 'read-only';
-  return `<div class="pp-op-actions${cls ? ` ${cls}` : ''}" data-unless-modifier="${hide}">${acts.map((a) => button(a.label, { kind: kindOf(a.kind), ...(saving ? { unless: 'saving' } : {}) })).join('')}${saving ? savingButton(savingText, ctx) : ''}</div>`;
+  return `<div class="pp-op-actions${cls ? ` ${cls}` : ''}" data-unless-modifier="${hide}">${acts.map((a) => actionControl(a, ctx, saving ? { unless: 'saving' } : {})).join('')}${saving ? savingButton(savingText, ctx) : ''}</div>`;
 }
 
 const FIELD_TYPES = ['text', 'number', 'date', 'select', 'textarea', 'radio', 'checkbox-group'];
@@ -182,7 +214,8 @@ function control(f, ctx, index, { scope = '', disabled = false, invalid = false 
   const describe = describedBy ? ` aria-describedby="${describedBy}"` : '';
   const ariaInvalid = error ? ' aria-invalid="true"' : '';
   const star = req ? '<span class="pp-op-req" aria-hidden="true">*</span>' : '';
-  const value = isText(f.value, 1000) ? f.value : '';
+  // The busy copy (saving) shows the values that were submitted, so a pending save never carries an empty required field (UX-R-09).
+  const value = disabled && isText(f.submitted, 1000) ? f.submitted : isText(f.value, 1000) ? f.value : '';
   const options = list(f.options, 24).map((o) => (isObj(o) ? o : { label: o })).filter((o) => isText(o.label, 200));
   const invalidAttr = error ? ' data-invalid' : '';
   if (type === 'radio' || type === 'checkbox-group') {
@@ -190,7 +223,7 @@ function control(f, ctx, index, { scope = '', disabled = false, invalid = false 
     const choices = options.map((o, i) => {
       const checked = type === 'radio' ? o.label === value : o.checked === true;
       const optionHint = isText(o.hint, 200) ? `<span class="pp-op-choice-hint">${e(o.hint)}</span>` : '';
-      return `<label class="pp-op-choice"><input type="${input}" name="${e(id)}" value="${i}"${checked ? ' checked' : ''}${req && type === 'radio' && i === 0 ? ' required' : ''}${type === 'checkbox-group' ? ariaInvalid : ''}${off}><span class="pp-op-choice-text"><span>${e(o.label)}</span>${optionHint}</span></label>`;
+      return `<label class="pp-op-choice"><input type="${input}" name="${e(id)}" value="${i}"${checked ? ' checked' : ''}${req && type === 'radio' ? ' required' : ''}${type === 'checkbox-group' ? ariaInvalid : ''}${off}><span class="pp-op-choice-text"><span>${e(o.label)}</span>${optionHint}</span></label>`;
     }).join('');
     // The fieldset carries the field id so the validation summary can link to it; a radio set is a radiogroup and owns aria-invalid.
     const group = type === 'radio' ? ` role="radiogroup"${ariaInvalid}` : '';
@@ -250,23 +283,33 @@ function nav(block, s, ctx) {
 // ---------------------------------------------------------------- persistent regions
 
 function pageHeader(block, s, ctx) {
-  const crumbs = list(s.breadcrumb, 5).filter((c) => isText(c, 80));
+  // A single-record screen whose record is gone (state empty) names the collection, not the record, and offers no record actions (UX-R-04).
+  const gone = ctx.state === 'empty' && isText(s.empty_title, 200);
+  const allCrumbs = list(s.breadcrumb, 5).filter((c) => isText(c, 80));
+  const crumbs = gone ? allCrumbs.slice(0, -1) : allCrumbs;
   const crumbLabel = label(ctx, 'breadcrumb');
   const trail = crumbs.length && crumbLabel
     ? `<nav class="pp-op-breadcrumb" aria-label="${e(crumbLabel)}"><ol>${crumbs.map((c, i) => (i === crumbs.length - 1 ? `<li aria-current="page">${e(c)}</li>` : `<li><a href="#${slug(c)}">${e(c)}</a></li>`)).join('')}</ol></nav>`
     : '';
   const viewOnly = label(ctx, 'view_only');
   const readOnly = viewOnly ? `<span class="pp-op-view-only" data-when-modifier="read-only">${tag(viewOnly, 'neutral')}</span>` : '';
-  const title = isText(s.title, 200) ? `<h1 class="pp-op-title">${e(s.title)}</h1>` : '';
+  const heading = gone ? s.empty_title : s.title;
+  const title = isText(heading, 200) ? `<h1 class="pp-op-title">${e(heading)}</h1>` : '';
   if (!title && !trail) return '';
   const denied = ctx.state === 'permission-denied';
-  const actions = validActions(s.actions).filter((a) => !(denied && a.restricted === true)).map((a) => button(a.label, { kind: kindOf(a.kind), ...(a.restricted === true ? { unless: 'read-only' } : {}) })).join('');
+  // An action that works on the loaded data (export, download, mark all as read, edit) is disabled while there is none (UX-R-09).
+  const actions = gone ? '' : validActions(s.actions).filter((a) => !(denied && a.restricted === true)).map((a) => actionControl(a, ctx, {
+    ...(a.restricted === true ? { unless: 'read-only' } : {}),
+    ...(a.needs_data === true && !loaded(ctx) ? { disabled: true } : {}),
+  })).join('');
+  // View only says why, when the screen's blocks do not (UX-R-07).
+  const reason = lockNote(s.read_only_note);
   const staleTitle = label(ctx, 'stale_title');
   const refresh = label(ctx, 'refresh');
   const stale = staleTitle
     ? `<div class="pp-op-banner" data-tone="warning" role="status" data-when-modifier="stale"><p>${icon('clock')}<span><strong>${e(staleTitle)}</strong>${isText(s.updated, 200) ? ` ${e(s.updated)}` : ''}</span></p>${refresh ? labelButton(refresh, { kind: 'secondary' }, ctx) : ''}</div>`
     : '';
-  return `<div class="pp-op-header">${trail}<div class="pp-op-header-row"><div class="pp-op-identity"><div class="pp-op-title-row">${title}${loaded(ctx) ? statusTag(s.status) : ''}${readOnly}</div>${loaded(ctx) && isText(s.context, 300) ? `<p class="pp-op-context">${e(s.context)}</p>` : ''}</div>${actions ? `<div class="pp-op-header-actions">${actions}</div>` : ''}</div>${stale}</div>`;
+  return `<div class="pp-op-header">${trail}<div class="pp-op-header-row"><div class="pp-op-identity"><div class="pp-op-title-row">${title}${loaded(ctx) ? statusTag(s.status) : ''}${readOnly}</div>${loaded(ctx) && isText(s.context, 300) ? `<p class="pp-op-context">${e(s.context)}</p>` : ''}${reason}</div>${actions ? `<div class="pp-op-header-actions">${actions}</div>` : ''}</div>${stale}</div>`;
 }
 
 function filterToolbar(block, s, ctx) {
@@ -282,7 +325,7 @@ function filterToolbar(block, s, ctx) {
   if (views.length) parts.push(`<div class="pp-op-segments" role="group"${viewLabel ? ` aria-label="${e(viewLabel)}"` : ''}>${views.map((v) => `<button type="button" class="pp-op-segment" aria-pressed="${v.active === true ? 'true' : 'false'}">${e(v.label)}</button>`).join('')}</div>`);
   const filters = list(s.filters, 8).filter((f) => isObj(f) && isText(f.label, 60)).map((f) => ({ label: f.label, ...(f.active === true ? { active: true } : {}) }));
   const search = isObj(s.search) ? { ...(isText(s.search.value, 120) ? { value: s.search.value } : {}) } : undefined;
-  const acts = actionButtons(s.actions);
+  const acts = actionButtons(s.actions, undefined, ctx);
   if (search || filters.length || acts) parts.push(filterBar({ id: ids(ctx, 'filter'), ...(search ? { search } : {}), filters, ...(acts ? { actions: acts } : {}) }, ctx.labels));
   if (loaded(ctx) && isText(s.summary, 200)) parts.push(`<p class="pp-op-summary" role="status">${e(s.summary)}</p>`);
   return parts.length ? `<div class="pp-op-toolbar">${parts.join('')}</div>` : '';
@@ -301,9 +344,14 @@ function statStrip(block, s, ctx) {
 function bulkBar(s, ctx, selected, total, { lock = false } = {}) {
   if (!total) return '';
   const count = label(ctx, 'selected_count', { count: selected });
-  const acts = actionButtons(s.bulk_actions);
+  const acts = actionButtons(s.bulk_actions, undefined, ctx);
   if (!count && !acts) return '';
-  return `<div class="pp-bulk-bar pp-op-bulk" data-when-modifier="bulk-select"${lock ? ' data-unless-modifier="read-only"' : ''}>${count ? `<p class="pp-bulk-count">${e(count)}</p>` : ''}${acts ? `<div class="pp-bulk-actions">${acts}</div>` : ''}</div>`;
+  const sum = isText(s.bulk_total, 80) ? `<span class="pp-op-bulk-total">${e(s.bulk_total)}</span>` : '';
+  // A bulk decision that needs a reason asks for one shared comment, required like a single decision.
+  const c = isObj(s.bulk_comment) && isText(s.bulk_comment.label, 120) ? s.bulk_comment : null;
+  const hintId = ids(ctx, 'bulk-comment-hint');
+  const comment = c ? `<div class="pp-op-bulk-comment"><label class="pp-op-label" for="${ids(ctx, 'bulk-comment')}">${e(c.label)}<span class="pp-op-req" aria-hidden="true">*</span></label><textarea class="pp-input pp-op-textarea" id="${ids(ctx, 'bulk-comment')}" rows="2" required${isText(c.hint, 200) ? ` aria-describedby="${hintId}"` : ''}></textarea>${isText(c.hint, 200) ? `<p class="pp-op-hint" id="${hintId}">${e(c.hint)}</p>` : ''}</div>` : '';
+  return `<div class="pp-bulk-bar pp-op-bulk" data-when-modifier="bulk-select"${lock ? ' data-unless-modifier="read-only"' : ''}>${count || sum ? `<p class="pp-bulk-count">${count ? e(count) : ''}${sum}</p>` : ''}${comment}${acts ? `<div class="pp-bulk-actions">${acts}</div>` : ''}</div>`;
 }
 
 function inboxList(block, s, ctx) {
@@ -320,7 +368,7 @@ function inboxList(block, s, ctx) {
     const main = target
       ? `<a class="pp-op-item-main" href="#${target}"${i.selected === true ? ' aria-current="true"' : ''}>${body}</a>`
       : `<div class="pp-op-item-main">${body}</div>`;
-    return `<li class="pp-op-item"${i.selected === true ? ' data-selected' : ''}${i.unread === true ? ' data-unread' : ''}>${select ? `<span class="pp-op-item-select" data-when-modifier="bulk-select" data-unless-modifier="read-only"><input type="checkbox" aria-label="${e(select)}"${i.checked === true ? ' checked' : ''}></span>` : ''}${main}</li>`;
+    return `<li class="pp-op-item"${i.selected === true ? ' data-selected' : ''}${i.unread === true ? ' data-unread' : ''}>${select ? `<label class="pp-op-item-select" data-when-modifier="bulk-select" data-unless-modifier="read-only"><input type="checkbox" aria-label="${e(select)}"${i.checked === true ? ' checked' : ''}></label>` : ''}${main}</li>`;
   };
   return `<div class="pp-op-inbox">${head(ctx, s.title, { sub: s.summary })}${bulkBar(s, ctx, selected, rows.length, { lock: true })}<ul class="pp-op-items"${isText(s.title, 200) ? ` aria-labelledby="${titleId}"` : ''}>${rows.map(item).join('')}</ul></div>`;
 }
@@ -368,8 +416,10 @@ function formPanel(block, s, ctx) {
     : '';
   const note = isText(s.read_only_note, 300) ? s.read_only_note : label(ctx, 'read_only_note');
   const readOnly = `<div class="pp-op-readonly" data-when-modifier="read-only">${lockNote(note)}${formValues(fields)}</div>`;
-  const policy = isText(s.policy, 400) ? `<p class="pp-op-policy">${e(s.policy)}</p>` : '';
-  return `<section class="pp-op-panel pp-op-form-panel"${isText(s.title, 200) ? ` aria-labelledby="${ids(ctx, 'title')}"` : ''}>${head(ctx, s.title, { sub: s.subtitle })}${conflictPanel(s.conflict, ctx, 'form')}${summary}${live}${invalid}${busy}${readOnly}${policy}${footer}</section>`;
+  // How to fill in and what submitting does are editing instructions: a view-only form drops them.
+  const policy = isText(s.policy, 400) ? `<p class="pp-op-policy" data-unless-modifier="read-only">${e(s.policy)}</p>` : '';
+  const heading = head(ctx, s.title, { sub: s.subtitle }).replace('<p class="pp-section-sub">', '<p class="pp-section-sub" data-unless-modifier="read-only">');
+  return `<section class="pp-op-panel pp-op-form-panel"${isText(s.title, 200) ? ` aria-labelledby="${ids(ctx, 'title')}"` : ''}>${heading}${conflictPanel(s.conflict, ctx, 'form')}${summary}${live}${invalid}${busy}${readOnly}${policy}${footer}</section>`;
 }
 
 const STAGE_STATES = ['done', 'current', 'upcoming', 'blocked', 'skipped'];
@@ -411,7 +461,7 @@ function taskList(block, s, ctx) {
     // View-only: the completion box becomes a static mark that still says whether the task is done.
     const state = t.done === true ? label(ctx, 'task_done') : label(ctx, 'task_open');
     const due = isText(t.due, 60) ? (t.due_tone !== undefined ? tag(t.due, t.due_tone) : `<span class="pp-op-task-due-text">${e(t.due)}</span>`) : '';
-    return `<li class="pp-op-task"${t.done === true ? ' data-done' : ''}>${select ? `<span class="pp-op-task-check" data-when-modifier="bulk-select" data-unless-modifier="read-only"><input type="checkbox" aria-label="${e(select)}"${t.checked === true ? ' checked' : ''}></span>` : ''}${done ? `<span class="pp-op-task-check" data-unless-modifier="bulk-select read-only"><input type="checkbox" class="pp-op-complete" aria-label="${e(done)}"${t.done === true ? ' checked' : ''}></span>` : ''}${state ? `<span class="pp-op-task-check pp-op-task-state" data-when-modifier="read-only"${t.done === true ? ' data-done' : ''}>${t.done === true ? icon('check') : ''}<span class="pp-sr-only">${e(state)}</span></span>` : ''}<div class="pp-op-task-main"><p class="pp-op-task-title">${code(t.code)}<span>${e(t.title)}</span></p>${metaLine([t.related])}</div><p class="pp-op-task-owner">${isText(t.assignee, 120) ? `${avatarInitials(t.assignee)}<span>${e(t.assignee)}</span>` : ''}</p><p class="pp-op-task-due">${due}</p><p class="pp-op-task-flag">${statusTag(t.priority)}</p></li>`;
+    return `<li class="pp-op-task"${t.done === true ? ' data-done' : ''}><span class="pp-op-task-controls">${select ? `<label class="pp-op-task-check pp-op-task-select" data-when-modifier="bulk-select" data-unless-modifier="read-only"><input type="checkbox" aria-label="${e(select)}"${t.checked === true ? ' checked' : ''}></label>` : ''}${done ? `<button type="button" class="pp-op-complete" data-unless-modifier="read-only" aria-pressed="${t.done === true}" aria-label="${e(done)}"><span class="pp-op-complete-mark">${icon('check')}</span></button>` : ''}${state ? `<span class="pp-op-task-check pp-op-task-state" data-when-modifier="read-only"${t.done === true ? ' data-done' : ''}>${t.done === true ? icon('check') : ''}<span class="pp-sr-only">${e(state)}</span></span>` : ''}</span><div class="pp-op-task-main"><p class="pp-op-task-title">${code(t.code)}<span>${e(t.title)}</span></p>${metaLine([t.related])}</div><p class="pp-op-task-owner">${isText(t.assignee, 120) ? `${avatarInitials(t.assignee)}<span>${e(t.assignee)}</span>` : ''}</p><p class="pp-op-task-due">${due}</p><p class="pp-op-task-flag">${statusTag(t.priority)}</p></li>`;
   };
   const hl = isText(s.title, 200) ? 'h3' : 'h2';
   const group = (g, gi) => {
@@ -419,7 +469,8 @@ function taskList(block, s, ctx) {
     const gid = ids(ctx, `group-${gi}`);
     return `<section class="pp-op-task-group" aria-labelledby="${gid}"><${hl} class="pp-op-group-title" id="${gid}">${e(g.title)}<span class="pp-op-group-count">${tasks.length}</span></${hl}><ul class="pp-op-tasks">${tasks.map(row).join('')}</ul></section>`;
   };
-  return `<div class="pp-op-panel pp-op-task-panel">${head(ctx, s.title, { sub: s.summary })}${bulkBar(s, ctx, selected, all.length, { lock: true })}${groups.map(group).join('')}</div>`;
+  const note = isText(s.read_only_note, 300) ? s.read_only_note : label(ctx, 'read_only_note');
+  return `<div class="pp-op-panel pp-op-task-panel">${head(ctx, s.title, { sub: s.summary })}${lockNote(note)}${bulkBar(s, ctx, selected, all.length, { lock: true })}${groups.map(group).join('')}</div>`;
 }
 
 /** Row commands, selection and the bulk bar come from dataTable; styles-ops hides them while the screen is view-only. */
@@ -429,16 +480,25 @@ function recordTable(block, s, ctx) {
   // The table is the block's required content: present but malformed, it is marked rather than dropped.
   const grid = s.table !== undefined ? table(s.table, ctx, { required: true }) : '';
   if (!grid) return '';
-  const acts = actionButtons(s.actions, () => ({ unless: 'read-only' }));
-  return `<div class="pp-op-table-region">${head(ctx, s.title, { sub: s.summary, ...(acts ? { actions: acts } : {}) })}${grid}${pager}</div>`;
+  const acts = actionButtons(s.actions, () => ({ unless: 'read-only saving' }), ctx);
+  // dataTable (render-shared) draws row and bulk commands; a danger one is marked for the handoff and described by the consequence note.
+  const consequence = isText(s.consequence, 300) && grid.includes('data-kind="danger"') ? s.consequence : null;
+  const cid = consequence ? ids(ctx, 'consequence') : '';
+  const marked = consequence ? grid.replace(/<button type="button" class="pp-btn" data-kind="danger"/g, (m) => `${m} data-destructive="confirm" aria-describedby="${cid}"`) : grid;
+  const note = consequence ? `<p class="pp-op-consequence" id="${cid}" data-unless-modifier="read-only saving">${icon('alert')}<span>${e(consequence)}</span></p>` : '';
+  // Row and bulk commands hide while a save is pending (styles-ops); the table says why.
+  const busyText = /pp-row-actions|pp-bulk-bar/.test(grid) ? label(ctx, 'table_saving') : null;
+  const busy = busyText ? `<p class="pp-op-note" role="status" data-when-modifier="saving" data-unless-modifier="read-only">${icon('clock')}<span>${e(busyText)}</span></p>` : '';
+  return `<div class="pp-op-table-region">${head(ctx, s.title, { sub: s.summary, ...(acts ? { actions: acts } : {}) })}${busy}${marked}${note}${pager}</div>`;
 }
 
 // ---------------------------------------------------------------- calendars
 
 const minutes = (t) => { const m = TIME.exec(t ?? ''); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
-const eventChip = (ev) => `<li class="pp-op-event" data-tone="${toneOf(ev.tone)}">${isText(ev.time, 20) ? `<span class="pp-op-event-time">${e(ev.time)}</span>` : ''}<span class="pp-op-event-title">${e(ev.title)}</span></li>`;
+const eventChip = (ev, kinds) => `<li class="pp-op-event" data-tone="${toneOf(ev.tone)}">${isText(ev.time, 20) ? `<span class="pp-op-event-time">${e(ev.time)}</span>` : ''}<span class="pp-op-event-title">${e(ev.title)}${kindText(kinds, ev) ? ` <span class="pp-op-event-kind">· ${e(kindText(kinds, ev))}</span>` : ''}</span></li>`;
 
 function calendarMonth(block, s, ctx) {
+  const kinds = kindsOf(s.legend);
   const weekdays = list(s.weekdays, 7).filter((d) => isObj(d) ? isText(d.short, 12) : isText(d, 12)).map((d) => (isObj(d) ? d : { short: d }));
   const weeks = list(s.weeks, 6).filter((w) => Array.isArray(w));
   if (weekdays.length !== 7 || !weeks.length) return '';
@@ -450,17 +510,25 @@ function calendarMonth(block, s, ctx) {
     const extra = events.length - shown.length + (Number.isInteger(d.more) && d.more > 0 ? d.more : 0);
     const more = extra > 0 ? label(ctx, 'more_events', { count: extra }) : null;
     const date = DATE.test(d.date ?? '') ? ` datetime="${d.date}"` : '';
-    return `<td class="pp-op-day"${d.outside === true ? ' data-outside' : ''}${d.today === true ? ' data-today' : ''}${d.today === true ? ' aria-current="date"' : ''}><div class="pp-op-day-inner"><p class="pp-op-day-head"><time class="pp-op-day-num"${date}>${e(d.day)}</time>${events.length ? `<span class="pp-op-day-count" aria-hidden="true">${events.length + (Number.isInteger(d.more) && d.more > 0 ? d.more : 0)}</span>` : ''}</p>${shown.length ? `<ul class="pp-op-events">${shown.map(eventChip).join('')}</ul>` : ''}${more ? `<p class="pp-op-day-more">${e(more)}</p>` : ''}</div></td>`;
+    return `<td class="pp-op-day"${d.outside === true ? ' data-outside' : ''}${d.today === true ? ' data-today' : ''}${d.today === true ? ' aria-current="date"' : ''}><div class="pp-op-day-inner"><p class="pp-op-day-head"><time class="pp-op-day-num"${date}>${e(d.day)}</time>${events.length ? `<span class="pp-op-day-count" aria-hidden="true">${events.length + (Number.isInteger(d.more) && d.more > 0 ? d.more : 0)}</span>` : ''}</p>${shown.length ? `<ul class="pp-op-events">${shown.map((ev) => eventChip(ev, kinds)).join('')}</ul>` : ''}${more ? `<p class="pp-op-day-more">${e(more)}</p>` : ''}</div></td>`;
   };
   return `<div class="pp-op-panel pp-op-month-panel"><table class="pp-op-month">${caption ? `<caption class="pp-sr-only">${e(caption)}</caption>` : ''}<thead><tr>${weekdays.map((d) => `<th scope="col"${isText(d.long, 20) ? ` abbr="${e(d.long)}"` : ''}>${e(d.short)}</th>`).join('')}</tr></thead><tbody>${weeks.map((w) => `<tr>${Array.from({ length: 7 }, (_, i) => day(w[i])).join('')}</tr>`).join('')}</tbody></table>${legend(s.legend)}</div>`;
 }
 
+/** Category word per tone, from a calendar legend, so an event is never told apart by colour alone. */
+const kindsOf = (items) => new Map(list(items, 6).filter((l) => isObj(l) && isText(l.text, 60)).map((l) => [toneOf(l.tone), l.text]));
+const kindText = (kinds, ev) => {
+  const kind = kinds.get(toneOf(ev.tone));
+  // A legend entry such as 'Annual or parental leave' is already named when the event says 'Annual leave'.
+  const parts = kind ? kind.toLowerCase().split(/ or | and /) : [];
+  return kind && ![ev.title, ev.meta].some((x) => typeof x === 'string' && parts.some((p) => x.toLowerCase().includes(p))) ? kind : null;
+};
 const legend = (items) => {
   const shown = list(items, 6).filter((l) => isObj(l) && isText(l.text, 60));
   return shown.length ? `<ul class="pp-op-legend">${shown.map((l) => `<li>${badge(l.text, toneOf(l.tone))}</li>`).join('')}</ul>` : '';
 };
 
-const MAX_LANES = 3;
+const MAX_LANES = 2;
 /**
  * Orders a day's placed events ({from, to} in grid rows) by time. Events whose rows overlap form a
  * cluster that splits the day column into side-by-side lanes (first free lane wins). A cluster shows
@@ -503,6 +571,7 @@ function laneEvents(items) {
 }
 
 function calendarWeek(block, s, ctx) {
+  const kinds = kindsOf(s.legend);
   const hours = list(s.hours, 16).filter((h) => minutes(h) !== null);
   const days = list(s.days, 7).filter((d) => isObj(d) && isText(d.label, 40));
   if (hours.length < 2 || !days.length) return '';
@@ -512,7 +581,7 @@ function calendarWeek(block, s, ctx) {
   const titleId = ids(ctx, 'title');
   const lines = Array.from({ length: hours.length }, (_, i) => `<li class="pp-op-slot" data-row="${i * 2 + 1}" data-span="2" aria-hidden="true"></li>`).join('');
   const place = ({ from, to, lane, lanes }) => `data-row="${from}" data-span="${to - from}"${lanes > 1 ? ` data-lane="${lane}" data-lanes="${lanes}"` : ''}`;
-  const eventItem = (ev, cls, attrs) => `<li class="pp-op-block${cls}" data-tone="${toneOf(ev.tone)}" ${attrs}><p class="pp-op-block-time">${when(ev)}</p><p class="pp-op-block-title">${e(ev.title)}</p>${isText(ev.meta, 120) ? `<p class="pp-op-block-meta">${e(ev.meta)}</p>` : ''}</li>`;
+  const eventItem = (ev, cls, attrs) => `<li class="pp-op-block${cls}" data-tone="${toneOf(ev.tone)}" ${attrs}><p class="pp-op-block-time">${when(ev)}</p><p class="pp-op-block-title">${e(ev.title)}</p>${isText(ev.meta, 120) ? `<p class="pp-op-block-meta">${e(ev.meta)}</p>` : ''}${kindText(kinds, ev) ? `<p class="pp-op-block-kind">${e(kindText(kinds, ev))}</p>` : ''}</li>`;
   const when = (ev) => `<time>${e(ev.start)}</time>–<time>${e(ev.end)}</time>`;
   const item = (x) => {
     if (x.more) {
@@ -553,7 +622,10 @@ function card(c, ctx) {
   const foot = isText(c.assignee, 120) || isText(c.due, 60)
     ? `<p class="pp-op-card-foot">${isText(c.assignee, 120) ? `${avatarInitials(c.assignee)}<span class="pp-op-card-owner">${e(c.assignee)}</span>` : ''}${isText(c.due, 60) ? `<span class="pp-op-card-due">${e(c.due)}</span>` : ''}</p>`
     : '';
-  return `<li class="pp-op-card"><p class="pp-op-card-top">${code(c.code)}${value}</p><p class="pp-op-card-title">${e(c.title)}</p>${metaLine(c.meta, 'pp-op-card-meta')}${badges ? `<p class="pp-op-card-tags">${badges}</p>` : ''}${foot}</li>`;
+  const record = isText(c.code, 40) ? c.code : c.title;
+  const moveText = label(ctx, 'move_to');
+  const move = moveText ? labelButton(moveText, { kind: 'ghost', unless: 'read-only', aria_label: label(ctx, 'move_card', { record }) ?? undefined }, ctx).replace('<button ', '<button aria-haspopup="menu" ') : '';
+  return `<li class="pp-op-card"><p class="pp-op-card-top">${code(c.code)}${value}</p><p class="pp-op-card-title"><button type="button" class="pp-op-card-open">${e(c.title)}</button></p>${metaLine(c.meta, 'pp-op-card-meta')}${badges ? `<p class="pp-op-card-tags">${badges}</p>` : ''}${foot}${move ? `<p class="pp-op-card-actions">${move}</p>` : ''}</li>`;
 }
 
 function kanbanBoard(block, s, ctx) {
@@ -599,7 +671,7 @@ function notificationFeed(block, s, ctx) {
   const item = (n) => {
     const select = label(ctx, 'select_row', { record: n.title });
     const act = isObj(n.action) && isText(n.action.label, 60) ? button(n.action.label, { kind: kindOf(n.action.kind ?? 'ghost') }) : '';
-    return `<li class="pp-op-note-item"${n.unread === true ? ' data-unread' : ''}>${select ? `<span class="pp-op-item-select" data-when-modifier="bulk-select"><input type="checkbox" aria-label="${e(select)}"${n.checked === true ? ' checked' : ''}></span>` : ''}<span class="pp-op-unread-dot" aria-hidden="true"></span>${isText(n.actor, 120) ? avatarInitials(n.actor) : `<span class="pp-op-note-icon">${icon(n.icon) || icon('bell')}</span>`}<div class="pp-op-note-main"><p class="pp-op-note-title">${n.unread === true && unread ? `<span class="pp-sr-only">${e(unread)}: </span>` : ''}${e(n.title)}</p>${isText(n.body, 400) ? `<p class="pp-op-note-body">${e(n.body)}</p>` : ''}${metaLine([n.source, n.time])}</div>${act ? `<div class="pp-op-note-actions">${act}</div>` : ''}</li>`;
+    return `<li class="pp-op-note-item"${n.unread === true ? ' data-unread' : ''}>${select ? `<label class="pp-op-item-select" data-when-modifier="bulk-select"><input type="checkbox" aria-label="${e(select)}"${n.checked === true ? ' checked' : ''}></label>` : ''}<span class="pp-op-unread-dot" aria-hidden="true"></span>${isText(n.actor, 120) ? avatarInitials(n.actor) : `<span class="pp-op-note-icon">${icon(n.icon) || icon('bell')}</span>`}<div class="pp-op-note-main"><p class="pp-op-note-title">${n.unread === true && unread ? `<span class="pp-sr-only">${e(unread)}: </span>` : ''}${e(n.title)}</p>${isText(n.body, 400) ? `<p class="pp-op-note-body">${e(n.body)}</p>` : ''}${metaLine([n.source, n.time])}</div>${act ? `<div class="pp-op-note-actions">${act}</div>` : ''}</li>`;
   };
   const hl = isText(s.title, 200) ? 'h3' : 'h2';
   const group = (g, gi) => {
@@ -687,7 +759,7 @@ function permissionMatrix(block, s, ctx) {
     if (mode === 'view') {
       const glyph = on ? icon('check') : '<span class="pp-op-perm-none" aria-hidden="true">—</span>';
       const stateText = on ? granted : denied;
-      return `<td class="pp-op-perm-cell"><span class="pp-op-perm-view" data-on="${on}">${glyph}${scope ? `<span class="pp-op-perm-scope">${e(scope)}</span>` : ''}${stateText ? `<span class="pp-sr-only">${e(stateText)}</span>` : ''}</span></td>`;
+      return `<td class="pp-op-perm-cell" data-label="${e(role.name)}"><span class="pp-op-perm-view" data-on="${on}">${glyph}${scope ? `<span class="pp-op-perm-scope">${e(scope)}</span>` : ''}${stateText ? `<span class="pp-sr-only">${e(stateText)}</span>` : ''}</span></td>`;
     }
     const changed = list(p.changed, 8).includes(ri) && Boolean(changedText);
     const rowError = mode === 'live' && isText(p.error, 300);
@@ -705,15 +777,17 @@ function permissionMatrix(block, s, ctx) {
       : rowError
         ? edit('', { modifiers: ' data-unless-modifier="validation"' }) + edit('invalid-', { invalid: true, modifiers: ' data-when-modifier="validation"' })
         : edit('');
-    return `<td class="pp-op-perm-cell"${changed ? ' data-changed' : ''}>${editable}</td>`;
+    return `<td class="pp-op-perm-cell" data-label="${e(role.name)}"${changed ? ' data-changed' : ''}>${editable}</td>`;
   };
   const row = (p, rowId, mode) => {
     const error = mode === 'live' && isText(p.error, 300);
     return `<tr${error ? ' data-invalid' : ''}><th scope="row" class="pp-op-perm-name"><span>${e(p.name)}</span>${isText(p.description, 200) ? `<span class="pp-op-perm-desc">${e(p.description)}</span>` : ''}${error ? `<span class="pp-op-error" id="${ids(ctx, `${rowId}-error`)}" data-when-modifier="validation">${e(p.error)}</span>` : ''}</th>${roles.map((r, ri) => cell(p, r, ri, rowId, mode)).join('')}</tr>`;
   };
   const caption = isText(s.title, 200) ? s.title : permission;
-  const grid = (mode) => `<table class="pp-op-matrix">${caption ? `<caption class="pp-sr-only">${e(caption)}</caption>` : ''}<thead><tr><th scope="col" class="pp-op-perm-name">${permission ? e(permission) : ''}</th>${roles.map((r) => `<th scope="col"><span class="pp-op-role-name">${e(r.name)}</span>${isText(r.meta, 60) ? `<span class="pp-op-role-meta">${e(r.meta)}</span>` : ''}</th>`).join('')}</tr></thead>${groups.map((g, gi) => `<tbody><tr class="pp-op-perm-group"><th scope="rowgroup" colspan="${roles.length + 1}">${e(g.name)}</th></tr>${permsOf(g).map((p, pi) => row(p, `perm-${gi}-${pi}`, mode)).join('')}</tbody>`).join('')}</table>`;
-  const wrap = (mode, attrs) => `<div class="pp-table-wrap pp-op-matrix-wrap" role="region" tabindex="0"${caption ? ` aria-label="${e(caption)}"` : ''}${attrs}>${grid(mode)}</div>`;
+  const grid = (mode) => `<table class="pp-op-matrix">${caption ? `<caption class="pp-sr-only">${e(caption)}</caption>` : ''}<thead><tr><th scope="col" class="pp-op-perm-name">${permission ? e(permission) : ''}</th>${roles.map((r) => `<th scope="col"><span class="pp-op-role-name">${e(r.name)}</span>${isText(r.meta, 60) ? `<span class="pp-op-role-meta">${e(r.meta)}</span>` : ''}</th>`).join('')}</tr></thead>${groups.map((g, gi) => `<tbody><tr class="pp-op-perm-group"><th scope="rowgroup" colspan="${roles.length + 1}"><span>${e(g.name)}</span></th></tr>${permsOf(g).map((p, pi) => row(p, `perm-${gi}-${pi}`, mode)).join('')}</tbody>`).join('')}</table>`;
+    // The panel is already a region named by its title; the scrolling table gets its own name.
+  const wrapName = caption ? label(ctx, 'matrix_table', { name: caption }) ?? caption : null;
+  const wrap = (mode, attrs) => `<div class="pp-table-wrap pp-op-matrix-wrap" role="region" tabindex="0"${wrapName ? ` aria-label="${e(wrapName)}"` : ''}${attrs}>${grid(mode)}</div>`;
   const live = wrap('live', ` data-unless-modifier="${saves ? 'read-only saving' : 'read-only'}"`);
   // While saving, the busy copy (all checkboxes disabled) replaces the live table and says it is busy.
   const busy = saves ? wrap('busy', ' aria-busy="true" data-when-modifier="saving" data-unless-modifier="read-only"') : '';

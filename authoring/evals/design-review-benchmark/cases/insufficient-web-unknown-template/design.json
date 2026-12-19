@@ -160,7 +160,7 @@
               "Payroll for up to 5 people",
               "Year-end package for your accountant"
             ],
-            "action": "Choose Starter"
+            "action": "Ask about Starter"
           },
           {
             "name": "Growth",
@@ -188,7 +188,7 @@
               "Cash flow forecast",
               "Monthly call with a senior accountant"
             ],
-            "action": "Choose Scale"
+            "action": "Ask about Scale"
           }
         ],
         "note": "Prices in US dollars, excluding sales tax. Catch-up work is quoted separately."
@@ -221,7 +221,8 @@
         "title": "Get your evenings back",
         "lead": "Book a free 30-minute consultation and leave with a fixed monthly quote.",
         "primary": "Book a free call",
-        "secondary": "See pricing",
+        "secondary": "Call (617) 555-0142",
+        "secondary_href": "tel:+16175550142",
         "note": "Usually available within three working days."
       },
       "footer": {

@@ -47,9 +47,18 @@ set `better` so a KPI change is colored by direction, not by sign. A KPI in
 percent changes by points; set `change: 'points'` for a score or index too.
 The renderer prints one precision per chart and never compacts ticks of a unit
 that already names a scale (`USD k`). A bar chart takes at most twelve named
-categories, each labelled; rank longer lists in a table. Ordered axis and value
-labels show only in cards with room for them. A line's reference label sits
-where no series, reference or other label crosses it, otherwise in a key row
-above the plot. Multi-series bars and more than four lines use an HTML key;
-under a 30rem card line end labels move to one too. For layout, KPI anatomy,
-attention lists and drill-down see [Dashboards](dashboards.md).
+categories of at most 32 characters, each labelled; rank longer lists in a
+table. Names that do not fit two rows under their bars turn the chart on its
+side, one name line above each bar; mid-length names drop every other label a
+row only in narrow cards. Histograms of up to eight bins label every bin.
+Ordered axis, value and line end labels show from the card width their text
+fits, in steps from 20rem to 45rem. A value label never touches a reference
+line: one under its target prints inside the bar, below the line. A line's
+reference label sits where no series, reference or other label crosses it;
+otherwise, and in every bar chart, an HTML key above the plot names each
+reference with a sample of its line (a dotted baseline, a dashed target), and
+the data table caption states it. Multi-series bars and more than four lines use
+an HTML key. Text stays readable in forced colors. Charts need a figure at
+least 280px wide, so a dashboard's smallest supported viewport is 390px. For
+layout, KPI anatomy, attention lists and drill-down see
+[Dashboards](dashboards.md).

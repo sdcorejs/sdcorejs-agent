@@ -196,7 +196,7 @@ export function dataTable(spec, labels = {}) {
     return `<th scope="col"${active ? ` aria-sort="${direction}"` : ''}${roleAttr(c)}><button type="button" class="pp-sort"${sortLabel ? ` aria-label="${e(sortLabel)}"` : ''}>${e(c.label)}<span class="pp-sort-icon" aria-hidden="true">${icon}</span></button></th>`;
   }).join('');
   const actionsHead = actions.length ? (label(labels, 'row_actions') ? `<th scope="col"><span class="pp-sr-only">${e(label(labels, 'row_actions'))}</span></th>` : '<td></td>') : '';
-  const selectHead = selecting ? `<th scope="col" class="pp-select" data-when-modifier="bulk-select"><input type="checkbox" aria-label="${e(selectAll)}"></th>` : '';
+  const selectHead = selecting ? `<th scope="col" class="pp-select" data-when-modifier="bulk-select"><label class="pp-select-hit"><input type="checkbox" aria-label="${e(selectAll)}"></label></th>` : '';
 
   const body = rows.map((r, index) => {
     const record = String(cellText(r[0]));
@@ -211,7 +211,7 @@ export function dataTable(spec, labels = {}) {
       const tag = i === 0 ? 'th scope="row"' : 'td';
       return `<${tag}${roleAttr(column)}>${content}</${i === 0 ? 'th' : 'td'}>`;
     }).join('');
-    const select = selecting ? `<td class="pp-select" data-when-modifier="bulk-select"><input type="checkbox" aria-label="${e(label(labels, 'select_row', { record }))}"${selected.has(index) ? ' checked' : ''}></td>` : '';
+    const select = selecting ? `<td class="pp-select" data-when-modifier="bulk-select"><label class="pp-select-hit"><input type="checkbox" aria-label="${e(label(labels, 'select_row', { record }))}"${selected.has(index) ? ' checked' : ''}></label></td>` : '';
     const rowActions = actions.length ? `<td class="pp-row-actions">${actions.map((a) => {
       const aria = label(labels, 'row_action', { action: a.label, record });
       return button(a.label, { kind: a.kind ?? 'ghost', ...(aria ? { aria_label: aria } : {}) });
@@ -259,15 +259,15 @@ export const SHARED_STYLES = `
 .pp-frame :focus-visible{outline:2px solid var(--pp-focus);outline-offset:2px}
 .pp-sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 ${modifierRules}
-.pp-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--pp-space-1);padding:var(--pp-space-2) var(--pp-space-3);border:max(1px,var(--pp-border-width)) solid var(--pp-border);border-radius:var(--pp-radius-md);background:var(--pp-surface);color:var(--pp-text);font:inherit;font-size:var(--pp-type-3);font-weight:var(--pp-weight-medium);line-height:var(--pp-lh-tight);white-space:nowrap;cursor:pointer}
+.pp-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--pp-space-1);padding:var(--pp-space-2) var(--pp-space-3);border:max(1px,var(--pp-border-width)) solid var(--pp-control-border,var(--pp-border));border-radius:var(--pp-radius-md);background:var(--pp-surface);color:var(--pp-text);font:inherit;font-size:var(--pp-type-3);font-weight:var(--pp-weight-medium);line-height:var(--pp-lh-tight);white-space:nowrap;cursor:pointer}
 .pp-btn[data-kind=primary]{background:var(--pp-accent);border-color:var(--pp-accent);color:var(--pp-accent_text)}
-.pp-btn[data-kind=primary]:hover:not(:disabled){background:color-mix(in srgb,var(--pp-accent) 86%,var(--pp-text))}
-.pp-btn[data-kind=secondary]:hover:not(:disabled){background:var(--pp-surface-alt)}
+.pp-btn[data-kind=primary]:hover:not(:disabled,[aria-disabled="true"]){background:color-mix(in srgb,var(--pp-accent) 86%,var(--pp-text))}
+.pp-btn[data-kind=secondary]:hover:not(:disabled,[aria-disabled="true"]){background:var(--pp-surface-alt)}
 .pp-btn[data-kind=ghost]{background:transparent;border-color:transparent;color:var(--pp-accent)}
-.pp-btn[data-kind=ghost]:hover:not(:disabled){background:var(--pp-soft)}
+.pp-btn[data-kind=ghost]:hover:not(:disabled,[aria-disabled="true"]){background:var(--pp-soft)}
 .pp-btn[data-kind=danger]{color:var(--pp-status-danger-fg);border-color:var(--pp-status-danger-fg)}
-.pp-btn[data-kind=danger]:hover:not(:disabled){background:var(--pp-status-danger-bg)}
-.pp-btn:disabled{cursor:not-allowed;background:var(--pp-surface);border-color:var(--pp-border);border-style:dashed;color:var(--pp-muted)}
+.pp-btn[data-kind=danger]:hover:not(:disabled,[aria-disabled="true"]){background:var(--pp-status-danger-bg)}
+.pp-btn:is(:disabled,[aria-disabled="true"]){cursor:not-allowed;background:var(--pp-surface);border-color:var(--pp-border);border-style:dashed;color:var(--pp-muted)}
 .pp-tag{display:inline-flex;align-items:center;gap:var(--pp-space-1);padding:0 var(--pp-space-2);border-radius:var(--pp-radius-pill);font-size:var(--pp-type-1);font-weight:var(--pp-weight-medium);line-height:var(--pp-lh-normal);white-space:nowrap}
 .pp-tag::before{content:"";width:.5em;height:.5em;border-radius:50%;background:currentColor;flex:none}
 ${toneRules}
@@ -284,9 +284,9 @@ div.pp-hint p{margin:0}
 .pp-filters{display:flex;flex-wrap:wrap;align-items:center;gap:var(--pp-space-2);margin:0 0 var(--pp-space-3)}
 .pp-filter-search{flex:1 1 16rem;min-width:0}
 .pp-filter-actions{margin-inline-start:auto}
-.pp-input{width:100%;padding:var(--pp-space-2) var(--pp-space-3);border:max(1px,var(--pp-border-width)) solid var(--pp-border);border-radius:var(--pp-radius-md);background:var(--pp-surface);color:var(--pp-text);font:inherit}
+.pp-input{width:100%;padding:var(--pp-space-2) var(--pp-space-3);border:max(1px,var(--pp-border-width)) solid var(--pp-control-border,var(--pp-border));border-radius:var(--pp-radius-md);background:var(--pp-surface);color:var(--pp-text);font:inherit}
 .pp-chips{display:flex;flex-wrap:wrap;gap:var(--pp-space-1)}
-.pp-chip{padding:var(--pp-space-1) var(--pp-space-3);border:max(1px,var(--pp-border-width)) solid var(--pp-border);border-radius:var(--pp-radius-pill);background:var(--pp-surface);color:var(--pp-text);font:inherit;font-size:var(--pp-type-2);cursor:pointer}
+.pp-chip{padding:var(--pp-space-1) var(--pp-space-3);border:max(1px,var(--pp-border-width)) solid var(--pp-control-border,var(--pp-border));border-radius:var(--pp-radius-pill);background:var(--pp-surface);color:var(--pp-text);font:inherit;font-size:var(--pp-type-2);cursor:pointer}
 .pp-chip[aria-pressed=true]{background:var(--pp-soft);border-color:var(--pp-accent);color:var(--pp-text);font-weight:var(--pp-weight-medium)}
 .pp-daterange{display:flex;flex-wrap:wrap;gap:var(--pp-space-3);margin:0;font-size:var(--pp-type-2);font-variant-numeric:tabular-nums}
 .pp-daterange-label{color:var(--pp-muted)}
@@ -297,6 +297,7 @@ div.pp-hint p{margin:0}
 .pp-bulk-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--pp-space-2);padding:var(--pp-space-2) var(--pp-space-3);border-radius:var(--pp-radius-md);background:var(--pp-soft)}
 .pp-bulk-count{margin:0;font-weight:var(--pp-weight-semibold)}
 .pp-table-wrap{position:relative;overflow-x:auto;border:var(--pp-border-width) solid var(--pp-border);border-radius:var(--pp-radius-md);background:var(--pp-surface)}
+.pp-table-wrap :focus-visible{outline-offset:-2px}
 .pp-data-table{width:100%;border-collapse:collapse;font-size:var(--pp-type-3)}
 .pp-data-table th,.pp-data-table td{padding:var(--pp-space-2) var(--pp-space-3);text-align:start;vertical-align:middle;border-top:1px solid color-mix(in srgb,var(--pp-border) 40%,transparent)}
 .pp-data-table thead th,.pp-data-table thead td{border-top:0;background:var(--pp-surface-alt);color:var(--pp-muted);font-size:var(--pp-type-2);font-weight:var(--pp-weight-semibold);white-space:nowrap}
@@ -305,6 +306,8 @@ div.pp-hint p{margin:0}
 .pp-data-table [data-role=number]{text-align:end;font-variant-numeric:tabular-nums}
 .pp-data-table :is(td,th[scope=row]):is([data-role=id],[data-role=date]){font-family:var(--pp-font-mono);font-size:var(--pp-type-2);white-space:nowrap}
 .pp-data-table .pp-select{width:1%}
+/* The label around a row checkbox is its hit area; on phones it reaches 44px without enlarging the box. */
+.pp-select-hit{display:inline-grid;place-items:center;cursor:pointer}
 .pp-data-table td.pp-row-actions{display:table-cell;text-align:end;white-space:nowrap}
 .pp-data-table td.pp-row-actions .pp-btn+.pp-btn{margin-inline-start:var(--pp-space-2)}
 .pp-data-table .pp-row-actions .pp-btn{padding:var(--pp-space-1) var(--pp-space-2)}
@@ -329,6 +332,7 @@ div.pp-hint p{margin:0}
 @container pattern (max-width:43.75rem){
 .pp-section-head{flex-direction:column;align-items:flex-start}
 .pp-btn,.pp-chip,.pp-input{min-height:2.75rem}
+.pp-select-hit{min-inline-size:2.75rem;min-block-size:2.75rem}
 .pp-pagination-status{flex-basis:100%}
 .pp-bulk-bar{flex-direction:column;align-items:stretch}
 }

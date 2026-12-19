@@ -44,6 +44,9 @@
  *                  A field with an `error` renders twice: the plain field outside the
  *                  validation modifier, and an `aria-invalid` copy that references its
  *                  error only inside it, so assistive technology never meets a hidden error.
+ *                  Once any field has an error, every empty required field needs one too
+ *                  (strict rendering rejects the gap). The saving modifier swaps in an
+ *                  `aria-busy` copy of the form whose submit is `aria-disabled`, not disabled.
  *   product-grid   filters: [{label, active?}]; items: [{name, price, meta?, compare_at?, rating?, reviews?, flag?, media, action?}]
  *   portfolio-grid filters: [{label, active?}]; items: [{title, client?, category?, year?, summary?, media}]
  *   footer         columns: [{title, links: [text]}]; links: [text]
@@ -269,7 +272,7 @@ const isField = (f) => isObject(f) && FIELD_ID.test(f.id ?? '') && isText(f.labe
   (f.type !== 'select' || (Array.isArray(f.options) && f.options.length > 0)) &&
   (f.value === undefined || (f.type === 'checkbox' ? typeof f.value === 'boolean' : isText(f.value, 2000)));
 
-function fieldMarkup(f, ctx, { key, invalid }) {
+function fieldMarkup(f, ctx, { key, invalid, scoped = true }) {
   const id = ctx.ids(`field-${key}`);
   const helpId = f.help ? ctx.ids(`field-${key}-help`) : null;
   const errorId = invalid ? ctx.ids(`field-${key}-error`) : null;
@@ -279,7 +282,7 @@ function fieldMarkup(f, ctx, { key, invalid }) {
   const req = required ? `<span class="pp-web-req">${e(required)}</span>` : '';
   const help = helpId ? `<p class="pp-web-help" id="${e(helpId)}">${e(f.help)}</p>` : '';
   const error = errorId ? `<p class="pp-web-error" id="${e(errorId)}">${icon('alert')}<span>${e(f.error)}</span></p>` : '';
-  const scope = f.error ? (invalid ? ' data-invalid data-when-modifier="validation"' : ' data-unless-modifier="validation"') : '';
+  const scope = f.error && scoped ? (invalid ? ' data-invalid data-when-modifier="validation"' : ' data-unless-modifier="validation"') : '';
   if (f.type === 'checkbox') {
     return `<div class="pp-web-field pp-web-check-field" data-width="full"${scope}><input class="pp-web-checkbox" type="checkbox" ${attrs}${f.value === true ? ' checked' : ''}><label class="pp-web-check-label" for="${e(id)}">${e(f.label)}${req}</label>${help}${error}</div>`;
   }
@@ -298,6 +301,9 @@ function fieldMarkup(f, ctx, { key, invalid }) {
 /** A field; one with an error adds its invalid copy, shown only under the validation modifier. */
 const field = (f, ctx) => fieldMarkup(f, ctx, { key: f.id, invalid: false })
   + (f.error ? fieldMarkup(f, ctx, { key: `${f.id}-invalid`, invalid: true }) : '');
+
+/** A required field the visitor has not filled in: the validation state must flag it. */
+const isEmptyRequired = (f) => f.required === true && (f.type === 'checkbox' ? f.value !== true : f.value === undefined || f.value === '');
 
 // ---------------------------------------------------------------- blocks
 
@@ -445,15 +451,28 @@ export const WEB_BLOCKS = Object.freeze({
     let form = '';
     if (f) {
       const invalid = f.fields.filter((x) => x.error);
+      // A validation state flags every empty required field, so the summary and the fields agree.
+      const unflagged = invalid.length ? f.fields.filter((x) => isEmptyRequired(x) && !x.error).map((x) => x.id) : [];
+      let gap = '';
+      if (unflagged.length) {
+        const message = `form.fields ${unflagged.join(', ')} are required and empty, so each needs error copy`;
+        if (ctx?.strict === true) fail(message);
+        const intro = say(ctx.labels, 'web_invalid');
+        gap = `<span class="pp-web-invalid" role="note">${intro ? `${e(intro)} ` : ''}${e(message)}</span>`;
+      }
       const summaryText = say(ctx.labels, 'web_error_summary');
       const summary = invalid.length && summaryText
         ? `<div class="pp-web-error-summary" role="alert" data-when-modifier="validation">${icon('alert')}<div><p class="pp-web-error-title">${e(summaryText)}</p><ul>${invalid.map((x) => `<li><a href="#${e(ctx.ids(`field-${x.id}-invalid`))}">${e(x.error)}</a></li>`).join('')}</ul></div></div>`
         : '';
-      const submit = capped(f.submit, 'form.submit', ctx, (text) => button(text, { kind: 'primary', type: 'submit', unless: 'saving', ...(f.primary_cta ? { data: { cta: 'primary' } } : {}) }));
-      const saving = capped(f.saving ?? f.submit, f.saving === undefined ? 'form.submit' : 'form.saving', ctx, (text) => button(text, { kind: 'primary', type: 'submit', disabled: true, when: 'saving' }));
+      const submit = capped(f.submit, 'form.submit', ctx, (text) => button(text, { kind: 'primary', type: 'submit', ...(f.primary_cta ? { data: { cta: 'primary' } } : {}) }));
+      // While sending, the form copy reports aria-busy and its submit stays focusable: aria-disabled, never disabled.
+      const saving = capped(f.saving ?? f.submit, f.saving === undefined ? 'form.submit' : 'form.saving', ctx, (text) => `<button type="submit" class="pp-btn" data-kind="primary" aria-disabled="true">${e(text)}</button>`);
       const status = say(ctx.labels, 'web_saving_status');
-      const statusLine = status ? `<p class="pp-web-saving" role="status" data-when-modifier="saving">${e(status)}</p>` : '';
-      form = `<form class="pp-web-form" novalidate>${summary}<div class="pp-web-form-grid">${f.fields.map((x) => field(x, ctx)).join('')}</div><div class="pp-web-form-foot">${submit}${saving}${statusLine}${note(f.privacy, 'pp-web-privacy')}</div></form>`;
+      const statusLine = status ? `<p class="pp-web-saving" role="status">${e(status)}</p>` : '';
+      const privacy = note(f.privacy, 'pp-web-privacy');
+      const idle = `<form class="pp-web-form" novalidate data-unless-modifier="saving">${gap}${summary}<div class="pp-web-form-grid">${f.fields.map((x) => field(x, ctx)).join('')}</div><div class="pp-web-form-foot">${submit}${privacy}</div></form>`;
+      const busy = `<form class="pp-web-form" novalidate aria-busy="true" data-when-modifier="saving"><div class="pp-web-form-grid">${f.fields.map((x) => fieldMarkup(x, ctx, { key: `${x.id}-saving`, invalid: false, scoped: false })).join('')}</div><div class="pp-web-form-foot">${saving}${statusLine}${privacy}</div></form>`;
+      form = idle + busy;
     }
     return section('contact', `<div class="pp-web-contact-grid"><div class="pp-web-contact-intro">${head(s)}${detailList}</div>${form}</div>`);
   },

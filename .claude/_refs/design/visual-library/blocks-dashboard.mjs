@@ -17,7 +17,8 @@
  *
  * Base states other than data are drawn by the region wrapper; the persistent
  * header and filters regions render for every base state, and the header shows
- * freshness only with data.
+ * freshness only with data. A header action marked `restricted: true` needs the
+ * role the screen checks, so permission-denied leaves it out of the markup.
  */
 import { escapeText, button, badge, sectionHeader, filterBar, dateRange, pagination, dataTable, kpiTile } from './render-shared.mjs';
 import { renderChart } from './charts.mjs';
@@ -28,7 +29,7 @@ const isText = (v, max = Infinity) => typeof v === 'string' && v.trim().length >
 const list = (v) => (Array.isArray(v) ? v : []);
 const DATETIME = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2})?Z?)?$/;
 const BUTTON_KINDS = Object.freeze(['primary', 'secondary', 'ghost', 'danger']);
-const LIMITS = Object.freeze({ label: 200, button: 120, aria: 200, tag: 80, chip: 60, chips: 8, actions: 3, kpis: 6, points: 4 });
+const LIMITS = Object.freeze({ label: 200, button: 120, aria: 200, tag: 80, chip: 60, chips: 8, actions: 3, kpis: 6, points: 4, rail: 3 });
 const SEVERITY_TONES = Object.freeze({ critical: 'danger', warning: 'warning', watch: 'info' });
 const SEVERITY_ORDER = Object.freeze(['critical', 'warning', 'watch']);
 /** An attention item needs a known severity; any other value, including prototype keys, is invalid. */
@@ -95,7 +96,7 @@ function normaliseActions(ctx, actions, { limit = LIMITS.actions, what = 'Action
     else {
       let kind = BUTTON_KINDS.includes(a.kind) ? a.kind : 'secondary';
       if (kind === 'primary') { kind = primary ? 'secondary' : 'primary'; primary = true; }
-      valid.push({ label: a.label, kind });
+      valid.push({ label: a.label, kind, restricted: a.restricted === true });
     }
   });
   return { valid, notes: notes.join('') };
@@ -122,7 +123,9 @@ function header(block, slots, ctx) {
     const last = time(ctx, fresh.last_success, 'Last successful update') || current;
     if (last) side.push(`<p class="pp-dash-freshness" data-when-modifier="stale">${staleBadge ? `${staleBadge} ` : ''}${updated ? `<span class="pp-dash-freshness-label">${e(updated)}</span> ` : ''}${last}</p>`);
   }
-  const actions = actionButtons(ctx, slots.actions, { what: 'Header action' });
+  const denied = ctx.state === 'permission-denied';
+  const permitted = denied ? list(slots.actions).filter((a) => !(isObject(a) && a.restricted === true)) : slots.actions;
+  const actions = actionButtons(ctx, permitted, { what: 'Header action' });
   if (actions) side.push(`<div class="pp-section-actions">${actions}</div>`);
   let banner = '';
   const staleText = fresh ? textField(ctx, fresh.stale, 'Stale explanation', (text) => text) : '';
@@ -190,13 +193,13 @@ function chartCard(block, slots, ctx) {
   return `<div class="pp-dash-card pp-dash-chart-card">${head}${chart}${note}</div>`;
 }
 
-function attentionItem(item, number, ctx, selectable) {
+function attentionItem(item, number, ctx, selectable, extra) {
   const { labels } = ctx;
   const tone = SEVERITY_TONES[item.severity];
   const severity = tag(label(labels, `severity_${item.severity}`), tone);
   const selectName = selectable ? label(labels, 'select_row', { record: item.title }) : null;
   const select = selectName
-    ? `<span class="pp-dash-attention-select" data-when-modifier="bulk-select"><input type="checkbox" aria-label="${e(selectName)}"${item.selected === true ? ' checked' : ''}></span>`
+    ? `<label class="pp-select-hit pp-dash-attention-select" data-when-modifier="bulk-select"><input type="checkbox" aria-label="${e(selectName)}"${item.selected === true ? ' checked' : ''}></label>`
     : '';
   const ref = textField(ctx, item.ref, `Attention item ${number} reference`, (text) => `<span class="pp-dash-ref">${text}</span>`, { inline: true });
   const meta = (Array.isArray(item.meta) || item.meta === undefined ? list(item.meta) : [item.meta])
@@ -208,7 +211,7 @@ function attentionItem(item, number, ctx, selectable) {
   const aria = action ? label(labels, 'row_action', { action: action.label, record: item.title }) : null;
   const next = action ? `<div class="pp-dash-attention-action">${button(action.label, { kind: action.kind, ...(isText(aria, LIMITS.aria) ? { aria_label: aria } : {}) })}</div>` : '';
   const foot = ref || meta || next || notes ? `<div class="pp-dash-attention-foot">${ref || meta ? `<p class="pp-dash-attention-meta">${ref}${meta}</p>` : ''}${next}${notes}</div>` : '';
-  return `<li class="pp-dash-attention-item" data-severity="${e(item.severity)}">${select}<div class="pp-dash-attention-body"><p class="pp-dash-attention-title">${severity}<span>${e(item.title)}</span></p>${reason}${foot}</div></li>`;
+  return `<li class="pp-dash-attention-item" data-severity="${e(item.severity)}"${extra ? ' data-rail="extra"' : ''}>${select}<div class="pp-dash-attention-body"><p class="pp-dash-attention-title">${severity}<span>${e(item.title)}</span></p>${reason}${foot}</div></li>`;
 }
 
 function attention(block, slots, ctx) {
@@ -233,8 +236,16 @@ function attention(block, slots, ctx) {
   const bulkBar = selectedText || bulk
     ? `<div class="pp-bulk-bar" data-when-modifier="bulk-select">${selectedText ? `<p class="pp-bulk-count">${e(selectedText)}</p>` : ''}<div class="pp-bulk-actions">${bulk}</div></div>`
     : '';
-  const rows = entries.map((x) => (x.item ? attentionItem(x.item, x.number, ctx, selectable) : `<li class="pp-dash-attention-invalid">${x.note}</li>`)).join('');
-  return `<div class="pp-dash-card pp-dash-attention">${head}${bulkBar}<ol class="pp-dash-attention-list"${labelled ? ` aria-labelledby="${headingId}"` : ''}>${rows}</ol></div>`;
+  // A rail shows whole items only: its first LIMITS.rail items, then a footer that says how many are
+  // shown and leads to the full list. Other layouts list every item; notes on invalid items always show.
+  let valid = 0;
+  const rows = entries.map((x) => (x.item ? attentionItem(x.item, x.number, ctx, selectable, valid++ >= LIMITS.rail) : `<li class="pp-dash-attention-invalid">${x.note}</li>`)).join('');
+  const shown = items.length > LIMITS.rail ? label(labels, 'attention_shown', { shown: LIMITS.rail, count: items.length }) : null;
+  const more = items.length ? label(labels, 'attention_more', { count: items.length }) : null;
+  const foot = shown || isText(more, LIMITS.button)
+    ? `<div class="pp-dash-attention-more">${shown ? `<p class="pp-dash-attention-shown">${e(shown)}</p>` : ''}${isText(more, LIMITS.button) ? button(more, { kind: 'ghost' }) : ''}</div>`
+    : '';
+  return `<div class="pp-dash-card pp-dash-attention">${head}${bulkBar}<ol class="pp-dash-attention-list"${labelled ? ` aria-labelledby="${headingId}"` : ''}>${rows}</ol>${foot}</div>`;
 }
 
 function table(block, slots, ctx) {

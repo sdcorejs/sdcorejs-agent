@@ -784,3 +784,61 @@ test('a design selection binds the handoff to the exact selected preview bytes',
   const mismatch = validateDesignHandoff({ ...packagedHandoff(other), visual_selection: { screen, response, result } });
   assert.ok(mismatch.errors.some((e) => e.code === 'VISUAL_SELECTION_SOURCE_MISMATCH'));
 });
+
+test('a handoff maps legacy layouts and charts, and states.json carries copy, behaviour and restricted actions', () => {
+  // No pack screen uses a legacy template any more; an inline screen keeps the legacy mapping covered.
+  const legacyScreen = { id: 'legacy-list', pack: 'pack-crm', template: 'op-list', variant: 'standard', content: { pattern: {} } };
+  const legacy = buildHandoffPackage(designForScreen(legacyScreen, { catalog: designCatalog }), { catalog: designCatalog });
+  const legacyRows = JSON.parse(legacy.files['component-map.json']);
+  assert.ok(legacyRows.some((r) => r.status === 'candidate' && /sd-table/.test(r.component)), 'a legacy list maps to its nearest table evidence');
+  assert.equal(legacyRows.at(-1).status, 'unknown', 'the legacy layout itself stays to be confirmed');
+  assert.deepEqual(validateDesignHandoff(packagedHandoff(legacy)).errors ?? [], []);
+  const dash = designForScreen(packScreen('dash-executive'), { catalog: designCatalog });
+  const dashRows = JSON.parse(buildHandoffPackage(dash, { catalog: designCatalog }).files['component-map.json']);
+  const charts = Object.entries(dash.content.regions).filter(([, slots]) => slots?.chart);
+  assert.ok(charts.length > 0);
+  for (const [region, { chart }] of charts) {
+    assert.ok(dashRows.some((r) => r.status === 'new' && r.need === `${chart.type} chart in ${region}: ${chart.title}`), `${region}: chart row`);
+  }
+  const ops = buildHandoffPackage(designForScreen(packScreen('op-approval-inbox'), { catalog: designCatalog }), { catalog: designCatalog });
+  const states = JSON.parse(ops.files['states.json']);
+  for (const s of states.base_states.filter((b) => b !== 'data')) {
+    assert.ok(states.copy[s] && (states.copy[s].title || states.copy[s].text), `${s}: copy`);
+  }
+  if (states.copy.error) assert.ok(states.copy.error.action, 'an error offers its recovery');
+  assert.match(states.behaviour['permission-denied'], /hidden/);
+  assert.ok(Array.isArray(states.restricted_actions));
+});
+
+test('states.json describes only declared states and tells the FE what a form shows after submit', () => {
+  const web = buildHandoffPackage(designForScreen(packScreen('web-page-lead-gen'), { catalog: designCatalog }), { catalog: designCatalog });
+  const webStates = JSON.parse(web.files['states.json']);
+  assert.ok(webStates.modifiers.includes('saving'));
+  assert.equal(webStates.form_outcomes.status, 'to-design');
+  assert.match(webStates.form_outcomes.submitted, /next step/);
+  assert.match(webStates.form_outcomes['submit-error'], /Keep the entered values/);
+  assert.ok(!('loading' in webStates.behaviour) && !('permission-denied' in webStates.behaviour), 'no ops toolbar rules on a page without those states');
+  assert.ok('saving' in webStates.behaviour && 'validation' in webStates.behaviour);
+  assert.deepEqual(validateDesignHandoff(packagedHandoff(web)).errors ?? [], []);
+  const ops = JSON.parse(buildHandoffPackage(designForScreen(packScreen('op-audit-log'), { catalog: designCatalog }), { catalog: designCatalog }).files['states.json']);
+  assert.ok(!ops.modifiers.includes('saving'));
+  assert.ok('loading' in ops.behaviour && 'permission-denied' in ops.behaviour && 'other' in ops.behaviour);
+  assert.ok(!('form_outcomes' in ops), 'no submit outcome where no form saves');
+});
+
+test('states.json lists destructive actions with their pattern, drawn confirm step and consequence', () => {
+  const byId = (id) => designPacks.flatMap((p) => p.screens).find((s) => s.id === id);
+  const states = (id) => JSON.parse(buildHandoffPackage(designForScreen(byId(id), { catalog: designCatalog }), { catalog: designCatalog }).files['states.json']);
+  const role = states('erp-approver-role').destructive_actions;
+  const discard = role.find((a) => a.label === 'Discard my changes');
+  assert.equal(discard.pattern, 'confirm');
+  assert.equal(discard.confirm_step, 'drawn', 'an inline confirm panel is drawn');
+  assert.match(discard.consequence, /lost/);
+  const remove = role.find((a) => a.label === 'Remove');
+  assert.equal(remove.confirm_step, 'to-design', 'a row trigger whose confirm the preview does not draw is left to design');
+  assert.ok(remove.count >= 2, 'repeated row triggers collapse into one counted entry');
+  const archive = states('crm-notifications').destructive_actions;
+  assert.deepEqual(archive.map((a) => [a.label, a.pattern, a.confirm_step]), [['Archive', 'undo', 'not-applicable']]);
+  assert.match(archive[0].consequence, /restore/);
+  assert.deepEqual(states('crm-accounts').destructive_actions, [], 'a screen without destructive triggers lists none');
+});

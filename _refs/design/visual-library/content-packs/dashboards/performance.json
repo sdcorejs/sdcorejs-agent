@@ -7,6 +7,21 @@
       "id": "performance-standard",
       "template": "dash-performance",
       "variant": "standard",
+      "labels": {
+        "state_loading_title": "Loading people performance",
+        "state_loading": "Getting Q4 goals, reviews, attrition and training.",
+        "state_empty_title": "No Q4 review data yet",
+        "state_empty": "Goals, reviews and attrition appear here once the first Q4 records arrive from the HR system.",
+        "state_empty_action": "Show Q3 2026",
+        "state_no_results_title": "No people in these departments",
+        "state_no_results": "No Q4 records match the selected department filter.",
+        "state_no_results_action": "Clear filters",
+        "state_error_title": "People performance could not be loaded",
+        "state_error": "The HR system export did not respond. Nothing recorded there is lost.",
+        "state_permission_denied_title": "You do not have access to people performance",
+        "state_permission_denied": "People performance is limited to HR business partners and department heads. Ask the HR systems team for access.",
+        "state_permission_denied_action": "Request access"
+      },
       "content": {
         "regions": {
           "header": {
@@ -23,15 +38,17 @@
                 "date": "2026-12-17T06:00Z",
                 "text": "17 Dec 2026, 06:00 UTC"
               },
-              "stale": "The HR system export has failed for two days, so reviews submitted since 17 Dec are not counted."
+              "stale": "The HR system export has failed for two days, so Q4 reviews submitted since 17 Dec are not in reviews completed."
             },
             "actions": [
               {
                 "label": "Plan calibration",
-                "kind": "primary"
+                "kind": "primary",
+                "restricted": true
               },
               {
-                "label": "Export CSV"
+                "label": "Export CSV",
+                "restricted": true
               }
             ]
           },
@@ -42,8 +59,8 @@
                 "text": "1 Oct 2026"
               },
               "to": {
-                "date": "2026-11-30",
-                "text": "30 Nov 2026"
+                "date": "2026-12-19",
+                "text": "19 Dec 2026"
               }
             },
             "compare": "Compared with Q3 2026",
@@ -396,18 +413,6 @@
               ],
               "rows": [
                 [
-                  "Operations",
-                  168,
-                  146,
-                  "86.9",
-                  "72.0",
-                  "11.2",
-                  {
-                    "text": "Behind",
-                    "tone": "warning"
-                  }
-                ],
-                [
                   "Engineering",
                   112,
                   88,
@@ -429,6 +434,18 @@
                   {
                     "text": "At risk",
                     "tone": "danger"
+                  }
+                ],
+                [
+                  "Operations",
+                  168,
+                  146,
+                  "86.9",
+                  "72.0",
+                  "11.2",
+                  {
+                    "text": "Behind",
+                    "tone": "warning"
                   }
                 ],
                 [
@@ -465,6 +482,21 @@
       "id": "performance-compact",
       "template": "dash-performance",
       "variant": "compact",
+      "labels": {
+        "state_loading_title": "Loading people performance",
+        "state_loading": "Getting Q4 goals, reviews, attrition and training.",
+        "state_empty_title": "No Q4 review data yet",
+        "state_empty": "Goals, reviews and attrition appear here once the first Q4 records arrive from the HR system.",
+        "state_empty_action": "Show Q3 2026",
+        "state_no_results_title": "No people in these departments",
+        "state_no_results": "No Q4 records match the selected department filter.",
+        "state_no_results_action": "Clear filters",
+        "state_error_title": "People performance could not be loaded",
+        "state_error": "The HR system export did not respond. Nothing recorded there is lost.",
+        "state_permission_denied_title": "You do not have access to people performance",
+        "state_permission_denied": "People performance is limited to HR business partners and department heads. Ask the HR systems team for access.",
+        "state_permission_denied_action": "Request access"
+      },
       "content": {
         "regions": {
           "header": {
@@ -481,15 +513,17 @@
                 "date": "2026-12-17T06:00Z",
                 "text": "17 Dec 2026, 06:00 UTC"
               },
-              "stale": "The HR system export has failed for two days, so reviews submitted since 17 Dec are not counted."
+              "stale": "The HR system export has failed for two days, so Q4 reviews submitted since 17 Dec are not in reviews completed."
             },
             "actions": [
               {
                 "label": "Plan calibration",
-                "kind": "primary"
+                "kind": "primary",
+                "restricted": true
               },
               {
-                "label": "Export CSV"
+                "label": "Export CSV",
+                "restricted": true
               }
             ]
           },
@@ -500,8 +534,8 @@
                 "text": "1 Oct 2026"
               },
               "to": {
-                "date": "2026-11-30",
-                "text": "30 Nov 2026"
+                "date": "2026-12-19",
+                "text": "19 Dec 2026"
               }
             },
             "compare": "Compared with Q3 2026",
@@ -766,18 +800,6 @@
               ],
               "rows": [
                 [
-                  "Operations",
-                  168,
-                  146,
-                  "86.9",
-                  "72.0",
-                  "11.2",
-                  {
-                    "text": "Behind",
-                    "tone": "warning"
-                  }
-                ],
-                [
                   "Engineering",
                   112,
                   88,
@@ -799,6 +821,18 @@
                   {
                     "text": "At risk",
                     "tone": "danger"
+                  }
+                ],
+                [
+                  "Operations",
+                  168,
+                  146,
+                  "86.9",
+                  "72.0",
+                  "11.2",
+                  {
+                    "text": "Behind",
+                    "tone": "warning"
                   }
                 ],
                 [

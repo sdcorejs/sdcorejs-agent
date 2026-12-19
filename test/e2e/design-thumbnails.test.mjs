@@ -104,6 +104,18 @@ test('every shipped default variant has a current verified PNG; theme changes ca
   }
 });
 
+test('every catalog v2 template and variant has a current verified PNG at the library revision (AC-013)',()=>{
+  const entries=catalogDesigns();
+  assert.ok(entries.length>=53);
+  for(const {template,variant,design} of entries){
+    const image=resolveDesignThumbnail(design);
+    assert.equal(image.status,'available',template.id+'/'+variant.id);
+  }
+  const index=JSON.parse(readFileSync(new URL('../../_refs/design/visual-library/thumbnails/'+THUMBNAIL_V2_INDEX,import.meta.url),'utf8'));
+  assert.equal(index.library_revision,libraryRevision(),'the v2 index matches the current library revision');
+  assert.equal(index.entries.length,entries.length,'no stale v2 entries');
+});
+
 test('chat asset lookup rejects malformed screen identities before returning images',()=>{
   const directory=mkdtempSync(join(tmpdir(),'sdcorejs-thumbnail-cli-'));
   const cli=fileURLToPath(new URL('../../_refs/design/visual-library/compose-preview.mjs',import.meta.url));
@@ -233,6 +245,9 @@ test('the design gallery shows every catalog design, current thumbnails and a sa
     const scopes=[...html.matchAll(/ data-vc-option="([^"]+)"/g)].map(m=>m[1]);
     assert.equal(new Set(scopes).size,scopes.length,'scopes are unique');
     assert.match(html,/choosing here approves nothing/);
+    // Comparison previews are pictures: inert, so their landmarks and headings stay out of the gallery outline.
+    const frames=[...html.matchAll(/<div class="vg-frame" data-vc-option="[^"]+" tabindex="0" role="group" aria-label="[^"]+ preview, not interactive"><div inert>/g)];
+    assert.equal(frames.length,Object.values(GALLERY_THEME_COMPARISON).reduce((n,{themes})=>n+themes.length,0),'every comparison preview is inert inside a scrollable frame');
     // The theme filter restyles the cards only; the comparison rows keep one theme per column.
     const swaps=[...html.matchAll(/\[data-design-gallery\]\[data-gallery-theme="[a-z0-9-]+"\]([^{,]*)\{/g)].map(m=>m[1].trim());
     assert.ok(swaps.length>0&&swaps.every(sel=>sel.startsWith('[data-gallery-card] .pp-frame')),`theme swap selectors stay inside cards: ${[...new Set(swaps)].join(' | ')}`);
@@ -250,4 +265,11 @@ test('the CLI writes the design gallery and keeps one gallery mode per call', ()
     assert.equal(refused.status, 1, extra.join(' '));
     assert.equal(refused.stdout, '');
   }
+});
+
+test('the design gallery keeps one main landmark; each embedded preview content area is a named region', () => {
+  const html = renderDesignGallery({});
+  assert.equal((html.match(/<main[\s>]/g) || []).length, 1, 're-review VIS-22: an open preview adds no second main');
+  const regions = html.match(/<div class="pp-content" role="region" aria-label="[^"]+ preview content">/g) || [];
+  assert.ok(regions.length >= 53, 'every live and comparison preview keeps its content area as a named region');
 });

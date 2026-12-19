@@ -296,7 +296,7 @@
           ],
           "target": 300
         },
-        "note": "Every hour ran above the same hour last Saturday."
+        "note": "Every hour from 08:00 to 12:00 beat the 300-order target; the hour to 13:00 fell 2 orders short."
       },
       "compare": {
         "chart": {
@@ -453,6 +453,20 @@
   },
   "viewport": "desktop",
   "locale": "en",
-  "labels": {},
+  "labels": {
+    "state_loading_title": "Loading the fulfilment floor",
+    "state_loading": "Getting today's shipments, backlog and pick times.",
+    "state_empty_title": "No orders scanned today yet",
+    "state_empty": "Shipments, backlog and pick times appear here once the first wave is scanned after 06:00.",
+    "state_empty_action": "Show Sat 12 Dec",
+    "state_no_results_title": "No orders for these warehouses",
+    "state_no_results": "No orders today match the selected warehouse filter.",
+    "state_no_results_action": "Clear filters",
+    "state_error_title": "The fulfilment floor could not be loaded",
+    "state_error": "The warehouse scanner feed did not respond. Nothing recorded there is lost.",
+    "state_permission_denied_title": "You do not have access to the fulfilment floor",
+    "state_permission_denied": "The fulfilment floor view is limited to shift leads and operations managers. Ask your site manager for access.",
+    "state_permission_denied_action": "Request access"
+  },
   "library_revision": "current"
 }

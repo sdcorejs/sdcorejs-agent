@@ -7,6 +7,21 @@
       "id": "project-standard",
       "template": "dash-project",
       "variant": "standard",
+      "labels": {
+        "state_loading_title": "Loading the delivery status",
+        "state_loading": "Getting sprint 24 points, blockers, budget and cycle time.",
+        "state_empty_title": "No work items in sprint 24 yet",
+        "state_empty": "Points, blockers and cycle time appear here once the first sprint 24 items move on the board.",
+        "state_empty_action": "Show sprint 23",
+        "state_no_results_title": "No work items for these teams",
+        "state_no_results": "No sprint 24 work items match the selected team filter.",
+        "state_no_results_action": "Clear filters",
+        "state_error_title": "The delivery status could not be loaded",
+        "state_error": "The issue tracker did not respond. Nothing recorded there is lost.",
+        "state_permission_denied_title": "You do not have access to the delivery status",
+        "state_permission_denied": "Delivery status is limited to project members and sponsors. Ask the project manager for access.",
+        "state_permission_denied_action": "Request access"
+      },
       "content": {
         "regions": {
           "header": {
@@ -23,7 +38,7 @@
                 "date": "2026-12-18T17:00Z",
                 "text": "18 Dec 2026, 17:00 UTC"
               },
-              "stale": "The issue tracker sync stopped at 17:00 UTC yesterday, so items closed since then are not counted."
+              "stale": "The issue tracker sync stopped at 17:00 UTC yesterday, so sprint 24 items closed since then are not in points completed or cycle time."
             },
             "actions": [
               {
@@ -31,7 +46,8 @@
                 "kind": "primary"
               },
               {
-                "label": "Share status"
+                "label": "Share status",
+                "restricted": true
               }
             ]
           },
@@ -487,6 +503,21 @@
       "id": "project-compact",
       "template": "dash-project",
       "variant": "compact",
+      "labels": {
+        "state_loading_title": "Loading the delivery status",
+        "state_loading": "Getting sprint 24 points, blockers, budget and cycle time.",
+        "state_empty_title": "No work items in sprint 24 yet",
+        "state_empty": "Points, blockers and cycle time appear here once the first sprint 24 items move on the board.",
+        "state_empty_action": "Show sprint 23",
+        "state_no_results_title": "No work items for these teams",
+        "state_no_results": "No sprint 24 work items match the selected team filter.",
+        "state_no_results_action": "Clear filters",
+        "state_error_title": "The delivery status could not be loaded",
+        "state_error": "The issue tracker did not respond. Nothing recorded there is lost.",
+        "state_permission_denied_title": "You do not have access to the delivery status",
+        "state_permission_denied": "Delivery status is limited to project members and sponsors. Ask the project manager for access.",
+        "state_permission_denied_action": "Request access"
+      },
       "content": {
         "regions": {
           "header": {
@@ -503,7 +534,7 @@
                 "date": "2026-12-18T17:00Z",
                 "text": "18 Dec 2026, 17:00 UTC"
               },
-              "stale": "The issue tracker sync stopped at 17:00 UTC yesterday, so items closed since then are not counted."
+              "stale": "The issue tracker sync stopped at 17:00 UTC yesterday, so sprint 24 items closed since then are not in points completed or cycle time."
             },
             "actions": [
               {
@@ -511,7 +542,8 @@
                 "kind": "primary"
               },
               {
-                "label": "Share status"
+                "label": "Share status",
+                "restricted": true
               }
             ]
           },

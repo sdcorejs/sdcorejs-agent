@@ -1263,3 +1263,15 @@ The craft rubric link in review, the ui-self-review craft step and the design lo
 |---|---:|---:|
 | Aggregate just-in-time scenario bytes | 514,603 | 739,983 |
 | Total measured communication bytes | 577,334 | 789,875 |
+
+## Design system upgrade communication measurements
+
+The design review skill now points ops, dashboard and web design findings at the
+v2 rubric. `npm run report:communication-economy` measures 152 more bytes
+across the ten scenarios; the bootstrap, visible output, handoff and repeated
+block measures are unchanged and all 361 required fields remain present.
+
+| Measure | Baseline | Current working tree |
+|---|---:|---:|
+| Aggregate just-in-time scenario bytes | 514,603 | 740,135 |
+| Total measured communication bytes | 577,334 | 790,027 |

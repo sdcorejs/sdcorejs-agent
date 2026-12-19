@@ -11,8 +11,8 @@ together with the totals below.
 
 | Measure | Before | After |
 |---|---|---|
-| Templates | 22 | 49 |
-| Layout variants | 42 | 89 |
+| Templates | 22 | 52 |
+| Layout variants | 42 | 95 |
 | Blocks | 0 | 50 |
 | Content packs | 0 | 23 |
 | Themes | 6 | 15 |
@@ -24,9 +24,9 @@ templates add domain content packs, declared states and theme v2 tokens.
 
 | Id | Area | Need | Before (35917d36) | After | Catalog ids | Evidence |
 |---|---|---|---|---|---|---|
-| COV-01 | ops | CRUD list and browse | Legacy list pattern with generic sample content | List, task table and audit table with domain packs, sort, bulk-select and pagination | `op-list` `op-tasks` `op-audit-log` `blk-op-record-table` `pack-crm` | design-ops-templates, design-render-template |
-| COV-02 | ops | Master-detail | Legacy split and detail patterns | Work queue split, approval inbox split and record detail block | `op-split` `op-detail` `op-work-queue` `op-approval-inbox` `blk-op-record-detail` | design-ops-templates |
-| COV-03 | ops | Form | Legacy form pattern | Form screen in the ERP pack and a form panel with validation, saving and conflict modifiers | `op-form` `blk-op-form-panel` `pack-erp` | design-ops-templates, design-foundation |
+| COV-01 | ops | CRUD list and browse | Legacy list pattern with generic sample content | Block-rendered record list (standard and summary), task table and audit table with domain packs, sort, bulk-select and pagination | `op-list` `op-records` `op-tasks` `op-audit-log` `blk-op-record-table` `pack-crm` | design-ops-templates, design-render-template |
+| COV-02 | ops | Master-detail | Legacy split and detail patterns | Block-rendered record detail (overview and tabs), work queue split and approval inbox split | `op-split` `op-detail` `op-record` `op-work-queue` `op-approval-inbox` `blk-op-record-detail` | design-ops-templates |
+| COV-03 | ops | Form | Legacy form pattern | Block-rendered record form (sections and compact) in the ERP and Inventory packs, with validation, saving and conflict modifiers | `op-form` `op-record-form` `blk-op-form-panel` `pack-erp` | design-ops-templates, design-foundation |
 | COV-04 | ops | Wizard | Legacy wizard pattern | Unchanged legacy wizard, rendered by the v2 renderer under every theme | `op-wizard` | design-visual-library, design-render-template |
 | COV-05 | ops | Drawer | Legacy drawer pattern | Unchanged legacy drawer, rendered by the v2 renderer under every theme | `op-drawer` | design-visual-library, design-render-template |
 | COV-06 | ops | Approval | None (content review only) | Approval inbox with split and focused variants, decision panel and approval chain | `op-approval-inbox` `blk-op-inbox-list` `pack-erp` `pack-sales` | design-ops-templates |

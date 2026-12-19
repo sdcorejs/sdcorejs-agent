@@ -25,13 +25,8 @@
         "title": "See how much of your cloud bill you can cut in 10 working days.",
         "lead": "Our engineers analyse 90 days of your cloud usage and hand you a prioritised savings plan. Clients save 31% on average, and the report is yours to keep whether or not you hire us.",
         "primary": "Get my free review",
-        "secondary": "Preview the report",
-        "note": "Takes two minutes. Read-only access, revoked when the review ends.",
-        "media": {
-          "kind": "window",
-          "tone": "accent",
-          "alt": "Kestrel savings report showing $18,400 in monthly savings across compute, storage and data transfer"
-        }
+        "secondary": "See how it works",
+        "note": "Takes two minutes. Read-only access, revoked when the review ends."
       },
       "logos": {
         "title": "Engineering teams we have reviewed this year",
@@ -112,7 +107,8 @@
               "type": "text",
               "required": true,
               "autocomplete": "name",
-              "width": "half"
+              "width": "half",
+              "error": "Enter your name so our engineer knows who to contact."
             },
             {
               "id": "email",
@@ -129,7 +125,8 @@
               "type": "text",
               "required": true,
               "autocomplete": "organization",
-              "width": "half"
+              "width": "half",
+              "error": "Enter your company name so we can prepare the review."
             },
             {
               "id": "spend",

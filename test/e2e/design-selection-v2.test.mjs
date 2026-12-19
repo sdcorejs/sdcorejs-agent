@@ -39,8 +39,9 @@ test('a design preview yields a design entry bound to the rendered document and 
 });
 
 test('a legacy template behind a design preview still yields a design entry (single hash path)', () => {
-  const legacy = packs.flatMap((p) => p.screens).find((s) => catalog.templates.find((t) => t.id === s.template)?.legacy_pattern);
-  assert.ok(legacy, 'a pack screen uses a legacy template');
+  // Pack screens are block-rendered; an inline screen on a legacy template keeps this path covered.
+  const legacy = { id: 'legacy-list', pack: 'pack-crm', template: 'op-list', variant: 'standard', content: { pattern: {} } };
+  assert.ok(catalog.templates.find((t) => t.id === legacy.template)?.legacy_pattern, 'op-list is still a legacy template');
   const base = comparison();
   const design = designForScreen(legacy, { catalog });
   const screen = { ...base, options: base.options.map((o, i) => (i === 0 ? { ...o, preview: { kind: 'design', design } } : o)) };
