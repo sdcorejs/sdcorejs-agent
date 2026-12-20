@@ -79,10 +79,9 @@ const modAttrs = ({ when, unless } = {}) => `${when ? ` data-when-modifier="${wh
  * confirm step (a disclosure: no script and no modifier) that names what is lost; `undo: text` acts at
  * once and its note says how to take it back. A disabled trigger (no data loaded) opens nothing.
  */
-function destructive(a, ctx, { when, unless, disabled: off = false } = {}) {
+function destructive(a, ctx, { when, unless, disabled: off = false, key = slug(a.label) } = {}) {
   // A persistent region outside the data state has nothing to act on yet.
   const disabled = off || (ctx ? !loaded(ctx) : false);
-  const key = slug(a.label);
   const c = isObj(a.confirm) && isText(a.confirm.text, 300) && isText(a.confirm.action, 120) ? a.confirm : null;
   if (c && !disabled && ctx) {
     const sid = ids(ctx, `confirm-${key}`);
@@ -96,7 +95,7 @@ function destructive(a, ctx, { when, unless, disabled: off = false } = {}) {
   return undo ? `${trigger.replace('<button ', `<button aria-describedby="${nid}" `)}<p class="pp-op-undo" id="${nid}"${modAttrs({ when, unless })}>${icon('history')}<span>${e(undo)}</span></p>` : trigger;
 }
 /** One action of a block: a destructive one goes through `destructive`, the rest are plain buttons. */
-const actionControl = (a, ctx, options = {}) => (isDestructive(a) ? destructive(a, ctx, options) : button(a.label, { kind: kindOf(a.kind), ...options }));
+const actionControl = (a, ctx, options = {}) => (isDestructive(a) ? destructive(a, ctx, options) : button(a.label, { kind: kindOf(a.kind), ...options, disabled: ctx?.state === 'loading' || options.disabled === true }));
 const actionButtons = (v, extra = () => ({}), ctx = null) => validActions(v).map((a) => actionControl(a, ctx, extra(a))).join('');
 const head = (ctx, title, { sub, actions, level = 2, name = 'title' } = {}) => (isText(title, 200)
   ? sectionHeader({ title, level, id: ids(ctx, name), ...(isText(sub, 300) ? { subtitle: sub } : {}), ...(actions ? { actions } : {}) })
@@ -125,7 +124,7 @@ const table = (t, ctx, options) => attempt(() => dataTable(t, ctx.labels), ctx, 
 const addName = (add, where) => (`${add}: ${where}`.length <= 200 ? `${add}: ${where}` : undefined);
 const labelButton = (text, options, ctx) => attempt(() => {
   if (!isText(text, 120)) throw new TypeError('A button label is longer than 120 characters');
-  return button(text, options);
+  return button(text, { ...options, disabled: ctx?.state === 'loading' || options.disabled === true });
 }, ctx);
 /** The note that stands in for a block's actions while the screen is view-only (modifier `read-only`). */
 const lockNote = (text) => (isText(text, 300) ? `<p class="pp-op-note" data-when-modifier="read-only">${icon('shield')}<span>${e(text)}</span></p>` : '');
@@ -322,11 +321,11 @@ function filterToolbar(block, s, ctx) {
   }
   const views = list(s.views, 6).filter((v) => isObj(v) && isText(v.label, 40));
   const viewLabel = label(ctx, 'view_switch');
-  if (views.length) parts.push(`<div class="pp-op-segments" role="group"${viewLabel ? ` aria-label="${e(viewLabel)}"` : ''}>${views.map((v) => `<button type="button" class="pp-op-segment" aria-pressed="${v.active === true ? 'true' : 'false'}">${e(v.label)}</button>`).join('')}</div>`);
+  if (views.length) parts.push(`<div class="pp-op-segments" role="group"${viewLabel ? ` aria-label="${e(viewLabel)}"` : ''}>${views.map((v) => `<button type="button" class="pp-op-segment"${ctx.state === 'loading' ? ' disabled' : ''} aria-pressed="${v.active === true ? 'true' : 'false'}">${e(v.label)}</button>`).join('')}</div>`);
   const filters = list(s.filters, 8).filter((f) => isObj(f) && isText(f.label, 60)).map((f) => ({ label: f.label, ...(f.active === true ? { active: true } : {}) }));
   const search = isObj(s.search) ? { ...(isText(s.search.value, 120) ? { value: s.search.value } : {}) } : undefined;
   const acts = actionButtons(s.actions, undefined, ctx);
-  if (search || filters.length || acts) parts.push(filterBar({ id: ids(ctx, 'filter'), ...(search ? { search } : {}), filters, ...(acts ? { actions: acts } : {}) }, ctx.labels));
+  if (search || filters.length || acts) parts.push(filterBar({ id: ids(ctx, 'filter'), disabled: ctx.state === 'loading', ...(search ? { search } : {}), filters, ...(acts ? { actions: acts } : {}) }, ctx.labels));
   if (loaded(ctx) && isText(s.summary, 200)) parts.push(`<p class="pp-op-summary" role="status">${e(s.summary)}</p>`);
   return parts.length ? `<div class="pp-op-toolbar">${parts.join('')}</div>` : '';
 }
@@ -480,14 +479,15 @@ function recordTable(block, s, ctx) {
   // The table is the block's required content: present but malformed, it is marked rather than dropped.
   const grid = s.table !== undefined ? table(s.table, ctx, { required: true }) : '';
   if (!grid) return '';
-  const acts = actionButtons(s.actions, () => ({ unless: 'read-only saving' }), ctx);
+  const commands = /class="(?:pp-row-actions|pp-bulk-actions)"><button /.test(grid);
+  const acts = actionButtons(s.actions, () => ({ unless: commands ? 'read-only saving' : 'read-only' }), ctx);
   // dataTable (render-shared) draws row and bulk commands; a danger one is marked for the handoff and described by the consequence note.
   const consequence = isText(s.consequence, 300) && grid.includes('data-kind="danger"') ? s.consequence : null;
   const cid = consequence ? ids(ctx, 'consequence') : '';
-  const marked = consequence ? grid.replace(/<button type="button" class="pp-btn" data-kind="danger"/g, (m) => `${m} data-destructive="confirm" aria-describedby="${cid}"`) : grid;
+  const marked = consequence ? grid.replace(/<button type="button" class="pp-btn" data-kind="danger"/g, (m) => `${m} aria-describedby="${cid}"`) : grid;
   const note = consequence ? `<p class="pp-op-consequence" id="${cid}" data-unless-modifier="read-only saving">${icon('alert')}<span>${e(consequence)}</span></p>` : '';
   // Row and bulk commands hide while a save is pending (styles-ops); the table says why.
-  const busyText = /pp-row-actions|pp-bulk-bar/.test(grid) ? label(ctx, 'table_saving') : null;
+  const busyText = commands ? label(ctx, 'table_saving') : null;
   const busy = busyText ? `<p class="pp-op-note" role="status" data-when-modifier="saving" data-unless-modifier="read-only">${icon('clock')}<span>${e(busyText)}</span></p>` : '';
   return `<div class="pp-op-table-region">${head(ctx, s.title, { sub: s.summary, ...(acts ? { actions: acts } : {}) })}${busy}${marked}${note}${pager}</div>`;
 }
@@ -668,16 +668,16 @@ function notificationFeed(block, s, ctx) {
   if (!all.length) return '';
   const selected = all.filter((n) => n.checked === true).length;
   const unread = label(ctx, 'unread');
-  const item = (n) => {
+  const item = (n, key) => {
     const select = label(ctx, 'select_row', { record: n.title });
-    const act = isObj(n.action) && isText(n.action.label, 60) ? button(n.action.label, { kind: kindOf(n.action.kind ?? 'ghost') }) : '';
+    const act = isObj(n.action) && isText(n.action.label, 60) ? actionControl({ kind: 'ghost', ...n.action }, ctx, { key }) : '';
     return `<li class="pp-op-note-item"${n.unread === true ? ' data-unread' : ''}>${select ? `<label class="pp-op-item-select" data-when-modifier="bulk-select"><input type="checkbox" aria-label="${e(select)}"${n.checked === true ? ' checked' : ''}></label>` : ''}<span class="pp-op-unread-dot" aria-hidden="true"></span>${isText(n.actor, 120) ? avatarInitials(n.actor) : `<span class="pp-op-note-icon">${icon(n.icon) || icon('bell')}</span>`}<div class="pp-op-note-main"><p class="pp-op-note-title">${n.unread === true && unread ? `<span class="pp-sr-only">${e(unread)}: </span>` : ''}${e(n.title)}</p>${isText(n.body, 400) ? `<p class="pp-op-note-body">${e(n.body)}</p>` : ''}${metaLine([n.source, n.time])}</div>${act ? `<div class="pp-op-note-actions">${act}</div>` : ''}</li>`;
   };
   const hl = isText(s.title, 200) ? 'h3' : 'h2';
   const group = (g, gi) => {
     const gid = ids(ctx, `group-${gi}`);
     const notes = valid(g);
-    return `<section class="pp-op-note-group" aria-labelledby="${gid}"><${hl} class="pp-op-group-title" id="${gid}">${e(g.title)}</${hl}><ul class="pp-op-notes">${notes.map(item).join('')}</ul></section>`;
+    return `<section class="pp-op-note-group" aria-labelledby="${gid}"><${hl} class="pp-op-group-title" id="${gid}">${e(g.title)}</${hl}><ul class="pp-op-notes">${notes.map((n, i) => item(n, `item-${gi}-${i}`)).join('')}</ul></section>`;
   };
   return `<div class="pp-op-panel pp-op-feed">${head(ctx, s.title, { sub: s.summary })}${bulkBar(s, ctx, selected, all.length)}${groups.map(group).join('')}</div>`;
 }
@@ -689,7 +689,7 @@ function notificationDigest(block, s, ctx) {
   const group = (g, gi) => {
     const gid = ids(ctx, `group-${gi}`);
     const rows = list(g.items, 6).filter((i) => isObj(i) && isText(i.title, 200));
-    const act = isObj(g.action) && isText(g.action.label, 60) ? button(g.action.label, { kind: kindOf(g.action.kind ?? 'secondary') }) : '';
+    const act = isObj(g.action) && isText(g.action.label, 60) ? actionControl(g.action, ctx, { key: `digest-${gi}` }) : '';
     return `<section class="pp-op-panel pp-op-digest-group" aria-labelledby="${gid}"><header class="pp-op-digest-head"><span class="pp-op-digest-icon">${icon(g.icon) || icon('bell')}</span><${hl} class="pp-op-group-title" id="${gid}">${e(g.title)}</${hl}>${statusTag(g.count)}</header>${isText(g.summary, 300) ? `<p class="pp-op-digest-summary">${e(g.summary)}</p>` : ''}<ul class="pp-op-digest-items">${rows.map((i) => `<li><p class="pp-op-digest-title">${code(i.code)}<span>${e(i.title)}</span></p>${isText(i.value, 60) ? `<p class="pp-op-digest-value">${e(i.value)}</p>` : ''}${isText(i.note, 120) ? `<p class="pp-op-digest-note">${e(i.note)}</p>` : ''}</li>`).join('')}</ul>${act ? `<div class="pp-op-actions">${act}</div>` : ''}</section>`;
   };
   return `<div class="pp-op-digest">${head(ctx, s.title, { sub: s.summary })}<div class="pp-op-digest-grid">${groups.map(group).join('')}</div></div>`;

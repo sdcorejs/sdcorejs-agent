@@ -125,7 +125,7 @@ function header(block, slots, ctx) {
   }
   const denied = ctx.state === 'permission-denied';
   const permitted = denied ? list(slots.actions).filter((a) => !(isObject(a) && a.restricted === true)) : slots.actions;
-  const actions = actionButtons(ctx, permitted, { what: 'Header action' });
+  const actions = actionButtons(ctx, permitted, { what: 'Header action', disabled: ctx.state === 'loading' });
   if (actions) side.push(`<div class="pp-section-actions">${actions}</div>`);
   let banner = '';
   const staleText = fresh ? textField(ctx, fresh.stale, 'Stale explanation', (text) => text) : '';
@@ -133,7 +133,7 @@ function header(block, slots, ctx) {
   else if (staleText) {
     const heading = label(labels, 'stale_title');
     const refresh = label(labels, 'refresh');
-    banner = `<div class="pp-dash-stale" data-when-modifier="stale"><div class="pp-dash-stale-text">${heading ? `<p class="pp-dash-stale-title">${e(heading)}</p>` : ''}<p>${staleText}</p></div>${isText(refresh, LIMITS.button) ? button(refresh, { kind: 'secondary' }) : ''}</div>`;
+    banner = `<div class="pp-dash-stale" data-when-modifier="stale"><div class="pp-dash-stale-text">${heading ? `<p class="pp-dash-stale-title">${e(heading)}</p>` : ''}<p>${staleText}</p></div>${isText(refresh, LIMITS.button) ? button(refresh, { kind: 'secondary', disabled: ctx.state === 'loading' }) : ''}</div>`;
   }
   if (!scope && !title && !summary && !side.length && !banner) return '';
   return `<div class="pp-dash-header"><div class="pp-dash-header-text">${scope}${title}${summary}</div>${side.length ? `<div class="pp-dash-header-side">${side.join('')}</div>` : ''}${banner}</div>`;
@@ -161,11 +161,11 @@ function filters(block, slots, ctx) {
   });
   const search = isObject(slots.search) ? { value: typeof slots.search.value === 'string' ? slots.search.value : '' } : undefined;
   const { valid, notes: actionNotes } = normaliseActions(ctx, slots.actions, { what: 'Filter action' });
-  const actions = valid.map((a) => button(a.label, { kind: a.kind })).join('');
+  const actions = valid.map((a) => button(a.label, { kind: a.kind, disabled: ctx.state === 'loading' })).join('');
   if (chips.length || search || actions) {
     // filterBar appends "-search" to its id, and "filters-" already uses 8 of the 15 suffix
     // characters, so the bar takes the bare region prefix: "<scope>-filters--search".
-    parts.push(attempt(ctx, 'Filter bar', () => filterBar({ ...(search ? { id: ctx.ids(''), search } : {}), filters: chips, ...(actions ? { actions } : {}) }, labels)));
+    parts.push(attempt(ctx, 'Filter bar', () => filterBar({ disabled: ctx.state === 'loading', ...(search ? { id: ctx.ids(''), search } : {}), filters: chips, ...(actions ? { actions } : {}) }, labels)));
   }
   parts.push(...notes, actionNotes);
   const body = parts.join('');

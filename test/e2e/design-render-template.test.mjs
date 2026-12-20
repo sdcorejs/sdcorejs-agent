@@ -9,7 +9,7 @@ import { renderPatternDocument } from '../../_refs/design/visual-library/render-
 import { BLOCK_RENDERERS } from '../../_refs/design/visual-library/blocks.mjs';
 import {
   renderDesignDocument, renderDesignFragment, designForScreen, designPreviewSha256, legacyTokens, designTheme,
-  preferredMode, FRAME_STYLES, PROFILE_STYLES, CHROME_REGION_IDS, assertDesignRenders, catalogDesigns,
+  preferredMode, FRAME_STYLES, PROFILE_STYLES, CHROME_REGION_IDS, assertDesignRenders, catalogDesigns, validateDesignForPreview,
 } from '../../_refs/design/visual-library/render-template.mjs';
 import { deriveTheme } from '../../_refs/design/visual-library/brand-tokens.mjs';
 import { buildHandoffPackage } from '../../_refs/design/visual-library/handoff-package.mjs';
@@ -298,6 +298,9 @@ test('every exported design reconstructs the package and describes only actions 
       assert.equal(/form/i.test(states.behaviour.saving), form);
       if (variant.id === 'table') assert.match(states.behaviour.saving, /row/i);
       if (variant.id === 'matrix') assert.match(states.behaviour.saving, /checkbox/i);
+      if (/<p class="pp-op-note" role="status" data-when-modifier="saving"/.test(pkg.files['preview.html'])) {
+        assert.match(states.behaviour.saving, /announce the update/, variant.id);
+      }
     }
     for (const mod of template.states.filter(s => MODIFIER_STATES.includes(s) && !states.modifiers.includes(s))) {
       const unsupported = { ...design, state: { base: 'data', modifiers: [mod] } };
@@ -335,6 +338,7 @@ test('edited form content cannot advertise or select an absent busy or validatio
     assert.ok(!states.modifiers.includes(mod));
     assert.ok(!pkg.files['preview.html'].includes(`data-set="modifiers" value="${mod}"`));
     design.state.modifiers = [mod];
+    assert.match(validateDesignForPreview(design, { catalog: cat }).join(), /modifier/i);
     assert.throws(() => buildHandoffPackage(design, { catalog: cat }), /modifier/i);
   }
 });
@@ -359,4 +363,102 @@ test('serialized inline brand themes reproduce CSS and preview bytes after key s
   const rebuilt = buildHandoffPackage(JSON.parse(pkg.files['design.json']), { catalog: cat });
   assert.deepEqual(rebuilt.sha256, pkg.sha256);
   assert.deepEqual(rebuilt.files, pkg.files);
+});
+
+test('comparison validation rejects an edited option with no saving action before publication', async () => {
+  const { recommendDesignOptions, toComparisonScreen } = await import('../../_refs/design/visual-library/advisor.mjs');
+  const { validateVisualScreen, assertValidScreen } = await import('../../_refs/adlc/visual-companion/screen.mjs');
+  const screen = structuredClone(toComparisonScreen(recommendDesignOptions({ profile: 'ops', jobs: ['approve-requests'], domain: 'erp' })));
+  const { design } = screen.options[0].preview;
+  design.state.modifiers = ['saving'];
+  assert.deepEqual(validateVisualScreen(screen), []);
+  delete design.content.regions.decision.actions;
+  assert.match(validateDesignForPreview(design).join(), /modifier saving/i);
+  assert.match(validateVisualScreen(screen).join(), /modifier saving/i);
+  assert.throws(() => assertValidScreen(screen), /modifier saving/i);
+});
+
+test('a hidden feed retains the same undo contract as a direct data render', () => {
+  const { design } = catalogDesigns().find(d => d.template.id === 'op-notifications' && d.variant.id === 'feed');
+  const archive = d => renderDesignDocument(d).match(/<button [^>]*data-destructive="undo"[^>]*>Archive<\/button>/)?.[0];
+  assert.match(archive(design), /aria-describedby/);
+  for (const base of ['loading', 'error', 'empty']) {
+    assert.equal(archive({ ...design, state: { base, modifiers: [] } }), archive(design), base);
+  }
+});
+
+test('disabled inside a label or search value cannot bypass loading', () => {
+  const { design } = catalogDesigns().find(d => d.template.id === 'op-work-queue' && d.variant.id === 'table');
+  design.state.base = 'loading';
+  design.labels.filter_search = 'Show disabled accounts';
+  design.content.regions.filters.search.value = 'Show disabled accounts';
+  const input = renderDesignDocument(design).match(/<input [^>]*type="search"[^>]*value="Show disabled accounts"[^>]*>/)[0];
+  assert.match(input.replace(/"[^"]*"/g, ''), / disabled(?: |>)/);
+  assert.match(input, /value="Show disabled accounts"/);
+});
+
+test('a table with only a toolbar export does not promise a pending row update', () => {
+  const { design } = catalogDesigns().find(d => d.template.id === 'op-work-queue' && d.variant.id === 'table');
+  const queue = design.content.regions.queue;
+  const actions = queue.table.row_actions;
+  const saving = () => JSON.parse(buildHandoffPackage(design).files['states.json']).behaviour.saving;
+  assert.match(saving(), /row and bulk actions/);
+  delete queue.table.row_actions;
+  assert.match(saving(), /Hide bulk actions/);
+  assert.match(renderDesignDocument(design), /Table commands come back/);
+  assert.doesNotMatch(renderDesignDocument(design), /Row commands come back/);
+  delete queue.table.selectable;
+  queue.table.row_actions = actions;
+  assert.match(saving(), /Hide row actions/);
+  delete queue.table.row_actions;
+  queue.actions = [{ label: 'Export' }];
+  const { files } = buildHandoffPackage(design);
+  const states = JSON.parse(files['states.json']);
+  assert.ok(!states.modifiers.includes('saving'));
+  assert.ok(!JSON.stringify(states).includes('Hide row and bulk actions'));
+  assert.ok(!files['preview.html'].includes('data-set="modifiers" value="saving"'));
+  design.state.modifiers = ['saving'];
+  assert.match(validateDesignForPreview(design).join(), /modifier saving/i);
+});
+
+test('destructive controls without consequence copy remain visible to handoff', () => {
+  const designs = catalogDesigns();
+  const sample = (id, variant) => designs.find(d => d.template.id === id && d.variant.id === variant).design;
+  const table = sample('op-work-queue', 'table');
+  const queue = table.content.regions.queue;
+  delete queue.consequence;
+  queue.table.row_actions = [{ label: 'Delete row', kind: 'danger' }];
+  queue.table.selectable.bulk_actions = [{ label: 'Delete all', kind: 'danger' }];
+  const feed = sample('op-notifications', 'feed');
+  const items = feed.content.regions.feed.groups[0].items;
+  const longLabel = 'Delete the selected notification from the inbox';
+  for (const item of items) item.action = { label: longLabel, kind: 'danger', confirm: { text: 'Remove this item?', action: 'Remove' } };
+  const digest = sample('op-notifications', 'digest');
+  digest.content.regions.digest.groups[0].action = { label: 'Delete digest', kind: 'danger' };
+  for (const [design, name, count, drawn] of [
+    [table, 'Delete row', queue.table.rows.length, false], [table, 'Delete all', 1, false],
+    [feed, longLabel, items.length, true], [digest, 'Delete digest', 1, false],
+  ]) {
+    const { files } = buildHandoffPackage(design);
+    const trigger = JSON.parse(files['states.json']).destructive_actions.find(a => a.label === name);
+    assert.equal(trigger?.count, count, name);
+    assert.equal(trigger.confirm_step, drawn ? 'drawn' : 'to-design');
+    assert.equal(trigger.consequence, drawn ? 'Remove this item?' : '');
+    const { html } = renderDesignFragment(design, { scope: 'a'.repeat(24) });
+    const ids = [...html.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
+    assert.equal(new Set(ids).size, ids.length);
+    assert.ok(ids.filter(id => id.includes('-confirm-')).every(id => id.length <= 64));
+  }
+});
+
+test('localized previews cannot select a blank non-data panel', () => {
+  const { design } = catalogDesigns().find(d => d.template.id === 'op-work-queue' && d.variant.id === 'table');
+  design.locale = 'fr';
+  design.labels = {};
+  assert.doesNotMatch(renderDesignDocument(design), /<option value="loading"/);
+  design.state.base = 'loading';
+  assert.match(validateDesignForPreview(design).join(), /loading/);
+  design.labels.state_loading = 'Chargement';
+  assert.deepEqual(validateDesignForPreview(design), []);
+  assert.match(renderDesignDocument(design), /<option value="loading"/);
 });

@@ -524,13 +524,14 @@ export function drawnModifiers(template, variant, cat, markup) {
   const declared = template.states.filter((s) => MODIFIER_STATES.includes(s) && drawn.has(s));
   if (markup === undefined) return declared;
   const used = new Set();
-  for (const [, names] of markup.matchAll(/\sdata-(?:when|unless)-modifier="([^"]+)"/g)) {
-    for (const name of names.split(' ')) used.add(name);
+  for (const [, condition, names] of markup.matchAll(/\sdata-(when|unless)-modifier="([^"]+)"/g)) {
+    // Hiding an action alone does not draw a pending command or status.
+    for (const name of names.split(' ')) if (name !== 'saving' || condition === 'when') used.add(name);
   }
   return declared.filter((s) => used.has(s));
 }
 
-/** Validates a design document (architecture PC-005). The design is feedback input, never an approval. */
+/** Checks the design structure (PC-005) independently of block implementations. Use validateDesignForPreview before publication. */
 export function validateDesign(design, { catalog: merged } = {}) {
   if (!object(design) || !only(design, DESIGN_KEYS) || DESIGN_KEYS.some((k) => !Object.hasOwn(design, k))) return ['Unknown design properties or missing design keys'];
   const cat = merged ?? loadCatalogV2();

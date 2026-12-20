@@ -635,9 +635,18 @@ function shadowFromDtcg(value, name) {
     if (isObject(color)) {
       const { alpha } = color;
       if (alpha !== undefined && (!Number.isFinite(alpha) || alpha < 0 || alpha > 1)) throw new TypeError(`${name} invalid shadow alpha`);
-      color = parseColor({ ...color, alpha: 1 }, name) + (alpha === undefined ? '' : Math.round(alpha * 255).toString(16).padStart(2, '0'));
-    }
-    if (typeof color !== 'string' || !/^#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?$/.test(color)) throw new TypeError(`${name} shadow colour must be hex`);
+      color = parseColor({ ...color, alpha: 1 }, name);
+      if (alpha !== undefined) {
+        const byte = Math.round(alpha * 255);
+        if (byte / 255 === alpha) color += byte.toString(16).padStart(2, '0');
+        else {
+          // CSS shadow validation accepts decimals. Expand tiny values without rounding them to a byte.
+          const [digits, exponent] = String(alpha).split('e-');
+          const opacity = exponent ? '0.' + '0'.repeat(Number(exponent) - 1) + digits.replace('.', '') : digits;
+          color = `rgba(${channels(color).join(',')},${opacity})`;
+        }
+      }
+    } else if (typeof color !== 'string' || !/^#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?$/.test(color)) throw new TypeError(`${name} shadow colour must be hex`);
     const len = (key) => (layer[key] === undefined ? 0 : parseLength(layer[key], `${name} shadow ${key}`, { negative: key !== 'blur' }));
     return { inset: layer.inset === true, x: len('offsetX'), y: len('offsetY'), blur: len('blur'), spread: len('spread'), color: color.toLowerCase() };
   });

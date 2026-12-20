@@ -454,11 +454,14 @@ try{
       }
     }
   }
-  await mount(renderDesignGallery({ catalog: v2 }));
+  const galleryCatalog = structuredClone(v2);
+  galleryCatalog.labels.ops.filter_search = 'Show disabled accounts';
+  await mount(renderDesignGallery({ catalog: galleryCatalog }));
   const card = page.locator('[data-gallery-card][data-template=op-approval-inbox][data-variant=split]');
   await card.locator('summary').first().click();
   const search = card.locator('[data-region=filters] input').first();
-  await search.fill('pending');
+  await check(await search.getAttribute('placeholder') === 'Show disabled accounts', 'gallery uses the edited label');
+  await search.fill('Show disabled accounts');
   await page.selectOption('[data-filter=state]', 'loading');
   const controls = card.locator(persistent).locator('button,input,select,textarea');
   await check(await controls.evaluateAll(items => items.length > 1 && items.every(x => x.disabled)), 'gallery loading disables actions and filters');
@@ -467,7 +470,7 @@ try{
     await evidence('gallery-loading', width, card.locator('.pp-frame'));
   }
   await page.selectOption('[data-filter=state]', '');
-  await check(await search.isEnabled() && await search.inputValue() === 'pending', 'gallery restores the original filter');
+  await check(await search.isEnabled() && await search.inputValue() === 'Show disabled accounts', 'gallery restores the original filter');
   for (const [kind, html] of Object.entries(comparisons)) {
     await mount(html);
     if (kind === 'static') await page.locator('details.vc-fallback > summary').click();
@@ -531,6 +534,150 @@ try{
       await evidence('saving-' + variant, width);
     }
   }
+  // Data-only regions are revealed without re-rendering. Exercise every non-data entry point.
+  const captureWidths = async (name, target) => {
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 1000 });
+      await evidence('r2-' + name, width, target);
+    }
+  };
+  for (const [id, variant, label, name] of [
+    ['op-notifications', 'feed', 'Archive', 'archive'],
+    ['op-approval-inbox', 'split', 'Reject selected', 'reject'],
+    ['op-permissions', 'matrix', 'Discard', 'discard'],
+  ]) {
+    const design = sample(id, variant);
+    const content = () => page.locator('[data-data-region]').evaluateAll(nodes => nodes.map(el => el.innerHTML));
+    await mount(documentFor(design));
+    const expected = await content();
+    for (const base of v2.templates.find(t => t.id === id).states.filter(s => s !== 'data' && BASE_STATES.includes(s))) {
+      await mount(documentFor({ ...design, state: { base, modifiers: [] } }));
+      await page.selectOption('[data-set=state]', 'data');
+      assert.deepEqual(await content(), expected, id + ' from ' + base);
+      if (id !== 'op-permissions') await page.check('[data-set=modifiers][value=bulk-select]');
+      const trigger = page.locator('[data-destructive]:visible').filter({ hasText: label });
+      await check(await trigger.isEnabled() && await trigger.isVisible(), label + ' active from ' + base);
+      const description = await trigger.getAttribute('aria-describedby');
+      await check(Boolean(description), label + ' has a consequence');
+      if (name !== 'archive') await trigger.click();
+      const note = page.locator('#' + description);
+      await check(await note.isVisible() && !!(await note.innerText()).trim(), label + ' description visible');
+      if (base === 'loading') await captureWidths(name, trigger.locator('..'));
+    }
+  }
+  const edited = structuredClone(sample('op-work-queue', 'table'));
+  edited.labels.filter_search = edited.content.regions.filters.search.value = 'Show disabled accounts';
+  const queue = edited.content.regions.queue;
+  delete queue.table.row_actions;
+  delete queue.table.selectable;
+  queue.actions = [{ label: 'Export' }];
+  await mount(documentFor({ ...edited, state: { base: 'loading', modifiers: [] } }));
+  const filter = page.locator('[data-region=filters] input[type=search]');
+  await check(await filter.isDisabled(), 'loading disables edited search');
+  await captureWidths('loading', page.locator('[data-region=filters]'));
+  await page.selectOption('[data-set=state]', 'data');
+  await check(await filter.isEnabled() && await filter.inputValue() === 'Show disabled accounts', 'returning restores edited search');
+  await check(await page.locator('[data-set=modifiers][value=saving]').count() === 0, 'export alone has no saving toggle');
+  await captureWidths('export');
+  await page.selectOption('[data-set=state]', 'loading');
+  await check(await filter.isDisabled(), 'returning to loading also disables edited search');
+  const localized = { ...edited, locale: 'fr', labels: { state_loading: 'Chargement' }, state: { base: 'loading', modifiers: [] } };
+  await mount(documentFor(localized));
+  const panel = page.locator('[data-state-panel=loading]');
+  await check(await panel.isVisible() && await panel.innerText() === 'Chargement', 'localized panel uses supplied copy');
+  await captureWidths('localized', panel);
+  const bulkOnly = structuredClone(sample('op-work-queue', 'table'));
+  delete bulkOnly.content.regions.queue.table.row_actions;
+  for (const [name, design] of [['bulk', bulkOnly], ['mixed', sample('op-permissions', 'role')]]) {
+    await mount(documentFor(design));
+    await page.check('[data-set=modifiers][value=saving]');
+    const progress = page.locator('.pp-op-note[role=status][data-when-modifier=saving]');
+    await check(await progress.isVisible() && (await progress.innerText()).includes('Table commands'), name + ' table status');
+    if (name === 'mixed') await check(await page.locator('form[aria-busy=true]:visible').count() === 1, 'form and table both show saving');
+    await captureWidths(name, name === 'mixed' ? page.locator('.pp-content') : progress);
+  }
+  const deletion = structuredClone(sample('op-work-queue', 'table'));
+  const records = deletion.content.regions.queue;
+  delete records.consequence;
+  records.table.row_actions = [{ label: 'Delete row', kind: 'danger' }];
+  records.table.selectable.bulk_actions = [{ label: 'Delete all', kind: 'danger' }];
+  await mount(documentFor(deletion));
+  await page.check('[data-set=modifiers][value=bulk-select]');
+  const danger = page.locator('[data-region=queue] button[data-destructive=confirm]');
+  await check(await danger.count() === records.table.rows.length + 1, 'all table dangers without consequence notes are marked');
+  await captureWidths('table', page.locator('[data-region=queue]'));
+  const digest = structuredClone(sample('op-notifications', 'digest'));
+  digest.content.regions.digest.groups[0].action = { label: 'Delete digest', kind: 'danger' };
+  await mount(documentFor(digest));
+  const group = page.locator('.pp-op-digest-group').first();
+  await check(await group.locator('button[data-destructive=confirm]').isVisible(), 'digest marks an unresolved danger');
+  await captureWidths('digest', group);
+  const notification = structuredClone(sample('op-notifications', 'feed'));
+  for (const item of notification.content.regions.feed.groups[0].items) {
+    item.action = { label: 'Delete item', kind: 'danger', confirm: { text: 'Remove this item?', action: 'Remove' } };
+  }
+  await mount(documentFor(notification));
+  await check(await page.evaluate(uniqueIds), 'repeated notification actions have unique descriptions');
+  const firstNote = page.locator('.pp-op-note-item').first();
+  await firstNote.locator('summary').click();
+  await captureWidths('notification', firstNote);
+  // Compare painted pixels against a solid-fill control. A matching SVG URL alone
+  // says nothing about whether the tile intersects a two-pixel-wide bar.
+  const dense = structuredClone(sample('dash-sales', 'standard'));
+  Object.assign(dense.content.regions.compare.chart, {
+    categories: [...'ABCDEFGHIJKL'], unit: 'items',
+    series: Array.from({ length: 6 }, (_, i) => ({ name: 'Series ' + (i + 1), values: Array(12).fill(10) })),
+  });
+  const paintChecks = [];
+  for (const forcedColors of ['none', 'active']) {
+    await page.emulateMedia({ forcedColors });
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 1000 });
+      await mount(documentFor(dense));
+      await evidence('r2-dense-' + forcedColors, width, grouped);
+      const bounds = await grouped.evaluate(chart => {
+        const box = chart.getBoundingClientRect();
+        const rect = el => {
+          const r = el.getBoundingClientRect();
+          return [r.left - Math.floor(box.left), r.top - Math.floor(box.top), r.width, r.height];
+        };
+        const bars = [...chart.querySelectorAll('rect[data-series]')].filter(el => el.dataset.series !== '1');
+        const keys = [...chart.querySelectorAll('.pp-chart-key rect')].slice(1);
+        return [...bars, ...keys].map(rect);
+      });
+      const painted = await grouped.screenshot();
+      await grouped.locator('.pp-chart-hatch').evaluateAll(paths => paths.forEach(p => p.remove()));
+      const solid = await grouped.screenshot();
+      await page.goto('about:blank');
+      const counts = await page.evaluate(async ({ painted, solid, bounds }) => {
+        const pixels = async bytes => {
+          const image = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+          const canvas = document.createElement('canvas');
+          canvas.width = image.width;
+          canvas.height = image.height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(image, 0, 0);
+          return ctx.getImageData(0, 0, image.width, image.height);
+        };
+        const a = await pixels(painted), b = await pixels(solid);
+        return bounds.map(([x, y, w, h]) => {
+          let count = 0;
+          for (let j = Math.ceil(y) + 1; j < Math.floor(y + h) - 1; j++) {
+            for (let i = Math.ceil(x); i < Math.floor(x + w); i++) {
+              const k = 4 * (j * a.width + i);
+              if ([0, 1, 2].some(c => a.data[k + c] !== b.data[k + c])) count++;
+            }
+          }
+          return count;
+        });
+      }, { painted: new Uint8Array(painted), solid: new Uint8Array(solid), bounds });
+      await check(counts.length === 65 && counts.every(n => n > 0),
+        `60 bars and 5 legend keys paint hatches at ${width} with forced-colors ${forcedColors}: ${counts}`);
+      paintChecks.push({ width, forcedColors, bars: counts.slice(0, 60), keys: counts.slice(60) });
+    }
+  }
+  await page.emulateMedia({ forcedColors: 'none' });
+  await writeFile(join(output, 'dense-pixels.json'), JSON.stringify(paintChecks, null, 2) + '\n');
   await writeFile(join(output, 'repair-captures.json'), JSON.stringify(captures, null, 2) + '\n');
   await check(requests.length===0,'No remote requests');await check(errors.length===0,'No page script errors: '+errors.join('; '));
   const receipt={status:'passed',assertions,library_revision:libraryRevision(),browser:await browser.version(),remote_requests:requests,script_errors:errors,craft_at_1280:craft,design_craft:designCraft,limitations:['Live socket authentication/reconnect is covered by the separate runtime suite; this probe checks the rendered live document.','No claim of full assistive-technology certification.']};

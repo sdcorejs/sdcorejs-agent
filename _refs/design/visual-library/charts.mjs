@@ -263,7 +263,8 @@ function namedLabels(categories, xAt, band) {
 
 // A sighted-only colour key; the data table names every series for assistive technology.
 // Keep the legend and both orientations readable when series colours collapse.
-const hatches = ['M0 6L6 0', 'M0 0L6 6', 'M0 3H6', 'M3 0V6', 'M0 3H6M3 0V6'];
+// Pure vertical strokes can miss narrow bars entirely between tile repeats.
+const hatches = ['M0 6L6 0', 'M0 0L6 6', 'M0 3H6', 'M0 1.5H6M0 4.5H6', 'M0 0L6 6M0 6L6 0'];
 const seriesPaint = (spec, j) => spec.type === 'grouped-bar' && j > 0 ? `url(#${spec.id}-p${j + 1})` : cat(j);
 function seriesTextures(spec) {
   if (spec.type !== 'grouped-bar') return '';

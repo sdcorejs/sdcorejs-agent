@@ -244,3 +244,19 @@ test('an unverified match and an unchecked clean case cannot pass as reviewed', 
   assert.equal(empty.classes.clean.correct, 0);
   assert.equal(empty.classes.defect.verified_recall, 0);
 });
+
+test('a clean case with an undrawable selected modifier is no longer verified', async () => {
+  const { catalogDesigns } = await import('../../_refs/design/visual-library/render-template.mjs');
+  const entry = structuredClone(corpus.find(e => e.case.class === 'clean' && e.case.input.kind === 'design-json' && e.case.profile === 'ops'));
+  const { design } = catalogDesigns().find(d => d.template.id === 'op-approval-inbox');
+  delete design.content.regions.decision.actions;
+  design.state.modifiers = ['saving'];
+  entry.files[entry.case.input.path] = JSON.stringify(design);
+  const result = runCase(entry, detectors);
+  assert.match(result.design_errors.join(), /modifier saving/i);
+  const localized = { ...design, locale: 'fr', labels: {}, state: { base: 'loading', modifiers: [] } };
+  entry.files[entry.case.input.path] = JSON.stringify(localized);
+  assert.match(runCase(entry, detectors).design_errors.join(), /loading/);
+  assert.ok(!result.verified_dimensions.includes('feasibility'));
+  assert.equal(gradeCase(entry, result).correct, false);
+});

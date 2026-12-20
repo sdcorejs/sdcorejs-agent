@@ -12,7 +12,8 @@
  * screen fragment cannot introduce script, navigation, or a network call.
  */
 
-import { validateDesign, validatePatternPreview } from '../../design/visual-library/library.mjs';
+import { validateDesignForPreview } from '../../design/visual-library/render-template.mjs';
+import { validatePatternPreview } from '../../design/visual-library/library.mjs';
 
 const isObject = (value) =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -121,7 +122,7 @@ function validatePreview(preview, label, errors) {
   if (preview.kind === 'design') {
     if (!onlyKeys(preview, new Set(['kind', 'design', 'caption']))) errors.push(`${label} has unknown properties`);
     if (preview.caption !== undefined && !isText(preview.caption)) errors.push(`${label}.caption must be non-empty text`);
-    errors.push(...validateDesign(preview.design).map(message => `${label}: ${message}`));
+    errors.push(...validateDesignForPreview(preview.design).map(message => `${label}: ${message}`));
     return;
   }
   const allowed = {

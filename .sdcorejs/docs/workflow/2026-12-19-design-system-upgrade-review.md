@@ -111,8 +111,7 @@ text below 7:1, placeholder or input-boundary failures, horizontal scroll at
   until the table region is scrolled. Embedded preview fragments are script-free. Standalone
   interactive previews and galleries use fixed inline scripts authorized by
   a SHA-256 hash in the document CSP. They do not fetch external resources.
-- Grouped-bar series by hue only (VIS-16); `tabular-nums` ignored by some
-  system fonts (VIS-17).
+- Some system fonts ignore `tabular-nums` (VIS-17).
 - Form outcomes are handoff-only (UX-P4-08); form-first is not first on narrow
   widths (UX-P4-10).
 - Row-level destructive triggers (role member Remove) are marked and described by

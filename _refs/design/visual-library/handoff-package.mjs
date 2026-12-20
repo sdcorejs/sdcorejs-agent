@@ -135,11 +135,16 @@ function statesDoc(design, template, variant, cat, preview) {
   const declared = (s) => template.states.includes(s) && (BASE_STATES.includes(s) || modifiers.includes(s));
   const behaviour = Object.fromEntries(Object.entries(STATE_BEHAVIOUR).filter(([s]) => declared(s)));
   const savesForm = modifiers.includes('saving') && /<form\b[^>]*data-when-modifier="saving"/.test(preview);
-  if (modifiers.includes('saving') && !savesForm) {
-    const blocks = new Set(variant.regions.map((r) => r.block));
-    if (blocks.has('blk-op-permission-matrix')) behaviour.saving = 'Mark the matrix aria-busy, disable its checkboxes and show the pending command.';
-    else if (blocks.has('blk-op-record-table')) behaviour.saving = 'Hide row and bulk actions while pending and announce the update with a status message.';
-    else behaviour.saving = 'Show the pending record command in an aria-busy group with aria-disabled until the request ends.';
+  if (modifiers.includes('saving')) {
+    const notes = savesForm ? [behaviour.saving] : [];
+    if (/<div class="pp-table-wrap pp-op-matrix-wrap"[^>]*data-when-modifier="saving"/.test(preview)) notes.push('Mark the matrix aria-busy, disable its checkboxes and show the pending command.');
+    if (/<p class="pp-op-note" role="status" data-when-modifier="saving"/.test(preview)) {
+      const row = preview.includes('class="pp-row-actions"><button ');
+      const bulk = preview.includes('class="pp-bulk-actions"><button ');
+      const commands = row && bulk ? 'row and bulk' : row ? 'row' : 'bulk';
+      notes.push(`Hide ${commands} actions while pending and announce the update with a status message.`);
+    }
+    behaviour.saving = notes.length ? notes.join(' ') : 'Show the pending record command in an aria-busy group with aria-disabled until the request ends.';
   }
   if (template.states.some((s) => BASE_STATES.includes(s) && s !== 'data')) behaviour.other = 'Regions not listed as persistent give way to the state panel; persistent regions stay visible.';
   return {

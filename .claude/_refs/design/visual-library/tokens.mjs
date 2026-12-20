@@ -389,12 +389,14 @@ function parseShadow(value) {
     const colorPart = body.match(SHADOW_COLOR)[0];
     const lengths = body.slice(0, body.indexOf(colorPart)).trim().split(/\s+/).map((v) => parseFloat(v));
     let hex = colorPart.toLowerCase();
+    let alpha;
     if (hex.startsWith('rgba')) {
       const [r, g, b, a] = colorPart.slice(5, -1).split(',').map((v) => parseFloat(v));
-      hex = `${toHex([r, g, b])}${Math.round(a * 255).toString(16).padStart(2, '0')}`;
+      hex = toHex([r, g, b]);
+      alpha = a;
     }
     const [x, y, blur = 0, spread = 0] = lengths;
-    return { color: colorValue(hex), offsetX: px(x), offsetY: px(y), blur: px(blur), spread: px(spread), ...(inset ? { inset: true } : {}) };
+    return { color: { ...colorValue(hex), ...(alpha === undefined ? {} : { alpha }) }, offsetX: px(x), offsetY: px(y), blur: px(blur), spread: px(spread), ...(inset ? { inset: true } : {}) };
   });
 }
 

@@ -2,12 +2,12 @@
 // design.json with pros, cons, best_when, tradeoff and distinctness, plus a scored recommendation.
 // No model call (B-004); the result is design feedback only, never an approval (B-005).
 import {
-  loadCatalogV2, loadContentPacks, loadThemeV2, libraryRevision, validateDesign,
+  loadCatalogV2, loadContentPacks, loadThemeV2, libraryRevision,
   TEMPLATE_PROFILES, DEFAULT_THEME_BY_PROFILE, DOMAINS, JOBS,
 } from './library.mjs';
 import { themeDistance } from './tokens.mjs';
 import { deriveTheme } from './brand-tokens.mjs';
-import { preferredMode } from './render-template.mjs';
+import { preferredMode, validateDesignForPreview } from './render-template.mjs';
 
 const INTENT_KEYS = Object.freeze(['profile', 'jobs', 'domain', 'data_shapes', 'audience', 'tone', 'density', 'brand', 'constraints']);
 const TONES = Object.freeze({
@@ -236,7 +236,7 @@ export function recommendDesignOptions(intent, { limit = 3, catalog, packs } = {
     const arrangement = p.template.variants.length > 1 ? `, ${variant.name}` : '';
     const sameAs = `option-${picks.findIndex((o) => o.template === p.template) + 1}`;
     const d = design(p.template, variant, p.themeRef, mode, content, labels, themeIds.filter((t) => t !== p.themeRef.id).slice(0, 4));
-    const errors = validateDesign(d, { catalog: cat });
+    const errors = validateDesignForPreview(d, { catalog: cat });
     if (errors.length) throw new TypeError(`Advisor built an invalid design: ${errors.join('; ')}`);
     return {
       id,

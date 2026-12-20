@@ -144,10 +144,14 @@ function copyOf(labels, s) {
   return { title: labels[`state_${key}_title`] ?? labels[s], body: labels[`state_${key}`], next: labels[`state_${key}_action`] ?? (s === 'error' ? labels.retry : undefined) };
 }
 
+function hasPanel(labels, state) {
+  const { title, body } = copyOf(labels, state);
+  return Boolean(title || body);
+}
+
 function statePanels(labels, states) {
-  return NON_DATA_STATES.filter((s) => states.includes(s)).map((s) => {
+  return NON_DATA_STATES.filter((s) => states.includes(s) && hasPanel(labels, s)).map((s) => {
     const { title, body, next } = copyOf(labels, s);
-    if (!title && !body) return '';
     const action = next ? `<button type="button" class="pp-btn" data-kind="secondary" data-state-action="${s === 'error' ? 'retry' : s}">${e(next)}</button>` : '';
     return `<section class="pp-state-panel" data-state-panel="${s}" role="status">${title ? `<h2>${e(title)}</h2>` : ''}${body ? `<p>${e(body)}</p>` : ''}${action}</section>`;
   }).join('');
@@ -178,21 +182,19 @@ function frame(design, prepared, { prefix, strict = false, interactive = false }
   const slotsByState = [];
   const regions = variant.regions.map((region) => {
     const slots = pointer(design.content, region.bind ?? `/regions/${region.id}`) ?? {};
-    // strict: blocks rethrow content their helpers reject instead of marking it in the preview.
     const persistent = PERSISTENT_REGION_IDS.includes(region.id);
     const render = (state) => {
       const ctx = Object.freeze({ labels, locale: design.locale, profile: template.profile, viewport: design.viewport, state, strict, ids: (name) => `${prefix}${region.id}-${name}`, regionId: (id) => `${prefix}${id}` });
       try {
-        const markup = renderBlock(blocks.get(region.block), slots, ctx);
-        return state === 'loading' && persistent
-          ? markup.replace(/<(button|input|select|textarea)\b(?![^>]*\sdisabled\b)/g, '<$1 disabled data-state-disabled')
-          : markup;
+        return renderBlock(blocks.get(region.block), slots, ctx);
       } catch (error) {
         if (strict && error instanceof TypeError) throw new TypeError(`Region ${region.id} (${region.block}): ${error.message}`);
         throw error;
       }
     };
-    const html = render(base);
+    // Hidden data regions are revealed as-is. Only persistent regions swap state-specific markup.
+    const dataOnly = !persistent && !region.persistent && !CHROME_REGION_IDS.includes(region.id);
+    const html = render(dataOnly ? 'data' : base);
     let states = '';
     if (interactive && persistent) {
       const groups = new Map([[html, [base]]]);
@@ -213,7 +215,7 @@ function frame(design, prepared, { prefix, strict = false, interactive = false }
     const attrs = `class="pp-region" id="${e(`${prefix}${region.id}`)}" data-region="${e(region.id)}" data-block="${e(region.block)}"`;
     if (CHROME_REGION_IDS.includes(region.id)) return { chrome: true, html: `<div ${attrs} data-chrome>${html}</div>` };
     // A region the variant marks persistent (static page content) stays in every state.
-    const data = PERSISTENT_REGION_IDS.includes(region.id) || region.persistent === true ? '' : ' data-data-region';
+    const data = dataOnly ? ' data-data-region' : '';
     return { chrome: false, html: `<section ${attrs}${data}${states}>${html}</section>` };
   });
   const first = regions.findIndex((x) => !x.chrome);
@@ -222,6 +224,9 @@ function frame(design, prepared, { prefix, strict = false, interactive = false }
   // State panels follow the first data region, so they read where the data was, in document and focus order.
   const content = regions.filter((x) => !x.chrome);
   const panels = statePanels(labels, template.states);
+  if (base !== 'data' && !hasPanel(labels, base)) {
+    throw new TypeError(`Design state ${base} has no panel content for locale ${design.locale}`);
+  }
   const at = content.findIndex((x) => x.html.includes(' data-data-region'));
   const main = `<main class="pp-content">${content.map((x, i) => x.html + (i === at ? panels : '')).join('')}${at < 0 ? panels : ''}</main>`;
   const modifiers = base === 'data' ? design.state.modifiers : [];
@@ -252,7 +257,7 @@ function controls(design, prepared, labels, switches, mods) {
   const opt = (value, text, selected, data = '') => `<option value="${e(value)}"${data}${selected ? ' selected' : ''}>${e(text)}</option>`;
   const themeSelect = switches.length > 1 ? `<label>${e(labels.theme ?? 'Theme')}<select data-set="theme">${switches.map(({ theme, r }) => opt(theme.id, theme.name, theme.id === prepared.theme.id, ` data-mode="${r.mode}" data-density="${r.density}" data-expressive="${flags(r)}"`)).join('')}</select></label>` : '';
   const viewport = `<label>${e(labels.viewport)}<select data-set="viewport">${['desktop', 'tablet', 'mobile'].map((v) => opt(v, labels[v], v === design.viewport)).join('')}</select></label>`;
-  const bases = template.states.filter((s) => BASE_STATES.includes(s));
+  const bases = template.states.filter((s) => s === 'data' || (NON_DATA_STATES.includes(s) && hasPanel(labels, s)));
   const state = bases.length > 1 ? `<label>${e(labels.state)}<select data-set="state">${bases.map((s) => opt(s, labels[s] ?? s, s === design.state.base)).join('')}</select></label>` : '';
   // Offer only the modifiers a block of this variant draws; a toggle that changes nothing would mislead.
   const modifiers = mods.length ? `<fieldset><legend>${e(labels.modifiers ?? 'Modifiers')}</legend>${mods.map((m) => `<label><input type="checkbox" data-set="modifiers" value="${m}"${design.state.modifiers.includes(m) ? ' checked' : ''}>${e(labels[`modifier_${m.replaceAll('-', '_')}`] ?? m)}</label>`).join('')}</fieldset>` : '';
@@ -305,6 +310,17 @@ export function renderDesignFragment(design, { scope, catalog, interactive = fal
   }
   const { html, r } = frame(design, prepared, { prefix: `${scope}-`, interactive });
   return { html, css: themeBlock(`${sel} .pp-frame`, prepared.theme, r.mode), shared_css: `${FRAME_STYLES}${SHARED_STYLES}${CHART_STYLES}${PROFILE_STYLES[prepared.template.profile]}` };
+}
+
+/** Validate the actual selected preview, including block-specific content and modifier guards. */
+export function validateDesignForPreview(design, { catalog } = {}) {
+  try {
+    renderDesignFragment(design, { scope: 'validation', catalog });
+    return [];
+  } catch (error) {
+    if (error instanceof TypeError) return [error.message];
+    throw error;
+  }
 }
 
 export const designPreviewSha256 = (design, options) => sha(renderDesignDocument(design, options));

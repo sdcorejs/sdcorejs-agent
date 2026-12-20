@@ -536,7 +536,11 @@ export async function loadCurrentDetectors() {
     id: 'current',
     design: {
       libraryRevision: () => library.libraryRevision(),
-      validate: (design) => library.validateDesign(design, { catalog }),
+      // Keep slot failures attributable to their region. A selected panel or modifier
+      // needs a real frame since the catalog alone cannot verify its availability.
+      validate: (design) => design?.state?.base !== 'data' || design?.state?.modifiers?.length
+        ? template.validateDesignForPreview(design, { catalog })
+        : library.validateDesign(design, { catalog }),
       theme: (design) => template.designTheme(design, { catalog }),
       contrast: (theme) => tokens.checkThemeContrast(theme).failures,
       regions: (design) => regionsOf(design).map((region) => ({

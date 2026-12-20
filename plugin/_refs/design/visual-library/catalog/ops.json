@@ -50,7 +50,7 @@
     "move_to": "Move to…",
     "move_card": "Move to…, {record}",
     "matrix_table": "{name}, table",
-    "table_saving": "Row commands come back when the save finishes.",
+    "table_saving": "Table commands come back when the save finishes.",
     "bulk_comment_required": "Required to reject the selected requests.",
     "state_loading_title": "Loading",
     "state_loading": "Getting the latest records.",

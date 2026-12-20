@@ -106,7 +106,7 @@ export function emptyHint(text, { action } = {}) {
   return action ? `<div class="pp-hint"><p>${e(text)}</p>${action}</div>` : `<p class="pp-hint">${e(text)}</p>`;
 }
 
-export function filterBar({ id, search, filters = [], actions } = {}, labels = {}) {
+export function filterBar({ id, search, filters = [], actions, disabled = false } = {}, labels = {}) {
   if (search !== undefined && (!isObject(search) || !only(search, ['value']) || (search.value !== undefined && typeof search.value !== 'string'))) fail('Invalid filter search');
   if (search !== undefined && (typeof id !== 'string' || !ID.test(id))) fail('Filter search needs an id');
   if (!Array.isArray(filters) || filters.length > 8 || !filters.every((f) => isObject(f) && only(f, ['label', 'active']) && isText(f.label, 60) && (f.active === undefined || typeof f.active === 'boolean'))) fail('Invalid filters');
@@ -114,11 +114,11 @@ export function filterBar({ id, search, filters = [], actions } = {}, labels = {
   const searchLabel = label(labels, 'filter_search');
   const parts = [];
   if (search && searchLabel) {
-    parts.push(`<div class="pp-filter-search" role="search" aria-label="${e(searchLabel)}"><label class="pp-sr-only" for="${id}-search">${e(searchLabel)}</label><input class="pp-input" id="${id}-search" type="search" placeholder="${e(searchLabel)}" value="${e(search.value ?? '')}"></div>`);
+    parts.push(`<div class="pp-filter-search" role="search" aria-label="${e(searchLabel)}"><label class="pp-sr-only" for="${id}-search">${e(searchLabel)}</label><input class="pp-input" id="${id}-search" type="search"${disabled ? ' disabled' : ''} placeholder="${e(searchLabel)}" value="${e(search.value ?? '')}"></div>`);
   }
   if (filters.length) {
     const group = label(labels, 'filters');
-    const chips = filters.map((f) => `<button type="button" class="pp-chip" aria-pressed="${f.active ? 'true' : 'false'}">${e(f.label)}</button>`).join('');
+    const chips = filters.map((f) => `<button type="button" class="pp-chip"${disabled ? ' disabled' : ''} aria-pressed="${f.active ? 'true' : 'false'}">${e(f.label)}</button>`).join('');
     parts.push(`<div class="pp-chips"${group ? ` role="group" aria-label="${e(group)}"` : ''}>${chips}</div>`);
   }
   if (actions) parts.push(`<div class="pp-filter-actions">${actions}</div>`);
@@ -214,14 +214,14 @@ export function dataTable(spec, labels = {}) {
     const select = selecting ? `<td class="pp-select" data-when-modifier="bulk-select"><label class="pp-select-hit"><input type="checkbox" aria-label="${e(label(labels, 'select_row', { record }))}"${selected.has(index) ? ' checked' : ''}></label></td>` : '';
     const rowActions = actions.length ? `<td class="pp-row-actions">${actions.map((a) => {
       const aria = label(labels, 'row_action', { action: a.label, record });
-      return button(a.label, { kind: a.kind ?? 'ghost', ...(aria ? { aria_label: aria } : {}) });
+      return button(a.label, { kind: a.kind ?? 'ghost', ...(a.kind === 'danger' ? { data: { destructive: 'confirm' } } : {}), ...(aria ? { aria_label: aria } : {}) });
     }).join('')}</td>` : '';
     return `<tr>${select}${cells}${rowActions}</tr>`;
   }).join('');
 
   const count = selecting ? label(labels, 'selected_count', { count: formatChartNumber(selected.size) }) : null;
   const bulk = selecting && (count || selectable.bulk_actions?.length)
-    ? `<div class="pp-bulk-bar" data-when-modifier="bulk-select">${count ? `<p class="pp-bulk-count">${e(count)}</p>` : ''}<div class="pp-bulk-actions">${(selectable.bulk_actions ?? []).map((a) => button(a.label, { kind: a.kind ?? 'secondary' })).join('')}</div></div>`
+    ? `<div class="pp-bulk-bar" data-when-modifier="bulk-select">${count ? `<p class="pp-bulk-count">${e(count)}</p>` : ''}<div class="pp-bulk-actions">${(selectable.bulk_actions ?? []).map((a) => button(a.label, { kind: a.kind ?? 'secondary', ...(a.kind === 'danger' ? { data: { destructive: 'confirm' } } : {}) })).join('')}</div></div>`
     : '';
   return `<div class="pp-table-block">${bulk}<div class="pp-table-wrap" role="region" tabindex="0" aria-label="${e(caption)}"><table class="pp-data-table"><caption class="pp-sr-only">${e(caption)}</caption><thead><tr>${selectHead}${head}${actionsHead}</tr></thead><tbody>${body}</tbody></table></div></div>`;
 }

@@ -799,3 +799,21 @@ test('every catalog theme carries DTCG RGB components and shadow alpha through J
     assert.deepEqual(imported.color, source.color);
   }
 });
+
+test('fractional DTCG shadow opacity survives round trips and stale CSS', () => {
+  const base = theme('enterprise');
+  const exportDoc = t => tokens.exportTokens(t, { format: 'dtcg' });
+  const original = exportDoc(base);
+  assert.equal(original.elevation.raised.$value[0].color.alpha, 0.06);
+  for (const alpha of [0.059, 0.001, 0.5, 1e-7, 0, 1, 51 / 255]) {
+    for (const extension of [false, true]) {
+      const doc = structuredClone(original);
+      const shadow = doc.elevation.raised;
+      if (!extension) delete shadow.$extensions;
+      shadow.$value[0].color.alpha = alpha;
+      const result = importTokens(doc, { format: 'dtcg', base });
+      assert.equal(exportDoc(result.theme).elevation.raised.$value[0].color.alpha, alpha);
+      assert.equal(result.adjustments.some(a => a.path === 'elevation.raised'), extension);
+    }
+  }
+});

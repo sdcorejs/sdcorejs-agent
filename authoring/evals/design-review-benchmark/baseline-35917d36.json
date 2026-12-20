@@ -3,7 +3,7 @@
   "commit": "35917d36fa9b67ca56dd0bcf8c1f00a61fabda88",
   "corpus_sha256": "db7bee3171a9a99d7200cfd74e52b40890c4b115893ca875020e0d513b482d70",
   "adapter_sha256": "4a125f5ed69eb28387988812b1faec65950aafb1f366e515109fb72632a53638",
-  "runner_sha256": "6a06b0a0652170771200cfea1e65fb11315011330e8b255fdbd12acd51267d89",
+  "runner_sha256": "e16ac32a8a83c3a067d02b706a09fc23da8c297526322416826c2d6530c44c34",
   "detectors": {
     "design": "absent: _refs/design/visual-library/render-template.mjs, _refs/design/visual-library/tokens.mjs, _refs/design/visual-library/charts.mjs and validateDesign do not exist",
     "craft": "scoreCraft on CRAFT_SCALE_FALLBACK; no surface profiles, theme scale or capture provenance"

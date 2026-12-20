@@ -185,7 +185,7 @@ test('dataTable renders accessible rows with drill links, row actions, sorting a
   assert.match(sharedCss, /@container pattern \(max-width:43\.75rem\)\{[^@]*\.pp-select-hit\{min-inline-size:2\.75rem;min-block-size:2\.75rem\}/, 'a row checkbox hit area reaches 44px on phones');
   assert.match(html, /<td data-role="number">12,840.5<\/td>/);
   assert.match(html, /<td data-role="status"><span class="pp-tag" data-tone="danger">Overdue<\/span><\/td>/);
-  assert.match(html, /<button type="button" class="pp-btn" data-kind="ghost" aria-label="Remind: INV-201">Remind<\/button><button type="button" class="pp-btn" data-kind="danger" aria-label="Void: INV-201">Void<\/button>/);
+  assert.match(html, /<button type="button" class="pp-btn" data-kind="ghost" aria-label="Remind: INV-201">Remind<\/button><button type="button" class="pp-btn" data-kind="danger" aria-label="Void: INV-201" data-destructive="confirm">Void<\/button>/);
   assert.equal((html.match(/<tr>/g) ?? []).length, 3, 'header row plus two body rows');
 
   const plain = shared.dataTable({ caption: 'People', columns: [{ id: 'name', label: 'Name' }], rows: [['Ada']] }, {});
