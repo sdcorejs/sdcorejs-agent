@@ -7,6 +7,25 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+## 1.2.1 — 2026-12-20
+
+- Design now offers two or three options for an ops portal, dashboard or
+  landing page. Compare layouts and themes with the same content, import
+  brand tokens and inspect chart values in accessible tables.
+- Export an editable HTML preview with design data, DTCG tokens, CSS,
+  component candidates and state notes. Handoff checks bind the files to the
+  selected screen and flag pending design work.
+- Short brand scales retain usable layout sizes. Localized controls require
+  labels, confirmation and undo notes follow their own actions, and funnel
+  charts omit undefined conversion rates. The design review benchmark now
+  checks strict rendering.
+- **Upgrading from 1.2.0.** Previous selections report a stale library
+  revision. Recreate the comparison from the original inputs, review the
+  new previews and ask the user to confirm their choice again. Regenerate
+  the selection, handoff files, hashes and dependent exports together.
+  Keep the previous evidence for history. Never edit a revision or digest
+  to bypass validation.
+
 ## 1.2.0 — 2026-12-18
 
 - The Agentic Development Life Cycle (ADLC) connects each requested outcome

@@ -7,7 +7,8 @@ visual-offer policy, project tokens and existing approval boundaries.
 
 ## Browse, compare, then inspect
 
-The shipped PNGs are browser captures of the 42 default illustrative variants.
+The shipped PNGs are browser captures of the 42 default illustrative variants
+and of every v2 catalog design under its default theme.
 They help recognize structure before adapting the design to a project. They
 are not screenshots of a consumer's product, production assets, or approved
 final designs. The gallery is a browsing surface; a choice remains feedback.
@@ -63,6 +64,22 @@ complete `.pp-frame` at a 1360 CSS-pixel viewport with device scale 0.5, and
 writes `index.json` only after all images succeed. Existing output directories
 are rejected. Partial output has no completion index and is not valid evidence.
 The images are visual summaries; inspect the full HTML before implementation.
+
+## Design thumbnails (v2)
+
+`thumbnails/index-v2.json` (schema 2, kind `rendered-design-thumbnails`) binds
+one PNG in `thumbnails/v2/` to each catalog design: template, variant and the
+profile's default theme. `resolveDesignThumbnail` requires the exact template,
+variant, `theme_id`, preview HTML hash, PNG hash and current library revision;
+another theme, changed content or a stale revision is unavailable, and a
+malformed entry is invalid. `resolveScreenThumbnails` decides per option, so an
+advisor option without a matching capture shows its full HTML preview while the
+other options keep their images. The design gallery (`--design-gallery`) uses
+the same resolver.
+
+Maintainers capture with `capture-thumbnails.mjs --catalog-v2 --out
+<new-directory>`, check that every catalog design has an available image, then
+promote `index-v2.json` and `v2/` together with the legacy `--catalog` output.
 
 ## Integrity and maintenance
 

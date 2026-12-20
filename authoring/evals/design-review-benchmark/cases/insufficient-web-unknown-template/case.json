@@ -1,0 +1,16 @@
+{
+  "id": "insufficient-web-unknown-template",
+  "class": "insufficient",
+  "profile": "web",
+  "input": {
+    "kind": "design-json",
+    "path": "design.json"
+  },
+  "viewports": [
+    "desktop"
+  ],
+  "states": [
+    "data"
+  ],
+  "labels": []
+}

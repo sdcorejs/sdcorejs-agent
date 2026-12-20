@@ -1,0 +1,22 @@
+{
+  "id": "clean-ops-crm-follow-ups",
+  "class": "clean",
+  "profile": "ops",
+  "input": {
+    "kind": "design-json",
+    "path": "design.json"
+  },
+  "viewports": [
+    "desktop",
+    "tablet",
+    "mobile"
+  ],
+  "states": [
+    "data",
+    "loading",
+    "empty",
+    "no-results",
+    "error"
+  ],
+  "labels": []
+}

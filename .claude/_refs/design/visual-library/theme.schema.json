@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/sdcorejs/sdcorejs-agent/_refs/design/visual-library/theme.schema.json",
+  "title": "SDCoreJS theme v2",
+  "description": "Theme v2 tokens (architecture PC-001). tokens.mjs validateTheme is the executable authority; this schema documents the same shape for editors.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "name", "direction", "source_refs", "expressiveness", "color", "typography", "spacing", "density", "radius", "elevation", "chart"],
+  "properties": {
+    "schema_version": { "const": 2 },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,47}$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "direction": {
+      "enum": ["enterprise", "minimal", "modern-saas", "premium", "editorial", "creative", "dark", "high-contrast", "data-dense", "brand", "legacy"]
+    },
+    "source_refs": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1, "maxLength": 120 } },
+    "description": { "type": "string", "minLength": 1, "maxLength": 1000 },
+    "adaptation": { "type": "string", "minLength": 1, "maxLength": 1000 },
+    "expressiveness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gradient", "multi_accent", "centered_hero"],
+      "properties": {
+        "gradient": { "type": "boolean" },
+        "multi_accent": { "type": "boolean" },
+        "centered_hero": { "type": "boolean" }
+      }
+    },
+    "color": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["light"],
+      "properties": {
+        "light": { "$ref": "#/$defs/mode" },
+        "dark": { "$ref": "#/$defs/mode" }
+      }
+    },
+    "typography": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["family", "scale", "weight", "line_height", "tracking"],
+      "properties": {
+        "family": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["body", "heading", "mono"],
+          "properties": {
+            "body": { "$ref": "#/$defs/fontStack" },
+            "heading": { "$ref": "#/$defs/fontStack" },
+            "mono": { "$ref": "#/$defs/fontStack" }
+          }
+        },
+        "scale": {
+          "description": "Ascending px sizes. Sizes below 40 are text sizes; 40 and above are display sizes.",
+          "type": "array", "minItems": 6, "maxItems": 16,
+          "items": { "type": "integer", "minimum": 12, "maximum": 96 }
+        },
+        "weight": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["regular", "medium", "semibold", "bold"],
+          "properties": {
+            "regular": { "$ref": "#/$defs/fontWeight" },
+            "medium": { "$ref": "#/$defs/fontWeight" },
+            "semibold": { "$ref": "#/$defs/fontWeight" },
+            "bold": { "$ref": "#/$defs/fontWeight" }
+          }
+        },
+        "line_height": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tight", "normal", "relaxed"],
+          "properties": {
+            "tight": { "type": "number", "minimum": 1, "maximum": 2.2 },
+            "normal": { "type": "number", "minimum": 1, "maximum": 2.2 },
+            "relaxed": { "type": "number", "minimum": 1, "maximum": 2.2 }
+          }
+        },
+        "tracking": {
+          "description": "Letter spacing in em.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["heading", "body"],
+          "properties": {
+            "heading": { "type": "number", "minimum": -0.08, "maximum": 0.2 },
+            "body": { "type": "number", "minimum": -0.08, "maximum": 0.2 }
+          }
+        }
+      }
+    },
+    "spacing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unit", "scale"],
+      "properties": {
+        "unit": { "type": "integer", "minimum": 2, "maximum": 8 },
+        "scale": {
+          "description": "Ascending px steps, each a multiple of unit.",
+          "type": "array", "minItems": 6, "maxItems": 16,
+          "items": { "type": "integer", "minimum": 1, "maximum": 160 }
+        }
+      }
+    },
+    "density": { "enum": ["compact", "comfortable", "spacious"] },
+    "radius": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sm", "md", "lg", "pill"],
+      "properties": {
+        "sm": { "type": "integer", "minimum": 0, "maximum": 32 },
+        "md": { "type": "integer", "minimum": 0, "maximum": 32 },
+        "lg": { "type": "integer", "minimum": 0, "maximum": 32 },
+        "pill": { "type": "integer", "minimum": 0, "maximum": 9999 }
+      }
+    },
+    "elevation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["flat", "raised", "overlay", "border_width"],
+      "properties": {
+        "flat": { "$ref": "#/$defs/shadow" },
+        "raised": { "$ref": "#/$defs/shadow" },
+        "overlay": { "$ref": "#/$defs/shadow" },
+        "border_width": { "type": "integer", "minimum": 0, "maximum": 4 }
+      }
+    },
+    "chart": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["categorical", "sequential", "diverging"],
+      "properties": {
+        "categorical": { "type": "array", "minItems": 6, "maxItems": 12, "items": { "$ref": "#/$defs/hex" } },
+        "sequential": { "type": "array", "minItems": 5, "maxItems": 11, "items": { "$ref": "#/$defs/hex" } },
+        "diverging": { "type": "array", "minItems": 5, "maxItems": 11, "items": { "$ref": "#/$defs/hex" } }
+      }
+    }
+  },
+  "$defs": {
+    "hex": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+    "fontStack": {
+      "description": "System font stack only (no url or @font-face), ending in sans-serif, serif, monospace or system-ui.",
+      "type": "string", "maxLength": 200, "pattern": "^[A-Za-z0-9 ,'\"-]+$"
+    },
+    "fontWeight": { "type": "integer", "enum": [100, 200, 300, 400, 500, 600, 700, 800, 900] },
+    "shadow": {
+      "description": "none, or up to four box-shadow layers using px lengths and a hex or rgba colour.",
+      "type": "string", "minLength": 1, "maxLength": 300
+    },
+    "statusPair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fg", "bg"],
+      "properties": { "fg": { "$ref": "#/$defs/hex" }, "bg": { "$ref": "#/$defs/hex" } }
+    },
+    "mode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bg", "surface", "surface_alt", "text", "muted", "border", "accent", "accent_text", "soft", "focus", "status"],
+      "properties": {
+        "bg": { "$ref": "#/$defs/hex" },
+        "surface": { "$ref": "#/$defs/hex" },
+        "surface_alt": { "$ref": "#/$defs/hex" },
+        "text": { "$ref": "#/$defs/hex" },
+        "muted": { "$ref": "#/$defs/hex" },
+        "border": { "$ref": "#/$defs/hex" },
+        "accent": { "$ref": "#/$defs/hex" },
+        "accent_text": { "$ref": "#/$defs/hex" },
+        "soft": { "$ref": "#/$defs/hex" },
+        "focus": { "$ref": "#/$defs/hex" },
+        "status": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["neutral", "info", "success", "warning", "danger"],
+          "properties": {
+            "neutral": { "$ref": "#/$defs/statusPair" },
+            "info": { "$ref": "#/$defs/statusPair" },
+            "success": { "$ref": "#/$defs/statusPair" },
+            "warning": { "$ref": "#/$defs/statusPair" },
+            "danger": { "$ref": "#/$defs/statusPair" }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "schema_version": 2,
+  "id": "premium",
+  "name": "Premium",
+  "direction": "premium",
+  "source_refs": [
+    "sdcorejs-agent-in-house"
+  ],
+  "description": "Quiet luxury theme: warm ivory and deep ink neutrals, a restrained antique-gold accent, serif headings over a humanist sans body, generous spacing and crisp small radii.",
+  "expressiveness": {
+    "gradient": false,
+    "multi_accent": false,
+    "centered_hero": true
+  },
+  "color": {
+    "light": {
+      "bg": "#f6f3ec",
+      "surface": "#fffdf9",
+      "surface_alt": "#f1ece2",
+      "text": "#1d1b18",
+      "muted": "#5d574e",
+      "border": "#978e80",
+      "accent": "#7a5a1e",
+      "accent_text": "#fffdf9",
+      "soft": "#f2eadb",
+      "focus": "#9a7428",
+      "status": {
+        "neutral": {
+          "fg": "#4a453d",
+          "bg": "#f0ece4"
+        },
+        "info": {
+          "fg": "#24497a",
+          "bg": "#eaf0f7"
+        },
+        "success": {
+          "fg": "#2d5e3a",
+          "bg": "#e9f2ea"
+        },
+        "warning": {
+          "fg": "#7d4e0b",
+          "bg": "#f8efdc"
+        },
+        "danger": {
+          "fg": "#8f2a22",
+          "bg": "#f8e9e6"
+        }
+      }
+    }
+  },
+  "typography": {
+    "family": {
+      "body": "\"Avenir Next\",Avenir,\"Segoe UI\",system-ui,\"Helvetica Neue\",Arial,sans-serif",
+      "heading": "\"Iowan Old Style\",\"Palatino Linotype\",Palatino,\"Book Antiqua\",Georgia,serif",
+      "mono": "ui-monospace,Menlo,Consolas,monospace"
+    },
+    "scale": [
+      12,
+      14,
+      16,
+      18,
+      22,
+      28,
+      36,
+      48,
+      64
+    ],
+    "weight": {
+      "regular": 400,
+      "medium": 500,
+      "semibold": 600,
+      "bold": 700
+    },
+    "line_height": {
+      "tight": 1.2,
+      "normal": 1.6,
+      "relaxed": 1.8
+    },
+    "tracking": {
+      "heading": -0.01,
+      "body": 0.005
+    }
+  },
+  "spacing": {
+    "unit": 4,
+    "scale": [
+      4,
+      8,
+      16,
+      24,
+      32,
+      48,
+      72,
+      96
+    ]
+  },
+  "density": "spacious",
+  "radius": {
+    "sm": 2,
+    "md": 2,
+    "lg": 4,
+    "pill": 999
+  },
+  "elevation": {
+    "flat": "none",
+    "raised": "0 1px 2px rgba(29,27,24,0.04), 0 6px 20px rgba(29,27,24,0.06)",
+    "overlay": "0 24px 56px rgba(29,27,24,0.16)",
+    "border_width": 1
+  },
+  "chart": {
+    "categorical": [
+      "#9a7428",
+      "#2f4a6d",
+      "#4f7a6a",
+      "#a0543b",
+      "#7b6a9e",
+      "#8a8577"
+    ],
+    "sequential": [
+      "#f1e8d4",
+      "#dcc69a",
+      "#c09a52",
+      "#93712c",
+      "#5e4719"
+    ],
+    "diverging": [
+      "#8f3a2a",
+      "#d2a08f",
+      "#efebe3",
+      "#9fb0c4",
+      "#2f4a6d"
+    ]
+  }
+}

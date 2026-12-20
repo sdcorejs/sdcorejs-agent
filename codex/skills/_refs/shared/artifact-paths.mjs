@@ -49,7 +49,12 @@ export const DESIGN_ASSET_CATEGORIES = Object.freeze({
   wireframe: { directory: 'wireframes', extensions: ['.html', '.svg'] },
   png_export: { directory: 'exports/png', extensions: ['.png'] },
   reference: { directory: 'references', extensions: ['.png'] },
+  // Editable handoff data: packages/<feature>/<screen>/<file>, one fixed file set per screen.
+  package: { directory: 'packages', extensions: ['.json', '.css'] },
 });
+
+/** The only files a design package screen may hold (the preview HTML lives under wireframes). */
+export const DESIGN_PACKAGE_FILES = Object.freeze(['design.json', 'tokens.json', 'tokens.css', 'component-map.json', 'states.json']);
 
 /** Design output that is never a durable handoff artifact. */
 export const DESIGN_LOCAL_ONLY_DIRECTORIES = Object.freeze([
@@ -231,6 +236,7 @@ export function resolveDesignArtifactPaths(feature, { screens = [] } = {}) {
  * not a member of the category rather than a member with a guessed feature.
  */
 const NESTED_DESIGN_CATEGORIES = new Set(['wireframe', 'png_export', 'reference']);
+const PACKAGE_DESIGN_CATEGORIES = new Set(['package']);
 
 function categoryExtensions(contract) {
   return contract.extensions ?? [contract.extension];
@@ -258,13 +264,21 @@ function matchCategory(rest, categories) {
  * allowlist and the required path depth are both gates, so anything else fails
  * closed to `unknown` instead of being auto-included in a commit.
  */
-function resolveCategoryMember(rest, matched, { nested }) {
+function resolveCategoryMember(rest, matched, { nested, packaged = false }) {
   if (rest === matched.directory) {
     return { ok: false, code: 'MISSING_ARTIFACT_FILE' };
   }
   const segments = rest.slice(matched.directory.length + 1).split('/');
   if (segments.some((segment) => segment === '')) {
     return { ok: false, code: 'MISSING_ARTIFACT_FILE' };
+  }
+  if (packaged) {
+    if (segments.length !== 3) return { ok: false, code: 'INVALID_PACKAGE_ARTIFACT_PATH' };
+    const [feature, screen, file] = segments;
+    if (!DESIGN_PACKAGE_FILES.includes(file)) return { ok: false, code: 'UNSUPPORTED_PACKAGE_FILE' };
+    if (!SAFE_FEATURE.test(feature)) return { ok: false, code: 'INVALID_ARTIFACT_FEATURE' };
+    if (!SAFE_SCREEN.test(screen)) return { ok: false, code: 'INVALID_ARTIFACT_SCREEN' };
+    return { ok: true, feature, screen };
   }
   if (segments.length !== (nested ? 2 : 1)) {
     return {
@@ -388,7 +402,8 @@ export function classifyDesignArtifactPath(value) {
       };
     }
     const nested = NESTED_DESIGN_CATEGORIES.has(matched.category);
-    const member = resolveCategoryMember(rest, matched, { nested });
+    const packaged = PACKAGE_DESIGN_CATEGORIES.has(matched.category);
+    const member = resolveCategoryMember(rest, matched, { nested, packaged });
     if (!member.ok) {
       return {
         ok: false,

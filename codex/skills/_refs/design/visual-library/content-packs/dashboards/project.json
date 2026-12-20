@@ -1,0 +1,999 @@
+{
+  "id": "pack-dash-project",
+  "kind": "content-pack",
+  "domain": "generic",
+  "screens": [
+    {
+      "id": "project-standard",
+      "template": "dash-project",
+      "variant": "standard",
+      "labels": {
+        "state_loading_title": "Loading the delivery status",
+        "state_loading": "Getting sprint 24 points, blockers, budget and cycle time.",
+        "state_empty_title": "No work items in sprint 24 yet",
+        "state_empty": "Points, blockers and cycle time appear here once the first sprint 24 items move on the board.",
+        "state_empty_action": "Show sprint 23",
+        "state_no_results_title": "No work items for these teams",
+        "state_no_results": "No sprint 24 work items match the selected team filter.",
+        "state_no_results_action": "Clear filters",
+        "state_error_title": "The delivery status could not be loaded",
+        "state_error": "The issue tracker did not respond. Nothing recorded there is lost.",
+        "state_permission_denied_title": "You do not have access to the delivery status",
+        "state_permission_denied": "Delivery status is limited to project members and sponsors. Ask the project manager for access.",
+        "state_permission_denied_action": "Request access"
+      },
+      "content": {
+        "regions": {
+          "header": {
+            "scope": "Kestrel Outdoor · Warehouse system rollout",
+            "title": "Project delivery",
+            "summary": "Sprint 24 progress, blockers and milestones before the 12 Jan go-live.",
+            "freshness": {
+              "updated": {
+                "date": "2026-12-19T09:00Z",
+                "text": "19 Dec 2026, 09:00 UTC"
+              },
+              "cadence": "Refreshes hourly",
+              "last_success": {
+                "date": "2026-12-18T17:00Z",
+                "text": "18 Dec 2026, 17:00 UTC"
+              },
+              "stale": "The issue tracker sync stopped at 17:00 UTC yesterday, so sprint 24 items closed since then are not in points completed or cycle time."
+            },
+            "actions": [
+              {
+                "label": "Open sprint board",
+                "kind": "primary"
+              },
+              {
+                "label": "Share status",
+                "restricted": true
+              }
+            ]
+          },
+          "filters": {
+            "period": {
+              "from": {
+                "date": "2026-12-07",
+                "text": "7 Dec 2026"
+              },
+              "to": {
+                "date": "2026-12-18",
+                "text": "18 Dec 2026"
+              }
+            },
+            "compare": "Compared with sprint 23",
+            "filters": [
+              {
+                "label": "All teams",
+                "active": true
+              },
+              {
+                "label": "Platform"
+              },
+              {
+                "label": "Mobile"
+              },
+              {
+                "label": "Warehouse"
+              },
+              {
+                "label": "Data"
+              }
+            ]
+          },
+          "kpis": {
+            "kpis": [
+              {
+                "type": "kpi",
+                "title": "Points completed",
+                "description": "Completed story points rose from 60 in sprint 19 to 86 in sprint 24, up from 74 in sprint 23.",
+                "unit": "points",
+                "period": "Sprint 24",
+                "categories": [
+                  "S19",
+                  "S20",
+                  "S21",
+                  "S22",
+                  "S23",
+                  "S24"
+                ],
+                "series": [
+                  {
+                    "name": "Points completed",
+                    "values": [
+                      60,
+                      63,
+                      66,
+                      82,
+                      74,
+                      86
+                    ]
+                  }
+                ],
+                "baseline": 74,
+                "labels": {
+                  "versus": "vs S23"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Open blockers",
+                "description": "Open blockers doubled from 3 in sprint 23 to 6 in sprint 24; lower is better.",
+                "unit": "items",
+                "period": "Sprint 24",
+                "categories": [
+                  "S19",
+                  "S20",
+                  "S21",
+                  "S22",
+                  "S23",
+                  "S24"
+                ],
+                "series": [
+                  {
+                    "name": "Open blockers",
+                    "values": [
+                      2,
+                      3,
+                      2,
+                      4,
+                      3,
+                      6
+                    ]
+                  }
+                ],
+                "baseline": 3,
+                "better": "down",
+                "labels": {
+                  "versus": "vs S23"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Budget used",
+                "description": "The project has used 62.4% of its budget against 58% planned by sprint 24; lower is better.",
+                "unit": "%",
+                "period": "Sprint 24",
+                "categories": [
+                  "S19",
+                  "S20",
+                  "S21",
+                  "S22",
+                  "S23",
+                  "S24"
+                ],
+                "series": [
+                  {
+                    "name": "Budget used",
+                    "values": [
+                      38,
+                      42.5,
+                      47.1,
+                      51.8,
+                      56.9,
+                      62.4
+                    ]
+                  }
+                ],
+                "baseline": 58,
+                "better": "down",
+                "labels": {
+                  "versus": "vs plan"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Cycle time",
+                "description": "Average cycle time fell from 4.4 days in sprint 23 to 3.8 days; lower is better.",
+                "unit": "days",
+                "period": "Sprint 24",
+                "categories": [
+                  "S19",
+                  "S20",
+                  "S21",
+                  "S22",
+                  "S23",
+                  "S24"
+                ],
+                "series": [
+                  {
+                    "name": "Cycle time",
+                    "values": [
+                      5.1,
+                      4.9,
+                      4.6,
+                      4.7,
+                      4.4,
+                      3.8
+                    ]
+                  }
+                ],
+                "baseline": 4.4,
+                "better": "down",
+                "labels": {
+                  "versus": "vs S23"
+                }
+              }
+            ]
+          },
+          "attention": {
+            "items": [
+              {
+                "severity": "critical",
+                "title": "Carrier API contract unsigned",
+                "reason": "It blocks label printing for the 12 Jan go-live, and legal review is 5 days late.",
+                "ref": "WMS-412",
+                "meta": [
+                  "Owner: Grace Okafor"
+                ],
+                "action": {
+                  "label": "Escalate to legal"
+                }
+              },
+              {
+                "severity": "critical",
+                "title": "Data migration milestone at risk",
+                "reason": "Two of six migration scripts fail validation, so the 22 Dec dry run cannot start.",
+                "ref": "M5",
+                "meta": [
+                  "Owner: Wei Chen",
+                  "Due 22 Dec 2026"
+                ],
+                "action": {
+                  "label": "Open milestone"
+                }
+              },
+              {
+                "severity": "warning",
+                "title": "Mobile team below commitment",
+                "reason": "16 of 20 points done; two items are blocked on design review.",
+                "meta": [
+                  "Owner: Lena Fischer"
+                ],
+                "action": {
+                  "label": "Review blockers"
+                },
+                "selected": true
+              },
+              {
+                "severity": "watch",
+                "title": "Budget use 4.4 points over plan",
+                "reason": "Contractor hours for the scanner rollout ran 120 hours over.",
+                "meta": [
+                  "Owner: Marcus Hale"
+                ],
+                "action": {
+                  "label": "Open budget"
+                }
+              }
+            ],
+            "bulk_actions": [
+              {
+                "label": "Assign owner"
+              }
+            ]
+          },
+          "trend": {
+            "chart": {
+              "type": "line",
+              "title": "Points completed by sprint",
+              "description": "Completed points rose from 60 in sprint 19 to 86 in sprint 24, well above the 69-point average of sprints 19 to 23; sprint 22 peaked at 82 after a carry-over.",
+              "unit": "points",
+              "period": "Sprints 19–24",
+              "categories": [
+                "S19",
+                "S20",
+                "S21",
+                "S22",
+                "S23",
+                "S24"
+              ],
+              "series": [
+                {
+                  "name": "Completed",
+                  "values": [
+                    60,
+                    63,
+                    66,
+                    82,
+                    74,
+                    86
+                  ]
+                }
+              ],
+              "baseline": 69,
+              "labels": {
+                "baseline": "S19–S23 avg"
+              }
+            }
+          },
+          "compare": {
+            "chart": {
+              "type": "grouped-bar",
+              "title": "Points by team",
+              "description": "Platform, Warehouse and Data finished above commitment; Mobile finished 16 of 20 points.",
+              "unit": "points",
+              "period": "Sprint 24",
+              "categories": [
+                "Platform",
+                "Mobile",
+                "Warehouse",
+                "Data"
+              ],
+              "series": [
+                {
+                  "name": "Committed",
+                  "values": [
+                    24,
+                    20,
+                    26,
+                    14
+                  ]
+                },
+                {
+                  "name": "Completed",
+                  "values": [
+                    26,
+                    16,
+                    28,
+                    16
+                  ]
+                }
+              ]
+            }
+          },
+          "dist": {
+            "chart": {
+              "type": "stacked-bar",
+              "title": "Work items by status",
+              "description": "Each team still has items in progress; six items are blocked: 1 Platform, 2 Mobile, 2 Warehouse and 1 Data.",
+              "unit": "items",
+              "period": "Sprint 24",
+              "categories": [
+                "Platform",
+                "Mobile",
+                "Warehouse",
+                "Data"
+              ],
+              "series": [
+                {
+                  "name": "Done",
+                  "values": [
+                    18,
+                    12,
+                    20,
+                    11
+                  ]
+                },
+                {
+                  "name": "In progress",
+                  "values": [
+                    6,
+                    7,
+                    5,
+                    3
+                  ]
+                },
+                {
+                  "name": "Blocked",
+                  "values": [
+                    1,
+                    2,
+                    2,
+                    1
+                  ]
+                }
+              ]
+            }
+          },
+          "table": {
+            "title": "Milestones",
+            "table": {
+              "caption": "Project milestones",
+              "drill": {
+                "column": "id",
+                "target": "milestone-detail"
+              },
+              "columns": [
+                {
+                  "id": "id",
+                  "label": "ID",
+                  "role": "id"
+                },
+                {
+                  "id": "milestone",
+                  "label": "Milestone"
+                },
+                {
+                  "id": "owner",
+                  "label": "Owner",
+                  "role": "person"
+                },
+                {
+                  "id": "due",
+                  "label": "Due",
+                  "role": "date"
+                },
+                {
+                  "id": "progress",
+                  "label": "Progress (%)",
+                  "role": "number"
+                },
+                {
+                  "id": "status",
+                  "label": "Status",
+                  "role": "status"
+                }
+              ],
+              "rows": [
+                [
+                  "M3",
+                  "Scanner pilot",
+                  "Priya Raman",
+                  "20 Nov 2026",
+                  100,
+                  {
+                    "text": "Done",
+                    "tone": "success"
+                  }
+                ],
+                [
+                  "M4",
+                  "Pick-path optimiser",
+                  "Marcus Hale",
+                  "4 Dec 2026",
+                  100,
+                  {
+                    "text": "Done",
+                    "tone": "success"
+                  }
+                ],
+                [
+                  "M5",
+                  "Data migration",
+                  "Wei Chen",
+                  "22 Dec 2026",
+                  64,
+                  {
+                    "text": "At risk",
+                    "tone": "danger"
+                  }
+                ],
+                [
+                  "M6",
+                  "Carrier integration",
+                  "Grace Okafor",
+                  "8 Jan 2027",
+                  40,
+                  {
+                    "text": "Blocked",
+                    "tone": "danger"
+                  }
+                ],
+                [
+                  "M7",
+                  "Staff training",
+                  "Lena Fischer",
+                  "9 Jan 2027",
+                  55,
+                  {
+                    "text": "On track",
+                    "tone": "success"
+                  }
+                ],
+                [
+                  "M8",
+                  "Go-live readiness",
+                  "Priya Raman",
+                  "12 Jan 2027",
+                  10,
+                  {
+                    "text": "Not started",
+                    "tone": "neutral"
+                  }
+                ]
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "project-compact",
+      "template": "dash-project",
+      "variant": "compact",
+      "labels": {
+        "state_loading_title": "Loading the delivery status",
+        "state_loading": "Getting sprint 24 points, blockers, budget and cycle time.",
+        "state_empty_title": "No work items in sprint 24 yet",
+        "state_empty": "Points, blockers and cycle time appear here once the first sprint 24 items move on the board.",
+        "state_empty_action": "Show sprint 23",
+        "state_no_results_title": "No work items for these teams",
+        "state_no_results": "No sprint 24 work items match the selected team filter.",
+        "state_no_results_action": "Clear filters",
+        "state_error_title": "The delivery status could not be loaded",
+        "state_error": "The issue tracker did not respond. Nothing recorded there is lost.",
+        "state_permission_denied_title": "You do not have access to the delivery status",
+        "state_permission_denied": "Delivery status is limited to project members and sponsors. Ask the project manager for access.",
+        "state_permission_denied_action": "Request access"
+      },
+      "content": {
+        "regions": {
+          "header": {
+            "scope": "Kestrel Outdoor · Warehouse system rollout",
+            "title": "Project delivery",
+            "summary": "Sprint 24 progress, blockers and milestones before the 12 Jan go-live.",
+            "freshness": {
+              "updated": {
+                "date": "2026-12-19T09:00Z",
+                "text": "19 Dec 2026, 09:00 UTC"
+              },
+              "cadence": "Refreshes hourly",
+              "last_success": {
+                "date": "2026-12-18T17:00Z",
+                "text": "18 Dec 2026, 17:00 UTC"
+              },
+              "stale": "The issue tracker sync stopped at 17:00 UTC yesterday, so sprint 24 items closed since then are not in points completed or cycle time."
+            },
+            "actions": [
+              {
+                "label": "Open sprint board",
+                "kind": "primary"
+              },
+              {
+                "label": "Share status",
+                "restricted": true
+              }
+            ]
+          },
+          "filters": {
+            "period": {
+              "from": {
+                "date": "2026-12-07",
+                "text": "7 Dec 2026"
+              },
+              "to": {
+                "date": "2026-12-18",
+                "text": "18 Dec 2026"
+              }
+            },
+            "compare": "Compared with sprint 23",
+            "filters": [
+              {
+                "label": "All teams",
+                "active": true
+              },
+              {
+                "label": "Platform"
+              },
+              {
+                "label": "Mobile"
+              },
+              {
+                "label": "Warehouse"
+              },
+              {
+                "label": "Data"
+              }
+            ]
+          },
+          "kpis": {
+            "kpis": [
+              {
+                "type": "kpi",
+                "title": "Points completed",
+                "description": "Completed story points rose from 60 in sprint 19 to 86 in sprint 24, up from 74 in sprint 23.",
+                "unit": "points",
+                "period": "Sprint 24",
+                "categories": [
+                  "S19",
+                  "S20",
+                  "S21",
+                  "S22",
+                  "S23",
+                  "S24"
+                ],
+                "series": [
+                  {
+                    "name": "Points completed",
+                    "values": [
+                      60,
+                      63,
+                      66,
+                      82,
+                      74,
+                      86
+                    ]
+                  }
+                ],
+                "baseline": 74,
+                "labels": {
+                  "versus": "vs S23"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Open blockers",
+                "description": "Open blockers doubled from 3 in sprint 23 to 6 in sprint 24; lower is better.",
+                "unit": "items",
+                "period": "Sprint 24",
+                "categories": [
+                  "S19",
+                  "S20",
+                  "S21",
+                  "S22",
+                  "S23",
+                  "S24"
+                ],
+                "series": [
+                  {
+                    "name": "Open blockers",
+                    "values": [
+                      2,
+                      3,
+                      2,
+                      4,
+                      3,
+                      6
+                    ]
+                  }
+                ],
+                "baseline": 3,
+                "better": "down",
+                "labels": {
+                  "versus": "vs S23"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Budget used",
+                "description": "The project has used 62.4% of its budget against 58% planned by sprint 24; lower is better.",
+                "unit": "%",
+                "period": "Sprint 24",
+                "categories": [
+                  "S19",
+                  "S20",
+                  "S21",
+                  "S22",
+                  "S23",
+                  "S24"
+                ],
+                "series": [
+                  {
+                    "name": "Budget used",
+                    "values": [
+                      38,
+                      42.5,
+                      47.1,
+                      51.8,
+                      56.9,
+                      62.4
+                    ]
+                  }
+                ],
+                "baseline": 58,
+                "better": "down",
+                "labels": {
+                  "versus": "vs plan"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Cycle time",
+                "description": "Average cycle time fell from 4.4 days in sprint 23 to 3.8 days; lower is better.",
+                "unit": "days",
+                "period": "Sprint 24",
+                "categories": [
+                  "S19",
+                  "S20",
+                  "S21",
+                  "S22",
+                  "S23",
+                  "S24"
+                ],
+                "series": [
+                  {
+                    "name": "Cycle time",
+                    "values": [
+                      5.1,
+                      4.9,
+                      4.6,
+                      4.7,
+                      4.4,
+                      3.8
+                    ]
+                  }
+                ],
+                "baseline": 4.4,
+                "better": "down",
+                "labels": {
+                  "versus": "vs S23"
+                }
+              }
+            ]
+          },
+          "attention": {
+            "items": [
+              {
+                "severity": "critical",
+                "title": "Carrier API contract unsigned",
+                "reason": "It blocks label printing for the 12 Jan go-live, and legal review is 5 days late.",
+                "ref": "WMS-412",
+                "meta": [
+                  "Owner: Grace Okafor"
+                ],
+                "action": {
+                  "label": "Escalate to legal"
+                }
+              },
+              {
+                "severity": "critical",
+                "title": "Data migration milestone at risk",
+                "reason": "Two of six migration scripts fail validation, so the 22 Dec dry run cannot start.",
+                "ref": "M5",
+                "meta": [
+                  "Owner: Wei Chen",
+                  "Due 22 Dec 2026"
+                ],
+                "action": {
+                  "label": "Open milestone"
+                }
+              },
+              {
+                "severity": "warning",
+                "title": "Mobile team below commitment",
+                "reason": "16 of 20 points done; two items are blocked on design review.",
+                "meta": [
+                  "Owner: Lena Fischer"
+                ],
+                "action": {
+                  "label": "Review blockers"
+                },
+                "selected": true
+              },
+              {
+                "severity": "watch",
+                "title": "Budget use 4.4 points over plan",
+                "reason": "Contractor hours for the scanner rollout ran 120 hours over.",
+                "meta": [
+                  "Owner: Marcus Hale"
+                ],
+                "action": {
+                  "label": "Open budget"
+                }
+              }
+            ],
+            "bulk_actions": [
+              {
+                "label": "Assign owner"
+              }
+            ]
+          },
+          "table": {
+            "title": "Milestones",
+            "table": {
+              "caption": "Project milestones",
+              "drill": {
+                "column": "id",
+                "target": "milestone-detail"
+              },
+              "columns": [
+                {
+                  "id": "id",
+                  "label": "ID",
+                  "role": "id"
+                },
+                {
+                  "id": "milestone",
+                  "label": "Milestone"
+                },
+                {
+                  "id": "owner",
+                  "label": "Owner",
+                  "role": "person"
+                },
+                {
+                  "id": "due",
+                  "label": "Due",
+                  "role": "date"
+                },
+                {
+                  "id": "progress",
+                  "label": "Progress (%)",
+                  "role": "number"
+                },
+                {
+                  "id": "status",
+                  "label": "Status",
+                  "role": "status"
+                }
+              ],
+              "rows": [
+                [
+                  "M3",
+                  "Scanner pilot",
+                  "Priya Raman",
+                  "20 Nov 2026",
+                  100,
+                  {
+                    "text": "Done",
+                    "tone": "success"
+                  }
+                ],
+                [
+                  "M4",
+                  "Pick-path optimiser",
+                  "Marcus Hale",
+                  "4 Dec 2026",
+                  100,
+                  {
+                    "text": "Done",
+                    "tone": "success"
+                  }
+                ],
+                [
+                  "M5",
+                  "Data migration",
+                  "Wei Chen",
+                  "22 Dec 2026",
+                  64,
+                  {
+                    "text": "At risk",
+                    "tone": "danger"
+                  }
+                ],
+                [
+                  "M6",
+                  "Carrier integration",
+                  "Grace Okafor",
+                  "8 Jan 2027",
+                  40,
+                  {
+                    "text": "Blocked",
+                    "tone": "danger"
+                  }
+                ],
+                [
+                  "M7",
+                  "Staff training",
+                  "Lena Fischer",
+                  "9 Jan 2027",
+                  55,
+                  {
+                    "text": "On track",
+                    "tone": "success"
+                  }
+                ],
+                [
+                  "M8",
+                  "Go-live readiness",
+                  "Priya Raman",
+                  "12 Jan 2027",
+                  10,
+                  {
+                    "text": "Not started",
+                    "tone": "neutral"
+                  }
+                ]
+              ]
+            }
+          },
+          "trend": {
+            "chart": {
+              "type": "line",
+              "title": "Points completed by sprint",
+              "description": "Completed points rose from 60 in sprint 19 to 86 in sprint 24, well above the 69-point average of sprints 19 to 23; sprint 22 peaked at 82 after a carry-over.",
+              "unit": "points",
+              "period": "Sprints 19–24",
+              "categories": [
+                "S19",
+                "S20",
+                "S21",
+                "S22",
+                "S23",
+                "S24"
+              ],
+              "series": [
+                {
+                  "name": "Completed",
+                  "values": [
+                    60,
+                    63,
+                    66,
+                    82,
+                    74,
+                    86
+                  ]
+                }
+              ],
+              "baseline": 69,
+              "labels": {
+                "baseline": "S19–S23 avg"
+              }
+            }
+          },
+          "compare": {
+            "chart": {
+              "type": "grouped-bar",
+              "title": "Points by team",
+              "description": "Platform, Warehouse and Data finished above commitment; Mobile finished 16 of 20 points.",
+              "unit": "points",
+              "period": "Sprint 24",
+              "categories": [
+                "Platform",
+                "Mobile",
+                "Warehouse",
+                "Data"
+              ],
+              "series": [
+                {
+                  "name": "Committed",
+                  "values": [
+                    24,
+                    20,
+                    26,
+                    14
+                  ]
+                },
+                {
+                  "name": "Completed",
+                  "values": [
+                    26,
+                    16,
+                    28,
+                    16
+                  ]
+                }
+              ]
+            }
+          },
+          "dist": {
+            "chart": {
+              "type": "stacked-bar",
+              "title": "Work items by status",
+              "description": "Each team still has items in progress; six items are blocked: 1 Platform, 2 Mobile, 2 Warehouse and 1 Data.",
+              "unit": "items",
+              "period": "Sprint 24",
+              "categories": [
+                "Platform",
+                "Mobile",
+                "Warehouse",
+                "Data"
+              ],
+              "series": [
+                {
+                  "name": "Done",
+                  "values": [
+                    18,
+                    12,
+                    20,
+                    11
+                  ]
+                },
+                {
+                  "name": "In progress",
+                  "values": [
+                    6,
+                    7,
+                    5,
+                    3
+                  ]
+                },
+                {
+                  "name": "Blocked",
+                  "values": [
+                    1,
+                    2,
+                    2,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

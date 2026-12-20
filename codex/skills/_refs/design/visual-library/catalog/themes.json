@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "kind": "catalog-fragment",
+  "profile": "themes",
+  "templates": [],
+  "blocks": [],
+  "themes": [
+    {
+      "id": "enterprise",
+      "name": "Enterprise",
+      "direction": "enterprise",
+      "path": "themes/v2/enterprise.json"
+    },
+    {
+      "id": "minimal",
+      "name": "Minimal",
+      "direction": "minimal",
+      "path": "themes/v2/minimal.json"
+    },
+    {
+      "id": "modern-saas",
+      "name": "Modern SaaS",
+      "direction": "modern-saas",
+      "path": "themes/v2/modern-saas.json"
+    },
+    {
+      "id": "premium",
+      "name": "Premium",
+      "direction": "premium",
+      "path": "themes/v2/premium.json"
+    },
+    {
+      "id": "editorial",
+      "name": "Editorial",
+      "direction": "editorial",
+      "path": "themes/v2/editorial.json"
+    },
+    {
+      "id": "creative",
+      "name": "Creative",
+      "direction": "creative",
+      "path": "themes/v2/creative.json"
+    },
+    {
+      "id": "dark",
+      "name": "Dark",
+      "direction": "dark",
+      "path": "themes/v2/dark.json"
+    },
+    {
+      "id": "high-contrast",
+      "name": "High Contrast",
+      "direction": "high-contrast",
+      "path": "themes/v2/high-contrast.json"
+    },
+    {
+      "id": "data-dense",
+      "name": "Data Dense",
+      "direction": "data-dense",
+      "path": "themes/v2/data-dense.json"
+    }
+  ]
+}

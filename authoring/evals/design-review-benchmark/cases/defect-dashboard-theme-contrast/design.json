@@ -1,0 +1,677 @@
+{
+  "schema_version": 1,
+  "kind": "sdcorejs-design",
+  "template": {
+    "id": "dash-finance",
+    "variant": "standard"
+  },
+  "theme": {
+    "inline": {
+      "schema_version": 2,
+      "id": "data-dense-pastel",
+      "name": "Data dense with pastel series",
+      "direction": "data-dense",
+      "source_refs": [
+        "sdcorejs-agent-in-house"
+      ],
+      "description": "Compact analytics theme: tight 2 px spacing unit, small headings, tabular mono figures, cool slate canvas with a teal accent and a rich ten-series chart palette. Default for the dashboard profile.",
+      "expressiveness": {
+        "gradient": false,
+        "multi_accent": false,
+        "centered_hero": false
+      },
+      "color": {
+        "light": {
+          "bg": "#edf0f4",
+          "surface": "#ffffff",
+          "surface_alt": "#f4f6f9",
+          "text": "#0f1729",
+          "muted": "#475467",
+          "border": "#8591a3",
+          "accent": "#0f766e",
+          "accent_text": "#ffffff",
+          "soft": "#e0f2ef",
+          "focus": "#0f766e",
+          "status": {
+            "neutral": {
+              "fg": "#364152",
+              "bg": "#eceff3"
+            },
+            "info": {
+              "fg": "#1856c4",
+              "bg": "#e8f0fe"
+            },
+            "success": {
+              "fg": "#0a6b44",
+              "bg": "#e4f5ec"
+            },
+            "warning": {
+              "fg": "#994700",
+              "bg": "#fdf0de"
+            },
+            "danger": {
+              "fg": "#b8201f",
+              "bg": "#fdeceb"
+            }
+          }
+        },
+        "dark": {
+          "bg": "#0b0f14",
+          "surface": "#121820",
+          "surface_alt": "#18202a",
+          "text": "#e3e8ef",
+          "muted": "#98a4b5",
+          "border": "#5d6a7e",
+          "accent": "#2dd4bf",
+          "accent_text": "#04201c",
+          "soft": "#0d2b28",
+          "focus": "#5eead4",
+          "status": {
+            "neutral": {
+              "fg": "#d0d7e1",
+              "bg": "#1f2834"
+            },
+            "info": {
+              "fg": "#93bbff",
+              "bg": "#13284a"
+            },
+            "success": {
+              "fg": "#6fdca8",
+              "bg": "#0b2c1f"
+            },
+            "warning": {
+              "fg": "#f7c25e",
+              "bg": "#352408"
+            },
+            "danger": {
+              "fg": "#ff9c94",
+              "bg": "#42181a"
+            }
+          }
+        }
+      },
+      "typography": {
+        "family": {
+          "body": "\"Segoe UI\",-apple-system,system-ui,Roboto,\"Helvetica Neue\",Arial,sans-serif",
+          "heading": "\"Segoe UI Semibold\",\"Segoe UI\",-apple-system,system-ui,Roboto,sans-serif",
+          "mono": "\"Cascadia Mono\",\"SF Mono\",Menlo,Consolas,\"Liberation Mono\",ui-monospace,monospace"
+        },
+        "scale": [
+          12,
+          13,
+          14,
+          15,
+          16,
+          20,
+          24,
+          32
+        ],
+        "weight": {
+          "regular": 400,
+          "medium": 500,
+          "semibold": 600,
+          "bold": 700
+        },
+        "line_height": {
+          "tight": 1.2,
+          "normal": 1.4,
+          "relaxed": 1.55
+        },
+        "tracking": {
+          "heading": 0,
+          "body": 0
+        }
+      },
+      "spacing": {
+        "unit": 2,
+        "scale": [
+          4,
+          6,
+          8,
+          12,
+          16,
+          20,
+          24,
+          32
+        ]
+      },
+      "density": "compact",
+      "radius": {
+        "sm": 2,
+        "md": 4,
+        "lg": 6,
+        "pill": 6
+      },
+      "elevation": {
+        "flat": "none",
+        "raised": "0 1px 1px rgba(15,23,41,0.05)",
+        "overlay": "0 8px 24px rgba(15,23,41,0.18)",
+        "border_width": 1
+      },
+      "chart": {
+        "categorical": [
+          "#0f8a80",
+          "#a9c1f5",
+          "#dc6a08",
+          "#9b51e0",
+          "#d23f7a",
+          "#6f8f12",
+          "#b07d10",
+          "#5b6b80",
+          "#1c9bc4",
+          "#a8553a"
+        ],
+        "sequential": [
+          "#e0f4f1",
+          "#b3e2db",
+          "#7fc9bf",
+          "#4aa99e",
+          "#1d877c",
+          "#0f655e",
+          "#0a4440"
+        ],
+        "diverging": [
+          "#b8201f",
+          "#df7a6a",
+          "#f2c2b6",
+          "#eef0f3",
+          "#a9d6cf",
+          "#4aa99e",
+          "#0f655e"
+        ]
+      }
+    }
+  },
+  "mode": "light",
+  "switch_themes": [],
+  "overrides": {
+    "tokens": {}
+  },
+  "content": {
+    "regions": {
+      "header": {
+        "scope": "Kestrel Outdoor \u00b7 Finance",
+        "title": "Financial overview",
+        "summary": "Month-end results, spend against budget and receivables for November 2026.",
+        "freshness": {
+          "updated": {
+            "date": "2026-12-19T08:00Z",
+            "text": "19 Dec 2026, 08:00 UTC"
+          },
+          "cadence": "Daily refresh",
+          "last_success": {
+            "date": "2026-12-18T08:00Z",
+            "text": "18 Dec 2026, 08:00 UTC"
+          },
+          "stale": "The ledger sync failed at 08:00 UTC, so November close adjustments posted since 18 Dec are not in revenue, expenses or cash."
+        },
+        "actions": [
+          {
+            "label": "Open close checklist",
+            "kind": "primary"
+          },
+          {
+            "label": "Export PDF",
+            "restricted": true
+          }
+        ]
+      },
+      "filters": {
+        "period": {
+          "from": {
+            "date": "2026-11-01",
+            "text": "1 Nov 2026"
+          },
+          "to": {
+            "date": "2026-11-30",
+            "text": "30 Nov 2026"
+          }
+        },
+        "compare": "Compared with October 2026 and budget",
+        "filters": [
+          {
+            "label": "All entities",
+            "active": true
+          },
+          {
+            "label": "Kestrel US"
+          },
+          {
+            "label": "Kestrel EU"
+          },
+          {
+            "label": "Kestrel APAC"
+          }
+        ]
+      },
+      "insight": {
+        "title": "November close summary",
+        "lead": "Revenue closed 2.4% above budget, but operating expenses ran 3.7% over on freight and temporary staff, so EBITDA landed 57 USD k below budget.",
+        "points": [
+          {
+            "value": "664 USD k",
+            "text": "EBITDA, up 11.0% on October"
+          },
+          {
+            "value": "48 USD k",
+            "text": "opex over budget, 41 USD k of it freight"
+          },
+          {
+            "value": "46 days",
+            "text": "days sales outstanding, 4 days slower than October"
+          }
+        ],
+        "source": "Source: general ledger, November period closed on 3 Dec 2026."
+      },
+      "kpis": {
+        "kpis": [
+          {
+            "type": "kpi",
+            "title": "Net revenue",
+            "description": "Net revenue rose from 3,960 USD k in June to 4,812 USD k in November.",
+            "unit": "USD k",
+            "period": "Nov 2026",
+            "categories": [
+              "Jun",
+              "Jul",
+              "Aug",
+              "Sep",
+              "Oct",
+              "Nov"
+            ],
+            "series": [
+              {
+                "name": "Net revenue",
+                "values": [
+                  3960,
+                  4105,
+                  4240,
+                  4388,
+                  4530,
+                  4812
+                ]
+              }
+            ],
+            "baseline": 4530,
+            "labels": {
+              "versus": "vs Oct"
+            }
+          },
+          {
+            "type": "kpi",
+            "title": "Operating expenses",
+            "description": "Operating expenses rose from 1,262 USD k in June to 1,348 USD k in November against a 1,300 USD k budget; lower is better.",
+            "unit": "USD k",
+            "period": "Nov 2026",
+            "categories": [
+              "Jun",
+              "Jul",
+              "Aug",
+              "Sep",
+              "Oct",
+              "Nov"
+            ],
+            "series": [
+              {
+                "name": "Operating expenses",
+                "values": [
+                  1262,
+                  1281,
+                  1296,
+                  1310,
+                  1332,
+                  1348
+                ]
+              }
+            ],
+            "baseline": 1300,
+            "better": "down",
+            "labels": {
+              "versus": "vs budget"
+            }
+          },
+          {
+            "type": "kpi",
+            "title": "EBITDA",
+            "description": "EBITDA rose from 598 USD k in October to 664 USD k in November.",
+            "unit": "USD k",
+            "period": "Nov 2026",
+            "categories": [
+              "Jun",
+              "Jul",
+              "Aug",
+              "Sep",
+              "Oct",
+              "Nov"
+            ],
+            "series": [
+              {
+                "name": "EBITDA",
+                "values": [
+                  542,
+                  566,
+                  589,
+                  604,
+                  598,
+                  664
+                ]
+              }
+            ],
+            "baseline": 598,
+            "labels": {
+              "versus": "vs Oct"
+            }
+          },
+          {
+            "type": "kpi",
+            "title": "Days sales outstanding",
+            "description": "Days sales outstanding rose from 42 days in October to 46 days in November; lower is better.",
+            "unit": "days",
+            "period": "At 30 Nov 2026",
+            "categories": [
+              "Jun",
+              "Jul",
+              "Aug",
+              "Sep",
+              "Oct",
+              "Nov"
+            ],
+            "series": [
+              {
+                "name": "Days sales outstanding",
+                "values": [
+                  41,
+                  42,
+                  41,
+                  43,
+                  42,
+                  46
+                ]
+              }
+            ],
+            "baseline": 42,
+            "better": "down",
+            "labels": {
+              "versus": "vs Oct"
+            }
+          }
+        ]
+      },
+      "attention": {
+        "items": [
+          {
+            "severity": "critical",
+            "title": "Two wholesale accounts over 60 days",
+            "reason": "Summit Trail Supply and Harbor Gear owe 412 USD k combined; credit hold starts on 22 Dec.",
+            "meta": [
+              "Owner: Credit control",
+              "Due 22 Dec 2026"
+            ],
+            "action": {
+              "label": "Start collections"
+            }
+          },
+          {
+            "severity": "warning",
+            "title": "Freight 22% over budget",
+            "reason": "225 USD k against 184 USD k; expedited air freight to Latin America drove most of it.",
+            "meta": [
+              "Owner: Logistics finance"
+            ],
+            "action": {
+              "label": "Review freight costs"
+            },
+            "selected": true
+          },
+          {
+            "severity": "warning",
+            "title": "Three bank accounts not reconciled",
+            "reason": "46 unmatched items worth 38 USD k; reconciliation is due on 20 Dec for the close.",
+            "meta": [
+              "Owner: Treasury",
+              "Due 20 Dec 2026"
+            ],
+            "action": {
+              "label": "Open reconciliation"
+            },
+            "selected": true
+          },
+          {
+            "severity": "watch",
+            "title": "Cash heading toward the minimum",
+            "reason": "Late wholesale payments pulled cash to 2,610 USD k; at this pace it reaches the 2,000 USD k minimum in February.",
+            "meta": [
+              "Owner: Treasury"
+            ],
+            "action": {
+              "label": "Open cash forecast"
+            }
+          }
+        ],
+        "bulk_actions": [
+          {
+            "label": "Assign owner"
+          }
+        ]
+      },
+      "trend": {
+        "chart": {
+          "type": "line",
+          "title": "Cash balance",
+          "description": "Cash fell every month, from 3,420 USD k at the end of June to 2,610 USD k at the end of November, toward the 2,000 USD k minimum.",
+          "unit": "USD k",
+          "period": "Month end, Jun\u2013Nov 2026",
+          "categories": [
+            "Jun",
+            "Jul",
+            "Aug",
+            "Sep",
+            "Oct",
+            "Nov"
+          ],
+          "series": [
+            {
+              "name": "Cash",
+              "values": [
+                3420,
+                3380,
+                3310,
+                3150,
+                2920,
+                2610
+              ]
+            }
+          ],
+          "baseline": 2000,
+          "labels": {
+            "baseline": "Minimum"
+          }
+        },
+        "note": "Down 810 USD k since June as wholesale accounts pay later."
+      },
+      "compare": {
+        "chart": {
+          "type": "grouped-bar",
+          "title": "Expenses by category",
+          "description": "Freight ran 41 USD k over budget, payroll 6 USD k and other costs 9 USD k over, while marketing ran 8 USD k under.",
+          "unit": "USD k",
+          "period": "Nov 2026",
+          "categories": [
+            "Payroll",
+            "Freight",
+            "Marketing",
+            "Other"
+          ],
+          "series": [
+            {
+              "name": "Budget",
+              "values": [
+                612,
+                184,
+                236,
+                268
+              ]
+            },
+            {
+              "name": "Actual",
+              "values": [
+                618,
+                225,
+                228,
+                277
+              ]
+            }
+          ]
+        }
+      },
+      "dist": {
+        "chart": {
+          "type": "donut",
+          "title": "Receivables by age",
+          "description": "Of 7,380 USD k receivables, 3,840 USD k is current and 630 USD k is more than 60 days old.",
+          "unit": "USD k",
+          "period": "At 30 Nov 2026",
+          "categories": [
+            "Current",
+            "1-30 days",
+            "31-60 days",
+            "61-90 days",
+            "90+ days"
+          ],
+          "series": [
+            {
+              "name": "Receivables",
+              "values": [
+                3840,
+                2050,
+                860,
+                380,
+                250
+              ]
+            }
+          ]
+        }
+      },
+      "table": {
+        "title": "Profit and loss summary",
+        "table": {
+          "caption": "Profit and loss summary for November 2026",
+          "drill": {
+            "column": "line",
+            "target": "account-detail"
+          },
+          "columns": [
+            {
+              "id": "line",
+              "label": "Line"
+            },
+            {
+              "id": "actual",
+              "label": "Actual (USD k)",
+              "role": "number"
+            },
+            {
+              "id": "budget",
+              "label": "Budget (USD k)",
+              "role": "number"
+            },
+            {
+              "id": "variance",
+              "label": "Variance (USD k)",
+              "role": "number"
+            },
+            {
+              "id": "variance_pct",
+              "label": "Variance (%)",
+              "role": "number"
+            },
+            {
+              "id": "status",
+              "label": "Status",
+              "role": "status"
+            }
+          ],
+          "rows": [
+            [
+              "Net revenue",
+              4812,
+              4700,
+              112,
+              "2.4",
+              {
+                "text": "Ahead of budget",
+                "tone": "success"
+              }
+            ],
+            [
+              "Cost of sales",
+              2800,
+              2679,
+              121,
+              "4.5",
+              {
+                "text": "Volume-driven",
+                "tone": "warning"
+              }
+            ],
+            [
+              "Gross profit",
+              2012,
+              2021,
+              -9,
+              "-0.4",
+              {
+                "text": "Near budget",
+                "tone": "warning"
+              }
+            ],
+            [
+              "Operating expenses",
+              1348,
+              1300,
+              48,
+              "3.7",
+              {
+                "text": "Over budget",
+                "tone": "danger"
+              }
+            ],
+            [
+              "EBITDA",
+              664,
+              721,
+              -57,
+              "-7.9",
+              {
+                "text": "Below budget",
+                "tone": "danger"
+              }
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "state": {
+    "base": "data",
+    "modifiers": []
+  },
+  "viewport": "desktop",
+  "locale": "en",
+  "labels": {
+    "state_loading_title": "Loading the finance close",
+    "state_loading": "Getting November revenue, expenses, cash and receivables.",
+    "state_empty_title": "November is not closed yet",
+    "state_empty": "Revenue, expenses and cash appear here once the November close is posted to the ledger.",
+    "state_empty_action": "Show October 2026",
+    "state_no_results_title": "No results for these entities",
+    "state_no_results": "No November ledger entries match the selected entity filter.",
+    "state_no_results_action": "Clear filters",
+    "state_error_title": "The finance close could not be loaded",
+    "state_error": "The finance ledger did not respond. Nothing recorded there is lost.",
+    "state_permission_denied_title": "You do not have access to the finance close",
+    "state_permission_denied": "The finance close is limited to the finance team and controllers. Ask the finance systems team for access.",
+    "state_permission_denied_action": "Request access"
+  },
+  "library_revision": "current"
+}

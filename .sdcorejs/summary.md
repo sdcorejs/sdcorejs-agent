@@ -1,7 +1,7 @@
 ---
 schema_version: 2
 kind: project-summary
-generated_at: 2026-12-18T19:26:08.108Z
+generated_at: 2026-12-20T08:31:59.522Z
 generator: sdcorejs-explore
 target_root_kind: sdcorejs-agent-authoring-repo
 tracks:
@@ -43,7 +43,7 @@ evidence:
     - site/src/pages/index.astro
 fingerprints:
   workspace_structure: sha256:44d9390379118559369560c6f65c59fc20d8bfb8a059a73a888912f301acd753
-  dependency_manifests: sha256:d8a1e32a549407722d1c846b5bccaa4ac19eb066781be64d9a13975eee2671d8
+  dependency_manifests: sha256:bec541730b5e8d34817953236842ffbfe4a286d0f6c403d1e02cbb3e31171886
   source_roots: sha256:508baa56dd6505fd53a32eda54b77fa80c253c0d67e29f6b93e939bafa41cad2
   entrypoint_contract: sha256:37bb58022d576a0464ca7981e86c4d3d568b863a775e91d10a7fd48fb7212f69
 redaction_applied: true
@@ -60,7 +60,7 @@ owner: integration-owner
 
 ## Purpose
 
-The visual library provides 22 task-indexed families, 42 illustrative variants and six themes, with pinned source/license references. Offline HTML, a searchable PNG gallery and native-chat image delivery share content-bound feedback; customized images require matching captures. See `_refs/design/visual-library/README.md` and `thumbnails.md`. These surfaces do not approve final designs or implementation.
+The visual library keeps 22 legacy task-indexed families with 42 variants and adds a token-first catalog: 52 templates with 95 layout variants across ops, dashboard and landing surfaces, 50 blocks, 23 domain content packs and 15 themes, with pinned source/license references. Offline HTML, a searchable PNG gallery and native-chat image delivery share content-bound feedback; customized images require matching captures. See `_refs/design/visual-library/README.md` and `thumbnails.md`. These surfaces do not approve final designs or implementation.
 
 Existing-project onboarding discovers root/ancestor instructions and host-specific rule candidates with current hashes; the active skill resolves applicability and conflicts. Explore checks local runtime identity/readiness and executes scoped authorized startup, with Execute/Test hooks. See `_refs/shared/existing-project-onboarding.md` and `_refs/shared/explore-env-setup-actions.md`.
 
@@ -245,6 +245,9 @@ canonical source and rerun synchronization.
   AI-agent contract, fixture, mutation, and downstream checks.
 - `npm run test:e2e:nestjs` runs NestJS pack contract and generation tests.
 - `npm run test:e2e:nestjs:golden` validates the generated golden project.
+- `npm run test:e2e:design-library` runs the visual-library, token, theme,
+  chart, template, advisor and handoff tests; `npm run test:e2e:design-benchmark`
+  runs the deterministic design-review benchmark offline.
 - `npm run check:text-hygiene` checks encoding and source-language hygiene.
 - `npm run check:nestjs-pack` performs NestJS pack-specific checks.
 - `npm run build:site` builds the Astro documentation site.

@@ -1,0 +1,112 @@
+{
+  "id": "pack-web-agency",
+  "kind": "content-pack",
+  "domain": "generic",
+  "screens": [
+    {
+      "id": "agency-studio",
+      "template": "web-page-agency",
+      "variant": "studio",
+      "content": {
+        "regions": {
+          "appbar": {
+            "brand": "Fieldwork Studio",
+            "links": ["Work", "Services", "Studio", "Journal"]
+          },
+          "header": {
+            "eyebrow": "Product design and engineering studio",
+            "title": "We design and build software people come back to.",
+            "lead": "Fieldwork is 28 designers and engineers in Lisbon and Toronto. We partner with founders and product teams from the first prototype to the tenth release.",
+            "primary": "Start a project",
+            "secondary": "See our work",
+            "media": { "kind": "phone", "tone": "accent", "alt": "A class booking app Fieldwork designed and built, showing the next class, three upcoming sessions and a book button" }
+          },
+          "logos": {
+            "title": "Selected clients",
+            "logos": ["Saltmere Credit Union", "Kiln Studios", "Quillon Health", "Tarnwell Travel", "Brackenfield Energy", "Crateloop"]
+          },
+          "work": {
+            "eyebrow": "Selected work",
+            "title": "Recent projects",
+            "lead": "A few of the 40 products we have shipped since 2019.",
+            "filters": [
+              { "label": "All work", "active": true },
+              { "label": "Product design" },
+              { "label": "Engineering" },
+              { "label": "Brand" }
+            ],
+            "items": [
+              { "title": "A banking app members actually rate", "client": "Saltmere Credit Union", "category": "Product design", "year": "2026", "summary": "We rebuilt the app around the five tasks members do most. Its store rating rose from 3.1 to 4.7 in six months.", "media": { "kind": "phone", "tone": "accent", "alt": "Saltmere mobile banking home screen with balance, recent payments and a transfer button" } },
+              { "title": "Booking for 60 ceramics studios", "client": "Kiln Studios", "category": "Engineering", "year": "2026", "summary": "A class and kiln booking platform that replaced three tools and cut no-shows by 34% with reminders and waitlists.", "media": { "kind": "window", "tone": "ink", "alt": "Kiln Studios booking calendar showing classes and kiln firings for the week" } },
+              { "title": "Clinic scheduling without the phone queue", "client": "Quillon Health", "category": "Product design", "year": "2025", "summary": "Online booking for 18 clinics that now handles 62% of appointments, freeing reception staff for patients in the room.", "media": { "kind": "window", "tone": "accent", "alt": "Quillon Health appointment finder with available slots across three clinics" } },
+              { "title": "A travel brand built for repeat trips", "client": "Tarnwell Travel", "category": "Brand", "year": "2025", "summary": "New identity, voice and design system for a travel company relaunching after its Series B.", "media": { "kind": "abstract", "tone": "soft", "alt": "Tarnwell brand system with logo, colour swatches and a ticket layout" } }
+            ]
+          },
+          "steps": {
+            "eyebrow": "How we work",
+            "title": "Small senior teams, weekly releases",
+            "lead": "Every project has a lead designer and a lead engineer from the first call to launch.",
+            "steps": [
+              { "title": "Discover", "body": "We interview your users and your team, map the riskiest assumptions and agree on what success looks like.", "meta": "2 weeks" },
+              { "title": "Prototype", "body": "Clickable prototypes tested with real users every week until the core flow is clear and measurably better.", "meta": "3 to 4 weeks" },
+              { "title": "Build", "body": "Production code shipped behind feature flags in weekly releases, with your engineers in the same repository.", "meta": "8 to 16 weeks" },
+              { "title": "Grow", "body": "We stay on for measurement and iteration, then hand over a documented system your team can own.", "meta": "Ongoing" }
+            ]
+          },
+          "testimonials": {
+            "eyebrow": "Clients",
+            "title": "What it is like to work with us",
+            "items": [
+              { "quote": "Fieldwork worked like part of our team. They shipped every week and pushed back when we were about to build the wrong thing.", "name": "Leah Morgan", "role": "Chief Digital Officer", "company": "Saltmere Credit Union" },
+              { "quote": "We went from a napkin sketch to paying studios in four months, and our own engineers took over the codebase without a hitch.", "name": "Daniel Osei", "role": "Founder", "company": "Kiln Studios" }
+            ]
+          },
+          "team": {
+            "eyebrow": "Studio",
+            "title": "Who you will work with",
+            "lead": "Leads stay on your project from the first call to launch. No hand-offs to a junior team.",
+            "people": [
+              { "name": "Ines Carvalho", "role": "Co-founder, Design Director", "bio": "Lisbon. Fourteen years designing banking and healthcare products." },
+              { "name": "Marcus Hale", "role": "Co-founder, Engineering Director", "bio": "Toronto. Builds the release pipeline every project ships through." },
+              { "name": "Aiko Mori", "role": "Principal Product Designer", "bio": "Lisbon. Runs the weekly user research sessions." },
+              { "name": "Tomasz Wilk", "role": "Staff Engineer", "bio": "Toronto. Owns accessibility and performance reviews before launch." }
+            ]
+          },
+          "contact": {
+            "eyebrow": "Start a project",
+            "title": "Tell us about your project",
+            "lead": "We take on two new projects a quarter. A partner reads every message and replies within two working days.",
+            "details": [
+              { "icon": "mail", "label": "Email", "value": "hello@fieldwork.example", "href": "mailto:hello@fieldwork.example" },
+              { "icon": "pin", "label": "Studios", "value": "Lisbon and Toronto" },
+              { "icon": "clock", "label": "Next availability", "value": "Projects starting from April 2027" }
+            ],
+            "form": {
+              "fields": [
+                { "id": "name", "label": "Your name", "type": "text", "required": true, "autocomplete": "name", "width": "half", "error": "Enter your name so we know who to reply to." },
+                { "id": "email", "label": "Email", "type": "email", "required": true, "autocomplete": "email", "width": "half", "error": "Enter an email address so we can reply." },
+                { "id": "company", "label": "Company", "type": "text", "autocomplete": "organization", "width": "half" },
+                { "id": "budget", "label": "Budget", "type": "select", "required": true, "width": "half", "options": ["Under $50k", "$50k to $150k", "$150k to $400k", "More than $400k"], "error": "Choose a budget range so we can suggest the right team." },
+                { "id": "project", "label": "What are you building?", "type": "textarea", "required": true, "help": "A few sentences on the product, your users and your timeline is plenty.", "error": "Tell us a little about the project so we can suggest the right team." }
+              ],
+              "submit": "Start a project",
+              "saving": "Sending",
+              "privacy": "We only use these details to reply to you and never add you to a mailing list.",
+              "primary_cta": true
+            }
+          },
+          "footer": {
+            "brand": "Fieldwork Studio",
+            "tagline": "Product design and engineering for teams who care about the details.",
+            "columns": [
+              { "title": "Studio", "links": ["Work", "Services", "About", "Careers"] },
+              { "title": "Follow", "links": ["Journal", "Newsletter", "Talks", "Open source"] }
+            ],
+            "legal": "Copyright 2026 Fieldwork Studio Lda.",
+            "links": ["Privacy", "Imprint"]
+          }
+        }
+      }
+    }
+  ]
+}

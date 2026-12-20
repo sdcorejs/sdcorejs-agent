@@ -1,0 +1,105 @@
+{
+  "id": "pack-web-product",
+  "kind": "content-pack",
+  "domain": "sales",
+  "screens": [
+    {
+      "id": "product-launch",
+      "template": "web-page-product",
+      "variant": "launch",
+      "content": {
+        "regions": {
+          "appbar": {
+            "brand": "Brisa",
+            "links": ["Brisa One", "How it works", "Beta programme", "Support"],
+            "action": "Track my pre-order"
+          },
+          "header": {
+            "eyebrow": "New: Brisa One air purifier",
+            "title": "Clean air in every room, at a whisper.",
+            "lead": "Brisa One changes all the air in a 30 square metre room every 12 minutes, runs at 22 dB in night mode and tells you when the filter actually needs changing.",
+            "primary": "Pre-order for $349",
+            "secondary": "View specifications",
+            "note": "Ships from 3 March 2027. Free returns for 60 days.",
+            "media": { "kind": "device", "tone": "ink", "alt": "Brisa One air purifier in matte graphite, a slim rounded tower with a perforated front grille" }
+          },
+          "logos": {
+            "title": "As reviewed in",
+            "logos": ["Home Lab Weekly", "Quiet Living", "The Gear Desk", "Urban Habitat", "Better Rooms"]
+          },
+          "features": {
+            "eyebrow": "Designed to disappear",
+            "title": "Built for the rooms you actually live in",
+            "lead": "Brisa One is 32 cm wide, weighs 4.1 kg and fits beside a sofa, a desk or a crib.",
+            "items": [
+              { "icon": "wind", "title": "Whole-room airflow", "body": "A 360-degree intake moves 420 cubic metres of air an hour, enough to change the air in a 30 square metre room under a 2.8 metre ceiling five times an hour." },
+              { "icon": "moon", "title": "Night mode at 22 dB", "body": "Quieter than a whisper. The light ring dims to off and the fan settles into a low, steady hum you stop noticing." },
+              { "icon": "shield", "title": "Sealed H13 filter", "body": "Captures 99.95% of particles down to 0.1 microns, including pollen, dust, pet dander and wildfire smoke." },
+              { "icon": "clock", "title": "Honest filter alerts", "body": "Brisa measures what the filter has caught and asks for a replacement only when it is full, typically every 10 to 12 months." },
+              { "icon": "leaf", "title": "Low running costs", "body": "Uses 28 W on high and 3 W at night: about $14 a year at average US electricity prices." },
+              { "icon": "bolt", "title": "Works without an app", "body": "Auto mode reads the air and adjusts on its own. The app adds schedules and history when you want them." }
+            ]
+          },
+          "spotlight": {
+            "eyebrow": "Auto mode",
+            "title": "It notices the toast before you do",
+            "body": "A laser particle sensor reads the air every second. When cooking, candles or pollen raise PM2.5, Brisa ramps up, then settles back down once the room is clear.",
+            "points": ["Live air quality ring on the top panel", "Seven days of history in the optional app", "Child lock and scheduled quiet hours"],
+            "action": "How the sensor works",
+            "media": { "kind": "phone", "tone": "accent", "alt": "Brisa app showing indoor PM2.5 at 4 micrograms per cubic metre and a calm air quality status" }
+          },
+          "stats": {
+            "eyebrow": "Lab results",
+            "title": "Measured in an independent test chamber",
+            "items": [
+              { "value": "12 min", "label": "to change all the air in a 30 square metre room" },
+              { "value": "22 dB", "label": "in night mode at one metre" },
+              { "value": "99.95%", "label": "of 0.1-micron particles captured" },
+              { "value": "3 W", "label": "power draw in night mode" }
+            ],
+            "source": "Measured by an accredited test laboratory in November 2026 in a sealed 30 square metre chamber at 21 degrees Celsius."
+          },
+          "testimonials": {
+            "eyebrow": "Beta programme",
+            "title": "Beta testers on living with Brisa",
+            "items": [
+              { "quote": "Our bedroom used to feel stuffy by morning. Now I forget it is running until I see the ring glow green.", "name": "Hannah Okafor", "role": "Brisa One beta tester", "company": "Portland, Oregon" },
+              { "quote": "Hay fever season was the test. I slept through it with the window closed and woke up without a headache.", "name": "Tomas Lindgren", "role": "Brisa One beta tester", "company": "Uppsala, Sweden" },
+              { "quote": "It is the first purifier my partner has not asked me to turn off at night.", "name": "Priya Raman", "role": "Brisa One beta tester", "company": "Leeds, England" }
+            ]
+          },
+          "faq": {
+            "eyebrow": "FAQ",
+            "title": "Before you pre-order",
+            "note": "Questions about your room? Email hello@brisa.example and we reply within one working day.",
+            "items": [
+              { "question": "When will my pre-order ship?", "answer": "Pre-orders ship in the order they were placed from 3 March 2027. We email tracking details on the day your Brisa One leaves the warehouse.", "open": true },
+              { "question": "How often do I replace the filter?", "answer": "Every 10 to 12 months for most homes. Replacement filters cost $49, or $39 with a filter subscription you can cancel at any time." },
+              { "question": "Does Brisa One need an internet connection?", "answer": "No. Auto mode and the controls on the top panel work offline. Only the optional app needs your home network." },
+              { "question": "What does the warranty cover?", "answer": "Two years on the unit and motor, including parts, labour and return shipping. Filters are consumables and not covered." },
+              { "question": "Can I return it?", "answer": "Yes. Return it within 60 days of delivery for a full refund. We send a prepaid label and collect it from your door." }
+            ]
+          },
+          "cta": {
+            "title": "Breathe easier this spring",
+            "lead": "Pre-order today and Brisa One ships from 3 March 2027 with a spare filter in the box.",
+            "primary": "Pre-order for $349",
+            "secondary": "View specifications",
+            "note": "Free shipping and free returns for 60 days."
+          },
+          "footer": {
+            "brand": "Brisa",
+            "tagline": "Quiet, honest air purifiers designed for real homes.",
+            "columns": [
+              { "title": "Shop", "links": ["Brisa One", "Filters", "Accessories", "Gift cards"] },
+              { "title": "Support", "links": ["Setup guide", "Warranty", "Returns", "Contact us"] },
+              { "title": "Company", "links": ["About", "Press", "Careers", "Sustainability"] }
+            ],
+            "legal": "Copyright 2026 Brisa Home Ltd.",
+            "links": ["Privacy", "Terms", "Accessibility"]
+          }
+        }
+      }
+    }
+  ]
+}

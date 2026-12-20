@@ -154,6 +154,13 @@ If any check fails, revise the design plan and record:
 Do not move to implementation planning until the design direction is coherent
 enough to guide frontend code.
 
+When a browser is available, render each screen, run the craft probe, score it
+with the [visual craft rubric](../shared/review-visual-craft.md) against the
+[craft rules](uiux/craft.md) and fix the weakest dimension. Stop at 14/16; if 2
+rounds do not reach it, record an accepted deviation (dimension, reason,
+accepted by). Only the user or design owner accepts it, never the agent itself.
+Without a browser, record the limitation.
+
 ## Layout Guidance
 
 Structure is information:
@@ -178,6 +185,8 @@ For admin/portal screens:
   the action must be explicit.
 - Show dense but readable data. Do not hide core work behind oversized hero
   sections or marketing copy.
+- Check type, spacing, color, actions and states with
+  [Visual craft](uiux/craft.md) against the project's own scale.
 
 ## Motion And Interaction
 
@@ -275,6 +284,17 @@ Do not promote every region into shared UI, and do not split trivial markup into
 components. When codebase evidence exists, name the exact reuse candidate/path.
 When it does not, use `candidate` or `unknown`; do not invent a folder, provider,
 service, declaration, route registration, or public export.
+
+When the screen comes from the design library, also emit its editable handoff
+package with `buildHandoffPackage` (see
+[visual-library/README.md](visual-library/README.md#design-templates-themes-and-handoff)):
+`preview.html` beside the other wireframes, plus `design.json`, DTCG
+`tokens.json`, `tokens.css`, `component-map.json` and `states.json` in
+`.sdcorejs/design/packages/<feature>/<screen>/`. The component map lists
+candidates until the installed library confirms them. Pass `packageRefs` as
+`package_refs` to the handoff validator and `buildDesignArtifactContext`,
+alongside the matching editable HTML path. Recheck the actual file hashes
+before implementation.
 
 PNG previews are optional evidence. Editable specs and wireframes remain the
 source of truth.

@@ -472,6 +472,18 @@
         ]
       },
       "modification_notice": "Recommendations adapted into original static compositions; external assets, integrations and conversion claims are omitted."
+    },
+    {
+      "id": "sdcorejs-agent-in-house",
+      "repository": "sdcorejs/sdcorejs-agent",
+      "revision": "35917d36fa9b67ca56dd0bcf8c1f00a61fabda88",
+      "path": "_refs/design/uiux/craft.md",
+      "url": "https://github.com/sdcorejs/sdcorejs-agent/blob/35917d36fa9b67ca56dd0bcf8c1f00a61fabda88/_refs/design/uiux/craft.md",
+      "sha256": "77c032b8ac11e0acb72f0eb1be9228b50cb560e4e96ef2ea6d30ed5f5c0aad19",
+      "license": "MIT",
+      "license_path": "licenses/sdcorejs-agent.txt",
+      "treatment": "original",
+      "modification_notice": "SDCoreJS-authored theme directions, token scales and palettes built on the repository craft heuristics; no third-party design assets are included."
     }
   ],
   "conflicts": [

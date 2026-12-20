@@ -1,0 +1,473 @@
+{
+  "schema_version": 1,
+  "kind": "sdcorejs-design",
+  "template": {
+    "id": "dash-operations",
+    "variant": "compact"
+  },
+  "theme": {
+    "id": "data-dense"
+  },
+  "mode": "light",
+  "switch_themes": [],
+  "overrides": {
+    "tokens": {}
+  },
+  "content": {
+    "regions": {
+      "header": {
+        "scope": "Kestrel Outdoor \u00b7 Fulfilment",
+        "title": "Fulfilment operations",
+        "summary": "Live picking, packing and dispatch across three warehouses.",
+        "freshness": {
+          "updated": {
+            "date": "2026-12-19T13:05Z",
+            "text": "13:05 UTC"
+          },
+          "cadence": "Refreshes every 5 minutes",
+          "last_success": {
+            "date": "2026-12-19T12:20Z",
+            "text": "12:20 UTC"
+          },
+          "stale": "Scanner events have not arrived since 12:20 UTC, so shipped and backlog counts may be 45 minutes old."
+        },
+        "actions": [
+          {
+            "label": "Open dispatch board",
+            "kind": "primary"
+          }
+        ]
+      },
+      "filters": {
+        "period": {
+          "from": {
+            "date": "2026-12-19",
+            "text": "19 Dec 2026"
+          },
+          "to": {
+            "date": "2026-12-19",
+            "text": "19 Dec 2026"
+          }
+        },
+        "compare": "Compared with Sat 12 Dec, same hours",
+        "filters": [
+          {
+            "label": "All warehouses",
+            "active": true
+          },
+          {
+            "label": "Reno"
+          },
+          {
+            "label": "Columbus"
+          },
+          {
+            "label": "Atlanta"
+          }
+        ]
+      },
+      "kpis": {
+        "kpis": [
+          {
+            "type": "kpi",
+            "title": "Orders shipped",
+            "description": "Orders shipped since 06:00 reached 2,148 by 13:00, against 1,962 by the same time last Saturday.",
+            "unit": "orders",
+            "period": "Today, 06:00\u201313:00",
+            "categories": [
+              "07:00",
+              "08:00",
+              "09:00",
+              "10:00",
+              "11:00",
+              "12:00",
+              "13:00"
+            ],
+            "series": [
+              {
+                "name": "Orders shipped",
+                "values": [
+                  236,
+                  538,
+                  882,
+                  1220,
+                  1540,
+                  1850,
+                  2148
+                ]
+              }
+            ],
+            "baseline": 1962,
+            "labels": {
+              "versus": "vs last Sat"
+            }
+          },
+          {
+            "type": "kpi",
+            "title": "On-time dispatch",
+            "description": "On-time dispatch slipped from 94.6% at 07:00 to 93.4% at 13:00.",
+            "unit": "%",
+            "period": "Today, 06:00\u201313:00",
+            "categories": [
+              "07:00",
+              "08:00",
+              "09:00",
+              "10:00",
+              "11:00",
+              "12:00",
+              "13:00"
+            ],
+            "series": [
+              {
+                "name": "On-time dispatch",
+                "values": [
+                  94.6,
+                  94.1,
+                  93.8,
+                  93.6,
+                  93.5,
+                  93.4,
+                  93.4
+                ]
+              }
+            ],
+            "baseline": 97,
+            "labels": {
+              "versus": "vs target"
+            }
+          },
+          {
+            "type": "kpi",
+            "title": "Backlog",
+            "description": "Open orders fell from 447 at 07:00 to 386 at 13:00; lower is better.",
+            "unit": "orders",
+            "period": "Today, 13:00",
+            "categories": [
+              "07:00",
+              "08:00",
+              "09:00",
+              "10:00",
+              "11:00",
+              "12:00",
+              "13:00"
+            ],
+            "series": [
+              {
+                "name": "Backlog",
+                "values": [
+                  447,
+                  441,
+                  430,
+                  418,
+                  405,
+                  394,
+                  386
+                ]
+              }
+            ],
+            "baseline": 431,
+            "better": "down",
+            "labels": {
+              "versus": "vs last Sat"
+            }
+          },
+          {
+            "type": "kpi",
+            "title": "Average pick time",
+            "description": "Average pick time rose from 4.5 minutes per order at 07:00 to 4.8 at 13:00; lower is better.",
+            "unit": "min",
+            "period": "Today, 06:00\u201313:00",
+            "categories": [
+              "07:00",
+              "08:00",
+              "09:00",
+              "10:00",
+              "11:00",
+              "12:00",
+              "13:00"
+            ],
+            "series": [
+              {
+                "name": "Average pick time",
+                "values": [
+                  4.5,
+                  4.6,
+                  4.8,
+                  4.9,
+                  4.9,
+                  4.8,
+                  4.8
+                ]
+              }
+            ],
+            "baseline": 4.2,
+            "better": "down",
+            "labels": {
+              "versus": "vs last Sat"
+            }
+          }
+        ]
+      },
+      "attention": {
+        "items": [
+          {
+            "severity": "critical",
+            "title": "Conveyor 3 stopped in Atlanta",
+            "reason": "Stopped at 11:42 with 47 orders waiting at pack station B; the ground cut-off is 15:00.",
+            "meta": [
+              "Atlanta",
+              "Since 11:42"
+            ],
+            "action": {
+              "label": "Reassign orders"
+            }
+          },
+          {
+            "severity": "critical",
+            "title": "30 orders older than 12 hours",
+            "reason": "Mostly oversized items in Reno (12) waiting for a freight carrier slot.",
+            "meta": [
+              "All warehouses"
+            ],
+            "action": {
+              "label": "Book carrier"
+            }
+          },
+          {
+            "severity": "warning",
+            "title": "Pick time above target in Columbus",
+            "reason": "5.6 min per order against a 4.5 min target since the 10:00 wave.",
+            "meta": [
+              "Columbus",
+              "Wave 3"
+            ],
+            "action": {
+              "label": "Open wave plan"
+            },
+            "selected": true
+          },
+          {
+            "severity": "watch",
+            "title": "Reno carrier pickup moved to 16:30",
+            "reason": "The ground carrier is 90 minutes late, so on-time dispatch may fall to 91%.",
+            "meta": [
+              "Reno"
+            ],
+            "action": {
+              "label": "Review affected orders"
+            }
+          }
+        ],
+        "bulk_actions": [
+          {
+            "label": "Assign to shift lead"
+          }
+        ]
+      },
+      "table": {
+        "title": "Warehouse status",
+        "table": {
+          "caption": "Warehouse status today at 13:00",
+          "drill": {
+            "column": "warehouse",
+            "target": "warehouse-detail"
+          },
+          "columns": [
+            {
+              "id": "warehouse",
+              "label": "Warehouse"
+            },
+            {
+              "id": "shipped",
+              "label": "Shipped",
+              "role": "number"
+            },
+            {
+              "id": "backlog",
+              "label": "Backlog",
+              "role": "number"
+            },
+            {
+              "id": "ontime",
+              "label": "On time (%)",
+              "role": "number"
+            },
+            {
+              "id": "pick",
+              "label": "Pick time (min)",
+              "role": "number"
+            },
+            {
+              "id": "status",
+              "label": "Status",
+              "role": "status"
+            }
+          ],
+          "rows": [
+            [
+              "Reno",
+              884,
+              132,
+              "94.1",
+              "4.6",
+              {
+                "text": "On track",
+                "tone": "success"
+              }
+            ],
+            [
+              "Columbus",
+              702,
+              134,
+              "92.8",
+              "5.6",
+              {
+                "text": "Slow picking",
+                "tone": "warning"
+              }
+            ],
+            [
+              "Atlanta",
+              562,
+              120,
+              "93.1",
+              "4.3",
+              {
+                "text": "Conveyor down",
+                "tone": "danger"
+              }
+            ]
+          ]
+        }
+      },
+      "trend": {
+        "chart": {
+          "type": "line",
+          "title": "Orders shipped per hour",
+          "description": "Shipments passed the 300-order hourly target in the hour to 08:00, peaked at 344 in the hour to 09:00 and fell to 298 in the hour to 13:00.",
+          "unit": "orders",
+          "period": "19 Dec 2026, hours ending 07:00\u201313:00",
+          "categories": [
+            "07:00",
+            "08:00",
+            "09:00",
+            "10:00",
+            "11:00",
+            "12:00",
+            "13:00"
+          ],
+          "series": [
+            {
+              "name": "Today",
+              "values": [
+                236,
+                302,
+                344,
+                338,
+                320,
+                310,
+                298
+              ]
+            }
+          ],
+          "target": 300
+        },
+        "note": "Every hour from 08:00 to 12:00 beat the 300-order target; the hour to 13:00 fell 2 orders short."
+      },
+      "compare": {
+        "chart": {
+          "type": "grouped-bar",
+          "title": "Shipped by warehouse",
+          "description": "Each warehouse shipped more than last Saturday: Reno 884, Columbus 702 and Atlanta 562.",
+          "unit": "orders",
+          "period": "Today vs Sat 12 Dec",
+          "categories": [
+            "Reno",
+            "Columbus",
+            "Atlanta"
+          ],
+          "series": [
+            {
+              "name": "Last Sat",
+              "values": [
+                812,
+                654,
+                496
+              ]
+            },
+            {
+              "name": "Today",
+              "values": [
+                884,
+                702,
+                562
+              ]
+            }
+          ]
+        }
+      },
+      "dist": {
+        "chart": {
+          "type": "stacked-bar",
+          "title": "Backlog by age",
+          "description": "Of 386 open orders, 30 are older than 12 hours: 12 in Reno, 9 in Columbus and 9 in Atlanta. Columbus holds the most open orders, 134.",
+          "unit": "orders",
+          "period": "Today, 13:00",
+          "categories": [
+            "Reno",
+            "Columbus",
+            "Atlanta"
+          ],
+          "series": [
+            {
+              "name": "Under 4 h",
+              "values": [
+                79,
+                89,
+                73
+              ]
+            },
+            {
+              "name": "4-12 h",
+              "values": [
+                41,
+                36,
+                38
+              ]
+            },
+            {
+              "name": "Over 12 h",
+              "values": [
+                12,
+                9,
+                9
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "state": {
+    "base": "data",
+    "modifiers": []
+  },
+  "viewport": "desktop",
+  "locale": "en",
+  "labels": {
+    "state_loading_title": "Loading the fulfilment floor",
+    "state_loading": "Getting today's shipments, backlog and pick times.",
+    "state_empty_title": "No orders scanned today yet",
+    "state_empty": "Shipments, backlog and pick times appear here once the first wave is scanned after 06:00.",
+    "state_empty_action": "Show Sat 12 Dec",
+    "state_no_results_title": "No orders for these warehouses",
+    "state_no_results": "No orders today match the selected warehouse filter.",
+    "state_no_results_action": "Clear filters",
+    "state_error_title": "The fulfilment floor could not be loaded",
+    "state_error": "The warehouse scanner feed did not respond. Nothing recorded there is lost.",
+    "state_permission_denied_title": "You do not have access to the fulfilment floor",
+    "state_permission_denied": "The fulfilment floor view is limited to shift leads and operations managers. Ask your site manager for access.",
+    "state_permission_denied_action": "Request access"
+  },
+  "library_revision": "current"
+}

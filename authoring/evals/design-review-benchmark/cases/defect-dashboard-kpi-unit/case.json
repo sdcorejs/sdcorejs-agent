@@ -1,0 +1,28 @@
+{
+  "id": "defect-dashboard-kpi-unit",
+  "class": "defect",
+  "profile": "dashboard",
+  "input": {
+    "kind": "design-json",
+    "path": "design.json"
+  },
+  "viewports": [
+    "desktop",
+    "tablet",
+    "mobile"
+  ],
+  "states": [
+    "data",
+    "loading",
+    "empty",
+    "error"
+  ],
+  "labels": [
+    {
+      "rubric_dimension": "dataviz-ia",
+      "rule_id": "UX-CHART-INTEGRITY",
+      "target": "region:kpis",
+      "detectable": "deterministic"
+    }
+  ]
+}

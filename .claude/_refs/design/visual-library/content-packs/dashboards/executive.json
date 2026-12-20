@@ -1,0 +1,951 @@
+{
+  "id": "pack-dash-executive",
+  "kind": "content-pack",
+  "domain": "generic",
+  "screens": [
+    {
+      "id": "executive-standard",
+      "template": "dash-executive",
+      "variant": "standard",
+      "labels": {
+        "state_loading_title": "Loading the company performance review",
+        "state_loading": "Getting November revenue, margin, cash flow and orders.",
+        "state_empty_title": "November results are not closed yet",
+        "state_empty": "Revenue, margin and cash flow appear here once finance closes November in the ledger.",
+        "state_empty_action": "Show October 2026",
+        "state_no_results_title": "No results for these regions",
+        "state_no_results": "No November results match the selected region filter.",
+        "state_no_results_action": "Clear filters",
+        "state_error_title": "The company performance review could not be loaded",
+        "state_error": "The finance ledger did not respond. Nothing recorded there is lost.",
+        "state_permission_denied_title": "You do not have access to the company performance review",
+        "state_permission_denied": "The company performance review is limited to the executive team and finance leads. Ask the finance systems team for access.",
+        "state_permission_denied_action": "Request access"
+      },
+      "content": {
+        "regions": {
+          "header": {
+            "scope": "Kestrel Outdoor · Monthly business review",
+            "title": "Company performance",
+            "summary": "November 2026 results across four regions, ahead of the 23 Dec board meeting.",
+            "freshness": {
+              "updated": {
+                "date": "2026-12-19T08:00Z",
+                "text": "19 Dec 2026, 08:00 UTC"
+              },
+              "cadence": "Daily refresh",
+              "last_success": {
+                "date": "2026-12-18T08:00Z",
+                "text": "18 Dec 2026, 08:00 UTC"
+              },
+              "stale": "The finance ledger has not synced since 18 Dec 2026, 08:00 UTC, so November revenue and margin may miss late credit notes."
+            },
+            "actions": [
+              {
+                "label": "Share review",
+                "kind": "primary",
+                "restricted": true
+              },
+              {
+                "label": "Export PDF",
+                "restricted": true
+              }
+            ]
+          },
+          "filters": {
+            "period": {
+              "from": {
+                "date": "2026-11-01",
+                "text": "1 Nov 2026"
+              },
+              "to": {
+                "date": "2026-11-30",
+                "text": "30 Nov 2026"
+              }
+            },
+            "compare": "Compared with October 2026",
+            "filters": [
+              {
+                "label": "All regions",
+                "active": true
+              },
+              {
+                "label": "North America"
+              },
+              {
+                "label": "Europe"
+              },
+              {
+                "label": "Asia Pacific"
+              },
+              {
+                "label": "Latin America"
+              }
+            ]
+          },
+          "insight": {
+            "title": "What changed in November",
+            "lead": "Revenue closed 2.4% above plan on strong North America wholesale orders, while gross margin slipped 0.8 points on freight costs.",
+            "points": [
+              {
+                "value": "4,812 USD k",
+                "text": "net revenue, up 6.2% on October"
+              },
+              {
+                "value": "41.8%",
+                "text": "gross margin, below the 43% target for a second month"
+              },
+              {
+                "value": "4 decisions",
+                "text": "need sign-off or an owner before the 23 Dec board meeting"
+              }
+            ],
+            "source": "Source: finance ledger and order system, November closed on 3 Dec 2026."
+          },
+          "kpis": {
+            "kpis": [
+              {
+                "type": "kpi",
+                "title": "Net revenue",
+                "description": "Net revenue rose from 3,960 USD k in June to 4,812 USD k in November.",
+                "unit": "USD k",
+                "period": "Nov 2026",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "series": [
+                  {
+                    "name": "Net revenue",
+                    "values": [
+                      3960,
+                      4105,
+                      4240,
+                      4388,
+                      4530,
+                      4812
+                    ]
+                  }
+                ],
+                "baseline": 4530,
+                "labels": {
+                  "versus": "vs Oct"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Gross margin",
+                "description": "Gross margin eased from 43.4% in June to 41.8% in November.",
+                "unit": "%",
+                "period": "Nov 2026",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "series": [
+                  {
+                    "name": "Gross margin",
+                    "values": [
+                      43.4,
+                      43.1,
+                      42.9,
+                      43,
+                      42.6,
+                      41.8
+                    ]
+                  }
+                ],
+                "baseline": 42.6,
+                "labels": {
+                  "versus": "vs Oct"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Operating cash flow",
+                "description": "Operating cash flow grew from 488 USD k in June to 612 USD k in November.",
+                "unit": "USD k",
+                "period": "Nov 2026",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "series": [
+                  {
+                    "name": "Operating cash flow",
+                    "values": [
+                      488,
+                      502,
+                      530,
+                      515,
+                      540,
+                      612
+                    ]
+                  }
+                ],
+                "baseline": 540,
+                "labels": {
+                  "versus": "vs Oct"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Orders",
+                "description": "Orders across all channels grew from 15,240 in June to 18,420 in November.",
+                "unit": "orders",
+                "period": "Nov 2026",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "series": [
+                  {
+                    "name": "Orders",
+                    "values": [
+                      15240,
+                      15880,
+                      16420,
+                      16950,
+                      17310,
+                      18420
+                    ]
+                  }
+                ],
+                "baseline": 17310,
+                "labels": {
+                  "versus": "vs Oct"
+                }
+              }
+            ]
+          },
+          "attention": {
+            "title": "Decisions needed",
+            "bulk_actions": [
+              {
+                "label": "Add to board agenda"
+              }
+            ],
+            "items": [
+              {
+                "severity": "critical",
+                "title": "Approve the Q1 freight contract",
+                "reason": "Carrier rates rise 9% on 1 Jan unless the renewal is signed by 22 Dec; freight already cut 0.6 margin points in November.",
+                "meta": [
+                  "Owner: Chief operating officer",
+                  "Due 22 Dec 2026"
+                ],
+                "action": {
+                  "label": "Review contract"
+                }
+              },
+              {
+                "severity": "warning",
+                "title": "Gross margin below target for two months",
+                "reason": "41.8% against a 43% target; freight and discounting explain 1.0 of the 1.2 points.",
+                "meta": [
+                  "Owner: Chief financial officer"
+                ],
+                "action": {
+                  "label": "Open margin bridge"
+                },
+                "selected": true
+              },
+              {
+                "severity": "warning",
+                "title": "Latin America order backlog",
+                "reason": "1,240 orders are waiting, 31% more than in October, and two distributors are on credit hold.",
+                "meta": [
+                  "Owner: Head of LATAM"
+                ],
+                "action": {
+                  "label": "Review credit holds"
+                },
+                "selected": true
+              },
+              {
+                "severity": "watch",
+                "title": "Customer churn rising in Europe",
+                "reason": "Monthly churn reached 2.1% against 1.6% in October, mostly first-year customers.",
+                "meta": [
+                  "Owner: Chief customer officer"
+                ],
+                "action": {
+                  "label": "Open churn report"
+                }
+              }
+            ]
+          },
+          "trend": {
+            "chart": {
+              "type": "line",
+              "title": "Net revenue by month",
+              "description": "Net revenue grew every month, from 3,960 USD k in June to 4,812 USD k in November, 2.4% above the 4,700 USD k November plan.",
+              "unit": "USD k",
+              "period": "Jun–Nov 2026",
+              "categories": [
+                "Jun",
+                "Jul",
+                "Aug",
+                "Sep",
+                "Oct",
+                "Nov"
+              ],
+              "series": [
+                {
+                  "name": "Revenue",
+                  "values": [
+                    3960,
+                    4105,
+                    4240,
+                    4388,
+                    4530,
+                    4812
+                  ]
+                }
+              ],
+              "target": 4700,
+              "labels": {
+                "target": "Nov plan"
+              }
+            },
+            "note": "November closed 2.4% above plan: 4,812 USD k against 4,700 USD k."
+          },
+          "compare": {
+            "chart": {
+              "type": "bar",
+              "title": "Revenue by region",
+              "description": "North America brought 2,140 USD k, Europe 1,516 USD k, Asia Pacific 862 USD k and Latin America 294 USD k; every region grew on October.",
+              "unit": "USD k",
+              "period": "Nov 2026",
+              "categories": [
+                "N. America",
+                "Europe",
+                "APAC",
+                "LATAM"
+              ],
+              "series": [
+                {
+                  "name": "Revenue",
+                  "values": [
+                    2140,
+                    1516,
+                    862,
+                    294
+                  ]
+                }
+              ]
+            },
+            "note": "Every region grew on October; North America added the most, 130 USD k."
+          },
+          "dist": {
+            "chart": {
+              "type": "donut",
+              "title": "Revenue by channel",
+              "description": "Wholesale brought 46% of November revenue, e-commerce 34% and stores 20%.",
+              "unit": "USD k",
+              "period": "Nov 2026",
+              "categories": [
+                "Wholesale",
+                "E-commerce",
+                "Stores"
+              ],
+              "series": [
+                {
+                  "name": "Revenue",
+                  "values": [
+                    2214,
+                    1636,
+                    962
+                  ]
+                }
+              ]
+            }
+          },
+          "table": {
+            "title": "Regional results",
+            "table": {
+              "caption": "Regional results for November 2026",
+              "drill": {
+                "column": "region",
+                "target": "region-detail"
+              },
+              "sortable": {
+                "columns": [
+                  "revenue",
+                  "orders"
+                ],
+                "active": "revenue",
+                "direction": "descending"
+              },
+              "columns": [
+                {
+                  "id": "region",
+                  "label": "Region"
+                },
+                {
+                  "id": "revenue",
+                  "label": "Revenue (USD k)",
+                  "role": "number"
+                },
+                {
+                  "id": "growth",
+                  "label": "vs Oct (%)",
+                  "role": "number"
+                },
+                {
+                  "id": "margin",
+                  "label": "Gross margin (%)",
+                  "role": "number"
+                },
+                {
+                  "id": "orders",
+                  "label": "Orders",
+                  "role": "number"
+                },
+                {
+                  "id": "status",
+                  "label": "Status",
+                  "role": "status"
+                }
+              ],
+              "rows": [
+                [
+                  "North America",
+                  2140,
+                  "6.5",
+                  "43.2",
+                  8120,
+                  {
+                    "text": "On plan",
+                    "tone": "success"
+                  }
+                ],
+                [
+                  "Europe",
+                  1516,
+                  "6.0",
+                  "41.2",
+                  5940,
+                  {
+                    "text": "Churn rising",
+                    "tone": "info"
+                  }
+                ],
+                [
+                  "Asia Pacific",
+                  862,
+                  "6.4",
+                  "40.6",
+                  3280,
+                  {
+                    "text": "On plan",
+                    "tone": "success"
+                  }
+                ],
+                [
+                  "Latin America",
+                  294,
+                  "5.0",
+                  "37.9",
+                  1080,
+                  {
+                    "text": "Backlog",
+                    "tone": "warning"
+                  }
+                ]
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "executive-single-column",
+      "template": "dash-executive",
+      "variant": "single-column",
+      "labels": {
+        "state_loading_title": "Loading the company performance review",
+        "state_loading": "Getting November revenue, margin, cash flow and orders.",
+        "state_empty_title": "November results are not closed yet",
+        "state_empty": "Revenue, margin and cash flow appear here once finance closes November in the ledger.",
+        "state_empty_action": "Show October 2026",
+        "state_no_results_title": "No results for these regions",
+        "state_no_results": "No November results match the selected region filter.",
+        "state_no_results_action": "Clear filters",
+        "state_error_title": "The company performance review could not be loaded",
+        "state_error": "The finance ledger did not respond. Nothing recorded there is lost.",
+        "state_permission_denied_title": "You do not have access to the company performance review",
+        "state_permission_denied": "The company performance review is limited to the executive team and finance leads. Ask the finance systems team for access.",
+        "state_permission_denied_action": "Request access"
+      },
+      "content": {
+        "regions": {
+          "header": {
+            "scope": "Kestrel Outdoor · Monthly business review",
+            "title": "Company performance",
+            "summary": "November 2026 results across four regions, ahead of the 23 Dec board meeting.",
+            "freshness": {
+              "updated": {
+                "date": "2026-12-19T08:00Z",
+                "text": "19 Dec 2026, 08:00 UTC"
+              },
+              "cadence": "Daily refresh",
+              "last_success": {
+                "date": "2026-12-18T08:00Z",
+                "text": "18 Dec 2026, 08:00 UTC"
+              },
+              "stale": "The finance ledger has not synced since 18 Dec 2026, 08:00 UTC, so November revenue and margin may miss late credit notes."
+            },
+            "actions": [
+              {
+                "label": "Share review",
+                "kind": "primary",
+                "restricted": true
+              },
+              {
+                "label": "Export PDF",
+                "restricted": true
+              }
+            ]
+          },
+          "filters": {
+            "period": {
+              "from": {
+                "date": "2026-11-01",
+                "text": "1 Nov 2026"
+              },
+              "to": {
+                "date": "2026-11-30",
+                "text": "30 Nov 2026"
+              }
+            },
+            "compare": "Compared with October 2026",
+            "filters": [
+              {
+                "label": "All regions",
+                "active": true
+              },
+              {
+                "label": "North America"
+              },
+              {
+                "label": "Europe"
+              },
+              {
+                "label": "Asia Pacific"
+              },
+              {
+                "label": "Latin America"
+              }
+            ]
+          },
+          "insight": {
+            "title": "What changed in November",
+            "lead": "Revenue closed 2.4% above plan on strong North America wholesale orders, while gross margin slipped 0.8 points on freight costs.",
+            "points": [
+              {
+                "value": "4,812 USD k",
+                "text": "net revenue, up 6.2% on October"
+              },
+              {
+                "value": "41.8%",
+                "text": "gross margin, below the 43% target for a second month"
+              },
+              {
+                "value": "4 decisions",
+                "text": "need sign-off or an owner before the 23 Dec board meeting"
+              }
+            ],
+            "source": "Source: finance ledger and order system, November closed on 3 Dec 2026."
+          },
+          "kpis": {
+            "kpis": [
+              {
+                "type": "kpi",
+                "title": "Net revenue",
+                "description": "Net revenue rose from 3,960 USD k in June to 4,812 USD k in November.",
+                "unit": "USD k",
+                "period": "Nov 2026",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "series": [
+                  {
+                    "name": "Net revenue",
+                    "values": [
+                      3960,
+                      4105,
+                      4240,
+                      4388,
+                      4530,
+                      4812
+                    ]
+                  }
+                ],
+                "baseline": 4530,
+                "labels": {
+                  "versus": "vs Oct"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Gross margin",
+                "description": "Gross margin eased from 43.4% in June to 41.8% in November.",
+                "unit": "%",
+                "period": "Nov 2026",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "series": [
+                  {
+                    "name": "Gross margin",
+                    "values": [
+                      43.4,
+                      43.1,
+                      42.9,
+                      43,
+                      42.6,
+                      41.8
+                    ]
+                  }
+                ],
+                "baseline": 42.6,
+                "labels": {
+                  "versus": "vs Oct"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Operating cash flow",
+                "description": "Operating cash flow grew from 488 USD k in June to 612 USD k in November.",
+                "unit": "USD k",
+                "period": "Nov 2026",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "series": [
+                  {
+                    "name": "Operating cash flow",
+                    "values": [
+                      488,
+                      502,
+                      530,
+                      515,
+                      540,
+                      612
+                    ]
+                  }
+                ],
+                "baseline": 540,
+                "labels": {
+                  "versus": "vs Oct"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Orders",
+                "description": "Orders across all channels grew from 15,240 in June to 18,420 in November.",
+                "unit": "orders",
+                "period": "Nov 2026",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "series": [
+                  {
+                    "name": "Orders",
+                    "values": [
+                      15240,
+                      15880,
+                      16420,
+                      16950,
+                      17310,
+                      18420
+                    ]
+                  }
+                ],
+                "baseline": 17310,
+                "labels": {
+                  "versus": "vs Oct"
+                }
+              }
+            ]
+          },
+          "attention": {
+            "title": "Decisions needed",
+            "bulk_actions": [
+              {
+                "label": "Add to board agenda"
+              }
+            ],
+            "items": [
+              {
+                "severity": "critical",
+                "title": "Approve the Q1 freight contract",
+                "reason": "Carrier rates rise 9% on 1 Jan unless the renewal is signed by 22 Dec; freight already cut 0.6 margin points in November.",
+                "meta": [
+                  "Owner: Chief operating officer",
+                  "Due 22 Dec 2026"
+                ],
+                "action": {
+                  "label": "Review contract"
+                }
+              },
+              {
+                "severity": "warning",
+                "title": "Gross margin below target for two months",
+                "reason": "41.8% against a 43% target; freight and discounting explain 1.0 of the 1.2 points.",
+                "meta": [
+                  "Owner: Chief financial officer"
+                ],
+                "action": {
+                  "label": "Open margin bridge"
+                },
+                "selected": true
+              },
+              {
+                "severity": "warning",
+                "title": "Latin America order backlog",
+                "reason": "1,240 orders are waiting, 31% more than in October, and two distributors are on credit hold.",
+                "meta": [
+                  "Owner: Head of LATAM"
+                ],
+                "action": {
+                  "label": "Review credit holds"
+                },
+                "selected": true
+              },
+              {
+                "severity": "watch",
+                "title": "Customer churn rising in Europe",
+                "reason": "Monthly churn reached 2.1% against 1.6% in October, mostly first-year customers.",
+                "meta": [
+                  "Owner: Chief customer officer"
+                ],
+                "action": {
+                  "label": "Open churn report"
+                }
+              }
+            ]
+          },
+          "trend": {
+            "chart": {
+              "type": "line",
+              "title": "Net revenue by month",
+              "description": "Net revenue grew every month, from 3,960 USD k in June to 4,812 USD k in November, 2.4% above the 4,700 USD k November plan.",
+              "unit": "USD k",
+              "period": "Jun–Nov 2026",
+              "categories": [
+                "Jun",
+                "Jul",
+                "Aug",
+                "Sep",
+                "Oct",
+                "Nov"
+              ],
+              "series": [
+                {
+                  "name": "Revenue",
+                  "values": [
+                    3960,
+                    4105,
+                    4240,
+                    4388,
+                    4530,
+                    4812
+                  ]
+                }
+              ],
+              "target": 4700,
+              "labels": {
+                "target": "Nov plan"
+              }
+            },
+            "note": "November closed 2.4% above plan: 4,812 USD k against 4,700 USD k."
+          },
+          "compare": {
+            "chart": {
+              "type": "bar",
+              "title": "Revenue by region",
+              "description": "North America brought 2,140 USD k, Europe 1,516 USD k, Asia Pacific 862 USD k and Latin America 294 USD k; every region grew on October.",
+              "unit": "USD k",
+              "period": "Nov 2026",
+              "categories": [
+                "N. America",
+                "Europe",
+                "APAC",
+                "LATAM"
+              ],
+              "series": [
+                {
+                  "name": "Revenue",
+                  "values": [
+                    2140,
+                    1516,
+                    862,
+                    294
+                  ]
+                }
+              ]
+            },
+            "note": "Every region grew on October; North America added the most, 130 USD k."
+          },
+          "dist": {
+            "chart": {
+              "type": "donut",
+              "title": "Revenue by channel",
+              "description": "Wholesale brought 46% of November revenue, e-commerce 34% and stores 20%.",
+              "unit": "USD k",
+              "period": "Nov 2026",
+              "categories": [
+                "Wholesale",
+                "E-commerce",
+                "Stores"
+              ],
+              "series": [
+                {
+                  "name": "Revenue",
+                  "values": [
+                    2214,
+                    1636,
+                    962
+                  ]
+                }
+              ]
+            }
+          },
+          "table": {
+            "title": "Regional results",
+            "table": {
+              "caption": "Regional results for November 2026",
+              "drill": {
+                "column": "region",
+                "target": "region-detail"
+              },
+              "sortable": {
+                "columns": [
+                  "revenue",
+                  "orders"
+                ],
+                "active": "revenue",
+                "direction": "descending"
+              },
+              "columns": [
+                {
+                  "id": "region",
+                  "label": "Region"
+                },
+                {
+                  "id": "revenue",
+                  "label": "Revenue (USD k)",
+                  "role": "number"
+                },
+                {
+                  "id": "growth",
+                  "label": "vs Oct (%)",
+                  "role": "number"
+                },
+                {
+                  "id": "margin",
+                  "label": "Gross margin (%)",
+                  "role": "number"
+                },
+                {
+                  "id": "orders",
+                  "label": "Orders",
+                  "role": "number"
+                },
+                {
+                  "id": "status",
+                  "label": "Status",
+                  "role": "status"
+                }
+              ],
+              "rows": [
+                [
+                  "North America",
+                  2140,
+                  "6.5",
+                  "43.2",
+                  8120,
+                  {
+                    "text": "On plan",
+                    "tone": "success"
+                  }
+                ],
+                [
+                  "Europe",
+                  1516,
+                  "6.0",
+                  "41.2",
+                  5940,
+                  {
+                    "text": "Churn rising",
+                    "tone": "info"
+                  }
+                ],
+                [
+                  "Asia Pacific",
+                  862,
+                  "6.4",
+                  "40.6",
+                  3280,
+                  {
+                    "text": "On plan",
+                    "tone": "success"
+                  }
+                ],
+                [
+                  "Latin America",
+                  294,
+                  "5.0",
+                  "37.9",
+                  1080,
+                  {
+                    "text": "Backlog",
+                    "tone": "warning"
+                  }
+                ]
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

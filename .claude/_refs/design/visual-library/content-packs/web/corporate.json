@@ -1,0 +1,119 @@
+{
+  "id": "pack-web-corporate",
+  "kind": "content-pack",
+  "domain": "generic",
+  "screens": [
+    {
+      "id": "corporate-overview",
+      "template": "web-page-corporate",
+      "variant": "overview",
+      "content": {
+        "regions": {
+          "appbar": {
+            "brand": "Halvorsen Logistics",
+            "links": ["Services", "Industries", "Sustainability", "Careers", "About"],
+            "action": "Track a shipment"
+          },
+          "header": {
+            "eyebrow": "Contract logistics since 1987",
+            "title": "Warehousing and freight that keep your shelves full.",
+            "lead": "Halvorsen runs 34 warehouses and 620 trucks across Norway, Sweden, Denmark and northern Germany, moving 1.8 million pallets a year for retailers, food producers and manufacturers.",
+            "primary": "Request a quote",
+            "secondary": "Explore our services",
+            "note": "Quotes within two working days for volumes from 50 pallets a month.",
+            "media": { "kind": "map", "tone": "accent", "alt": "Map of Halvorsen's warehouse network in Norway, Sweden, Denmark and northern Germany with the main freight routes between them" }
+          },
+          "logos": {
+            "title": "Trusted by leading retailers and manufacturers",
+            "logos": ["Nordvik Grocers", "Fjellmat", "Kronborg Home", "Ostra Pharma", "Baltic Build", "Sundqvist Outdoor"]
+          },
+          "features": {
+            "eyebrow": "What we do",
+            "title": "One partner from inbound pallet to the customer's door",
+            "lead": "Combine the services you need under one contract, one account team and one set of reports.",
+            "items": [
+              { "icon": "layers", "title": "Contract warehousing", "body": "Shared or dedicated sites with 720,000 pallet places, cross-docking and value-added services such as labelling and kitting." },
+              { "icon": "truck", "title": "Road freight", "body": "Full and part loads across the Nordics and northern Germany, with fixed weekly departures on 48 routes." },
+              { "icon": "shield", "title": "Temperature-controlled storage", "body": "Chilled and frozen zones from minus 25 to plus 8 degrees Celsius, monitored every five minutes with alarm escalation." },
+              { "icon": "return", "title": "E-commerce fulfilment", "body": "Same-day picking for orders placed before 16:00, returns handling and carrier selection by postcode." },
+              { "icon": "doc", "title": "Customs and documentation", "body": "In-house customs brokers for EU and non-EU shipments, including bonded storage in Oslo and Gothenburg." },
+              { "icon": "chart", "title": "Live inventory reporting", "body": "Stock, orders and delivery status in one portal, with daily files sent straight to your ERP." }
+            ]
+          },
+          "stats": {
+            "eyebrow": "At a glance",
+            "title": "Halvorsen in numbers",
+            "items": [
+              { "value": "34", "label": "warehouses in four countries" },
+              { "value": "620", "label": "trucks, 41% running on biogas or electricity" },
+              { "value": "99.6%", "label": "order accuracy across 2025" },
+              { "value": "2,300", "label": "colleagues in logistics, IT and customer service" }
+            ],
+            "source": "Figures for the 2025 financial year, from the Halvorsen annual report."
+          },
+          "case": {
+            "eyebrow": "Case study: Nordvik Grocers",
+            "title": "Cutting order-to-shelf time from five days to two",
+            "summary": "Nordvik's 212 stores were restocked from three regional warehouses with weekly deliveries. Halvorsen consolidated stock into two automated sites and moved stores to daily replenishment on shared routes.",
+            "results": [
+              { "value": "2 days", "label": "average order-to-shelf time, down from 5" },
+              { "value": "-38%", "label": "empty truck kilometres" },
+              { "value": "99.8%", "label": "on-time store deliveries" }
+            ],
+            "quote": { "text": "Shelves are fuller and our stores order less safety stock. Halvorsen planned the move so carefully that customers never noticed it.", "name": "Ingrid Solberg", "role": "Supply Chain Director, Nordvik Grocers" },
+            "action": "Read the case study",
+            "media": { "kind": "abstract", "tone": "ink", "alt": "Replenishment dashboard for Nordvik Grocers showing 212 stores served from two warehouses" }
+          },
+          "team": {
+            "eyebrow": "Leadership",
+            "title": "The people accountable for your freight",
+            "lead": "Every customer account is owned by a named director, not a ticket queue.",
+            "people": [
+              { "name": "Kari Halvorsen", "role": "Chief Executive Officer", "bio": "Second generation of the founding family. Ran the Gothenburg cross-dock before leading the group from 2019." },
+              { "name": "Anders Moen", "role": "Chief Operating Officer", "bio": "Oversees the 34 warehouses and the road network, including the move to biogas and electric trucks." },
+              { "name": "Leila Haddad", "role": "Director, Customer Solutions", "bio": "Leads the solutions engineers who design and price every new contract." },
+              { "name": "Jonas Brekke", "role": "Head of Sustainability", "bio": "Publishes the yearly emissions report and the fleet transition plan." }
+            ]
+          },
+          "contact": {
+            "eyebrow": "Request a quote",
+            "title": "Tell us what you need to move",
+            "lead": "A solutions engineer reviews every request and replies with a quote or a few questions within two working days.",
+            "details": [
+              { "icon": "phone", "label": "Prefer a call?", "value": "Add your number to the form and a solutions engineer calls you back." },
+              { "icon": "mail", "label": "Email", "value": "solutions@halvorsen.example", "href": "mailto:solutions@halvorsen.example" },
+              { "icon": "clock", "label": "Office hours", "value": "Monday to Friday, 08:00 to 17:00 CET" },
+              { "icon": "pin", "label": "Head office", "value": "Havnegata 12, 0150 Oslo, Norway" }
+            ],
+            "form": {
+              "fields": [
+                { "id": "name", "label": "Full name", "type": "text", "required": true, "autocomplete": "name", "width": "half", "error": "Enter your name so our team knows who to contact." },
+                { "id": "email", "label": "Work email", "type": "email", "required": true, "autocomplete": "email", "width": "half", "error": "Enter your work email so we can send the quote." },
+                { "id": "company", "label": "Company", "type": "text", "required": true, "autocomplete": "organization", "width": "half", "error": "Enter your company name so we can prepare the quote." },
+                { "id": "phone", "label": "Phone", "type": "tel", "autocomplete": "tel", "width": "half", "help": "Optional. Useful if we need to clarify volumes." },
+                { "id": "service", "label": "Service needed", "type": "select", "required": true, "width": "half", "options": ["Contract warehousing", "Road freight", "Temperature-controlled storage", "E-commerce fulfilment", "Customs and documentation"], "error": "Choose the service you are interested in." },
+                { "id": "volume", "label": "Monthly volume", "type": "select", "width": "half", "options": ["50 to 200 pallets", "200 to 1,000 pallets", "1,000 to 5,000 pallets", "More than 5,000 pallets"] },
+                { "id": "details", "label": "What are you shipping?", "type": "textarea", "help": "Products, origin and destination countries, and when you would like to start." }
+              ],
+              "submit": "Request a quote",
+              "saving": "Sending request",
+              "privacy": "We use your details only to prepare this quote. See our privacy notice for how long we keep them.",
+              "primary_cta": true
+            }
+          },
+          "footer": {
+            "brand": "Halvorsen Logistics",
+            "tagline": "Contract logistics for retailers, food producers and manufacturers across northern Europe.",
+            "columns": [
+              { "title": "Services", "links": ["Warehousing", "Road freight", "Cold chain", "Fulfilment", "Customs"] },
+              { "title": "Company", "links": ["About us", "Sustainability", "Investors", "Careers"] },
+              { "title": "Support", "links": ["Track a shipment", "Customer portal", "Contact", "Press"] }
+            ],
+            "legal": "Copyright 2026 Halvorsen Logistics AS. Org. no. 912 345 678.",
+            "links": ["Privacy", "Terms of carriage", "Cookies"]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -11,6 +11,12 @@ import {
 
 import { createApprovedArtifact, verifyApprovedArtifactGraph } from '../../_refs/shared/approved-artifact.mjs';
 import { resolveProductDocumentSources } from '../../_refs/shared/product-ledger.mjs';
+import { loadCatalogV2, loadContentPacks, validateDesign } from '../../_refs/design/visual-library/library.mjs';
+import { catalogDesigns, designForScreen, designTheme, renderDesignDocument, renderDesignFragment } from '../../_refs/design/visual-library/render-template.mjs';
+import { HANDOFF_PACKAGE_FILES, buildHandoffPackage, handoffPackagePaths, packageRefs, stableJson } from '../../_refs/design/visual-library/handoff-package.mjs';
+import { importTokens } from '../../_refs/design/visual-library/brand-tokens.mjs';
+import { createVisualSelection, visualScreenDigest } from '../../_refs/design/visual-library/selection.mjs';
+import { recommendDesignOptions, toComparisonScreen } from '../../_refs/design/visual-library/advisor.mjs';
 
 const root = path.resolve('.');
 const SHA_A = 'a'.repeat(40);
@@ -628,5 +634,259 @@ test('design prose preserves handoff discipline without expanding implementation
   ]) {
     assert.doesNotMatch(skill, legacyWrite);
     assert.doesNotMatch(contract, legacyWrite);
+  }
+});
+
+test('design craft loop scores previews and handoff without changing approval gates', async () => {
+  const { CRAFT_THRESHOLDS } = await import('../../_refs/shared/visual-craft.mjs');
+  const skillPath = path.join(root, 'skills/tracks/design/sdcorejs-design.md');
+  const skill = await readFile(skillPath, 'utf8');
+  const flat = skill.replace(/\s+/g, ' ');
+  const loop = flat.match(/Craft loop for previews and handoff:[^#]*/)?.[0] ?? '';
+  assert.ok(loop, 'the design skill documents the craft loop');
+  assert.match(loop, /render each screen, probe it with `collectCraftRecords`, score it with the \[visual craft rubric\]/);
+  assert.match(loop, /then fix the weakest dimension as Pass 2 of `_refs\/design\/frontend-design\.md` details/);
+  const { craft_ready_min: ready } = CRAFT_THRESHOLDS.verdict;
+  assert.equal(`${ready}/${CRAFT_THRESHOLDS.max_score}`, '14/16');
+  assert.equal(CRAFT_THRESHOLDS.max_polish_rounds, 2);
+  assert.match(loop, /self-review evidence and never approval/);
+  for (const [link, target] of [
+    ['../../../_refs/shared/review-visual-craft.md', '_refs/shared/review-visual-craft.md'],
+    ['../../../_refs/design/uiux/craft.md', '_refs/design/uiux/craft.md'],
+  ]) {
+    assert.ok(loop.includes(`](${link})`), `the loop links ${target}`);
+    assert.equal(path.resolve(path.dirname(skillPath), link), path.join(root, target));
+    await readFile(path.join(root, target), 'utf8');
+  }
+  for (const gate of [
+    'A selected preview is feedback.',
+    'Missing, stale or conflicting inputs block durable output.',
+  ]) {
+    assert.ok(skill.includes(gate), `approval gate stays verbatim: ${gate}`);
+  }
+  assert.doesNotMatch(loop, /approv(?:e|es|ed) the design|satisf(?:y|ies) (?:an|the) approval/i);
+
+  const guidePath = path.join(root, '_refs/design/frontend-design.md');
+  const guide = (await readFile(guidePath, 'utf8')).replace(/\r\n?/g, '\n');
+  const pass2 = (guide.split('\n### Pass 2 - Critique And Revise\n')[1] ?? '')
+    .replace(/^```[^\n]*\n[\s\S]*?\n```$/gm, '').split(/\n#{2,3} /)[0].replace(/\s+/g, ' ');
+  assert.ok(pass2, 'frontend-design.md keeps its Pass 2 section');
+  assert.match(pass2, /When a browser is available, render each screen, run the craft probe, score it with the \[visual craft rubric\]/);
+  assert.match(pass2, /and fix the weakest dimension/);
+  assert.ok(pass2.includes(`Stop at ${ready}/${CRAFT_THRESHOLDS.max_score}; if ${CRAFT_THRESHOLDS.max_polish_rounds} rounds do not reach it, record an accepted deviation (dimension, reason, accepted by).`));
+  assert.match(pass2, /Only the user or design owner accepts it, never the agent itself\./);
+  assert.match(pass2, /Without a browser, record the limitation\./);
+  for (const [link, target] of [
+    ['../shared/review-visual-craft.md', '_refs/shared/review-visual-craft.md'],
+    ['uiux/craft.md', '_refs/design/uiux/craft.md'],
+  ]) {
+    assert.ok(pass2.includes(`](${link})`), `Pass 2 links ${target}`);
+    assert.equal(path.resolve(path.dirname(guidePath), link), path.join(root, target));
+    await readFile(path.join(root, target), 'utf8');
+  }
+  assert.ok(guide.replace(/\s+/g, ' ').includes('Derive radius, borders and shadow from the existing system and grouping needs; do not enforce a universal radius limit.'));
+});
+
+// ---------------------------------------------------------------------------
+// Editable FE handoff package (PC-005): design.json, DTCG tokens, CSS variables,
+// preview HTML, component map and states, bound to the design handoff validator.
+// ---------------------------------------------------------------------------
+
+const designCatalog = loadCatalogV2();
+const designPacks = loadContentPacks({ catalog: designCatalog });
+const packScreen = (template) => designPacks.flatMap((p) => p.screens).find((s) => s.template === template);
+const PACKAGE_AT = { feature: 'orders', screen: 'list' };
+
+function packagedHandoff(pkg) {
+  const preview = `sha256:v1:${pkg.editable_preview_sha256}`;
+  const base = handoff();
+  return handoff({
+    editable_source: { ...base.editable_source, path: handoffPackagePaths(PACKAGE_AT)['preview.html'], artifact_hash: preview },
+    static_exports: base.static_exports.map((item) => ({ ...item, source_editable_artifact_hash: preview })),
+    package_refs: packageRefs(pkg, PACKAGE_AT),
+  });
+}
+
+test('a handoff package holds six deterministic files that round-trip into the design system', () => {
+  for (const template of ['op-approval-inbox', 'dash-sales', 'web-page-saas']) {
+    const design = designForScreen(packScreen(template), { catalog: designCatalog });
+    const pkg = buildHandoffPackage(design, { catalog: designCatalog });
+    assert.deepEqual(Object.keys(pkg.files), [...HANDOFF_PACKAGE_FILES], template);
+    const again = buildHandoffPackage(structuredClone(design), { catalog: designCatalog });
+    assert.deepEqual(again.files, pkg.files, `${template}: byte-identical for the same input`);
+    assert.deepEqual(again.sha256, pkg.sha256);
+    for (const file of HANDOFF_PACKAGE_FILES) assert.match(pkg.sha256[file], /^sha256:v1:[a-f0-9]{64}$/);
+    assert.equal(pkg.files['design.json'], stableJson(design));
+    assert.deepEqual(validateDesign(JSON.parse(pkg.files['design.json']), { catalog: designCatalog }), []);
+    assert.equal(pkg.files['preview.html'], renderDesignDocument(design, { catalog: designCatalog }));
+    const theme = designTheme(design, { catalog: designCatalog });
+    const imported = importTokens(JSON.parse(pkg.files['tokens.json']), { format: 'dtcg' });
+    assert.equal(imported.unknown.length, 0, `${template}: every DTCG token maps back`);
+    assert.equal(imported.theme.color.light.accent, theme.color.light.accent);
+    assert.match(pkg.files['tokens.css'], new RegExp(`--pp-accent:\\s*${theme.color.light.accent}`, 'i'));
+    const rows = JSON.parse(pkg.files['component-map.json']);
+    assert.ok(rows.length > 0, `${template}: component map is not empty`);
+    for (const row of rows) {
+      assert.deepEqual(Object.keys(row).sort(), ['component', 'evidence_refs', 'need', 'status']);
+      for (const ref of row.evidence_refs) assert.match(ref.revision, /^[a-f0-9]{40}$/);
+    }
+    assert.equal(pkg.target, template.startsWith('web-') ? 'nextjs' : 'angular_core_ui');
+    const states = JSON.parse(pkg.files['states.json']);
+    assert.deepEqual(states.selected, design.state);
+    const declared = designCatalog.templates.find((t) => t.id === template).states;
+    assert.deepEqual([...states.base_states, ...states.modifiers].sort(), [...declared].sort(), `${template}: states.json lists exactly the declared states`);
+    assert.ok(states.base_states.includes('data'));
+  }
+});
+
+test('editing a design changes its preview and hashes, and the handoff validator still accepts it', () => {
+  const design = designForScreen(packScreen('op-approval-inbox'), { catalog: designCatalog });
+  const pkg = buildHandoffPackage(design, { catalog: designCatalog });
+  const accepted = validateDesignHandoff(packagedHandoff(pkg));
+  assert.deepEqual(accepted.errors.filter((e) => /PACKAGE|EDITABLE/.test(e.code)), []);
+  const edited = structuredClone(design);
+  edited.overrides.tokens = { 'color.light.accent': '#0b5394' };
+  const changed = buildHandoffPackage(edited, { catalog: designCatalog });
+  assert.notEqual(changed.editable_preview_sha256, pkg.editable_preview_sha256);
+  assert.notEqual(changed.sha256['design.json'], pkg.sha256['design.json']);
+  assert.notEqual(changed.files['tokens.json'], pkg.files['tokens.json']);
+  assert.deepEqual(validateDesignHandoff(packagedHandoff(changed)).errors.filter((e) => /PACKAGE|EDITABLE/.test(e.code)), []);
+});
+
+test('package refs fail closed on missing, duplicate, mixed, misplaced or unhashed files', () => {
+  const pkg = buildHandoffPackage(designForScreen(packScreen('dash-sales'), { catalog: designCatalog }), { catalog: designCatalog });
+  const codes = (mutate) => {
+    const input = packagedHandoff(pkg);
+    mutate(input.package_refs, input);
+    return validateDesignHandoff(input).errors.map((e) => e.code);
+  };
+  assert.ok(codes((refs) => refs.pop()).includes('INVALID_PACKAGE_REFS'));
+  assert.ok(codes((refs) => { refs[1] = { ...refs[0] }; }).includes('DUPLICATE_PACKAGE_FILE'));
+  assert.ok(codes((refs) => { refs[0] = { ...refs[0], path: refs[0].path.replace('/orders/list/', '/orders/detail/') }; }).includes('MIXED_PACKAGE_SCREENS'));
+  assert.ok(codes((refs) => { refs[0] = { ...refs[0], path: '.sdcorejs/design/packages/orders/design.json' }; }).includes('INVALID_PACKAGE_REF_PATH'));
+  assert.ok(codes((refs) => { refs[0] = { ...refs[0], sha256: 'abc' }; }).includes('INVALID_PACKAGE_REF_HASH'));
+  assert.ok(codes((refs) => { refs[0] = { ...refs[0], extra: true }; }).includes('INVALID_PACKAGE_REF'));
+  assert.ok(codes((refs, input) => { input.package_refs = 'design.json'; }).includes('INVALID_PACKAGE_REFS'));
+  assert.deepEqual(validateDesignHandoff(handoff()).errors.filter((e) => /PACKAGE/.test(e.code)), [], 'package_refs stay optional');
+  assert.throws(() => handoffPackagePaths({ feature: 'Orders', screen: 'list' }), TypeError);
+  assert.throws(() => buildHandoffPackage({ ...designForScreen(packScreen('dash-sales'), { catalog: designCatalog }), library_revision: 'stale' }, { catalog: designCatalog }), TypeError);
+  assert.throws(() => buildHandoffPackage(designForScreen(packScreen('dash-sales'), { catalog: designCatalog }), { catalog: designCatalog, target: 'vue' }), /Unknown component target/);
+});
+
+test('a design selection binds the handoff to the exact selected preview bytes', () => {
+  const screen = toComparisonScreen(recommendDesignOptions({ profile: 'ops', jobs: ['approve-requests'], domain: 'erp' }, { catalog: designCatalog, packs: designPacks }));
+  const response = { screen_id: screen.screen_id, screen_digest: visualScreenDigest(screen), selected_option_ids: ['option-1'], feedback: '' };
+  const result = createVisualSelection({ screen, response });
+  const pkg = buildHandoffPackage(screen.options[0].preview.design, { catalog: designCatalog });
+  const bound = validateDesignHandoff({ ...packagedHandoff(pkg), visual_selection: { screen, response, result } });
+  assert.deepEqual(bound.errors.filter((e) => /VISUAL_SELECTION/.test(e.code)), []);
+  const other = buildHandoffPackage(screen.options[1].preview.design, { catalog: designCatalog });
+  const mismatch = validateDesignHandoff({ ...packagedHandoff(other), visual_selection: { screen, response, result } });
+  assert.ok(mismatch.errors.some((e) => e.code === 'VISUAL_SELECTION_SOURCE_MISMATCH'));
+  const check = (refs) => validateDesignHandoff({ ...packagedHandoff(pkg), package_refs: refs, visual_selection: { screen, response, result } }).errors;
+  assert.deepEqual(check(packageRefs(pkg, PACKAGE_AT)), []);
+  const alternate = buildHandoffPackage(screen.options[0].preview.design, { target: 'nextjs' });
+  assert.deepEqual(check(packageRefs(alternate, PACKAGE_AT).reverse()), []);
+  assert.ok(check(packageRefs(other, PACKAGE_AT)).some(e => e.code === 'PACKAGE_SELECTION_MISMATCH'));
+  for (const file of Object.keys(pkg.sha256).filter(f => f !== 'preview.html')) {
+    const refs = packageRefs(pkg, PACKAGE_AT);
+    refs.find(ref => ref.path.endsWith('/' + file)).sha256 = HASH_A;
+    assert.ok(check(refs).some(e => e.code === 'PACKAGE_SELECTION_MISMATCH'), file);
+  }
+  const swapped = { ...packagedHandoff(pkg), package_refs: packageRefs(other, PACKAGE_AT) };
+  assert.ok(validateDesignHandoff(swapped).errors.some(e => e.code === 'PACKAGE_SOURCE_MISMATCH'));
+  const misplaced = packageRefs(pkg, { ...PACKAGE_AT, screen: 'detail' });
+  assert.ok(check(misplaced).some(e => e.code === 'PACKAGE_SOURCE_MISMATCH'));
+  assert.ok(validateDesignHandoff({ ...packagedHandoff(pkg), package_refs: misplaced }).errors.some(e => e.code === 'PACKAGE_SOURCE_MISMATCH'));
+});
+
+test('a handoff maps legacy layouts and charts, and states.json carries copy, behaviour and restricted actions', () => {
+  // No pack screen uses a legacy template any more; an inline screen keeps the legacy mapping covered.
+  const legacyScreen = { id: 'legacy-list', pack: 'pack-crm', template: 'op-list', variant: 'standard', content: { pattern: {} } };
+  const legacy = buildHandoffPackage(designForScreen(legacyScreen, { catalog: designCatalog }), { catalog: designCatalog });
+  const legacyRows = JSON.parse(legacy.files['component-map.json']);
+  assert.ok(legacyRows.some((r) => r.status === 'candidate' && /sd-table/.test(r.component)), 'a legacy list maps to its nearest table evidence');
+  assert.equal(legacyRows.at(-1).status, 'unknown', 'the legacy layout itself stays to be confirmed');
+  assert.deepEqual(validateDesignHandoff(packagedHandoff(legacy)).errors ?? [], []);
+  const dash = designForScreen(packScreen('dash-executive'), { catalog: designCatalog });
+  const dashRows = JSON.parse(buildHandoffPackage(dash, { catalog: designCatalog }).files['component-map.json']);
+  const charts = Object.entries(dash.content.regions).filter(([, slots]) => slots?.chart);
+  assert.ok(charts.length > 0);
+  for (const [region, { chart }] of charts) {
+    assert.ok(dashRows.some((r) => r.status === 'new' && r.need === `${chart.type} chart in ${region}: ${chart.title}`), `${region}: chart row`);
+  }
+  const ops = buildHandoffPackage(designForScreen(packScreen('op-approval-inbox'), { catalog: designCatalog }), { catalog: designCatalog });
+  const states = JSON.parse(ops.files['states.json']);
+  for (const s of states.base_states.filter((b) => b !== 'data')) {
+    assert.ok(states.copy[s] && (states.copy[s].title || states.copy[s].text), `${s}: copy`);
+  }
+  if (states.copy.error) assert.ok(states.copy.error.action, 'an error offers its recovery');
+  assert.match(states.behaviour['permission-denied'], /hidden/);
+  assert.ok(Array.isArray(states.restricted_actions));
+});
+
+test('states.json describes only declared states and tells the FE what a form shows after submit', () => {
+  const web = buildHandoffPackage(designForScreen(packScreen('web-page-lead-gen'), { catalog: designCatalog }), { catalog: designCatalog });
+  const webStates = JSON.parse(web.files['states.json']);
+  assert.ok(webStates.modifiers.includes('saving'));
+  assert.equal(webStates.form_outcomes.status, 'to-design');
+  assert.match(webStates.form_outcomes.submitted, /next step/);
+  assert.match(webStates.form_outcomes['submit-error'], /Keep the entered values/);
+  assert.ok(!('loading' in webStates.behaviour) && !('permission-denied' in webStates.behaviour), 'no ops toolbar rules on a page without those states');
+  assert.ok('saving' in webStates.behaviour && 'validation' in webStates.behaviour);
+  assert.deepEqual(validateDesignHandoff(packagedHandoff(web)).errors ?? [], []);
+  const ops = JSON.parse(buildHandoffPackage(designForScreen(packScreen('op-audit-log'), { catalog: designCatalog }), { catalog: designCatalog }).files['states.json']);
+  assert.ok(!ops.modifiers.includes('saving'));
+  assert.ok('loading' in ops.behaviour && 'permission-denied' in ops.behaviour && 'other' in ops.behaviour);
+  assert.ok(!('form_outcomes' in ops), 'no submit outcome where no form saves');
+});
+
+test('states.json lists destructive actions with their pattern, drawn confirm step and consequence', () => {
+  const byId = (id) => designPacks.flatMap((p) => p.screens).find((s) => s.id === id);
+  const states = (id) => JSON.parse(buildHandoffPackage(designForScreen(byId(id), { catalog: designCatalog }), { catalog: designCatalog }).files['states.json']);
+  const role = states('erp-approver-role').destructive_actions;
+  const discard = role.find((a) => a.label === 'Discard my changes');
+  assert.equal(discard.pattern, 'confirm');
+  assert.equal(discard.confirm_step, 'drawn', 'an inline confirm panel is drawn');
+  assert.match(discard.consequence, /lost/);
+  const remove = role.find((a) => a.label === 'Remove');
+  assert.equal(remove.confirm_step, 'to-design', 'a row trigger whose confirm the preview does not draw is left to design');
+  assert.ok(remove.count >= 2, 'repeated row triggers collapse into one counted entry');
+  const archive = states('crm-notifications').destructive_actions;
+  assert.deepEqual(archive.map((a) => [a.label, a.pattern, a.confirm_step]), [['Archive', 'undo', 'not-applicable']]);
+  assert.match(archive[0].consequence, /restore/);
+  assert.deepEqual(states('crm-accounts').destructive_actions, [], 'a screen without destructive triggers lists none');
+});
+
+test('artifact context requires all five package files and their matching editable HTML', () => {
+  const pkg = buildHandoffPackage(designForScreen(packScreen('dash-sales')));
+  const refs = packageRefs(pkg, PACKAGE_AT);
+  const input = { feature: 'orders', change_ref: 'orders-1', editable_sources: [handoffPackagePaths(PACKAGE_AT)['preview.html']] };
+  const paths = (options) => buildDesignArtifactContext(options).required_with_change.map(x => x.path);
+  const original = paths(input);
+  assert.deepEqual(paths({ ...input, package_refs: refs }).sort(), [...original, ...refs.map(x => x.path)].sort());
+  for (const path of Object.values(handoffPackagePaths(PACKAGE_AT))) assert.ok(paths({ ...input, package_refs: refs }).includes(path));
+  for (const omitted of refs) assert.throws(() => paths({ ...input, package_refs: refs.filter(x => x !== omitted) }), /PACKAGE/);
+  for (const bad of [[refs[0], ...refs.slice(0, -1)], [{ ...refs[0], sha256: 'bad' }, ...refs.slice(1)], null, [null], []]) {
+    assert.throws(() => paths({ ...input, package_refs: bad }), /PACKAGE/);
+  }
+  assert.throws(() => paths({ ...input, package_refs: refs, editable_sources: [] }), /PACKAGE/);
+  assert.throws(() => paths({ ...input, package_refs: refs, feature: 'products' }), /PACKAGE/);
+});
+
+test('confirmation and undo descriptions survive colliding action labels in the preview and FE package', () => {
+  for (const labels of [['\u524a\u9664', '\u53d6\u6d88'], ['A-B', 'A B']]) {
+    for (const mode of ['confirm', 'undo']) {
+      const design = catalogDesigns({ catalog: designCatalog }).find(x => x.template.id === 'op-work-queue').design;
+      const messages = ['Delete one record', 'Cancel the transfer'];
+      design.content.regions.header.actions = labels.map((label, i) => ({
+        label, kind: 'danger', ...(mode === 'confirm' ? { confirm: { text: messages[i], action: 'Proceed' } } : { undo: messages[i] }),
+      }));
+      const { html } = renderDesignFragment(design, { scope: 'check', catalog: designCatalog });
+      const ids = [...html.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
+      assert.equal(new Set(ids).size, ids.length);
+      const actions = JSON.parse(buildHandoffPackage(design).files['states.json']).destructive_actions;
+      assert.deepEqual(actions.filter(a => labels.includes(a.label)).map(a => a.consequence), messages);
+    }
   }
 });

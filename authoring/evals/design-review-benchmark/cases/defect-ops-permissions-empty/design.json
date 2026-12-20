@@ -1,0 +1,312 @@
+{
+  "schema_version": 1,
+  "kind": "sdcorejs-design",
+  "template": {
+    "id": "op-permissions",
+    "variant": "matrix"
+  },
+  "theme": {
+    "id": "enterprise"
+  },
+  "mode": "light",
+  "switch_themes": [],
+  "overrides": {
+    "tokens": {}
+  },
+  "content": {
+    "regions": {
+      "appbar": {
+        "brand": "Fernhill",
+        "workspace": "People operations",
+        "search_scope": "Search people, tasks and policies",
+        "alerts": "2",
+        "user": "Grace Adeyemi",
+        "role": "HR business partner"
+      },
+      "nav": {
+        "title": "People operations",
+        "items": [
+          {
+            "label": "People",
+            "icon": "people"
+          },
+          {
+            "label": "Onboarding",
+            "icon": "workflow"
+          },
+          {
+            "label": "Tasks",
+            "icon": "tasks",
+            "count": "9"
+          },
+          {
+            "label": "Leave calendar",
+            "icon": "calendar"
+          },
+          {
+            "label": "Roles and access",
+            "icon": "shield",
+            "active": true
+          },
+          {
+            "label": "Reports",
+            "icon": "reports"
+          }
+        ],
+        "secondary": [
+          {
+            "label": "Settings",
+            "icon": "settings"
+          }
+        ]
+      },
+      "header": {
+        "breadcrumb": [
+          "People operations",
+          "Roles and access"
+        ],
+        "title": "HR roles and access",
+        "context": "5 roles \u00b7 3 permission areas",
+        "actions": [
+          {
+            "label": "New role",
+            "kind": "primary",
+            "restricted": true
+          }
+        ],
+        "updated": "Last synced 11:50, 25 minutes ago."
+      },
+      "filters": {
+        "search": {},
+        "filters": [
+          {
+            "label": "All areas",
+            "active": true
+          },
+          {
+            "label": "Employee records"
+          },
+          {
+            "label": "Pay"
+          },
+          {
+            "label": "Leave"
+          }
+        ]
+      },
+      "matrix": {
+        "title": "Permissions by role",
+        "roles": [
+          {
+            "name": "HR admin",
+            "meta": "2 people"
+          },
+          {
+            "name": "HR business partner",
+            "meta": "4 people"
+          },
+          {
+            "name": "People manager",
+            "meta": "31 people"
+          },
+          {
+            "name": "Payroll specialist",
+            "meta": "2 people"
+          },
+          {
+            "name": "Employee",
+            "meta": "412 people"
+          },
+          {
+            "name": "Recruiter",
+            "meta": "6 people"
+          },
+          {
+            "name": "Benefits administrator",
+            "meta": "1 person"
+          },
+          {
+            "name": "Internal auditor",
+            "meta": "2 people"
+          }
+        ],
+        "groups": [
+          {
+            "name": "Employee records",
+            "permissions": [
+              {
+                "name": "View employee profiles",
+                "cells": [
+                  true,
+                  true,
+                  "Own team",
+                  true,
+                  "Own profile",
+                  true,
+                  false,
+                  true
+                ]
+              },
+              {
+                "name": "Edit employee profiles",
+                "cells": [
+                  true,
+                  true,
+                  false,
+                  false,
+                  false,
+                  false,
+                  false,
+                  false
+                ]
+              },
+              {
+                "name": "View emergency contacts",
+                "cells": [
+                  true,
+                  true,
+                  "Own team",
+                  false,
+                  "Own profile",
+                  false,
+                  true,
+                  false
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Pay",
+            "permissions": [
+              {
+                "name": "View salary data",
+                "cells": [
+                  true,
+                  false,
+                  false,
+                  true,
+                  "Own pay",
+                  false,
+                  true,
+                  true
+                ]
+              },
+              {
+                "name": "Export pay reports",
+                "description": "Includes salary columns",
+                "cells": [
+                  true,
+                  true,
+                  false,
+                  true,
+                  false,
+                  false,
+                  false,
+                  true
+                ],
+                "changed": [
+                  1
+                ],
+                "error": "HR business partner needs View salary data to export pay reports."
+              },
+              {
+                "name": "Run payroll",
+                "cells": [
+                  false,
+                  false,
+                  false,
+                  true,
+                  false,
+                  false,
+                  false,
+                  false
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Leave",
+            "permissions": [
+              {
+                "name": "Approve leave",
+                "cells": [
+                  true,
+                  true,
+                  "Own team",
+                  false,
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                "changed": [
+                  2
+                ]
+              },
+              {
+                "name": "View leave calendar",
+                "cells": [
+                  true,
+                  true,
+                  "Own team",
+                  false,
+                  "Own team",
+                  false,
+                  true,
+                  true
+                ]
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "label": "Discard",
+            "kind": "danger",
+            "confirm": {
+              "text": "Your 2 unsaved changes are lost. Saved permissions stay as they are.",
+              "action": "Discard 2 changes",
+              "cancel": "Keep editing"
+            }
+          },
+          {
+            "label": "Save changes",
+            "kind": "primary"
+          }
+        ],
+        "saving": "Saving permissions\u2026",
+        "read_only_note": "View only. Ask an HR admin to change role permissions.",
+        "conflict": {
+          "message": "Ingrid Holm saved changes to People manager at 11:48.",
+          "fields": [
+            {
+              "label": "People manager: Approve leave",
+              "yours": "Own team",
+              "current": "Own team and delegated teams"
+            }
+          ],
+          "actions": [
+            {
+              "label": "Load their version",
+              "kind": "primary"
+            },
+            {
+              "label": "Keep my changes",
+              "kind": "secondary"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "state": {
+    "base": "data",
+    "modifiers": []
+  },
+  "viewport": "desktop",
+  "locale": "en",
+  "labels": {
+    "state_permission_denied": "Role permissions are managed by HR admins. Ask an HR admin for access."
+  },
+  "library_revision": "current"
+}

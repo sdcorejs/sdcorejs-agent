@@ -31,7 +31,7 @@
   .site-nav, .repo-link, .brand span, .search-label, .search-trigger kbd { display: none; }
   .search-icon { display: block; }
   .top-actions { margin-left: auto; gap: 6px; }
-  .brand { font-size: 14px; gap: 5px; }
+  .brand { font-size: 14px; gap: 5px; white-space: normal; line-height: 1.2; }
   .brand img { width: 25px; height: 25px; }
   .search-trigger { min-height: 40px; min-width: 40px; justify-content: center; padding: 5px; }
   .mobile-nav { display: block; }

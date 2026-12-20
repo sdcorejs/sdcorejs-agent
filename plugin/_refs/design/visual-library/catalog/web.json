@@ -1,0 +1,1495 @@
+{
+  "schema_version": 1,
+  "kind": "catalog-fragment",
+  "profile": "web",
+  "labels": {
+    "web_menu": "Menu",
+    "web_nav_primary": "Main",
+    "web_nav_footer": "Footer",
+    "web_required": "Required",
+    "web_select_prompt": "Choose one",
+    "web_error_summary": "Check the highlighted fields before sending.",
+    "web_saving_status": "Sending your details. Keep this page open.",
+    "web_rating": "{rating} ({count} reviews)",
+    "web_price_was": "Was {price}",
+    "web_invalid": "Not shown:",
+    "empty": "Nothing here yet",
+    "error": "This section did not load",
+    "state_loading": "Loading this page.",
+    "state_empty": "There is nothing to show here yet. Check back soon, or browse the full range in the meantime.",
+    "state_empty_action": "Browse the full range",
+    "state_error": "Something went wrong on our side. Try again in a moment."
+  },
+  "templates": [
+    {
+      "id": "web-page-saas",
+      "kind": "template",
+      "name": "SaaS landing page",
+      "profile": "web",
+      "surfaces": [
+        "public-website",
+        "landing-page"
+      ],
+      "jobs": [
+        "convert-visitors",
+        "promote-product",
+        "compare-plans",
+        "find-answers"
+      ],
+      "domains": [
+        "generic",
+        "sales",
+        "crm",
+        "erp"
+      ],
+      "data_shapes": [
+        "content",
+        "plans",
+        "testimonials"
+      ],
+      "style_tags": [
+        "saas",
+        "conversion"
+      ],
+      "layout_family": "web-long",
+      "variants": [
+        {
+          "id": "product-led",
+          "name": "Product-led trial",
+          "regions": [
+            {
+              "id": "appbar",
+              "block": "blk-web-site-header"
+            },
+            {
+              "id": "header",
+              "block": "blk-web-hero"
+            },
+            {
+              "id": "logos",
+              "block": "blk-web-logo-strip",
+              "persistent": true
+            },
+            {
+              "id": "features",
+              "block": "blk-web-features",
+              "persistent": true
+            },
+            {
+              "id": "spotlight",
+              "block": "blk-web-spotlight",
+              "persistent": true
+            },
+            {
+              "id": "stats",
+              "block": "blk-web-stats",
+              "persistent": true
+            },
+            {
+              "id": "testimonials",
+              "block": "blk-web-testimonials",
+              "persistent": true
+            },
+            {
+              "id": "pricing",
+              "block": "blk-web-pricing",
+              "persistent": true
+            },
+            {
+              "id": "faq",
+              "block": "blk-web-faq",
+              "persistent": true
+            },
+            {
+              "id": "cta",
+              "block": "blk-web-cta-band",
+              "persistent": true
+            },
+            {
+              "id": "footer",
+              "block": "blk-web-footer"
+            }
+          ]
+        },
+        {
+          "id": "sales-led",
+          "name": "Sales-led demo",
+          "regions": [
+            {
+              "id": "appbar",
+              "block": "blk-web-site-header"
+            },
+            {
+              "id": "header",
+              "block": "blk-web-hero"
+            },
+            {
+              "id": "logos",
+              "block": "blk-web-logo-strip",
+              "persistent": true
+            },
+            {
+              "id": "steps",
+              "block": "blk-web-steps",
+              "persistent": true
+            },
+            {
+              "id": "case",
+              "block": "blk-web-case-study",
+              "persistent": true
+            },
+            {
+              "id": "compare",
+              "block": "blk-web-comparison",
+              "persistent": true
+            },
+            {
+              "id": "faq",
+              "block": "blk-web-faq",
+              "persistent": true
+            },
+            {
+              "id": "cta",
+              "block": "blk-web-cta-band",
+              "persistent": true
+            },
+            {
+              "id": "footer",
+              "block": "blk-web-footer"
+            }
+          ]
+        }
+      ],
+      "states": [
+        "data"
+      ],
+      "source_refs": [
+        "uipro-landing",
+        "uipro-styles",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "web-page-product",
+      "kind": "template",
+      "name": "Product launch page",
+      "profile": "web",
+      "surfaces": [
+        "public-website",
+        "landing-page"
+      ],
+      "jobs": [
+        "promote-product",
+        "sell-products",
+        "convert-visitors",
+        "find-answers"
+      ],
+      "domains": [
+        "generic",
+        "sales"
+      ],
+      "data_shapes": [
+        "content",
+        "specifications",
+        "testimonials"
+      ],
+      "style_tags": [
+        "product",
+        "launch"
+      ],
+      "layout_family": "web-long",
+      "variants": [
+        {
+          "id": "launch",
+          "name": "Launch story",
+          "regions": [
+            {
+              "id": "appbar",
+              "block": "blk-web-site-header"
+            },
+            {
+              "id": "header",
+              "block": "blk-web-hero"
+            },
+            {
+              "id": "logos",
+              "block": "blk-web-logo-strip",
+              "persistent": true
+            },
+            {
+              "id": "features",
+              "block": "blk-web-features",
+              "persistent": true
+            },
+            {
+              "id": "spotlight",
+              "block": "blk-web-spotlight",
+              "persistent": true
+            },
+            {
+              "id": "stats",
+              "block": "blk-web-stats",
+              "persistent": true
+            },
+            {
+              "id": "testimonials",
+              "block": "blk-web-testimonials",
+              "persistent": true
+            },
+            {
+              "id": "faq",
+              "block": "blk-web-faq",
+              "persistent": true
+            },
+            {
+              "id": "cta",
+              "block": "blk-web-cta-band",
+              "persistent": true
+            },
+            {
+              "id": "footer",
+              "block": "blk-web-footer"
+            }
+          ]
+        }
+      ],
+      "states": [
+        "data"
+      ],
+      "source_refs": [
+        "uipro-landing",
+        "uipro-styles",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "web-page-corporate",
+      "kind": "template",
+      "name": "Corporate home page",
+      "profile": "web",
+      "surfaces": [
+        "public-website"
+      ],
+      "jobs": [
+        "promote-service",
+        "contact-team",
+        "present-work"
+      ],
+      "domains": [
+        "generic",
+        "inventory",
+        "erp"
+      ],
+      "data_shapes": [
+        "content",
+        "figures",
+        "form-content"
+      ],
+      "style_tags": [
+        "corporate",
+        "trust"
+      ],
+      "layout_family": "web-long",
+      "variants": [
+        {
+          "id": "overview",
+          "name": "Company overview",
+          "regions": [
+            {
+              "id": "appbar",
+              "block": "blk-web-site-header"
+            },
+            {
+              "id": "header",
+              "block": "blk-web-hero"
+            },
+            {
+              "id": "logos",
+              "block": "blk-web-logo-strip",
+              "persistent": true
+            },
+            {
+              "id": "features",
+              "block": "blk-web-features",
+              "persistent": true
+            },
+            {
+              "id": "stats",
+              "block": "blk-web-stats",
+              "persistent": true
+            },
+            {
+              "id": "case",
+              "block": "blk-web-case-study",
+              "persistent": true
+            },
+            {
+              "id": "team",
+              "block": "blk-web-team",
+              "persistent": true
+            },
+            {
+              "id": "contact",
+              "block": "blk-web-contact-form",
+              "persistent": true
+            },
+            {
+              "id": "footer",
+              "block": "blk-web-footer"
+            }
+          ]
+        }
+      ],
+      "states": [
+        "data",
+        "validation",
+        "saving"
+      ],
+      "source_refs": [
+        "uipro-landing",
+        "astryx-contact-form",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "web-page-agency",
+      "kind": "template",
+      "name": "Agency studio page",
+      "profile": "web",
+      "surfaces": [
+        "public-website"
+      ],
+      "jobs": [
+        "show-work",
+        "promote-service",
+        "contact-team"
+      ],
+      "domains": [
+        "generic"
+      ],
+      "data_shapes": [
+        "content",
+        "projects",
+        "form-content"
+      ],
+      "style_tags": [
+        "agency",
+        "portfolio"
+      ],
+      "layout_family": "web-long",
+      "variants": [
+        {
+          "id": "studio",
+          "name": "Studio and selected work",
+          "regions": [
+            {
+              "id": "appbar",
+              "block": "blk-web-site-header"
+            },
+            {
+              "id": "header",
+              "block": "blk-web-hero"
+            },
+            {
+              "id": "logos",
+              "block": "blk-web-logo-strip",
+              "persistent": true
+            },
+            {
+              "id": "work",
+              "block": "blk-web-portfolio-grid",
+              "persistent": true
+            },
+            {
+              "id": "steps",
+              "block": "blk-web-steps",
+              "persistent": true
+            },
+            {
+              "id": "testimonials",
+              "block": "blk-web-testimonials",
+              "persistent": true
+            },
+            {
+              "id": "team",
+              "block": "blk-web-team",
+              "persistent": true
+            },
+            {
+              "id": "contact",
+              "block": "blk-web-contact-form",
+              "persistent": true
+            },
+            {
+              "id": "footer",
+              "block": "blk-web-footer"
+            }
+          ]
+        }
+      ],
+      "states": [
+        "data",
+        "validation",
+        "saving"
+      ],
+      "source_refs": [
+        "uipro-landing",
+        "astryx-product-gallery",
+        "astryx-contact-form",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "web-page-service",
+      "kind": "template",
+      "name": "Service business page",
+      "profile": "web",
+      "surfaces": [
+        "public-website",
+        "landing-page"
+      ],
+      "jobs": [
+        "promote-service",
+        "capture-leads",
+        "compare-plans",
+        "find-answers"
+      ],
+      "domains": [
+        "generic",
+        "sales"
+      ],
+      "data_shapes": [
+        "content",
+        "plans",
+        "question-answer"
+      ],
+      "style_tags": [
+        "service",
+        "local"
+      ],
+      "layout_family": "web-long",
+      "variants": [
+        {
+          "id": "standard",
+          "name": "Services and packages",
+          "regions": [
+            {
+              "id": "appbar",
+              "block": "blk-web-site-header"
+            },
+            {
+              "id": "header",
+              "block": "blk-web-hero"
+            },
+            {
+              "id": "features",
+              "block": "blk-web-features",
+              "persistent": true
+            },
+            {
+              "id": "steps",
+              "block": "blk-web-steps",
+              "persistent": true
+            },
+            {
+              "id": "stats",
+              "block": "blk-web-stats",
+              "persistent": true
+            },
+            {
+              "id": "testimonials",
+              "block": "blk-web-testimonials",
+              "persistent": true
+            },
+            {
+              "id": "pricing",
+              "block": "blk-web-pricing",
+              "persistent": true
+            },
+            {
+              "id": "faq",
+              "block": "blk-web-faq",
+              "persistent": true
+            },
+            {
+              "id": "cta",
+              "block": "blk-web-cta-band",
+              "persistent": true
+            },
+            {
+              "id": "footer",
+              "block": "blk-web-footer"
+            }
+          ]
+        }
+      ],
+      "states": [
+        "data"
+      ],
+      "source_refs": [
+        "uipro-landing",
+        "uipro-landing-expanded",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "web-page-ecommerce",
+      "kind": "template",
+      "name": "Store collection page",
+      "profile": "web",
+      "surfaces": [
+        "public-website"
+      ],
+      "jobs": [
+        "sell-products",
+        "convert-visitors",
+        "browse-catalog"
+      ],
+      "domains": [
+        "sales",
+        "inventory",
+        "generic"
+      ],
+      "data_shapes": [
+        "products",
+        "content",
+        "question-answer"
+      ],
+      "style_tags": [
+        "commerce",
+        "catalog"
+      ],
+      "layout_family": "web-catalog",
+      "variants": [
+        {
+          "id": "collection",
+          "name": "Collection with bestsellers",
+          "regions": [
+            {
+              "id": "appbar",
+              "block": "blk-web-site-header"
+            },
+            {
+              "id": "header",
+              "block": "blk-web-hero"
+            },
+            {
+              "id": "products",
+              "block": "blk-web-product-grid"
+            },
+            {
+              "id": "features",
+              "block": "blk-web-features",
+              "persistent": true
+            },
+            {
+              "id": "testimonials",
+              "block": "blk-web-testimonials",
+              "persistent": true
+            },
+            {
+              "id": "faq",
+              "block": "blk-web-faq",
+              "persistent": true
+            },
+            {
+              "id": "cta",
+              "block": "blk-web-cta-band",
+              "persistent": true
+            },
+            {
+              "id": "footer",
+              "block": "blk-web-footer"
+            }
+          ]
+        }
+      ],
+      "states": [
+        "data",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "source_refs": [
+        "astryx-product-gallery",
+        "uipro-landing-expanded",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "web-page-portfolio",
+      "kind": "template",
+      "name": "Personal portfolio",
+      "profile": "web",
+      "surfaces": [
+        "public-website"
+      ],
+      "jobs": [
+        "show-work",
+        "present-work",
+        "contact-team"
+      ],
+      "domains": [
+        "generic"
+      ],
+      "data_shapes": [
+        "projects",
+        "content"
+      ],
+      "style_tags": [
+        "portfolio",
+        "editorial"
+      ],
+      "layout_family": "web-catalog",
+      "variants": [
+        {
+          "id": "selected-work",
+          "name": "Selected work",
+          "regions": [
+            {
+              "id": "appbar",
+              "block": "blk-web-site-header"
+            },
+            {
+              "id": "header",
+              "block": "blk-web-hero"
+            },
+            {
+              "id": "work",
+              "block": "blk-web-portfolio-grid",
+              "persistent": true
+            },
+            {
+              "id": "case",
+              "block": "blk-web-case-study",
+              "persistent": true
+            },
+            {
+              "id": "testimonials",
+              "block": "blk-web-testimonials",
+              "persistent": true
+            },
+            {
+              "id": "cta",
+              "block": "blk-web-cta-band",
+              "persistent": true
+            },
+            {
+              "id": "footer",
+              "block": "blk-web-footer"
+            }
+          ]
+        }
+      ],
+      "states": [
+        "data"
+      ],
+      "source_refs": [
+        "astryx-product-gallery",
+        "uipro-landing",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "web-page-campaign",
+      "kind": "template",
+      "name": "Campaign or event landing",
+      "profile": "web",
+      "surfaces": [
+        "landing-page"
+      ],
+      "jobs": [
+        "convert-visitors",
+        "promote-product",
+        "compare-plans",
+        "find-answers"
+      ],
+      "domains": [
+        "generic",
+        "sales"
+      ],
+      "data_shapes": [
+        "content",
+        "plans",
+        "question-answer"
+      ],
+      "style_tags": [
+        "campaign",
+        "event"
+      ],
+      "layout_family": "web-short",
+      "variants": [
+        {
+          "id": "event",
+          "name": "Event registration",
+          "regions": [
+            {
+              "id": "appbar",
+              "block": "blk-web-site-header"
+            },
+            {
+              "id": "header",
+              "block": "blk-web-hero"
+            },
+            {
+              "id": "stats",
+              "block": "blk-web-stats",
+              "persistent": true
+            },
+            {
+              "id": "features",
+              "block": "blk-web-features",
+              "persistent": true
+            },
+            {
+              "id": "testimonials",
+              "block": "blk-web-testimonials",
+              "persistent": true
+            },
+            {
+              "id": "pricing",
+              "block": "blk-web-pricing",
+              "persistent": true
+            },
+            {
+              "id": "faq",
+              "block": "blk-web-faq",
+              "persistent": true
+            },
+            {
+              "id": "cta",
+              "block": "blk-web-cta-band",
+              "persistent": true
+            },
+            {
+              "id": "footer",
+              "block": "blk-web-footer"
+            }
+          ]
+        }
+      ],
+      "states": [
+        "data"
+      ],
+      "source_refs": [
+        "uipro-landing",
+        "uipro-styles",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "web-page-lead-gen",
+      "kind": "template",
+      "name": "Lead generation page",
+      "profile": "web",
+      "surfaces": [
+        "landing-page"
+      ],
+      "jobs": [
+        "capture-leads",
+        "convert-visitors",
+        "contact-team",
+        "find-answers"
+      ],
+      "domains": [
+        "sales",
+        "crm",
+        "generic"
+      ],
+      "data_shapes": [
+        "form-content",
+        "content",
+        "question-answer"
+      ],
+      "style_tags": [
+        "lead-gen",
+        "conversion"
+      ],
+      "layout_family": "web-form",
+      "variants": [
+        {
+          "id": "form-first",
+          "name": "Offer with lead form",
+          "regions": [
+            {
+              "id": "appbar",
+              "block": "blk-web-site-header"
+            },
+            {
+              "id": "header",
+              "block": "blk-web-hero"
+            },
+            {
+              "id": "contact",
+              "block": "blk-web-contact-form",
+              "persistent": true
+            },
+            {
+              "id": "logos",
+              "block": "blk-web-logo-strip",
+              "persistent": true
+            },
+            {
+              "id": "steps",
+              "block": "blk-web-steps",
+              "persistent": true
+            },
+            {
+              "id": "stats",
+              "block": "blk-web-stats",
+              "persistent": true
+            },
+            {
+              "id": "testimonials",
+              "block": "blk-web-testimonials",
+              "persistent": true
+            },
+            {
+              "id": "faq",
+              "block": "blk-web-faq",
+              "persistent": true
+            },
+            {
+              "id": "footer",
+              "block": "blk-web-footer"
+            }
+          ]
+        }
+      ],
+      "states": [
+        "data",
+        "validation",
+        "saving"
+      ],
+      "source_refs": [
+        "astryx-contact-form",
+        "uipro-landing-expanded",
+        "sdcorejs-agent-in-house"
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "blk-web-site-header",
+      "kind": "block",
+      "name": "Site header and navigation",
+      "profile": "web",
+      "slots": {
+        "brand": "text",
+        "links": "list",
+        "sign_in": "text",
+        "action": "text",
+        "action_href": "text"
+      },
+      "modifiers": [],
+      "component_refs": {
+        "angular_core_ui": [],
+        "nextjs": [
+          {
+            "need": "Brand, primary links and one secondary action in the shared layout",
+            "component": "SiteHeader server component in the root layout with next/link",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/app-router.md",
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/public-catalog.md"
+            ]
+          },
+          {
+            "need": "Links collapse into a menu disclosure on narrow screens",
+            "component": "Native details disclosure, or a MobileMenu client component with aria-expanded and aria-controls",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/rendering.md"
+            ]
+          }
+        ]
+      },
+      "source_refs": [
+        "uipro-landing",
+        "uipro-styles",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "blk-web-hero",
+      "kind": "block",
+      "name": "Hero with one primary call to action",
+      "profile": "web",
+      "slots": {
+        "eyebrow": "text",
+        "title": "text",
+        "lead": "text",
+        "primary": "text",
+        "secondary": "text",
+        "secondary_href": "text",
+        "note": "text",
+        "media": "media"
+      },
+      "modifiers": [],
+      "component_refs": {
+        "angular_core_ui": [],
+        "nextjs": [
+          {
+            "need": "Page h1, lead, one primary and one secondary action",
+            "component": "Hero server component with next/link actions",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/rendering.md"
+            ]
+          },
+          {
+            "need": "Product visual with alt text",
+            "component": "next/image (or inline SVG) with an approved asset and alt text",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/rendering.md"
+            ]
+          }
+        ]
+      },
+      "source_refs": [
+        "uipro-landing",
+        "uipro-styles",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "blk-web-logo-strip",
+      "kind": "block",
+      "name": "Customer or press logo strip",
+      "profile": "web",
+      "slots": {
+        "title": "text",
+        "logos": "list"
+      },
+      "modifiers": [],
+      "component_refs": {
+        "angular_core_ui": [],
+        "nextjs": [
+          {
+            "need": "Approved customer or press marks with accessible names",
+            "component": "LogoStrip server component over approved logo assets",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/rendering.md"
+            ]
+          }
+        ]
+      },
+      "source_refs": [
+        "uipro-landing",
+        "uipro-styles",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "blk-web-features",
+      "kind": "block",
+      "name": "Feature grid",
+      "profile": "web",
+      "slots": {
+        "eyebrow": "text",
+        "title": "text",
+        "lead": "text",
+        "items": "list"
+      },
+      "modifiers": [],
+      "component_refs": {
+        "angular_core_ui": [],
+        "nextjs": [
+          {
+            "need": "Section heading and benefit grid with one icon family",
+            "component": "FeatureGrid server component",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/rendering.md"
+            ]
+          }
+        ]
+      },
+      "source_refs": [
+        "uipro-landing",
+        "uipro-styles",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "blk-web-spotlight",
+      "kind": "block",
+      "name": "Feature spotlight with media",
+      "profile": "web",
+      "slots": {
+        "eyebrow": "text",
+        "title": "text",
+        "body": "text",
+        "points": "list",
+        "action": "text",
+        "media": "media"
+      },
+      "modifiers": [],
+      "component_refs": {
+        "angular_core_ui": [],
+        "nextjs": [
+          {
+            "need": "Alternating text and media spotlight with a ghost link",
+            "component": "FeatureSpotlight server component with next/link",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/rendering.md"
+            ]
+          }
+        ]
+      },
+      "source_refs": [
+        "uipro-landing",
+        "uipro-styles",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "blk-web-steps",
+      "kind": "block",
+      "name": "How it works steps",
+      "profile": "web",
+      "slots": {
+        "eyebrow": "text",
+        "title": "text",
+        "lead": "text",
+        "steps": "list"
+      },
+      "modifiers": [],
+      "component_refs": {
+        "angular_core_ui": [],
+        "nextjs": [
+          {
+            "need": "Ordered process steps",
+            "component": "Steps server component rendering an ordered list",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/rendering.md"
+            ]
+          }
+        ]
+      },
+      "source_refs": [
+        "uipro-landing-expanded",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "blk-web-stats",
+      "kind": "block",
+      "name": "Proof statistics with source",
+      "profile": "web",
+      "slots": {
+        "eyebrow": "text",
+        "title": "text",
+        "items": "list",
+        "source": "text"
+      },
+      "modifiers": [],
+      "component_refs": {
+        "angular_core_ui": [],
+        "nextjs": [
+          {
+            "need": "Approved figures with a stated source and period",
+            "component": "StatList server component fed by approved content",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/rendering.md",
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/public-catalog.md"
+            ]
+          }
+        ]
+      },
+      "source_refs": [
+        "uipro-landing-expanded",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "blk-web-testimonials",
+      "kind": "block",
+      "name": "Testimonials",
+      "profile": "web",
+      "slots": {
+        "eyebrow": "text",
+        "title": "text",
+        "items": "list"
+      },
+      "modifiers": [],
+      "component_refs": {
+        "angular_core_ui": [],
+        "nextjs": [
+          {
+            "need": "Attributed quotes from approved customers",
+            "component": "Testimonials server component (figure, blockquote, figcaption)",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/rendering.md"
+            ]
+          }
+        ]
+      },
+      "source_refs": [
+        "uipro-landing",
+        "uipro-styles",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "blk-web-team",
+      "kind": "block",
+      "name": "Team members",
+      "profile": "web",
+      "slots": {
+        "eyebrow": "text",
+        "title": "text",
+        "lead": "text",
+        "people": "list"
+      },
+      "modifiers": [],
+      "component_refs": {
+        "angular_core_ui": [],
+        "nextjs": [
+          {
+            "need": "People cards with name, role and initials, no photos until approved assets exist",
+            "component": "TeamGrid server component over approved people content",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/rendering.md",
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/public-catalog.md"
+            ]
+          }
+        ]
+      },
+      "source_refs": [
+        "uipro-landing-expanded",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "blk-web-case-study",
+      "kind": "block",
+      "name": "Case study highlight",
+      "profile": "web",
+      "slots": {
+        "eyebrow": "text",
+        "title": "text",
+        "summary": "text",
+        "results": "list",
+        "quote": "record",
+        "action": "text",
+        "media": "media"
+      },
+      "modifiers": [],
+      "component_refs": {
+        "angular_core_ui": [],
+        "nextjs": [
+          {
+            "need": "Customer outcome summary with measured results and a link to the full story",
+            "component": "CaseStudyCard server component with next/link",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/rendering.md",
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/public-catalog.md"
+            ]
+          }
+        ]
+      },
+      "source_refs": [
+        "uipro-landing",
+        "uipro-styles",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "blk-web-pricing",
+      "kind": "block",
+      "name": "Pricing plans",
+      "profile": "web",
+      "slots": {
+        "eyebrow": "text",
+        "title": "text",
+        "lead": "text",
+        "plans": "list",
+        "note": "text"
+      },
+      "modifiers": [],
+      "component_refs": {
+        "angular_core_ui": [],
+        "nextjs": [
+          {
+            "need": "Plan cards with one highlighted plan carrying the primary action",
+            "component": "PricingPlans server component over approved price data",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/rendering.md",
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/caching.md"
+            ]
+          }
+        ]
+      },
+      "source_refs": [
+        "uipro-landing",
+        "uipro-styles",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "blk-web-comparison",
+      "kind": "block",
+      "name": "Plan comparison table",
+      "profile": "web",
+      "slots": {
+        "eyebrow": "text",
+        "title": "text",
+        "lead": "text",
+        "table": "table",
+        "note": "text"
+      },
+      "modifiers": [],
+      "component_refs": {
+        "angular_core_ui": [],
+        "nextjs": [
+          {
+            "need": "Feature-by-plan comparison with row headers and scroll containment",
+            "component": "ComparisonTable server component (semantic table in a scroll region)",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/rendering.md"
+            ]
+          },
+          {
+            "need": "One card per plan on phones instead of a sideways-scrolling table",
+            "component": "PlanCards server component rendered below the phone container breakpoint",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/rendering.md"
+            ]
+          }
+        ]
+      },
+      "source_refs": [
+        "uipro-landing",
+        "uipro-styles",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "blk-web-faq",
+      "kind": "block",
+      "name": "Frequently asked questions",
+      "profile": "web",
+      "slots": {
+        "eyebrow": "text",
+        "title": "text",
+        "lead": "text",
+        "items": "list",
+        "note": "text"
+      },
+      "modifiers": [],
+      "component_refs": {
+        "angular_core_ui": [],
+        "nextjs": [
+          {
+            "need": "Native disclosure list for questions and answers",
+            "component": "Faq server component using details and summary",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/rendering.md"
+            ]
+          }
+        ]
+      },
+      "source_refs": [
+        "uipro-landing-expanded",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "blk-web-cta-band",
+      "kind": "block",
+      "name": "Closing call to action band",
+      "profile": "web",
+      "slots": {
+        "title": "text",
+        "lead": "text",
+        "primary": "text",
+        "secondary": "text",
+        "secondary_href": "text",
+        "note": "text"
+      },
+      "modifiers": [],
+      "component_refs": {
+        "angular_core_ui": [],
+        "nextjs": [
+          {
+            "need": "Repeat of the page primary action with its commitment note",
+            "component": "CtaBand server component with next/link",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/rendering.md"
+            ]
+          }
+        ]
+      },
+      "source_refs": [
+        "uipro-landing",
+        "uipro-styles",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "blk-web-contact-form",
+      "kind": "block",
+      "name": "Contact or lead form",
+      "profile": "web",
+      "slots": {
+        "eyebrow": "text",
+        "title": "text",
+        "lead": "text",
+        "form": "form",
+        "details": "list"
+      },
+      "modifiers": [
+        "validation",
+        "saving"
+      ],
+      "component_refs": {
+        "angular_core_ui": [],
+        "nextjs": [
+          {
+            "need": "Labelled fields, required marks, help, inline errors and a pending submit",
+            "component": "ContactForm client component posting to a Server Action (useActionState, useFormStatus)",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/actions.md",
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/interactions.md"
+            ]
+          },
+          {
+            "need": "Server-side validation that returns field errors",
+            "component": "Server Action with schema validation returning field errors",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/actions.md"
+            ]
+          }
+        ]
+      },
+      "source_refs": [
+        "astryx-contact-form",
+        "uipro-landing-expanded",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "blk-web-product-grid",
+      "kind": "block",
+      "name": "Product grid",
+      "profile": "web",
+      "slots": {
+        "eyebrow": "text",
+        "title": "text",
+        "lead": "text",
+        "action": "text",
+        "filters": "list",
+        "items": "list"
+      },
+      "modifiers": [],
+      "component_refs": {
+        "angular_core_ui": [],
+        "nextjs": [
+          {
+            "need": "Published product cards with price, rating and detail links",
+            "component": "ProductGrid server component over the published catalog (SSG/ISR)",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/public-catalog.md",
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/caching.md"
+            ]
+          },
+          {
+            "need": "Category filters kept in the URL",
+            "component": "CategoryFilter with searchParams links",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/interactions.md"
+            ]
+          }
+        ]
+      },
+      "source_refs": [
+        "astryx-product-gallery",
+        "uipro-landing-expanded",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "blk-web-portfolio-grid",
+      "kind": "block",
+      "name": "Portfolio grid",
+      "profile": "web",
+      "slots": {
+        "eyebrow": "text",
+        "title": "text",
+        "lead": "text",
+        "filters": "list",
+        "items": "list"
+      },
+      "modifiers": [],
+      "component_refs": {
+        "angular_core_ui": [],
+        "nextjs": [
+          {
+            "need": "Project cards with client, discipline, year and a case link",
+            "component": "WorkGrid server component over published projects",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/public-catalog.md"
+            ]
+          }
+        ]
+      },
+      "source_refs": [
+        "astryx-product-gallery",
+        "uipro-landing",
+        "sdcorejs-agent-in-house"
+      ]
+    },
+    {
+      "id": "blk-web-footer",
+      "kind": "block",
+      "name": "Site footer",
+      "profile": "web",
+      "slots": {
+        "brand": "text",
+        "tagline": "text",
+        "columns": "list",
+        "legal": "text",
+        "links": "list"
+      },
+      "modifiers": [],
+      "component_refs": {
+        "angular_core_ui": [],
+        "nextjs": [
+          {
+            "need": "Footer navigation groups and legal links in the shared layout",
+            "component": "SiteFooter server component in the root layout with next/link",
+            "status": "candidate",
+            "evidence_refs": [
+              "sdcorejs-blueprint@470802f42f0151232ff3515beb401e3b6cf50692:react/nextjs/app-router.md"
+            ]
+          }
+        ]
+      },
+      "source_refs": [
+        "uipro-landing",
+        "uipro-styles",
+        "sdcorejs-agent-in-house"
+      ]
+    }
+  ],
+  "themes": []
+}

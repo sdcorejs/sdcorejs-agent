@@ -1,0 +1,975 @@
+{
+  "id": "pack-dash-inventory",
+  "kind": "content-pack",
+  "domain": "inventory",
+  "screens": [
+    {
+      "id": "inventory-standard",
+      "template": "dash-inventory",
+      "variant": "standard",
+      "labels": {
+        "state_loading_title": "Loading inventory health",
+        "state_loading": "Getting stock, stockouts and transfers for week 51.",
+        "state_empty_title": "No stock counts for week 51 yet",
+        "state_empty": "Stock levels, stockouts and transfers appear here once the first count of the week is synced.",
+        "state_empty_action": "Show week 50",
+        "state_no_results_title": "No SKUs match this search",
+        "state_no_results": "No week 51 SKUs match the search and the selected warehouse filter.",
+        "state_no_results_action": "Clear filters",
+        "state_error_title": "Inventory health could not be loaded",
+        "state_error": "The warehouse management system did not respond. Nothing recorded there is lost.",
+        "state_permission_denied_title": "You do not have access to inventory health",
+        "state_permission_denied": "Inventory figures are limited to planners, buyers and warehouse managers. Ask the supply chain systems team for access.",
+        "state_permission_denied_action": "Request access"
+      },
+      "content": {
+        "regions": {
+          "header": {
+            "scope": "Kestrel Outdoor · Inventory",
+            "title": "Inventory health",
+            "summary": "Stock availability, receipts and overstock across three warehouses.",
+            "freshness": {
+              "updated": {
+                "date": "2026-12-19T12:00Z",
+                "text": "19 Dec 2026, 12:00 UTC"
+              },
+              "cadence": "Refreshes every 30 minutes",
+              "last_success": {
+                "date": "2026-12-19T06:00Z",
+                "text": "19 Dec 2026, 06:00 UTC"
+              },
+              "stale": "The warehouse sync has not completed since 06:00 UTC, so stock counts may be six hours old."
+            },
+            "actions": [
+              {
+                "label": "Create transfer",
+                "kind": "primary",
+                "restricted": true
+              },
+              {
+                "label": "Export CSV",
+                "restricted": true
+              }
+            ]
+          },
+          "filters": {
+            "period": {
+              "from": {
+                "date": "2026-12-14",
+                "text": "14 Dec 2026"
+              },
+              "to": {
+                "date": "2026-12-19",
+                "text": "19 Dec 2026"
+              }
+            },
+            "compare": "Compared with week 50",
+            "search": {
+              "value": ""
+            },
+            "filters": [
+              {
+                "label": "All warehouses",
+                "active": true
+              },
+              {
+                "label": "Reno"
+              },
+              {
+                "label": "Columbus"
+              },
+              {
+                "label": "Atlanta"
+              }
+            ]
+          },
+          "kpis": {
+            "kpis": [
+              {
+                "type": "kpi",
+                "title": "Out-of-stock SKUs",
+                "description": "Out-of-stock SKUs rose from 18 in week 46 to 37 in week 51; lower is better.",
+                "unit": "SKUs",
+                "period": "Week 51, 2026",
+                "categories": [
+                  "W46",
+                  "W47",
+                  "W48",
+                  "W49",
+                  "W50",
+                  "W51"
+                ],
+                "series": [
+                  {
+                    "name": "Out-of-stock SKUs",
+                    "values": [
+                      18,
+                      21,
+                      19,
+                      24,
+                      29,
+                      37
+                    ]
+                  }
+                ],
+                "baseline": 29,
+                "better": "down",
+                "labels": {
+                  "versus": "vs W50"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Fill rate",
+                "description": "Fill rate fell from 97.8% in week 46 to 96.1% in week 51 against a 98% target.",
+                "unit": "%",
+                "period": "Week 51, 2026",
+                "categories": [
+                  "W46",
+                  "W47",
+                  "W48",
+                  "W49",
+                  "W50",
+                  "W51"
+                ],
+                "series": [
+                  {
+                    "name": "Fill rate",
+                    "values": [
+                      97.8,
+                      97.5,
+                      97.9,
+                      97.2,
+                      96.8,
+                      96.1
+                    ]
+                  }
+                ],
+                "baseline": 98,
+                "labels": {
+                  "versus": "vs target"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Overstock value",
+                "description": "Stock above 90 days of supply fell from 1,310 USD k in week 46 to 1,180 USD k in week 51; lower is better.",
+                "unit": "USD k",
+                "period": "Week 51, 2026",
+                "categories": [
+                  "W46",
+                  "W47",
+                  "W48",
+                  "W49",
+                  "W50",
+                  "W51"
+                ],
+                "series": [
+                  {
+                    "name": "Overstock value",
+                    "values": [
+                      1310,
+                      1295,
+                      1270,
+                      1255,
+                      1240,
+                      1180
+                    ]
+                  }
+                ],
+                "baseline": 1240,
+                "better": "down",
+                "labels": {
+                  "versus": "vs W50"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Receipts on time",
+                "description": "Purchase orders received on time fell from 92.4% in week 46 to 88.6% in week 51.",
+                "unit": "%",
+                "period": "Week 51, 2026",
+                "categories": [
+                  "W46",
+                  "W47",
+                  "W48",
+                  "W49",
+                  "W50",
+                  "W51"
+                ],
+                "series": [
+                  {
+                    "name": "Receipts on time",
+                    "values": [
+                      92.4,
+                      91.8,
+                      93,
+                      92.1,
+                      91.2,
+                      88.6
+                    ]
+                  }
+                ],
+                "baseline": 91.2,
+                "labels": {
+                  "versus": "vs W50"
+                }
+              }
+            ]
+          },
+          "attention": {
+            "items": [
+              {
+                "severity": "critical",
+                "title": "Ridgeline hiking boot out of stock in Reno",
+                "reason": "214 open orders since 17 Dec; the next receipt, PO-20418, is due on 23 Dec.",
+                "ref": "FW-RB-210",
+                "meta": [
+                  "Reno"
+                ],
+                "action": {
+                  "label": "Transfer stock"
+                }
+              },
+              {
+                "severity": "critical",
+                "title": "Purchase order PO-20431 is 6 days late",
+                "reason": "Summit down jackets for Columbus; the supplier confirms dispatch on 21 Dec and 9 Outerwear SKUs depend on it.",
+                "ref": "PO-20431",
+                "meta": [
+                  "Columbus"
+                ],
+                "action": {
+                  "label": "Contact supplier"
+                }
+              },
+              {
+                "severity": "warning",
+                "title": "Tents overstocked in Atlanta",
+                "reason": "310 USD k of tents hold more than 90 days of supply while Columbus is out of two-person tents.",
+                "meta": [
+                  "Atlanta"
+                ],
+                "action": {
+                  "label": "Plan transfer"
+                },
+                "selected": true
+              },
+              {
+                "severity": "watch",
+                "title": "Cycle count variance in Columbus",
+                "reason": "Aisle C counts differ from system stock by 2.4%; a recount is booked for 21 Dec.",
+                "meta": [
+                  "Columbus",
+                  "Aisle C"
+                ],
+                "action": {
+                  "label": "Confirm recount"
+                }
+              }
+            ],
+            "bulk_actions": [
+              {
+                "label": "Assign buyer"
+              }
+            ]
+          },
+          "trend": {
+            "chart": {
+              "type": "line",
+              "title": "Out-of-stock SKUs by week",
+              "description": "Out-of-stock SKUs rose every week since week 48 to 37, above the normal level of 25 since week 50.",
+              "unit": "SKUs",
+              "period": "W46–W51 2026",
+              "categories": [
+                "W46",
+                "W47",
+                "W48",
+                "W49",
+                "W50",
+                "W51"
+              ],
+              "series": [
+                {
+                  "name": "Stockouts",
+                  "values": [
+                    18,
+                    21,
+                    19,
+                    24,
+                    29,
+                    37
+                  ]
+                }
+              ],
+              "baseline": 25,
+              "labels": {
+                "baseline": "Normal level"
+              }
+            }
+          },
+          "compare": {
+            "chart": {
+              "type": "bar",
+              "title": "Stockouts by category",
+              "description": "Footwear has 12 out-of-stock SKUs, Outerwear 9, Packs 7, Camping 5 and other items 4.",
+              "unit": "SKUs",
+              "period": "Week 51, 2026",
+              "categories": [
+                "Footwear",
+                "Outerwear",
+                "Packs",
+                "Camping",
+                "Other"
+              ],
+              "series": [
+                {
+                  "name": "Stockouts",
+                  "values": [
+                    12,
+                    9,
+                    7,
+                    5,
+                    4
+                  ]
+                }
+              ]
+            }
+          },
+          "dist": {
+            "chart": {
+              "type": "histogram",
+              "title": "SKUs by days of supply",
+              "description": "Of 3,827 active SKUs, 37 have no stock, 118 cover a week or less and 412 hold more than 90 days.",
+              "unit": "SKUs",
+              "period": "Week 51, 2026",
+              "categories": [
+                "0 d",
+                "1-7 d",
+                "8-30 d",
+                "31-90 d",
+                "90+ d"
+              ],
+              "series": [
+                {
+                  "name": "SKUs",
+                  "values": [
+                    37,
+                    118,
+                    1046,
+                    2214,
+                    412
+                  ]
+                }
+              ]
+            }
+          },
+          "table": {
+            "title": "Out-of-stock SKUs",
+            "pagination": {
+              "page": 1,
+              "pages": 7,
+              "total": 37
+            },
+            "table": {
+              "caption": "Out-of-stock SKUs by open orders, week 51",
+              "drill": {
+                "column": "sku",
+                "target": "sku-detail"
+              },
+              "sortable": {
+                "columns": [
+                  "orders"
+                ],
+                "active": "orders",
+                "direction": "descending"
+              },
+              "columns": [
+                {
+                  "id": "sku",
+                  "label": "SKU",
+                  "role": "id"
+                },
+                {
+                  "id": "product",
+                  "label": "Product"
+                },
+                {
+                  "id": "warehouse",
+                  "label": "Warehouse"
+                },
+                {
+                  "id": "orders",
+                  "label": "Open orders",
+                  "role": "number"
+                },
+                {
+                  "id": "receipt",
+                  "label": "Next receipt",
+                  "role": "date"
+                },
+                {
+                  "id": "status",
+                  "label": "Status",
+                  "role": "status"
+                }
+              ],
+              "rows": [
+                [
+                  "FW-RB-210",
+                  "Ridgeline hiking boot, size 10",
+                  "Reno",
+                  214,
+                  "23 Dec 2026",
+                  {
+                    "text": "Receipt booked",
+                    "tone": "info"
+                  }
+                ],
+                [
+                  "OW-DJ-104",
+                  "Summit down jacket, M",
+                  "Columbus",
+                  168,
+                  "21 Dec 2026",
+                  {
+                    "text": "Supplier late",
+                    "tone": "danger"
+                  }
+                ],
+                [
+                  "PK-DP-32",
+                  "Daypack 32 L, slate",
+                  "Reno",
+                  97,
+                  "28 Dec 2026",
+                  {
+                    "text": "Receipt booked",
+                    "tone": "info"
+                  }
+                ],
+                [
+                  "FW-TR-085",
+                  "Trail runner, size 8.5",
+                  "Atlanta",
+                  86,
+                  "Not booked",
+                  {
+                    "text": "No purchase order",
+                    "tone": "warning"
+                  }
+                ],
+                [
+                  "CA-ST-2P",
+                  "Two-person tent",
+                  "Columbus",
+                  41,
+                  "22 Dec 2026",
+                  {
+                    "text": "Transfer pending",
+                    "tone": "info"
+                  }
+                ],
+                [
+                  "AC-HL-300",
+                  "Headlamp 300 lm",
+                  "Atlanta",
+                  38,
+                  "4 Jan 2027",
+                  {
+                    "text": "Receipt booked",
+                    "tone": "info"
+                  }
+                ]
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "inventory-compact",
+      "template": "dash-inventory",
+      "variant": "compact",
+      "labels": {
+        "state_loading_title": "Loading inventory health",
+        "state_loading": "Getting stock, stockouts and transfers for week 51.",
+        "state_empty_title": "No stock counts for week 51 yet",
+        "state_empty": "Stock levels, stockouts and transfers appear here once the first count of the week is synced.",
+        "state_empty_action": "Show week 50",
+        "state_no_results_title": "No SKUs match this search",
+        "state_no_results": "No week 51 SKUs match the search and the selected warehouse filter.",
+        "state_no_results_action": "Clear filters",
+        "state_error_title": "Inventory health could not be loaded",
+        "state_error": "The warehouse management system did not respond. Nothing recorded there is lost.",
+        "state_permission_denied_title": "You do not have access to inventory health",
+        "state_permission_denied": "Inventory figures are limited to planners, buyers and warehouse managers. Ask the supply chain systems team for access.",
+        "state_permission_denied_action": "Request access"
+      },
+      "content": {
+        "regions": {
+          "header": {
+            "scope": "Kestrel Outdoor · Inventory",
+            "title": "Inventory health",
+            "summary": "Stock availability, receipts and overstock across three warehouses.",
+            "freshness": {
+              "updated": {
+                "date": "2026-12-19T12:00Z",
+                "text": "19 Dec 2026, 12:00 UTC"
+              },
+              "cadence": "Refreshes every 30 minutes",
+              "last_success": {
+                "date": "2026-12-19T06:00Z",
+                "text": "19 Dec 2026, 06:00 UTC"
+              },
+              "stale": "The warehouse sync has not completed since 06:00 UTC, so stock counts may be six hours old."
+            },
+            "actions": [
+              {
+                "label": "Create transfer",
+                "kind": "primary",
+                "restricted": true
+              },
+              {
+                "label": "Export CSV",
+                "restricted": true
+              }
+            ]
+          },
+          "filters": {
+            "period": {
+              "from": {
+                "date": "2026-12-14",
+                "text": "14 Dec 2026"
+              },
+              "to": {
+                "date": "2026-12-19",
+                "text": "19 Dec 2026"
+              }
+            },
+            "compare": "Compared with week 50",
+            "search": {
+              "value": ""
+            },
+            "filters": [
+              {
+                "label": "All warehouses",
+                "active": true
+              },
+              {
+                "label": "Reno"
+              },
+              {
+                "label": "Columbus"
+              },
+              {
+                "label": "Atlanta"
+              }
+            ]
+          },
+          "kpis": {
+            "kpis": [
+              {
+                "type": "kpi",
+                "title": "Out-of-stock SKUs",
+                "description": "Out-of-stock SKUs rose from 18 in week 46 to 37 in week 51; lower is better.",
+                "unit": "SKUs",
+                "period": "Week 51, 2026",
+                "categories": [
+                  "W46",
+                  "W47",
+                  "W48",
+                  "W49",
+                  "W50",
+                  "W51"
+                ],
+                "series": [
+                  {
+                    "name": "Out-of-stock SKUs",
+                    "values": [
+                      18,
+                      21,
+                      19,
+                      24,
+                      29,
+                      37
+                    ]
+                  }
+                ],
+                "baseline": 29,
+                "better": "down",
+                "labels": {
+                  "versus": "vs W50"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Fill rate",
+                "description": "Fill rate fell from 97.8% in week 46 to 96.1% in week 51 against a 98% target.",
+                "unit": "%",
+                "period": "Week 51, 2026",
+                "categories": [
+                  "W46",
+                  "W47",
+                  "W48",
+                  "W49",
+                  "W50",
+                  "W51"
+                ],
+                "series": [
+                  {
+                    "name": "Fill rate",
+                    "values": [
+                      97.8,
+                      97.5,
+                      97.9,
+                      97.2,
+                      96.8,
+                      96.1
+                    ]
+                  }
+                ],
+                "baseline": 98,
+                "labels": {
+                  "versus": "vs target"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Overstock value",
+                "description": "Stock above 90 days of supply fell from 1,310 USD k in week 46 to 1,180 USD k in week 51; lower is better.",
+                "unit": "USD k",
+                "period": "Week 51, 2026",
+                "categories": [
+                  "W46",
+                  "W47",
+                  "W48",
+                  "W49",
+                  "W50",
+                  "W51"
+                ],
+                "series": [
+                  {
+                    "name": "Overstock value",
+                    "values": [
+                      1310,
+                      1295,
+                      1270,
+                      1255,
+                      1240,
+                      1180
+                    ]
+                  }
+                ],
+                "baseline": 1240,
+                "better": "down",
+                "labels": {
+                  "versus": "vs W50"
+                }
+              },
+              {
+                "type": "kpi",
+                "title": "Receipts on time",
+                "description": "Purchase orders received on time fell from 92.4% in week 46 to 88.6% in week 51.",
+                "unit": "%",
+                "period": "Week 51, 2026",
+                "categories": [
+                  "W46",
+                  "W47",
+                  "W48",
+                  "W49",
+                  "W50",
+                  "W51"
+                ],
+                "series": [
+                  {
+                    "name": "Receipts on time",
+                    "values": [
+                      92.4,
+                      91.8,
+                      93,
+                      92.1,
+                      91.2,
+                      88.6
+                    ]
+                  }
+                ],
+                "baseline": 91.2,
+                "labels": {
+                  "versus": "vs W50"
+                }
+              }
+            ]
+          },
+          "attention": {
+            "items": [
+              {
+                "severity": "critical",
+                "title": "Ridgeline hiking boot out of stock in Reno",
+                "reason": "214 open orders since 17 Dec; the next receipt, PO-20418, is due on 23 Dec.",
+                "ref": "FW-RB-210",
+                "meta": [
+                  "Reno"
+                ],
+                "action": {
+                  "label": "Transfer stock"
+                }
+              },
+              {
+                "severity": "critical",
+                "title": "Purchase order PO-20431 is 6 days late",
+                "reason": "Summit down jackets for Columbus; the supplier confirms dispatch on 21 Dec and 9 Outerwear SKUs depend on it.",
+                "ref": "PO-20431",
+                "meta": [
+                  "Columbus"
+                ],
+                "action": {
+                  "label": "Contact supplier"
+                }
+              },
+              {
+                "severity": "warning",
+                "title": "Tents overstocked in Atlanta",
+                "reason": "310 USD k of tents hold more than 90 days of supply while Columbus is out of two-person tents.",
+                "meta": [
+                  "Atlanta"
+                ],
+                "action": {
+                  "label": "Plan transfer"
+                },
+                "selected": true
+              },
+              {
+                "severity": "watch",
+                "title": "Cycle count variance in Columbus",
+                "reason": "Aisle C counts differ from system stock by 2.4%; a recount is booked for 21 Dec.",
+                "meta": [
+                  "Columbus",
+                  "Aisle C"
+                ],
+                "action": {
+                  "label": "Confirm recount"
+                }
+              }
+            ],
+            "bulk_actions": [
+              {
+                "label": "Assign buyer"
+              }
+            ]
+          },
+          "table": {
+            "title": "Out-of-stock SKUs",
+            "pagination": {
+              "page": 1,
+              "pages": 7,
+              "total": 37
+            },
+            "table": {
+              "caption": "Out-of-stock SKUs by open orders, week 51",
+              "drill": {
+                "column": "sku",
+                "target": "sku-detail"
+              },
+              "sortable": {
+                "columns": [
+                  "orders"
+                ],
+                "active": "orders",
+                "direction": "descending"
+              },
+              "columns": [
+                {
+                  "id": "sku",
+                  "label": "SKU",
+                  "role": "id"
+                },
+                {
+                  "id": "product",
+                  "label": "Product"
+                },
+                {
+                  "id": "warehouse",
+                  "label": "Warehouse"
+                },
+                {
+                  "id": "orders",
+                  "label": "Open orders",
+                  "role": "number"
+                },
+                {
+                  "id": "receipt",
+                  "label": "Next receipt",
+                  "role": "date"
+                },
+                {
+                  "id": "status",
+                  "label": "Status",
+                  "role": "status"
+                }
+              ],
+              "rows": [
+                [
+                  "FW-RB-210",
+                  "Ridgeline hiking boot, size 10",
+                  "Reno",
+                  214,
+                  "23 Dec 2026",
+                  {
+                    "text": "Receipt booked",
+                    "tone": "info"
+                  }
+                ],
+                [
+                  "OW-DJ-104",
+                  "Summit down jacket, M",
+                  "Columbus",
+                  168,
+                  "21 Dec 2026",
+                  {
+                    "text": "Supplier late",
+                    "tone": "danger"
+                  }
+                ],
+                [
+                  "PK-DP-32",
+                  "Daypack 32 L, slate",
+                  "Reno",
+                  97,
+                  "28 Dec 2026",
+                  {
+                    "text": "Receipt booked",
+                    "tone": "info"
+                  }
+                ],
+                [
+                  "FW-TR-085",
+                  "Trail runner, size 8.5",
+                  "Atlanta",
+                  86,
+                  "Not booked",
+                  {
+                    "text": "No purchase order",
+                    "tone": "warning"
+                  }
+                ],
+                [
+                  "CA-ST-2P",
+                  "Two-person tent",
+                  "Columbus",
+                  41,
+                  "22 Dec 2026",
+                  {
+                    "text": "Transfer pending",
+                    "tone": "info"
+                  }
+                ],
+                [
+                  "AC-HL-300",
+                  "Headlamp 300 lm",
+                  "Atlanta",
+                  38,
+                  "4 Jan 2027",
+                  {
+                    "text": "Receipt booked",
+                    "tone": "info"
+                  }
+                ]
+              ]
+            }
+          },
+          "trend": {
+            "chart": {
+              "type": "line",
+              "title": "Out-of-stock SKUs by week",
+              "description": "Out-of-stock SKUs rose every week since week 48 to 37, above the normal level of 25 since week 50.",
+              "unit": "SKUs",
+              "period": "W46–W51 2026",
+              "categories": [
+                "W46",
+                "W47",
+                "W48",
+                "W49",
+                "W50",
+                "W51"
+              ],
+              "series": [
+                {
+                  "name": "Stockouts",
+                  "values": [
+                    18,
+                    21,
+                    19,
+                    24,
+                    29,
+                    37
+                  ]
+                }
+              ],
+              "baseline": 25,
+              "labels": {
+                "baseline": "Normal level"
+              }
+            }
+          },
+          "compare": {
+            "chart": {
+              "type": "bar",
+              "title": "Stockouts by category",
+              "description": "Footwear has 12 out-of-stock SKUs, Outerwear 9, Packs 7, Camping 5 and other items 4.",
+              "unit": "SKUs",
+              "period": "Week 51, 2026",
+              "categories": [
+                "Footwear",
+                "Outerwear",
+                "Packs",
+                "Camping",
+                "Other"
+              ],
+              "series": [
+                {
+                  "name": "Stockouts",
+                  "values": [
+                    12,
+                    9,
+                    7,
+                    5,
+                    4
+                  ]
+                }
+              ]
+            }
+          },
+          "dist": {
+            "chart": {
+              "type": "histogram",
+              "title": "SKUs by days of supply",
+              "description": "Of 3,827 active SKUs, 37 have no stock, 118 cover a week or less and 412 hold more than 90 days.",
+              "unit": "SKUs",
+              "period": "Week 51, 2026",
+              "categories": [
+                "0 d",
+                "1-7 d",
+                "8-30 d",
+                "31-90 d",
+                "90+ d"
+              ],
+              "series": [
+                {
+                  "name": "SKUs",
+                  "values": [
+                    37,
+                    118,
+                    1046,
+                    2214,
+                    412
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "defect-web-cta-contrast",
+  "class": "defect",
+  "profile": "web",
+  "input": {
+    "kind": "design-json",
+    "path": "design.json"
+  },
+  "viewports": [
+    "desktop",
+    "tablet",
+    "mobile"
+  ],
+  "states": [
+    "data"
+  ],
+  "labels": [
+    {
+      "rubric_dimension": "accessibility",
+      "rule_id": "UX-A11Y-CONTRAST",
+      "target": "selector:.pp-frame",
+      "detectable": "deterministic"
+    },
+    {
+      "rubric_dimension": "conversion",
+      "rule_id": "UX-WEB-ACTION",
+      "target": "region:cta",
+      "detectable": "judgement"
+    }
+  ]
+}

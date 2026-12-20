@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { buildHandoffPackage, COMPONENT_TARGETS, handoffPackagePaths } from '../design/visual-library/handoff-package.mjs';
 import { createVisualSelection } from '../design/visual-library/selection.mjs';
 import {
   DESIGN_ARTIFACT_ROOT,
@@ -6,6 +7,7 @@ import {
   isLegacyDesignArtifactPath,
   DESIGN_ASSET_CATEGORIES,
   DESIGN_DOCUMENT_CATEGORIES,
+  DESIGN_PACKAGE_FILES,
   DESIGN_LOCAL_ONLY_DIRECTORIES,
   LEGACY_DESIGN_ARTIFACT_ROOT,
   planLegacyArtifactMigration,
@@ -229,6 +231,60 @@ function validateMetadata(metadata, errors) {
   }
 }
 
+/**
+ * Optional editable package (PC-005): the five data files of one screen under
+ * packages/<feature>/<screen>/, each bound to its content hash. The preview HTML
+ * stays the editable_source under wireframes.
+ */
+function validatePackageRefs(refs, errors) {
+  if (refs === undefined) return;
+  if (!Array.isArray(refs) || refs.length !== DESIGN_PACKAGE_FILES.length) {
+    errors.push({ code: 'INVALID_PACKAGE_REFS' });
+    return;
+  }
+  const start = errors.length;
+  const files = new Set();
+  const screens = new Set();
+  const previews = new Set();
+  Array.from(refs).forEach((ref, index) => {
+    const field = `package_refs[${index}]`;
+    if (!ref || typeof ref !== 'object' || Array.isArray(ref) || Object.keys(ref).some((key) => !['path', 'sha256', 'source_editable_artifact_hash'].includes(key))) {
+      errors.push({ code: 'INVALID_PACKAGE_REF', field });
+      return;
+    }
+    if (!isCanonicalDesignPath(ref.path, 'package')) {
+      errors.push({ code: 'INVALID_PACKAGE_REF_PATH', field, path: ref.path });
+      rejectLegacyDesignPath(ref.path, `${field}.path`, errors);
+      return;
+    }
+    if (typeof ref.sha256 !== 'string' || !HASH_IDENTITY.test(ref.sha256)) errors.push({ code: 'INVALID_PACKAGE_REF_HASH', field });
+    if (typeof ref.source_editable_artifact_hash !== 'string' || !HASH_IDENTITY.test(ref.source_editable_artifact_hash)) {
+      errors.push({ code: 'INVALID_PACKAGE_SOURCE_HASH', field });
+    }
+    previews.add(ref.source_editable_artifact_hash);
+    const segments = ref.path.split('/');
+    const file = segments.at(-1);
+    if (files.has(file)) errors.push({ code: 'DUPLICATE_PACKAGE_FILE', field, file });
+    files.add(file);
+    screens.add(segments.slice(0, -1).join('/'));
+  });
+  if (screens.size > 1) errors.push({ code: 'MIXED_PACKAGE_SCREENS' });
+  if (files.size === refs.length && DESIGN_PACKAGE_FILES.some((file) => !files.has(file))) errors.push({ code: 'INCOMPLETE_PACKAGE_REFS' });
+  if (previews.size > 1) errors.push({ code: 'MIXED_PACKAGE_SOURCES' });
+  if (errors.length !== start) return;
+  const [feature, screen] = refs[0].path.split('/').slice(-3, -1);
+  return { feature, path: handoffPackagePaths({ feature, screen })['preview.html'], hash: refs[0].source_editable_artifact_hash };
+}
+
+// The selected design fixes all bytes except the FE target. Accept one coherent
+// package for either supported target, regardless of the order of the references.
+function matchesSelectedPackage(refs, design) {
+  return design && COMPONENT_TARGETS.some(target => {
+    const pkg = buildHandoffPackage(design, { target });
+    return refs.every(ref => ref.sha256 === pkg.sha256[ref.path.split('/').at(-1)]);
+  });
+}
+
 function validateEditableSource(source, errors) {
   if (!source || typeof source !== 'object') {
     errors.push({ code: 'MISSING_EDITABLE_SOURCE' });
@@ -425,12 +481,23 @@ export function validateDesignHandoff(
 ) {
   const handoff = structuredClone(input ?? {});
   const errors = [];
+  const source = validatePackageRefs(handoff.package_refs, errors);
+  if (source && (handoff.editable_source?.format !== 'html' || source.path !== handoff.editable_source.path ||
+      source.hash !== handoff.editable_source.artifact_hash)) {
+    errors.push({ code: 'PACKAGE_SOURCE_MISMATCH' });
+  }
   if (handoff.visual_selection !== undefined) {
     try {
       const evidence = handoff.visual_selection;
       if (!evidence || Object.keys(evidence).some(key => !['screen', 'response', 'result'].includes(key))) throw new Error('Invalid selection evidence');
       const expected = createVisualSelection({ screen: evidence.screen, response: evidence.response });
       if (stableJson(expected) !== stableJson(evidence.result)) throw new Error('Selection result differs from the current screen');
+      if (source && expected.options.length === 1) {
+        const selected = evidence.screen.options.find(o => o.id === expected.options[0].option_id);
+        if (selected.preview.kind !== 'design' || !matchesSelectedPackage(handoff.package_refs, selected.preview.design)) {
+          errors.push({ code: 'PACKAGE_SELECTION_MISMATCH' });
+        }
+      }
       if (expected.options.length !== 1 || handoff.editable_source?.status !== 'available' || handoff.editable_source?.format !== 'html' || handoff.editable_source?.artifact_hash !== `sha256:v1:${expected.options[0].editable_preview_sha256}`) {
         errors.push({ code: 'VISUAL_SELECTION_SOURCE_MISMATCH', reason: 'The final handoff must identify the exact single selected editable HTML artifact.' });
       }
@@ -634,6 +701,7 @@ export function buildDesignArtifactContext({
   source_plan: sourcePlan = 'none',
   documents = ['spec', 'flow', 'decisions'],
   editable_sources: editableSources = [],
+  package_refs: packageRefs,
   static_exports: staticExports = [],
   product_screenshots: productScreenshots = [],
   diagnostics = [],
@@ -679,6 +747,15 @@ export function buildDesignArtifactContext({
     }
   };
   addAll(editableSources, 'wireframe', 'editable wireframe source for this change');
+  if (packageRefs !== undefined) {
+    const errors = [];
+    const source = validatePackageRefs(packageRefs, errors);
+    if (!source) throw new TypeError(errors.map(e => e.code).join(', '));
+    if (source.feature !== feature || !required.some(item => item.path === source.path)) {
+      throw new TypeError('PACKAGE_SOURCE_MISMATCH: include the matching editable HTML for this feature');
+    }
+    addAll(packageRefs.map(ref => ref.path), 'package', 'editable package for this wireframe');
+  }
   addAll(
     staticExports,
     'png_export',
