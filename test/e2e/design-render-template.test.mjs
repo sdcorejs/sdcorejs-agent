@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import {
-  loadCatalogV2, loadContentPacks, BASE_STATES, MODIFIER_STATES, createPatternPreview, validateDesign,
+  loadCatalogV2, loadContentPacks, BASE_STATES, MODIFIER_STATES, drawnModifiers, createPatternPreview, validateDesign,
 } from '../../_refs/design/visual-library/library.mjs';
 import { renderPatternDocument } from '../../_refs/design/visual-library/render-pattern.mjs';
 import { BLOCK_RENDERERS } from '../../_refs/design/visual-library/blocks.mjs';
@@ -11,6 +11,7 @@ import {
   renderDesignDocument, renderDesignFragment, designForScreen, designPreviewSha256, legacyTokens, designTheme,
   preferredMode, FRAME_STYLES, PROFILE_STYLES, CHROME_REGION_IDS, assertDesignRenders, catalogDesigns,
 } from '../../_refs/design/visual-library/render-template.mjs';
+import { deriveTheme } from '../../_refs/design/visual-library/brand-tokens.mjs';
 import { buildHandoffPackage } from '../../_refs/design/visual-library/handoff-package.mjs';
 import { loadThemeV2 } from '../../_refs/design/visual-library/library.mjs';
 
@@ -73,9 +74,9 @@ test('non-data base states hide data regions and show one state panel per declar
 
 test('modifiers are attributes only and apply only on the data state', () => {
   for (const t of v2Templates) {
-    const mods = t.states.filter((s) => MODIFIER_STATES.includes(s));
-    if (!mods.length) continue;
     const screen = screens.find((s) => s.template === t.id);
+    const mods = drawnModifiers(t, t.variants.find((v) => v.id === screen.variant), catalog);
+    if (!mods.length) continue;
     const html = renderDesignDocument(designForScreen(screen, { catalog, state: { base: 'data', modifiers: mods } }), { catalog });
     assert.match(html, new RegExp(`data-modifiers="${mods.join(' ')}"`), t.id);
   }
@@ -213,8 +214,8 @@ test('every design keeps ids within 64 characters under the longest fragment sco
   const scope = `s${'0'.repeat(23)}`;
   assert.throws(() => renderDesignFragment(designForScreen(screens[0], { catalog }), { scope: `${scope}0`, catalog }), /scope id/);
   for (const t of v2Templates) {
-    const mods = t.states.filter((s) => MODIFIER_STATES.includes(s));
     for (const variant of t.variants) {
+      const mods = drawnModifiers(t, variant, catalog);
       const screen = screens.find((s) => s.template === t.id && s.variant === variant.id) ?? screens.find((s) => s.template === t.id);
       for (const base of t.states.filter((s) => BASE_STATES.includes(s))) {
         const design = designForScreen({ ...screen, variant: variant.id }, { catalog, state: { base, modifiers: base === 'data' ? mods : [] } });
@@ -250,7 +251,8 @@ test('a handoff lists only modifiers a block draws, and regions are link targets
     const drawn = new Set(variant.regions.flatMap((r) => cat.blocks.find((b) => b.id === r.block)?.modifiers ?? []));
     const states = JSON.parse(buildHandoffPackage(design, { catalog: cat }).files['states.json']);
     assert.deepEqual(states.modifiers, template.states.filter((s) => MODIFIER_STATES.includes(s) && drawn.has(s)), `${where}: states.json promises only drawn modifiers`);
-    const html = renderDesignDocument(design, { catalog: cat });
+    // Inert template contents have their own document. The browser gate checks live IDs after swaps.
+    const html = renderDesignDocument(design, { catalog: cat }).replace(/<template\b[^>]*>[\s\S]*?<\/template>/g, '');
     const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
     assert.equal(new Set(ids).size, ids.length, `${where}: unique ids`);
     const regionIds = new Set(variant.regions.map((r) => r.id));
@@ -278,4 +280,83 @@ test('state panels follow the first data region, so they read where the data was
     checked += 1;
   }
   assert.equal(checked, 3);
+});
+
+test('every exported design reconstructs the package and describes only actions of this variant', () => {
+  const cat = loadCatalogV2();
+  let rejected = 0;
+  for (const { template, variant, design } of catalogDesigns({ catalog: cat })) {
+    const pkg = buildHandoffPackage(design, { catalog: cat });
+    const rebuilt = buildHandoffPackage(JSON.parse(pkg.files['design.json']), { catalog: cat });
+    assert.equal(Object.keys(pkg.sha256).length, 6);
+    assert.deepEqual(rebuilt.sha256, pkg.sha256);
+    for (const name of Object.keys(pkg.files)) assert.equal(rebuilt.files[name], pkg.files[name], name);
+    const states = JSON.parse(pkg.files['states.json']);
+    if (states.modifiers.includes('saving')) {
+      const form = /<form\b/.test(pkg.files['preview.html']);
+      assert.equal(Boolean(states.form_outcomes), form, variant.id);
+      assert.equal(/form/i.test(states.behaviour.saving), form);
+      if (variant.id === 'table') assert.match(states.behaviour.saving, /row/i);
+      if (variant.id === 'matrix') assert.match(states.behaviour.saving, /checkbox/i);
+    }
+    for (const mod of template.states.filter(s => MODIFIER_STATES.includes(s) && !states.modifiers.includes(s))) {
+      const unsupported = { ...design, state: { base: 'data', modifiers: [mod] } };
+      assert.ok(validateDesign(unsupported, { catalog: cat }).length);
+      assert.throws(() => buildHandoffPackage(unsupported, { catalog: cat }), /modifier/i);
+      rejected++;
+    }
+  }
+  assert.ok(rejected >= 4);
+});
+
+test('KPI point copy is inert in embedded, standalone and packaged previews', () => {
+  const cat = loadCatalogV2();
+  const { design } = catalogDesigns({ catalog: cat }).find(d => d.template.id === 'dash-sales');
+  design.content.regions.kpis.kpis[1].labels = { points: '<b>pts</b>' };
+  for (const html of [
+    renderDesignFragment(design, { scope: 'test', catalog: cat }).html,
+    renderDesignDocument(design, { catalog: cat }),
+    buildHandoffPackage(design, { catalog: cat }).files['preview.html'],
+  ]) {
+    assert.match(html, /&lt;b&gt;pts&lt;\/b&gt;/);
+    assert.ok(!html.includes('<b>pts</b>'));
+  }
+});
+
+test('edited form content cannot advertise or select an absent busy or validation panel', () => {
+  const cat = loadCatalogV2();
+  const { design } = catalogDesigns({ catalog: cat }).find(d => d.template.id === 'op-record-form' && d.variant.id === 'compact');
+  delete design.content.regions.form.actions;
+  for (const field of design.content.regions.form.form.fields) delete field.error;
+  const pkg = buildHandoffPackage(design, { catalog: cat });
+  const states = JSON.parse(pkg.files['states.json']);
+  assert.ok(!states.form_outcomes);
+  for (const mod of ['saving', 'validation']) {
+    assert.ok(!states.modifiers.includes(mod));
+    assert.ok(!pkg.files['preview.html'].includes(`data-set="modifiers" value="${mod}"`));
+    design.state.modifiers = [mod];
+    assert.throws(() => buildHandoffPackage(design, { catalog: cat }), /modifier/i);
+  }
+});
+
+test('opening a dashboard during loading retains the data header modifiers', () => {
+  const cat = loadCatalogV2();
+  for (const { template, design } of catalogDesigns({ catalog: cat })) {
+    if (template.profile !== 'dashboard') continue;
+    const loading = { ...design, state: { base: 'loading', modifiers: [] } };
+    const toggles = d => [...renderDesignDocument(d, { catalog: cat }).matchAll(/data-set="modifiers" value="([^"]+)"/g)].map(m => m[1]);
+    assert.ok(toggles(design).includes('stale'));
+    assert.deepEqual(toggles(loading), toggles(design));
+  }
+});
+
+test('serialized inline brand themes reproduce CSS and preview bytes after key sorting', () => {
+  const cat = loadCatalogV2();
+  const { design } = catalogDesigns({ catalog: cat }).find(d => d.template.id === 'op-record-form' && d.variant.id === 'compact');
+  const { theme } = deriveTheme({ primary: '#daa66b' });
+  const inline = { ...theme, expressiveness: { gradient: true, multi_accent: true, centered_hero: true } };
+  const pkg = buildHandoffPackage({ ...design, theme: { inline } }, { catalog: cat });
+  const rebuilt = buildHandoffPackage(JSON.parse(pkg.files['design.json']), { catalog: cat });
+  assert.deepEqual(rebuilt.sha256, pkg.sha256);
+  assert.deepEqual(rebuilt.files, pkg.files);
 });

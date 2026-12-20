@@ -51,9 +51,7 @@ for (const [name, intent, expected] of BRIEFS) {
         const a = result.options[i].design;
         const b = result.options[j].design;
         const familyDiffers = template(a.template.id).layout_family !== template(b.template.id).layout_family;
-        // Another arrangement of the same template is a structural alternative too.
-        const arrangementDiffers = a.template.id === b.template.id && a.template.variant !== b.template.variant;
-        assert.ok(familyDiffers || arrangementDiffers || themeDistance(themeOf(a), themeOf(b)) >= 4, `${name}: options ${i + 1} and ${j + 1} are distinct`);
+        assert.ok(familyDiffers || themeDistance(themeOf(a), themeOf(b)) >= 4, `${name}: options ${i + 1} and ${j + 1} are distinct`);
       }
     }
     const recommended = result.options.find((o) => o.id === result.recommendation.option_id);
@@ -208,4 +206,18 @@ test('re-review: a domain brief never offers an earlier pattern with generic sam
   const docs = recommendDesignOptions({ profile: 'web', jobs: ['read-documentation'] }, opts);
   assert.equal(docs.status, 'options');
   assert.ok(docs.options.every((o) => template(o.design.template.id).legacy_pattern), 'with no current template for the job, the earlier pattern still answers');
+});
+
+test('recommendations keep the sample copy, including state actions', () => {
+  let labelled = 0;
+  for (const [, intent] of BRIEFS) {
+    for (const { design } of recommendDesignOptions(intent, opts).options) {
+      const match = packs.flatMap(p => p.screens).find(s => s.template === design.template.id &&
+        s.variant === design.template.variant && JSON.stringify(s.content) === JSON.stringify(design.content));
+      if (!match?.labels) continue;
+      labelled++;
+      assert.deepEqual(design.labels, match.labels);
+    }
+  }
+  assert.ok(labelled > 0);
 });

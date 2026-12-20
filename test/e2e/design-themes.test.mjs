@@ -764,3 +764,38 @@ test('brand-tokens.mjs imports only tokens.mjs and stays pure', () => {
   assert.doesNotMatch(source, /\brequire\(/);
   assert.doesNotMatch(source, /\bDate\b|Math\.random|\bprocess\.|['"]node:|readFileSync|\bfetch\(/);
 });
+
+test('brand accents read on alternate bands and contrast floors use the unrounded ratio', () => {
+  const { theme: derived } = deriveTheme({ primary: '#daa66b' });
+  for (const c of Object.values(derived.color)) {
+    const a = luminance(c.accent), b = luminance(c.surface_alt);
+    assert.ok((Math.max(a,b) + .05) / (Math.min(a,b) + .05) >= 4.5);
+  }
+  assert.ok(tokens.contrastRatio('#9a6426', '#f7f3ee') < 4.5);
+  derived.color.light.surface_alt = derived.color.light.accent;
+  assert.ok(tokens.checkThemeContrast(derived).failures.some(x => x.pair === 'accent/surface_alt'));
+});
+
+test('every catalog theme carries DTCG RGB components and shadow alpha through JSON', () => {
+  const catalog = library.loadCatalogV2();
+  for (const { id } of catalog.themes) {
+    const source = library.loadThemeV2(id, { catalog });
+    const doc = tokens.exportTokens(source, { format: 'dtcg' });
+    function inspect(node) {
+      if (!node || typeof node !== 'object') return;
+      if (node.$type === 'color') verify(node.$value);
+      else if (node.$type === 'shadow') node.$value.forEach(layer => verify(layer.color));
+      else Object.values(node).forEach(inspect);
+    }
+    function verify(c) {
+      assert.equal(c.colorSpace, 'srgb');
+      assert.match(c.hex, /^#[0-9a-f]{6}$/);
+      assert.deepEqual(c.components, c.hex.slice(1).match(/../g).map(x => parseInt(x, 16) / 255));
+      assert.ok(c.alpha === undefined || (c.alpha >= 0 && c.alpha <= 1));
+    }
+    inspect(doc);
+    const imported = importTokens(JSON.stringify(doc), { format: 'dtcg', base: source }).theme;
+    assert.deepEqual(imported.elevation, source.elevation);
+    assert.deepEqual(imported.color, source.color);
+  }
+});

@@ -122,6 +122,8 @@ test('current detectors are not worse than the baseline in any class', () => {
 
 test('current detectors reach recall 0.9 on deterministic labels, no clean false positive, and NOT RUN on insufficient evidence', () => {
   const { clean, defect, insufficient } = current.classes;
+  assert.ok(defect.verified_recall >= 0.9, `verified recall ${defect.verified_recall}`);
+  assert.deepEqual(clean.unchecked, []);
   assert.ok(defect.recall >= 0.9, `recall ${defect.recall}; misses: ${defect.misses.join('; ')}`);
   assert.equal(clean.false_positives, 0);
   assert.equal(clean.correct, clean.cases);
@@ -224,4 +226,21 @@ test('the runner stays offline and model-free (B-004)', () => {
   assert.doesNotMatch(self, /^import[^;]*baseline-adapter/m, 'CI never imports the adapter');
   assert.doesNotMatch(self, /import\(\s*['"][^'"]*baseline-adapter/, 'CI never imports the adapter');
   assert.doesNotMatch(self, /from ['"]node:child_process['"]|import\(['"]node:child_process/, 'CI never runs git');
+});
+
+test('an unverified match and an unchecked clean case cannot pass as reviewed', () => {
+  const defect = corpus.find(entry => entry.case.class === 'defect');
+  const result = runCase(defect, detectors);
+  const downgraded = gradeCase(defect, { ...result, findings: result.findings.map(f => ({ ...f, verification_status: 'not-verified' })) });
+  assert.ok(downgraded.detected.length > 0);
+  assert.deepEqual(downgraded.verified_detected, []);
+  assert.equal(downgraded.correct, false);
+  const clean = corpus.find(entry => entry.case.class === 'clean');
+  const unchecked = gradeCase(clean, { ...runCase(clean, detectors), verified_dimensions: [], findings: [] });
+  assert.equal(unchecked.checked, false);
+  assert.equal(unchecked.correct, false);
+  const empty = runBenchmark(corpus, { id: 'empty' });
+  assert.equal(empty.classes.clean.unchecked.length, empty.classes.clean.cases);
+  assert.equal(empty.classes.clean.correct, 0);
+  assert.equal(empty.classes.defect.verified_recall, 0);
 });

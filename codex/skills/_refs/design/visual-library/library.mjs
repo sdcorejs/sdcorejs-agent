@@ -517,6 +517,19 @@ export function validateContentPack(pack, { catalog: merged } = {}) {
 
 const DESIGN_KEYS = deepFreeze(['schema_version', 'kind', 'template', 'theme', 'mode', 'switch_themes', 'overrides', 'content', 'state', 'viewport', 'locale', 'labels', 'library_revision']);
 
+/** Validate the variant contract first. With rendered content, also require
+ * a live block that consumes the modifier (e.g. a form with actions). */
+export function drawnModifiers(template, variant, cat, markup) {
+  const drawn = new Set((variant?.regions ?? []).flatMap((region) => cat.blocks.find((b) => b.id === region.block)?.modifiers ?? []));
+  const declared = template.states.filter((s) => MODIFIER_STATES.includes(s) && drawn.has(s));
+  if (markup === undefined) return declared;
+  const used = new Set();
+  for (const [, names] of markup.matchAll(/\sdata-(?:when|unless)-modifier="([^"]+)"/g)) {
+    for (const name of names.split(' ')) used.add(name);
+  }
+  return declared.filter((s) => used.has(s));
+}
+
 /** Validates a design document (architecture PC-005). The design is feedback input, never an approval. */
 export function validateDesign(design, { catalog: merged } = {}) {
   if (!object(design) || !only(design, DESIGN_KEYS) || DESIGN_KEYS.some((k) => !Object.hasOwn(design, k))) return ['Unknown design properties or missing design keys'];
@@ -555,7 +568,8 @@ export function validateDesign(design, { catalog: merged } = {}) {
   else if (tpl) {
     if (!BASE_STATES.includes(s.base) || !tpl.states.includes(s.base)) errors.push(`Design state ${s.base} is not a base state of the template`);
     if (s.modifiers.length && s.base !== 'data') errors.push('Design modifiers apply only to the data state');
-    if (new Set(s.modifiers).size !== s.modifiers.length || s.modifiers.some((m) => !MODIFIER_STATES.includes(m) || !tpl.states.includes(m))) errors.push('Design modifiers must be unique modifier states of the template');
+    const allowed = drawnModifiers(tpl, tpl.variants.find((v) => v.id === design.template.variant), cat);
+    if (new Set(s.modifiers).size !== s.modifiers.length || s.modifiers.some((m) => !allowed.includes(m))) errors.push('Design modifiers must be unique modifier states of the template variant');
   }
   if (!['desktop', 'tablet', 'mobile'].includes(design.viewport)) errors.push('Invalid design viewport');
   if (!/^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/.test(design.locale ?? '')) errors.push('Invalid design locale');

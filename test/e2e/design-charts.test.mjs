@@ -68,6 +68,11 @@ test('charts use only theme chart variables for colour and no literals', () => {
     assert.doesNotMatch(html, /font-size\s*:\s*\d/, `${type} has no font-size literal`);
     assert.doesNotMatch(html, /\sstyle="/, `${type} has no inline style`);
     for (const value of [...attrs(html, 'fill'), ...attrs(html, 'stroke')]) {
+      if (type === 'grouped-bar' && value.startsWith('url(#')) {
+        const id = value.slice(5, -1);
+        assert.ok(html.includes(`<pattern id="${id}"`));
+        continue;
+      }
       assert.match(value, /^(?:none|var\(--pp-chart-(?:cat|seq|div)-\d+\))$/, `${type} paint ${value}`);
     }
   }
@@ -510,4 +515,17 @@ test('a funnel row puts the stage name on its own line, then the bar, then value
   assert.equal(rows[0].conv, undefined, 'the first stage has no conversion');
   assert.ok(rows.every((r, i) => i === 0 || Math.abs(r.width - (Number(r.value) / 1000) * 100) < 0.05), 'stage widths share one scale');
   assert.match(funnel, /<svg class="pp-chart-svg" role="img" width="100%" height="240">/);
+});
+
+test('KPI point labels remain text and grouped keys identify each bar without hue', () => {
+  for (const extra of [{ unit: '%' }, { change: 'points' }]) {
+    const html = renderChart({ ...SPECS.kpi, ...extra, labels: { points: '<b>pts</b>' } });
+    assert.ok(html.includes('&lt;b&gt;pts&lt;/b&gt;'));
+    assert.ok(!html.includes('<b>'));
+  }
+  for (const categories of [['A', 'B', 'C'], ['First long division', 'Second long division', 'Third long division']]) {
+    const html = renderChart({ ...SPECS['grouped-bar'], categories });
+    assert.ok(html.includes('<pattern id="chart-grouped-bar-p2"'));
+    assert.equal(html.split('fill="url(#chart-grouped-bar-p2)"').length - 1, 4, 'one keyed texture and three bars');
+  }
 });

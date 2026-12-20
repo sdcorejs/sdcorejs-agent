@@ -843,7 +843,7 @@ test('a single-request screen whose request is gone drops the record and offers 
   for (const screen of focused) {
     const h = screen.content.regions.header;
     assert.ok(typeof h.empty_title === 'string' && !h.empty_title.includes(h.breadcrumb.at(-1)), `${screen.id}: the empty title names no record`);
-    const doc = docFor(screen, 'empty');
+    const doc = docFor(screen, 'empty').replace(/<template\b[^>]*>[\s\S]*?<\/template>/g, '');
     assert.ok(doc.includes(`<h1 class="pp-op-title">${h.empty_title}</h1>`) && !doc.includes(h.title), `${screen.id}: the page no longer names the request`);
     const head = render({ region: { id: 'header', block: 'blk-op-page-header' }, slots: h }, 'empty');
     assert.ok(!head.includes(`>${h.breadcrumb.at(-1)}<`) && !head.includes('pp-op-header-actions'), `${screen.id}: the header drops the request crumb and its record actions`);

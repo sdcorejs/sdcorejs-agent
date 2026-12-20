@@ -5,7 +5,7 @@
 import { createHash } from 'node:crypto';
 import { BASE_STATES, MODIFIER_STATES, loadCatalogV2, validateDesign } from './library.mjs';
 import { exportTokens } from './tokens.mjs';
-import { PERSISTENT_REGION_IDS, designTheme, renderDesignDocument, assertDesignRenders, drawnModifiers, stateCopy } from './render-template.mjs';
+import { PERSISTENT_REGION_IDS, designTheme, renderDesignDocument, renderDesignFragment, assertDesignRenders, drawnModifiers, stateCopy } from './render-template.mjs';
 
 const freeze = (v) => Object.freeze(v);
 export const HANDOFF_PACKAGE_FILES = freeze(['design.json', 'tokens.json', 'tokens.css', 'preview.html', 'component-map.json', 'states.json']);
@@ -82,7 +82,8 @@ function componentMap(design, template, variant, cat, target) {
   if (template.legacy_pattern) {
     rows.push({ need: `${template.name} layout (${design.template.variant})`, component: 'Feature layout composed from the rows above; confirm against the installed framework', status: 'unknown', evidence_refs: [] });
   }
-  for (const [region, slots] of Object.entries(design.content?.regions ?? {})) {
+  for (const region of Object.keys(design.content?.regions ?? {}).sort()) {
+    const slots = design.content.regions[region];
     const chart = slots?.chart;
     if (chart?.type) rows.push({ need: `${chart.type} chart in ${region}: ${chart.title}`, component: CHART_COMPONENT[target], status: 'new', evidence_refs: [] });
   }
@@ -90,7 +91,7 @@ function componentMap(design, template, variant, cat, target) {
 }
 
 // Page actions marked restricted: true, which the screen hides from a role without access.
-const restrictedActions = (content) => Object.values(content?.regions ?? {}).flatMap((slots) => (Array.isArray(slots?.actions) ? slots.actions : []))
+const restrictedActions = (content) => Object.keys(content?.regions ?? {}).sort().map((id) => content.regions[id]).flatMap((slots) => (Array.isArray(slots?.actions) ? slots.actions : []))
   .filter((a) => a && typeof a === 'object' && a.restricted === true).map((a) => a.label);
 
 // Behaviour notes for the states this template declares; a page without loading or access states gets none.
@@ -114,7 +115,8 @@ const plain = (html) => html.replace(/<[^>]*>/g, ' ').replace(/&(amp|lt|gt|quot|
 // preview draws the confirm step, and the consequence text the trigger is described by.
 // Repeated row triggers collapse into one entry with a count.
 function destructiveActions(design, cat) {
-  const html = renderDesignDocument({ ...design, state: { base: 'data', modifiers: [] } }, { catalog: cat });
+  // A static fragment excludes alternate templates, so actions are counted only once.
+  const { html } = renderDesignFragment({ ...design, state: { base: 'data', modifiers: [] } }, { scope: 'handoff', catalog: cat });
   const seen = new Map();
   for (const m of html.matchAll(/<(button|summary)\b([^>]*\bdata-destructive="(confirm|undo)"[^>]*)>([\s\S]*?)<\/\1>/g)) {
     const describedBy = m[2].match(/\baria-describedby="([^"]+)"/)?.[1];
@@ -128,10 +130,17 @@ function destructiveActions(design, cat) {
   return [...seen.values()];
 }
 
-function statesDoc(design, template, variant, cat) {
-  const modifiers = drawnModifiers(template, variant, cat);
+function statesDoc(design, template, variant, cat, preview) {
+  const modifiers = drawnModifiers(template, variant, cat, preview);
   const declared = (s) => template.states.includes(s) && (BASE_STATES.includes(s) || modifiers.includes(s));
   const behaviour = Object.fromEntries(Object.entries(STATE_BEHAVIOUR).filter(([s]) => declared(s)));
+  const savesForm = modifiers.includes('saving') && /<form\b[^>]*data-when-modifier="saving"/.test(preview);
+  if (modifiers.includes('saving') && !savesForm) {
+    const blocks = new Set(variant.regions.map((r) => r.block));
+    if (blocks.has('blk-op-permission-matrix')) behaviour.saving = 'Mark the matrix aria-busy, disable its checkboxes and show the pending command.';
+    else if (blocks.has('blk-op-record-table')) behaviour.saving = 'Hide row and bulk actions while pending and announce the update with a status message.';
+    else behaviour.saving = 'Show the pending record command in an aria-busy group with aria-disabled until the request ends.';
+  }
   if (template.states.some((s) => BASE_STATES.includes(s) && s !== 'data')) behaviour.other = 'Regions not listed as persistent give way to the state panel; persistent regions stay visible.';
   return {
     schema_version: 1,
@@ -144,7 +153,7 @@ function statesDoc(design, template, variant, cat) {
     // What each state panel says and offers; legacy pattern templates draw their own state copy.
     copy: template.legacy_pattern ? {} : stateCopy(design, { catalog: cat }),
     behaviour,
-    ...(modifiers.includes('saving') ? { form_outcomes: { ...FORM_OUTCOMES } } : {}),
+    ...(savesForm ? { form_outcomes: { ...FORM_OUTCOMES } } : {}),
     restricted_actions: restrictedActions(design.content),
     destructive_actions: destructiveActions(design, cat),
   };
@@ -172,7 +181,7 @@ export function buildHandoffPackage(design, { catalog, target } = {}) {
     'tokens.css': exportTokens(theme, { format: 'css' }),
     'preview.html': preview,
     'component-map.json': stableJson(componentMap(design, template, variant, cat, chosen)),
-    'states.json': stableJson(statesDoc(design, template, variant, cat)),
+    'states.json': stableJson(statesDoc(design, template, variant, cat, preview)),
   };
   const sha256 = Object.fromEntries(HANDOFF_PACKAGE_FILES.map((f) => [f, `sha256:v1:${hex(files[f])}`]));
   return freeze({ files: freeze(files), sha256: freeze(sha256), editable_preview_sha256: hex(preview), target: chosen });

@@ -1,10 +1,10 @@
 // Composes a design.json (PC-005) into a self-contained preview document or a scoped fragment.
 // Base states are drawn by the region wrapper, modifiers by blocks (PC-011); theme, state, viewport
-// and modifier switches only change frame attributes, so the one hashed script stays tiny (B-003).
+// and modifier switches share one fixed, hashed script (B-003).
 import { createHash } from 'node:crypto';
 import {
   escapeText as e, loadCatalogV2, loadThemeV2, applyTokenOverrides, validateDesign, createPatternPreview,
-  PREVIEW_LABELS, BASE_STATES, MODIFIER_STATES, DEFAULT_THEME_BY_PROFILE, libraryRevision, loadContentPacks,
+  PREVIEW_LABELS, BASE_STATES, drawnModifiers, DEFAULT_THEME_BY_PROFILE, libraryRevision, loadContentPacks,
 } from './library.mjs';
 import { renderPatternDocument, renderPattern } from './render-pattern.mjs';
 import { PATTERN_STYLES, CRAFT_RENDER_STATUS_TONES } from './styles.mjs';
@@ -47,8 +47,43 @@ html,body{margin:0;min-height:100%;background:Canvas;color:CanvasText}
 .pp-doc-controls legend{float:left;margin-inline-end:.375rem}
 `;
 
-// Theme, viewport, state and modifier controls: attributes only.
-export const DESIGN_SCRIPT = `(function(){"use strict";document.querySelectorAll("[data-design-root]").forEach(function(root){var frame=root.querySelector(".pp-frame");root.querySelectorAll("[data-set]").forEach(function(c){c.addEventListener("change",function(){var key=c.dataset.set;if(key==="modifiers"){frame.dataset.modifiers=Array.from(root.querySelectorAll("[data-set=modifiers]")).filter(function(x){return x.checked;}).map(function(x){return x.value;}).join(" ");return;}if(key==="theme"){var o=c.selectedOptions[0];frame.dataset.mode=o.dataset.mode;frame.dataset.density=o.dataset.density;frame.dataset.expressive=o.dataset.expressive;}frame.dataset[key]=c.value;if(key==="state"){frame.querySelectorAll("[data-region=header],[data-region=toolbar],[data-region=filters]").forEach(function(r){r.querySelectorAll("button,input,select,textarea").forEach(function(x){if(c.value==="loading"&&!x.disabled){x.disabled=true;x.dataset.stateDisabled="";}else if(c.value!=="loading"&&x.hasAttribute("data-state-disabled")){x.disabled=false;x.removeAttribute("data-state-disabled");}});});}});});});})();`;
+// Inert templates hold only distinct alternate renderings of persistent regions.
+// Swap the actual nodes so going back restores edits, including filter values.
+export function setDesignState(frame, state) {
+  for (const slot of frame.querySelectorAll('template[data-for-region]')) {
+    if (!slot.dataset.states.split(' ').includes(state)) continue;
+    const region = frame.querySelector('[data-region="' + slot.dataset.forRegion + '"]');
+    const previous = Array.from(region.childNodes);
+    region.replaceChildren(slot.content);
+    slot.content.append(...previous);
+    const old = region.dataset.states;
+    region.dataset.states = slot.dataset.states;
+    slot.dataset.states = old;
+  }
+  frame.dataset.state = state;
+}
+
+export const DESIGN_SCRIPT = `(function(){"use strict";
+${setDesignState}
+document.querySelectorAll("[data-design-root]").forEach(root => {
+  const frame = root.querySelector(".pp-frame");
+  const mods = Array.from(root.querySelectorAll("[data-set=modifiers]"));
+  function applyModifiers() {
+    for (const mod of mods) mod.disabled = frame.dataset.state !== "data";
+    frame.dataset.modifiers = mods.filter(x => !x.disabled && x.checked).map(x => x.value).join(" ");
+  }
+  applyModifiers();
+  root.querySelectorAll("[data-set]").forEach(c => c.addEventListener("change", () => {
+    const key = c.dataset.set;
+    if (key === "state") setDesignState(frame, c.value);
+    else if (key !== "modifiers") frame.dataset[key] = c.value;
+    if (key === "theme") {
+      const { mode, density, expressive } = c.selectedOptions[0].dataset;
+      Object.assign(frame.dataset, { mode, density, expressive });
+    }
+    applyModifiers();
+  }));
+});})();`;
 const SCRIPT_HASH = createHash('sha256').update(DESIGN_SCRIPT).digest('base64');
 
 const sha = (text) => createHash('sha256').update(text).digest('hex');
@@ -129,34 +164,57 @@ export function stateCopy(design, { catalog } = {}) {
   }));
 }
 
-/** Modifiers the template declares that a block of this variant actually draws. */
-export function drawnModifiers(template, variant, cat) {
-  const drawn = new Set((variant?.regions ?? []).flatMap((region) => cat.blocks.find((b) => b.id === region.block)?.modifiers ?? []));
-  return template.states.filter((s) => MODIFIER_STATES.includes(s) && drawn.has(s));
-}
+export { drawnModifiers };
 
-function frame(design, prepared, { prefix, strict = false }) {
+// Embedded previews share the host document's main landmark.
+export const embeddedDesign = (html, title) => html.replace('<main class="pp-content">', () => `<div class="pp-content" role="region" aria-label="${e(`${title} preview content`)}">`).replace(/<\/main>(?![\s\S]*<\/main>)/, '</div>');
+
+function frame(design, prepared, { prefix, strict = false, interactive = false }) {
   const { cat, template, variant, theme } = prepared;
   const r = resolveTheme(theme, { mode: design.mode });
   const labels = labelsFor(design, cat, template.profile);
   const blocks = new Map(cat.blocks.map((b) => [b.id, b]));
   const base = design.state.base;
+  const slotsByState = [];
   const regions = variant.regions.map((region) => {
     const slots = pointer(design.content, region.bind ?? `/regions/${region.id}`) ?? {};
     // strict: blocks rethrow content their helpers reject instead of marking it in the preview.
-    const ctx = Object.freeze({ labels, locale: design.locale, profile: template.profile, viewport: design.viewport, state: base, strict, ids: (name) => `${prefix}${region.id}-${name}`, regionId: (id) => `${prefix}${id}` });
-    let html;
-    try { html = renderBlock(blocks.get(region.block), slots, ctx); } catch (error) {
-      if (strict && error instanceof TypeError) throw new TypeError(`Region ${region.id} (${region.block}): ${error.message}`);
-      throw error;
+    const persistent = PERSISTENT_REGION_IDS.includes(region.id);
+    const render = (state) => {
+      const ctx = Object.freeze({ labels, locale: design.locale, profile: template.profile, viewport: design.viewport, state, strict, ids: (name) => `${prefix}${region.id}-${name}`, regionId: (id) => `${prefix}${id}` });
+      try {
+        const markup = renderBlock(blocks.get(region.block), slots, ctx);
+        return state === 'loading' && persistent
+          ? markup.replace(/<(button|input|select|textarea)\b(?![^>]*\sdisabled\b)/g, '<$1 disabled data-state-disabled')
+          : markup;
+      } catch (error) {
+        if (strict && error instanceof TypeError) throw new TypeError(`Region ${region.id} (${region.block}): ${error.message}`);
+        throw error;
+      }
+    };
+    const html = render(base);
+    let states = '';
+    if (interactive && persistent) {
+      const groups = new Map([[html, [base]]]);
+      for (const state of BASE_STATES) {
+        if (state === base || !template.states.includes(state)) continue;
+        const alternate = render(state);
+        if (!groups.has(alternate)) groups.set(alternate, []);
+        groups.get(alternate).push(state);
+      }
+      if (groups.size > 1) {
+        states = ` data-states="${groups.get(html).join(' ')}"`;
+        groups.delete(html);
+        for (const [alternate, names] of groups) {
+          slotsByState.push(`<template data-for-region="${e(region.id)}" data-states="${names.join(' ')}">${alternate}</template>`);
+        }
+      }
     }
     const attrs = `class="pp-region" id="${e(`${prefix}${region.id}`)}" data-region="${e(region.id)}" data-block="${e(region.block)}"`;
     if (CHROME_REGION_IDS.includes(region.id)) return { chrome: true, html: `<div ${attrs} data-chrome>${html}</div>` };
     // A region the variant marks persistent (static page content) stays in every state.
     const data = PERSISTENT_REGION_IDS.includes(region.id) || region.persistent === true ? '' : ' data-data-region';
-    // While a screen loads, its page actions and filters cannot act yet.
-    if (base === 'loading' && PERSISTENT_REGION_IDS.includes(region.id)) html = html.replace(/<(button|input|select|textarea)\b(?![^>]*\sdisabled\b)/g, '<$1 disabled data-state-disabled');
-    return { chrome: false, html: `<section ${attrs}${data}>${html}</section>` };
+    return { chrome: false, html: `<section ${attrs}${data}${states}>${html}</section>` };
   });
   const first = regions.findIndex((x) => !x.chrome);
   const before = regions.slice(0, first < 0 ? regions.length : first).filter((x) => x.chrome).map((x) => x.html).join('');
@@ -167,10 +225,16 @@ function frame(design, prepared, { prefix, strict = false }) {
   const at = content.findIndex((x) => x.html.includes(' data-data-region'));
   const main = `<main class="pp-content">${content.map((x, i) => x.html + (i === at ? panels : '')).join('')}${at < 0 ? panels : ''}</main>`;
   const modifiers = base === 'data' ? design.state.modifiers : [];
+  // A preview opened on loading still needs toggles used by its cached data header.
+  const available = drawnModifiers(template, variant, cat, main + slotsByState.join(''));
+  for (const name of modifiers) {
+    if (!available.includes(name)) throw new TypeError(`Design modifier ${name} has no matching content in ${template.id}/${variant.id}`);
+  }
   return {
+    available,
     r, labels,
     html: `<div class="pp-frame" data-profile="${template.profile}" data-theme="${e(theme.id)}" data-mode="${r.mode}" data-density="${r.density}" data-expressive="${flags(r)}" data-viewport="${design.viewport}" data-state="${base}" data-modifiers="${e(modifiers.join(' '))}">`
-      + `<div class="pp-layout" data-layout="${e(template.layout_family)}" data-template="${e(template.id)}" data-variant="${e(variant.id)}">${before}${main}${after}</div></div>`,
+      + `<div class="pp-layout" data-layout="${e(template.layout_family)}" data-template="${e(template.id)}" data-variant="${e(variant.id)}">${before}${main}${after}</div>${slotsByState.join('')}</div>`,
   };
 }
 
@@ -183,7 +247,7 @@ function legacyPreview(design, prepared) {
   });
 }
 
-function controls(design, prepared, labels, switches) {
+function controls(design, prepared, labels, switches, mods) {
   const { template } = prepared;
   const opt = (value, text, selected, data = '') => `<option value="${e(value)}"${data}${selected ? ' selected' : ''}>${e(text)}</option>`;
   const themeSelect = switches.length > 1 ? `<label>${e(labels.theme ?? 'Theme')}<select data-set="theme">${switches.map(({ theme, r }) => opt(theme.id, theme.name, theme.id === prepared.theme.id, ` data-mode="${r.mode}" data-density="${r.density}" data-expressive="${flags(r)}"`)).join('')}</select></label>` : '';
@@ -191,7 +255,6 @@ function controls(design, prepared, labels, switches) {
   const bases = template.states.filter((s) => BASE_STATES.includes(s));
   const state = bases.length > 1 ? `<label>${e(labels.state)}<select data-set="state">${bases.map((s) => opt(s, labels[s] ?? s, s === design.state.base)).join('')}</select></label>` : '';
   // Offer only the modifiers a block of this variant draws; a toggle that changes nothing would mislead.
-  const mods = drawnModifiers(template, prepared.variant, prepared.cat);
   const modifiers = mods.length ? `<fieldset><legend>${e(labels.modifiers ?? 'Modifiers')}</legend>${mods.map((m) => `<label><input type="checkbox" data-set="modifiers" value="${m}"${design.state.modifiers.includes(m) ? ' checked' : ''}>${e(labels[`modifier_${m.replaceAll('-', '_')}`] ?? m)}</label>`).join('')}</fieldset>` : '';
   return `<div class="pp-doc-controls">${themeSelect}${viewport}${state}${modifiers}</div>`;
 }
@@ -213,7 +276,7 @@ export function assertDesignRenders(design, { catalog } = {}) {
 export function renderDesignDocument(design, { catalog } = {}) {
   const prepared = prepare(design, catalog);
   if (prepared.template.legacy_pattern) return renderPatternDocument(legacyPreview(design, prepared));
-  const { html, labels } = frame(design, prepared, { prefix: '' });
+  const { html, labels, available } = frame(design, prepared, { prefix: '', interactive: true });
   const ids = [prepared.theme.id, ...design.switch_themes.filter((id) => id !== prepared.theme.id)];
   const switches = ids.map((id) => {
     const theme = id === prepared.theme.id ? prepared.theme : loadThemeV2(id, { catalog: prepared.cat });
@@ -225,14 +288,14 @@ export function renderDesignDocument(design, { catalog } = {}) {
   return `<!doctype html><html lang="${e(design.locale)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`
     + `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-${SCRIPT_HASH}'; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'">`
     + `<title>${e(title)}</title><style>${DOC_STYLES}${themeCss}${FRAME_STYLES}${SHARED_STYLES}${CHART_STYLES}${PROFILE_STYLES[prepared.template.profile]}</style></head>`
-    + `<body><div data-design-root>${controls(design, prepared, labels, switches)}${html}</div><script>${DESIGN_SCRIPT}</script></body></html>`;
+    + `<body><div data-design-root>${controls(design, prepared, labels, switches, available)}${html}</div><script>${DESIGN_SCRIPT}</script></body></html>`;
 }
 
 /**
  * Scoped, script-free markup for the visual companion (PC-012). `css` carries the theme block scoped to the
  * option; `shared_css` is identical for every option of one profile so the caller inlines it once.
  */
-export function renderDesignFragment(design, { scope, catalog } = {}) {
+export function renderDesignFragment(design, { scope, catalog, interactive = false } = {}) {
   // A scope of at most 24 characters leaves 39 for block id suffixes, so every id stays within 64.
   if (typeof scope !== 'string' || !/^[a-z][a-z0-9-]{0,23}$/.test(scope)) throw new TypeError('renderDesignFragment needs a scope id');
   const prepared = prepare(design, catalog);
@@ -240,7 +303,7 @@ export function renderDesignFragment(design, { scope, catalog } = {}) {
   if (prepared.template.legacy_pattern) {
     return { html: renderPattern(legacyPreview(design, prepared)), css: '', shared_css: PATTERN_STYLES };
   }
-  const { html, r } = frame(design, prepared, { prefix: `${scope}-` });
+  const { html, r } = frame(design, prepared, { prefix: `${scope}-`, interactive });
   return { html, css: themeBlock(`${sel} .pp-frame`, prepared.theme, r.mode), shared_css: `${FRAME_STYLES}${SHARED_STYLES}${CHART_STYLES}${PROFILE_STYLES[prepared.template.profile]}` };
 }
 

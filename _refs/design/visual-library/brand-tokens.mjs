@@ -192,7 +192,7 @@ function repairContrast(theme, floor, log, { extras = false } = {}) {
       c.muted = fix(at('muted'), c.muted, extras ? [c.bg, c.surface, c.surface_alt] : [c.bg, c.surface], floor, 'muted/background');
       // The accent first reads on its surfaces; then its label picks the first
       // readable ink, and only if none reads is the accent moved once more.
-      const accentGrounds = [c.surface, ...(extras ? [c.bg] : [])];
+      const accentGrounds = [c.surface, c.surface_alt, ...(extras ? [c.bg] : [])];
       c.accent = fix(at('accent'), c.accent, accentGrounds, floor, 'accent/surface');
       if (contrastRatio(c.accent_text, c.accent) < floor) {
         const candidates = mode === 'dark' ? [c.bg, '#000000', c.text, '#ffffff'] : ['#ffffff', c.surface, c.text, '#000000'];
@@ -222,7 +222,7 @@ function repairContrast(theme, floor, log, { extras = false } = {}) {
 }
 
 const extrasPass = (c, floor) => passesAll(c.muted, [c.surface_alt], floor) && passesAll(c.text, [c.soft], floor) &&
-  passesAll(c.accent, [c.soft, c.bg], floor);
+  passesAll(c.accent, [c.soft, c.bg, c.surface_alt], floor);
 
 // ---------------------------------------------------------------- input checks
 
@@ -353,7 +353,7 @@ function neutralRoles(neutral, mode) {
 function applyAccent(theme, mode, primary, floor, log) {
   const c = theme.color[mode];
   const keepFocus = c.focus.toLowerCase() !== c.accent.toLowerCase();
-  const grounds = [c.surface, c.bg];
+  const grounds = [c.surface, c.bg, c.surface_alt];
   let accent = adjustAgainst(primary, grounds, floor);
   const textFor = (hex) => {
     const options = mode === 'dark' ? [c.bg, '#000000', '#ffffff'] : ['#ffffff', c.text, '#000000'];
@@ -369,7 +369,8 @@ function applyAccent(theme, mode, primary, floor, log) {
   if (accent !== primary) {
     // Name the check that failed: a page ground the accent sits on, or the text that sits on the accent.
     const direction = luminance(accent) < luminance(primary) ? 'darker' : 'lighter';
-    const [ground, name] = contrastRatio(primary, c.surface) <= contrastRatio(primary, c.bg) ? [c.surface, 'surface'] : [c.bg, 'page background'];
+    const ground = grounds.reduce((a, b) => contrastRatio(primary, a) <= contrastRatio(primary, b) ? a : b);
+    const name = ground === c.surface ? 'surface' : ground === c.bg ? 'page background' : 'alternate surface';
     if (contrastRatio(primary, ground) < floor) {
       reasons.push(`brand primary ${primary} reaches ${ratioText(primary, ground)} on the ${mode} ${name}, below ${floor}:1 accent contrast; shifted ${direction} to ${ratioText(accent, ground)}`);
     } else {
@@ -546,7 +547,7 @@ function parseColor(value, name) {
     if (/^#[0-9a-fA-F]{3}$/.test(v)) return `#${[...v.slice(1)].map((c) => c + c).join('')}`.toLowerCase();
     if (/^#[0-9a-fA-F]{6}[fF]{2}$/.test(v)) return v.slice(0, 7).toLowerCase();
   } else if (isObject(value)) {
-    if (typeof value.hex === 'string' && (value.alpha === undefined || value.alpha === 1)) return parseColor(value.hex, name);
+    if (value.components === undefined && typeof value.hex === 'string' && (value.alpha === undefined || value.alpha === 1)) return parseColor(value.hex, name);
     const c = value.components;
     if (value.colorSpace === 'srgb' && Array.isArray(c) && c.length === 3 && c.every((x) => typeof x === 'number' && x >= 0 && x <= 1) &&
       (value.alpha === undefined || value.alpha === 1)) return toHex(c.map((x) => x * 255));
@@ -630,9 +631,15 @@ function shadowFromDtcg(value, name) {
   const layers = Array.isArray(value) ? value : [value];
   if (!layers.length || layers.length > 8 || !layers.every(isObject)) throw new TypeError(`${name} must be a shadow of 1 to 8 layers`);
   const parsed = layers.map((layer) => {
-    if (typeof layer.color !== 'string' || !/^#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?$/.test(layer.color)) throw new TypeError(`${name} shadow colour must be hex`);
+    let color = layer.color;
+    if (isObject(color)) {
+      const { alpha } = color;
+      if (alpha !== undefined && (!Number.isFinite(alpha) || alpha < 0 || alpha > 1)) throw new TypeError(`${name} invalid shadow alpha`);
+      color = parseColor({ ...color, alpha: 1 }, name) + (alpha === undefined ? '' : Math.round(alpha * 255).toString(16).padStart(2, '0'));
+    }
+    if (typeof color !== 'string' || !/^#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?$/.test(color)) throw new TypeError(`${name} shadow colour must be hex`);
     const len = (key) => (layer[key] === undefined ? 0 : parseLength(layer[key], `${name} shadow ${key}`, { negative: key !== 'blur' }));
-    return { inset: layer.inset === true, x: len('offsetX'), y: len('offsetY'), blur: len('blur'), spread: len('spread'), color: layer.color.toLowerCase() };
+    return { inset: layer.inset === true, x: len('offsetX'), y: len('offsetY'), blur: len('blur'), spread: len('spread'), color: color.toLowerCase() };
   });
   if (parsed.length === 1 && !parsed[0].inset && parsed[0].x === 0 && parsed[0].y === 0 && parsed[0].blur === 0 && parsed[0].spread === 0 && parsed[0].color.endsWith('00') && parsed[0].color.length === 9) return 'none';
   return parsed.map((p) => `${p.inset ? 'inset ' : ''}${p.x}px ${p.y}px ${p.blur}px ${p.spread}px ${p.color}`).join(', ');

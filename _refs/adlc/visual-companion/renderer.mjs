@@ -1,6 +1,6 @@
 import { renderPattern } from '../../design/visual-library/render-pattern.mjs';
 import { PATTERN_STYLES } from '../../design/visual-library/styles.mjs';
-import { renderDesignFragment } from '../../design/visual-library/render-template.mjs';
+import { embeddedDesign, renderDesignFragment } from '../../design/visual-library/render-template.mjs';
 
 /**
  * Visual Companion renderer.
@@ -40,6 +40,7 @@ export function screenDesignStyles(screen) {
     const { shared_css: css } = renderDesignFragment(option.preview.design, { scope: designScope(index) });
     if (css !== PATTERN_STYLES) shared.add(css);
   });
+  if (shared.size) shared.add('main:has(.pp-frame) pre{white-space:pre-wrap;overflow-wrap:anywhere}');
   return [...shared].join('');
 }
 
@@ -209,7 +210,7 @@ export function renderPreview(option, { assetUrl = null, messages = DEFAULT_MESS
   if (preview.kind === 'design') {
     // Static, scoped and script-free: the theme variables live under [data-vc-option] (PC-012).
     const fragment = renderDesignFragment(preview.design, { scope });
-    return `<figure class="vc-preview" data-preview-kind="design" data-vc-option="${scope}">${fragment.css ? `<style>${fragment.css}</style>` : ''}${fragment.html}${caption}</figure>`;
+    return `<figure class="vc-preview" data-preview-kind="design" data-vc-option="${scope}">${fragment.css ? `<style>${fragment.css}</style>` : ''}${embeddedDesign(fragment.html, option.label)}${caption}</figure>`;
   }
   if (preview.kind === 'pattern') body = renderPattern(preview);
   else if (preview.kind === 'wireframe') body = renderWireframePreview(preview);

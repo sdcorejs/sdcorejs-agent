@@ -1,5 +1,9 @@
 # Design system upgrade - evidence
 
+For the corrections after the review at `8437de61`, see the
+[issue #157 results and 105 viewport captures](pr-156/README.md).
+The counts in the original test runs below describe the earlier snapshot.
+
 Evidence record for TASK-019 (AC-023) of the approved plan
 `.sdcorejs/plans/workflow/2026-12-19-01-28-design-system-upgrade.md`
 (`sha256:v1:de7dc89e773e042ead9c2f881a4dbd0f192307f0117e1bb224f1c8333d86ac6b`).
@@ -93,13 +97,15 @@ evidence) under `authoring/evals/design-review-benchmark/`, corpus hash
 
 | Measure | Baseline `35917d36` | This branch |
 |---|---|---|
-| Clean cases judged clean | 9/9 | 9/9 |
-| Defect recall | 5/18 | 18/18 |
+| Clean cases checked and correct | 0/9 (9 unchecked) | 9/9 |
+| Raw and verified defect recall | 5/18 | 18/18 |
 | Defect false positives | 3 | 0 |
 | Insufficient-evidence accuracy | 4/6 | 6/6 |
 
-The clean and defect cases were regenerated from the final content packs; every
-case kept its expected verdict and every injected defect still applies.
+Issue #157 adds verified recall alongside the original PC-010 label matches.
+The historical baseline lacks a detector for all nine clean design inputs.
+Neither revision raised a false positive on them. The current clean checks
+cover feasibility only. All 33 full review verdicts remain `not-verified`.
 
 ## Review rounds
 
@@ -136,8 +142,8 @@ taste note.
 
 - Dashboards: the floor is a 390px viewport and a 280px chart figure; chart
   names are capped at 32 characters; grouped bars print values only for 8 bars
-  or fewer; grouped-bar series are told apart by hue, with an HTML key and a
-  table alternative.
+  or fewer. Grouped bars and keys now share patterns as well as colour, with
+  a table alternative.
 - Attention rails show three whole items with "Showing 3 of N"; a compact rail
   can leave up to 175px under its last item, and in high-contrast at 1400-1480
   the rail is up to 49px taller than the cards beside it. At 1024 rails stack.

@@ -79,7 +79,7 @@ text below 7:1, placeholder or input-boundary failures, horizontal scroll at
 | VIS-12 | Minor | partly | fixed with VIS-R-01 |
 | VIS-13 | Minor | partly | fixed: rails show three whole items with "Showing 3 of N" and stack below a 26rem rail; 35,862 checks, 0 clipped |
 | VIS-14, VIS-15 | Minor | fixed | - |
-| VIS-16 | Minor | not fixed | limit: grouped-bar series are told apart by hue; an HTML series key and table alternative are present |
+| VIS-16 | Minor | fixed in #157 | Grouped bars and keys share solid and patterned fills. The alternative data table remains available. |
 | VIS-17 | Minor | not fixed | limit: system fonts in some themes ignore `tabular-nums` |
 | VIS-18, VIS-19, VIS-21, VIS-23 | Minor/Low | fixed | - |
 | VIS-20 | Minor | partly | fixed: busy submits use `aria-disabled` inside an `aria-busy` region and keep focus; shared hover rules skip `aria-disabled` |
@@ -108,7 +108,9 @@ text below 7:1, placeholder or input-boundary failures, horizontal scroll at
 
 - Phone table headers: Chromium does not scroll a partly visible control into
   view on focus, so 10 of 426 table controls at 390 keep a ring on three sides
-  until the table region is scrolled. Previews carry no script.
+  until the table region is scrolled. Embedded preview fragments are script-free. Standalone
+  interactive previews and galleries use fixed inline scripts authorized by
+  a SHA-256 hash in the document CSP. They do not fetch external resources.
 - Grouped-bar series by hue only (VIS-16); `tabular-nums` ignored by some
   system fonts (VIS-17).
 - Form outcomes are handoff-only (UX-P4-08); form-first is not first on narrow

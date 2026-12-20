@@ -13,6 +13,8 @@ import { createHash } from 'node:crypto';
 import { loadCatalogV2, loadThemeV2, BASE_STATES } from '../../_refs/design/visual-library/library.mjs';
 import { catalogDesigns, designForScreen, designTheme, renderDesignDocument } from '../../_refs/design/visual-library/render-template.mjs';
 import { resolveTheme, themeCraftScale } from '../../_refs/design/visual-library/tokens.mjs';
+import { deriveTheme } from '../../_refs/design/visual-library/brand-tokens.mjs';
+import { recommendDesignOptions, toComparisonScreen } from '../../_refs/design/visual-library/advisor.mjs';
 import { renderDesignGallery } from '../../_refs/design/visual-library/gallery.mjs';
 
 // Text cut off by a clipping ancestor, an overflowing ellipsis or a line clamp inside `root`. Screen-reader-only
@@ -403,6 +405,133 @@ try{
     }));
     await check(rows.length===3&&rows.every(row=>row.count===3&&row.texts===1&&row.styles===3),`gallery at ${width}: comparison rows share text and differ in style, got ${JSON.stringify(rows)}`);
   }
+  // Exercise actual control transitions against the server-rendered starting state.
+  // A fresh document prevents the previous page's CSP from blocking another script hash.
+  const mount = async html => { await page.goto('about:blank'); await page.setContent(html); };
+  const sample = (id, variant) => designs.find(d => d.template.id === id && d.variant.id === variant).design;
+  const documentFor = design => renderDesignDocument(design, { catalog: v2 });
+  const persistent = '[data-region=header], [data-region=filters], [data-region=toolbar]';
+  const observe = root => [...root.querySelectorAll('[data-region=header], [data-region=filters], [data-region=toolbar]')]
+    .map(el => el.innerHTML);
+  const comparison = toComparisonScreen(recommendDesignOptions({
+    profile: 'ops', jobs: ['approve-requests'], domain: 'erp',
+  }, { catalog: v2 }));
+  const comparisons = {
+    static: renderStaticVisualScreen(comparison),
+    live: renderLiveDocument(comparison, { sessionId: 'probe', screenRevision: 1 }),
+  };
+  const widths = [1440, 1024, 768, 390, 320];
+  const captures = [];
+  const evidence = async (name, width, locator) => {
+    const path = join(output, `repair-${name}-${width}.jpg`);
+    if (locator) await locator.screenshot({ path, quality: 82 });
+    else await page.screenshot({ path, quality: 82 });
+    const content = locator ?? page.locator('.pp-content').first();
+    captures.push({ name, width, content_width_css_px: Math.round((await content.boundingBox()).width) });
+  };
+  const uniqueIds = () => {
+    const ids = [...document.querySelectorAll('[id]')].map(el => el.id);
+    return ids.length === new Set(ids).size;
+  };
+  for (const [id, variant, target] of [
+    ['op-approval-inbox', 'focused', 'empty'], ['op-record', 'overview', 'error'],
+  ]) {
+    const design = sample(id, variant);
+    const initial = documentFor(design);
+    const expected = new Map();
+    for (const base of ['data', target, 'permission-denied', 'loading']) {
+      await mount(documentFor({ ...design, state: { base, modifiers: [] } }));
+      expected.set(base, await page.locator('.pp-frame').evaluate(observe));
+    }
+    await mount(initial);
+    for (const state of [target, 'permission-denied', 'loading', 'data']) {
+      await page.selectOption('[data-set=state]', state);
+      assert.deepEqual(await page.locator('.pp-frame').evaluate(observe), expected.get(state));
+      await check(await page.evaluate(uniqueIds), `${id} ${state} has unique live IDs`);
+      if (state === target || id === 'op-approval-inbox') for (const width of widths) {
+        await page.setViewportSize({ width, height: 1000 });
+        await evidence(`${id}-${state}`, width);
+      }
+    }
+  }
+  await mount(renderDesignGallery({ catalog: v2 }));
+  const card = page.locator('[data-gallery-card][data-template=op-approval-inbox][data-variant=split]');
+  await card.locator('summary').first().click();
+  const search = card.locator('[data-region=filters] input').first();
+  await search.fill('pending');
+  await page.selectOption('[data-filter=state]', 'loading');
+  const controls = card.locator(persistent).locator('button,input,select,textarea');
+  await check(await controls.evaluateAll(items => items.length > 1 && items.every(x => x.disabled)), 'gallery loading disables actions and filters');
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 1000 });
+    await evidence('gallery-loading', width, card.locator('.pp-frame'));
+  }
+  await page.selectOption('[data-filter=state]', '');
+  await check(await search.isEnabled() && await search.inputValue() === 'pending', 'gallery restores the original filter');
+  for (const [kind, html] of Object.entries(comparisons)) {
+    await mount(html);
+    if (kind === 'static') await page.locator('details.vc-fallback > summary').click();
+    await check(await page.getByRole('main').count() === 1, kind + ' comparison has one main landmark');
+    await check(await page.locator('.vc-preview [role=region].pp-content[aria-label]').count() === comparison.options.length, 'each comparison has a named content region');
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 1000 });
+      const pre = page.locator('main pre').first();
+      await check(await pre.isVisible() && await pre.evaluate(el => el.scrollWidth <= el.clientWidth + 1 &&
+        document.documentElement.scrollWidth <= innerWidth), `${kind} Markdown fits at ${width}`);
+      await evidence(kind + '-markdown', width, pre);
+    }
+  }
+  const sales = structuredClone(sample('dash-sales', 'standard'));
+  sales.content.regions.kpis.kpis[1].labels = { points: '<b>pts</b>' };
+  await mount(documentFor(sales));
+  await check(await page.locator('.pp-chart-delta b').count() === 0 &&
+    (await page.locator('.pp-chart-delta').allTextContents()).some(t => t.includes('<b>pts</b>')), 'KPI labels are text');
+  await mount(documentFor({ ...sales, state: { base: 'loading', modifiers: [] } }));
+  const stale = page.locator('[data-set=modifiers][value=stale]');
+  await check(await stale.isDisabled(), 'loading retains the inactive stale control');
+  await page.selectOption('[data-set=state]', 'data');
+  await stale.check();
+  await check(await page.locator('[data-when-modifier=stale]:visible').count() > 0, 'returning to data exposes the stale indicator');
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 1000 });
+    await evidence('dashboard-stale', width);
+  }
+  await stale.uncheck();
+  const grouped = page.locator('[data-chart-type=grouped-bar]').first();
+  for (const forcedColors of ['none', 'active']) {
+    await page.emulateMedia({ forcedColors });
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 1000 });
+      await check(await grouped.evaluate(el => {
+        const fill = node => getComputedStyle(node).fill;
+        const keys = [...el.querySelectorAll('.pp-chart-key rect')].map(fill);
+        const bars = [...el.querySelectorAll('[data-mark=bar][data-series]')];
+        return bars.length > 0 && keys.length > 1 && keys.slice(1).every(key => key.startsWith('url(')) &&
+          bars.every(bar => fill(bar) === keys[Number(bar.dataset.series) - 1]);
+      }), `grouped bar textures match the legend at ${width} in forced-colors ${forcedColors}`);
+      await evidence('grouped-' + forcedColors, width, grouped);
+      if (forcedColors === 'none') await evidence('kpi', width, page.locator('[data-region=kpis]'));
+    }
+  }
+  await page.emulateMedia({ forcedColors: 'none' });
+  const brand = { ...sample('web-page-lead-gen', 'form-first'), theme: { inline: deriveTheme({ primary: '#daa66b' }).theme } };
+  await mount(documentFor(brand));
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 1000 });
+    await evidence('brand', width);
+  }
+  for (const [id, variant] of [['op-work-queue', 'table'], ['op-work-queue', 'split'], ['op-permissions', 'matrix'], ['op-record-form', 'compact']]) {
+    await mount(documentFor(sample(id, variant)));
+    await page.check('[data-set=modifiers][value=saving]');
+    const saving = page.locator('[data-when-modifier=saving]:visible').first();
+    await check(await saving.isVisible(), id + '/' + variant + ' draws saving');
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 1000 });
+      await saving.scrollIntoViewIfNeeded();
+      await evidence('saving-' + variant, width);
+    }
+  }
+  await writeFile(join(output, 'repair-captures.json'), JSON.stringify(captures, null, 2) + '\n');
   await check(requests.length===0,'No remote requests');await check(errors.length===0,'No page script errors: '+errors.join('; '));
   const receipt={status:'passed',assertions,library_revision:libraryRevision(),browser:await browser.version(),remote_requests:requests,script_errors:errors,craft_at_1280:craft,design_craft:designCraft,limitations:['Live socket authentication/reconnect is covered by the separate runtime suite; this probe checks the rendered live document.','No claim of full assistive-technology certification.']};
   await writeFile(join(output,'receipt.json'),JSON.stringify(receipt,null,2)+'\n');console.log(JSON.stringify(receipt));

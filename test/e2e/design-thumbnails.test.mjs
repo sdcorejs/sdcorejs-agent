@@ -196,6 +196,10 @@ test('a design thumbnail binds the exact rendered design, its theme and the curr
     const result=resolveDesignThumbnail(first,{directory:f.directory});
     assert.equal(result.status,'available');assert.match(result.data_url,/^data:image\/png;base64,/);
     assert.equal(result.html_sha256,hash(renderDesignDocument(first)));
+    const switcher={...first,switch_themes:['dark']};
+    assert.equal(resolveDesignThumbnail(switcher,{directory:f.directory}).png_sha256,result.png_sha256);
+    assert.equal(resolveDesignThumbnail({...switcher,labels:{state_empty_title:'Different copy'}},{directory:f.directory}).status,'unavailable');
+    assert.equal(resolveDesignThumbnail({...first,switch_themes:['no-such-theme']},{directory:f.directory}).status,'invalid');
     assert.equal(resolveDesignThumbnail(second,{directory:f.directory}).status,'unavailable');
     assert.equal(resolveDesignThumbnail({...first,theme:{id:'dark'},mode:'dark'},{directory:f.directory}).status,'unavailable','another theme is another capture');
     f.manifest.entries[0].theme_id='dark';f.save();

@@ -105,7 +105,14 @@ export function resolveDesignThumbnail(design,{directory=DEFAULT_THUMBNAIL_DIREC
   if(index.schema_version!==2||index.kind!=='rendered-design-thumbnails'||!Array.isArray(index.entries)||!index.entries.length||index.entries.length>MAX_THUMBNAIL_V2_ENTRIES)return {status:'invalid',reason:'Invalid thumbnail index shape'};
   const capture=index.capture;
   if(!object(capture)||typeof capture.browser!=='string'||!capture.browser.trim()||capture.browser.length>128||capture.viewport_width!==1360||capture.device_scale_factor!==0.5||capture.region!=='.pp-frame')return {status:'invalid',reason:'Invalid thumbnail capture contract'};
-  const matches=index.entries.filter(entry=>object(entry)&&entry.html_sha256===html_sha256);
+  const matching=()=>index.entries.filter(entry=>object(entry)&&entry.html_sha256===html_sha256);
+  let matches=matching();
+  // The capture covers .pp-frame only. After validating the complete document,
+  // also accept the exact default capture without the external theme switcher.
+  if(!matches.length && design.switch_themes.length){
+    html_sha256=hash(renderDesignDocument({...design,switch_themes:[]},{catalog}));
+    matches=matching();
+  }
   if(!matches.length)return {status:'unavailable',reason:'No capture for this exact design'};
   if(matches.length!==1)return {status:'invalid',reason:'Ambiguous thumbnail identity'};
   const entry=matches[0];

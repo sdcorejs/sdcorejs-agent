@@ -97,12 +97,12 @@ function luminance(hex) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-/** WCAG 2.x contrast ratio, rounded to two decimals. */
+/** WCAG 2.x contrast ratio, unrounded for threshold comparisons. */
 export function contrastRatio(a, b) {
   const x = luminance(a);
   const y = luminance(b);
   const ratio = (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
-  return Math.round(ratio * 100) / 100;
+  return ratio;
 }
 
 /**
@@ -168,6 +168,11 @@ function validateMode(mode, name, errors) {
   }
 }
 
+// Validate and emit roles in the same order even after design.json sorts keys.
+const WEIGHTS = freeze(['regular', 'medium', 'semibold', 'bold']);
+const HEIGHTS = freeze(['tight', 'normal', 'relaxed']);
+const TRACKING = freeze(['heading', 'body']);
+
 function validateTypography(t, errors) {
   if (!isObject(t) || !onlyKeys(t, ['family', 'scale', 'weight', 'line_height', 'tracking'])) { errors.push('typography must be {family, scale, weight, line_height, tracking}'); return; }
   const { family, scale, weight, line_height: lh, tracking } = t;
@@ -177,16 +182,16 @@ function validateTypography(t, errors) {
   if (!Array.isArray(scale) || scale.length < 6 || scale.length > 16 || !scale.every((v) => isInt(v, 12, 96)) || !ascending(scale)) {
     errors.push('typography.scale must be 6 to 16 ascending integer px sizes from 12 to 96');
   }
-  const weights = ['regular', 'medium', 'semibold', 'bold'];
+  const weights = WEIGHTS;
   if (!isObject(weight) || !onlyKeys(weight, weights) || !weights.every((k) => isInt(weight[k], 100, 900) && weight[k] % 100 === 0) ||
     !weights.every((k, i) => i === 0 || weight[k] >= weight[weights[i - 1]])) {
     errors.push('typography.weight must be ordered multiples of 100');
   }
-  const heights = ['tight', 'normal', 'relaxed'];
+  const heights = HEIGHTS;
   if (!isObject(lh) || !onlyKeys(lh, heights) || !heights.every((k) => isNum(lh[k], 1, 2.2)) || !(lh.tight <= lh.normal && lh.normal <= lh.relaxed)) {
     errors.push('typography.line_height must be ordered values from 1 to 2.2');
   }
-  if (!isObject(tracking) || !onlyKeys(tracking, ['heading', 'body']) || !isNum(tracking.heading, -0.08, 0.2) || !isNum(tracking.body, -0.08, 0.2)) {
+  if (!isObject(tracking) || !onlyKeys(tracking, TRACKING) || !isNum(tracking.heading, -0.08, 0.2) || !isNum(tracking.body, -0.08, 0.2)) {
     errors.push('typography.tracking must be em values from -0.08 to 0.2');
   }
 }
@@ -330,7 +335,7 @@ export function resolveTheme(theme, { mode = 'light' } = {}) {
     radius: { ...theme.radius },
     elevation: { ...theme.elevation },
     chart: structuredClone(theme.chart),
-    expressiveness: { ...theme.expressiveness },
+    expressiveness: Object.fromEntries(EXPRESSIVENESS_FLAGS.map((key) => [key, theme.expressiveness[key]])),
   };
 }
 
@@ -352,9 +357,9 @@ export function themeCssVariables(theme, { mode = 'light' } = {}) {
   for (const tone of STATUS_TONE_IDS) { set(`--pp-status-${tone}-fg`, r.status[tone].fg); set(`--pp-status-${tone}-bg`, r.status[tone].bg); }
   for (const kind of ['body', 'heading', 'mono']) set(`--pp-font-${kind}`, r.typography.family[kind]);
   r.typography.scale.forEach((px, i) => set(`--pp-type-${i + 1}`, rem(px)));
-  for (const [name, value] of Object.entries(r.typography.weight)) set(`--pp-weight-${name}`, value);
-  for (const [name, value] of Object.entries(r.typography.line_height)) set(`--pp-lh-${name}`, fmt(value));
-  for (const [name, value] of Object.entries(r.typography.tracking)) set(`--pp-tracking-${name}`, `${fmt(value)}em`);
+  for (const name of WEIGHTS) set(`--pp-weight-${name}`, r.typography.weight[name]);
+  for (const name of HEIGHTS) set(`--pp-lh-${name}`, fmt(r.typography.line_height[name]));
+  for (const name of TRACKING) set(`--pp-tracking-${name}`, `${fmt(r.typography.tracking[name])}em`);
   r.spacing.scale.forEach((px, i) => set(`--pp-space-${i + 1}`, `${px}px`));
   for (const name of ['sm', 'md', 'lg', 'pill']) set(`--pp-radius-${name}`, `${r.radius[name]}px`);
   for (const name of ['flat', 'raised', 'overlay']) set(`--pp-shadow-${name}`, r.elevation[name]);
@@ -366,12 +371,18 @@ export function themeCssVariables(theme, { mode = 'light' } = {}) {
 }
 
 const px = (value) => ({ value, unit: 'px' });
-const color = (value) => ({ $type: 'color', $value: value.toLowerCase() });
+const colorValue = (hex) => ({
+  colorSpace: 'srgb',
+  components: [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255),
+  hex: hex.slice(0, 7).toLowerCase(),
+  ...(hex.length === 9 ? { alpha: parseInt(hex.slice(7), 16) / 255 } : {}),
+});
+const color = (value) => ({ $type: 'color', $value: colorValue(value) });
 const dim = (value) => ({ $type: 'dimension', $value: px(value) });
 const indexed = (list, make) => Object.fromEntries(list.map((v, i) => [String(i + 1), make(v)]));
 
 function parseShadow(value) {
-  if (value === 'none') return [{ color: '#00000000', offsetX: px(0), offsetY: px(0), blur: px(0), spread: px(0) }];
+  if (value === 'none') return [{ color: colorValue('#00000000'), offsetX: px(0), offsetY: px(0), blur: px(0), spread: px(0) }];
   return splitLayers(value).map((layer) => {
     const inset = layer.startsWith('inset');
     const body = inset ? layer.slice(5).trim() : layer;
@@ -383,7 +394,7 @@ function parseShadow(value) {
       hex = `${toHex([r, g, b])}${Math.round(a * 255).toString(16).padStart(2, '0')}`;
     }
     const [x, y, blur = 0, spread = 0] = lengths;
-    return { color: hex, offsetX: px(x), offsetY: px(y), blur: px(blur), spread: px(spread), ...(inset ? { inset: true } : {}) };
+    return { color: colorValue(hex), offsetX: px(x), offsetY: px(y), blur: px(blur), spread: px(spread), ...(inset ? { inset: true } : {}) };
   });
 }
 
@@ -403,7 +414,7 @@ function toDtcg(theme) {
     $extensions: {
       'dev.sdcorejs.theme': {
         schema_version: 2, id: theme.id, name: theme.name, direction: theme.direction, source_refs: [...theme.source_refs],
-        expressiveness: { ...theme.expressiveness }, density: theme.density, modes: THEME_MODES.filter((m) => theme.color[m]),
+        expressiveness: Object.fromEntries(EXPRESSIVENESS_FLAGS.map((key) => [key, theme.expressiveness[key]])), density: theme.density, modes: THEME_MODES.filter((m) => theme.color[m]),
       },
     },
     color: Object.fromEntries(THEME_MODES.filter((m) => theme.color[m]).map((m) => [m, modeTokens(theme.color[m])])),
@@ -457,6 +468,7 @@ export function checkThemeContrast(theme) {
     for (const bg of ['bg', 'surface']) add(mode, 'text', `muted/${bg}`, c.muted, c[bg], textMin);
     add(mode, 'text', 'accent_text/accent', c.accent_text, c.accent, textMin);
     add(mode, 'text', 'accent/surface', c.accent, c.surface, textMin);
+    add(mode, 'text', 'accent/surface_alt', c.accent, c.surface_alt, textMin);
     for (const tone of STATUS_TONE_IDS) add(mode, 'text', `status-${tone}`, c.status[tone].fg, c.status[tone].bg, textMin);
     add(mode, 'non-text', 'border/surface', c.border, c.surface, 3);
     add(mode, 'non-text', 'focus/bg', c.focus, c.bg, 3);

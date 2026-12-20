@@ -128,7 +128,7 @@ const cat = (i) => `var(--pp-chart-cat-${i + 1})`;
 function frame(spec, body, { height, kind = '', head = '', width = '100%', aside = '', foot = '', refs = [] }) {
   const caption = `<figcaption class="pp-chart-caption"><span class="pp-chart-title">${esc(spec.title)}</span><span class="pp-chart-meta">${esc(spec.unit)} · ${esc(spec.period)}</span></figcaption>`;
   // The first-child <title> names the image once; aria-labelledby to it would also make it the description.
-  const svg = `<svg class="pp-chart-svg" role="img" width="${width}" height="${height}"><title>${esc(spec.description)}</title>${body}</svg>`;
+  const svg = `<svg class="pp-chart-svg" role="img" width="${width}" height="${height}"><title>${esc(spec.description)}</title>${seriesTextures(spec)}${body}</svg>`;
   const headRow = `<tr><td></td>${spec.series.map((s) => `<th scope="col">${esc(s.name)}</th>`).join('')}</tr>`;
   const rows = spec.categories.map((c, i) => `<tr><th scope="row">${esc(c)}</th>${spec.series.map((s) => `<td>${fmtValue(spec, s.values[i])}</td>`).join('')}</tr>`).join('');
   const table = `<div class="pp-chart-data"><table class="pp-chart-table"><caption>${esc(spec.title)} (${esc(spec.unit)}, ${esc(spec.period)}${refs.map((r) => `; ${esc(r.text)}`).join('')})</caption><thead>${headRow}</thead><tbody>${rows}</tbody></table></div>`;
@@ -262,7 +262,17 @@ function namedLabels(categories, xAt, band) {
 }
 
 // A sighted-only colour key; the data table names every series for assistive technology.
-const keyList = (items, cls, attrs = '') => `<ul class="pp-chart-legend ${cls}"${attrs} aria-hidden="true">${items.map(([k, text]) => `<li><svg class="pp-chart-key" width="10" height="10" aria-hidden="true"><rect width="10" height="10" fill="${cat(k)}"/></svg><span>${esc(text)}</span></li>`).join('')}</ul>`;
+// Keep the legend and both orientations readable when series colours collapse.
+const hatches = ['M0 6L6 0', 'M0 0L6 6', 'M0 3H6', 'M3 0V6', 'M0 3H6M3 0V6'];
+const seriesPaint = (spec, j) => spec.type === 'grouped-bar' && j > 0 ? `url(#${spec.id}-p${j + 1})` : cat(j);
+function seriesTextures(spec) {
+  if (spec.type !== 'grouped-bar') return '';
+  return `<defs>${spec.series.slice(1).map((_, i) =>
+    `<pattern id="${spec.id}-p${i + 2}" patternUnits="userSpaceOnUse" width="6" height="6"><rect width="6" height="6" fill="${cat(i + 1)}"/><path class="pp-chart-hatch" d="${hatches[i]}"/></pattern>`
+  ).join('')}</defs>`;
+}
+
+const keyList = (items, cls, attrs = '', paint = cat) => `<ul class="pp-chart-legend ${cls}"${attrs} aria-hidden="true">${items.map(([k, text]) => `<li><svg class="pp-chart-key" width="10" height="10" aria-hidden="true"><rect width="10" height="10" fill="${paint(k)}"/></svg><span>${esc(text)}</span></li>`).join('')}</ul>`;
 
 // ---------------------------------------------------------------- chart types
 
@@ -358,7 +368,7 @@ function barChart(spec, labels, mode) {
         const h = heightOf(s.values[i]);
         const y = r2(zero - heightOf(acc) - h);
         acc += s.values[i];
-        marks.push(`<rect class="pp-chart-bar" data-mark="segment" data-series="${j + 1}" data-value="${s.values[i]}" x="${r2(x0 + band * 0.2)}%" y="${y}" width="${r2(w)}%" height="${h}" fill="${cat(j)}"/>`);
+        marks.push(`<rect class="pp-chart-bar" data-mark="segment" data-series="${j + 1}" data-value="${s.values[i]}" x="${r2(x0 + band * 0.2)}%" y="${y}" width="${r2(w)}%" height="${h}" fill="${seriesPaint(spec, j)}"/>`);
       });
       marks.push(valueLabel(x0 + band / 2, zero - heightOf(totals[i]), totals[i]));
     } else if (mode === 'grouped') {
@@ -366,7 +376,7 @@ function barChart(spec, labels, mode) {
       spec.series.forEach((s, j) => {
         const h = heightOf(s.values[i]);
         const x = x0 + band * 0.1 + inner * j;
-        marks.push(`<rect class="pp-chart-bar" data-mark="bar" data-series="${j + 1}" data-value="${s.values[i]}" x="${r2(x + inner * 0.08)}%" y="${r2(zero - h)}" width="${r2(inner * 0.84)}%" height="${h}" fill="${cat(j)}"/>`);
+        marks.push(`<rect class="pp-chart-bar" data-mark="bar" data-series="${j + 1}" data-value="${s.values[i]}" x="${r2(x + inner * 0.08)}%" y="${r2(zero - h)}" width="${r2(inner * 0.84)}%" height="${h}" fill="${seriesPaint(spec, j)}"/>`);
         if (n * k <= 8) marks.push(valueLabel(x + inner / 2, zero - h, s.values[i]));
       });
     } else {
@@ -378,7 +388,7 @@ function barChart(spec, labels, mode) {
     }
   });
   // Series names sit in an HTML key above the plot, where long names wrap instead of meeting totals.
-  const head = k > 1 ? keyList(spec.series.map((s, j) => [j, s.name]), 'pp-chart-serieskey') : '';
+  const head = k > 1 ? keyList(spec.series.map((s, j) => [j, s.name]), 'pp-chart-serieskey', '', (j) => seriesPaint(spec, j)) : '';
   const xAt = (i) => r2(left + band * i + band / 2);
   const axisLabels = named && fitsTwoRows(spec.categories, band) ? namedLabels(spec.categories, xAt, band) : { labels: orderedLabels(spec.categories, xAt, width), extra: 0 };
   const body = `${gridAndTicks(scale, left, right)}${marks.join('')}${referenceLines(refs, left, right)}${axisLabels.labels}`;
@@ -408,20 +418,20 @@ function sideBarChart(spec, labels, mode, totals) {
       const segments = spec.series.map((s, j) => {
         const x = xOf(acc);
         acc += s.values[i];
-        return `<rect class="pp-chart-bar" data-mark="segment" data-series="${j + 1}" data-value="${s.values[i]}" x="${x}%" y="${y}" width="${r2(xOf(acc) - x)}%" height="${thick}" fill="${cat(j)}"/>`;
+        return `<rect class="pp-chart-bar" data-mark="segment" data-series="${j + 1}" data-value="${s.values[i]}" x="${x}%" y="${y}" width="${r2(xOf(acc) - x)}%" height="${thick}" fill="${seriesPaint(spec, j)}"/>`;
       }).join('');
       return `${name}${segments}${value(totals[i], y)}`;
     }
     return name + spec.series.map((s, j) => {
       const by = y + j * (thick + 2);
       const series = k > 1 ? ` data-series="${j + 1}"` : '';
-      return `<rect class="pp-chart-bar" data-mark="bar"${series} data-value="${s.values[i]}" x="0" y="${by}" width="${xOf(s.values[i])}%" height="${thick}" fill="${cat(j)}"/>${value(s.values[i], by)}`;
+      return `<rect class="pp-chart-bar" data-mark="bar"${series} data-value="${s.values[i]}" x="0" y="${by}" width="${xOf(s.values[i])}%" height="${thick}" fill="${seriesPaint(spec, j)}"/>${value(s.values[i], by)}`;
     }).join('');
   }).join('');
   const height = 4 + spec.categories.length * row;
   const refs = referencesOf(spec, null, labels);
   const lines = refs.map((r) => `<line class="pp-chart-ref" data-mark="${r.name}" data-value="${r.v}" x1="${xOf(r.v)}%" x2="${xOf(r.v)}%" y1="0" y2="${height}"/>`).join('');
-  const head = `${k > 1 ? keyList(spec.series.map((s, j) => [j, s.name]), 'pp-chart-serieskey') : ''}${refKey(refs)}`;
+  const head = `${k > 1 ? keyList(spec.series.map((s, j) => [j, s.name]), 'pp-chart-serieskey', '', (j) => seriesPaint(spec, j)) : ''}${refKey(refs)}`;
   return frame(spec, `${rows}${lines}`, { height, kind: 'side', head, refs });
 }
 
@@ -482,7 +492,7 @@ function kpiChart(spec, labels) {
     // The finer of the two printed values sets the delta precision, so [2.7, 2.84] reads +0.14.
     const digits = percentUnit ? Math.max(1, Math.min(2, Math.max(...[current, base].map(decimalsOf)))) : 1;
     const rounded = roundTo(percentUnit ? current - base : ((current - base) / Math.abs(base)) * 100, digits);
-    delta = `${rounded > 0 ? '+' : ''}${formatFixedNumber(rounded, digits)}${percentUnit ? ` ${labels.points}` : '%'}`;
+    delta = `${rounded > 0 ? '+' : ''}${formatFixedNumber(rounded, digits)}${percentUnit ? ` ${esc(labels.points)}` : '%'}`;
     if (rounded !== 0) tone = (rounded > 0) === (spec.better !== 'down') ? 'positive' : 'negative';
   }
   const kpiHead = `<p class="pp-chart-kpi-body"><strong class="pp-chart-value">${fmtValue(spec, current)}</strong><span class="pp-chart-unit">${esc(spec.unit)}</span>${delta ? `<span class="pp-chart-delta" data-tone="${tone}">${delta}</span>` : ''}<span class="pp-chart-compare">${esc(labels.versus)} ${fmtValue(spec, base)}</span></p>`;
@@ -547,5 +557,6 @@ ${TIERS.slice(1).map(([rem]) => `@container pp-chart (max-width:${rem}rem){.pp-c
 .pp-chart-delta[data-tone=negative]{color:var(--pp-status-danger-fg);background:var(--pp-status-danger-bg)}
 .pp-chart-delta[data-tone=neutral]{color:var(--pp-status-neutral-fg);background:var(--pp-status-neutral-bg)}
 /* Forced colours: every chart word uses the system text colour, whatever its class sets; only haloed labels keep a Canvas halo. */
-@media (forced-colors:active){.pp-chart-svg text{fill:CanvasText!important}.pp-chart-svg :is(.pp-chart-ref-label,.pp-chart-value-label){stroke:Canvas!important}.pp-chart-grid,.pp-chart-ref,.pp-chart-ref-key line{stroke:CanvasText}}
+.pp-chart-hatch{fill:none;stroke:var(--pp-surface);stroke-width:1.5}
+@media (forced-colors:active){.pp-chart-hatch{stroke:Canvas}.pp-chart-svg text{fill:CanvasText!important}.pp-chart-svg :is(.pp-chart-ref-label,.pp-chart-value-label){stroke:Canvas!important}.pp-chart-grid,.pp-chart-ref,.pp-chart-ref-key line{stroke:CanvasText}}
 `;

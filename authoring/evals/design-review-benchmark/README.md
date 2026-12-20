@@ -112,24 +112,29 @@ A label is detected when a finding has the same `rubric_dimension`, the same
 
 | Class | Correct when | False positive |
 |---|---|---|
-| clean | no objective finding | every objective finding |
-| defect | every `deterministic` label is detected | an objective finding that matches no label |
+| clean | verified coverage and no objective finding | every objective finding |
+| defect | every `deterministic` label has a verified objective match | an objective finding that matches no label |
 | insufficient | verdict `not-verified` and no `verified` finding | none |
 
-Recall counts `deterministic` labels only. A finding that matches a `judgement`
+Raw recall preserves the PC-010 match rule. Verified recall additionally requires
+an objective finding with `verification_status` set to `verified`. Both count
+`deterministic` labels only. CI requires verified recall of at least 0.9 and
+rejects unchecked clean cases. A case without a verified dimension or a
+verified finding is unchecked. A finding that matches a `judgement`
 label is not a false positive, and `judgement` labels are never scored.
 
 ## Results
 
 | Class | Measure | Baseline `35917d36` | Current |
 |---|---|---|---|
-| clean | correct cases, false positives | 9 of 9, 0 | 9 of 9, 0 |
-| defect | recall on 18 deterministic labels | 5 (0.2778) | 18 (1.0) |
+| clean | checked and correct, false positives | 0 of 9, 0 | 9 of 9, 0 |
+| clean | unchecked | 9 | 0 |
+| defect | raw and verified recall on 18 deterministic labels | 5 (0.2778) | 18 (1.0) |
 | defect | false positives | 3 | 0 |
 | insufficient | accuracy | 4 of 6 (0.6667) | 6 of 6 (1.0) |
 
 The corpus has 33 cases: 9 clean, 18 defect and 6 insufficient. Defect labels
-cover all three profiles; six `judgement` labels are not scored.
+cover all three profiles. Six `judgement` labels are not scored.
 
 At `35917d36` no design.json validator, theme token module, chart renderer or
 template renderer existed, so the 13 design-json defects count as not
@@ -142,8 +147,8 @@ theme allows, twice.
 
 - Only deterministic detectors run. No browser renders a page, so every
   rendered dimension stays `NOT RUN` and every verdict is `not-verified`. A
-  design.json case verifies only `feasibility`. Clean and defect cases are
-  judged by their findings, as PC-010 sets out.
+  design.json case verifies only `feasibility`. The baseline has no detector for the nine clean design inputs. Both
+  revisions return zero objective findings on those inputs.
 - The `capture.json` records are hand-written fixtures in the
   `collectCraftRecords` shape, not browser captures, and `page.html` only
   illustrates the screen they describe.

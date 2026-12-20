@@ -237,10 +237,10 @@ test('exportTokens writes deterministic W3C DTCG JSON and CSS variables', () => 
   assert.ok(leaves.length > 60);
   for (const [path, leaf] of leaves) {
     assert.ok(['color', 'dimension', 'fontFamily', 'fontWeight', 'number', 'shadow'].includes(leaf.$type), path.join('.'));
-    if (leaf.$type === 'color') assert.match(leaf.$value, /^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/);
+    if (leaf.$type === 'color') assert.match(leaf.$value.hex, /^#[0-9a-f]{6}$/);
     if (leaf.$type === 'dimension') assert.ok(['px', 'rem'].includes(leaf.$value.unit) && Number.isFinite(leaf.$value.value));
   }
-  assert.equal(dtcg.color.dark.status.danger.bg.$value, DARK_STATUS.danger.bg);
+  assert.equal(dtcg.color.dark.status.danger.bg.$value.hex, DARK_STATUS.danger.bg);
   assert.deepEqual(dtcg.typography.family.body.$value, ['system-ui', 'Segoe UI', 'Roboto', 'sans-serif']);
   assert.equal(dtcg.typography.family.body.$extensions['dev.sdcorejs'].css, theme.typography.family.body);
   assert.equal(dtcg.elevation.raised.$extensions['dev.sdcorejs'].css, theme.elevation.raised);

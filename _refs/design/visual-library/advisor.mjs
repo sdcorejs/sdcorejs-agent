@@ -142,7 +142,7 @@ function contentFor(template, variant, packs, intent) {
   const screens = packs.flatMap((p) => p.screens.map((s) => ({ ...s, domain: p.domain, pack: p.id })))
     .filter((s) => s.template === template.id && s.variant === variant.id)
     .sort((a, b) => Number(b.domain === intent.domain) - Number(a.domain === intent.domain) || a.pack.localeCompare(b.pack) || a.id.localeCompare(b.id));
-  if (screens.length) return { content: screens[0].content, source: `${screens[0].pack}#${screens[0].id}`, domain: screens[0].domain };
+  if (screens.length) return { content: screens[0].content, labels: screens[0].labels, source: `${screens[0].pack}#${screens[0].id}`, domain: screens[0].domain };
   return template.legacy_pattern ? { content: { pattern: {} }, source: 'legacy defaults', domain: null } : null;
 }
 
@@ -152,11 +152,11 @@ function variantsWithContent(template, packs, intent) {
     .sort((a, b) => Number(b.content.domain === intent.domain) - Number(a.content.domain === intent.domain));
 }
 
-function design(template, variant, themeRef, mode, content, switchThemes) {
+function design(template, variant, themeRef, mode, content, labels, switchThemes) {
   return {
     schema_version: 1, kind: 'sdcorejs-design', template: { id: template.id, variant: variant.id }, theme: themeRef, mode,
     switch_themes: switchThemes, overrides: { tokens: {} }, content, state: { base: 'data', modifiers: [] },
-    viewport: 'desktop', locale: 'en', labels: {}, library_revision: libraryRevision(),
+    viewport: 'desktop', locale: 'en', labels: { ...labels }, library_revision: libraryRevision(),
   };
 }
 
@@ -192,12 +192,21 @@ export function recommendDesignOptions(intent, { limit = 3, catalog, packs } = {
   ranked.filter((r) => !r.template.legacy_pattern).forEach(addFamily);
   // With no current template at all, the best earlier pattern leads.
   if (!picks.length) addFamily(ranked[0]);
-  // A second arrangement of a chosen template differs more than a second palette, so it comes first.
+  // Another arrangement still shares the family. Pair it with a sufficiently
+  // different theme, checking all earlier options in that family.
+  const distinct = (template, theme) => picks.every((p) =>
+    p.template.layout_family !== template.layout_family || themeDistance(p.theme, theme) >= 4);
   for (const pick of [...picks]) {
     for (const { variant } of variantsWithContent(pick.template, contentPacks, intent)) {
       if (picks.length >= limit) break;
       if (picks.some((p) => p.template === pick.template && p.variant === variant)) continue;
-      picks.push({ ...pick, variant, alternate_variant: true });
+      if (pick.template.legacy_pattern) continue;
+      for (const id of THEME_LADDER[intent.profile]) {
+        const theme = loadThemeV2(id, { catalog: cat });
+        if (!distinct(pick.template, theme)) continue;
+        picks.push({ ...pick, variant, themeRef: { id }, theme, alternate_variant: true });
+        break;
+      }
     }
   }
   // A brief without a domain may still compare an earlier pattern's layout; a domain brief never sees its generic content.
@@ -205,7 +214,7 @@ export function recommendDesignOptions(intent, { limit = 3, catalog, packs } = {
   for (const id of THEME_LADDER[intent.profile]) {
     if (picks.length >= limit) break;
     const theme = loadThemeV2(id, { catalog: cat });
-    if (picks.every((p) => p.template.layout_family !== ranked[0].template.layout_family || themeDistance(p.theme, theme) >= 4)) {
+    if (distinct(picks[0].template, theme)) {
       picks.push({ ...picks[0], themeRef: { id }, theme, alternate_theme: true, alternate_variant: false });
     }
   }
@@ -214,7 +223,7 @@ export function recommendDesignOptions(intent, { limit = 3, catalog, packs } = {
   const themeIds = [...new Set(picks.map((p) => p.themeRef.id).filter(Boolean))];
   const options = picks.map((p, index) => {
     const { variant } = p;
-    const { content, source } = contentFor(p.template, variant, contentPacks, intent);
+    const { content, source, labels } = contentFor(p.template, variant, contentPacks, intent);
     const mode = preferredMode(p.theme);
     const id = `option-${index + 1}`;
     const notes = VARIANT_NOTES[`${p.template.id}/${variant.id}`] ?? TEMPLATE_NOTES[p.template.id] ?? FAMILY_NOTES[p.template.layout_family];
@@ -226,7 +235,7 @@ export function recommendDesignOptions(intent, { limit = 3, catalog, packs } = {
     const others = picks.filter((o) => o !== p);
     const arrangement = p.template.variants.length > 1 ? `, ${variant.name}` : '';
     const sameAs = `option-${picks.findIndex((o) => o.template === p.template) + 1}`;
-    const d = design(p.template, variant, p.themeRef, mode, content, themeIds.filter((t) => t !== p.themeRef.id).slice(0, 4));
+    const d = design(p.template, variant, p.themeRef, mode, content, labels, themeIds.filter((t) => t !== p.themeRef.id).slice(0, 4));
     const errors = validateDesign(d, { catalog: cat });
     if (errors.length) throw new TypeError(`Advisor built an invalid design: ${errors.join('; ')}`);
     return {

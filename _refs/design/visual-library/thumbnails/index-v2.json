@@ -1,9 +1,9 @@
 {
   "schema_version": 2,
   "kind": "rendered-design-thumbnails",
-  "library_revision": "sha256:10603b6ff1f6456c40138e9780ad44ba48518842dfc385ee28f1a49182a86081",
+  "library_revision": "sha256:472e284fb5004d87ecdcdeeefb1d244c66a03f78b4e9786cdc5e29dd4f100b6a",
   "capture": {
-    "browser": "153.0.8010.12",
+    "browser": "160.0.8195.19",
     "viewport_width": 1360,
     "device_scale_factor": 0.5,
     "region": ".pp-frame"
@@ -13,584 +13,584 @@
       "template_id": "op-approval-inbox",
       "variant": "split",
       "theme_id": "enterprise",
-      "html_sha256": "09cc95cb9fb7500d84cac266848a87a6f01a282ea5b63e96c3ac78d5a8305b3d",
-      "png_sha256": "ab413fea99ae8e39179516e6989e30b6e0daf8581dd7f6dc33fc9474169e1530",
-      "bytes": 83837,
+      "html_sha256": "9b7f32f4610a77ff9510fc8f741f61f3dedec8f40361500abb5d9c5fb416c9cd",
+      "png_sha256": "6140ace10ce798027021e723bc4bfcdc0e275e8bfc42fed6b3f67c3fba9ac4fb",
+      "bytes": 83452,
       "width": 680,
       "height": 803,
-      "file": "op-approval-inbox-split-09cc95cb9fb7500d.png"
+      "file": "op-approval-inbox-split-9b7f32f4610a77ff.png"
     },
     {
       "template_id": "op-approval-inbox",
       "variant": "focused",
       "theme_id": "enterprise",
-      "html_sha256": "66a2a97064e676ab9f87db674d0f6db7518a1007812184970a5b02e6787e648f",
-      "png_sha256": "94aae4ddc50c7ec6263d067eb894a95e6f5f0e9c62e003cdb6d9a49ac0e1cbb9",
-      "bytes": 65536,
+      "html_sha256": "d8f4dedec66c11d12c25acc7fb0f6234ea25e4c80ddef4c9ea3e84c964dd88a8",
+      "png_sha256": "4b443af42dae18889c38b36a49cd7e8ad19a1f57a0ea069b90d326a0b0c6c712",
+      "bytes": 65805,
       "width": 680,
       "height": 613,
-      "file": "op-approval-inbox-focused-66a2a97064e676ab.png"
+      "file": "op-approval-inbox-focused-d8f4dedec66c11d1.png"
     },
     {
       "template_id": "op-workflow",
       "variant": "stages",
       "theme_id": "enterprise",
-      "html_sha256": "0b60e348cb84ca3b1b1d8174ed5cf61b60310965a81b8f38ba80e3067a64c646",
-      "png_sha256": "a8cb49dcf2d043cd6523fe1c82913e831a3927dcaf2ece9e797126141a232188",
-      "bytes": 64660,
+      "html_sha256": "d998c8ec5a83e730d6778362d9759c1f8b265c8c95dfe3c056948848c40012ff",
+      "png_sha256": "b5cfd2d396ea3b08f6171398ae36d25a471131789dfcaa382ac2b23dc609c27d",
+      "bytes": 63923,
       "width": 680,
       "height": 534,
-      "file": "op-workflow-stages-0b60e348cb84ca3b.png"
+      "file": "op-workflow-stages-d998c8ec5a83e730.png"
     },
     {
       "template_id": "op-workflow",
       "variant": "checklist",
       "theme_id": "enterprise",
-      "html_sha256": "513a8f75472bfde349e313104bbae16c10e6684fd9ca971bfff6e64e68bf04c0",
-      "png_sha256": "83234a38c8bb079a89dd8bbe16aeb219e62816c63d7bfd04b1a7131e1335fb4a",
-      "bytes": 51835,
+      "html_sha256": "1faf14aa4404be939bfeffa2d59a96051f0a000766327862879d2d47299e9838",
+      "png_sha256": "ade19200537c0f9f7881bef47f5ba2df3bb2b16fcde43b046aba7fb51b25b633",
+      "bytes": 51216,
       "width": 680,
       "height": 500,
-      "file": "op-workflow-checklist-513a8f75472bfde3.png"
+      "file": "op-workflow-checklist-1faf14aa4404be93.png"
     },
     {
       "template_id": "op-tasks",
       "variant": "grouped",
       "theme_id": "enterprise",
-      "html_sha256": "09a976c247a2166e320deb4395011ef5b9864ef90f32ddf0d1c1ebf673c24ccb",
-      "png_sha256": "1126f73fa12bfd786c29c31f38c5898cad1c6c68d09b74421707fa692242d491",
-      "bytes": 60380,
+      "html_sha256": "2bc927d6643283a39bbd2156a0f190812a8b703846102388c8c3aa7c03cab2bb",
+      "png_sha256": "faf1d0fba15d2dbb7047ddeea55cefe24863a958ea34cf806208cfed4e480ffe",
+      "bytes": 60699,
       "width": 680,
       "height": 555,
-      "file": "op-tasks-grouped-09a976c247a2166e.png"
+      "file": "op-tasks-grouped-2bc927d6643283a3.png"
     },
     {
       "template_id": "op-tasks",
       "variant": "table",
       "theme_id": "enterprise",
-      "html_sha256": "e20fce1cdaf99b65274edb5ff9c5cdcb3bb7acb23ef4b62aa5548af01c72b269",
-      "png_sha256": "b2e1004236959c9a6ca526606313cb533b7ebcd5fa514d9aec596be3ce37eb4c",
-      "bytes": 48542,
+      "html_sha256": "e0339e83361f72983633e8f8b8f38e76fd8d3ef47f41d9bd02273bf6895f20e8",
+      "png_sha256": "7f784451da05956434270237e2f147acd392a4ce7cb14edaec236804a7248934",
+      "bytes": 48090,
       "width": 680,
       "height": 500,
-      "file": "op-tasks-table-e20fce1cdaf99b65.png"
+      "file": "op-tasks-table-e0339e83361f7298.png"
     },
     {
       "template_id": "op-work-queue",
       "variant": "split",
       "theme_id": "enterprise",
-      "html_sha256": "f5a866f31c39d87420016a6e8868c28c51106593b53c786fae53dd44f2238170",
-      "png_sha256": "ee085d21bff40347ace45d3889b98c388cd664bf2db337b03303025d928de8ec",
-      "bytes": 69144,
+      "html_sha256": "386fee9b7d3f77bfba431251a3d7fe7d7043b8575a5753c0860466e0f7c0ef17",
+      "png_sha256": "17e8c3cc46b7534775b18d74912c19c5d0f58e13c4097072f6f39f0d9f75419b",
+      "bytes": 69108,
       "width": 680,
       "height": 518,
-      "file": "op-work-queue-split-f5a866f31c39d874.png"
+      "file": "op-work-queue-split-386fee9b7d3f77bf.png"
     },
     {
       "template_id": "op-work-queue",
       "variant": "table",
       "theme_id": "enterprise",
-      "html_sha256": "9a40cc42c51543ef582fc99f69506c8a8f00eac534c16b54ab6f1017497ad19d",
-      "png_sha256": "af406f93528f95f56d7968c2da832cb09e6a5923769903105a3457144078dafe",
-      "bytes": 47757,
+      "html_sha256": "fd47926db817abe8008537c9a8647a7af740747907d46f118ba5274d56ed8ad1",
+      "png_sha256": "f711b97af3a0b3a90c17031b0144b6cad9dfbf58b2fd45fab33c9479aaf76006",
+      "bytes": 47649,
       "width": 680,
       "height": 500,
-      "file": "op-work-queue-table-9a40cc42c51543ef.png"
+      "file": "op-work-queue-table-fd47926db817abe8.png"
     },
     {
       "template_id": "op-calendar",
       "variant": "month",
       "theme_id": "enterprise",
-      "html_sha256": "e26f30d62b8503f4789f793e80f5bee2ca3165a0a665c4b02cfd29e6d24bfbff",
-      "png_sha256": "7e8d719460773976ba5661bed6fb6b2b2adf6364a2b7845333fbd6318254b679",
-      "bytes": 67574,
+      "html_sha256": "eaf3d9185eb3e77a18565e485d7f9e652d913cd96aefb19f413c8c13f9eb9b4c",
+      "png_sha256": "02b9fcf7b9e59d3d0004a6a36836e451930fcfc48fbf586e25414758e3875d95",
+      "bytes": 66892,
       "width": 680,
       "height": 769,
-      "file": "op-calendar-month-e26f30d62b8503f4.png"
+      "file": "op-calendar-month-eaf3d9185eb3e77a.png"
     },
     {
       "template_id": "op-calendar",
       "variant": "week",
       "theme_id": "enterprise",
-      "html_sha256": "7edba76f9e05403322b0f6c0349d5acea275a445e45a7e59e50737a4a3b3ad10",
-      "png_sha256": "92268fdf20d335adc5cfae4c68dc0e0626eed0127239d32a69858f5add9f63a6",
-      "bytes": 47451,
+      "html_sha256": "4a1dad666067a05335d9c8c65681a3f2678a7d89a6414028a6a7cd53b61ec886",
+      "png_sha256": "71579686b5331408e39186ee386a573a876139c650d35b4c241a6bb002c6d151",
+      "bytes": 46933,
       "width": 680,
       "height": 521,
-      "file": "op-calendar-week-7edba76f9e054033.png"
+      "file": "op-calendar-week-4a1dad666067a053.png"
     },
     {
       "template_id": "op-calendar",
       "variant": "agenda",
       "theme_id": "enterprise",
-      "html_sha256": "541083c8e4f999ac0b977da1a1ef02851cb4fb55ec182c4edb62a34b29434688",
-      "png_sha256": "8e9b9e21b378ebfbbe5e5e7ffc3264aeafe2b5e9c9c8ea51b3081b54bf9a0ef5",
-      "bytes": 44610,
+      "html_sha256": "1d648ea1afcedda11f47c23331c78fea8e18a005f5847b72bc3fbcf0703a3dbb",
+      "png_sha256": "010534dff13efb87a44155d53479a282be43f8a77eecbcf7f4dddf74d41fe007",
+      "bytes": 44652,
       "width": 680,
       "height": 500,
-      "file": "op-calendar-agenda-541083c8e4f999ac.png"
+      "file": "op-calendar-agenda-1d648ea1afcedda1.png"
     },
     {
       "template_id": "op-kanban",
       "variant": "columns",
       "theme_id": "enterprise",
-      "html_sha256": "30dc831db6af56b521b9c3d80744fd888dd7f164311d44fb8a655a06394ac6a0",
-      "png_sha256": "039c4da8a50476af4f85997646506d0af92035d6848ff08cffcfc6e70cf8d56c",
-      "bytes": 43918,
+      "html_sha256": "4bec11ef36cf07178ddc43b234c401e0d16dbd56fbfb199e5d9576069607244c",
+      "png_sha256": "0d09c9de1f3107f8b3c9a01c6fe3f46734b28bec272f10c7c7e8354a30ec21e5",
+      "bytes": 44215,
       "width": 680,
       "height": 500,
-      "file": "op-kanban-columns-30dc831db6af56b5.png"
+      "file": "op-kanban-columns-4bec11ef36cf0717.png"
     },
     {
       "template_id": "op-kanban",
       "variant": "swimlanes",
       "theme_id": "enterprise",
-      "html_sha256": "16bd4bf4a754403aae2f0190fb40a5a7dbd5e1deb936f35c3790c2e5060f88f8",
-      "png_sha256": "8656c869e2fc6fcdb363f24ccac058112042799bd0e6717a0d6dd44e04170b96",
-      "bytes": 63722,
+      "html_sha256": "ef935b4a3c1b1c6600c28a6cf1f40b0596b8750bc1703328fef6ad9696f38844",
+      "png_sha256": "4ebbcfdf57a2f8bbe3b8de934d702d08d87f08a89271a639a2ade29e287ed06a",
+      "bytes": 62704,
       "width": 680,
       "height": 663,
-      "file": "op-kanban-swimlanes-16bd4bf4a754403a.png"
+      "file": "op-kanban-swimlanes-ef935b4a3c1b1c66.png"
     },
     {
       "template_id": "op-notifications",
       "variant": "feed",
       "theme_id": "enterprise",
-      "html_sha256": "d8f33e30f154950f56ad7895c8cf92c013f9c42ccd7d2f3bdc38d3f427e577a5",
-      "png_sha256": "e7a4072e3e69e668666c98fd4725a5a2cc0ce0d39ebadacaec481c4341b665f9",
-      "bytes": 51145,
+      "html_sha256": "8fd8dc1075564e72e8907250a48dd71db7b3121d4b89740bfa00a45d8182d420",
+      "png_sha256": "71d6bac05c5e477492352fe63ab6996d35d6053959309033997de520c4fae226",
+      "bytes": 50650,
       "width": 680,
       "height": 565,
-      "file": "op-notifications-feed-d8f33e30f154950f.png"
+      "file": "op-notifications-feed-8fd8dc1075564e72.png"
     },
     {
       "template_id": "op-notifications",
       "variant": "digest",
       "theme_id": "enterprise",
-      "html_sha256": "cb9d1f27aba6f61137e958d58ac771fbda780f4f4e10827bb5f79faa63cac838",
-      "png_sha256": "4efea1b72c751fe539f2d290aa73edc1119e6fb5558b186763b3b90de56f9b07",
-      "bytes": 51643,
+      "html_sha256": "c297048047ed8419746ed4e86aae959af8f36068e10bb11e7f029429253b7d71",
+      "png_sha256": "147c30253ec517e5f4005759b5e8e38bb5f0e64700e6527768843c3ce574399b",
+      "bytes": 51327,
       "width": 680,
       "height": 500,
-      "file": "op-notifications-digest-cb9d1f27aba6f611.png"
+      "file": "op-notifications-digest-c297048047ed8419.png"
     },
     {
       "template_id": "op-audit-log",
       "variant": "table",
       "theme_id": "enterprise",
-      "html_sha256": "bd3809e5bb6f02424b19883e769e44ffd4ff54e0c9049ed7155eeaa65a446737",
-      "png_sha256": "dc29a75942d0cb0e542fd2c30fe25102e66c8ce574284a307e19abedd520de93",
-      "bytes": 61475,
+      "html_sha256": "f20496e0c89d36c5b908e8e655febde25015f02d7254957a6483ba82a0924fb7",
+      "png_sha256": "1beb8b30ab4f6894383fa060cfba307464ad0d8d0e4ec3446fb192362dd8a43f",
+      "bytes": 61034,
       "width": 680,
       "height": 500,
-      "file": "op-audit-log-table-bd3809e5bb6f0242.png"
+      "file": "op-audit-log-table-f20496e0c89d36c5.png"
     },
     {
       "template_id": "op-audit-log",
       "variant": "record",
       "theme_id": "enterprise",
-      "html_sha256": "f0d56f87ae5f42f9dd736bf819a6799376068d91490e8d66de2188e2db442888",
-      "png_sha256": "4ba5991e0916a647fdedc2e3f8492c65db1af4770ca4305e2a36bce4dd799916",
-      "bytes": 57758,
+      "html_sha256": "c8f6b53db447f530dcb295c2321b146ad12d13799793789c0c2482d1772c2fac",
+      "png_sha256": "0b8df2651a192ec0aca90168f184280c0f31ee4c1d3e6490adcebe0252502bb7",
+      "bytes": 56978,
       "width": 680,
       "height": 743,
-      "file": "op-audit-log-record-f0d56f87ae5f42f9.png"
+      "file": "op-audit-log-record-c8f6b53db447f530.png"
     },
     {
       "template_id": "op-permissions",
       "variant": "matrix",
       "theme_id": "enterprise",
-      "html_sha256": "51b4740f028ce73254d65b4d826e313d1d4eaa3ea9e7fb3ee8834e9ef8fd9c81",
-      "png_sha256": "a248504e3839d8055c2dcb908651a62fd23fde5866e32ad41ad35f641d803305",
-      "bytes": 39571,
+      "html_sha256": "c8ad843cfc25cfc410855cd18e799ebc131133606652d70c5c6607f37c65cf8d",
+      "png_sha256": "abd78db358460b8f83b918a2277b8c7d82f3493512524d4d89f9ad616da3f5ad",
+      "bytes": 40537,
       "width": 680,
       "height": 500,
-      "file": "op-permissions-matrix-51b4740f028ce732.png"
+      "file": "op-permissions-matrix-c8ad843cfc25cfc4.png"
     },
     {
       "template_id": "op-permissions",
       "variant": "role",
       "theme_id": "enterprise",
-      "html_sha256": "5ba9ca4612ec8f8bc8c59663719a549d5bc4a5a3e49c1f9bbd01b8956a87d909",
-      "png_sha256": "02176a182014cc4e39bc9645a86883d691bbec20fd900544082c11bda99a4d4b",
-      "bytes": 50824,
+      "html_sha256": "b60da5b7e9c0e048136af8ae4ea82ec9538ed8e16a79ef94804d23d7d75f7cb0",
+      "png_sha256": "735fa9908ad30b5f9d1f6869b2c869aa685b35da64e30016a3fcbc0fe1daa7be",
+      "bytes": 51483,
       "width": 680,
       "height": 576,
-      "file": "op-permissions-role-5ba9ca4612ec8f8b.png"
+      "file": "op-permissions-role-b60da5b7e9c0e048.png"
     },
     {
       "template_id": "op-records",
       "variant": "standard",
       "theme_id": "enterprise",
-      "html_sha256": "54fea8a0e95c1bc7fde39c044ae67dd384cb5bb8755a88834c53a537dac23f61",
-      "png_sha256": "e7b0aeaea049b32e358a9ec17cb80ed2b79a7dc2f3aceca3b90d2b05b6317e1e",
-      "bytes": 40136,
+      "html_sha256": "72c0f6a881dee28418105e23a16e57466d228006932535ecc4871dee50bf5954",
+      "png_sha256": "2a49fd5c67f639ef14f3217a252c151e9838e92ad04342a1e8ec54383f1812a2",
+      "bytes": 40336,
       "width": 680,
       "height": 500,
-      "file": "op-records-standard-54fea8a0e95c1bc7.png"
+      "file": "op-records-standard-72c0f6a881dee284.png"
     },
     {
       "template_id": "op-records",
       "variant": "summary",
       "theme_id": "enterprise",
-      "html_sha256": "c113ce3c3dcaa9921d7f520d24d39da37070cf259fed69754982972c21e3aeb4",
-      "png_sha256": "f15a10aee5bade70159efb21406de6ac54537b543b0d42d6571668b61a0b9f4f",
-      "bytes": 37071,
+      "html_sha256": "bf55cfd7fa8a50a750144b9f41c468aa17d2dc83d12d7c519651494f30e13821",
+      "png_sha256": "324aee91ec369002b5f20d9c8017409de0d7758af46a0616a56b91cfe89c0d32",
+      "bytes": 37185,
       "width": 680,
       "height": 500,
-      "file": "op-records-summary-c113ce3c3dcaa992.png"
+      "file": "op-records-summary-bf55cfd7fa8a50a7.png"
     },
     {
       "template_id": "op-record",
       "variant": "overview",
       "theme_id": "enterprise",
-      "html_sha256": "4ea77808c86e64be517184250e4f6d66e316d9a54a093a5f5211e77f4c55d963",
-      "png_sha256": "43c823cf83797e0e6771510d5960c472f018861482ffb9e4910114b1e647f548",
-      "bytes": 52991,
+      "html_sha256": "b509f808eaf8dc8e6daed58ef112e9b51d1915b97a79f22d3d7daca3f8e590e2",
+      "png_sha256": "b9512f62520191042b775df63b32e8c62e45977ba7d52ae012d12415f8b6e6f5",
+      "bytes": 52438,
       "width": 680,
       "height": 500,
-      "file": "op-record-overview-4ea77808c86e64be.png"
+      "file": "op-record-overview-b509f808eaf8dc8e.png"
     },
     {
       "template_id": "op-record",
       "variant": "tabs",
       "theme_id": "enterprise",
-      "html_sha256": "3dc67390eda1c256555a9e806ffd0a603f33b298f20863037ad9f8811ac2c38c",
-      "png_sha256": "2151255e8ce89a8199e73ef20573864461e1d333d620780283bed573a8da1bd9",
-      "bytes": 50360,
+      "html_sha256": "38cdb8253858586f4d7975c70f02fbb5fe378c0a88577ba5d92f2dea425771a6",
+      "png_sha256": "c691e3d5a9d0fb4c20d20ca4df5297285ad6f76f4a9c96ad76504497fe9b6524",
+      "bytes": 49813,
       "width": 680,
       "height": 500,
-      "file": "op-record-tabs-3dc67390eda1c256.png"
+      "file": "op-record-tabs-38cdb8253858586f.png"
     },
     {
       "template_id": "op-record-form",
       "variant": "sections",
       "theme_id": "enterprise",
-      "html_sha256": "25aee9f7ae05fe55536b5f7ca9731606f78a1fd2b9540df6a7e3bd2568e1432d",
-      "png_sha256": "6f4bd9fb2cd0b29e784d7ec92ec3b5eaabb44473d57a9448c13637fede3fcd43",
-      "bytes": 60995,
+      "html_sha256": "d6326aa5bbc2f0091fa5241744ab4cd6b3ef82e46411b5f0790efebf57226a5d",
+      "png_sha256": "bf9290719f4f6eaa3717a7f7c1f5c8fd88ba5617156b568a0df7e85c4ab9d382",
+      "bytes": 61158,
       "width": 680,
       "height": 670,
-      "file": "op-record-form-sections-25aee9f7ae05fe55.png"
+      "file": "op-record-form-sections-d6326aa5bbc2f009.png"
     },
     {
       "template_id": "op-record-form",
       "variant": "compact",
       "theme_id": "enterprise",
-      "html_sha256": "345705b074e3a30e3441886c6947408a93cfa1d8c569f6e33f82817dcde1e50b",
-      "png_sha256": "6056dbe3107903bc838ab90d2646e0da3b09b8b2e510fe6607fa2d8cdd620ad7",
-      "bytes": 28049,
+      "html_sha256": "ee3853b9aa40e6cab5afef09730efede9240ed0a4443521e37f3ac85e06dceb7",
+      "png_sha256": "565fd2c6689f36301451683cd51ffb56bde2ab475b4e6c4ee3d4cbce053047ab",
+      "bytes": 28485,
       "width": 680,
       "height": 500,
-      "file": "op-record-form-compact-345705b074e3a30e.png"
+      "file": "op-record-form-compact-ee3853b9aa40e6ca.png"
     },
     {
       "template_id": "dash-executive",
       "variant": "standard",
       "theme_id": "data-dense",
-      "html_sha256": "4eca84e522d86995db7d082add7b069279591d05af71f24cfa4000e3d0312b8f",
-      "png_sha256": "64451899e6d64b859705a64537a19a76d950f6ac7d87278f5195b4c13fc2bf09",
-      "bytes": 91517,
+      "html_sha256": "5954e023cf2d562491e884126724b8d4efb96dc34b8a71513df8974da774b542",
+      "png_sha256": "d3394d7a6f764adf624626f6c2a7f46433be9e7ec685ca691fb3c50bb9200c13",
+      "bytes": 90758,
       "width": 680,
       "height": 904,
-      "file": "dash-executive-standard-4eca84e522d86995.png"
+      "file": "dash-executive-standard-5954e023cf2d5624.png"
     },
     {
       "template_id": "dash-executive",
       "variant": "single-column",
       "theme_id": "data-dense",
-      "html_sha256": "22c1b067723b0869fa5b19a3d3d5e1b622455bf423971f1ce68a3378f453076f",
-      "png_sha256": "71511466c9977585f1419e2dc0397c9a98a69c7505742bdbaf3750224ba78ee8",
-      "bytes": 96358,
+      "html_sha256": "2e3195b9a8873c6afb22d606091abbd1f5be72accbb6e068b708fe727b6c1a0a",
+      "png_sha256": "02fd156f7601d63963277a4621a5bcde9cbbf6f924bac4de1d6bb79e945e57bf",
+      "bytes": 95780,
       "width": 680,
       "height": 987,
-      "file": "dash-executive-single-column-22c1b067723b0869.png"
+      "file": "dash-executive-single-column-2e3195b9a8873c6a.png"
     },
     {
       "template_id": "dash-analytics",
       "variant": "standard",
       "theme_id": "data-dense",
-      "html_sha256": "86df443434bccdb8d42da1ee211fb3d845824783859d3c130cab0b2a4bf274dc",
-      "png_sha256": "81f96f6d5f24363c90a0d1b1052b8a36b16759a60aec34a5b15df672e1707a70",
-      "bytes": 69390,
+      "html_sha256": "07b2dadb5b911381352f47fc56cbe09af3fcb33e9c9a3bdfebacce722d905964",
+      "png_sha256": "e054f89d02594c51516e2e7b3d500ce9b33a37423e5ebf7ac12ccd7cd33e32d9",
+      "bytes": 69230,
       "width": 680,
       "height": 610,
-      "file": "dash-analytics-standard-86df443434bccdb8.png"
+      "file": "dash-analytics-standard-07b2dadb5b911381.png"
     },
     {
       "template_id": "dash-analytics",
       "variant": "compact",
       "theme_id": "data-dense",
-      "html_sha256": "08254d1f17a17d85a90bac5a57832eb7826334856a5bc533eb23c50acfb51149",
-      "png_sha256": "48252712347302f5e6d3e7f520b3813d13074e435fcd518cdf2ba309e00fe134",
-      "bytes": 69365,
+      "html_sha256": "2bebe73017d6d2566434175bd1113a5f63321b03f433a63863d2cd07cc11ea75",
+      "png_sha256": "d00fd5a1474d2cdca1b19ed37f20be4fe9566b2cfe4ffc1f3e69d0e4243a67d2",
+      "bytes": 68938,
       "width": 680,
       "height": 595,
-      "file": "dash-analytics-compact-08254d1f17a17d85.png"
+      "file": "dash-analytics-compact-2bebe73017d6d256.png"
     },
     {
       "template_id": "dash-operations",
       "variant": "standard",
       "theme_id": "data-dense",
-      "html_sha256": "bbeb18ddd5008fcd011d9535d73f7c1f826ac7ba85a1eb906383d64957fd4721",
-      "png_sha256": "fd27af2ce709733cded25ab0b3b4af0c0374103bcb029ee4972e1c1e9e2d3dd0",
-      "bytes": 67585,
+      "html_sha256": "175ee706ca57c7c056d0d0c5e90be07b944550c85808dfb932b9e1c8f0788fe5",
+      "png_sha256": "ed29d85a69ff096f8bebed423b1d89f7ff199ef49946e458d4a46dbeb1b802c5",
+      "bytes": 67929,
       "width": 680,
       "height": 606,
-      "file": "dash-operations-standard-bbeb18ddd5008fcd.png"
+      "file": "dash-operations-standard-175ee706ca57c7c0.png"
     },
     {
       "template_id": "dash-operations",
       "variant": "compact",
       "theme_id": "data-dense",
-      "html_sha256": "e13778285a0539c1d02774e65ab2040e308bdda3405b6b5b0685319e12cac396",
-      "png_sha256": "230bcca664a9d08deecc40ed15741a997f92588b9f27c5b18a6f3a932ded20b7",
-      "bytes": 68401,
+      "html_sha256": "c2c58d3238adfc75b31e86ffd801d4cd92115bf88a60a1c282f8fc76460e5046",
+      "png_sha256": "c8ded5411a5c86e463fc815172dff8af43425bad8a75ed28e34a6c2a94801968",
+      "bytes": 68722,
       "width": 680,
       "height": 569,
-      "file": "dash-operations-compact-e13778285a0539c1.png"
+      "file": "dash-operations-compact-c2c58d3238adfc75.png"
     },
     {
       "template_id": "dash-sales",
       "variant": "standard",
       "theme_id": "data-dense",
-      "html_sha256": "f8a1c5d18788de18cdf37ba82e9ec2368c1fb10096cf11d86236f392da522689",
-      "png_sha256": "612b1c308505b74dd6ddb5d674a50cbcbe9ba8506248e680934587551dd2f345",
-      "bytes": 74050,
+      "html_sha256": "af958632c769edb71c4c82ad24c03dcef02124392053aa12a702514d8bc8d5ec",
+      "png_sha256": "a21fa30f40e82258312f3977c2b6973faa8d9d8ee4a781a821b70b087ea8c5e2",
+      "bytes": 74293,
       "width": 680,
       "height": 606,
-      "file": "dash-sales-standard-f8a1c5d18788de18.png"
+      "file": "dash-sales-standard-af958632c769edb7.png"
     },
     {
       "template_id": "dash-sales",
       "variant": "compact",
       "theme_id": "data-dense",
-      "html_sha256": "6402c93a10f46bebf98e55e4d631570a9214e91e74bc09f35846cf50c9610254",
-      "png_sha256": "ed30db0971426c6cefdebe8310118d23b78254b5222e8a9d58a1646ea621c7a0",
-      "bytes": 73872,
+      "html_sha256": "d8cf79457f94193bc6cc1e9574cbba41b2cb3de0b38fb22c7aff5457759a6d4c",
+      "png_sha256": "7bc67859550ab5fdcbff3051f7447ecd4384e2a3308f5650347eb39981a9da4b",
+      "bytes": 74344,
       "width": 680,
       "height": 591,
-      "file": "dash-sales-compact-6402c93a10f46beb.png"
+      "file": "dash-sales-compact-d8cf79457f94193b.png"
     },
     {
       "template_id": "dash-finance",
       "variant": "standard",
       "theme_id": "data-dense",
-      "html_sha256": "2e6d34c5b3175d164eff811118391934b5165110211aaaf6d0ddf4c205a359ae",
-      "png_sha256": "1a7f7303cab6d743d5f95b82c04b3dd8e29690ceff45627650aa7c212f4c7266",
-      "bytes": 92048,
+      "html_sha256": "cd4b24af0466a2f1af1310873ebec19b242836b584a07a343e990b783196e422",
+      "png_sha256": "6d06bea1b8ea4e3f5258dca38cfd59882563d778c94bd666c6e7fb005f1110fa",
+      "bytes": 91946,
       "width": 680,
       "height": 916,
-      "file": "dash-finance-standard-2e6d34c5b3175d16.png"
+      "file": "dash-finance-standard-cd4b24af0466a2f1.png"
     },
     {
       "template_id": "dash-finance",
       "variant": "single-column",
       "theme_id": "data-dense",
-      "html_sha256": "4f448764626e79a41f054da9a5110007287422a901f2d311f5fa7eeab1878749",
-      "png_sha256": "d28d94afb623204b8cc6bd65a33689d4f0e6d36fa5fea5c295160ccfddff21f9",
-      "bytes": 98258,
+      "html_sha256": "36e2216045d898c4b7298e7519473fa270b1282f3534c08adc030c26374e9c5d",
+      "png_sha256": "90911cbde8f3ab59ee7b3f59e6856ef2f8842acb2a0c90d484884e1f256d2fd0",
+      "bytes": 97985,
       "width": 680,
       "height": 999,
-      "file": "dash-finance-single-column-4f448764626e79a4.png"
+      "file": "dash-finance-single-column-36e2216045d898c4.png"
     },
     {
       "template_id": "dash-inventory",
       "variant": "standard",
       "theme_id": "data-dense",
-      "html_sha256": "b2df4953b893d578df262a98f54dc56399779a75b16d09be119dea93b21b15a6",
-      "png_sha256": "eb8697b4b37340d791c8c1a50839457c6089669cfc85e73df53906cef1697c50",
-      "bytes": 77663,
+      "html_sha256": "ef146e73fef65f0e51cf1906eb9880f4189de16182245b1b465062608b9189f2",
+      "png_sha256": "b7b897c4e72747a8d547507ac133d3a3400340f599eb4f298fc89d51621fd947",
+      "bytes": 76877,
       "width": 680,
       "height": 657,
-      "file": "dash-inventory-standard-b2df4953b893d578.png"
+      "file": "dash-inventory-standard-ef146e73fef65f0e.png"
     },
     {
       "template_id": "dash-inventory",
       "variant": "compact",
       "theme_id": "data-dense",
-      "html_sha256": "e0b9ea03931e7ea3a59154dd852af2096a6e82c8152cb702a8e85a2c3b552282",
-      "png_sha256": "790cc4f04c8adf63f402664b73cffeace680bef8d88b8686efaa320c1e55fa22",
-      "bytes": 79395,
+      "html_sha256": "d4ed38e59d193d4c67226124e056b9100de42818e9e5bf69d7a88375774366e8",
+      "png_sha256": "51c385ac94764a8a74adb197455ffd515af89c30194d01574f1c907dfced64f9",
+      "bytes": 78554,
       "width": 680,
       "height": 645,
-      "file": "dash-inventory-compact-e0b9ea03931e7ea3.png"
+      "file": "dash-inventory-compact-d4ed38e59d193d4c.png"
     },
     {
       "template_id": "dash-customer",
       "variant": "standard",
       "theme_id": "data-dense",
-      "html_sha256": "aba9eaba8cea4ce138ec5cb7fdc9e3d39874ad57d33691040f12369436d0bbcf",
-      "png_sha256": "c8de8af725807abfff4c62eec28391116af069c7a749092f6eee7fc0104a1c3e",
-      "bytes": 72605,
+      "html_sha256": "475a5f8e34c18edaac08934f41ecb6ba09ad3e0a2a20b1998c83018d51450a10",
+      "png_sha256": "8c3d619819908acec0cc96aba343f934c6782a071526a82f1108dd83bb5ee07f",
+      "bytes": 72679,
       "width": 680,
       "height": 589,
-      "file": "dash-customer-standard-aba9eaba8cea4ce1.png"
+      "file": "dash-customer-standard-475a5f8e34c18eda.png"
     },
     {
       "template_id": "dash-customer",
       "variant": "compact",
       "theme_id": "data-dense",
-      "html_sha256": "0df1612ab8a7f30ad76b5d2e42c70c943ffcfa1dadf16a2236e77e0bd69c9fa6",
-      "png_sha256": "a49bb7fdbd70c33f8cce0be275977153adca83bbdbc82e74c73b408f2acc73a4",
-      "bytes": 74054,
+      "html_sha256": "79246ae5e09c12a1d3dfe4d1b4fbbf00c490be5bd8a3cec6038940ebaf6ee140",
+      "png_sha256": "2144c4083a75e073945953c49740b6fadc4f0801e4947b1ea0556580873e68f9",
+      "bytes": 73822,
       "width": 680,
       "height": 574,
-      "file": "dash-customer-compact-0df1612ab8a7f30a.png"
+      "file": "dash-customer-compact-79246ae5e09c12a1.png"
     },
     {
       "template_id": "dash-project",
       "variant": "standard",
       "theme_id": "data-dense",
-      "html_sha256": "eb02aae260dc2bbc3b99f7206d1a90f1f35d9c0254381932639374444f5b1ef6",
-      "png_sha256": "8a098d63f075575147c5ab401526b82a6cfcfcc38b1b7469d394b55dd02aaafe",
-      "bytes": 72137,
+      "html_sha256": "9ce81f1c2ac3568eed49451b2670f6d2b58d97c2906f8fff3085eecdd51705bb",
+      "png_sha256": "aea534e7e09d0b5b7b85ba04ecf20804c00b0e1411e0c4c45e7eb0c1be76e8dd",
+      "bytes": 72391,
       "width": 680,
       "height": 651,
-      "file": "dash-project-standard-eb02aae260dc2bbc.png"
+      "file": "dash-project-standard-9ce81f1c2ac3568e.png"
     },
     {
       "template_id": "dash-project",
       "variant": "compact",
       "theme_id": "data-dense",
-      "html_sha256": "a80f06ea37bc8a653e349cd7c88fa5a1ccdcd57bd40f54c19bec12e70ca8eecc",
-      "png_sha256": "43c5b29166647107d8d4784100bd63b39aeddc3aec9aa746c5afab4bce6c71d8",
-      "bytes": 72602,
+      "html_sha256": "03416d4dd74712250cfd2d12eeac1276ebb1b7238d1b54cd4b6cf1c95b502c71",
+      "png_sha256": "c35609702800850a9c51d722ee07184b3573c71493801ced25b5090031aa5890",
+      "bytes": 72715,
       "width": 680,
       "height": 618,
-      "file": "dash-project-compact-a80f06ea37bc8a65.png"
+      "file": "dash-project-compact-03416d4dd7471225.png"
     },
     {
       "template_id": "dash-performance",
       "variant": "standard",
       "theme_id": "data-dense",
-      "html_sha256": "c56dddbf5421426156f6b55b2c8110bcd6ecbb48623751092ec54d433e3133c6",
-      "png_sha256": "17f84c2ce1ec14f37079fbe9d25d85a353fc23ae10997af866b293040d96305e",
-      "bytes": 70047,
+      "html_sha256": "3d35ab5541740b93e22448d4ba5a95e24232c1f06eeca03bb3b30d793eac54c2",
+      "png_sha256": "80d16e6b5fc71f2eff1dfb974c29b5b0983a0a77f4052a2971b9aeacc269bd37",
+      "bytes": 69753,
       "width": 680,
       "height": 622,
-      "file": "dash-performance-standard-c56dddbf54214261.png"
+      "file": "dash-performance-standard-3d35ab5541740b93.png"
     },
     {
       "template_id": "dash-performance",
       "variant": "compact",
       "theme_id": "data-dense",
-      "html_sha256": "06b3459898670a65de881f8748db30be7327de5491278351264201bdde250d49",
-      "png_sha256": "66fddd235627f635c88393a1969fb9b951d9cf085b2071e6210bbb5a22f41137",
-      "bytes": 69949,
+      "html_sha256": "e1c399dc2b58911c4560c2edea873d922ef91ad149387d4900ab668414bdf6f7",
+      "png_sha256": "9f3a7b59b0e21ed414e468c06462f0fcd8456db989348562754426e75fddbc81",
+      "bytes": 69941,
       "width": 680,
       "height": 607,
-      "file": "dash-performance-compact-06b3459898670a65.png"
+      "file": "dash-performance-compact-e1c399dc2b58911c.png"
     },
     {
       "template_id": "web-page-saas",
       "variant": "product-led",
       "theme_id": "modern-saas",
-      "html_sha256": "6a767f45a7b2475ee596b4706544d091cb50d7fe9e47d2c5b0f1d5b13699872e",
-      "png_sha256": "94f1c6d12ca869e345af1daa4b454c538e6c4e850db5cffaee191110da7adc7f",
-      "bytes": 85267,
+      "html_sha256": "4c9e445bd1f590fb00cd64cc40342a4aa94bbd2ba305d43f8248e035380fba4d",
+      "png_sha256": "8400671a933402de7fd8c456b264ce4db58edcb47e7c93fe92ac8baf75a2e99e",
+      "bytes": 86220,
       "width": 680,
       "height": 1200,
-      "file": "web-page-saas-product-led-6a767f45a7b2475e.png"
+      "file": "web-page-saas-product-led-4c9e445bd1f590fb.png"
     },
     {
       "template_id": "web-page-saas",
       "variant": "sales-led",
       "theme_id": "modern-saas",
-      "html_sha256": "64311c0a8dc55e55da453d019f6f821bc891ec417a351df514746e6ca58029e8",
-      "png_sha256": "500318f6bddbf5247590b1d85da81a5961ced058cac69fce114c7732ec4cf84e",
-      "bytes": 88760,
+      "html_sha256": "b4f2c7602a03768fbf302e426d66f6816a21371404af20fe09406d4ba7a8ad83",
+      "png_sha256": "c9f1637e4be6cb69794e29f5670eac501bdc766b0908a8ef99755028dd899df8",
+      "bytes": 88840,
       "width": 680,
       "height": 1200,
-      "file": "web-page-saas-sales-led-64311c0a8dc55e55.png"
+      "file": "web-page-saas-sales-led-b4f2c7602a03768f.png"
     },
     {
       "template_id": "web-page-product",
       "variant": "launch",
       "theme_id": "modern-saas",
-      "html_sha256": "683ef68fd4817d4c50bb6ef5e1d45b6506e586a8e2e8d7f101c49958febdfe97",
-      "png_sha256": "385a7e76db1567bf286fcaf50f8603bdb7f5ea58592076b3b94d3ee2ef10c27a",
-      "bytes": 77963,
+      "html_sha256": "ecd11ac1825fba801a9ed63421cb452e57db729d4641ca3cd11195828e397cfc",
+      "png_sha256": "50a3eb19551c8cfa460a63b8ccff73869d897bc371937c021f65d66fd785214b",
+      "bytes": 76456,
       "width": 680,
       "height": 1200,
-      "file": "web-page-product-launch-683ef68fd4817d4c.png"
+      "file": "web-page-product-launch-ecd11ac1825fba80.png"
     },
     {
       "template_id": "web-page-corporate",
       "variant": "overview",
       "theme_id": "modern-saas",
-      "html_sha256": "90a672f7304cbaa9d41b739400437d81f9cb5e2f4d3184b0caf8f3cb537798ee",
-      "png_sha256": "eebe4c43869c62e077699f10db516226e4d13ffef2a8f9a725835d0bcd05e8d0",
-      "bytes": 91959,
+      "html_sha256": "4dca68a734f841b8520dba58aa4dd35e8f1205ac64d3eb8123c18dd37a2f6b3a",
+      "png_sha256": "efc6d4d7c845894983fc5f768e8fbc078fd30225cdc91f78b4fc1376ecf657e7",
+      "bytes": 90629,
       "width": 680,
       "height": 1200,
-      "file": "web-page-corporate-overview-90a672f7304cbaa9.png"
+      "file": "web-page-corporate-overview-4dca68a734f841b8.png"
     },
     {
       "template_id": "web-page-agency",
       "variant": "studio",
       "theme_id": "modern-saas",
-      "html_sha256": "d07f7c8a192da7f2461a0370b34340180cfe408a59bea306e505164c5b94fd58",
-      "png_sha256": "d442b2c4457fe0d138111d5a1e3e2442487811e382f23bfb26e2b06923c27822",
-      "bytes": 82267,
+      "html_sha256": "3bf4d2224d929f3bb5786bb8a693061e17ae561d82cf845b763c931c9b845cdc",
+      "png_sha256": "fa2cf0584e40e908ed931da3b9328eaa52c5ed1744ece057d9f3be27f3f481c1",
+      "bytes": 83491,
       "width": 680,
       "height": 1200,
-      "file": "web-page-agency-studio-d07f7c8a192da7f2.png"
+      "file": "web-page-agency-studio-3bf4d2224d929f3b.png"
     },
     {
       "template_id": "web-page-service",
       "variant": "standard",
       "theme_id": "modern-saas",
-      "html_sha256": "2d470ba510eb01db686c2212161964ad1340acd0349ab24ed3a1e5c057af636d",
-      "png_sha256": "1d3ff921e3421e556fe771fff7a0e4f6e7c6e4632e01eb67b32e9f2aa1e0fbd6",
-      "bytes": 76064,
+      "html_sha256": "d2eb0152b477740589a48b470bfdfc6def20d7848b85fc532ceddf6d1559e97e",
+      "png_sha256": "f7ada4e54b9fdbb3efcb6fc1deb8aba2dcf70f7e0a9506b15c7b67f2b7f65c75",
+      "bytes": 75646,
       "width": 680,
       "height": 1200,
-      "file": "web-page-service-standard-2d470ba510eb01db.png"
+      "file": "web-page-service-standard-d2eb0152b4777405.png"
     },
     {
       "template_id": "web-page-ecommerce",
       "variant": "collection",
       "theme_id": "modern-saas",
-      "html_sha256": "65b5e6dab09122d79e37d5e0da616811dad0b5ab14615f9cfdc40aecd729411c",
-      "png_sha256": "c047fd219cbdca76781ad0d630ae5edddad1e68bf80e39be28dffab45bbd2ad1",
-      "bytes": 80009,
+      "html_sha256": "bd0a27b48d23c23e5c549356cb542f90387982a51a719a2f084c0be6580ac89e",
+      "png_sha256": "0a4e0d30ac513be9fbdc3043330af1334be1ffdbc6bf459f74db1de9d80476ed",
+      "bytes": 80774,
       "width": 680,
       "height": 1200,
-      "file": "web-page-ecommerce-collection-65b5e6dab09122d7.png"
+      "file": "web-page-ecommerce-collection-bd0a27b48d23c23e.png"
     },
     {
       "template_id": "web-page-portfolio",
       "variant": "selected-work",
       "theme_id": "modern-saas",
-      "html_sha256": "0efe86b6720caca08f536b07afc140f3afc8664cbee4f6b7ca42013c6e61f82e",
-      "png_sha256": "948f226ca503fec25fa245c7df46ca052880af033e5c32c9f1cf4e38298a17d4",
-      "bytes": 83916,
+      "html_sha256": "ed5875323d904c909ea98f95f1d7db4b81565db89fb051c7596cdadae540d8dc",
+      "png_sha256": "1ecb6ee859866da6a46435901c728da96d08a2641b8275a7a1ddf3a61702c982",
+      "bytes": 84717,
       "width": 680,
       "height": 1200,
-      "file": "web-page-portfolio-selected-work-0efe86b6720caca0.png"
+      "file": "web-page-portfolio-selected-work-ed5875323d904c90.png"
     },
     {
       "template_id": "web-page-campaign",
       "variant": "event",
       "theme_id": "modern-saas",
-      "html_sha256": "2a2f3ed53152145a9429516f9dcd692bf8ca6dce0878a196885d3118baf29adc",
-      "png_sha256": "301bb3a9de9eb2d1dcd3a95afb95fbc4c0fae57191d357dac830189fc20afc81",
-      "bytes": 74641,
+      "html_sha256": "135bb3a015514668ff23a5826bda20cefe9d51a030f69968b75754d3f155c8fe",
+      "png_sha256": "055f706c6b62af80f4623fd7029f4c6865bc8eb88b6a9e9da58dbeea0d93452e",
+      "bytes": 74315,
       "width": 680,
       "height": 1200,
-      "file": "web-page-campaign-event-2a2f3ed53152145a.png"
+      "file": "web-page-campaign-event-135bb3a015514668.png"
     },
     {
       "template_id": "web-page-lead-gen",
       "variant": "form-first",
       "theme_id": "modern-saas",
-      "html_sha256": "1420ea09f52b55f5d7a00000695bfa6c00c19e4fa990f9d2827bf12d30b4184a",
-      "png_sha256": "7963f8ba522473d18fdaf31266a584d6ade3fbadec87710311376c425bf63f74",
-      "bytes": 78745,
+      "html_sha256": "c3e261e34a33193fa71c6bc9cfd2fb0c894b38c171697c4561d23ce1d73eeb55",
+      "png_sha256": "43325b73f503072e5ebf7f54e50ada43df79f75ac45c780a302bd18c25e23cd0",
+      "bytes": 78237,
       "width": 680,
       "height": 1200,
-      "file": "web-page-lead-gen-form-first-1420ea09f52b55f5.png"
+      "file": "web-page-lead-gen-form-first-c3e261e34a33193f.png"
     }
   ]
 }

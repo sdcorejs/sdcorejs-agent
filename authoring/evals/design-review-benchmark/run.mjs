@@ -402,6 +402,11 @@ export function gradeCase(entry, result) {
   const falsePositives = entry.case.class === 'insufficient' ? []
     : objective.filter((finding) => entry.case.class === 'clean' || !labels.some((label) => sameLabel(finding, label)));
   const verifiedFindings = result.findings.filter((finding) => finding.verification_status === 'verified');
+  // Keep PC-010 raw matches for historical comparison. Require a verified
+  // objective finding for credit and distinguish unchecked controls from passes.
+  const verifiedDetected = deterministic.filter((label) =>
+    verifiedFindings.some((finding) => isObjectiveFinding(finding) && sameLabel(finding, label)));
+  const checked = result.verified_dimensions.length > 0 || verifiedFindings.length > 0;
   // A clean or defect input that the detector cannot check has drifted from the
   // library; it is a fixture error, never a silent pass or miss. Insufficient
   // cases exist to carry such inputs.
@@ -411,8 +416,8 @@ export function gradeCase(entry, result) {
     ...result.unmapped_errors.map((error) => `unmapped: ${error}`),
   ];
   let correct;
-  if (entry.case.class === 'clean') correct = objective.length === 0;
-  else if (entry.case.class === 'defect') correct = missed.length === 0;
+  if (entry.case.class === 'clean') correct = checked && objective.length === 0;
+  else if (entry.case.class === 'defect') correct = checked && verifiedDetected.length === deterministic.length;
   else correct = result.verdict === 'not-verified' && verifiedFindings.length === 0;
   correct = correct && fixtureErrors.length === 0;
   return {
@@ -423,6 +428,8 @@ export function gradeCase(entry, result) {
     verdict: result.verdict,
     verified_dimensions: result.verified_dimensions,
     deterministic_labels: deterministic.length,
+    checked,
+    verified_detected: verifiedDetected.map(labelKey),
     detected: detected.map(labelKey),
     missed: missed.map(labelKey),
     false_positives: falsePositives.map((finding) => `${finding.rubric_dimension} ${finding.uiux.rule_id} ${finding.target}`),
@@ -446,12 +453,14 @@ export function runBenchmark(corpus, detectors) {
   const defect = byClass('defect');
   const insufficient = byClass('insufficient');
   const labels = defect.reduce((sum, item) => sum + item.deterministic_labels, 0);
+  const verified = defect.reduce((sum, item) => sum + item.verified_detected.length, 0);
   const detected = defect.reduce((sum, item) => sum + item.detected.length, 0);
   return {
     detectors: detectors.id,
     classes: {
       clean: {
         cases: clean.length,
+        unchecked: clean.filter((item) => !item.checked).map((item) => item.id),
         correct: clean.filter((item) => item.correct).length,
         false_positives: clean.reduce((sum, item) => sum + item.false_positives.length, 0),
       },
@@ -461,6 +470,8 @@ export function runBenchmark(corpus, detectors) {
         deterministic_labels: labels,
         detected,
         recall: ratio(detected, labels),
+        verified_detected: verified,
+        verified_recall: ratio(verified, labels),
         misses: defect.flatMap((item) => item.missed.map((label) => `${item.id}: ${label}`)),
         false_positives: defect.reduce((sum, item) => sum + item.false_positives.length, 0),
         judgement_labels_not_scored: defect.reduce((sum, item) => sum + item.judgement_labels, 0),
@@ -555,7 +566,9 @@ export async function loadCurrentDetectors() {
         }
         return errors;
       },
-      drawsState: (design, state) => library.validateDesign({ ...design, state: stateOf(state) }, { catalog }).length === 0,
+      drawsState: (design, state) => rejection(() => template.renderDesignFragment(
+        { ...design, state: stateOf(state) }, { catalog, scope: 'benchmark' }
+      )).length === 0,
     },
     craft: {
       score: ({ records, profile, theme_id: themeId, provenance, tropes }) => {
