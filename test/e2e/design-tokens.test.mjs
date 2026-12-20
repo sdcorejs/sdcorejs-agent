@@ -196,7 +196,7 @@ test('themeCssVariables emits the full PC-001 variable list per mode', () => {
     ...theme.typography.scale.map((_, i) => `--pp-type-${i + 1}`),
     '--pp-weight-regular', '--pp-weight-medium', '--pp-weight-semibold', '--pp-weight-bold',
     '--pp-lh-tight', '--pp-lh-normal', '--pp-lh-relaxed', '--pp-tracking-heading', '--pp-tracking-body',
-    ...theme.spacing.scale.map((_, i) => `--pp-space-${i + 1}`),
+    ...theme.spacing.scale.map((_, i) => `--pp-space-${i + 1}`), '--pp-space-8',
     '--pp-radius-sm', '--pp-radius-md', '--pp-radius-lg', '--pp-radius-pill',
     '--pp-shadow-flat', '--pp-shadow-raised', '--pp-shadow-overlay', '--pp-border-width',
     ...theme.chart.categorical.map((_, i) => `--pp-chart-cat-${i + 1}`),
@@ -211,6 +211,7 @@ test('themeCssVariables emits the full PC-001 variable list per mode', () => {
   assert.equal(light['--pp-type-3'], '0.875rem');
   assert.equal(light['--pp-display-40'], '2.5rem');
   assert.equal(light['--pp-space-4'], '16px');
+  assert.equal(light['--pp-space-8'], 'var(--pp-space-7)');
   assert.equal(light['--pp-radius-md'], '6px');
   assert.equal(light['--pp-radius-6'], '6px');
   assert.equal(light['--pp-tracking-heading'], '-0.01em');

@@ -264,7 +264,13 @@ function designFindings(entry, design) {
     // A block may drop invalid slot content without an error, so each slot is
     // also checked with the validator its renderer uses.
     const messages = new Set(design.slotErrors(entry.design, region.id));
-    try { design.renderRegion(entry.design, region.id); } catch (error) { messages.add(error.message); }
+    try {
+      design.renderRegion(entry.design, region.id);
+    } catch (error) {
+      // Strict blocks annotate a slot error with its name or index. Count the
+      // same guard once, but keep unrelated rejections as unmapped errors.
+      if (![...messages].some(text => error.message.endsWith(`: ${text}`))) messages.add(error.message);
+    }
     const guards = new Map();
     for (const message of messages) {
       const guard = RENDER_GUARDS.find((item) => item.message === message);
@@ -520,7 +526,7 @@ export async function loadCurrentDetectors() {
       : { ...design.labels };
     const slots = pointer(design.content, region.bind ?? `/regions/${region.id}`) ?? {};
     const ctx = Object.freeze({ labels, locale: design.locale, profile: tpl.profile, viewport: design.viewport,
-      state: design.state.base, ids: (name) => `${region.id}-${name}` });
+      state: design.state.base, strict: true, ids: (name) => `${region.id}-${name}`, regionId: id => id });
     return { block: blockById.get(region.block), slots, ctx };
   };
   const rejection = (render) => {

@@ -12,7 +12,7 @@ import {
 import { createApprovedArtifact, verifyApprovedArtifactGraph } from '../../_refs/shared/approved-artifact.mjs';
 import { resolveProductDocumentSources } from '../../_refs/shared/product-ledger.mjs';
 import { loadCatalogV2, loadContentPacks, validateDesign } from '../../_refs/design/visual-library/library.mjs';
-import { designForScreen, designTheme, renderDesignDocument } from '../../_refs/design/visual-library/render-template.mjs';
+import { catalogDesigns, designForScreen, designTheme, renderDesignDocument, renderDesignFragment } from '../../_refs/design/visual-library/render-template.mjs';
 import { HANDOFF_PACKAGE_FILES, buildHandoffPackage, handoffPackagePaths, packageRefs, stableJson } from '../../_refs/design/visual-library/handoff-package.mjs';
 import { importTokens } from '../../_refs/design/visual-library/brand-tokens.mjs';
 import { createVisualSelection, visualScreenDigest } from '../../_refs/design/visual-library/selection.mjs';
@@ -783,6 +783,21 @@ test('a design selection binds the handoff to the exact selected preview bytes',
   const other = buildHandoffPackage(screen.options[1].preview.design, { catalog: designCatalog });
   const mismatch = validateDesignHandoff({ ...packagedHandoff(other), visual_selection: { screen, response, result } });
   assert.ok(mismatch.errors.some((e) => e.code === 'VISUAL_SELECTION_SOURCE_MISMATCH'));
+  const check = (refs) => validateDesignHandoff({ ...packagedHandoff(pkg), package_refs: refs, visual_selection: { screen, response, result } }).errors;
+  assert.deepEqual(check(packageRefs(pkg, PACKAGE_AT)), []);
+  const alternate = buildHandoffPackage(screen.options[0].preview.design, { target: 'nextjs' });
+  assert.deepEqual(check(packageRefs(alternate, PACKAGE_AT).reverse()), []);
+  assert.ok(check(packageRefs(other, PACKAGE_AT)).some(e => e.code === 'PACKAGE_SELECTION_MISMATCH'));
+  for (const file of Object.keys(pkg.sha256).filter(f => f !== 'preview.html')) {
+    const refs = packageRefs(pkg, PACKAGE_AT);
+    refs.find(ref => ref.path.endsWith('/' + file)).sha256 = HASH_A;
+    assert.ok(check(refs).some(e => e.code === 'PACKAGE_SELECTION_MISMATCH'), file);
+  }
+  const swapped = { ...packagedHandoff(pkg), package_refs: packageRefs(other, PACKAGE_AT) };
+  assert.ok(validateDesignHandoff(swapped).errors.some(e => e.code === 'PACKAGE_SOURCE_MISMATCH'));
+  const misplaced = packageRefs(pkg, { ...PACKAGE_AT, screen: 'detail' });
+  assert.ok(check(misplaced).some(e => e.code === 'PACKAGE_SOURCE_MISMATCH'));
+  assert.ok(validateDesignHandoff({ ...packagedHandoff(pkg), package_refs: misplaced }).errors.some(e => e.code === 'PACKAGE_SOURCE_MISMATCH'));
 });
 
 test('a handoff maps legacy layouts and charts, and states.json carries copy, behaviour and restricted actions', () => {
@@ -841,4 +856,37 @@ test('states.json lists destructive actions with their pattern, drawn confirm st
   assert.deepEqual(archive.map((a) => [a.label, a.pattern, a.confirm_step]), [['Archive', 'undo', 'not-applicable']]);
   assert.match(archive[0].consequence, /restore/);
   assert.deepEqual(states('crm-accounts').destructive_actions, [], 'a screen without destructive triggers lists none');
+});
+
+test('artifact context requires all five package files and their matching editable HTML', () => {
+  const pkg = buildHandoffPackage(designForScreen(packScreen('dash-sales')));
+  const refs = packageRefs(pkg, PACKAGE_AT);
+  const input = { feature: 'orders', change_ref: 'orders-1', editable_sources: [handoffPackagePaths(PACKAGE_AT)['preview.html']] };
+  const paths = (options) => buildDesignArtifactContext(options).required_with_change.map(x => x.path);
+  const original = paths(input);
+  assert.deepEqual(paths({ ...input, package_refs: refs }).sort(), [...original, ...refs.map(x => x.path)].sort());
+  for (const path of Object.values(handoffPackagePaths(PACKAGE_AT))) assert.ok(paths({ ...input, package_refs: refs }).includes(path));
+  for (const omitted of refs) assert.throws(() => paths({ ...input, package_refs: refs.filter(x => x !== omitted) }), /PACKAGE/);
+  for (const bad of [[refs[0], ...refs.slice(0, -1)], [{ ...refs[0], sha256: 'bad' }, ...refs.slice(1)], null, [null], []]) {
+    assert.throws(() => paths({ ...input, package_refs: bad }), /PACKAGE/);
+  }
+  assert.throws(() => paths({ ...input, package_refs: refs, editable_sources: [] }), /PACKAGE/);
+  assert.throws(() => paths({ ...input, package_refs: refs, feature: 'products' }), /PACKAGE/);
+});
+
+test('confirmation and undo descriptions survive colliding action labels in the preview and FE package', () => {
+  for (const labels of [['\u524a\u9664', '\u53d6\u6d88'], ['A-B', 'A B']]) {
+    for (const mode of ['confirm', 'undo']) {
+      const design = catalogDesigns({ catalog: designCatalog }).find(x => x.template.id === 'op-work-queue').design;
+      const messages = ['Delete one record', 'Cancel the transfer'];
+      design.content.regions.header.actions = labels.map((label, i) => ({
+        label, kind: 'danger', ...(mode === 'confirm' ? { confirm: { text: messages[i], action: 'Proceed' } } : { undo: messages[i] }),
+      }));
+      const { html } = renderDesignFragment(design, { scope: 'check', catalog: designCatalog });
+      const ids = [...html.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
+      assert.equal(new Set(ids).size, ids.length);
+      const actions = JSON.parse(buildHandoffPackage(design).files['states.json']).destructive_actions;
+      assert.deepEqual(actions.filter(a => labels.includes(a.label)).map(a => a.consequence), messages);
+    }
+  }
 });

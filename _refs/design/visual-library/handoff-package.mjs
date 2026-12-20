@@ -204,5 +204,7 @@ export function handoffPackagePaths({ feature, screen }) {
 /** `package_refs` entries for design-handoff: the five data files with their hashes. */
 export function packageRefs(pkg, { feature, screen }) {
   const paths = handoffPackagePaths({ feature, screen });
-  return PACKAGE_DATA_FILES.map((f) => ({ path: paths[f], sha256: pkg.sha256[f] }));
+  return PACKAGE_DATA_FILES.map((f) => ({
+    path: paths[f], sha256: pkg.sha256[f], source_editable_artifact_hash: pkg.sha256['preview.html'],
+  }));
 }

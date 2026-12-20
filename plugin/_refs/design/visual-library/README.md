@@ -89,18 +89,37 @@ From brief to handoff:
    brand colour, fonts, radius and density; `importTokens` reads CSS variables
    or W3C DTCG tokens. Every contrast adjustment is reported with its reason.
 5. **Handoff.** `buildHandoffPackage(design, { target })` in `handoff-package.mjs`
-   writes six editable files: `preview.html`, `design.json`, `tokens.json`
+   returns six editable files: `preview.html`, `design.json`, `tokens.json`
    (DTCG), `tokens.css`, `component-map.json` and `states.json`.
    `handoffPackagePaths` places `preview.html` at
    `.sdcorejs/design/wireframes/<feature>/<screen>.html` and the other files in
    `.sdcorejs/design/packages/<feature>/<screen>/`; `packageRefs` binds them to
-   the Design handoff. Component targets are `angular_core_ui` and `nextjs`.
+   the Design handoff. Use its result as `package_refs` in both the handoff
+   and `buildDesignArtifactContext`. Include the corresponding HTML path
+   in `editable_sources`. Validate each screen separately. Each reference
+   includes the file hash and `source_editable_artifact_hash`. With selection
+   evidence, validation also rebuilds the package from the selected design.
+   Verify the actual bytes against those hashes when reading the files.
+   Component targets are `angular_core_ui` and `nextjs`.
    `states.json` carries each state's copy, behaviour notes for the declared
    states only, restricted actions and, where a form saves, `form_outcomes`:
    the sent and failed results the preview does not draw, marked `to-design`.
    `destructive_actions` lists each destructive trigger with its `confirm` or
    `undo` pattern, its consequence text and whether the preview draws the
    confirm step (`drawn`) or leaves it `to-design`.
+
+**Refreshing an older selection.** A library upgrade changes the revision,
+including for legacy pattern previews. Keep the original evidence. Rebuild
+the screen from its source inputs with the installed library, render it
+again and ask the user to confirm the choice against the new comparison.
+Use the new screen digest and response with `createVisualSelection`.
+Regenerate the HTML, package references and dependent exports from that
+choice. Editing a stored revision or hash invalidates the evidence.
+
+Short brand scales preserve the imported steps. CSS aliases any missing
+step through eight to the largest supplied value. For non-English previews,
+supply labels for the switch and all its choices. A panel can still render
+when an incompletely translated switch is omitted.
 
 Browse every design with `node _refs/design/visual-library/compose-preview.mjs
 --design-gallery > <authorized-gallery.html>`: profile, domain, job, state, theme and

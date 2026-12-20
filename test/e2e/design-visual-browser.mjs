@@ -12,8 +12,8 @@ import { collectCraftRecords, scoreCraft, scoreCraftEvidence, CRAFT_CAPTURE_VIEW
 import { createHash } from 'node:crypto';
 import { loadCatalogV2, loadThemeV2, BASE_STATES } from '../../_refs/design/visual-library/library.mjs';
 import { catalogDesigns, designForScreen, designTheme, renderDesignDocument } from '../../_refs/design/visual-library/render-template.mjs';
-import { resolveTheme, themeCraftScale } from '../../_refs/design/visual-library/tokens.mjs';
-import { deriveTheme } from '../../_refs/design/visual-library/brand-tokens.mjs';
+import { exportTokens, resolveTheme, themeCraftScale } from '../../_refs/design/visual-library/tokens.mjs';
+import { deriveTheme, importTokens } from '../../_refs/design/visual-library/brand-tokens.mjs';
 import { recommendDesignOptions, toComparisonScreen } from '../../_refs/design/visual-library/advisor.mjs';
 import { renderDesignGallery } from '../../_refs/design/visual-library/gallery.mjs';
 
@@ -586,6 +586,70 @@ try{
   const panel = page.locator('[data-state-panel=loading]');
   await check(await panel.isVisible() && await panel.innerText() === 'Chargement', 'localized panel uses supplied copy');
   await captureWidths('localized', panel);
+  // Exercise edited designs beyond the packaged fixtures, including the DOM
+  // relationships used by assistive technology and the actual computed layout.
+  const releaseCapture = async (name, locator, verify) => {
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 1000 });
+      await check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ' reflows at ' + width);
+      await verify(width);
+      await evidence('r3-' + name, width, locator);
+    }
+  };
+  await releaseCapture('partial', null, async () => {
+    await check(await panel.isVisible() && await page.locator('.pp-doc-controls').count() === 0, 'only supplied localized copy is visible');
+  });
+  await mount(documentFor({ ...localized, labels: { ...localized.labels, state: 'Etat', data: 'Contenu', loading: 'Chargement',
+    viewport: 'Ecran', desktop: 'Bureau', tablet: 'Tablette', mobile: 'Mobile' } }));
+  await releaseCapture('localized', null, async () => {
+    await page.getByLabel('Etat').selectOption('data');
+    await check(!await panel.isVisible(), 'localized controls return to data');
+    await page.getByLabel('Etat').selectOption('loading');
+    await check(await panel.isVisible() && await page.getByLabel('Ecran').isVisible(), 'localized controls restore loading');
+  });
+  const collisions = structuredClone(sample('op-work-queue', 'split'));
+  const prompts = ['Delete one record', 'Cancel the transfer'];
+  for (const mode of ['confirm', 'undo']) {
+    const names = mode === 'confirm' ? ['\u524a\u9664', '\u53d6\u6d88'] : ['A-B', 'A B'];
+    collisions.content.regions.header.actions = names.map((label, i) => ({
+      label, kind: 'danger', ...(mode === 'confirm' ? { confirm: { text: prompts[i], action: 'Proceed' } } : { undo: prompts[i] }),
+    }));
+    await mount(documentFor(collisions));
+    const header = page.locator('[data-region=header]');
+    const triggers = header.locator('[data-destructive]');
+    await check(await triggers.count() === 2, 'both destructive triggers present');
+    await page.selectOption('[data-set=state]', 'loading');
+    await page.selectOption('[data-set=state]', 'data');
+    if (mode === 'confirm') for (const trigger of await triggers.all()) await trigger.press('Enter');
+    await releaseCapture(mode, header, async () => {
+      const actual = await triggers.evaluateAll(nodes => nodes.map(el => document.getElementById(el.getAttribute('aria-describedby'))?.innerText));
+      await check(await page.evaluate(uniqueIds) && actual.every((text, i) => text === prompts[i]), mode + ' descriptions match actions');
+    });
+  }
+  const enterprise = loadThemeV2('enterprise', { catalog: v2 });
+  for (const size of [6, 7, 8]) {
+    const short = structuredClone(enterprise);
+    short.spacing.scale.length = short.typography.scale.length = size;
+    const { theme } = importTokens(exportTokens(short, { format: 'css' }), { format: 'css', base: enterprise });
+    await mount(documentFor({ ...sample('web-page-saas', 'product-led'), theme: { inline: theme } }));
+    const hero = page.locator('.pp-web-hero');
+    await releaseCapture('scale-' + size, hero, async width => {
+      const actual = await hero.evaluate(el => [getComputedStyle(el.querySelector('h1')).fontSize, getComputedStyle(el).paddingTop]);
+      const px = short.typography.scale[Math.min(size, width > 900 ? 8 : 7) - 1];
+      const spaces = short.spacing.scale;
+      const padding = width > 900 ? spaces.at(-1) * 2 : width > 700 ? spaces.at(-1) + spaces[4] : spaces[Math.min(size, 7) - 1];
+      await check(actual[0] === px + 'px' && actual[1] === padding + 'px', 'scale ' + size + ' at ' + width + ' title and padding ' + actual);
+    });
+  }
+  const trailingZero = structuredClone(sample('dash-sales', 'standard'));
+  trailingZero.content.regions.compare.chart = { title: 'Signup completion', type: 'funnel', period: 'Q1', description: 'Accounts per stage',
+    categories: ['Open', 'Start', 'Pay'], unit: 'accounts', series: [{ name: 'Accounts', values: [100, 0, 0] }] };
+  await mount(documentFor(trailingZero));
+  const zeroPlot = page.locator('[data-region=compare] [data-chart-type=funnel]');
+  await releaseCapture('funnel', zeroPlot, async () => {
+    const labels = await zeroPlot.locator('.pp-chart-conv').allTextContents();
+    await check(labels.length === 1 && labels[0] === '0.0% of previous' && (await zeroPlot.locator('tbody td').allTextContents()).join(',') === '100,0,0', 'only defined ratios and all counts');
+  });
   const bulkOnly = structuredClone(sample('op-work-queue', 'table'));
   delete bulkOnly.content.regions.queue.table.row_actions;
   for (const [name, design] of [['bulk', bulkOnly], ['mixed', sample('op-permissions', 'role')]]) {

@@ -356,11 +356,19 @@ export function themeCssVariables(theme, { mode = 'light' } = {}) {
   set('--pp-focus', r.colors.focus);
   for (const tone of STATUS_TONE_IDS) { set(`--pp-status-${tone}-fg`, r.status[tone].fg); set(`--pp-status-${tone}-bg`, r.status[tone].bg); }
   for (const kind of ['body', 'heading', 'mono']) set(`--pp-font-${kind}`, r.typography.family[kind]);
-  r.typography.scale.forEach((px, i) => set(`--pp-type-${i + 1}`, rem(px)));
+  // Layouts address steps 1..8. Cap missing display steps at the supplied
+  // maximum without inventing extra values in the editable brand scale.
+  const setScale = (prefix, scale, format) => {
+    scale.forEach((px, i) => set(prefix + (i + 1), format(px)));
+    for (let step = scale.length + 1; step <= 8; step += 1) {
+      set(prefix + step, `var(${prefix}${scale.length})`);
+    }
+  };
+  setScale('--pp-type-', r.typography.scale, rem);
   for (const name of WEIGHTS) set(`--pp-weight-${name}`, r.typography.weight[name]);
   for (const name of HEIGHTS) set(`--pp-lh-${name}`, fmt(r.typography.line_height[name]));
   for (const name of TRACKING) set(`--pp-tracking-${name}`, `${fmt(r.typography.tracking[name])}em`);
-  r.spacing.scale.forEach((px, i) => set(`--pp-space-${i + 1}`, `${px}px`));
+  setScale('--pp-space-', r.spacing.scale, px => `${px}px`);
   for (const name of ['sm', 'md', 'lg', 'pill']) set(`--pp-radius-${name}`, `${r.radius[name]}px`);
   for (const name of ['flat', 'raised', 'overlay']) set(`--pp-shadow-${name}`, r.elevation[name]);
   set('--pp-border-width', `${r.elevation.border_width}px`);

@@ -961,6 +961,7 @@ function readCss(input) {
   let count = 0;
   for (const block of blocks) {
     const mode = cssBlockMode(block.selector);
+    const scaleEnds = new Map();
     for (const part of block.body.split(';')) {
       const declaration = part.trim();
       if (!declaration) continue;
@@ -977,6 +978,14 @@ function readCss(input) {
       const target = name.startsWith('--') ? cssTarget(name, mode) : null;
       if (!target) { unknown.add(name); continue; }
       if (!raw) throw new TypeError(`${name} has no value`);
+      // Only the exact trailing layout aliases emitted by themeCssVariables
+      // are derived. An arbitrary var(), missing source or cycle still fails.
+      const step = name.match(/^(--pp-(?:type|space)-)([1-9]\d?)$/);
+      if (step) {
+        const last = scaleEnds.get(step[1]);
+        if (last >= 6 && last < target.index && target.index <= 8 && raw === `var(${step[1]}${last})`) continue;
+        scaleEnds.set(step[1], Math.max(last ?? 0, target.index));
+      }
       records.push({ token: name, ...target, ...cssValue(target.kind, raw, name), fromDark: mode === 'dark' });
     }
   }

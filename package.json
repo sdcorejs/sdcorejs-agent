@@ -1,6 +1,6 @@
 {
   "name": "sdcorejs-agent",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Agentic Development Life Cycle (ADLC) skill pack for developers and technical teams, with generated mirrors for Claude Code, Codex, Cursor, and Copilot.",
   "license": "MIT",
   "private": true,

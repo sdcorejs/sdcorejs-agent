@@ -817,3 +817,19 @@ test('fractional DTCG shadow opacity survives round trips and stale CSS', () => 
     }
   }
 });
+
+test('short brand scales supply the layout through step eight and keep their length on reimport', () => {
+  const base = theme('enterprise');
+  for (const size of [6, 7, 8]) {
+    const input = structuredClone(base);
+    for (const key of ['spacing', 'typography']) input[key].scale = input[key].scale.slice(0, size);
+    const imported = importTokens(tokens.exportTokens(input, { format: 'dtcg' }), { format: 'dtcg', base }).theme;
+    const vars = tokens.themeCssVariables(imported);
+    for (const prefix of ['--pp-space-', '--pp-type-']) {
+      for (const i of [6, 7, 8]) assert.ok(vars[prefix + i], prefix + i);
+    }
+    const css = tokens.exportTokens(imported, { format: 'css' });
+    const roundTrip = importTokens(css, { format: 'css', base }).theme;
+    for (const key of ['spacing', 'typography']) assert.deepEqual(roundTrip[key].scale, input[key].scale);
+  }
+});

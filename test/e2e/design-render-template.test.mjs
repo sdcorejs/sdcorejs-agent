@@ -460,5 +460,12 @@ test('localized previews cannot select a blank non-data panel', () => {
   assert.match(validateDesignForPreview(design).join(), /loading/);
   design.labels.state_loading = 'Chargement';
   assert.deepEqual(validateDesignForPreview(design), []);
-  assert.match(renderDesignDocument(design), /<option value="loading"/);
+  const partial = renderDesignDocument(design);
+  assert.doesNotMatch(partial, /undefined|<select data-set="(?:state|viewport)"|>Theme<|>Modifiers</);
+  assert.match(partial, />Chargement</);
+  Object.assign(design.labels, { state: 'Etat', data: 'Contenu', loading: 'Chargement', viewport: 'Ecran', desktop: 'Bureau', tablet: 'Tablette', mobile: 'Mobile' });
+  const localized = renderDesignDocument(design);
+  assert.match(localized, /<option value="loading" selected>Chargement</);
+  assert.match(localized, /Ecran<select data-set="viewport">/);
+  assert.doesNotMatch(localized, /undefined|<option value="error"/);
 });

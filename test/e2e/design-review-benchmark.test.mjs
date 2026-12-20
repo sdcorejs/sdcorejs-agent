@@ -13,6 +13,7 @@ import {
 } from '../../authoring/evals/design-review-benchmark/run.mjs';
 import { DESIGN_REVIEW_PROFILES } from '../../_refs/shared/design-review.mjs';
 import { evaluateReviewContract, validateFindingV2 } from '../../_refs/shared/review-contract.mjs';
+import { buildHandoffPackage } from '../../_refs/design/visual-library/handoff-package.mjs';
 import { DEFAULT_THEME_BY_PROFILE } from '../../_refs/design/visual-library/library.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -259,4 +260,20 @@ test('a clean case with an undrawable selected modifier is no longer verified', 
   assert.match(runCase(entry, detectors).design_errors.join(), /loading/);
   assert.ok(!result.verified_dimensions.includes('feasibility'));
   assert.equal(gradeCase(entry, result).correct, false);
+});
+
+test('clean verdicts respect strict handoff rendering at the hero action length boundary', () => {
+  for (const length of [24, 25]) {
+    const entry = structuredClone(corpus.find(c => c.id === 'clean-web-saas'));
+    const path = entry.case.input.path;
+    const design = JSON.parse(entry.files[path]);
+    design.library_revision = detectors.design.libraryRevision();
+    design.content.regions.header.primary = 'x'.repeat(length);
+    entry.files[path] = JSON.stringify(design);
+    if (length === 24) assert.doesNotThrow(() => buildHandoffPackage(design));
+    else assert.throws(() => buildHandoffPackage(design), /primary must be 1 to 24/);
+    const result = runCase(entry, detectors);
+    assert.equal(gradeCase(entry, result).correct, length === 24);
+    if (length === 25) assert.match(JSON.stringify(result), /primary must be 1 to 24/);
+  }
 });

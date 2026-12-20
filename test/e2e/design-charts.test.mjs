@@ -529,3 +529,10 @@ test('KPI point labels remain text and grouped keys identify each bar without hu
     assert.equal(html.split('fill="url(#chart-grouped-bar-p2)"').length - 1, 4, 'one keyed texture and three bars');
   }
 });
+
+test('zero funnel stages keep their counts without a conversion from a zero denominator', () => {
+  const html = renderChart(base('funnel', { categories: ['Open', 'Start', 'Pay'], series: [{ name: 'Accounts', values: [100, 0, 0] }] }));
+  assert.doesNotMatch(html, /NaN|Infinity/);
+  assert.deepEqual(html.match(/[\d.]+% of previous/g), ['0.0% of previous']);
+  assert.match(html, /<table[\s\S]+Pay[\s\S]+>0</);
+});

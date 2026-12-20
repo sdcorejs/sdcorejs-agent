@@ -79,7 +79,7 @@ const modAttrs = ({ when, unless } = {}) => `${when ? ` data-when-modifier="${wh
  * confirm step (a disclosure: no script and no modifier) that names what is lost; `undo: text` acts at
  * once and its note says how to take it back. A disabled trigger (no data loaded) opens nothing.
  */
-function destructive(a, ctx, { when, unless, disabled: off = false, key = slug(a.label) } = {}) {
+function destructive(a, ctx, { when, unless, disabled: off = false, key }) {
   // A persistent region outside the data state has nothing to act on yet.
   const disabled = off || (ctx ? !loaded(ctx) : false);
   const c = isObj(a.confirm) && isText(a.confirm.text, 300) && isText(a.confirm.action, 120) ? a.confirm : null;
@@ -96,7 +96,9 @@ function destructive(a, ctx, { when, unless, disabled: off = false, key = slug(a
 }
 /** One action of a block: a destructive one goes through `destructive`, the rest are plain buttons. */
 const actionControl = (a, ctx, options = {}) => (isDestructive(a) ? destructive(a, ctx, options) : button(a.label, { kind: kindOf(a.kind), ...options, disabled: ctx?.state === 'loading' || options.disabled === true }));
-const actionButtons = (v, extra = () => ({}), ctx = null) => validActions(v).map((a) => actionControl(a, ctx, extra(a))).join('');
+// Region + group + position stays unique even when two translated labels have the same slug.
+const actionButtons = (v, ctx, group, extra = {}) => validActions(v)
+  .map((a, i) => actionControl(a, ctx, { key: `${group}-${i}`, ...extra })).join('');
 const head = (ctx, title, { sub, actions, level = 2, name = 'title' } = {}) => (isText(title, 200)
   ? sectionHeader({ title, level, id: ids(ctx, name), ...(isText(sub, 300) ? { subtitle: sub } : {}), ...(actions ? { actions } : {}) })
   : '');
@@ -165,7 +167,7 @@ function conflictPanel(conflict, ctx, prefix) {
   const rows = list(conflict.fields, 12).filter((f) => isObj(f) && isText(f.yours, 200) && isText(f.current, 200)).map((f) => ({ field: f.label, from: f.yours, to: f.current }));
   const table = compareTable(rows, [label(ctx, 'conflict_field'), label(ctx, 'conflict_yours'), label(ctx, 'conflict_current')], title);
   const titleId = ids(ctx, `${prefix}-conflict`);
-  return `<section class="pp-op-alert" data-tone="warning" role="alert" aria-labelledby="${titleId}" data-when-modifier="conflict" data-unless-modifier="read-only"><h3 class="pp-op-alert-title" id="${titleId}">${e(title)}</h3>${isText(conflict.message, 400) ? `<p>${e(conflict.message)}</p>` : ''}${table}${validActions(conflict.actions).length ? `<div class="pp-op-actions">${actionButtons(conflict.actions, undefined, ctx)}</div>` : ''}</section>`;
+  return `<section class="pp-op-alert" data-tone="warning" role="alert" aria-labelledby="${titleId}" data-when-modifier="conflict" data-unless-modifier="read-only"><h3 class="pp-op-alert-title" id="${titleId}">${e(title)}</h3>${isText(conflict.message, 400) ? `<p>${e(conflict.message)}</p>` : ''}${table}${validActions(conflict.actions).length ? `<div class="pp-op-actions">${actionButtons(conflict.actions, ctx, 'conflict')}</div>` : ''}</section>`;
 }
 
 /**
@@ -188,7 +190,7 @@ function actionRow(actions, ctx, { cls = '', conflict = false, saving = false, s
   const acts = validActions(actions);
   if (!acts.length) return '';
   const hide = conflict ? 'read-only conflict' : 'read-only';
-  return `<div class="pp-op-actions${cls ? ` ${cls}` : ''}" data-unless-modifier="${hide}">${acts.map((a) => actionControl(a, ctx, saving ? { unless: 'saving' } : {})).join('')}${saving ? savingButton(savingText, ctx) : ''}</div>`;
+  return `<div class="pp-op-actions${cls ? ` ${cls}` : ''}" data-unless-modifier="${hide}">${acts.map((a, i) => actionControl(a, ctx, { key: `row-${i}`, unless: saving ? 'saving' : undefined })).join('')}${saving ? savingButton(savingText, ctx) : ''}</div>`;
 }
 
 const FIELD_TYPES = ['text', 'number', 'date', 'select', 'textarea', 'radio', 'checkbox-group'];
@@ -297,7 +299,8 @@ function pageHeader(block, s, ctx) {
   if (!title && !trail) return '';
   const denied = ctx.state === 'permission-denied';
   // An action that works on the loaded data (export, download, mark all as read, edit) is disabled while there is none (UX-R-09).
-  const actions = gone ? '' : validActions(s.actions).filter((a) => !(denied && a.restricted === true)).map((a) => actionControl(a, ctx, {
+  const actions = gone ? '' : validActions(s.actions).filter((a) => !(denied && a.restricted === true)).map((a, i) => actionControl(a, ctx, {
+    key: `header-${i}`,
     ...(a.restricted === true ? { unless: 'read-only' } : {}),
     ...(a.needs_data === true && !loaded(ctx) ? { disabled: true } : {}),
   })).join('');
@@ -324,7 +327,7 @@ function filterToolbar(block, s, ctx) {
   if (views.length) parts.push(`<div class="pp-op-segments" role="group"${viewLabel ? ` aria-label="${e(viewLabel)}"` : ''}>${views.map((v) => `<button type="button" class="pp-op-segment"${ctx.state === 'loading' ? ' disabled' : ''} aria-pressed="${v.active === true ? 'true' : 'false'}">${e(v.label)}</button>`).join('')}</div>`);
   const filters = list(s.filters, 8).filter((f) => isObj(f) && isText(f.label, 60)).map((f) => ({ label: f.label, ...(f.active === true ? { active: true } : {}) }));
   const search = isObj(s.search) ? { ...(isText(s.search.value, 120) ? { value: s.search.value } : {}) } : undefined;
-  const acts = actionButtons(s.actions, undefined, ctx);
+  const acts = actionButtons(s.actions, ctx, 'filter');
   if (search || filters.length || acts) parts.push(filterBar({ id: ids(ctx, 'filter'), disabled: ctx.state === 'loading', ...(search ? { search } : {}), filters, ...(acts ? { actions: acts } : {}) }, ctx.labels));
   if (loaded(ctx) && isText(s.summary, 200)) parts.push(`<p class="pp-op-summary" role="status">${e(s.summary)}</p>`);
   return parts.length ? `<div class="pp-op-toolbar">${parts.join('')}</div>` : '';
@@ -343,7 +346,7 @@ function statStrip(block, s, ctx) {
 function bulkBar(s, ctx, selected, total, { lock = false } = {}) {
   if (!total) return '';
   const count = label(ctx, 'selected_count', { count: selected });
-  const acts = actionButtons(s.bulk_actions, undefined, ctx);
+  const acts = actionButtons(s.bulk_actions, ctx, 'bulk');
   if (!count && !acts) return '';
   const sum = isText(s.bulk_total, 80) ? `<span class="pp-op-bulk-total">${e(s.bulk_total)}</span>` : '';
   // A bulk decision that needs a reason asks for one shared comment, required like a single decision.
@@ -480,7 +483,7 @@ function recordTable(block, s, ctx) {
   const grid = s.table !== undefined ? table(s.table, ctx, { required: true }) : '';
   if (!grid) return '';
   const commands = /class="(?:pp-row-actions|pp-bulk-actions)"><button /.test(grid);
-  const acts = actionButtons(s.actions, () => ({ unless: commands ? 'read-only saving' : 'read-only' }), ctx);
+  const acts = actionButtons(s.actions, ctx, 'table', { unless: commands ? 'read-only saving' : 'read-only' });
   // dataTable (render-shared) draws row and bulk commands; a danger one is marked for the handoff and described by the consequence note.
   const consequence = isText(s.consequence, 300) && grid.includes('data-kind="danger"') ? s.consequence : null;
   const cid = consequence ? ids(ctx, 'consequence') : '';

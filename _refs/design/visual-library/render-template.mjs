@@ -68,7 +68,12 @@ ${setDesignState}
 document.querySelectorAll("[data-design-root]").forEach(root => {
   const frame = root.querySelector(".pp-frame");
   const mods = Array.from(root.querySelectorAll("[data-set=modifiers]"));
+  const initialModifiers = frame.dataset.modifiers;
   function applyModifiers() {
+    if (!mods.length) {
+      frame.dataset.modifiers = frame.dataset.state === "data" ? initialModifiers : "";
+      return;
+    }
     for (const mod of mods) mod.disabled = frame.dataset.state !== "data";
     frame.dataset.modifiers = mods.filter(x => !x.disabled && x.checked).map(x => x.value).join(" ");
   }
@@ -255,13 +260,20 @@ function legacyPreview(design, prepared) {
 function controls(design, prepared, labels, switches, mods) {
   const { template } = prepared;
   const opt = (value, text, selected, data = '') => `<option value="${e(value)}"${data}${selected ? ' selected' : ''}>${e(text)}</option>`;
-  const themeSelect = switches.length > 1 ? `<label>${e(labels.theme ?? 'Theme')}<select data-set="theme">${switches.map(({ theme, r }) => opt(theme.id, theme.name, theme.id === prepared.theme.id, ` data-mode="${r.mode}" data-density="${r.density}" data-expressive="${flags(r)}"`)).join('')}</select></label>` : '';
-  const viewport = `<label>${e(labels.viewport)}<select data-set="viewport">${['desktop', 'tablet', 'mobile'].map((v) => opt(v, labels[v], v === design.viewport)).join('')}</select></label>`;
-  const bases = template.states.filter((s) => s === 'data' || (NON_DATA_STATES.includes(s) && hasPanel(labels, s)));
-  const state = bases.length > 1 ? `<label>${e(labels.state)}<select data-set="state">${bases.map((s) => opt(s, labels[s] ?? s, s === design.state.base)).join('')}</select></label>` : '';
-  // Offer only the modifiers a block of this variant draws; a toggle that changes nothing would mislead.
-  const modifiers = mods.length ? `<fieldset><legend>${e(labels.modifiers ?? 'Modifiers')}</legend>${mods.map((m) => `<label><input type="checkbox" data-set="modifiers" value="${m}"${design.state.modifiers.includes(m) ? ' checked' : ''}>${e(labels[`modifier_${m.replaceAll('-', '_')}`] ?? m)}</label>`).join('')}</fieldset>` : '';
-  return `<div class="pp-doc-controls">${themeSelect}${viewport}${state}${modifiers}</div>`;
+  // A translated panel can stand alone. Only expose a switch when every
+  // visible name is available in this locale, including the initial selection.
+  const english = /^en(?:-|$)/i.test(design.locale);
+  const themeLabel = labels.theme ?? (english ? 'Theme' : '');
+  const themeSelect = switches.length > 1 && themeLabel ? `<label>${e(themeLabel)}<select data-set="theme">${switches.map(({ theme, r }) => opt(theme.id, theme.name, theme.id === prepared.theme.id, ` data-mode="${r.mode}" data-density="${r.density}" data-expressive="${flags(r)}"`)).join('')}</select></label>` : '';
+  const viewports = ['desktop', 'tablet', 'mobile'];
+  const viewport = labels.viewport && viewports.every(v => labels[v]) ? `<label>${e(labels.viewport)}<select data-set="viewport">${viewports.map(v => opt(v, labels[v], v === design.viewport)).join('')}</select></label>` : '';
+  const bases = template.states.filter(s => labels[s] && (s === 'data' || (NON_DATA_STATES.includes(s) && hasPanel(labels, s))));
+  const state = labels.state && bases.length > 1 && bases.includes(design.state.base) ? `<label>${e(labels.state)}<select data-set="state">${bases.map(s => opt(s, labels[s], s === design.state.base)).join('')}</select></label>` : '';
+  const legend = labels.modifiers ?? (english ? 'Modifiers' : '');
+  const modifierName = m => labels[`modifier_${m.replaceAll('-', '_')}`] ?? (english ? m : '');
+  const modifiers = legend && mods.length && mods.every(modifierName) ? `<fieldset><legend>${e(legend)}</legend>${mods.map(m => `<label><input type="checkbox" data-set="modifiers" value="${m}"${design.state.modifiers.includes(m) ? ' checked' : ''}>${e(modifierName(m))}</label>`).join('')}</fieldset>` : '';
+  const bar = themeSelect + viewport + state + modifiers;
+  return bar ? `<div class="pp-doc-controls">${bar}</div>` : '';
 }
 
 /**

@@ -473,7 +473,7 @@ function funnelChart(spec, labels) {
   const rows = spec.categories.map((c, i) => {
     const top = 8 + i * FUNNEL_ROW;
     const w = (values[i] / values[0]) * 100;
-    const conversion = i === 0 ? '' : `<text class="pp-chart-label pp-chart-conv" x="100%" y="${top + 52}" text-anchor="end">${fmtShare((values[i] / values[i - 1]) * 100)} ${esc(labels.of_previous)}</text>`;
+    const conversion = i === 0 || values[i - 1] === 0 ? '' : `<text class="pp-chart-label pp-chart-conv" x="100%" y="${top + 52}" text-anchor="end">${fmtShare((values[i] / values[i - 1]) * 100)} ${esc(labels.of_previous)}</text>`;
     return `<text class="pp-chart-label" x="0%" y="${top + 14}">${esc(c)}</text><rect class="pp-chart-bar" data-mark="stage" data-value="${values[i]}" x="${r2((100 - w) / 2)}%" y="${top + 20}" width="${r2(w)}%" height="16" fill="${cat(0)}"/><text class="pp-chart-value-label" x="0%" y="${top + 52}">${fmtValue(spec, values[i])}</text>${conversion}`;
   }).join('');
   return frame(spec, rows, { height: 8 + spec.categories.length * FUNNEL_ROW });

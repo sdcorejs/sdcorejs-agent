@@ -291,7 +291,10 @@ package with `buildHandoffPackage` (see
 `preview.html` beside the other wireframes, plus `design.json`, DTCG
 `tokens.json`, `tokens.css`, `component-map.json` and `states.json` in
 `.sdcorejs/design/packages/<feature>/<screen>/`. The component map lists
-candidates until the installed library confirms them.
+candidates until the installed library confirms them. Pass `packageRefs` as
+`package_refs` to the handoff validator and `buildDesignArtifactContext`,
+alongside the matching editable HTML path. Recheck the actual file hashes
+before implementation.
 
 PNG previews are optional evidence. Editable specs and wireframes remain the
 source of truth.
