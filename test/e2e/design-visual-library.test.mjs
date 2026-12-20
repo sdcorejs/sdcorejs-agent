@@ -707,4 +707,3 @@ test('the page subtitle shows only in states where it stays true', async () => {
   const source=await readFile(new URL('../../_refs/design/visual-library/interaction.mjs',import.meta.url),'utf8');
   assert.match(source,/querySelectorAll\("\[data-preview-subtitle\]"\)[^;]*hidden=value!=="data"&&value!=="no-results"/,'local state changes apply the same rule');
 });
-

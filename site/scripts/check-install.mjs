@@ -13,7 +13,7 @@ const base = 'https://site.invalid/sdcorejs-agent/';
 
 try {
   await mkdir(output, { recursive: true });
-  for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
+  for (const [width, height] of [[320, 800], [390, 844], [768, 1024], [1024, 900], [1440, 900]]) {
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
     await page.route('**/*', route => {
       const url = route.request().url();
@@ -30,6 +30,12 @@ try {
       };
       for (const path of ['', 'docs/quickstart/']) {
         await page.goto(base + lang + '/' + path);
+        await page.evaluate(() => document.fonts.ready);
+        const brand = await page.locator('.brand strong').boundingBox();
+        const search = await page.locator('.search-trigger').boundingBox();
+        const bar = await page.locator('.bar-inner').boundingBox();
+        assert(brand.x + brand.width <= search.x && brand.y >= bar.y && brand.y + brand.height <= bar.y + bar.height,
+          `${lang}/${path} at ${width}: brand must fit the header and leave search unobstructed`);
         const installer = page.locator('[data-installer]');
         for (const host of ['claude', 'codex', 'cursor', 'copilot']) {
           await installer.locator('#tab-' + host).click();
