@@ -80,9 +80,9 @@
     "test:e2e:release": "node --test test/e2e/tag-release.test.mjs test/e2e/npm-publication-contract.test.mjs"
   },
   "devDependencies": {
-    "@angular/compiler": "22.2.1",
-    "lefthook": "^2.1.16",
-    "typescript": "5.9.3",
+    "@angular/compiler": "22.3.4",
+    "lefthook": "^2.3.3",
+    "typescript": "7.1.2",
     "yaml": "2.9.1"
   }
 }
