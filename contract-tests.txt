@@ -1,0 +1,30 @@
+✔ Explore to approval to generation and read-only Review uses only a live project decision (9462.5875ms)
+✔ changed authority, bytes, app, source, alias, business or check becomes a proposal (5987.7755ms)
+✔ framework, Core, ORM, alias and tenant gaps are visible instead of imposing the example (2433.1635ms)
+✔ a repeated authorized bootstrap preserves original bytes and does not approve a rule (940.7973ms)
+✔ document status, nearest app boundary and lock ranges outrank a proposed section (2249.9154ms)
+✔ existing JavaScript page is never shadowed by a generated TypeScript page (1278.1722ms)
+✔ explicit source versions and grouped route ownership constrain adoption (1415.566ms)
+✔ stable registry changes are visible at generation time, without selecting a prerelease or deprecated version (4.8575ms)
+✔ wrong Node, unknown and conflicting pins fail closed (0.764ms)
+✔ Core takes priority over the framework and transitive constraints backtrack (0.6751ms)
+✔ existing workspaces skip registry access, offline returns an actionable gap (38.6731ms)
+✔ an empty child cannot enlist an existing workspace or touch its lock (3.4756ms)
+✔ normalize hyphen Node ranges and identify rejected choices after backtracking (0.6235ms)
+✔ evidence omits registry contact notices without changing the actual lock or integrity (1.3219ms)
+✔ independent mutations of Core, peer sources, Node, lock and runtime are refused (5.0371ms)
+✔ tenant scope overrides CRUD complexity before resolution (42.5616ms)
+✔ root and plain workspace never borrow a sibling dependency (48.138ms)
+✔ read-only application identity checks scoped registry, lock, imports, major and installation (61.782ms)
+✔ conflicting locks, imports and dual declarations cannot certify an API (49.0931ms)
+✔ missing metadata is a gap and a range never proves an exact version (32.0169ms)
+✔ resolved Angular and Core must satisfy manifest ranges and installed framework peers (54.3101ms)
+✔ pnpm importers and Yarn descriptors resolve only the declared app selector (118.4848ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24232.4202

@@ -1,0 +1,48 @@
+{
+  "base": "ca6c7c0c882611f021aa2104559795c257f26a09",
+  "note": "First focused runs before each ticket implementation. Subsequent additions and passing results at head are in contract-tests.txt.",
+  "red": {
+    "160": {
+      "lines": [
+        "✖ test\\e2e\\greenfield-resolution.test.mjs (154.5836ms)",
+        "ℹ tests 1",
+        "ℹ pass 0",
+        "ℹ fail 1",
+        "ℹ skipped 0"
+      ],
+      "initialFailure": "ERR_MODULE_NOT_FOUND before implementation"
+    },
+    "161": {
+      "lines": [
+        "✖ root and plain workspace never borrow a sibling dependency (32.1987ms)",
+        "✖ read-only application identity checks scoped registry, lock, imports, major and installation (19.7937ms)",
+        "✖ conflicting locks, imports and dual declarations cannot certify an API (30.0886ms)",
+        "✖ missing metadata is a gap and a range never proves an exact version (18.854ms)",
+        "ℹ tests 4",
+        "ℹ pass 0",
+        "ℹ fail 4",
+        "ℹ skipped 0"
+      ]
+    },
+    "162": {
+      "lines": [
+        "✖ independent mutations of Core, peer sources, Node, lock and runtime are refused (11.1765ms)",
+        "✖ tenant scope overrides CRUD complexity before resolution (39.6424ms)",
+        "ℹ tests 2",
+        "ℹ pass 0",
+        "ℹ fail 2",
+        "ℹ skipped 0"
+      ]
+    },
+    "163": {
+      "lines": [
+        "✖ test\\e2e\\blueprint-adoption.test.mjs (250.2561ms)",
+        "ℹ tests 1",
+        "ℹ pass 0",
+        "ℹ fail 1",
+        "ℹ skipped 0"
+      ],
+      "initialFailure": "ERR_MODULE_NOT_FOUND before implementation"
+    }
+  }
+}

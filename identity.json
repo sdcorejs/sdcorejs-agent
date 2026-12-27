@@ -1,0 +1,263 @@
+{
+  "sha": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+  "observed": {
+    "name": "@sdcorejs/angular",
+    "version": "22.3.14",
+    "locked": "22.3.14",
+    "angularMajor": 22,
+    "registry": "https://registry.npmjs.org/",
+    "gaps": [],
+    "conflicts": [],
+    "imports": [
+      "@sdcorejs/angular"
+    ]
+  },
+  "localPackage": "Public npm portal generated with the same template, installed on Windows. Inspection rerun with this revision.",
+  "docs": "https://sdcorejs.github.io/sdcorejs-angular/docs/22.3.14/index.json",
+  "declarations": [
+    {
+      "subpath": "@sdcorejs/angular/components/table",
+      "digest": "8c5e362891e01b695be2bb45264ee9a92524bb7d8f57ae6474443303958a6734",
+      "bytes": 121741
+    }
+  ],
+  "public": [
+    {
+      "name": "@sd-angular/core",
+      "tag": "latest",
+      "status": 200,
+      "version": "19.0.65",
+      "peerDependencies": {
+        "@angular/core": "^19.0.0 || ^20.0.0 || ^21.0.0",
+        "@angular/common": "^19.0.0 || ^20.0.0 || ^21.0.0",
+        "@angular/material": "^19.0.0 || ^20.0.0 || ^21.0.0",
+        "angular-oauth2-oidc": ">=19.0.0",
+        "@angular/material-date-fns-adapter": "^19.0.0 || ^20.0.0 || ^21.0.0"
+      }
+    },
+    {
+      "name": "@sdcorejs/angular",
+      "tag": "latest",
+      "status": 200,
+      "version": "22.3.14",
+      "peerDependencies": {
+        "rxjs": "^7.8.0",
+        "@angular/cdk": "^22.0.0",
+        "@angular/core": "^22.0.0",
+        "@angular/forms": "^22.0.0",
+        "@angular/common": "^22.0.0",
+        "@angular/router": "^22.0.0",
+        "@angular/material": "^22.0.0",
+        "@angular/animations": "^22.0.0",
+        "@angular/platform-browser": "^22.0.0",
+        "@angular/material-date-fns-adapter": "^22.0.0"
+      },
+      "engines": {
+        "node": "^22.22.3 || ^24.15.0 || ^26.0.0"
+      }
+    },
+    {
+      "name": "@sdcorejs/nestjs",
+      "tag": "latest",
+      "status": 200,
+      "version": "1.4.1",
+      "peerDependencies": {
+        "bullmq": "https://raw.githubusercontent.com/sdcorejs/sdcorejs-nestjs/2e782f1c9e81345186391cd2af0c67a39329bff0/backports/bullmq-5.81.6-sdcorejs.1.tgz",
+        "typeorm": "https://raw.githubusercontent.com/sdcorejs/sdcorejs-nestjs/2e782f1c9e81345186391cd2af0c67a39329bff0/backports/typeorm-0.3.31-sdcorejs.2.tgz",
+        "@nestjs/core": "^11.0.0",
+        "@nestjs/common": "^11.0.0",
+        "@nestjs/platform-express": "https://raw.githubusercontent.com/sdcorejs/sdcorejs-nestjs/0daebd798700ab3e58a5c0d060759ff3a0e4b8d7/backports/nestjs-platform-express-11.2.8-sdcorejs.1.tgz"
+      },
+      "engines": {
+        "node": "^20.0.0 || ^22.0.0 || ^24.0.0"
+      }
+    },
+    {
+      "name": "@angular/core",
+      "tag": "latest",
+      "status": 200,
+      "version": "22.3.4",
+      "peerDependencies": {
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "zone.js": "~0.15.0 || ~0.16.0",
+        "@angular/compiler": "22.3.4"
+      },
+      "engines": {
+        "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+      }
+    },
+    {
+      "name": "@angular/compiler-cli",
+      "tag": "latest",
+      "status": 200,
+      "version": "22.3.4",
+      "peerDependencies": {
+        "typescript": ">=6.0 <6.1",
+        "@angular/compiler": "22.3.4"
+      },
+      "engines": {
+        "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+      }
+    },
+    {
+      "name": "@angular/build",
+      "tag": "latest",
+      "status": 200,
+      "version": "22.3.2",
+      "peerDependencies": {
+        "less": "^4.2.0",
+        "karma": "^6.4.0",
+        "tslib": "^2.3.0",
+        "rollup": "^4.0.0",
+        "vitest": "^4.0.8 || ^5.0.0",
+        "postcss": "^8.4.0",
+        "ng-packagr": "^22.0.0",
+        "typescript": ">=6.0 <6.1",
+        "tailwindcss": "^2.0.0 || ^3.0.0 || ^4.0.0",
+        "@angular/ssr": "^22.3.2",
+        "@angular/core": "^22.0.0",
+        "@angular/compiler": "^22.0.0",
+        "@angular/localize": "^22.0.0",
+        "@angular/compiler-cli": "^22.0.0",
+        "@angular/service-worker": "^22.0.0",
+        "istanbul-lib-instrument": "^6.0.0",
+        "@angular/platform-server": "^22.0.0",
+        "@angular/platform-browser": "^22.0.0"
+      },
+      "engines": {
+        "npm": "^6.11.0 || ^7.5.6 || >=8.0.0",
+        "node": "^22.22.3 || ^24.15.0 || >=26.0.0",
+        "yarn": ">= 1.13.0"
+      }
+    },
+    {
+      "name": "@angular/material",
+      "tag": "latest",
+      "status": 200,
+      "version": "22.3.5",
+      "peerDependencies": {
+        "rxjs": "^6.5.3 || ^7.4.0",
+        "@angular/cdk": "22.3.5",
+        "@angular/core": "^22.0.0 || ^23.0.0",
+        "@angular/forms": "^22.0.0 || ^23.0.0",
+        "@angular/common": "^22.0.0 || ^23.0.0",
+        "@angular/platform-browser": "^22.0.0 || ^23.0.0"
+      }
+    },
+    {
+      "name": "@nestjs/core",
+      "tag": "latest",
+      "status": 200,
+      "version": "12.7.6",
+      "peerDependencies": {
+        "rxjs": "^7.1.0",
+        "@nestjs/common": "^12.0.0",
+        "reflect-metadata": "^0.1.12 || ^0.2.0",
+        "@nestjs/websockets": "^12.0.0",
+        "@nestjs/microservices": "^12.0.0",
+        "@nestjs/platform-express": "^12.0.0"
+      },
+      "engines": {
+        "node": ">= 20"
+      }
+    },
+    {
+      "name": "next",
+      "tag": "latest",
+      "status": 200,
+      "version": "16.5.3",
+      "peerDependencies": {
+        "sass": "^1.3.0",
+        "react": "^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0",
+        "react-dom": "^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0",
+        "@playwright/test": "^1.51.1",
+        "@opentelemetry/api": "^1.1.0",
+        "babel-plugin-react-compiler": "*"
+      },
+      "engines": {
+        "node": ">=20.9.0"
+      }
+    },
+    {
+      "name": "react",
+      "tag": "latest",
+      "status": 200,
+      "version": "19.3.1",
+      "engines": {
+        "node": ">=0.10.0"
+      }
+    },
+    {
+      "name": "typescript",
+      "tag": "latest",
+      "status": 200,
+      "version": "7.1.2",
+      "engines": {
+        "node": ">=16.20.0"
+      }
+    },
+    {
+      "name": "@sdcorejs/utils",
+      "tag": "latest",
+      "status": 200,
+      "version": "1.3.2",
+      "engines": {
+        "node": "^20.0.0 || ^22.0.0 || ^24.0.0"
+      }
+    },
+    {
+      "name": "@angular/material-date-fns-adapter",
+      "tag": "latest",
+      "status": 200,
+      "version": "22.3.5",
+      "peerDependencies": {
+        "date-fns": ">2.20.0 <5.0",
+        "@angular/core": "^22.0.0 || ^23.0.0",
+        "@angular/material": "22.3.5"
+      }
+    },
+    {
+      "name": "@sd-angular/core",
+      "tag": "20.0.7",
+      "status": 404
+    },
+    {
+      "name": "@sdcorejs/angular",
+      "tag": "20.0.7",
+      "status": 200,
+      "version": "20.0.7",
+      "peerDependencies": {
+        "@angular/core": "^19.0.0 || ^20.0.0 || ^21.0.0",
+        "@angular/common": "^19.0.0 || ^20.0.0 || ^21.0.0",
+        "@angular/material": "^19.0.0 || ^20.0.0 || ^21.0.0",
+        "@angular/material-date-fns-adapter": "^19.0.0 || ^20.0.0 || ^21.0.0"
+      }
+    },
+    {
+      "name": "@sd-angular/core",
+      "tag": "22.3.14",
+      "status": 404
+    },
+    {
+      "name": "@sdcorejs/angular",
+      "tag": "22.3.14",
+      "status": 200,
+      "version": "22.3.14",
+      "peerDependencies": {
+        "rxjs": "^7.8.0",
+        "@angular/cdk": "^22.0.0",
+        "@angular/core": "^22.0.0",
+        "@angular/forms": "^22.0.0",
+        "@angular/common": "^22.0.0",
+        "@angular/router": "^22.0.0",
+        "@angular/material": "^22.0.0",
+        "@angular/animations": "^22.0.0",
+        "@angular/platform-browser": "^22.0.0",
+        "@angular/material-date-fns-adapter": "^22.0.0"
+      },
+      "engines": {
+        "node": "^22.22.3 || ^24.15.0 || ^26.0.0"
+      }
+    }
+  ]
+}
