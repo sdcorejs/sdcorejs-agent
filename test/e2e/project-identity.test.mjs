@@ -73,3 +73,18 @@ test('missing metadata is a gap and a range never proves an exact version', t =>
   assert.equal(docs.detectInstalledPackage(app, { exact: true }), null);
   assert.match(docs.inspectCoreWorkspace(app).gaps.join(' '), /metadata/);
 });
+
+test('resolved Angular and Core must satisfy manifest ranges and installed framework peers', t => {
+  const { root, put, snapshot } = fixture(t);
+  const dir = join(root, 'apps/b');
+  put('apps/b/package.json', { dependencies: { [current]: '^19.0.0', '@angular/core': '^19.2.0' } });
+  const before = snapshot();
+  const { conflicts } = docs.inspectCoreWorkspace(dir);
+  for (const name of [current, '@angular/core']) assert.ok(conflicts.some(s => s.includes(name)));
+  assert.throws(() => docs.detectInstalledPackage(dir, { exact: true }), /manifest/i);
+  assert.deepEqual(snapshot(), before);
+  put('apps/b/package.json', { dependencies: { [current]: '^22', '@angular/core': '^22' } });
+  put('node_modules/' + current + '/package.json', { name: current, version: versions[current],
+    peerDependencies: { '@angular/core': '^19 || ^20' } });
+  assert.throws(() => docs.detectInstalledPackage(dir, { exact: true }), /peer/i);
+});

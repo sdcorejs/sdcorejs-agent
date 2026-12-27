@@ -31,6 +31,7 @@
 
 import { get as httpsGet } from 'node:https';
 import { mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, realpathSync, statSync } from 'node:fs';
+import { semver } from '../shared/npm-metadata.mjs';
 import { homedir } from 'node:os';
 import { join, dirname, isAbsolute, normalize, relative, resolve, sep } from 'node:path';
 
@@ -216,7 +217,12 @@ export function inspectCoreWorkspace(dir) {
     }
     const version = installed?.metadata?.version || locked?.version || null;
     if (version && locked?.version && locked.version !== version) conflicts.push('Installation and lock disagree for ' + name);
-    if (version && /^\d+\.\d+\.\d+$/u.test(dependencies[name]) && dependencies[name] !== version) conflicts.push('Pinned manifest conflicts with ' + name);
+    const range = dependencies[name];
+    if (version && !semver.valid(version)) conflicts.push('Invalid resolved version for ' + name);
+    if (range && version) {
+      if (!semver.validRange(range)) gaps.push('Verify non-semver source for ' + name);
+      else if (!semver.satisfies(version, range)) conflicts.push('Manifest range conflicts with ' + name);
+    }
     return { installed, version, locked: locked?.version ?? null };
   }
   const name = declared[0] ?? null;
@@ -224,6 +230,10 @@ export function inspectCoreWorkspace(dir) {
   const angularMajor = angular.version ? Number(angular.version.split('.')[0]) : null;
   if (!angularMajor) gaps.push('Angular major unresolved');
   const { installed, version = null, locked = null } = name ? resolveDependency(name) : {};
+  const frameworkPeer = installed?.metadata?.peerDependencies?.['@angular/core'];
+  if (frameworkPeer && angular.version && !semver.satisfies(angular.version, frameworkPeer)) {
+    conflicts.push('Installed Core peer conflicts with @angular/core');
+  }
   if (name && !installed) gaps.push('Installed Core metadata unavailable');
   if (name && !locked) gaps.push('No matching npm lock resolution. Verify the package manager lock separately.');
   const config = new Map();
@@ -369,6 +379,7 @@ function installedApiLookup(query) {
 async function resolveVersionCandidates() {
   const installedPackage = detectInstalledPackage(cwd, { exact: requireInstalled });
   if (requireInstalled && !installedPackage) {
+    if (inspectCoreWorkspace(cwd).name) throw Error('Declared Core UI is unresolved. Verify the lock and installation before classifying this workspace.');
     throw new Error(
       `Core UI package not installed in ${cwd}. Expected one of: ${CORE_UI_PACKAGES.join(', ')}. ` +
       'Classify this target as plain-angular or run an approved Core UI migration first.'
