@@ -143,3 +143,39 @@ test('a repeated authorized bootstrap preserves original bytes and does not appr
   assert.deepEqual(inventory(opts.root), snapshot);
   assert.match(readFileSync(join(opts.root, 'AGENTS.md'), 'utf8'), /^Owner instructions/);
 });
+
+test('document status, nearest app boundary and lock ranges outrank a proposed section', t => {
+  const { opts, commit } = fixture(t);
+  put(opts.root, 'package.json', { dependencies: { next: '16.5.3', react: '19.3.1' } });
+  put(opts.root, 'src/app/layout.tsx', 'export default function Layout() {}');
+  const rootDecision = approve({ ...opts, app: '.' });
+  assert.equal(reviewBlueprint({ ...rootDecision, explicitFiles: ['apps/legacy/pages/index.tsx'] }).blocking, false);
+  put(opts.root, 'apps/web/package.json', { dependencies: { next: '^16.5.0', react: '19.3.1' } });
+  put(opts.root, 'apps/web/package-lock.json', { packages: { 'node_modules/next': { version: '14.0.0' } } });
+  assert.match(exploreBlueprint(opts).gaps.join(' '), /version/i);
+  put(opts.checkout, opts.source.file, '---\nstatus: draft\n---\n# Draft\n## Routes\nExample');
+  commit();
+  assert.match(exploreBlueprint({ ...opts, app: '.' }).gaps.join(' '), /advisory/i);
+});
+
+test('existing JavaScript page is never shadowed by a generated TypeScript page', t => {
+  const { opts } = fixture(t);
+  put(opts.root, 'apps/web/src/app/catalog/page.jsx', 'export default function View() {}');
+  const approved = approve(opts);
+  const before = inventory(opts.root);
+  assert.equal(reviewBlueprint(approved).blocking, false);
+  assert.throws(() => generateApprovedPage(approved, { writePath: 'apps/web/src/app/catalog/page.tsx' }));
+  assert.deepEqual(inventory(opts.root), before);
+});
+
+test('explicit source versions and grouped route ownership constrain adoption', t => {
+  const { opts, commit } = fixture(t);
+  const approved = approve(opts);
+  put(opts.root, 'apps/web/src/app/(portal)/catalog/route.ts', 'export function GET() {}');
+  assert.throws(() => generateApprovedPage(approved, { writePath: 'apps/web/src/app/catalog/page.tsx' }));
+  put(opts.checkout, 'nestjs/architecture.md', '# Architecture\n## Routes\nUse @sdcorejs/nestjs@1.4.1');
+  commit();
+  put(opts.root, 'apps/api/package.json', { dependencies: { '@nestjs/core': '11.2.15', '@sdcorejs/nestjs': '1.3.0' } });
+  const source = { ...opts.source, file: 'nestjs/architecture.md' };
+  assert.match(exploreBlueprint({ ...opts, app: 'apps/api', source }).gaps.join(' '), /version/i);
+});
