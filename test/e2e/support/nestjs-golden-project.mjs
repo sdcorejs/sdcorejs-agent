@@ -55,7 +55,7 @@ export async function runGoldenProfile(profile) {
   const projectRoot = path.join(tempRoot, `golden-${profile}`);
   const commands = [];
   try {
-    await generateProject({ profile, output: projectRoot, outputRoot: tempRoot, force: false, readOnly: false });
+    await generateProject({ profile, golden: true, output: projectRoot, outputRoot: tempRoot, force: false, readOnly: false });
     const source = `templates/${profile}/src/items/item.repository.ts.tpl`;
     const [sourceBytes, generatedBytes] = await Promise.all([
       readFile(new URL(`../../../_refs/nestjs/generator/${source}`, import.meta.url)),

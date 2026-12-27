@@ -39,7 +39,7 @@ test('unsupported authentication modes reject before generation and the declared
       const output = path.join(tempRoot, profile);
       await assert.rejects(generateProject({ output, profile, authMode: 'none' }), /unsupported.*auth/iu);
       await assert.rejects(access(output), { code: 'ENOENT' });
-      await generateProject({ output, profile, authMode: profiles.shared.authenticationAdapter });
+      await generateProject({ output, profile, golden: true, authMode: profiles.shared.authenticationAdapter });
       const auth = await readFile(path.join(output, 'src/auth/auth.module.ts'), 'utf8');
       assert.match(auth, /useClass: OidcTokenVerifier/u);
     }
@@ -62,13 +62,13 @@ test('generator renders deterministic simple and enterprise projects', async () 
       const output = path.join(tempRoot, profile);
       await execFileAsync(process.execPath, [
         path.join(repoRoot, '_refs/nestjs/generator/generate-project.mjs'),
-        '--profile', profile,
+        '--profile', profile, '--golden',
         '--output', output,
       ], { cwd: repoRoot });
       const packageJson = JSON.parse(await readFile(path.join(output, 'package.json'), 'utf8'));
       const scope = await readFile(path.join(output, 'src/scope/scope-contract.ts'), 'utf8');
-      assert.equal(packageJson.engines.node, '>=18.18');
-      assert.equal(packageJson.dependencies['@nestjs/core'].startsWith('^11.'), true);
+      assert.equal(packageJson.engines.node, '^22.22.3 || ^24.15.0');
+      assert.match(packageJson.dependencies['@nestjs/core'], /^11\.\d+\.\d+$/u);
       assert.match(scope, new RegExp(`profile = '${profile}'`, 'u'));
       if (profile === 'simple') assert.doesNotMatch(scope, /tenantCode/u);
       else assert.match(scope, /tenantCode/u);
@@ -99,7 +99,7 @@ test('read-only generation emits no mutation controller or route audit record', 
     await execFileAsync(process.execPath, [
       path.join(repoRoot, '_refs/nestjs/generator/generate-project.mjs'),
       '--profile', 'enterprise',
-      '--read-only',
+      '--read-only', '--golden',
       '--output', output,
     ], { cwd: repoRoot });
     const controller = await readFile(path.join(output, 'src/items/item.controller.ts'), 'utf8');
