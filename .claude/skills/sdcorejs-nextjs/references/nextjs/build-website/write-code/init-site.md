@@ -33,31 +33,23 @@ Do NOT invoke if:
 
 ## Workflow
 
-### 1. Run `create-next-app`
-```bash
-npx create-next-app@latest <site-slug> \
-  --typescript \
-  --tailwind \
-  --app \
-  --src-dir \
-  --import-alias "@/*" \
-  --no-eslint
-```
+### 1. Initialize the site
 
-Notes:
-- `--app` → App Router (required)
-- `--src-dir` → `src/` layout (cleaner separation from config files)
-- `--no-eslint` → we install our own (next/core-web-vitals + custom rules) below
-- `--turbopack` is on by default in Next 16; keep it
-
-### 2. Install the baseline and approved feature dependencies
+Use the [shared selection policy](../../../shared/greenfield.md). Run the
+[site renderer](../../../../../../_refs/nextjs/build-website/write-code/init-site.mjs) in a new directory. Pass constraints via `--pins`.
 
 ```bash
+node _refs/nextjs/build-website/write-code/init-site.mjs --output <site-slug>
 cd <site-slug>
-npm install lucide-react clsx tailwind-merge
-npm install @sdcorejs/utils
-npm install -D @types/node prettier prettier-plugin-tailwindcss eslint eslint-config-next
+npm ci
+npm run build
+npm run lint
 ```
+
+It renders TypeScript, Tailwind, App Router under `src/app`, the `@/*` alias
+and the Next ESLint plugin with Core Web Vitals. Preserve existing routers.
+
+### 2. Install approved feature dependencies
 
 Then add dependencies only for approved features:
 
@@ -327,7 +319,7 @@ leave summary missing and let later work use targeted reads.
 ### MUST DO
 - Use `--app` flag (App Router only — never Pages Router)
 - Use `--src-dir` for clean layout
-- Pin Next.js to `latest` at install time but record the version in the auto-docs entry
+- Record the exact selected Next.js version and lock in the auto-docs entry
 - Create the baseline folders and only optional branches authorized by
   `approved_features`
 - Write `.env.example` committed; `.env.local` gitignored

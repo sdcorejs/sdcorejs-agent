@@ -2,7 +2,6 @@
 
 - packageName: `@sdcorejs/angular`
 - packageNameLegacy: `@sd-angular/core`
-- currentVersion: `20.0.7`
 
 ## Existing applications
 
@@ -34,5 +33,4 @@ Review uses local inspection only. Network discovery caches outside the project.
 
 ## New portal
 
-See `_refs/angular/write-code/init-portal.md`. The currentVersion field is the
-historical Angular golden input and conveys no upgrade authority.
+See `_refs/angular/write-code/init-portal.md`. The shared resolver supplies the exact stable version at creation time. Golden inputs live under `generator/fixtures/` only.
