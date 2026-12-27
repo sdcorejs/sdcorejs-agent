@@ -88,3 +88,27 @@ test('resolved Angular and Core must satisfy manifest ranges and installed frame
     peerDependencies: { '@angular/core': '^19 || ^20' } });
   assert.throws(() => docs.detectInstalledPackage(dir, { exact: true }), /peer/i);
 });
+
+test('pnpm importers and Yarn descriptors resolve only the declared app selector', t => {
+  const { root, app, put, snapshot } = fixture(t);
+  rmSync(join(root, 'package-lock.json'));
+  put('pnpm-lock.yaml', [
+    "lockfileVersion: '9.0'", 'importers:', '  apps/b:', '    dependencies:',
+    "      '@sd-angular/core':", '        version: 22.0.0', '  apps/a:', '    dependencies:',
+    "      '@sd-angular/core':", '        specifier: ^19', '        version: 19.0.65(@angular/core@19.2.0)',
+    "      '@angular/core':", '        version: 19.2.0', 'packages:', '',
+  ].join('\n'));
+  const before = snapshot();
+  assert.equal(docs.inspectCoreWorkspace(app).locked, '19.0.65');
+  assert.deepEqual(snapshot(), before);
+  rmSync(join(root, 'pnpm-lock.yaml'));
+  put('yarn.lock', [
+    '"@sd-angular/core@^20":', '  version "20.0.1"', '"@sd-angular/core@^19":',
+    '  version "19.0.65"', '"@angular/core@npm:^19":', '  version: 19.2.0', '',
+  ].join('\n'));
+  assert.equal(docs.inspectCoreWorkspace(app).locked, '19.0.65');
+  put('yarn.lock', '"@sd-angular/core@^19":\n  version "19.0.1"\n');
+  assert.throws(() => docs.detectInstalledPackage(app, { exact: true }), /lock/i);
+  put('package-lock.json', {});
+  assert.match(docs.inspectCoreWorkspace(app).gaps.join(' '), /multiple lock/i);
+});

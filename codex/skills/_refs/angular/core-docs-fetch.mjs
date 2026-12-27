@@ -175,6 +175,49 @@ function ancestorDirectories(dir) {
   }
 }
 
+// Read direct importer entries only. Never select the first transitive hit in
+// a text lock. Unsupported syntax or ambiguous descriptors remain unresolved.
+function textLockVersion(file, contents, importer, name, range) {
+  if (!range) return null;
+  const versions = new Set();
+  const unquote = value => value.trim().replace(/^['"]|['"]$/gu, '');
+  const add = value => {
+    const version = unquote(value).split(/[(_]/u)[0];
+    if (semver.valid(version)) versions.add(version);
+  };
+  if (file === 'pnpm-lock.yaml') {
+    let section, workspace, group, key;
+    for (const line of contents.split(/\r?\n/u)) {
+      const pair = line.match(/^( *)(.+?):(?:\s+(.*))?$/u);
+      if (!pair) continue;
+      const indent = pair[1].length, label = unquote(pair[2]), value = pair[3] ?? '';
+      if (indent === 0) { section = label; workspace = group = key = null; }
+      if (section === 'importers' && indent === 2) { workspace = label; group = key = null; }
+      const scoped = section === 'importers' && workspace === importer;
+      if (!scoped && (section === 'importers' || importer !== '.')) continue;
+      const level = indent - (scoped ? 4 : 0);
+      if (level === 0) { group = label; key = null; }
+      if (!['dependencies', 'devDependencies', 'optionalDependencies'].includes(group)) continue;
+      if (level === 2) {
+        key = label;
+        if (key === name) add(value);
+      }
+      if (level === 4 && key === name && label === 'version') add(value);
+    }
+  } else if (file === 'yarn.lock') {
+    const descriptors = [name + '@' + range, name + '@npm:' + range];
+    let matched = false;
+    for (const line of contents.split(/\r?\n/u)) {
+      if (/^\S/u.test(line)) {
+        matched = line.endsWith(':') && line.slice(0, -1).split(',').some(key => descriptors.includes(unquote(key)));
+      }
+      const version = matched && line.match(/^  version:?\s+(\S+)/u);
+      if (version) add(version[1]);
+    }
+  }
+  return versions.size === 1 ? { version: [...versions][0] } : null;
+}
+
 // Inspect only the selected app. Never walk down into sibling manifests.
 export function inspectCoreWorkspace(dir) {
   const directories = ancestorDirectories(dir);
@@ -184,9 +227,16 @@ export function inspectCoreWorkspace(dir) {
     ...manifest?.peerDependencies, ...manifest?.optionalDependencies };
   const declared = CORE_UI_PACKAGES.filter(name => Object.hasOwn(dependencies, name));
   const roots = ancestorDirectories(app);
-  const lockRoot = roots.find(d => existsSync(join(d, 'package-lock.json')));
-  const lock = lockRoot && readJson(join(lockRoot, 'package-lock.json'));
+  const formats = ['package-lock.json', 'pnpm-lock.yaml', 'yarn.lock'];
+  const locks = dir => formats.filter(file => existsSync(join(dir, file)));
+  const lockRoot = roots.find(d => locks(d).length);
+  const candidates = lockRoot ? locks(lockRoot) : [];
+  const [format] = candidates;
+  const lock = format === 'package-lock.json' && readJson(join(lockRoot, format));
+  const text = format && !lock ? readFileSync(join(lockRoot, format), 'utf8') : null;
+  const importer = lockRoot && (relative(lockRoot, app).split(sep).join('/') || '.');
   const gaps = [], conflicts = [];
+  if (candidates.length > 1) conflicts.push('Multiple lock formats in the target workspace');
   if (!manifest) gaps.push('Missing application manifest');
   if (declared.length > 1) conflicts.push('Multiple Core UI packages declared. Identity is ambiguous.');
   const imports = new Set();
@@ -202,7 +252,8 @@ export function inspectCoreWorkspace(dir) {
   scan(join(app, 'src'));
   if ([...imports].some(name => !declared.includes(name))) conflicts.push('Core import conflicts with application manifest');
   function resolveDependency(name) {
-    let installed, locked;
+    let installed;
+    let locked = text ? textLockVersion(format, text, importer, name, dependencies[name]) : null;
     for (const root of roots) {
       const path = join(root, 'node_modules', name);
       if (!installed && existsSync(join(path, 'package.json'))) {
@@ -210,7 +261,7 @@ export function inspectCoreWorkspace(dir) {
         if (!metadata?.version || (metadata.name && metadata.name !== name)) conflicts.push('Invalid installed package metadata for ' + name);
         installed = { root: path, metadata };
       }
-      if (!locked && lockRoot) {
+      if (!locked && lock) {
         const key = relative(lockRoot, path).split(sep).join('/');
         locked = lock?.packages?.[key] ?? (root === lockRoot && lock?.dependencies?.[name]);
       }
@@ -235,7 +286,7 @@ export function inspectCoreWorkspace(dir) {
     conflicts.push('Installed Core peer conflicts with @angular/core');
   }
   if (name && !installed) gaps.push('Installed Core metadata unavailable');
-  if (name && !locked) gaps.push('No matching npm lock resolution. Verify the package manager lock separately.');
+  if (name && !locked) gaps.push('No unambiguous lock resolution. Verify the package manager lock separately.');
   const config = new Map();
   for (const root of roots.toReversed()) {
     const file = join(root, '.npmrc');
