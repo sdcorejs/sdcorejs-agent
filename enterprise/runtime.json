@@ -1,0 +1,32 @@
+{
+  "@sdcorejs/nestjs": {
+    "version": "1.4.1",
+    "same": true,
+    "resolved": "https://registry.npmjs.org/@sdcorejs/nestjs/-/nestjs-1.4.1.tgz"
+  },
+  "@nestjs/common": {
+    "version": "11.2.15",
+    "same": true,
+    "resolved": "https://registry.npmjs.org/@nestjs/common/-/common-11.2.15.tgz"
+  },
+  "@nestjs/core": {
+    "version": "11.2.15",
+    "same": true,
+    "resolved": "https://registry.npmjs.org/@nestjs/core/-/core-11.2.15.tgz"
+  },
+  "typeorm": {
+    "version": "0.3.31",
+    "same": true,
+    "resolved": "https://raw.githubusercontent.com/sdcorejs/sdcorejs-nestjs/2e782f1c9e81345186391cd2af0c67a39329bff0/backports/typeorm-0.3.31-sdcorejs.2.tgz"
+  },
+  "@nestjs/platform-express": {
+    "version": "11.2.8",
+    "same": true,
+    "resolved": "https://raw.githubusercontent.com/sdcorejs/sdcorejs-nestjs/0daebd798700ab3e58a5c0d060759ff3a0e4b8d7/backports/nestjs-platform-express-11.2.8-sdcorejs.1.tgz"
+  },
+  "bullmq": {
+    "version": "5.81.6",
+    "same": true,
+    "resolved": "https://raw.githubusercontent.com/sdcorejs/sdcorejs-nestjs/2e782f1c9e81345186391cd2af0c67a39329bff0/backports/bullmq-5.81.6-sdcorejs.1.tgz"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "profile": "simple",
+  "agent": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+  "blueprint": "b78ae149071b4f0581f4323bc76bc20dd791fa2c",
+  "pin": null,
+  "os": "linux",
+  "arch": "x64",
+  "node": "v24.19.0",
+  "npm": "10.9.2",
+  "steps": [
+    {
+      "name": "generate",
+      "exit": 0
+    },
+    {
+      "name": "ci",
+      "exit": 0
+    },
+    {
+      "name": "build",
+      "exit": 0
+    },
+    {
+      "name": "tests",
+      "exit": 0,
+      "tests": 44,
+      "pass": 44,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    {
+      "name": "runtime",
+      "exit": 0
+    },
+    {
+      "name": "preflight",
+      "exit": 0
+    }
+  ],
+  "installLockSha256": "4c5f2aae09190d9ddd937bbda6fd7205714c904e26c0bebb35a19bfc6263f737",
+  "contactNoticesRedacted": false
+}

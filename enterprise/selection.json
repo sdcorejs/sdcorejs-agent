@@ -1,0 +1,531 @@
+{
+  "order": [
+    "@sdcorejs/nestjs",
+    "@nestjs/core",
+    "@nestjs/common",
+    "@nestjs/platform-express",
+    "typeorm",
+    "bullmq",
+    "express",
+    "jose",
+    "reflect-metadata",
+    "rxjs",
+    "zod",
+    "@nestjs/testing",
+    "typescript",
+    "@types/express",
+    "@types/node",
+    "@types/supertest",
+    "supertest"
+  ],
+  "highest": {
+    "@sdcorejs/nestjs": "1.4.1",
+    "@nestjs/core": "12.7.6",
+    "@nestjs/common": "12.7.6",
+    "@nestjs/platform-express": "12.7.6",
+    "typeorm": "1.1.4",
+    "bullmq": "6.9.3",
+    "express": "5.3.0",
+    "jose": "6.3.1",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "zod": "4.6.7",
+    "@nestjs/testing": "12.7.6",
+    "typescript": "7.1.2",
+    "@types/express": "5.0.6",
+    "@types/node": "26.6.12",
+    "@types/supertest": "7.2.1",
+    "supertest": "7.3.2"
+  },
+  "versions": {
+    "@sdcorejs/nestjs": "1.4.1",
+    "@nestjs/core": "11.2.15",
+    "@nestjs/common": "11.2.15",
+    "@nestjs/platform-express": "11.2.8",
+    "typeorm": "0.3.31",
+    "bullmq": "5.81.6",
+    "express": "5.3.0",
+    "jose": "5.10.0",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "zod": "3.25.76",
+    "@nestjs/testing": "11.2.15",
+    "typescript": "5.9.3",
+    "@types/express": "5.0.6",
+    "@types/node": "24.19.5",
+    "@types/supertest": "7.2.1",
+    "supertest": "7.3.2"
+  },
+  "sources": {
+    "@nestjs/platform-express": "https://raw.githubusercontent.com/sdcorejs/sdcorejs-nestjs/0daebd798700ab3e58a5c0d060759ff3a0e4b8d7/backports/nestjs-platform-express-11.2.8-sdcorejs.1.tgz",
+    "typeorm": "https://raw.githubusercontent.com/sdcorejs/sdcorejs-nestjs/2e782f1c9e81345186391cd2af0c67a39329bff0/backports/typeorm-0.3.31-sdcorejs.2.tgz",
+    "bullmq": "https://raw.githubusercontent.com/sdcorejs/sdcorejs-nestjs/2e782f1c9e81345186391cd2af0c67a39329bff0/backports/bullmq-5.81.6-sdcorejs.1.tgz"
+  },
+  "engine": ">=24.0.0 <25.0.0-0 >=20.0.0 >=16.13.0 >=12.22.0 >=18.0.0 >=14.17.0 >=14.18.0",
+  "rejected": [
+    {
+      "name": "express",
+      "version": "4.22.3",
+      "reason": "adapter requires ^5"
+    },
+    {
+      "name": "express",
+      "version": "4.22.2",
+      "reason": "adapter requires ^5"
+    },
+    {
+      "name": "express",
+      "version": "4.22.1",
+      "reason": "adapter requires ^5"
+    },
+    {
+      "name": "express",
+      "version": "4.22.0",
+      "reason": "adapter requires ^5"
+    },
+    {
+      "name": "express",
+      "version": "4.21.2",
+      "reason": "adapter requires ^5"
+    },
+    {
+      "name": "express",
+      "version": "4.21.1",
+      "reason": "adapter requires ^5"
+    },
+    {
+      "name": "express",
+      "version": "4.21.0",
+      "reason": "adapter requires ^5"
+    },
+    {
+      "name": "express",
+      "version": "4.20.0",
+      "reason": "adapter requires ^5"
+    },
+    {
+      "name": "jose",
+      "version": "6.3.1",
+      "reason": "adapter requires ^5"
+    },
+    {
+      "name": "jose",
+      "version": "6.3.0",
+      "reason": "adapter requires ^5"
+    },
+    {
+      "name": "jose",
+      "version": "6.2.19",
+      "reason": "adapter requires ^5"
+    },
+    {
+      "name": "jose",
+      "version": "6.2.18",
+      "reason": "adapter requires ^5"
+    },
+    {
+      "name": "jose",
+      "version": "6.2.17",
+      "reason": "adapter requires ^5"
+    },
+    {
+      "name": "jose",
+      "version": "6.2.16",
+      "reason": "adapter requires ^5"
+    },
+    {
+      "name": "jose",
+      "version": "6.2.15",
+      "reason": "adapter requires ^5"
+    },
+    {
+      "name": "jose",
+      "version": "6.2.14",
+      "reason": "adapter requires ^5"
+    },
+    {
+      "name": "zod",
+      "version": "4.6.7",
+      "reason": "adapter requires ^3.24"
+    },
+    {
+      "name": "zod",
+      "version": "4.6.6",
+      "reason": "adapter requires ^3.24"
+    },
+    {
+      "name": "zod",
+      "version": "4.6.5",
+      "reason": "adapter requires ^3.24"
+    },
+    {
+      "name": "zod",
+      "version": "4.6.4",
+      "reason": "adapter requires ^3.24"
+    },
+    {
+      "name": "zod",
+      "version": "4.6.3",
+      "reason": "adapter requires ^3.24"
+    },
+    {
+      "name": "zod",
+      "version": "4.6.2",
+      "reason": "adapter requires ^3.24"
+    },
+    {
+      "name": "zod",
+      "version": "4.6.1",
+      "reason": "adapter requires ^3.24"
+    },
+    {
+      "name": "zod",
+      "version": "4.6.0",
+      "reason": "adapter requires ^3.24"
+    },
+    {
+      "name": "typescript",
+      "version": "7.1.2",
+      "reason": "adapter requires >=5.7 <6"
+    },
+    {
+      "name": "typescript",
+      "version": "7.0.2",
+      "reason": "adapter requires >=5.7 <6"
+    },
+    {
+      "name": "typescript",
+      "version": "6.0.3",
+      "reason": "adapter requires >=5.7 <6"
+    },
+    {
+      "name": "typescript",
+      "version": "6.0.2",
+      "reason": "adapter requires >=5.7 <6"
+    },
+    {
+      "name": "typescript",
+      "version": "5.6.3",
+      "reason": "adapter requires >=5.7 <6"
+    },
+    {
+      "name": "typescript",
+      "version": "5.6.2",
+      "reason": "adapter requires >=5.7 <6"
+    },
+    {
+      "name": "typescript",
+      "version": "5.5.4",
+      "reason": "adapter requires >=5.7 <6"
+    },
+    {
+      "name": "typescript",
+      "version": "5.5.3",
+      "reason": "adapter requires >=5.7 <6"
+    },
+    {
+      "name": "@types/express",
+      "version": "4.17.25",
+      "reason": "adapter requires ^5"
+    },
+    {
+      "name": "@types/express",
+      "version": "4.17.24",
+      "reason": "adapter requires ^5"
+    },
+    {
+      "name": "@types/express",
+      "version": "4.17.23",
+      "reason": "adapter requires ^5"
+    },
+    {
+      "name": "@types/express",
+      "version": "4.17.22",
+      "reason": "adapter requires ^5"
+    },
+    {
+      "name": "@types/express",
+      "version": "4.17.21",
+      "reason": "adapter requires ^5"
+    },
+    {
+      "name": "@types/express",
+      "version": "4.17.20",
+      "reason": "adapter requires ^5"
+    },
+    {
+      "name": "@types/express",
+      "version": "4.17.19",
+      "reason": "adapter requires ^5"
+    },
+    {
+      "name": "@types/express",
+      "version": "4.17.18",
+      "reason": "adapter requires ^5"
+    },
+    {
+      "name": "@types/node",
+      "version": "26.6.12",
+      "reason": "adapter requires 24"
+    },
+    {
+      "name": "@types/node",
+      "version": "26.6.11",
+      "reason": "adapter requires 24"
+    },
+    {
+      "name": "@types/node",
+      "version": "26.6.10",
+      "reason": "adapter requires 24"
+    },
+    {
+      "name": "@types/node",
+      "version": "26.6.9",
+      "reason": "adapter requires 24"
+    },
+    {
+      "name": "@types/node",
+      "version": "26.6.8",
+      "reason": "adapter requires 24"
+    },
+    {
+      "name": "@types/node",
+      "version": "26.6.7",
+      "reason": "adapter requires 24"
+    },
+    {
+      "name": "@types/node",
+      "version": "26.6.6",
+      "reason": "adapter requires 24"
+    },
+    {
+      "name": "@types/node",
+      "version": "26.6.5",
+      "reason": "adapter requires 24"
+    },
+    {
+      "name": "@nestjs/core",
+      "version": "12.7.6",
+      "reason": "@sdcorejs/nestjs@1.4.1 requires @nestjs/core ^11.0.0"
+    },
+    {
+      "name": "@nestjs/core",
+      "version": "12.7.5",
+      "reason": "@sdcorejs/nestjs@1.4.1 requires @nestjs/core ^11.0.0"
+    },
+    {
+      "name": "@nestjs/core",
+      "version": "12.7.4",
+      "reason": "@sdcorejs/nestjs@1.4.1 requires @nestjs/core ^11.0.0"
+    },
+    {
+      "name": "@nestjs/core",
+      "version": "12.7.3",
+      "reason": "@sdcorejs/nestjs@1.4.1 requires @nestjs/core ^11.0.0"
+    },
+    {
+      "name": "@nestjs/core",
+      "version": "12.7.2",
+      "reason": "@sdcorejs/nestjs@1.4.1 requires @nestjs/core ^11.0.0"
+    },
+    {
+      "name": "@nestjs/core",
+      "version": "12.7.1",
+      "reason": "@sdcorejs/nestjs@1.4.1 requires @nestjs/core ^11.0.0"
+    },
+    {
+      "name": "@nestjs/core",
+      "version": "12.7.0",
+      "reason": "@sdcorejs/nestjs@1.4.1 requires @nestjs/core ^11.0.0"
+    },
+    {
+      "name": "@nestjs/core",
+      "version": "12.6.3",
+      "reason": "@sdcorejs/nestjs@1.4.1 requires @nestjs/core ^11.0.0"
+    },
+    {
+      "name": "@nestjs/common",
+      "version": "12.7.6",
+      "reason": "@sdcorejs/nestjs@1.4.1 requires @nestjs/common ^11.0.0"
+    },
+    {
+      "name": "@nestjs/common",
+      "version": "12.7.5",
+      "reason": "@sdcorejs/nestjs@1.4.1 requires @nestjs/common ^11.0.0"
+    },
+    {
+      "name": "@nestjs/common",
+      "version": "12.7.4",
+      "reason": "@sdcorejs/nestjs@1.4.1 requires @nestjs/common ^11.0.0"
+    },
+    {
+      "name": "@nestjs/common",
+      "version": "12.7.3",
+      "reason": "@sdcorejs/nestjs@1.4.1 requires @nestjs/common ^11.0.0"
+    },
+    {
+      "name": "@nestjs/common",
+      "version": "12.7.2",
+      "reason": "@sdcorejs/nestjs@1.4.1 requires @nestjs/common ^11.0.0"
+    },
+    {
+      "name": "@nestjs/common",
+      "version": "12.7.1",
+      "reason": "@sdcorejs/nestjs@1.4.1 requires @nestjs/common ^11.0.0"
+    },
+    {
+      "name": "@nestjs/common",
+      "version": "12.7.0",
+      "reason": "@sdcorejs/nestjs@1.4.1 requires @nestjs/common ^11.0.0"
+    },
+    {
+      "name": "@nestjs/common",
+      "version": "12.6.3",
+      "reason": "@sdcorejs/nestjs@1.4.1 requires @nestjs/common ^11.0.0"
+    },
+    {
+      "name": "reflect-metadata",
+      "version": "0.1.10",
+      "reason": "@nestjs/core@11.2.15 requires reflect-metadata ^0.1.12 || ^0.2.0"
+    },
+    {
+      "name": "reflect-metadata",
+      "version": "0.1.9",
+      "reason": "@nestjs/core@11.2.15 requires reflect-metadata ^0.1.12 || ^0.2.0"
+    },
+    {
+      "name": "reflect-metadata",
+      "version": "0.1.8",
+      "reason": "@nestjs/core@11.2.15 requires reflect-metadata ^0.1.12 || ^0.2.0"
+    },
+    {
+      "name": "reflect-metadata",
+      "version": "0.1.7",
+      "reason": "@nestjs/core@11.2.15 requires reflect-metadata ^0.1.12 || ^0.2.0"
+    },
+    {
+      "name": "reflect-metadata",
+      "version": "0.1.6",
+      "reason": "@nestjs/core@11.2.15 requires reflect-metadata ^0.1.12 || ^0.2.0"
+    },
+    {
+      "name": "reflect-metadata",
+      "version": "0.1.5",
+      "reason": "@nestjs/core@11.2.15 requires reflect-metadata ^0.1.12 || ^0.2.0"
+    },
+    {
+      "name": "reflect-metadata",
+      "version": "0.1.4",
+      "reason": "@nestjs/core@11.2.15 requires reflect-metadata ^0.1.12 || ^0.2.0"
+    },
+    {
+      "name": "reflect-metadata",
+      "version": "0.1.3",
+      "reason": "@nestjs/core@11.2.15 requires reflect-metadata ^0.1.12 || ^0.2.0"
+    },
+    {
+      "name": "rxjs",
+      "version": "7.0.1",
+      "reason": "@nestjs/core@11.2.15 requires rxjs ^7.1.0"
+    },
+    {
+      "name": "rxjs",
+      "version": "7.0.0",
+      "reason": "@nestjs/core@11.2.15 requires rxjs ^7.1.0"
+    },
+    {
+      "name": "rxjs",
+      "version": "6.6.7",
+      "reason": "@nestjs/core@11.2.15 requires rxjs ^7.1.0"
+    },
+    {
+      "name": "rxjs",
+      "version": "6.6.6",
+      "reason": "@nestjs/core@11.2.15 requires rxjs ^7.1.0"
+    },
+    {
+      "name": "rxjs",
+      "version": "6.6.4",
+      "reason": "@nestjs/core@11.2.15 requires rxjs ^7.1.0"
+    },
+    {
+      "name": "rxjs",
+      "version": "6.6.3",
+      "reason": "@nestjs/core@11.2.15 requires rxjs ^7.1.0"
+    },
+    {
+      "name": "rxjs",
+      "version": "6.6.2",
+      "reason": "@nestjs/core@11.2.15 requires rxjs ^7.1.0"
+    },
+    {
+      "name": "rxjs",
+      "version": "6.6.1",
+      "reason": "@nestjs/core@11.2.15 requires rxjs ^7.1.0"
+    },
+    {
+      "name": "@nestjs/testing",
+      "version": "12.7.6",
+      "reason": "@nestjs/core adapter major mismatch"
+    },
+    {
+      "name": "@nestjs/testing",
+      "version": "12.7.5",
+      "reason": "@nestjs/core adapter major mismatch"
+    },
+    {
+      "name": "@nestjs/testing",
+      "version": "12.7.4",
+      "reason": "@nestjs/core adapter major mismatch"
+    },
+    {
+      "name": "@nestjs/testing",
+      "version": "12.7.3",
+      "reason": "@nestjs/core adapter major mismatch"
+    },
+    {
+      "name": "@nestjs/testing",
+      "version": "12.7.2",
+      "reason": "@nestjs/core adapter major mismatch"
+    },
+    {
+      "name": "@nestjs/testing",
+      "version": "12.7.1",
+      "reason": "@nestjs/core adapter major mismatch"
+    },
+    {
+      "name": "@nestjs/testing",
+      "version": "12.7.0",
+      "reason": "@nestjs/core adapter major mismatch"
+    },
+    {
+      "name": "@nestjs/testing",
+      "version": "12.6.3",
+      "reason": "@nestjs/core adapter major mismatch"
+    }
+  ],
+  "track": "nestjs",
+  "node": "24.19.0",
+  "pins": {},
+  "dependencies": {
+    "@sdcorejs/nestjs": "1.4.1",
+    "@nestjs/core": "11.2.15",
+    "@nestjs/common": "11.2.15",
+    "@nestjs/platform-express": "https://raw.githubusercontent.com/sdcorejs/sdcorejs-nestjs/0daebd798700ab3e58a5c0d060759ff3a0e4b8d7/backports/nestjs-platform-express-11.2.8-sdcorejs.1.tgz",
+    "typeorm": "https://raw.githubusercontent.com/sdcorejs/sdcorejs-nestjs/2e782f1c9e81345186391cd2af0c67a39329bff0/backports/typeorm-0.3.31-sdcorejs.2.tgz",
+    "bullmq": "https://raw.githubusercontent.com/sdcorejs/sdcorejs-nestjs/2e782f1c9e81345186391cd2af0c67a39329bff0/backports/bullmq-5.81.6-sdcorejs.1.tgz",
+    "express": "5.3.0",
+    "jose": "5.10.0",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "11.2.15",
+    "typescript": "5.9.3",
+    "@types/express": "5.0.6",
+    "@types/node": "24.19.5",
+    "@types/supertest": "7.2.1",
+    "supertest": "7.3.2"
+  }
+}
