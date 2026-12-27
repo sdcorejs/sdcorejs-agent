@@ -42,7 +42,9 @@ export function resolveProfile(contract, requestedProfile, requestedAuthMode, te
 }
 
 export function verifyNestTree({ packages, dependencies, versions, peers, instances, node, engine, coreEngine }) {
-  if (![engine, coreEngine].every(range => semver.satisfies(node, range))) throw Error('Unsupported Node');
+  if (![engine, coreEngine].every(range => semver.satisfies(node, range)) || !semver.subset(engine, coreEngine)) {
+    throw Error('Unsupported Node or engine range');
+  }
   const core = '@sdcorejs/nestjs';
   for (const [name, expected] of Object.entries({ [core]: versions[core], ...peers })) {
     const key = 'node_modules/' + name;

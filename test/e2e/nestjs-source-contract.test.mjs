@@ -34,6 +34,7 @@ test('independent mutations of Core, peer sources, Node, lock and runtime are re
     x => { x.instances.bullmq.same = false; },
     x => { x.instances[core].version = '1.4.0'; },
     x => { x.node = '25.0.0'; },
+    x => { x.engine = '*'; },
     x => { x.coreEngine = '^20'; },
     x => { x.peers['@nestjs/core'] = '^12'; },
   ]) {
