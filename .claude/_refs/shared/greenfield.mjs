@@ -1,5 +1,5 @@
-import { existsSync, readdirSync, mkdirSync, writeFileSync, lstatSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readdirSync, mkdirSync, writeFileSync, lstatSync, readFileSync, realpathSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { semver, registryReader, lockProject } from './npm-metadata.mjs';
 
 const stacks = {
@@ -87,9 +87,10 @@ export function selectVersions({ catalog, order, pins = {}, adapter = {}, node =
         });
         if (!next[other].length) { possible = false; break; }
       }
-      if (!possible) continue;
+      if (!possible) { reject(name, row.version, lastConflict); continue; }
       selected[name] = row;
       if (search(index + 1, next)) return true;
+      reject(name, row.version, lastConflict);
     }
     return false;
   }
@@ -102,12 +103,33 @@ export function selectVersions({ catalog, order, pins = {}, adapter = {}, node =
     if (row.engines?.node) ranges.add(row.engines.node);
   }
   // Only publish the intersection branch containing the actual runtime.
-  const engine = [...ranges].map(range => range.split('||').find(r => semver.satisfies(node, r)).trim()).join(' ');
-  return { order, highest, versions, sources, engine: semver.validRange(engine), rejected };
+  const engine = [...ranges].map(range => semver.validRange(range.split('||').find(r => semver.satisfies(node, r)))).join(' ');
+  if (!semver.satisfies(node, engine)) throw Error('Unsupported Node intersection');
+  return { order, highest, versions, sources, engine: semver.validRange(engine),
+    rejected: rejected.filter(r => versions[r.name] !== r.version) };
+}
+
+function checkParents(target) {
+  // npm can silently enlist an empty child and rewrite the workspace lock.
+  let dir = dirname(resolve(target));
+  while (!existsSync(dir)) {
+    if (dirname(dir) === dir) throw Error('Missing output volume');
+    dir = dirname(dir);
+  }
+  for (dir = realpathSync(dir); ; dir = dirname(dir)) {
+    const manifest = join(dir, 'package.json');
+    if (['package-lock.json', 'npm-shrinkwrap.json', 'pnpm-workspace.yaml', 'pnpm-lock.yaml', 'yarn.lock', 'bun.lock', 'bun.lockb']
+      .some(file => existsSync(join(dir, file))) ||
+        (existsSync(manifest) && JSON.parse(readFileSync(manifest, 'utf8')).workspaces)) {
+      throw Error('Existing workspace ancestor. Choose an isolated directory outside the project.');
+    }
+    if (dirname(dir) === dir) break;
+  }
 }
 
 export function ensureNewTarget(target) {
   if (!target) throw Error('A new target directory is required');
+  checkParents(target);
   if (existsSync(target) && (!lstatSync(target).isDirectory() ||
       readdirSync(target).some(file => file !== '.npmrc'))) {
     throw Error('Existing workspace. Preserve the current lock, package names and contracts.');
@@ -180,7 +202,7 @@ export async function resolveStack(track, { target, pins = {}, load, node = proc
       continue;
     }
     for (const name of order) result.highest[name] = stable(catalog[name])[0]?.version ?? null;
-    if (candidates[0] !== row && pins[core]) {
+    if (pins[core] && !semver.satisfies(candidates[0].version, pins[core])) {
       failures.unshift({ name: core, version: candidates[0].version, reason: 'requested ' + pins[core] });
     }
     result.rejected.unshift(...failures);
@@ -191,6 +213,7 @@ export async function resolveStack(track, { target, pins = {}, load, node = proc
 }
 
 export function writeSelection(output, selection) {
+  checkParents(output);
   const lock = lockProject(output);
   for (const [name, version] of Object.entries(selection.versions)) {
     const row = lock.packages['node_modules/' + name];

@@ -51,3 +51,28 @@ test('existing workspaces skip registry access, offline returns an actionable ga
   assert.equal(reads, 0);
   assert.deepEqual(readdirSync(target), ['pnpm-lock.yaml']);
 });
+
+test('an empty child cannot enlist an existing workspace or touch its lock', async t => {
+  const root = mkdtempSync(join(tmpdir(), 'greenfield-parent-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const target = join(root, 'apps/new');
+  const { writeFiles } = await import('../../_refs/shared/greenfield.mjs');
+  const { readFileSync } = await import('node:fs');
+  writeFileSync(join(root, 'package.json'), JSON.stringify({ workspaces: ['apps/*'] }));
+  writeFileSync(join(root, 'package-lock.json'), '{}');
+  let reads = 0;
+  const load = () => { reads++; throw Error('unexpected registry access'); };
+  await assert.rejects(resolveStack('nextjs', { target, load }), /existing workspace/i);
+  assert.equal(reads, 0);
+  assert.throws(() => writeFiles(target, { 'package.json': {} }), /existing workspace/i);
+  assert.equal(readFileSync(join(root, 'package-lock.json'), 'utf8'), '{}');
+  assert.deepEqual(readdirSync(root).sort(), ['package-lock.json', 'package.json']);
+});
+
+test('normalize hyphen Node ranges and identify rejected choices after backtracking', () => {
+  const answer = choose({ cli: [{ version: '2.0.0' }, { version: '1.0.0', engines: { node: '22 - 24' } }],
+    adapter: [{ version: '3.0.0', peerDependencies: { cli: '^1' } }] });
+  assert.ok(answer.engine);
+  assert.ok(answer.rejected.some(r => r.name === 'cli' && r.version === '2.0.0'));
+  assert.ok(!answer.rejected.some(r => answer.versions[r.name] === r.version));
+});

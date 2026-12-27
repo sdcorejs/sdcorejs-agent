@@ -10,7 +10,7 @@ export async function initSite({ output, pins = {} }) {
   writeFiles(target, {
     'package.json': {
       name: 'site', private: true, version: '0.0.0', engines: { node: selection.engine },
-      scripts: { dev: 'next dev', build: 'next build', start: 'next start', lint: 'eslint src' },
+      scripts: { dev: 'next dev', build: 'next build', start: 'next start', lint: 'eslint src', typecheck: 'tsc --noEmit' },
       dependencies: selection.dependencies, devDependencies: selection.devDependencies,
     },
     'tsconfig.json': { compilerOptions: {

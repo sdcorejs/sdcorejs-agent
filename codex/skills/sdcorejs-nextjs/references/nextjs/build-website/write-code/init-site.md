@@ -56,18 +56,11 @@ decision through read-only Review after writing.
 
 ### 2. Install approved feature dependencies
 
-Then add dependencies only for approved features:
+Select approved extensions against the locked stack using the shared stable,
+engine and peer policy. Require exact versions in the manifest, regenerate the
+lock with strict peers and check the diff before a clean install.
 
-```bash
-# i18n
-npm install next-intl
-# dynamic OG images
-npm install @vercel/og
-# contact using Resend
-npm install resend zod
-```
-
-Why each optional dependency:
+Feature catalog
 | Dep | Purpose |
 |---|---|
 | `next-intl` | i18n; `i18n.md` setup |
@@ -79,8 +72,7 @@ Why each optional dependency:
 | `@sdcorejs/utils` | Shared pure helpers, models, constants; see `_refs/shared/sdcorejs-utils.md` |
 | `prettier-plugin-tailwindcss` | Auto-sorts Tailwind classes in formatter |
 
-If user picked Cloudflare hosting during brainstorming → also: `npm install -D @cloudflare/next-on-pages`.
-If user picked GA4 → also: `npm install @next/third-parties`.
+Check deployment adapter support for the selected Next major before adding Cloudflare tooling or GA4 integrations.
 If user picked Plausible → no extra dep (use plain script tag).
 
 ### 3. Folder structure — materialize only approved branches
@@ -275,7 +267,7 @@ export default async function LocaleLayout({
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint src",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write \"src/**/*.{ts,tsx,json,md}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,json,md}\""
@@ -297,7 +289,7 @@ module.exports = {
 ### 5. Smoke test before handing off
 
 ```bash
-npm install                # install everything (already done above)
+npm ci                     # reproduce the reviewed lock
 npm run typecheck          # expect 0 errors
 npm run dev                # expect dev server on :3000
 ```
@@ -322,8 +314,7 @@ leave summary missing and let later work use targeted reads.
 ## Rules
 
 ### MUST DO
-- Use `--app` flag (App Router only — never Pages Router)
-- Use `--src-dir` for clean layout
+- Keep the generated App Router tree under src/app
 - Record the exact selected Next.js version and lock in the auto-docs entry
 - Create the baseline folders and only optional branches authorized by
   `approved_features`

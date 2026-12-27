@@ -6,6 +6,7 @@ imports, router, API, grants, layout and versions. Stop on ambiguity. Use
 [Core discovery](../angular/core-version.md) for Angular. Never resolve new
 versions as part of Review.
 
+Choose a directory outside existing workspace roots and ancestor locks.
 For an empty output (optionally containing only its own npm registry settings)
 use the active npm CLI and Node. Turn off offline mode and point npm at the
 approved registry. Never copy authentication settings into evidence.

@@ -67,6 +67,7 @@ if (nest) {
 } else if (profile === 'angular') {
   run('browser', [join(base, 'test/e2e/portal-browser.mjs'), app, join(evidence, 'ui')]);
 } else {
+  run('typecheck', [npm, 'run', 'typecheck']);
   run('lint', [npm, 'run', 'lint']);
   run('browser', [join(base, 'test/e2e/site-browser.mjs'), app, join(evidence, 'ui')]);
 }

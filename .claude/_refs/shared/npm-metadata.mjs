@@ -48,7 +48,7 @@ export async function registryReader(target) {
 
 export function lockProject(cwd) {
   try {
-    execFileSync(process.execPath, [cli, 'install', '--package-lock-only', '--ignore-scripts', '--include=optional',
+    execFileSync(process.execPath, [cli, 'install', '--package-lock-only', '--workspaces=false', '--ignore-scripts', '--include=optional',
       '--strict-peer-deps', '--no-legacy-peer-deps', '--no-force', '--engine-strict', '--no-fund', '--no-audit'],
     { cwd, stdio: 'pipe' });
   } catch (error) {
