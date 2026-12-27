@@ -1,0 +1,41 @@
+{
+  "sha256": "1e83a74ed2e2611e75be5c7babc17653a24d1f6c8f8be3fdf75c30889e60888c",
+  "agent": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+  "candidate": true,
+  "stable": false,
+  "fromRelease": "22.3.14",
+  "node": "v24.19.0",
+  "steps": [
+    {
+      "name": "use isolated archive only",
+      "exit": 0
+    },
+    {
+      "name": "ci",
+      "exit": 0
+    },
+    {
+      "name": "production build",
+      "exit": 0
+    },
+    {
+      "name": "browser",
+      "exit": 0
+    }
+  ],
+  "actual": "22.3.16",
+  "resolved": "file:../candidate.tgz",
+  "integrity": "sha512-++pHcNiRNV0P7wl9p1LPQ4dCB8iPvIVJxJEAKebfVQAbsenYsxgcGnrXv26yb0tylkR4W99sgyBRMLNngV0F3w==",
+  "probeOnly": "Newly generated copy. The only source change was filter.quickSearch to filter.search.",
+  "liveProject": false,
+  "stableType": "quickSearch?: SdTableOptionQuickSearch",
+  "candidateType": "search?: SdTableOptionSearch",
+  "changedFile": "src/app/products.ts",
+  "sourceSha256": "09ffbe23e1980828cc45792a7eb48b98213d9d99060282bba7bcb1164a4c992a",
+  "installLockSha256": "9ed1d048708dde274cd67f72972e43fdcdb0268002164b6a6aaa63538a6e81fc",
+  "sameLockAsUnmodified": true,
+  "npm": "10.9.2",
+  "ciFlag": "--prefer-offline",
+  "browser": "node test/e2e/portal-browser.mjs <absolute-copy> <absolute-evidence>",
+  "assertionsUnchanged": true
+}

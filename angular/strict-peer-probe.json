@@ -1,0 +1,32 @@
+{
+  "sha": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+  "fixture": true,
+  "from": "CI angular/package.json",
+  "onlyChange": {
+    "@angular/build": "22.3.2"
+  },
+  "node": "v24.19.0",
+  "npm": "10.9.2",
+  "command": "npm install --package-lock-only --workspaces=false --ignore-scripts --include=optional --strict-peer-deps --no-legacy-peer-deps --no-force --engine-strict --no-fund --no-audit",
+  "directory": "isolated copy",
+  "exit": 1,
+  "expectedFailure": true,
+  "rejection": [
+    "npm error code ERESOLVE",
+    "npm error ERESOLVE unable to resolve dependency tree",
+    "npm error",
+    "npm error While resolving: @oxc-parser/binding-wasm32-wasi@0.158.0",
+    "npm error Found: @emnapi/core@2.0.0-alpha.6",
+    "npm error node_modules/@emnapi/core",
+    "npm error   @emnapi/core@\"2.0.0-alpha.6\" from @oxc-parser/binding-wasm32-wasi@0.158.0",
+    "npm error   node_modules/@oxc-parser/binding-wasm32-wasi",
+    "npm error     optional @oxc-parser/binding-wasm32-wasi@\"0.158.0\" from @angular/build@22.3.2",
+    "npm error     node_modules/@angular/build",
+    "npm error       dev @angular/build@\"22.3.2\" from the root project",
+    "npm error",
+    "npm error Could not resolve dependency:",
+    "npm error peer @emnapi/core@\"^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3\" from @napi-rs/wasm-runtime@1.2.7",
+    "npm error node_modules/@napi-rs/wasm-runtime",
+    "npm error   @napi-rs/wasm-runtime@\"~1.2.7\" from @oxc-parser/binding-wasm32-wasi@0.158.0"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "browser": "161.0.8219.4",
+  "device": "desktop",
+  "width": 1280,
+  "height": 720,
+  "state": "04-previous",
+  "errors": [],
+  "path": "/products",
+  "dom": "- link \"Trang chủ\":\n  - /url: /layout/home\n- text: Products\n- button \"Home\"\n- button \"Products\"\n- tree\n- button \"Guest\"\n- button \"Thu gọn hoặc mở rộng thanh điều hướng\" [expanded]\n- banner:\n  - heading \"Products\" [level=1]\n- status\n- search \"Tìm kiếm\":\n  - textbox \"Tìm kiếm\":\n    - /placeholder: Search products\n- table:\n  - rowgroup:\n    - row \"Code Name\":\n      - columnheader \"Code\":\n        - button \"Code\"\n        - textbox\n      - columnheader \"Name\":\n        - button \"Name\"\n        - textbox\n  - rowgroup:\n    - row \"P-01 Oak 1\":\n      - cell \"P-01\":\n        - link \"P-01\":\n          - /url: /products/P-01\n      - cell \"Oak 1\"\n    - row:\n      - cell\n    - row \"P-02 Cedar 2\":\n      - cell \"P-02\":\n        - link \"P-02\":\n          - /url: /products/P-02\n      - cell \"Cedar 2\"\n    - row:\n      - cell\n    - row \"P-03 Oak 3\":\n      - cell \"P-03\":\n        - link \"P-03\":\n          - /url: /products/P-03\n      - cell \"Oak 3\"\n    - row:\n      - cell\n    - row \"P-04 Cedar 4\":\n      - cell \"P-04\":\n        - link \"P-04\":\n          - /url: /products/P-04\n      - cell \"Cedar 4\"\n    - row:\n      - cell\n    - row \"P-05 Oak 5\":\n      - cell \"P-05\":\n        - link \"P-05\":\n          - /url: /products/P-05\n      - cell \"Oak 5\"\n    - row:\n      - cell\n    - row \"P-06 Cedar 6\":\n      - cell \"P-06\":\n        - link \"P-06\":\n          - /url: /products/P-06\n      - cell \"Cedar 6\"\n    - row:\n      - cell\n    - row \"P-07 Oak 7\":\n      - cell \"P-07\":\n        - link \"P-07\":\n          - /url: /products/P-07\n      - cell \"Oak 7\"\n    - row:\n      - cell\n    - row \"P-08 Cedar 8\":\n      - cell \"P-08\":\n        - link \"P-08\":\n          - /url: /products/P-08\n      - cell \"Cedar 8\"\n    - row:\n      - cell\n    - row \"P-09 Oak 9\":\n      - cell \"P-09\":\n        - link \"P-09\":\n          - /url: /products/P-09\n      - cell \"Oak 9\"\n    - row:\n      - cell\n    - row \"P-10 Cedar 10\":\n      - cell \"P-10\":\n        - link \"P-10\":\n          - /url: /products/P-10\n      - cell \"Cedar 10\"\n    - row:\n      - cell\n- group:\n  - combobox \"Đang hiển thị\": \"10\"\n  - status: 1-10/48\n  - button \"Trang trước\" [disabled]\n  - button \"Trang sau\"\n- status\n- alert",
+  "focus": [
+    "BUTTON",
+    "Trang trước",
+    ""
+  ]
+}

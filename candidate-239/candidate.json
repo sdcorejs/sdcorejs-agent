@@ -1,0 +1,57 @@
+{
+  "sha256": "1e83a74ed2e2611e75be5c7babc17653a24d1f6c8f8be3fdf75c30889e60888c",
+  "agent": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+  "candidate": true,
+  "stable": false,
+  "fromRelease": "22.3.14",
+  "node": "v24.19.0",
+  "steps": [
+    {
+      "name": "use isolated archive only",
+      "exit": 0
+    },
+    {
+      "name": "ci",
+      "exit": 0
+    },
+    {
+      "name": "production build",
+      "exit": 1
+    }
+  ],
+  "actual": "22.3.16",
+  "resolved": "file:../candidate.tgz",
+  "integrity": "sha512-++pHcNiRNV0P7wl9p1LPQ4dCB8iPvIVJxJEAKebfVQAbsenYsxgcGnrXv26yb0tylkR4W99sgyBRMLNngV0F3w==",
+  "os": "Windows 11 Pro x64",
+  "npm": "10.9.2",
+  "sha512MatchesLock": true,
+  "source": "https://github.com/sdcorejs/sdcorejs-angular/issues/239#issuecomment-8114597162",
+  "url": "https://raw.githubusercontent.com/sdcorejs/sdcorejs-angular/826844e82aa5abc293628a296779f5a636a5b99b/sdcorejs-angular-22.3.16.tgz",
+  "bytes": 7388921,
+  "installLockSha256": "9ed1d048708dde274cd67f72972e43fdcdb0268002164b6a6aaa63538a6e81fc",
+  "input": "Copy of Windows sample portal. Fresh render at tested Agent head has the same sources, configuration and original manifest.",
+  "originalGeneration": "3d646f653fb592c9d6999ab4bffbce2c7502096e",
+  "matchedWithFreshRenderAt": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+  "sourceHashes": {
+    ".gitignore": "b380000c4962df3ab2d78a22b07ae11adff4e1a40c47f3d3c33497137f035ac8",
+    "angular.json": "8852013396a2509ed03a6d900b8095c0a3dde34c68a7837dafc9462338e1c60c",
+    "tsconfig.json": "e91c3af05a3036aea0acf5e9d388834d1ede99574d6a4e143b6ee61b1be6f8a1",
+    "public/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "public/logo.png": "4461b7af8655af6e3fff71fe0f8939a0fff80dcb3e7201f12a735c24f9be694d",
+    "src/index.html": "7b23873de41d86bc63d2bbb7098de756e0ad7eea99f255cce817c52533c132d9",
+    "src/main.ts": "278f5522c3b0a54d7ff922c15ead7bf827e3614e19b7b25182008c63d9816100",
+    "src/styles.scss": "7f946f37b0aab1084ca3aa85a3425f0b8b1c26977a5f555264ecaa643b01ffb2",
+    "src/app/app.component.ts": "da34944d9459c74502b4fcf2a4648b00d783b74b5b21c542eccbc1fcf8a6989d",
+    "src/app/app.routes.ts": "2fe445b986348517dfb06c087e220ba3f12d76a00cd019b5a93a62ec6807462e",
+    "src/app/products.html": "b2590fc3921163269c810da35886b018b9cac0f564fa1c446fc66bae7889e9dc",
+    "src/app/products.ts": "6fdfcbcfcb2dfb09c959e47acba0340eb2a334ca2403c35baaf675b59487511a",
+    "src/app/configurations/layout.configuration.ts": "65905b5623055ab28f4a5b854ad83ffda4956a79e66463c5696dff6dcabe011e"
+  },
+  "buildError": "X [ERROR] TS2353: Object literal may only specify known properties, and 'quickSearch' does not exist in type 'SdTableOptionFilter<unknown>'. [plugin angular-compiler]",
+  "repeatBuildExit": 1,
+  "commands": [
+    "npm install --package-lock-only --ignore-scripts --save-exact ../candidate.tgz --no-legacy-peer-deps --no-force --strict-peer-deps --engine-strict",
+    "npm ci --no-legacy-peer-deps --no-force --strict-peer-deps --engine-strict",
+    "npm run build"
+  ]
+}

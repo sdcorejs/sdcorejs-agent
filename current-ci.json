@@ -1,0 +1,264 @@
+{
+  "sha": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+  "entries": {
+    "enterprise": {
+      "installLockSha256": "179931bfe96ca2c7aa3173a2b4d99ac6f4299c9480426f1d27de6fcaadc34448",
+      "redacted": false,
+      "artifact": 17960519939,
+      "zip": "ccc6d4efdf600ca30f705a1448fe4c707124fccf5e3edef3766283b1b2a441f2",
+      "manifest": "8d428c72baf991ff94ce19615e7b4f5f68c388f75480e59aa279fdcf850d430d",
+      "lock": "179931bfe96ca2c7aa3173a2b4d99ac6f4299c9480426f1d27de6fcaadc34448",
+      "versions": {
+        "@sdcorejs/nestjs": "1.4.1",
+        "@nestjs/core": "11.2.15",
+        "@nestjs/common": "11.2.15",
+        "@nestjs/platform-express": "11.2.8",
+        "typeorm": "0.3.31",
+        "bullmq": "5.81.6",
+        "express": "5.3.0",
+        "jose": "5.10.0",
+        "reflect-metadata": "0.2.2",
+        "rxjs": "7.8.2",
+        "zod": "3.25.76",
+        "@nestjs/testing": "11.2.15",
+        "typescript": "5.9.3",
+        "@types/express": "5.0.6",
+        "@types/node": "24.19.5",
+        "@types/supertest": "7.2.1",
+        "supertest": "7.3.2"
+      },
+      "engine": ">=24.0.0 <25.0.0-0 >=20.0.0 >=16.13.0 >=12.22.0 >=18.0.0 >=14.17.0 >=14.18.0",
+      "sources": {
+        "@nestjs/platform-express": "https://raw.githubusercontent.com/sdcorejs/sdcorejs-nestjs/0daebd798700ab3e58a5c0d060759ff3a0e4b8d7/backports/nestjs-platform-express-11.2.8-sdcorejs.1.tgz",
+        "typeorm": "https://raw.githubusercontent.com/sdcorejs/sdcorejs-nestjs/2e782f1c9e81345186391cd2af0c67a39329bff0/backports/typeorm-0.3.31-sdcorejs.2.tgz",
+        "bullmq": "https://raw.githubusercontent.com/sdcorejs/sdcorejs-nestjs/2e782f1c9e81345186391cd2af0c67a39329bff0/backports/bullmq-5.81.6-sdcorejs.1.tgz"
+      },
+      "steps": [
+        {
+          "name": "generate",
+          "exit": 0
+        },
+        {
+          "name": "ci",
+          "exit": 0
+        },
+        {
+          "name": "build",
+          "exit": 0
+        },
+        {
+          "name": "tests",
+          "exit": 0,
+          "tests": 53,
+          "pass": 53,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0
+        },
+        {
+          "name": "runtime",
+          "exit": 0
+        },
+        {
+          "name": "preflight",
+          "exit": 0
+        }
+      ]
+    },
+    "nextjs": {
+      "installLockSha256": "07ee45dd750e18b287718708c9414fbce8627c512892b9202db5382823f29668",
+      "redacted": false,
+      "artifact": 17961049030,
+      "zip": "cf15022cb617e950f5445ea18c03aa483078311bded2cbd3834eb50294910cd7",
+      "manifest": "99ee2e22872c59ac71a3ea3abb7d54b230d5991ec7471c51fa9417172b43eab8",
+      "lock": "07ee45dd750e18b287718708c9414fbce8627c512892b9202db5382823f29668",
+      "versions": {
+        "next": "16.5.3",
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "@sdcorejs/utils": "1.3.2",
+        "lucide-react": "1.96.0",
+        "clsx": "2.1.1",
+        "tailwind-merge": "3.7.3",
+        "@next/eslint-plugin-next": "16.5.3",
+        "@typescript-eslint/parser": "8.77.0",
+        "typescript": "6.0.3",
+        "@types/node": "24.19.5",
+        "@types/react": "19.3.4",
+        "@types/react-dom": "19.3.0",
+        "tailwindcss": "4.3.5",
+        "@tailwindcss/postcss": "4.3.5",
+        "prettier": "3.10.3",
+        "prettier-plugin-tailwindcss": "0.8.1",
+        "eslint": "10.17.0"
+      },
+      "engine": ">=24.0.0 <25.0.0-0 >=20.9.0 >=0.10.0 >=6.0.0 >=21.1.0 >=14.17.0 >=14.0.0 >=20.19.0",
+      "sources": {},
+      "steps": [
+        {
+          "name": "generate",
+          "exit": 0
+        },
+        {
+          "name": "ci",
+          "exit": 0
+        },
+        {
+          "name": "adoption",
+          "exit": 0
+        },
+        {
+          "name": "brownfield",
+          "exit": 0
+        },
+        {
+          "name": "build",
+          "exit": 0
+        },
+        {
+          "name": "typecheck",
+          "exit": 0
+        },
+        {
+          "name": "lint",
+          "exit": 0
+        },
+        {
+          "name": "browser",
+          "exit": 0
+        }
+      ],
+      "screens": 6,
+      "browser": "161.0.8219.4",
+      "review": {
+        "source": {
+          "file": "react/nextjs/app-router.md",
+          "section": "Cây route",
+          "kind": "normative",
+          "commit": "b78ae149071b4f0581f4323bc76bc20dd791fa2c",
+          "sha256": "01637c43e7f02d84e567da64b3ba3602987da8beec165ee7e7cdd746821c98ad",
+          "sectionSha256": "5106acbe9f20461e72f602500dde5fcdb824c91efbca35f875f6d8c93496e146"
+        },
+        "approval": "1585b703d2a06ba45e6c4a7e8a5c9cd808fe419e2f43c6b1e21fb2557274c39b",
+        "declined": [
+          "Stale or mismatched project decision"
+        ]
+      }
+    },
+    "simple": {
+      "installLockSha256": "4c5f2aae09190d9ddd937bbda6fd7205714c904e26c0bebb35a19bfc6263f737",
+      "redacted": false,
+      "artifact": 17961132736,
+      "zip": "5ff4e73fc9e3116788bf965174bfa18899814f2c45ce675f01e02306a5d31c4a",
+      "manifest": "3226a9a126ba391bb7c77aab94c5a5e065124938a3a34e5980ccdf0469b12f4b",
+      "lock": "4c5f2aae09190d9ddd937bbda6fd7205714c904e26c0bebb35a19bfc6263f737",
+      "versions": {
+        "@sdcorejs/nestjs": "1.4.1",
+        "@nestjs/core": "11.2.15",
+        "@nestjs/common": "11.2.15",
+        "@nestjs/platform-express": "11.2.8",
+        "typeorm": "0.3.31",
+        "bullmq": "5.81.6",
+        "express": "5.3.0",
+        "jose": "5.10.0",
+        "reflect-metadata": "0.2.2",
+        "rxjs": "7.8.2",
+        "zod": "3.25.76",
+        "@nestjs/testing": "11.2.15",
+        "typescript": "5.9.3",
+        "@types/express": "5.0.6",
+        "@types/node": "24.19.5",
+        "@types/supertest": "7.2.1",
+        "supertest": "7.3.2"
+      },
+      "engine": ">=24.0.0 <25.0.0-0 >=20.0.0 >=16.13.0 >=12.22.0 >=18.0.0 >=14.17.0 >=14.18.0",
+      "sources": {
+        "@nestjs/platform-express": "https://raw.githubusercontent.com/sdcorejs/sdcorejs-nestjs/0daebd798700ab3e58a5c0d060759ff3a0e4b8d7/backports/nestjs-platform-express-11.2.8-sdcorejs.1.tgz",
+        "typeorm": "https://raw.githubusercontent.com/sdcorejs/sdcorejs-nestjs/2e782f1c9e81345186391cd2af0c67a39329bff0/backports/typeorm-0.3.31-sdcorejs.2.tgz",
+        "bullmq": "https://raw.githubusercontent.com/sdcorejs/sdcorejs-nestjs/2e782f1c9e81345186391cd2af0c67a39329bff0/backports/bullmq-5.81.6-sdcorejs.1.tgz"
+      },
+      "steps": [
+        {
+          "name": "generate",
+          "exit": 0
+        },
+        {
+          "name": "ci",
+          "exit": 0
+        },
+        {
+          "name": "build",
+          "exit": 0
+        },
+        {
+          "name": "tests",
+          "exit": 0,
+          "tests": 44,
+          "pass": 44,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0
+        },
+        {
+          "name": "runtime",
+          "exit": 0
+        },
+        {
+          "name": "preflight",
+          "exit": 0
+        }
+      ]
+    },
+    "angular": {
+      "installLockSha256": "781dac0ffc579181d240cec58e1c89ffe31f3a33d0245ea79c6ef5484fbb17f8",
+      "redacted": true,
+      "artifact": 17961636352,
+      "zip": "2db9eac038cd8840470b3cf50b4adc2d1cc74dad6660e4c924884de5f5e63fc5",
+      "manifest": "2e4164b02953426dcfe80ce9a3c40e3ac6d86e5db4e390554b12a7916e1f8237",
+      "lock": "6d791f89962c757552b8ace91267734a6dd10496ebb87e49c3ab6899581efe04",
+      "versions": {
+        "@sdcorejs/angular": "22.3.14",
+        "@angular/core": "22.3.4",
+        "@angular/common": "22.3.4",
+        "@angular/compiler": "22.3.4",
+        "@angular/animations": "22.3.4",
+        "@angular/forms": "22.3.4",
+        "@angular/router": "22.3.4",
+        "@angular/platform-browser": "22.3.4",
+        "@angular/material": "22.3.5",
+        "@angular/cdk": "22.3.5",
+        "@angular/material-date-fns-adapter": "22.3.5",
+        "date-fns": "4.4.0",
+        "@sdcorejs/utils": "1.3.2",
+        "rxjs": "7.8.2",
+        "tslib": "2.9.1",
+        "@angular/compiler-cli": "22.3.4",
+        "@angular/cli": "22.3.2",
+        "@angular/build": "22.2.4",
+        "typescript": "6.0.3"
+      },
+      "engine": ">=24.0.0 <25.0.0-0 >=24.15.0 >=14.17.0",
+      "sources": {},
+      "steps": [
+        {
+          "name": "generate",
+          "exit": 0
+        },
+        {
+          "name": "ci",
+          "exit": 0
+        },
+        {
+          "name": "build",
+          "exit": 0
+        },
+        {
+          "name": "browser",
+          "exit": 0
+        }
+      ],
+      "screens": 20,
+      "browser": "161.0.8219.4"
+    }
+  }
+}
