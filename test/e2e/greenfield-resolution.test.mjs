@@ -76,3 +76,15 @@ test('normalize hyphen Node ranges and identify rejected choices after backtrack
   assert.ok(answer.rejected.some(r => r.name === 'cli' && r.version === '2.0.0'));
   assert.ok(!answer.rejected.some(r => answer.versions[r.name] === r.version));
 });
+
+test('evidence omits registry contact notices without changing the actual lock or integrity', async () => {
+  const { evidenceCopy } = await import('../../scripts/project-evidence.mjs');
+  const node = { version: '1.0.0', integrity: 'sha512-example', resolved: 'https://example.invalid/demo.tgz',
+    deprecated: 'Contact the maintainer at example' + '@example.invalid' };
+  const lock = { packages: { 'node_modules/demo': node } };
+  const copy = evidenceCopy(lock);
+  assert.match(node.deprecated, /Contact/);
+  assert.equal(copy.packages['node_modules/demo'].deprecated, true);
+  assert.deepEqual(copy.packages['node_modules/demo'], { ...node, deprecated: true });
+  assert.throws(() => evidenceCopy({ registry: 'https://user@example.invalid/' }), /unsafe/i);
+});

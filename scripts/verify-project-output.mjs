@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { evidenceCopy } from './project-evidence.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -50,9 +52,14 @@ if (pin) args.push('--pins', JSON.stringify({ '@sdcorejs/nestjs': pin }));
 run('generate', [script, ...args, '--output', app], base);
 if (!existsSync(join(app, 'package-lock.json'))) run('lock', [npm, 'install', '--package-lock-only', '--strict-peer-deps']);
 for (const file of ['package.json', 'package-lock.json', 'selection.json']) {
-  const data = read(join(app, file));
-  if (/https?:\/\/[^/\s"]+@|_authToken|[?&](token|key|signature)=/iu.test(JSON.stringify(data))) throw Error('Unsafe artifact');
-  save(file, data);
+  const bytes = readFileSync(join(app, file));
+  const data = JSON.parse(bytes);
+  const copy = evidenceCopy(data);
+  if (file === 'package-lock.json') {
+    receipt.installLockSha256 = createHash('sha256').update(bytes).digest('hex');
+    receipt.contactNoticesRedacted = JSON.stringify(copy) !== JSON.stringify(data);
+  }
+  save(file, copy);
 }
 run('ci', [npm, 'ci']);
 if (profile === 'nextjs') {
