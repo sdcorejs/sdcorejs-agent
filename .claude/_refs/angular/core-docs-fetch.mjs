@@ -231,12 +231,12 @@ export function inspectCoreWorkspace(dir) {
   const locks = dir => formats.filter(file => existsSync(join(dir, file)));
   const lockRoot = roots.find(d => locks(d).length);
   const candidates = lockRoot ? locks(lockRoot) : [];
-  const [format] = candidates;
-  const lock = format === 'package-lock.json' && readJson(join(lockRoot, format));
-  const text = format && !lock ? readFileSync(join(lockRoot, format), 'utf8') : null;
+  const lock = candidates.includes('package-lock.json') && readJson(join(lockRoot, 'package-lock.json'));
+  const textLocks = candidates.filter(file => file !== 'package-lock.json')
+    .map(file => [file, readFileSync(join(lockRoot, file), 'utf8')]);
   const importer = lockRoot && (relative(lockRoot, app).split(sep).join('/') || '.');
   const gaps = [], conflicts = [];
-  if (candidates.length > 1) conflicts.push('Multiple lock formats in the target workspace');
+  if (candidates.length > 1) gaps.push('Multiple lock formats. Confirm the active package manager.');
   if (!manifest) gaps.push('Missing application manifest');
   if (declared.length > 1) conflicts.push('Multiple Core UI packages declared. Identity is ambiguous.');
   const imports = new Set();
@@ -252,8 +252,7 @@ export function inspectCoreWorkspace(dir) {
   scan(join(app, 'src'));
   if ([...imports].some(name => !declared.includes(name))) conflicts.push('Core import conflicts with application manifest');
   function resolveDependency(name) {
-    let installed;
-    let locked = text ? textLockVersion(format, text, importer, name, dependencies[name]) : null;
+    let installed, locked;
     for (const root of roots) {
       const path = join(root, 'node_modules', name);
       if (!installed && existsSync(join(path, 'package.json'))) {
@@ -265,6 +264,12 @@ export function inspectCoreWorkspace(dir) {
         const key = relative(lockRoot, path).split(sep).join('/');
         locked = lock?.packages?.[key] ?? (root === lockRoot && lock?.dependencies?.[name]);
       }
+    }
+    for (const [file, contents] of textLocks) {
+      const entry = textLockVersion(file, contents, importer, name, dependencies[name]);
+      if (!entry) continue;
+      if (locked?.version && entry.version !== locked.version) conflicts.push('Lock resolutions disagree for ' + name);
+      locked ??= entry;
     }
     const version = installed?.metadata?.version || locked?.version || null;
     if (version && locked?.version && locked.version !== version) conflicts.push('Installation and lock disagree for ' + name);

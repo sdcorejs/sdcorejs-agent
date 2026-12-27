@@ -111,4 +111,8 @@ test('pnpm importers and Yarn descriptors resolve only the declared app selector
   assert.throws(() => docs.detectInstalledPackage(app, { exact: true }), /lock/i);
   put('package-lock.json', {});
   assert.match(docs.inspectCoreWorkspace(app).gaps.join(' '), /multiple lock/i);
+  put('package-lock.json', { packages: { ['node_modules/' + legacy]: { version: '19.0.65' } } });
+  assert.throws(() => docs.detectInstalledPackage(app, { exact: true }), /lock resolutions disagree/i);
+  put('yarn.lock', 'unsupported descriptor');
+  assert.equal(docs.detectInstalledPackage(app, { exact: true }).version, '19.0.65');
 });
