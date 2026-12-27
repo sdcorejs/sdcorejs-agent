@@ -1,0 +1,241 @@
+{
+  "head": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+  "tree": "dc34005f797a87dc8dec8d1cbf05d10ea1a1efaf",
+  "pr": "https://github.com/sdcorejs/sdcorejs-agent/pull/164",
+  "matrix": [
+    {
+      "name": "contracts (simple)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52072978307/job/161011810659",
+      "failed": []
+    },
+    {
+      "name": "contracts (nextjs)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52072978307/job/161011810822",
+      "failed": []
+    },
+    {
+      "name": "contracts (enterprise)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52072978307/job/161011810845",
+      "failed": []
+    },
+    {
+      "name": "contracts (angular)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52072978307/job/161011867842",
+      "failed": []
+    }
+  ],
+  "workflow": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52072978307",
+  "artifacts": [
+    {
+      "id": 17961636352,
+      "name": "generated-angular-f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+      "sha": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+      "digest": "sha256:2db9eac038cd8840470b3cf50b4adc2d1cc74dad6660e4c924884de5f5e63fc5"
+    },
+    {
+      "id": 17961132736,
+      "name": "generated-simple-f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+      "sha": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+      "digest": "sha256:5ff4e73fc9e3116788bf965174bfa18899814f2c45ce675f01e02306a5d31c4a"
+    },
+    {
+      "id": 17961049030,
+      "name": "generated-nextjs-f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+      "sha": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+      "digest": "sha256:cf15022cb617e950f5445ea18c03aa483078311bded2cbd3834eb50294910cd7"
+    },
+    {
+      "id": 17960519939,
+      "name": "generated-enterprise-f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+      "sha": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+      "digest": "sha256:ccc6d4efdf600ca30f705a1448fe4c707124fccf5e3edef3766283b1b2a441f2"
+    }
+  ],
+  "pullRequestCheckout": {
+    "sha": "7a296bcdbceb1d2188546a4cebc484dbfb8b3fb0",
+    "parents": [
+      "ca6c7c0c882611f021aa2104559795c257f26a09",
+      "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271"
+    ],
+    "tree": "dc34005f797a87dc8dec8d1cbf05d10ea1a1efaf"
+  },
+  "ci": [
+    {
+      "name": "UI self-review in Chromium",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52072978303/job/161011810839",
+      "failed": []
+    },
+    {
+      "name": "Release preview (ubuntu-latest)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52072978303/job/161011811001",
+      "failed": []
+    },
+    {
+      "name": "PowerShell Skill Check",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52072978303/job/161011811005",
+      "failed": []
+    },
+    {
+      "name": "Skills and E2E",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52072978303/job/161011811021",
+      "failed": []
+    },
+    {
+      "name": "Site Build and Audit",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52072978303/job/161011811029",
+      "failed": [
+        "Run npm run check:audit"
+      ]
+    },
+    {
+      "name": "Release preview (windows-latest, Node 26.13.0)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52072978303/job/161011811055",
+      "failed": []
+    },
+    {
+      "name": "Release preview (macos-latest)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52072978303/job/161011811111",
+      "failed": []
+    },
+    {
+      "name": "Release preview (windows-latest)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52072978303/job/161011844943",
+      "failed": []
+    },
+    {
+      "name": "Visual Companion (Node 18.20.8)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52072978303/job/161011958054",
+      "failed": []
+    }
+  ],
+  "recordedAt": "2026-12-27 07:19:44 UTC",
+  "website": {
+    "changed": false,
+    "baseAudit": "4 high, exit 1",
+    "chain": [
+      "astro",
+      "svgo",
+      "css-select",
+      "domutils"
+    ],
+    "thresholdUnchanged": true
+  },
+  "suites": [
+    {
+      "script": "test:e2e:repository",
+      "tests": 2072,
+      "pass": 2068,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 4
+    },
+    {
+      "script": "test:e2e:cleanup",
+      "tests": 236,
+      "pass": 234,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 2
+    },
+    {
+      "script": "test:e2e:angular:golden",
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    {
+      "script": "test:e2e:nestjs",
+      "tests": 27,
+      "pass": 27,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    {
+      "script": "test:e2e:nestjs:golden",
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    {
+      "script": "test:e2e:nextjs:golden",
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    }
+  ],
+  "windows": {
+    "os": "Windows 11 Pro 10.0.26200 x64",
+    "node": "24.19.0",
+    "npm": "10.9.2",
+    "commands": {
+      "contexts": "node --test test/e2e/blueprint-learning-contract.test.mjs test/e2e/convention-review.test.mjs test/e2e/project-context-artifact-lifecycle.test.mjs",
+      "contracts": "node --test test/e2e/project-identity.test.mjs test/e2e/greenfield-resolution.test.mjs test/e2e/nestjs-source-contract.test.mjs test/e2e/blueprint-adoption.test.mjs",
+      "authoring": "node authoring/evals/run-deterministic.mjs",
+      "npm": "npm run <name>"
+    },
+    "skips": "Windows symlink setup EPERM in three existing-project subtests",
+    "syncSkills": 0,
+    "prerequisites": 0,
+    "convergenceHandoff": 0,
+    "nativeMirror": 0
+  },
+  "environment": {
+    "repository": {
+      "node": "22.22.3",
+      "npm": "10.9.8"
+    },
+    "outputs": {
+      "os": "ubuntu-24.04 x64",
+      "node": "24.19.0",
+      "npm": "10.9.2",
+      "browser": "Chromium 161.0.8219.4",
+      "playwright": "1.66.1"
+    }
+  },
+  "executionTotals": {
+    "note": "Sum across named suites, not distinct test cases.",
+    "skillsAndE2E": {
+      "pass": 2335,
+      "fail": 0,
+      "skipped": 6
+    },
+    "windows": {
+      "pass": 153,
+      "fail": 0,
+      "skipped": 3
+    }
+  }
+}

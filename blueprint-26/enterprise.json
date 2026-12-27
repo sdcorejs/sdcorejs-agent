@@ -1,0 +1,23 @@
+{
+  "target": "1.4.1",
+  "node": "v24.19.0",
+  "packages": {
+    "@sdcorejs/nestjs": "1.4.1",
+    "@nestjs/common": "11.2.15",
+    "@nestjs/core": "11.2.15",
+    "typeorm": "0.3.31",
+    "@nestjs/platform-express": "11.2.8",
+    "bullmq": "5.81.6"
+  },
+  "clients": [],
+  "problems": [],
+  "review": [],
+  "scripts": [
+    "build",
+    "test",
+    "test:e2e",
+    "test:integration",
+    "test:profile",
+    "test:unit"
+  ]
+}

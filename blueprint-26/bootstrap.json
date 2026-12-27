@@ -1,0 +1,19 @@
+{
+  "originalPreserved": true,
+  "repeated": "unchanged",
+  "files": {
+    ".gitignore": "fc3013bb777ede72a9a735a5d82227c3b4d027fbc62790771945df21bf078393",
+    "AGENTS.md": "69e7e659e9507979858f52ceeaef31fe46cd3ddfe072637e0ceaacb38687ef98",
+    "catalog-decision.json": "9d97a552741791a720632401f1ea1a3bc24a8084d371f80a3a4eafa6c9ff996b",
+    "eslint.config.mjs": "4c498f9d91f1335b534863a3bb2cd625f29360a550345528068e170825621c91",
+    "package-lock.json": "07ee45dd750e18b287718708c9414fbce8627c512892b9202db5382823f29668",
+    "package.json": "99ee2e22872c59ac71a3ea3abb7d54b230d5991ec7471c51fa9417172b43eab8",
+    "postcss.config.mjs": "f50058e0d309cdb3e7c25a1123337338641fb71e988572607d57f47209db1fd1",
+    "selection.json": "fe051efb7685117d188bb2aa0c80baebac8eb0baef57c997c77a1d833d9913a1",
+    "src/app/catalog/page.tsx": "e8bec188bb61b38866d394b01250eacee7d4fc4c121153fbbef74c8687aa85a4",
+    "src/app/globals.css": "42070e0b45bb201b2b838a52aaaa6e965f964e0b542d97f1fe517fe59c4b75a8",
+    "src/app/layout.tsx": "60a30ecb90eaa95d2354895551c6b6e94fbe5e9ebaf747be7e9deaf98672bfd2",
+    "src/app/page.tsx": "587b26858f077e1052720a7f62d6d15c310df8b49ac5a7f85519af3de6921ec5",
+    "tsconfig.json": "3f4e144ddf32548439de8bd0030e1bcf53858bbca9d10fcc66af291611bd2c06"
+  }
+}

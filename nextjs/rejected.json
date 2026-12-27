@@ -1,0 +1,45 @@
+{
+  "fixture": true,
+  "rejected": {
+    "status": "proposal",
+    "binding": {
+      "facts": {
+        "app": ".",
+        "framework": "nextjs",
+        "version": "16.5.3",
+        "core": null,
+        "coreVersion": null,
+        "react": "19.3.1",
+        "router": "app",
+        "routerRoot": "src/app",
+        "orm": null,
+        "ormVersion": null,
+        "aliases": {
+          "@/*": [
+            "./src/*"
+          ]
+        },
+        "business": "catalog",
+        "tenantRequired": false,
+        "profile": null,
+        "manifest": "99ee2e22872c59ac71a3ea3abb7d54b230d5991ec7471c51fa9417172b43eab8",
+        "lock": "07ee45dd750e18b287718708c9414fbce8627c512892b9202db5382823f29668",
+        "tsconfig": "3f4e144ddf32548439de8bd0030e1bcf53858bbca9d10fcc66af291611bd2c06",
+        "scope": null
+      },
+      "source": {
+        "file": "react/nextjs/app-router.md",
+        "section": "Cây route",
+        "kind": "normative",
+        "commit": "b78ae149071b4f0581f4323bc76bc20dd791fa2c",
+        "sha256": "01637c43e7f02d84e567da64b3ba3602987da8beec165ee7e7cdd746821c98ad",
+        "sectionSha256": "5106acbe9f20461e72f602500dde5fcdb824c91efbca35f875f6d8c93496e146"
+      }
+    },
+    "gaps": [
+      "Stale or mismatched project decision"
+    ],
+    "blocking": false
+  },
+  "reviewUnchanged": true
+}

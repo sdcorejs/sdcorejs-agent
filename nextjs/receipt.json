@@ -1,0 +1,46 @@
+{
+  "profile": "nextjs",
+  "agent": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+  "blueprint": "b78ae149071b4f0581f4323bc76bc20dd791fa2c",
+  "pin": null,
+  "os": "linux",
+  "arch": "x64",
+  "node": "v24.19.0",
+  "npm": "10.9.2",
+  "steps": [
+    {
+      "name": "generate",
+      "exit": 0
+    },
+    {
+      "name": "ci",
+      "exit": 0
+    },
+    {
+      "name": "adoption",
+      "exit": 0
+    },
+    {
+      "name": "brownfield",
+      "exit": 0
+    },
+    {
+      "name": "build",
+      "exit": 0
+    },
+    {
+      "name": "typecheck",
+      "exit": 0
+    },
+    {
+      "name": "lint",
+      "exit": 0
+    },
+    {
+      "name": "browser",
+      "exit": 0
+    }
+  ],
+  "installLockSha256": "07ee45dd750e18b287718708c9414fbce8627c512892b9202db5382823f29668",
+  "contactNoticesRedacted": false
+}

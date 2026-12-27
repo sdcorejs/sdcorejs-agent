@@ -1,0 +1,30 @@
+{
+  "sha": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+  "change": "agent-project-contracts-160-163",
+  "convergence": "CONVERGED",
+  "behavior": {
+    "ready": true,
+    "behavior_coverage": true,
+    "evidence_result": "PASS",
+    "case_ids": [
+      "case-blueprint-adoption",
+      "case-greenfield-resolution",
+      "case-nestjs-source-contract",
+      "case-project-identity"
+    ],
+    "input_hash": "sha256:v1:00381950275d5a60da27f96a08237871b7b556d49ee7390b3ad5383f7ec22934",
+    "blockers": [],
+    "revision": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+    "associated_HEAD_or_diff": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271"
+  },
+  "base": "ca6c7c0c882611f021aa2104559795c257f26a09",
+  "siteDiff": [],
+  "baseAudit": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 4,
+    "critical": 0,
+    "total": 4
+  }
+}

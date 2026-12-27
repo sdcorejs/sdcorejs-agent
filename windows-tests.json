@@ -1,0 +1,137 @@
+[
+  {
+    "sha": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+    "name": "check:skills",
+    "exit": 0,
+    "seconds": 56
+  },
+  {
+    "sha": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+    "name": "check:text-hygiene",
+    "exit": 0,
+    "seconds": 3
+  },
+  {
+    "sha": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+    "name": "check:executable-references",
+    "exit": 0,
+    "seconds": 3
+  },
+  {
+    "sha": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+    "name": "check:nestjs-pack",
+    "exit": 0,
+    "seconds": 1
+  },
+  {
+    "sha": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+    "name": "test:e2e:project-bootstrap",
+    "exit": 0,
+    "seconds": 8,
+    "tests": 11,
+    "pass": 11,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  {
+    "sha": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+    "name": "test:e2e:existing-project",
+    "exit": 0,
+    "seconds": 14,
+    "tests": 16,
+    "pass": 13,
+    "fail": 0,
+    "skipped": 3,
+    "cancelled": 0
+  },
+  {
+    "sha": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+    "name": "test:e2e:conventions",
+    "exit": 0,
+    "seconds": 15,
+    "tests": 40,
+    "pass": 40,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  {
+    "sha": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+    "name": "contexts",
+    "exit": 0,
+    "seconds": 39,
+    "tests": 54,
+    "pass": 54,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  {
+    "sha": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+    "name": "contracts",
+    "exit": 0,
+    "seconds": 25,
+    "tests": 22,
+    "pass": 22,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  {
+    "sha": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+    "name": "authoring",
+    "exit": 0,
+    "seconds": 1
+  },
+  {
+    "sha": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+    "name": "test:e2e:skill-authoring",
+    "exit": 0,
+    "seconds": 123,
+    "tests": 7,
+    "pass": 7,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  {
+    "sha": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+    "name": "check:audit",
+    "exit": 0,
+    "seconds": 1
+  },
+  {
+    "sha": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+    "name": "test:e2e:angular:golden",
+    "exit": 0,
+    "seconds": 274,
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  {
+    "sha": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+    "name": "test:e2e:nestjs:golden",
+    "exit": 0,
+    "seconds": 85,
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  {
+    "sha": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+    "name": "test:e2e:nextjs:golden",
+    "exit": 0,
+    "seconds": 191,
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  }
+]

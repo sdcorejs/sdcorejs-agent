@@ -1,0 +1,26 @@
+{
+  "blueprint": "6f57a67f4a9ed0b9477f52a814c79bb3d86c3b23",
+  "agent": "f380a4f0302c5d2ec5dca03545b3cf6ae1eba271",
+  "steps": [
+    {
+      "name": "simple-preflight",
+      "exit": 0
+    },
+    {
+      "name": "enterprise-preflight",
+      "exit": 0
+    },
+    {
+      "name": "new-site",
+      "exit": 0
+    },
+    {
+      "name": "adoption",
+      "exit": 0
+    },
+    {
+      "name": "brownfield",
+      "exit": 0
+    }
+  ]
+}

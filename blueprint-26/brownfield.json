@@ -1,0 +1,55 @@
+{
+  "fixture": true,
+  "liveProject": false,
+  "before": {
+    "exit": 0,
+    "pass": 1
+  },
+  "after": {
+    "exit": 0,
+    "pass": 1
+  },
+  "diff": "diff --git a/caption.mjs b/caption.mjs\nindex ac93f90..2f21b8b 100644\n--- a/caption.mjs\n+++ b/caption.mjs\n@@ -1 +1 @@\n-export const caption = 'Inventory';\n+export const caption = 'Stock';\n",
+  "proposal": {
+    "status": "proposal",
+    "binding": {
+      "facts": {
+        "app": ".",
+        "framework": "nextjs",
+        "version": "14.2.0",
+        "core": null,
+        "coreVersion": null,
+        "react": "18.3.1",
+        "router": "pages",
+        "routerRoot": "pages",
+        "orm": null,
+        "ormVersion": null,
+        "aliases": {},
+        "business": "catalog",
+        "tenantRequired": false,
+        "profile": null,
+        "manifest": "d69744c82b7647ec45ceaec9e7b40a31e5e2608512e45ab8f12843da87dffbc4",
+        "lock": null,
+        "tsconfig": null,
+        "scope": null
+      },
+      "source": {
+        "file": "react/nextjs/app-router.md",
+        "section": "Cây route",
+        "kind": "normative",
+        "commit": "6f57a67f4a9ed0b9477f52a814c79bb3d86c3b23",
+        "sha256": "01637c43e7f02d84e567da64b3ba3602987da8beec165ee7e7cdd746821c98ad",
+        "sectionSha256": "5106acbe9f20461e72f602500dde5fcdb824c91efbca35f875f6d8c93496e146"
+      }
+    },
+    "gaps": [
+      "App Router source cannot govern Pages Router"
+    ],
+    "blocking": false
+  },
+  "rollback": {
+    "exit": 0,
+    "pass": 1
+  },
+  "clean": true
+}

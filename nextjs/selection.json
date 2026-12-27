@@ -1,0 +1,451 @@
+{
+  "order": [
+    "next",
+    "react",
+    "react-dom",
+    "@sdcorejs/utils",
+    "lucide-react",
+    "clsx",
+    "tailwind-merge",
+    "@next/eslint-plugin-next",
+    "@typescript-eslint/parser",
+    "typescript",
+    "@types/node",
+    "@types/react",
+    "@types/react-dom",
+    "tailwindcss",
+    "@tailwindcss/postcss",
+    "prettier",
+    "prettier-plugin-tailwindcss",
+    "eslint"
+  ],
+  "highest": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "@sdcorejs/utils": "1.3.2",
+    "lucide-react": "1.96.0",
+    "clsx": "2.1.1",
+    "tailwind-merge": "3.7.3",
+    "@next/eslint-plugin-next": "16.5.3",
+    "@typescript-eslint/parser": "8.77.0",
+    "typescript": "7.1.2",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "tailwindcss": "4.3.5",
+    "@tailwindcss/postcss": "4.3.5",
+    "prettier": "3.10.3",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "eslint": "10.17.0"
+  },
+  "versions": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "@sdcorejs/utils": "1.3.2",
+    "lucide-react": "1.96.0",
+    "clsx": "2.1.1",
+    "tailwind-merge": "3.7.3",
+    "@next/eslint-plugin-next": "16.5.3",
+    "@typescript-eslint/parser": "8.77.0",
+    "typescript": "6.0.3",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "tailwindcss": "4.3.5",
+    "@tailwindcss/postcss": "4.3.5",
+    "prettier": "3.10.3",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "eslint": "10.17.0"
+  },
+  "sources": {},
+  "engine": ">=24.0.0 <25.0.0-0 >=20.9.0 >=0.10.0 >=6.0.0 >=21.1.0 >=14.17.0 >=14.0.0 >=20.19.0",
+  "rejected": [
+    {
+      "name": "react",
+      "version": "0.0.3",
+      "reason": "Node requires ~v0.4.12"
+    },
+    {
+      "name": "react",
+      "version": "0.0.2",
+      "reason": "Node requires ~v0.4.12"
+    },
+    {
+      "name": "react",
+      "version": "0.0.1",
+      "reason": "Node requires ~v0.4.12"
+    },
+    {
+      "name": "@typescript-eslint/parser",
+      "version": "7.18.0",
+      "reason": "adapter requires >=8"
+    },
+    {
+      "name": "@typescript-eslint/parser",
+      "version": "7.17.0",
+      "reason": "adapter requires >=8"
+    },
+    {
+      "name": "@typescript-eslint/parser",
+      "version": "7.16.1",
+      "reason": "adapter requires >=8"
+    },
+    {
+      "name": "@typescript-eslint/parser",
+      "version": "7.16.0",
+      "reason": "adapter requires >=8"
+    },
+    {
+      "name": "@typescript-eslint/parser",
+      "version": "7.15.0",
+      "reason": "adapter requires >=8"
+    },
+    {
+      "name": "@typescript-eslint/parser",
+      "version": "7.14.1",
+      "reason": "adapter requires >=8"
+    },
+    {
+      "name": "@typescript-eslint/parser",
+      "version": "7.14.0",
+      "reason": "adapter requires >=8"
+    },
+    {
+      "name": "@typescript-eslint/parser",
+      "version": "7.13.1",
+      "reason": "adapter requires >=8"
+    },
+    {
+      "name": "@types/node",
+      "version": "26.6.12",
+      "reason": "adapter requires 24"
+    },
+    {
+      "name": "@types/node",
+      "version": "26.6.11",
+      "reason": "adapter requires 24"
+    },
+    {
+      "name": "@types/node",
+      "version": "26.6.10",
+      "reason": "adapter requires 24"
+    },
+    {
+      "name": "@types/node",
+      "version": "26.6.9",
+      "reason": "adapter requires 24"
+    },
+    {
+      "name": "@types/node",
+      "version": "26.6.8",
+      "reason": "adapter requires 24"
+    },
+    {
+      "name": "@types/node",
+      "version": "26.6.7",
+      "reason": "adapter requires 24"
+    },
+    {
+      "name": "@types/node",
+      "version": "26.6.6",
+      "reason": "adapter requires 24"
+    },
+    {
+      "name": "@types/node",
+      "version": "26.6.5",
+      "reason": "adapter requires 24"
+    },
+    {
+      "name": "tailwindcss",
+      "version": "3.4.19",
+      "reason": "adapter requires >=4"
+    },
+    {
+      "name": "tailwindcss",
+      "version": "3.4.18",
+      "reason": "adapter requires >=4"
+    },
+    {
+      "name": "tailwindcss",
+      "version": "3.4.17",
+      "reason": "adapter requires >=4"
+    },
+    {
+      "name": "tailwindcss",
+      "version": "3.4.16",
+      "reason": "adapter requires >=4"
+    },
+    {
+      "name": "tailwindcss",
+      "version": "3.4.15",
+      "reason": "adapter requires >=4"
+    },
+    {
+      "name": "tailwindcss",
+      "version": "3.4.14",
+      "reason": "adapter requires >=4"
+    },
+    {
+      "name": "tailwindcss",
+      "version": "3.4.13",
+      "reason": "adapter requires >=4"
+    },
+    {
+      "name": "tailwindcss",
+      "version": "3.4.12",
+      "reason": "adapter requires >=4"
+    },
+    {
+      "name": "react",
+      "version": "18.1.0",
+      "reason": "next@16.5.3 requires react ^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0"
+    },
+    {
+      "name": "react",
+      "version": "18.0.0",
+      "reason": "next@16.5.3 requires react ^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0"
+    },
+    {
+      "name": "react",
+      "version": "17.0.2",
+      "reason": "next@16.5.3 requires react ^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0"
+    },
+    {
+      "name": "react",
+      "version": "17.0.1",
+      "reason": "next@16.5.3 requires react ^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0"
+    },
+    {
+      "name": "react",
+      "version": "17.0.0",
+      "reason": "next@16.5.3 requires react ^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0"
+    },
+    {
+      "name": "react-dom",
+      "version": "18.1.0",
+      "reason": "next@16.5.3 requires react-dom ^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0"
+    },
+    {
+      "name": "react-dom",
+      "version": "18.0.0",
+      "reason": "next@16.5.3 requires react-dom ^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0"
+    },
+    {
+      "name": "react-dom",
+      "version": "17.0.2",
+      "reason": "next@16.5.3 requires react-dom ^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0"
+    },
+    {
+      "name": "react-dom",
+      "version": "17.0.1",
+      "reason": "next@16.5.3 requires react-dom ^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0"
+    },
+    {
+      "name": "react-dom",
+      "version": "17.0.0",
+      "reason": "next@16.5.3 requires react-dom ^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0"
+    },
+    {
+      "name": "react-dom",
+      "version": "16.14.0",
+      "reason": "next@16.5.3 requires react-dom ^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0"
+    },
+    {
+      "name": "react-dom",
+      "version": "16.13.1",
+      "reason": "next@16.5.3 requires react-dom ^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0"
+    },
+    {
+      "name": "react-dom",
+      "version": "16.13.0",
+      "reason": "next@16.5.3 requires react-dom ^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0"
+    },
+    {
+      "name": "@next/eslint-plugin-next",
+      "version": "15.5.31",
+      "reason": "next adapter major mismatch"
+    },
+    {
+      "name": "@next/eslint-plugin-next",
+      "version": "15.5.29",
+      "reason": "next adapter major mismatch"
+    },
+    {
+      "name": "@next/eslint-plugin-next",
+      "version": "15.5.28",
+      "reason": "next adapter major mismatch"
+    },
+    {
+      "name": "@next/eslint-plugin-next",
+      "version": "15.5.27",
+      "reason": "next adapter major mismatch"
+    },
+    {
+      "name": "@next/eslint-plugin-next",
+      "version": "15.5.26",
+      "reason": "next adapter major mismatch"
+    },
+    {
+      "name": "@next/eslint-plugin-next",
+      "version": "15.5.25",
+      "reason": "next adapter major mismatch"
+    },
+    {
+      "name": "@next/eslint-plugin-next",
+      "version": "15.5.24",
+      "reason": "next adapter major mismatch"
+    },
+    {
+      "name": "@next/eslint-plugin-next",
+      "version": "15.5.23",
+      "reason": "next adapter major mismatch"
+    },
+    {
+      "name": "lucide-react",
+      "version": "0.396.0",
+      "reason": "lucide-react@0.396.0 requires react ^16.5.1 || ^17.0.0 || ^18.0.0"
+    },
+    {
+      "name": "lucide-react",
+      "version": "0.395.0",
+      "reason": "lucide-react@0.395.0 requires react ^16.5.1 || ^17.0.0 || ^18.0.0"
+    },
+    {
+      "name": "lucide-react",
+      "version": "0.394.0",
+      "reason": "lucide-react@0.394.0 requires react ^16.5.1 || ^17.0.0 || ^18.0.0"
+    },
+    {
+      "name": "lucide-react",
+      "version": "0.391.0",
+      "reason": "lucide-react@0.391.0 requires react ^16.5.1 || ^17.0.0 || ^18.0.0"
+    },
+    {
+      "name": "lucide-react",
+      "version": "0.390.0",
+      "reason": "lucide-react@0.390.0 requires react ^16.5.1 || ^17.0.0 || ^18.0.0"
+    },
+    {
+      "name": "lucide-react",
+      "version": "0.387.0",
+      "reason": "lucide-react@0.387.0 requires react ^16.5.1 || ^17.0.0 || ^18.0.0"
+    },
+    {
+      "name": "lucide-react",
+      "version": "0.386.0",
+      "reason": "lucide-react@0.386.0 requires react ^16.5.1 || ^17.0.0 || ^18.0.0"
+    },
+    {
+      "name": "lucide-react",
+      "version": "0.385.0",
+      "reason": "lucide-react@0.385.0 requires react ^16.5.1 || ^17.0.0 || ^18.0.0"
+    },
+    {
+      "name": "typescript",
+      "version": "7.1.2",
+      "reason": "@typescript-eslint/parser@8.77.0 requires typescript >=4.8.4 <6.1.0"
+    },
+    {
+      "name": "typescript",
+      "version": "7.0.2",
+      "reason": "@typescript-eslint/parser@8.77.0 requires typescript >=4.8.4 <6.1.0"
+    },
+    {
+      "name": "typescript",
+      "version": "4.8.3",
+      "reason": "@typescript-eslint/parser@8.77.0 requires typescript >=4.8.4 <6.1.0"
+    },
+    {
+      "name": "typescript",
+      "version": "4.8.2",
+      "reason": "@typescript-eslint/parser@8.77.0 requires typescript >=4.8.4 <6.1.0"
+    },
+    {
+      "name": "typescript",
+      "version": "4.7.4",
+      "reason": "@typescript-eslint/parser@8.77.0 requires typescript >=4.8.4 <6.1.0"
+    },
+    {
+      "name": "typescript",
+      "version": "4.7.3",
+      "reason": "@typescript-eslint/parser@8.77.0 requires typescript >=4.8.4 <6.1.0"
+    },
+    {
+      "name": "typescript",
+      "version": "4.7.2",
+      "reason": "@typescript-eslint/parser@8.77.0 requires typescript >=4.8.4 <6.1.0"
+    },
+    {
+      "name": "typescript",
+      "version": "4.6.4",
+      "reason": "@typescript-eslint/parser@8.77.0 requires typescript >=4.8.4 <6.1.0"
+    },
+    {
+      "name": "@types/react-dom",
+      "version": "18.3.7",
+      "reason": "@types/react-dom@18.3.7 requires @types/react ^18.0.0"
+    },
+    {
+      "name": "@types/react-dom",
+      "version": "18.3.6",
+      "reason": "@types/react-dom@18.3.6 requires @types/react ^18.0.0"
+    },
+    {
+      "name": "@types/react-dom",
+      "version": "18.3.5",
+      "reason": "@types/react-dom@18.3.5 requires @types/react ^18.0.0"
+    },
+    {
+      "name": "@types/react-dom",
+      "version": "18.3.4",
+      "reason": "@types/react-dom@18.3.4 requires @types/react ^18.0.0"
+    },
+    {
+      "name": "@types/react-dom",
+      "version": "18.3.3",
+      "reason": "@types/react-dom@18.3.3 requires @types/react ^18.0.0"
+    },
+    {
+      "name": "@types/react-dom",
+      "version": "17.0.26",
+      "reason": "@types/react-dom@17.0.26 requires @types/react ^17.0.0"
+    },
+    {
+      "name": "@types/react-dom",
+      "version": "16.9.25",
+      "reason": "@types/react-dom@16.9.25 requires @types/react ^16.0.0"
+    },
+    {
+      "name": "@types/react-dom",
+      "version": "15.5.22",
+      "reason": "@types/react-dom@15.5.22 requires @types/react ^15.0.0"
+    }
+  ],
+  "track": "nextjs",
+  "node": "24.19.0",
+  "pins": {},
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "@sdcorejs/utils": "1.3.2",
+    "lucide-react": "1.96.0",
+    "clsx": "2.1.1",
+    "tailwind-merge": "3.7.3"
+  },
+  "devDependencies": {
+    "@next/eslint-plugin-next": "16.5.3",
+    "@typescript-eslint/parser": "8.77.0",
+    "typescript": "6.0.3",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "tailwindcss": "4.3.5",
+    "@tailwindcss/postcss": "4.3.5",
+    "prettier": "3.10.3",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "eslint": "10.17.0"
+  }
+}

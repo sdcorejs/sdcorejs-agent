@@ -1,0 +1,1 @@
+{"device":"desktop","width":1280,"height":720,"browser":"161.0.8219.4","dom":"- main:\n  - heading \"catalog\" [level=1]\n  - link \"Home\":\n    - /url: /\n- alert","focus":"A","path":"/catalog","errors":[]}
