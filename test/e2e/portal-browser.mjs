@@ -80,12 +80,23 @@ try {
       await row('P-02');
       await capture('05-filter');
       const sort = role('button', 'Code');
+      const header = page.getByRole('columnheader', { name: 'Code', exact: true });
+      const sorted = async direction => {
+        // The first item is unchanged when switching from unsorted to ascending.
+        // Wait for the rendered header, resolving the role again after each paint.
+        const deadline = Date.now() + 12000;
+        while (await header.getAttribute('aria-sort') !== direction && Date.now() < deadline) {
+          await page.evaluate(() => new Promise(done => requestAnimationFrame(() => done())));
+        }
+        assert.equal(await header.getAttribute('aria-sort'), direction);
+      };
       await enter(sort);
       await row('P-02');
-      assert.equal(await page.getByRole('columnheader', { name: 'Code' }).getAttribute('aria-sort'), 'ascending');
+      await sorted('ascending');
       await capture('06-ascending');
       await enter(sort);
       await row('P-48');
+      await sorted('descending');
       await capture('07-descending');
       await enter(next);
       await row('P-28');
@@ -96,6 +107,7 @@ try {
       await page.goBack();
       await row('P-28');
       assert.equal(await search.inputValue(), 'Cedar');
+      await sorted('descending');
       await page.waitForFunction(() => document.activeElement.textContent.trim() === 'P-28');
       await capture('10-back');
       assert.deepEqual(errors, []);
