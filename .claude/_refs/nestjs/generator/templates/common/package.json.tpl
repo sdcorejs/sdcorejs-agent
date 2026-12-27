@@ -11,6 +11,9 @@
     "test:profile": "{{#SIMPLE}}node -e \"process.exit(0)\"{{/SIMPLE}}{{#ENTERPRISE}}npm run build && node --test dist/test/tenant-isolation.spec.js dist/test/workflow-concurrency.spec.js dist/test/bulk-import.spec.js dist/test/export-scope.spec.js{{/ENTERPRISE}}",
     "test": "npm run test:unit && npm run test:integration && npm run test:e2e && npm run test:profile"
   },
-  "dependencies": {{DEPENDENCIES}},
+  "dependencies": {
+    "jose": "{{JOSE_VERSION}}",
+    {{OTHER_DEPENDENCIES}}
+  },
   "devDependencies": {{DEV_DEPENDENCIES}}
 }

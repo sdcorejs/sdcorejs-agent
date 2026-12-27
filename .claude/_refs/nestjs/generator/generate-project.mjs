@@ -43,11 +43,15 @@ export async function generateProject(rawOptions) {
   const selection = rawOptions.golden
     ? JSON.parse(await readFile(new URL('./golden.json', import.meta.url), 'utf8'))
     : await resolveStack('nestjs', { target: output, pins: rawOptions.pins });
+  const { jose, ...runtime } = selection.dependencies;
+  if (!jose) throw Error('Missing required OIDC verifier dependency');
   await prepareOutput(output);
 
   const values = {
     NODE_ENGINE: selection.engine,
-    DEPENDENCIES: JSON.stringify(selection.dependencies, null, 2).replaceAll('\n', '\n  '),
+    JOSE_VERSION: jose,
+    OTHER_DEPENDENCIES: Object.entries(runtime).map(([name, version]) =>
+      JSON.stringify(name) + ': ' + JSON.stringify(version)).join(',\n    '),
     DEV_DEPENDENCIES: JSON.stringify(selection.devDependencies, null, 2).replaceAll('\n', '\n  '),
     PROFILE: resolvedProfile.name,
     PACKAGE_NAME: `sdcorejs-golden-${resolvedProfile.name}`,
