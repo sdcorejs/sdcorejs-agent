@@ -39,13 +39,13 @@ jobs:
         if: matrix.profile == 'simple' || matrix.profile == 'enterprise'
         run: npm --prefix "$GITHUB_WORKSPACE/upstream/validation/nestjs-consumer" ci --ignore-scripts --include=optional
       - name: Prepare Chromium
-        if: matrix.profile == 'angular'
+        if: matrix.profile == 'angular' || matrix.profile == 'nextjs'
         run: |
           npm install --prefix "$RUNNER_TEMP/browser" playwright@1.66.1 --ignore-scripts
           "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install --with-deps chromium --only-shell
           echo "SDCOREJS_PLAYWRIGHT_MODULE=$RUNNER_TEMP/browser/node_modules/playwright/index.mjs" >> "$GITHUB_ENV"
       - name: Test identity, stable selection and source mutations
-        run: node --test test/e2e/project-identity.test.mjs test/e2e/greenfield-resolution.test.mjs test/e2e/nestjs-source-contract.test.mjs
+        run: node --test test/e2e/project-identity.test.mjs test/e2e/greenfield-resolution.test.mjs test/e2e/nestjs-source-contract.test.mjs test/e2e/blueprint-adoption.test.mjs
       - name: Generate and check a new workspace
         run: |
           test "$(git -C upstream rev-parse HEAD)" = "$BP_REVISION"

@@ -1,4 +1,6 @@
-import { resolve } from 'node:path';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { reviewBlueprint } from '../../../shared/blueprint-adoption.mjs';
+import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { resolveStack, writeFiles, writeSelection } from '../../../shared/greenfield.mjs';
 
@@ -12,7 +14,7 @@ export async function initSite({ output, pins = {} }) {
       dependencies: selection.dependencies, devDependencies: selection.devDependencies,
     },
     'tsconfig.json': { compilerOptions: {
-      target: 'ES2022', lib: ['dom', 'dom.iterable', 'esnext'], strict: true, noEmit: true,
+      allowJs: true, target: 'ES2022', lib: ['dom', 'dom.iterable', 'esnext'], strict: true, noEmit: true,
       skipLibCheck: true, esModuleInterop: true, module: 'esnext', moduleResolution: 'bundler',
       resolveJsonModule: true, isolatedModules: true, jsx: 'react-jsx', incremental: true,
       plugins: [{ name: 'next' }], paths: { '@/*': ['./src/*'] },
@@ -50,4 +52,17 @@ if (import.meta.main) {
   const { values } = parseArgs({ options: { output: { type: 'string' }, pins: { type: 'string' } } });
   const selection = await initSite({ output: values.output, pins: JSON.parse(values.pins ?? '{}') });
   console.log(JSON.stringify(selection.versions));
+}
+
+/** A verified rule is still not permission to write. Require one exact path. */
+export function generateApprovedPage(options, { writePath } = {}) {
+  const review = reviewBlueprint(options);
+  if (!review.blocking || review.conflict || review.rule?.check.kind !== 'next-page' || review.rule.target !== writePath) {
+    throw Error('Missing scoped generation authority or existing route conflict');
+  }
+  const file = resolve(options.root, writePath);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, 'import Link from "next/link";\n\nexport default function Page() {\n  return <main><h1>' +
+    review.rule.check.segment + '</h1><Link href="/">Home</Link></main>;\n}\n', { flag: 'wx' });
+  return { path: writePath, decision: review.rule.id, source: review.binding.source };
 }

@@ -49,6 +49,11 @@ npm run lint
 It renders TypeScript, Tailwind, App Router under `src/app`, the `@/*` alias
 and the Next ESLint plugin with Core Web Vitals. Preserve existing routers.
 
+After initialization, pass the selected manifest and app to Explore under
+[project decisions](../../../shared/project-blueprint.md). Generate approved
+route entries with the renderer only within the authorized path. Recheck each
+decision through read-only Review after writing.
+
 ### 2. Install approved feature dependencies
 
 Then add dependencies only for approved features:

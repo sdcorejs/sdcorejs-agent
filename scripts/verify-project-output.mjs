@@ -55,6 +55,10 @@ for (const file of ['package.json', 'package-lock.json', 'selection.json']) {
   save(file, data);
 }
 run('ci', [npm, 'ci']);
+if (profile === 'nextjs') {
+  run('adoption', [join(base, 'scripts/verify-blueprint-adoption.mjs'), app, resolve(checkout), evidence]);
+  run('brownfield', [join(base, 'scripts/verify-existing-scope.mjs'), resolve(checkout), evidence]);
+}
 run('build', [npm, 'run', 'build']);
 if (nest) {
   run('tests', ['--test', '--test-concurrency=2', 'dist/test/**/*.spec.js', 'dist/test/**/*.e2e-spec.js']);
@@ -64,4 +68,5 @@ if (nest) {
   run('browser', [join(base, 'test/e2e/portal-browser.mjs'), app, join(evidence, 'ui')]);
 } else {
   run('lint', [npm, 'run', 'lint']);
+  run('browser', [join(base, 'test/e2e/site-browser.mjs'), app, join(evidence, 'ui')]);
 }
