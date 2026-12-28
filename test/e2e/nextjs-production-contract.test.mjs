@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import ts from 'typescript';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -189,6 +190,88 @@ test('contact recipe and golden use the same proxy identity contract', async (t)
     assert.match(source, /clientIp\(\w+\.headers, process\.env\.CONTACT_TRUSTED_PROXY\)/u);
   }
   assert.match(recipe, /rateLimit\(`contact:\$\{ip\}`/u);
+});
+
+test('contact verification isolates delivery and keeps credentials out of starter files', async () => {
+  const recipe = name => readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code', name), 'utf8');
+  const starter = await recipe('init-site.md');
+  const contact = await recipe('contact-form.md');
+  const adapter = await recipe('contact-email.md');
+  assert.match(contact, /\]\(contact-email\.md\)/u);
+  assert.match(starter, /^RESEND_API_KEY=$/mu);
+  assert.match(starter, /^REVALIDATE_SECRET=$/mu);
+  assert.doesNotMatch(starter + contact + adapter, /(?:fill|copy|write).*\.env\.local|\.env\.local.*real values/iu);
+  const checks = contact.split('### Step 7')[1].split('\n## ')[0];
+  assert.match(checks, /capture transport/iu);
+  assert.match(checks, /explicit approval/iu);
+  assert.match(checks, /429[\s\S]*Retry-After/u);
+  assert.match(checks, /400[\s\S]*honeypot[\s\S]*no email/iu);
+  assert.doesNotMatch(contact + adapter, /console\.(?:warn|error)\(.*,\s*err\b/u);
+});
+
+function loadRecipeModule(source, marker, modules, env = {}) {
+  const blocks = [...source.matchAll(/```typescript\r?\n([\s\S]*?)\r?\n```/gu)];
+  const snippet = blocks.find(([, code]) => code.includes(marker))?.[1];
+  assert.ok(snippet, marker);
+  const { outputText } = ts.transpileModule(snippet, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
+  });
+  const api = {};
+  Function('exports', 'require', 'process', outputText)(api, name => {
+    assert.ok(modules.has(name), name);
+    return modules.get(name);
+  }, { env });
+  return api;
+}
+
+test('contact route counts honeypot posts but never sends them to the provider', async () => {
+  const source = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/contact-form.md'), 'utf8');
+  let attempts = 0;
+  const sent = [];
+  const contactSchema = {
+    safeParse: data => data.website === ''
+      ? { success: true, data }
+      : { success: false, error: { flatten: () => ({ fieldErrors: { website: ['invalid'] } }) } },
+  };
+  const { POST } = loadRecipeModule(source, 'export async function POST(', new Map([
+    ['next/server', { NextResponse: Response }],
+    ['@/lib/contact-client-ip.mjs', { clientIp: () => 'unknown' }],
+    ['@/lib/rate-limit', { rateLimit: () => ({ allowed: ++attempts <= 3, remainingMs: 1000 }) }],
+    ['@/lib/contact-schema', { contactSchema }],
+    ['@/lib/email', { sendContactEmail: async payload => sent.push(payload) }],
+  ]));
+  const submit = website => POST(new Request('https://example.org/api/contact', {
+    method: 'POST', body: JSON.stringify({ website }),
+  }));
+  const ignored = await submit('filled');
+  assert.equal(ignored.status, 200);
+  assert.deepEqual(await ignored.json(), { ok: true });
+  assert.equal((await submit(123)).status, 400);
+  assert.deepEqual(sent, []);
+  assert.equal((await submit('')).status, 200);
+  assert.equal((await submit('filled')).status, 429);
+  assert.deepEqual(sent, [{ website: '' }]);
+});
+
+test('SEO metadata and sitemap use the same localized URLs for root and nested routes', async () => {
+  const source = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/seo.md'), 'utf8');
+  const env = { NEXT_PUBLIC_SITE_URL: 'https://example.com/' };
+  const company = { name: 'Example', tagline: 'Test site' };
+  const modules = new Map([['./company', { company }], ['@/config/company', { company }]]);
+  const load = marker => loadRecipeModule(source, marker, modules, env);
+  modules.set('@/config/seo', load('export function absoluteUrl('));
+  const { buildMetadata } = load('export function buildMetadata(');
+  const sitemap = load('export default function sitemap(').default();
+  for (const route of ['/', '/san-pham']) {
+    const { languages } = buildMetadata({ path: route }).alternates;
+    for (const [locale, language] of [['vi', 'vi-VN'], ['en', 'en-US']]) {
+      const url = 'https://example.com/' + locale + (route === '/' ? '' : route);
+      assert.equal(languages[language], url);
+      const entry = sitemap.find(item => item.url === url);
+      assert.equal(entry?.alternates.languages[locale], url);
+    }
+  }
+  assert.deepEqual(buildMetadata({ path: 'san-pham' }).alternates, buildMetadata({ path: '/san-pham' }).alternates);
 });
 
 test('Next 16 route recipes await dynamic params before reading locale or slug', async () => {

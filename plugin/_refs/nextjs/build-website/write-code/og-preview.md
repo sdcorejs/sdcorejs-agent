@@ -55,6 +55,7 @@ export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
 export default async function OpengraphImage() {
+  const gradient = ['135deg', theme.brand.primary, theme.brand.primaryDark].join(', ');
   return new ImageResponse(
     (
       <div
@@ -65,7 +66,7 @@ export default async function OpengraphImage() {
           flexDirection: 'column',
           justifyContent: 'space-between',
           padding: 80,
-          background: `linear-gradient(135deg, ${theme.brand.primary} 0%, ${theme.brand.primaryDark} 100%)`,
+          background: 'linear-gradient(' + gradient + ')',
           color: 'white',
           fontFamily: 'Be Vietnam Pro, sans-serif',
         }}
@@ -156,7 +157,12 @@ If override needed:
 
 `seo.md`'s `buildMetadata` already sets `twitter.card: 'summary_large_image'` and `twitter.images: [ogImage]`.
 
-### Step 5 — VERIFY (this is the critical step)
+### Step 5 — Verify the preview
+
+Check the metadata and image response locally first. Only submit approved
+public URLs externally. Sharing a URL, sending a message or refreshing an
+external cache requires explicit approval for the action and destination.
+Record any platform checks that could not run.
 
 OG images frequently fail in production due to absolute-URL mistakes, cache lag, or platform-specific quirks. Always verify on each target platform after deploy.
 

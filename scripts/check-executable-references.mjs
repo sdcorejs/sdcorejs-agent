@@ -34,6 +34,7 @@ export const CANONICAL_EXECUTABLE_REFERENCE_FILES = Object.freeze([
 export const CANONICAL_NEXTJS_EXECUTABLE_REFERENCE_FILES = Object.freeze([
   '_refs/nextjs/build-website/audit-existing-site.md',
   '_refs/nextjs/build-website/content-quality-refs.md',
+  '_refs/nextjs/build-website/write-code/contact-email.md',
   '_refs/nextjs/build-website/write-code/contact-form.md',
   '_refs/nextjs/build-website/write-code/i18n.md',
   '_refs/nextjs/build-website/write-code/seo.md',

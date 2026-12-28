@@ -38,7 +38,7 @@ import { company } from './company';
 
 export const seo = {
   defaultTitle: company.name,
-  titleTemplate: `%s | ${company.name}`,
+  titleTemplate: '%s | ' + company.name,
   defaultDescription: company.tagline,
   defaultKeywords: ['<localized text>', '<localized text>', '<localized text>', /* industry-specific */],
   twitterHandle: '', // @company if any
@@ -47,8 +47,13 @@ export const seo = {
 
 export function absoluteUrl(path: string = ''): string {
   const base = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
-  const suffix = path ? (path.startsWith('/') ? path : `/${path}`) : '';
-  return `${base.replace(/\/+$/u, '')}${suffix}`;
+  const suffix = path && !path.startsWith('/') ? '/' + path : path;
+  return base.replace(/\/+$/u, '') + suffix;
+}
+
+export function localizedUrl(locale: string, path: string): string {
+  const route = path.replace(/^\/+/, '');
+  return absoluteUrl('/' + locale + (route ? '/' + route : ''));
 }
 ```
 
@@ -56,7 +61,7 @@ export function absoluteUrl(path: string = ''): string {
 
 ```typescript
 import { Metadata } from 'next';
-import { seo, absoluteUrl } from '@/config/seo';
+import { seo, absoluteUrl, localizedUrl } from '@/config/seo';
 import { company } from '@/config/company';
 
 interface PageMetaInput {
@@ -94,8 +99,8 @@ export function buildMetadata(input: PageMetaInput = {}): Metadata {
     alternates: {
       canonical: url,
       languages: {
-        'vi-VN': absoluteUrl(`/vi${path === '/' ? '' : path}`),
-        'en-US': absoluteUrl(`/en${path === '/' ? '' : path}`),
+        'vi-VN': localizedUrl('vi', path),
+        'en-US': localizedUrl('en', path),
       },
     },
     openGraph: {
@@ -201,7 +206,10 @@ export function productJsonLd(p: { name: string; description: string; image: str
 }
 ```
 
-Serialize structured data before embedding it. Escape every less-than sign so a field cannot close the script element, even when the value comes from an editorial feed.
+In a Next.js 16 server component, pass the serialized JSON as the script's
+single text child (React 19). Escape every less-than sign so a field cannot
+close the script element, even when the value comes from an editorial feed.
+Verify that the rendered script parses as JSON and preserves both records.
 ```typescript
 // src/app/[locale]/page.tsx
 import { organizationJsonLd, localBusinessJsonLd } from '@/lib/structured-data';
@@ -210,10 +218,7 @@ export default async function HomePage() {
   const jsonLd = JSON.stringify([organizationJsonLd(), localBusinessJsonLd()]).replace(/</g, '\\u003c');
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd }}
-      />
+      <script type="application/ld+json">{jsonLd}</script>
       <main>{/* page sections */}</main>
     </>
   );
@@ -224,7 +229,7 @@ export default async function HomePage() {
 
 ```typescript
 import { MetadataRoute } from 'next';
-import { absoluteUrl } from '@/config/seo';
+import { localizedUrl } from '@/config/seo';
 
 // Static route registry. Extend per page added.
 const STATIC_ROUTES = [
@@ -240,13 +245,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   return STATIC_ROUTES.flatMap(({ path, priority, changeFrequency }) =>
     LOCALES.map((locale) => ({
-      url: absoluteUrl(`/${locale}${path === '/' ? '' : path}`),
+      url: localizedUrl(locale, path),
       lastModified: now,
       changeFrequency,
       priority,
       alternates: {
         languages: Object.fromEntries(
-          LOCALES.map((l) => [l, absoluteUrl(`/${l}${path === '/' ? '' : path}`)]),
+          LOCALES.map((l) => [l, localizedUrl(l, path)]),
         ),
       },
     })),
@@ -341,7 +346,7 @@ npm run build
 # - View source → <meta property="og:image"> with absolute URL
 ```
 
-Validate JSON-LD: paste the page's view-source into [Google Rich Results Test](https://search.google.com/test/rich-results). All declared schemas should validate without errors.
+Parse JSON-LD locally first. Only submit an approved public URL to [Google Rich Results Test](https://search.google.com/test/rich-results) with permission. Keep private page source local. All declared schemas should validate without errors.
 
 ## Rules
 
@@ -358,7 +363,7 @@ Validate JSON-LD: paste the page's view-source into [Google Rich Results Test](h
 - Hardcode the production URL — read from `NEXT_PUBLIC_SITE_URL`
 - Skip favicon variants (Google Search shows favicons in results; missing = worse CTR)
 - Use `noindex` by default — opt-in only for thank-you pages, admin, draft routes
-- Render JSON-LD with user-controlled content (XSS risk via `dangerouslySetInnerHTML`); only render server-built data
+- Inject raw HTML or user-controlled JSON-LD. Render only validated, server-built data as escaped JSON text to prevent script injection.
 - Repeat the same title on every page (Google penalty)
 - Ship without a sitemap or with a stale one
 

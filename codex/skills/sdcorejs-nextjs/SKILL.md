@@ -28,9 +28,9 @@ metadata:
 For a hydration mismatch, compare server markup and the initial client render before changing the boundary. If a menu API is missing, verify the installed exports and inspect a peer before choosing a fallback. Avoid a second state machine.
 
 
-For unresolved visual decisions, apply `../_refs/adlc/visual-offer-policy.md`;
-forward `requirement_context.visual_companion` through `context.pass`
-(portable `state_delta.visual_companion`) to the owning workflow.
+For unresolved visual decisions, apply `../_refs/adlc/visual-offer-policy.md`.
+Use the context.pass action to forward `requirement_context.visual_companion`
+to the owning workflow. The portable field is `state_delta.visual_companion`.
 
 Read `../_refs/shared/session-authority.md` before classification or any approval/finish
 transition. Reuse scoped session authority; preserve unresolved risk decisions.
@@ -88,7 +88,7 @@ an unresolved owner or unapproved feature. A module/site artifact never falls
 back to the portal repository; portal ownership exists only for explicit
 portal-composition scope.
 
-Before writing any helper, formatter, validator, mapper, paging/filter helper, random-id helper, query-param helper, upload/download helper, clipboard/browser helper, API-route utility, hook utility, or `src/lib/utils.ts` addition, read `../_refs/shared/sdcorejs-utils.md` and reuse `@sdcorejs/utils` when it covers the behavior. Keep `next-intl` only when `i18n` is approved; use `@sdcorejs/utils` for shared pure helper behavior. The package must be a direct target-project dependency before generated code imports it.
+Before adding a helper to the target project, read `../_refs/shared/sdcorejs-utils.md` and reuse `@sdcorejs/utils` when it covers the behavior. This includes formatters, validators, mappers, paging, filters, random IDs, query parameters, uploads, downloads, clipboard and browser helpers, API routes, hooks and shared utilities. Keep `next-intl` only when `i18n` is approved. Use `@sdcorejs/utils` for shared pure helper behavior. The package must be a direct target-project dependency before generated code imports it.
 
 Run `node ../_refs/harness/check.mjs nextjs-execution --input site-execution.json` with the current workflow input. Use `nextjs-execution --help` on the same CLI for its JSON shape.
 
@@ -233,9 +233,9 @@ its separate action authority; backlog reconciliation requires owner authority.
 ## Rules
 
 ### MUST DO
-- Create visible runtime progress from the START of generation through
-  `progress.create`, with one item per planned unit and the finishing steps (tests, optional behavior-preserving simplification, review, code-documentation, technical-doc, user-guide).
-  Keep one item `in_progress`, call `progress.update` after each unit, and never
+- Create visible runtime progress at the start of generation with the
+  progress.create action. Include one item per planned unit and the finishing steps (tests, optional behavior-preserving simplification, review, code-documentation, technical-doc, user-guide).
+  Keep one item `in_progress`, call progress.update after each unit, and never
   mirror live progress to a repository file.
 - Present the **MANDATORY FINISH GATE** ([`../_refs/shared/finish-gate.md`](references/shared/finish-gate.md)) after EVERY code-gen — standalone trigger or full ADLC flow. It surfaces tests / user-guide / technical-doc / behavior-preserving simplification / review so the user always knows these exist. NEVER silently end after generating code, and NEVER skip the gate because the request was a one-liner.
 - Read the approved plan BEFORE dispatching — never invent scope
@@ -281,8 +281,8 @@ its separate action authority; backlog reconciliation requires owner authority.
 - Skip meaningful verification for changed logic or silently replace the agreed TDD/post-hoc strategy
 - Recreate helper behavior already covered by `@sdcorejs/utils`, deep-import from `@sdcorejs/utils/dist/*`, or import `BrowserUtilities` from server components, route handlers, metadata, sitemap, or other server-only code
 - Add UI-only fields to server DTOs or upstream payload types unless the mapper explicitly derives and guarantees them.
-- Force a meaningful one-off interactive block inline into a monolithic
-  `page.tsx`, promote it globally merely because it was extracted, or split
+- Force a meaningful one-off interactive block into a monolithic page
+  component, promote it globally merely because it was extracted, or split
   trivial static markup only to reduce line count.
 
 ## Anti-patterns

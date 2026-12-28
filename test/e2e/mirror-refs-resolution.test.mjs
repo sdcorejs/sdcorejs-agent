@@ -385,5 +385,6 @@ test('the structured data example escapes markup before rendering JSON-LD', () =
   const body = JSON.stringify([{ name: payload }, {}]).replace(/</g, '\\u003c');
   assert.equal(body.includes('<'), false);
   assert.equal(JSON.parse(body)[0].name, payload);
-  assert.match(source, /dangerouslySetInnerHTML=\{\{ __html: jsonLd \}\}/u);
+  assert.match(source, /<script type="application\/ld\+json">\{jsonLd\}<\/script>/u);
+  assert.doesNotMatch(source, /dangerouslySetInnerHTML/u);
 });

@@ -190,15 +190,16 @@ Every page must satisfy this checklist before launch. `sdcorejs-ship (verify-bef
 - **Title**: 50-60 characters. Primary keyword in first half. Brand name at end after `|`.
 - **Description**: 150-160 characters. Includes primary keyword + a call-to-action verb. Different per page.
 
-Extend `buildMetadata` in `src/lib/seo.ts` to warn at build time:
+During development, check lengths in `buildMetadata` in `src/lib/seo.ts`.
+Report the field and character count without logging the page copy.
 
 ```typescript
-// In buildMetadata, after computing fullTitle / description:
+// After computing fullTitle and description
 if (process.env.NODE_ENV === 'development') {
-  if (fullTitle.length > 60) console.warn(`[SEO] Title too long (${fullTitle.length} chars): "${fullTitle}"`);
-  if (fullTitle.length < 30) console.warn(`[SEO] Title too short (${fullTitle.length} chars): "${fullTitle}"`);
-  if (description && description.length > 160) console.warn(`[SEO] Description too long (${description.length} chars)`);
-  if (description && description.length < 120) console.warn(`[SEO] Description too short (${description.length} chars)`);
+  if (fullTitle.length > 60) console.warn('[SEO] Title too long', fullTitle.length);
+  if (fullTitle.length < 30) console.warn('[SEO] Title too short', fullTitle.length);
+  if (description && description.length > 160) console.warn('[SEO] Description too long', description.length);
+  if (description && description.length < 120) console.warn('[SEO] Description too short', description.length);
 }
 ```
 
