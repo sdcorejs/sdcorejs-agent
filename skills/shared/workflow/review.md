@@ -24,12 +24,12 @@ Check valid inputs first, even for excerpts.
   valid unless a larger workload is required. An independent aggregate
   count needs no traversal. Stale page totals concern the paged source only.
   Respect previews, navigable pages and proven domain bounds.
-  Require cursor or malformed-input handling only under an applicable contract.
-- **Protected writes.** UI visibility cannot prove server enforcement.
-  Even a denial can hide a write. Always report all three checks below for
-  each unverified permission, including access-only reviews. A denied
-  cashier's refund must leave the balance unchanged on re-read. An
-  authorized refund must change it exactly once.
+  Require cursor or invalid-input handling only if a caller or requirement
+  establishes that contract.
+- **Protected writes.** Permission metadata can prove a mismatch.
+  Without a renderer or handler, visibility and server behavior remain
+  unverified. Even a denial can hide a write. Give all three checks below
+  per unverified write, including access-only reviews.
 
 **Supplied evidence only.** For excerpt-only requests, review the supplied facts
 directly. No workspace searches, peers, commands or shared guides.
