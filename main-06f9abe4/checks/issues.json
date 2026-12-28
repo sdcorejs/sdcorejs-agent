@@ -1,0 +1,146 @@
+[
+  {
+    "number": 147,
+    "state": "closed",
+    "reason": "completed",
+    "checkedChecklistRows": 6,
+    "openChecklistRows": 0,
+    "evidence": "https://github.com/sdcorejs/sdcorejs-agent/issues/147#issuecomment-8143930223",
+    "updated": "2026-12-28T10:22:15Z"
+  },
+  {
+    "number": 148,
+    "state": "closed",
+    "reason": "completed",
+    "checkedChecklistRows": 5,
+    "openChecklistRows": 0,
+    "evidence": "https://github.com/sdcorejs/sdcorejs-agent/issues/148#issuecomment-8143931533",
+    "updated": "2026-12-28T10:22:21Z"
+  },
+  {
+    "number": 149,
+    "state": "closed",
+    "reason": "completed",
+    "checkedChecklistRows": 4,
+    "openChecklistRows": 0,
+    "evidence": "https://github.com/sdcorejs/sdcorejs-agent/issues/149#issuecomment-8143932750",
+    "updated": "2026-12-28T10:22:26Z"
+  },
+  {
+    "number": 150,
+    "state": "closed",
+    "reason": "completed",
+    "checkedChecklistRows": 4,
+    "openChecklistRows": 0,
+    "evidence": "https://github.com/sdcorejs/sdcorejs-agent/issues/150#issuecomment-8143933892",
+    "updated": "2026-12-28T10:22:31Z"
+  },
+  {
+    "number": 151,
+    "state": "closed",
+    "reason": "completed",
+    "checkedChecklistRows": 3,
+    "openChecklistRows": 0,
+    "evidence": "https://github.com/sdcorejs/sdcorejs-agent/issues/151#issuecomment-8143935208",
+    "updated": "2026-12-28T10:22:36Z"
+  },
+  {
+    "number": 152,
+    "state": "closed",
+    "reason": "completed",
+    "checkedChecklistRows": 1,
+    "openChecklistRows": 0,
+    "evidence": "https://github.com/sdcorejs/sdcorejs-agent/issues/152#issuecomment-8143936531",
+    "updated": "2026-12-28T10:22:41Z"
+  },
+  {
+    "number": 153,
+    "state": "closed",
+    "reason": "completed",
+    "checkedChecklistRows": 8,
+    "openChecklistRows": 0,
+    "evidence": "https://github.com/sdcorejs/sdcorejs-agent/issues/153#issuecomment-8143937734",
+    "updated": "2026-12-28T10:23:31Z"
+  },
+  {
+    "number": 157,
+    "state": "closed",
+    "reason": "completed",
+    "checkedChecklistRows": 10,
+    "openChecklistRows": 0,
+    "evidence": "https://github.com/sdcorejs/sdcorejs-agent/issues/157#issuecomment-8143939032",
+    "updated": "2026-12-28T10:22:46Z"
+  },
+  {
+    "number": 158,
+    "state": "closed",
+    "reason": "completed",
+    "checkedChecklistRows": 6,
+    "openChecklistRows": 0,
+    "evidence": "https://github.com/sdcorejs/sdcorejs-agent/issues/158#issuecomment-8143940372",
+    "updated": "2026-12-28T10:22:51Z"
+  },
+  {
+    "number": 160,
+    "state": "closed",
+    "reason": "completed",
+    "checkedChecklistRows": 4,
+    "openChecklistRows": 0,
+    "evidence": "https://github.com/sdcorejs/sdcorejs-agent/issues/160#issuecomment-8145340729",
+    "updated": "2026-12-28T10:22:57Z"
+  },
+  {
+    "number": 161,
+    "state": "closed",
+    "reason": "completed",
+    "checkedChecklistRows": 4,
+    "openChecklistRows": 0,
+    "evidence": "https://github.com/sdcorejs/sdcorejs-agent/issues/161#issuecomment-8145342257",
+    "updated": "2026-12-28T10:23:03Z"
+  },
+  {
+    "number": 162,
+    "state": "closed",
+    "reason": "completed",
+    "checkedChecklistRows": 4,
+    "openChecklistRows": 0,
+    "evidence": "https://github.com/sdcorejs/sdcorejs-agent/issues/162#issuecomment-8145344308",
+    "updated": "2026-12-28T10:23:08Z"
+  },
+  {
+    "number": 163,
+    "state": "open",
+    "reason": null,
+    "checkedChecklistRows": 4,
+    "openChecklistRows": 1,
+    "evidence": "https://github.com/sdcorejs/sdcorejs-agent/issues/163#issuecomment-8145345652",
+    "updated": "2026-12-28T09:12:21Z"
+  },
+  {
+    "number": 166,
+    "state": "closed",
+    "reason": "completed",
+    "checkedChecklistRows": 5,
+    "openChecklistRows": 0,
+    "evidence": "https://github.com/sdcorejs/sdcorejs-agent/issues/166#issuecomment-8145953796",
+    "updated": "2026-12-28T10:23:13Z"
+  },
+  {
+    "number": 167,
+    "state": "closed",
+    "reason": "completed",
+    "checkedChecklistRows": 6,
+    "openChecklistRows": 0,
+    "evidence": "https://github.com/sdcorejs/sdcorejs-agent/issues/167#issuecomment-8145955103",
+    "updated": "2026-12-28T10:23:20Z"
+  },
+  {
+    "number": 168,
+    "state": "closed",
+    "reason": "completed",
+    "checkedChecklistRows": 5,
+    "openChecklistRows": 0,
+    "evidence": "https://github.com/sdcorejs/sdcorejs-agent/issues/168#issuecomment-8145956554",
+    "updated": "2026-12-28T10:23:24Z"
+  }
+]

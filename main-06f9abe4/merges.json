@@ -1,0 +1,72 @@
+{
+  "mainBefore": "ca14eb295e06204fb65e3230a43bec90c55124b3",
+  "mainAfter": "06f9abe4de0fad62ef29d89dc5058a2dee65574e",
+  "finalTree": "ff87d74283538ae8cd90483a15ba7cfa84b4cd33",
+  "pullRequests": [
+    {
+      "number": 94,
+      "pr": "https://github.com/sdcorejs/sdcorejs-agent/pull/94",
+      "previous": "ca14eb295e06204fb65e3230a43bec90c55124b3",
+      "approvedHead": "bb0464fbd4393d33cc6227377be0ac288e39d79b",
+      "mergedHead": "bb0464fbd4393d33cc6227377be0ac288e39d79b",
+      "merge": "09c9c75f20b19fc21debd5ce9703e9e6d12c8f9c",
+      "tree": "a8d4b6ee3d5c12255aa3682c59b9aa60ed56d142",
+      "mergedAt": "2026-12-28T09:51:39Z"
+    },
+    {
+      "number": 95,
+      "pr": "https://github.com/sdcorejs/sdcorejs-agent/pull/95",
+      "previous": "09c9c75f20b19fc21debd5ce9703e9e6d12c8f9c",
+      "approvedHead": "f3bb85c9c42905eca78f3c5f4846bc0ab04eab51",
+      "mergedHead": "f3bb85c9c42905eca78f3c5f4846bc0ab04eab51",
+      "merge": "9f3c2ba8a4b8e636875c5d8cf3c62b104fa59811",
+      "tree": "19dbd074405fd80be42c1d486529fdcf70afdf8d",
+      "mergedAt": "2026-12-28T09:52:12Z"
+    },
+    {
+      "number": 77,
+      "pr": "https://github.com/sdcorejs/sdcorejs-agent/pull/77",
+      "previous": "9f3c2ba8a4b8e636875c5d8cf3c62b104fa59811",
+      "approvedHead": "2318313b0b009e000ead182f9982dc7f4b99a892",
+      "mergedHead": "3137b1c8ab96fa5c486c5104a4a2f467ff156a74",
+      "merge": "6aafd429f0d8e4fdd9107aa23b69dd7e987b73f1",
+      "tree": "20e67ea1cd79eea55a6a6dd96d185b3307bfc187",
+      "mergedAt": "2026-12-28T10:11:35Z"
+    },
+    {
+      "number": 91,
+      "pr": "https://github.com/sdcorejs/sdcorejs-agent/pull/91",
+      "previous": "6aafd429f0d8e4fdd9107aa23b69dd7e987b73f1",
+      "approvedHead": "14edee5e37ec1ebeb3e7625e18e79573fc6ac243",
+      "mergedHead": "14edee5e37ec1ebeb3e7625e18e79573fc6ac243",
+      "merge": "c76d7ae1eedfb45309ebe75e6f255c1163e9da34",
+      "tree": "4a05dfcd0cf11f11e2e1cf4428a3a5b9b16e5337",
+      "mergedAt": "2026-12-28T10:11:54Z"
+    },
+    {
+      "number": 165,
+      "pr": "https://github.com/sdcorejs/sdcorejs-agent/pull/165",
+      "previous": "c76d7ae1eedfb45309ebe75e6f255c1163e9da34",
+      "approvedHead": "305cd5295c834397c012d35ebaaeb8681075b4ac",
+      "mergedHead": "305cd5295c834397c012d35ebaaeb8681075b4ac",
+      "merge": "706342bbc73d5f39a5f3f28c69b189b64479907f",
+      "tree": "6545e503a65fee61454acf853f8b862d0d648e52",
+      "mergedAt": "2026-12-28T10:12:14Z"
+    },
+    {
+      "number": 169,
+      "pr": "https://github.com/sdcorejs/sdcorejs-agent/pull/169",
+      "previous": "706342bbc73d5f39a5f3f28c69b189b64479907f",
+      "approvedHead": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+      "mergedHead": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+      "merge": "06f9abe4de0fad62ef29d89dc5058a2dee65574e",
+      "tree": "ff87d74283538ae8cd90483a15ba7cfa84b4cd33",
+      "mergedAt": "2026-12-28T10:12:39Z"
+    }
+  ],
+  "reviewedCommits": 51,
+  "unchangedNonMergeCommits": 43,
+  "newMergeCommits": 7,
+  "otherNewCommits": 0,
+  "fileDifferencesFromReviewedTree": 0
+}

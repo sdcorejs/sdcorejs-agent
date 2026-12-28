@@ -1,0 +1,440 @@
+[
+  {
+    "run": 52273404789,
+    "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52273404789",
+    "jobs": [
+      {
+        "id": 161655683202,
+        "name": "Site Build and Audit",
+        "conclusion": "success",
+        "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52273404789/job/161655683202",
+        "groups": []
+      },
+      {
+        "id": 161655683584,
+        "name": "Release preview (windows-latest, Node 26.13.0)",
+        "conclusion": "success",
+        "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52273404789/job/161655683584",
+        "groups": [
+          {
+            "tests": 24,
+            "pass": 23,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 1,
+            "todo": 0
+          },
+          {
+            "tests": 12,
+            "pass": 12,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "tests": 61,
+            "pass": 61,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        ]
+      },
+      {
+        "id": 161655683633,
+        "name": "UI self-review in Chromium",
+        "conclusion": "success",
+        "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52273404789/job/161655683633",
+        "groups": [
+          {
+            "tests": 19,
+            "pass": 19,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "tests": 10,
+            "pass": 10,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "tests": 7,
+            "pass": 7,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "tests": 2,
+            "pass": 2,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "tests": 18,
+            "pass": 18,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        ]
+      },
+      {
+        "id": 161655683650,
+        "name": "Visual Companion (Node 18.20.8)",
+        "conclusion": "success",
+        "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52273404789/job/161655683650",
+        "groups": [
+          {
+            "tests": 25,
+            "pass": 25,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        ]
+      },
+      {
+        "id": 161655683656,
+        "name": "PowerShell Skill Check",
+        "conclusion": "success",
+        "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52273404789/job/161655683656",
+        "groups": []
+      },
+      {
+        "id": 161655683700,
+        "name": "Release preview (ubuntu-latest)",
+        "conclusion": "success",
+        "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52273404789/job/161655683700",
+        "groups": [
+          {
+            "tests": 24,
+            "pass": 24,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        ]
+      },
+      {
+        "id": 161655683761,
+        "name": "Release preview (windows-latest)",
+        "conclusion": "success",
+        "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52273404789/job/161655683761",
+        "groups": [
+          {
+            "tests": 24,
+            "pass": 23,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 1,
+            "todo": 0
+          },
+          {
+            "tests": 12,
+            "pass": 12,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "tests": 62,
+            "pass": 62,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "tests": 28,
+            "pass": 28,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "tests": 61,
+            "pass": 61,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        ]
+      },
+      {
+        "id": 161655683773,
+        "name": "Release preview (macos-latest)",
+        "conclusion": "success",
+        "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52273404789/job/161655683773",
+        "groups": [
+          {
+            "tests": 24,
+            "pass": 24,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "tests": 62,
+            "pass": 62,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "tests": 25,
+            "pass": 25,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        ]
+      },
+      {
+        "id": 161655683923,
+        "name": "Skills and E2E",
+        "conclusion": "success",
+        "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52273404789/job/161655683923",
+        "groups": [
+          {
+            "tests": 2162,
+            "pass": 2158,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 4,
+            "todo": 0
+          },
+          {
+            "tests": 245,
+            "pass": 243,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 2,
+            "todo": 0
+          },
+          {
+            "tests": 2,
+            "pass": 2,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "tests": 28,
+            "pass": 28,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "tests": 2,
+            "pass": 2,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "tests": 2,
+            "pass": 2,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": 52273439713,
+    "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52273439713",
+    "jobs": [
+      {
+        "id": 161655806275,
+        "name": "Golden Target App",
+        "conclusion": "success",
+        "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52273439713/job/161655806275",
+        "groups": [
+          {
+            "tests": 8,
+            "pass": 8,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "tests": 2,
+            "pass": 2,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": 52273404837,
+    "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52273404837",
+    "jobs": [
+      {
+        "id": 161655682700,
+        "name": "contracts (angular)",
+        "conclusion": "success",
+        "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52273404837/job/161655682700",
+        "groups": [
+          {
+            "tests": 32,
+            "pass": 32,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        ]
+      },
+      {
+        "id": 161655683055,
+        "name": "contracts (enterprise)",
+        "conclusion": "success",
+        "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52273404837/job/161655683055",
+        "groups": [
+          {
+            "tests": 32,
+            "pass": 32,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "tests": 53,
+            "pass": 53,
+            "fail": 0,
+            "skipped": 0,
+            "cancelled": 0
+          }
+        ]
+      },
+      {
+        "id": 161655683286,
+        "name": "contracts (simple)",
+        "conclusion": "success",
+        "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52273404837/job/161655683286",
+        "groups": [
+          {
+            "tests": 32,
+            "pass": 32,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          {
+            "tests": 44,
+            "pass": 44,
+            "fail": 0,
+            "skipped": 0,
+            "cancelled": 0
+          }
+        ]
+      },
+      {
+        "id": 161655683452,
+        "name": "contracts (nextjs)",
+        "conclusion": "success",
+        "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52273404837/job/161655683452",
+        "groups": [
+          {
+            "tests": 32,
+            "pass": 32,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        ]
+      }
+    ]
+  }
+]

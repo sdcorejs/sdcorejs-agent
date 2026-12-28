@@ -1,0 +1,109 @@
+{
+  "commit": "06f9abe4de0fad62ef29d89dc5058a2dee65574e",
+  "tree": "ff87d74283538ae8cd90483a15ba7cfa84b4cd33",
+  "patchHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "model": "gpt-5.4-2026-03-05",
+  "reasoning": "medium",
+  "runtime": "openai-agents 0.27.0 / openai 3.73.0",
+  "stats": {
+    "primary": {
+      "cached": 112256,
+      "requests": 41,
+      "input_tokens": 175402,
+      "output_tokens": 34901,
+      "total_tokens": 210303,
+      "cases": 31
+    },
+    "variants": {
+      "cached": 95488,
+      "requests": 32,
+      "input_tokens": 154509,
+      "output_tokens": 17180,
+      "total_tokens": 171689,
+      "cases": 20
+    },
+    "projects": {
+      "cached": 47232,
+      "requests": 8,
+      "input_tokens": 61800,
+      "output_tokens": 3494,
+      "total_tokens": 65294,
+      "cases": 4
+    },
+    "repeat1": {
+      "cached": 13696,
+      "requests": 3,
+      "input_tokens": 16486,
+      "output_tokens": 1887,
+      "total_tokens": 18373,
+      "cases": 2
+    },
+    "repeat2": {
+      "cached": 13696,
+      "requests": 3,
+      "input_tokens": 16571,
+      "output_tokens": 1791,
+      "total_tokens": 18362,
+      "cases": 2
+    },
+    "recheck": {
+      "cached": 27648,
+      "requests": 8,
+      "input_tokens": 42777,
+      "output_tokens": 2588,
+      "total_tokens": 45365,
+      "cases": 4
+    },
+    "controls/primary": {
+      "cached": 24064,
+      "requests": 8,
+      "input_tokens": 32670,
+      "output_tokens": 9797,
+      "total_tokens": 42467,
+      "cases": 6
+    },
+    "controls/projects": {
+      "cached": 23552,
+      "requests": 4,
+      "input_tokens": 32791,
+      "output_tokens": 1795,
+      "total_tokens": 34586,
+      "cases": 2
+    }
+  },
+  "total": {
+    "cached": 357632,
+    "requests": 107,
+    "input_tokens": 533006,
+    "output_tokens": 73433,
+    "total_tokens": 606439,
+    "cases": 71
+  },
+  "supplement": {
+    "casesEvaluated": [
+      "RB-004",
+      "RB-008",
+      "RB-015",
+      "TC-166",
+      "TC-167",
+      "TC-168",
+      "TC-ANG"
+    ],
+    "total": {
+      "cached": 72320,
+      "requests": 13,
+      "input_tokens": 92919,
+      "output_tokens": 8338,
+      "total_tokens": 101257,
+      "cases": 7
+    }
+  },
+  "combinedUsage": {
+    "cached": 429952,
+    "requests": 120,
+    "input_tokens": 625925,
+    "output_tokens": 81771,
+    "total_tokens": 707696,
+    "cases": 78
+  }
+}

@@ -151,6 +151,17 @@ b675ae9bcd769067d6d01e5436b4c629c18c810e97576d0bd75cfcb0bb7a47e3  ./follow-up-16
 15de0f60c7e86417bd51bcc502b96afe6098d13ac6830a56fa193f48da74e992  ./follow-up-169/review/live-79faedf3.md
 18931c60d05abf07bd4d5ebe696eb7724be15d000193603b9674d3f70c6a2af8  ./follow-up-169/source/changed-paths.sha256
 3311392ae28eb4bcfaa6c37bd051c557ffc2110b4bcbf20d75329b188bbca6d0  ./follow-up-169/source/plan.md
+fdfb4b82152e12d8ecc1786a24e56ca88357678283e175b2561552bb917ac044  ./main-06f9abe4/README.md
+19689c2b5940e9c96b4edc2cf925f4999751e789d9274d74e4bbbee5001a69b1  ./main-06f9abe4/checks/actions.json
+1a94d4e3bbb9561dffdfdbcfefaabc9dbdaacdc16dcd5f90d79bc1ef1d061948  ./main-06f9abe4/checks/ai.json
+a129f00a429430f03924417af79d7efd01ede8c87921dd2892eefaac244cb47b  ./main-06f9abe4/checks/issues.json
+7ac0f061a1b1202a1401e2cdd787225b18390a782f7becd84d85d63b6abcea7a  ./main-06f9abe4/checks/local-tests.json
+989b1c655531e6008fa8d9499ef0af9f281b9f6f0502961ea07412ef82275763  ./main-06f9abe4/checks/root-audit.json
+989b1c655531e6008fa8d9499ef0af9f281b9f6f0502961ea07412ef82275763  ./main-06f9abe4/checks/root-prod.json
+7555d035af667cb6242cb58fc4b06207c4f694e10348f4048508dac33655ebff  ./main-06f9abe4/checks/site-audit.json
+7555d035af667cb6242cb58fc4b06207c4f694e10348f4048508dac33655ebff  ./main-06f9abe4/checks/site-prod.json
+254adfd73e4226457fe773a4280ce8c77efd308bb1b98a066e5d7f94772b925e  ./main-06f9abe4/main-assessment.md
+d814cf0b1588ed2543a285f0e984060433287b3e77617852d267ff75b8770244  ./main-06f9abe4/merges.json
 f71214b5c87492707973936de9efb4458f59aba53343f4eeeb1fc6aea610c606  ./portal/candidate/package-lock.json
 d14f59cfb00025e3c1804deeab50501cb414fda9c26fe16bdcb9df0085098f78  ./portal/candidate/package.json
 9753fb53aca22df1d51f6c932c269672b59c014ff7cb73cd6607ebcdc06d47f1  ./portal/candidate/receipt.json

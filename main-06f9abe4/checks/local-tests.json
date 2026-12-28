@@ -1,0 +1,103 @@
+{
+  "commit": "06f9abe4de0fad62ef29d89dc5058a2dee65574e",
+  "node": "v24.22.1",
+  "npm": "10.9.2",
+  "platform": "Linux x86_64",
+  "suites": {
+    "design": {
+      "tests": 444,
+      "pass": 444,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "profiles": {
+      "tests": 32,
+      "pass": 32,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "tickets": {
+      "tests": 158,
+      "pass": 158,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "entries": {
+      "tests": 132,
+      "pass": 132,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "release": {
+      "tests": 24,
+      "pass": 24,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "ripgrep": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "preMerge77": {
+    "commit": "3137b1c8ab96fa5c486c5104a4a2f467ff156a74",
+    "tests": 52,
+    "pass": 52,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "mainTotalPass": 791,
+  "mainFail": 0,
+  "mainSkipped": 0,
+  "deterministic": {
+    "scenarios": 10,
+    "status": "PASS",
+    "source_hash": "sha256:c104425d3d808496386e36ed065e9876126b2f13bbc9edd07227707765bc6139",
+    "contract_hash": "sha256:17c476544a42a72d332fc720e605128073f835d402ad553f800f4bc1be2c0785"
+  },
+  "site": {
+    "status": "PASS",
+    "htmlPages": 120,
+    "contentPagesPerLocale": {
+      "vi": 39,
+      "en": 39
+    },
+    "localized404Pages": 2,
+    "legacyAliases": 39,
+    "translatedMarkdownPairs": 12,
+    "localLinksAndAssets": 4602,
+    "searchEntries": 78,
+    "pinnedSourcePaths": 52,
+    "base": "/sdcorejs-agent"
+  },
+  "hygiene": {
+    "textFiles": 4361,
+    "executableReferences": 17,
+    "canonicalSkills": 25,
+    "mirrorParity": true,
+    "nestPack": "passed",
+    "gitRangeScreening": "clear"
+  },
+  "audit": {
+    "root-audit.json": 0,
+    "root-prod.json": 0,
+    "site-audit.json": 0,
+    "site-prod.json": 0
+  }
+}
