@@ -2,12 +2,13 @@ import { readPublishedContract as readFile } from './support/published-contract.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
-import { buildPortableHandoff } from '../../_refs/harness/communication-economy.mjs';
+import { checkBehaviorEvidence } from '../../_refs/adlc/workflow.mjs';
+import { buildPortableHandoff, evaluateImplementationCompletion } from '../../_refs/harness/communication-economy.mjs';
 import { editorSelfReview } from './fixtures/ui-self-review-inputs.mjs';
 import { command, createDraftReplay, expected, files, request } from './fixtures/adlc-draft.mjs';
 import { approveDecisionCoverage } from '../../_refs/shared/decision-coverage.mjs';
@@ -1674,5 +1675,144 @@ test('an exit of zero cannot certify a run with no passes or a reported failure'
     const consistent = passingEvidence();
     Object.assign(consistent.runs[0], changes);
     assert.equal(evaluate({ evidence: consistent }).ready, true);
+  }
+});
+
+test('governed rename verifies persistence by reopening the record after a successful save', t => {
+  const cwd = mkdtempSync(join(tmpdir(), 'adlc-profile-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const action = 'Rename a profile, close it and open it again.';
+  const observable = 'The reopened profile retains the new display name.';
+  const case_id = 'case-profile-reopen';
+  const command = 'node --test reopen.test.mjs';
+  const coverage = nonAuthorizationDecisionCoverage();
+  for (const item of coverage.records) {
+    item.statement = observable;
+    if (item.type === 'acceptance-criterion') Object.assign(item, { behavior: action, expected_result: observable });
+    if (item.type === 'decision') Object.assign(item, { question: 'What counts as saved?',
+      selected_value: 'read after reopening', rationale: 'A success response alone can mask discarded edits.' });
+  }
+  const decision_coverage = approveDecisionCoverage(coverage);
+  const rows = [validationRow({ boundary: { ...validationRow().boundary, kind: 'none' },
+    authorization_boundary: false, risk: 'lost updates', case_ids: [case_id], levels: ['integration'],
+    planned_command: command, cwd: '.', evidence_class: 'UNIT', expected_proof: observable })];
+  const checkSource = `
+    import { readFileSync, writeFileSync } from 'node:fs';
+    import { save } from './profile.mjs';
+    import test from 'node:test';
+    import assert from 'node:assert/strict';
+    test('reopen', () => {
+      writeFileSync('name', 'Ada');
+      assert.equal(save('Lin'), 'Saved');
+      assert.equal(readFileSync('name', 'utf8'), 'Lin');
+    });
+  `;
+  writeFileSync(join(cwd, 'reopen.test.mjs'), checkSource);
+  const execute = source => {
+    writeFileSync(join(cwd, 'profile.mjs'), source);
+    const fingerprint = createHash('sha256').update(source).update(checkSource).digest('hex');
+    const revision = 'diff:' + fingerprint;
+    const env = { ...process.env };
+    delete env.NODE_TEST_CONTEXT;
+    const result = spawnSync(process.execPath, ['--test', 'reopen.test.mjs'], { cwd, env, encoding: 'utf8' });
+    assert.ifError(result.error);
+    const pass = result.status === 0;
+    const context = passingEvidence({ change_ref: 'profile-name', associated_HEAD_or_diff: revision });
+    Object.assign(context.runs[0], { run_id: 'rename', command, cwd: '.', evidence_class: 'UNIT',
+      associated_HEAD_or_diff: revision, source_fingerprint: fingerprint, exit_code: result.status,
+      passed: Number(pass), failed: Number(!pass), failed_specs: pass ? [] : ['reopen.test.mjs'],
+      output_digest: 'sha256:v1:' + createHash('sha256').update(result.stdout).digest('hex') });
+    Object.assign(context.cases[0], { case_id, test_ref: 'reopen.test.mjs#reopen', evidence_run_id: 'rename',
+      result: pass ? 'pass' : 'fail' });
+    context.status.result = pass ? 'pass' : 'fail';
+    const review = buildPortableHandoff({ contextType: 'test_evidence', consumer: 'sdcorejs-review',
+      context, currentHeadOrDiff: revision });
+    return { output: result.stdout, input: { decision_coverage, validation_map: rows,
+      coverage_matrix: projectCoverageMatrix(rows), current: currentState({ associated_HEAD_or_diff: revision }),
+      test_evidence: review.authoritative, behaviors: [{ case_id, entry: 'Profile edit', action, observable,
+        observed: 'Reopened profile name: ' + readFileSync(join(cwd, 'name'), 'utf8'),
+        false_positive: 'Save returns a confirmation while the previous name stays on disk.' }] } };
+  };
+  const broken = execute("export function save() { return 'Saved' }");
+  assert.match(broken.output, /Ada/u);
+  assert.equal(checkBehaviorEvidence(broken.input).ready, false);
+  const repaired = execute("import { writeFileSync } from 'node:fs'; export function save(name) { writeFileSync('name', name); return 'Saved' }");
+  const verified = checkBehaviorEvidence(repaired.input);
+  assert.equal(verified.ready, true, JSON.stringify(verified.blockers));
+  const stale = checkBehaviorEvidence({ ...repaired.input, current: broken.input.current });
+  assert.ok(stale.blockers.includes('HEAD_DIFF_MISMATCH'));
+  const other = structuredClone(repaired.input);
+  other.test_evidence.cases[0].case_id = 'case-unrelated-green-test';
+  assert.ok(checkBehaviorEvidence(other).blockers.includes('AC_EVIDENCE_MISSING'));
+
+  // Both commands passed. A different command's success cannot prove the edit.
+  const swapped = structuredClone(repaired.input);
+  const evidence = swapped.test_evidence;
+  evidence.runs.push({ ...evidence.runs[0], run_id: 'other', command: 'node --test unrelated.test.mjs' });
+  assert.equal(checkBehaviorEvidence(swapped).ready, true);
+  evidence.cases[0].evidence_run_id = 'other';
+  assert.ok(checkBehaviorEvidence(swapped).blockers.includes('COMMAND_MISMATCH'));
+});
+
+test('direct completion binds every required automated case to the current run and observer', () => {
+  const revision = 'a'.repeat(40);
+  const current = currentState({ revision, dirty: false, associated_HEAD_or_diff: revision,
+    changed_paths: ['backend/export.mjs'], validation_map: [validationRow()] });
+  const evidence = passingEvidence({ associated_HEAD_or_diff: revision });
+  evidence.runs[0].associated_HEAD_or_diff = revision;
+  const check = test_evidence => evaluateImplementationCompletion({ requestedStatus: 'complete', current, test_evidence });
+  assert.equal(check(evidence).status, 'complete');
+  assert.equal(check().status, 'partial');
+  assert.equal(check({ ui_self_review: [] }).status, 'partial');
+  for (const change of [
+    e => { e.cases = []; },
+    e => { e.cases[0].result = 'skipped'; },
+    e => { e.cases[0].result = 'not-run'; },
+    e => { e.cases[0].case_id = 'other'; },
+    e => { e.cases[0].requirement_refs = ['R-001']; },
+    e => { e.cases[0].invariant_refs = []; },
+    e => { e.status.result = 'not-applicable'; },
+    e => { e.runs[0].command = 'node --test other.test.mjs'; },
+    e => { e.runs[0].cwd = 'packages/other'; },
+    e => { delete e.runs[0].source_fingerprint; },
+    e => { delete e.runs[0].runner; },
+    e => { e.runs[0].skipped = -1; },
+    e => { e.runs[0].finished_at = '2026-02-30T00:00:00Z'; },
+    e => { e.cases.push({ ...e.cases[0], case_id: 'conflicting-result', result: 'skipped' }); },
+    e => { e.cases.push({ ...e.cases[0], case_id: 'extra-pass', test_ref: 'test/api/orders-auth.test.ts#other' }); },
+    e => { e.runs[0].config_fingerprint = 'sha256:v1:' + 'c'.repeat(64); },
+    e => { e.runs[0].environment_fingerprint = 'sha256:v1:' + 'c'.repeat(64); },
+    e => { e.convergence_evidence_refs = []; },
+  ]) {
+    const altered = structuredClone(evidence);
+    change(altered);
+    const receipt = check(altered);
+    assert.equal(receipt.status, 'partial', String(change));
+    assert.ok(receipt.blockers.some(issue => issue.code === 'COMPLETION_TEST_UNVERIFIED'));
+  }
+  const second = { ...evidence.cases[0], case_id: 'case-second', result: 'skipped',
+    test_ref: 'test/api/orders-auth.test.ts#second' };
+  evidence.cases.push(second);
+  assert.equal(check(evidence).status, 'complete');
+  current.validation_map[0].case_ids.push(second.case_id);
+  assert.equal(check(evidence).status, 'partial');
+  second.result = 'pass';
+  evidence.runs[0].passed = 2;
+  assert.equal(check(evidence).status, 'complete');
+});
+
+test('a mapped pass cannot conceal another failed or blocked case in the same evidence', t => {
+  const { dir } = behaviorCheckout(t, "test('viewer denied', () => {});\ntest('extra', () => {});\n");
+  const { associated_HEAD_or_diff: identity } = checkoutIdentity(dir);
+  for (const result of ['fail', 'blocked', 'skipped', 'pass']) {
+    const input = behaviorInput(identity);
+    const evidence = input.test_evidence;
+    evidence.cases.push({ ...evidence.cases[0], case_id: 'case-extra', result, test_ref: 'test/api/orders-auth.test.ts#extra' });
+    if (result === 'pass') evidence.runs[0].passed = 2;
+    const expected = ['skipped', 'pass'].includes(result);
+    assert.equal(evaluateValidationEvidence(input).ready, expected, result);
+    const child = workflowRun(dir, ['check'], input);
+    assert.equal(child.status, expected ? 0 : 1, result);
+    assert.equal(JSON.parse(child.stdout).ready, expected);
   }
 });

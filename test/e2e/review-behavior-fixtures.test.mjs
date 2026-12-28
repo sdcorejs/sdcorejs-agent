@@ -78,3 +78,21 @@ test('real HTTP checks enforce authentication, permission, owner and tenant inde
     } finally { await server.close(); }
   }
 });
+
+test('row counts survive a DTO rename even when the displayed name disappears', async () => {
+  const { parseTemplate } = await import('@angular/compiler');
+  const { readFile } = await import('node:fs/promises');
+  const { users: directory } = await import('./fixtures/review-behavior/directory.ts');
+  const { users: team } = await import('./fixtures/review-behavior/team.ts');
+  const source = await readFile(new URL('./fixtures/review-behavior/users.html', import.meta.url), 'utf8');
+  const { nodes, errors } = parseTemplate(source, 'users.html');
+  assert.equal(errors, null);
+  // Evaluate only the actual row interpolation, without a browser or a full Angular app.
+  const [field] = nodes[0].children[0].children[0].value.ast.expressions;
+  assert.equal(field.receiver.name, 'user');
+  const records = [{ id: 7, name: 'Ari' }];
+  const labels = users => users(records).map(row => row[field.name] ?? '');
+  assert.equal(directory(records).length, records.length);
+  assert.deepEqual(labels(directory), ['']);
+  assert.deepEqual(labels(team), ['Ari']);
+});

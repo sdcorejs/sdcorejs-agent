@@ -5,6 +5,21 @@ Run `npm run eval:review:offline` from the repository root. The runner validates
 the dataset, oracle-free input projection, routing and executable fixture tests.
 It does not invoke a model, create a transcript or claim semantic detection.
 
+## Multi-file fixtures
+
+Keep one primary `source` and its `symbol`. For cross-file cases, list the
+other required fixture basenames in `related_sources` in presentation order.
+Use plain sibling files in `test/e2e/fixtures/review-behavior/` and register
+them in that directory's `manifest.json` under `reviewer_inputs`. The projection
+excludes links, paths, duplicates and grading fields. Legacy single-source
+inputs retain the original shape.
+
+The offline report includes SHA-256 hashes of each selected file and the
+serialized multi-file input. Keep the report with the evaluator. Compare the
+hashes before and after each review. RB-019 and RB-020 exercise the same Angular
+binding with two consumers. RB-021 bounds a decision to the evidence supplied.
+A template expression check is distinct from a live browser run.
+
 ## Fresh reviewer protocol
 
 1. Use an explicitly authorized runtime in a fresh, read-only context. No provider
@@ -14,7 +29,7 @@ It does not invoke a model, create a transcript or claim semantic detection.
    both RED and GREEN runs to their respective manifests; never call a fixture
    test failure evidence of an agent's missed finding.
 3. Build inputs with buildReviewScenarioInput. Give the reviewer only prompt,
-   target source/symbol and applicable skill references. Keep scenarios.json,
+   target source/symbol, projected related sources and applicable skill references. Keep scenarios.json,
    fixture manifest, tests and their oracle away from the reviewer. Do not pass
    the author's conversation or expected findings into the fresh context.
 4. Capture original prompt, actual transcript, runtime/model, timestamp and hashes
