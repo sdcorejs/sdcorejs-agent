@@ -1277,3 +1277,16 @@ upgrade links together add 416 bytes to the release measurement above.
 |---|---:|---:|
 | Aggregate just-in-time scenario bytes | 514,603 | 744,055 |
 | Total measured communication bytes | 577,334 | 793,965 |
+
+## Review and routing checks
+
+`npm run report:communication-economy` measures the same ten scenarios after
+the review, test ownership, Angular intake and Node engine guidance changes.
+All 361 required fields remain present. These are source and projection sizes.
+
+| Measure | Baseline | Current working tree |
+|---|---:|---:|
+| Always-loaded bootstrap UTF-8 bytes | 20,173 | 19,945 |
+| Always-loaded bootstrap words | 2,361 | 2,284 |
+| Aggregate just-in-time scenario bytes | 514,603 | 746,740 |
+| Total measured communication bytes | 577,334 | 796,689 |

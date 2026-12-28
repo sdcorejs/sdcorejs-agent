@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-ship
-description: Check consistency before delivery. Use for verify-before-done, branch-ready, ship, push, merge, release or tag readiness, dependency updates, npm outdated and audit fix. Route Git to sdcorejs-git.
+description: Check consistency before delivery. Use for verify-before-done, branch-ready, ship, push, merge, release or tag readiness, Node engine and lockfile checks, dependency updates, npm outdated and audit fix. Route Git to sdcorejs-git.
 metadata:
   author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---
@@ -29,6 +29,10 @@ For a GitLab task, call `recoverGitLabMerges` in `../_refs/cleanup/resource-life
 
 `sdcorejs-ship` decides readiness by verifying the agreed contract and current branch hygiene.
 `sdcorejs-git` creates Git artifacts only after current ship and branch-ready evidence exists and the user explicitly asks for commit, PR, push, changelog, tag, or release artifacts.
+
+Compare `package.json` → `engines.node` with `package-lock.json` → `packages[""].engines.node`.
+Any mismatch blocks npm readiness (`ENGINE_RANGE_DRIFT`) even if the current Node version satisfies both.
+After authorized alignment, recheck locked dependencies and supported runtimes.
 
 `sdcorejs-ship` is responsible for:
 

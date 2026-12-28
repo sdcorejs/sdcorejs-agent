@@ -35,6 +35,38 @@ catalog. A blueprint may explain how a decision applies without redefining its
 authority. Follow `_refs/shared/convention-context.md` for precedence, accepted
 versus observed status, compatibility exceptions, and owner resolution.
 
+## Bringing a Markdown checkout into a project
+
+Use [the read-only adapter](blueprint-adoption.mjs) through
+`assembleProjectContext({ root, explicitFiles, blueprint })`. Pass the checkout,
+ref (tag or commit), exact relative app path, stable repository owner, business
+scope, explicit tenant requirement and source (file, section heading, kind).
+Use `match` for required exact framework, version, router, Core name and version,
+ORM, aliases and business applicability. Inspect the returned binding before
+adoption. A dirty checkout cannot override the committed Markdown. Unsupported
+layouts, ambiguous apps and missing evidence require targeted investigation.
+Do not import example aliases, permission boundaries or a tenant policy by name.
+
+Explore returns a proposal. For each project rule independently, resolve the
+project owner's approved decision from trusted project or session authority.
+It contains an id, area, owner, approver, approved status, project_state, the
+exact binding, a MUST/SHOULD/MAY level and an executable check. Supply its
+repository-relative path, trusted SHA-256, app, owner and approver as
+`authority` from that external approval. Never derive this trust input from
+a reviewed document itself. The inventory is an in-memory projection, with
+explicit gaps in all unassessed areas. Preserve existing project inventories.
+Only an accepted and current MUST violation blocks. Drafts, illustrations,
+Design notes, code statistics, unclear sources and stale records stay advisory.
+
+The supported checks are `required-file` (app-relative path) and `next-page`
+(one App Router segment, with no conflicting route handler). The site
+renderer exports `generateApprovedPage(options, { writePath })` for the latter.
+An explicitly authorized output path is required in addition to rule approval.
+Re-read the source, decision and app after generation. Bootstrap uses the
+existing controlled managed block only, with separate instruction-write
+authority and original bytes. Repeating the same authorized bootstrap must be
+unchanged. Review never calls the writer or synchronizes instructions.
+
 ## Initialization procedure
 
 1. Resolve the target repository, effective instructions, ownership and approved

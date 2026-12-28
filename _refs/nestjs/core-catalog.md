@@ -1,8 +1,7 @@
 # @sdcorejs/nestjs Core Catalog
 
 This catalog is grounded in the declarations of `@sdcorejs/nestjs@1.0.0`.
-Verify installed declarations before generation; current evidence selects Node
-`>=18.18`, NestJS 11 peer dependencies, and strict TypeScript.
+Verify installed declarations before generation. Resolve Node and NestJS from the selected Core metadata and the shared greenfield policy. Keep strict TypeScript.
 
 ## Supported imports
 

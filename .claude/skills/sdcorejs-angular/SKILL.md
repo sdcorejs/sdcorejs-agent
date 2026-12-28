@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-angular
-description: Use for approved Core UI work in @sdcorejs/angular or @sd-angular/core apps, portal setup, CRUD, forms, prototypes and migrations. Exclude plain Angular. Admin and auth require approval.
+description: Use for Angular form, drawer or dialog intake and approved Core UI work in @sdcorejs/angular or @sd-angular/core apps, portal setup, CRUD, prototypes and migrations. Exclude plain Angular implementation. Admin and auth require approval.
 allowed-tools: AskUserQuestion, Bash, Edit, Glob, Grep, Read, TodoWrite, WebFetch, Write
 metadata:
   author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
@@ -12,6 +12,12 @@ metadata:
 
 
 # 07 — Write Code (Orchestrator)
+
+For a concrete Angular UI request, keep this skill for intake. Check the
+installed stack and a peer component. Ask only for missing fields, actions
+or placement. Use brainstorming when the user still needs to choose an
+approach. Intake grants no write approval. Plain Angular implementation
+stays on the generic harness.
 
 ## Worked example
 

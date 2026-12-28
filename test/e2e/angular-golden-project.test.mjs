@@ -40,7 +40,7 @@ test('Angular golden renders the canonical list activation cell and pins its Cor
   t.after(() => rm(outputRoot, { recursive: true, force: true }));
   const output = path.join(outputRoot, 'app');
   const generated = await generateAngularGoldenProject({ outputRoot, output });
-  const pin = await readFile(new URL('../../_refs/angular/core-version.md', import.meta.url), 'utf8');
+  const pin = await readFile(new URL('../../_refs/angular/generator/fixtures/core-version.md', import.meta.url), 'utf8');
   const name = pin.match(/^- packageName: `([^`]+)`/mu)[1];
   const version = pin.match(/^- currentVersion: `([^`]+)`/mu)[1];
   const manifest = JSON.parse(await readFile(path.join(output, 'package.json'), 'utf8'));
