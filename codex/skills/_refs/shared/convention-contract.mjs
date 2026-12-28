@@ -931,6 +931,10 @@ const REQUIRED_FINDING_FIELDS = [
 const SEVERITIES = new Set(['Critical', 'High', 'Important', 'Medium', 'Minor', 'Low', 'Info']);
 const REPAIR_TIERS = new Set(['auto', 'confirm', 'user-decision']);
 
+export function isConventionCandidate(finding) {
+  return finding?.finding_kind === 'CONVENTION_CANDIDATE';
+}
+
 /**
  * Findings that require compatibility work are never marked auto-repairable.
  * A public route, persisted column, permission code, event name, queue name, or
@@ -955,11 +959,14 @@ export function validateConsistencyFinding(finding = {}) {
   if (finding.finding_kind === 'CROSS_LAYER_DRIFT' && !finding.target_boundary) {
     errors.push('cross-layer findings must declare a target_boundary');
   }
-  if (finding.finding_kind === 'CONVENTION_CANDIDATE') {
+  if (isConventionCandidate(finding)) {
     if (!['Info', 'Low', 'Minor'].includes(finding.severity)) {
       errors.push('a convention candidate must stay a non-blocking severity');
     }
-    if (finding.eligible_for_automatic_repair === true) {
+    if (['BLOCKER', 'REQUIRED'].includes(finding.gate)) {
+      errors.push('a convention candidate cannot require a fix or block a gate');
+    }
+    if (finding.repair_tier === 'auto' || finding.eligible_for_automatic_repair === true) {
       errors.push('a convention candidate is never eligible for automatic repair');
     }
   }

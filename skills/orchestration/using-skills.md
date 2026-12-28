@@ -43,18 +43,14 @@ Clarify uncertain authority. Report missing skills. Stop on hash drift.
 ## Bootstrap
 
 Match descriptions first. Load `_refs/shared/runtime-protocols.md`
-and relevant fields of `_refs/shared/system-registry.json`. Current evidence
-overrides stored context.
-
-Routing priority:
+and relevant `_refs/shared/system-registry.json` fields. Prefer current evidence.
 
 1. Explicit skill named by the user.
 2. Approved plan: `sdcorejs-subagent-driven-development` for explicit
    delegation; otherwise `sdcorejs-execute-plan`.
-3. Social editorial work: `sdcorejs-content` (brief through draft/review; no
-   engineering artifact chain or publishing authority). Product, design, and direct test work: `sdcorejs-product`,
-   `sdcorejs-design`, `sdcorejs-test`; failing-test diagnosis uses
-   `sdcorejs-debug`.
+3. Social drafts use `sdcorejs-content` without engineering artifacts or publishing.
+   Direct requests use `sdcorejs-product`, `sdcorejs-design` or `sdcorejs-test`.
+   Diagnose failing tests with `sdcorejs-debug`.
 4. Dedicated intent: `sdcorejs-cleanup`, `sdcorejs-simplify`, `sdcorejs-explore`,
    `sdcorejs-documentation`, `sdcorejs-review`, `sdcorejs-repair-loop`,
    `sdcorejs-debug`, `sdcorejs-ship`, or `sdcorejs-git`.
@@ -67,9 +63,9 @@ Before coding, including fast fixes, apply `_refs/simplify/before-writing-code.m
 
 ## Entry Gate
 
-Choose one path:
-
-- Pure Q&A without write authority: answer directly.
+- Answer Q&A read-only. For module E2E questions use `sdcorejs-test`.
+  Portals may run but never own or store module tests. Missing, ambiguous or
+  read-only module checkout blocks writes. Request a writable checkout.
 - UI only: `_refs/design/uiux/index.md`. Apply `_refs/shared/ui-reuse.md` even on fast fixes. Apply `_refs/shared/ui-self-review.md` at the first runnable material change.
 - Small explicit low-risk fix: bound behavior, acceptance, owner and checks.
   Use targeted reads, minimal edits, focused tests and concise review.
@@ -137,8 +133,7 @@ authority, execution-choice and non-recursion gates.
 
 ## Track Map
 
-Resolve `_refs/shared/system-registry.json` directly. Never copy this
-checked table into durable artifacts.
+Use `_refs/shared/system-registry.json`. Never persist this table.
 
 | Canonical track | Executor |
 |---|---|

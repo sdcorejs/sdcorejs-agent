@@ -274,6 +274,39 @@ test('an observed candidate can never become a blocker or an automatic repair', 
   );
 });
 
+test('a naming observation stays advisory through review even when flagged for mandatory repair', () => {
+  const observed = finding({
+    finding_kind: 'CONVENTION_CANDIDATE',
+    severity: 'Info',
+    gate: 'ADVISORY',
+    repair_tier: 'user-decision',
+    eligible_for_automatic_repair: false,
+    impact: 'Only one peer uses this spelling.',
+    required_fix: 'None. Check for an applicable accepted rule.',
+  });
+  const review = item => evaluateReviewContract(reviewContext({
+    dimensions: ['consistency'], reported_findings: [item],
+  }));
+  assert.equal(review(observed).status, 'reviewed');
+  for (const change of [{ gate: 'REQUIRED' }, { gate: 'BLOCKER' }, { repair_tier: 'auto' }]) {
+    const result = review({ ...observed, ...change });
+    assert.equal(result.status, 'blocked', JSON.stringify(change));
+    assert.match(result.blockers.join(' '), /convention candidate/iu);
+    assert.equal(result.findings.length, 0);
+  }
+  assert.equal(review(finding({ gate: 'REQUIRED' })).status, 'reviewed');
+});
+
+test('review and repair both distinguish a naming observation from an independently supported violation', async () => {
+  for (const path of ['shared/workflow/review.md', 'orchestration/repair-loop.md']) {
+    const skill = await readFile(new URL('../../skills/' + path, import.meta.url), 'utf8');
+    const guidance = skill.split(/\n\n/u).find(p => p.includes('CONVENTION_CANDIDATE'))?.replace(/\s+/gu, ' ') ?? '';
+    assert.match(guidance, /advisory|non-blocking/iu, path);
+    assert.match(guidance, /accepted rule|approved contract/iu, path);
+    assert.match(guidance, /never auto-repair|no automatic repair/iu, path);
+  }
+});
+
 test('compatibility and migration work is never marked auto-repairable', () => {
   const publicDrift = finding({
     finding_kind: 'PUBLIC_CONTRACT_DRIFT',

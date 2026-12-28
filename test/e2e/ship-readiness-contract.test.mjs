@@ -338,6 +338,14 @@ test('ship honors unresolved Important findings and explicit blocking gates', ()
   }
 });
 
+test('ship cannot promote a convention candidate or drop a separate required finding', () => {
+  const candidate = { id: 'OBS-1', finding_kind: 'CONVENTION_CANDIDATE', severity: 'Info', gate: 'REQUIRED', status: 'OPEN' };
+  const violation = { id: 'RULE-2', severity: 'Info', gate: 'REQUIRED', status: 'OPEN' };
+  const stage = findings => evaluateShipReadiness(validContract({ findings })).stages.ready_to_ship;
+  assert.deepEqual(stage([candidate]).blockers, []);
+  assert.deepEqual(stage([candidate, violation]).blockers, ['unresolved REQUIRED finding: RULE-2']);
+});
+
 test('required module NOT RUN and fake production auth evidence are rejected', () => {
   const missingModule = validContract();
   missingModule.evidence.find(

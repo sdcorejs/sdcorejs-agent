@@ -1,6 +1,7 @@
 import { uiOpportunities, validUiCapabilities } from './ui-reuse-policy.mjs';
 import {
   CONSISTENCY_FINDING_KINDS,
+  isConventionCandidate,
   validateConsistencyFinding,
 } from './convention-contract.mjs';
 import { systemRegistry } from './system-registry.mjs';
@@ -31,6 +32,7 @@ const REVIEW_DIMENSIONS = new Map(
 );
 
 export function blockingReviewReason(finding) {
+  if (isConventionCandidate(finding)) return null;
   const severity = String(finding?.severity).toUpperCase();
   if (['CRITICAL', 'HIGH', 'IMPORTANT'].includes(severity)) return severity;
   const gate = finding?.gate;

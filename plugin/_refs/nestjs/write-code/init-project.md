@@ -20,11 +20,11 @@ Use the [shared resolver](../../shared/greenfield.md) via
 `node _refs/nestjs/generator/generate-project.mjs --profile <profile> --output <empty-directory>`.
 Pass `--pins` for approved version constraints. Pass `--tenant-required` for
 isolated data even for a simple CRUD feature. This requires enterprise scope.
+Resolve a conflicting explicit `simple` profile with the user before writing.
 Never replace an existing project with this generator. The exact Core and its
-backport peer archives come from current metadata. Run npm ci, build, tests and
-`node _refs/nestjs/generator/verify-installed.mjs <output>` before independent
-preflight. The explicit `--golden` fixture is for deterministic repository tests
-only and does not resolve or certify current releases.
+backport peer archives come from current metadata. The explicit `--golden`
+fixture is for deterministic repository tests only and does not resolve or
+certify current releases.
 
 
 ## Typed startup configuration
@@ -77,6 +77,15 @@ This Markdown pack explains generalization; it must not duplicate a conflicting
 implementation.
 
 ## Verification
+
+Require both checks in plans and results. Run `npm ci`, build and tests in
+the generated project, then verify the same output twice.
+
+1. Verify the installed runtime with `node _refs/nestjs/generator/verify-installed.mjs <output>`.
+2. Run the independent Blueprint check with `node <blueprint>/validation/nestjs-consumer/preflight.mjs <output>` from the pinned, trusted Blueprint checkout.
+
+Record the two outcomes separately. If either check is missing or fails,
+report acceptance as blocked. Also verify these behaviors.
 
 - invalid production configuration fails before application startup;
 - wildcard credentialed CORS is rejected;

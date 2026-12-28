@@ -89,6 +89,27 @@ test('malformed Angular/Next executable regressions fail while localization stri
   assert.ok(invalidErrors.some((error) => error.includes('invalid.md:6')));
 });
 
+test('an ownership question and a writable portal runner give the same module boundary', async () => {
+  const portal = { repository_id: 'example/portal', available: true, writable: true };
+  const owner = { module_id: 'shipping', repository_id: 'example/shipping', available: true };
+  const request = {
+    behavior_scope: 'module', requested_module: owner.module_id,
+    execution_host_repository_id: portal.repository_id, portal,
+  };
+  for (const writable of [false, true]) {
+    const result = resolveE2EAuthoringOwner({
+      ...request, topology: { modules: [{ ...owner, writable }] },
+    });
+    assert.equal(result.execution_host_repository_id, portal.repository_id);
+    assert.equal(result.write_target, writable ? owner.repository_id : null);
+    assert.equal(result.copy_tests_to_portal, false);
+  }
+  const bootstrap = await readFile(path.join(repoRoot, 'skills/orchestration/using-skills.md'), 'utf8');
+  const entry = bootstrap.split('## Entry Gate')[1].split('\n## ')[0];
+  assert.match(entry, /module E2E[\s\S]*sdcorejs-test/iu);
+  assert.match(entry, /portal[\s\S]*run[\s\S]*never[\s\S]*(?:own|host|store|write)/iu);
+});
+
 test('portal invocation authors Module A E2E in Module A and never copies to portal', () => {
   const request = {
     behavior_scope: 'module',

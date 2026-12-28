@@ -15,8 +15,10 @@ metadata:
 
 ## First choose the evidence and scope
 
-Identify the requested dimension and permitted evidence first. Limit
-findings, checks and progress to consequences within that scope.
+Limit findings, checks and progress to the requested dimension and permitted evidence.
+
+An observed pattern is an advisory `CONVENTION_CANDIDATE`. Never auto-repair
+it. Blocking requires separate proof of a defect or breach of an accepted rule.
 
 For each blocker, cite the current code, required behavior and observed
 loss. Exclude limitations of unused alternatives. Say when the evidence

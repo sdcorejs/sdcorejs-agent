@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-test
-description: Use to plan, write or run tests, including write-only requests, TDD, UAT, coverage analysis, authenticated browser tests and verified UI evidence. Route failure diagnosis to sdcorejs-debug.
+description: Use for module E2E ownership questions and to plan, write or run tests, including write-only requests, TDD, UAT, coverage analysis, authenticated browser tests and verified UI evidence. Route failure diagnosis to sdcorejs-debug.
 allowed-tools: AskUserQuestion, Bash, Edit, Glob, Grep, Read, TodoWrite, Write
 metadata:
   author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
@@ -37,7 +37,8 @@ Apply `../../_refs/shared/project-context.md#selective-memory-retrieval` once be
 Resolve E2E ownership before choosing a test directory. Use
 `resolveE2EAuthoringOwner` in `../../_refs/shared/module-e2e-contract.mjs`.
 Only the module repository owns its tests and fixtures. A portal may run
-them but must never host a fallback copy. If the module checkout is missing,
+them but must never host a fallback copy, even as the only writable runner.
+Apply this also to location questions. If the module checkout is missing,
 ambiguous or read-only, report **blocked** with no write target and request
 the writable owner checkout. Portal-shell tests stay in the portal.
 Cross-module tests require an explicit integration owner.

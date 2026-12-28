@@ -12,6 +12,11 @@ metadata:
 
 # Repair Loop
 
+Keep an observed naming pattern advisory (`CONVENTION_CANDIDATE`). Never auto-repair
+it or promote it to a blocker. Repetition, confidence and permission to edit
+cannot establish a rule. Only a separately proven defect or violation of an
+accepted rule or approved contract can justify a separate blocking finding.
+
 ## Worked example
 
 **Request** — “Repair the selected finding about duplicate invoice submissions. Leave the rest of the review untouched.”
