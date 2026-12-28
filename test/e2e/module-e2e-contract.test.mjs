@@ -379,3 +379,16 @@ test('a conflicting portal identity cannot redirect a module write to the topolo
     assert.equal(result.write_target, null);
   }
 });
+
+test('module write ownership compares canonical portal identities', () => {
+  for (const alias of ['github.com/Acme/Portal', 'github.com/acme/portal.git', 'https://github.com/acme/portal.git',
+    'git@github.com:acme/portal.git']) {
+    const result = resolveE2EAuthoringOwner({
+      behavior_scope: 'module', requested_module: 'shipping', execution_host_repository_id: 'github.com/acme/portal',
+      portal: { repository_id: 'github.com/acme/portal' },
+      topology: { modules: [{ module_id: 'shipping', role: 'module', repository_id: alias, available: true, writable: true }] },
+    });
+    assert.equal(result.status, 'blocked', alias);
+    assert.equal(result.write_target, null);
+  }
+});

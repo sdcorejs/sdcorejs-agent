@@ -189,3 +189,51 @@ test('the Explore route keeps Core identity inspection local before documentatio
     assert.match(source, /--inspect[\s\S]{0,260}--list[\s\S]{0,120}(?:agree|reconcil|match)/i, file);
   }
 });
+
+test('the target importer cannot silently add a second Core identity or lose installed metadata', t => {
+  const { app, root, put, packages, snapshot } = fixture(t);
+  const dependencies = { [legacy]: '^19', '@angular/core': '^19' };
+  packages['apps/a'] = { dependencies: { ...dependencies, [current]: '^22' } };
+  put('package-lock.json', { lockfileVersion: 3, packages });
+  const check = () => {
+    const before = snapshot();
+    assert.equal(docs.inspectCoreWorkspace(app).generationVersion, null);
+    assert.deepEqual(snapshot(), before);
+  };
+  check();
+  packages['apps/a'] = { dependencies };
+  put('package-lock.json', { lockfileVersion: 3, packages });
+  put('node_modules/' + legacy + '/package.json', { version: versions[legacy] });
+  check();
+  put('node_modules/' + legacy + '/package.json', { name: legacy, version: versions[legacy] });
+  assert.equal(docs.inspectCoreWorkspace(app).generationVersion, versions[legacy]);
+  delete packages['apps/a/node_modules/@angular/core'];
+  delete packages['node_modules/@angular/core'];
+  put('package-lock.json', { lockfileVersion: 3, packages });
+  check();
+  rmSync(join(root, 'package-lock.json'));
+  put('pnpm-lock.yaml', [
+    'importers:', '  apps/a:', '    dependencies:', "      '@sd-angular/core':", '        specifier: ^19',
+    '        version: 19.0.65', "      '@angular/core':", '        version: 19.2.0',
+    "      '@sdcorejs/angular':", '        version: 22.3.14',
+  ].join('\n'));
+  check();
+});
+
+test('only real module specifiers count as Angular imports even with intervening comments', t => {
+  const { app, put } = fixture(t);
+  for (const line of [
+    "import { Table } from /* primary */ '@sdcorejs/angular/table';",
+    "export * from // re-export\n '@sdcorejs/angular';", "require(/* local */ '@sdcorejs/angular');",
+    "import(/* chunk */ '@sdcorejs/angular');", "import /* load */ '@sdcorejs/angular';",
+  ]) {
+    put('apps/a/src/index.ts', line);
+    assert.equal(docs.inspectCoreWorkspace(app).generationVersion, null, line);
+  }
+  put('apps/a/src/index.ts', [
+    "// Migrate from '@sdcorejs/angular' later", "/* require('@sdcorejs/angular') */",
+    "const hint = \"import '@sdcorejs/angular'\";", "import { Table } from '@sd-angular/core/table';",
+  ].join('\n'));
+  assert.deepEqual(docs.inspectCoreWorkspace(app).imports, [legacy]);
+  assert.equal(docs.inspectCoreWorkspace(app).generationVersion, versions[legacy]);
+});

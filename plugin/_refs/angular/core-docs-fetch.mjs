@@ -201,6 +201,9 @@ function textLockVersion(file, contents, importer, name, range, conflicts) {
       if (level === 2) {
         key = label;
         if (key === name) add(value);
+        if (CORE_UI_PACKAGES.includes(name) && CORE_UI_PACKAGES.includes(key) && key !== name) {
+          conflicts.push('pnpm importer declares an additional Core UI package: ' + key);
+        }
       }
       if (level === 4 && key === name && label === 'specifier' && unquote(value) !== range) {
         conflicts.push('pnpm importer specifier disagrees with the manifest for ' + name);
@@ -219,6 +222,25 @@ function textLockVersion(file, contents, importer, name, range, conflicts) {
     }
   }
   return versions.size === 1 ? { version: [...versions][0] } : null;
+}
+
+// Scan lexical tokens without loading the target's compiler or executing its code.
+// A comment may separate a keyword and specifier, or contain a whole example.
+function collectCoreImports(source, imports) {
+  const tokens = /\/\/[^\r\n]*|\/\*[\s\S]*?\*\/|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|\x60(?:\\[\s\S]|[^\x60\\])*\x60|[\w$]+|\S/gu;
+  let previous, before;
+  for (const [token] of source.matchAll(tokens)) {
+    if (token.startsWith('//') || token.startsWith('/*')) continue;
+    if ((previous === 'from' || previous === 'import' ||
+      (previous === '(' && (before === 'require' || before === 'import'))) && /^['"\x60]/u.test(token)) {
+      const specifier = token.slice(1, -1);
+      for (const name of CORE_UI_PACKAGES) {
+        if (specifier === name || specifier.startsWith(name + '/')) imports.add(name);
+      }
+    }
+    before = previous;
+    previous = token;
+  }
 }
 
 // Inspect only the selected app. Never walk down into sibling manifests.
@@ -249,7 +271,7 @@ export function inspectCoreWorkspace(dir) {
       const file = join(root, item.name);
       if (item.isDirectory() && !['node_modules', 'dist', '.git'].includes(item.name) && !existsSync(join(file, 'package.json'))) scan(file);
       if (!item.isFile() || !/\.[cm]?[jt]sx?$/u.test(item.name)) continue;
-      for (const match of readFileSync(file, 'utf8').matchAll(/\b(?:from|import|require)\s*\(?\s*['"](@sd-angular\/core|@sdcorejs\/angular)(?:\/|['"])/gu)) imports.add(match[1]);
+      collectCoreImports(readFileSync(file, 'utf8'), imports);
     }
   }
   scan(join(app, 'src'));
@@ -260,7 +282,7 @@ export function inspectCoreWorkspace(dir) {
       const path = join(root, 'node_modules', name);
       if (!installed && existsSync(join(path, 'package.json'))) {
         const metadata = readJson(join(path, 'package.json'));
-        if (!metadata?.version || (metadata.name && metadata.name !== name)) conflicts.push('Invalid installed package metadata for ' + name);
+        if (!metadata?.version || metadata.name !== name) conflicts.push('Invalid installed package metadata for ' + name);
         installed = { root: path, metadata };
       }
       if (!locked && lock) {
@@ -269,8 +291,12 @@ export function inspectCoreWorkspace(dir) {
       }
     }
     const importerEntry = lock?.packages?.[importer === '.' ? '' : importer];
-    const selector = { ...importerEntry?.dependencies, ...importerEntry?.devDependencies,
-      ...importerEntry?.peerDependencies, ...importerEntry?.optionalDependencies }[name];
+    const selectors = { ...importerEntry?.dependencies, ...importerEntry?.devDependencies,
+      ...importerEntry?.peerDependencies, ...importerEntry?.optionalDependencies };
+    const selector = selectors[name];
+    if (CORE_UI_PACKAGES.includes(name) && CORE_UI_PACKAGES.some(other => other !== name && Object.hasOwn(selectors, other))) {
+      conflicts.push('npm importer declares an additional Core UI package');
+    }
     // A hoisted resolution alone cannot prove membership in a workspace.
     // Older npm locks without an importer map use the resolution checks below.
     const hasImporterMap = importerEntry !== undefined || (lock?.lockfileVersion >= 2 && lock.packages);
@@ -299,6 +325,7 @@ export function inspectCoreWorkspace(dir) {
   const angular = resolveDependency('@angular/core');
   const angularMajor = angular.version ? Number(angular.version.split('.')[0]) : null;
   if (!angularMajor) gaps.push('Angular major unresolved');
+  if (name && dependencies['@angular/core'] && !angular.locked) gaps.push('Angular framework lock resolution missing');
   const { installed, version = null, locked = null } = name ? resolveDependency(name) : {};
   const frameworkPeer = installed?.metadata?.peerDependencies?.['@angular/core'];
   if (frameworkPeer && angular.version && !semver.satisfies(angular.version, frameworkPeer)) {
