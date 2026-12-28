@@ -1,0 +1,287 @@
+{
+  "schema_version": 1,
+  "mode": "docs-only",
+  "change_ref": "agent-integration-165-docs-only",
+  "thread": {
+    "thread_id": "agent-integration-165",
+    "owner_thread_id": "agent-integration-165"
+  },
+  "source": {
+    "repository_id": "github.com/sdcorejs/sdcorejs-agent",
+    "revision": "305cd5295c834397c012d35ebaaeb8681075b4ac",
+    "fingerprint": "sha256:v1:fbe47541e81d3b0bf5a718e1582aed4dd1d2b1fd3cd7a7d40882708fc606aaa6",
+    "portal_revision": "305cd5295c834397c012d35ebaaeb8681075b4ac",
+    "module_revision_map": {},
+    "pinned_module_revision_map": {}
+  },
+  "artifacts": {
+    "intent_status": "approved",
+    "requirement_set_status": "current",
+    "decision_set_status": "current",
+    "assumption_set_status": "current",
+    "graph_status": "verified",
+    "hash_status": "verified",
+    "spec": {
+      "required": true,
+      "status": "verified"
+    },
+    "architecture": {
+      "required": true,
+      "status": "verified"
+    },
+    "plan": {
+      "required": true,
+      "status": "verified"
+    }
+  },
+  "approved_scope": {
+    "paths": [
+      ".claude/_refs/design/visual-library/README.md",
+      ".claude/skills/sdcorejs-design/references/design/visual-library/README.md",
+      ".sdcorejs/summary.md",
+      "VALIDATION.md",
+      "_refs/design/visual-library/README.md",
+      "codex/skills/_refs/design/visual-library/README.md",
+      "codex/skills/sdcorejs-design/references/design/visual-library/README.md",
+      "plugin/_refs/design/visual-library/README.md",
+      "plugin/skills/sdcorejs-design/references/design/visual-library/README.md"
+    ],
+    "symbols": []
+  },
+  "requirements": [],
+  "acceptance_criteria": [],
+  "invariants": [],
+  "risks": [],
+  "tasks": [
+    {
+      "id": "TASK-007",
+      "status": "executed",
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": [],
+      "risk_refs": [],
+      "planned_paths": [
+        ".claude/_refs/design/visual-library/README.md",
+        ".claude/skills/sdcorejs-design/references/design/visual-library/README.md",
+        ".sdcorejs/summary.md",
+        "VALIDATION.md",
+        "_refs/design/visual-library/README.md",
+        "codex/skills/_refs/design/visual-library/README.md",
+        "codex/skills/sdcorejs-design/references/design/visual-library/README.md",
+        "plugin/_refs/design/visual-library/README.md",
+        "plugin/skills/sdcorejs-design/references/design/visual-library/README.md"
+      ],
+      "changed_path_refs": [
+        ".claude/_refs/design/visual-library/README.md",
+        ".claude/skills/sdcorejs-design/references/design/visual-library/README.md",
+        ".sdcorejs/summary.md",
+        "VALIDATION.md",
+        "_refs/design/visual-library/README.md",
+        "codex/skills/_refs/design/visual-library/README.md",
+        "codex/skills/sdcorejs-design/references/design/visual-library/README.md",
+        "plugin/_refs/design/visual-library/README.md",
+        "plugin/skills/sdcorejs-design/references/design/visual-library/README.md"
+      ],
+      "changed_symbol_refs": [],
+      "evidence_refs": [
+        "EVIDENCE-007"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "path": ".claude/_refs/design/visual-library/README.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-007"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/skills/sdcorejs-design/references/design/visual-library/README.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-007"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".sdcorejs/summary.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-007"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "VALIDATION.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-007"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "_refs/design/visual-library/README.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-007"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/_refs/design/visual-library/README.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-007"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/sdcorejs-design/references/design/visual-library/README.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-007"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/_refs/design/visual-library/README.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-007"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/skills/sdcorejs-design/references/design/visual-library/README.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-007"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    }
+  ],
+  "validation_map": [],
+  "evidence": [
+    {
+      "id": "EVIDENCE-007",
+      "result": "PASSED",
+      "freshness": "current",
+      "task_refs": [
+        "TASK-007"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": [],
+      "path_refs": [
+        ".claude/_refs/design/visual-library/README.md",
+        ".claude/skills/sdcorejs-design/references/design/visual-library/README.md",
+        ".sdcorejs/summary.md",
+        "VALIDATION.md",
+        "_refs/design/visual-library/README.md",
+        "codex/skills/_refs/design/visual-library/README.md",
+        "codex/skills/sdcorejs-design/references/design/visual-library/README.md",
+        "plugin/_refs/design/visual-library/README.md",
+        "plugin/skills/sdcorejs-design/references/design/visual-library/README.md"
+      ],
+      "symbol_refs": [],
+      "case_ids": [],
+      "source_revision": "305cd5295c834397c012d35ebaaeb8681075b4ac",
+      "source_fingerprint": "sha256:v1:fbe47541e81d3b0bf5a718e1582aed4dd1d2b1fd3cd7a7d40882708fc606aaa6",
+      "portal_revision": "305cd5295c834397c012d35ebaaeb8681075b4ac",
+      "module_revision_map": {}
+    }
+  ],
+  "architecture": {
+    "required": true,
+    "snapshot_status": "verified",
+    "conformance_status": "conformant",
+    "evidence_status": "current",
+    "conflicted": false,
+    "violated_invariant_refs": []
+  },
+  "conventions": {
+    "evidence_status": "current",
+    "conflicted": false,
+    "accepted_violations": [],
+    "observed_findings": []
+  },
+  "public_contract": {
+    "changed": false,
+    "migration_decision_status": "not-applicable"
+  },
+  "generated_mirrors": {
+    "required": true,
+    "status": "current"
+  },
+  "summary": {
+    "required": true,
+    "status": "current",
+    "dependency_fingerprint_status": "current"
+  },
+  "toolchain": {
+    "dependency_fingerprint_status": "current",
+    "manifest_status": "current",
+    "lockfile_status": "current",
+    "runtime_engine_status": "compatible"
+  },
+  "ledgers": {
+    "design": {
+      "required": false,
+      "status": "not-applicable"
+    },
+    "product": {
+      "required": false,
+      "status": "not-applicable"
+    },
+    "documentation": {
+      "required": true,
+      "status": "current"
+    }
+  },
+  "lifecycle": {
+    "verification_revision": "305cd5295c834397c012d35ebaaeb8681075b4ac",
+    "branch_ready_revision": null,
+    "writes_after_verification": [],
+    "writes_after_branch_ready": [],
+    "artifact_closure_status": "complete",
+    "artifact_thread_id": "agent-integration-165"
+  },
+  "debug": {
+    "status": "not-applicable",
+    "reproduction_status": "not-applicable",
+    "evidence_refs": []
+  },
+  "docs_hygiene": {
+    "status": "passed",
+    "changed_scope_status": "documentation-only",
+    "evidence_refs": [
+      "EVIDENCE-007"
+    ]
+  },
+  "dependency_regression": {
+    "status": "not-applicable",
+    "changed_scope_status": "not-applicable",
+    "manifest_paths": [],
+    "evidence_refs": []
+  }
+}

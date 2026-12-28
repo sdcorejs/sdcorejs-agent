@@ -1,0 +1,82 @@
+{
+  "commit": "305cd5295c834397c012d35ebaaeb8681075b4ac",
+  "tree": "6545e503a65fee61454acf853f8b862d0d648e52",
+  "patchHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "model": "gpt-5.4-2026-03-05",
+  "reasoning": "medium",
+  "runtime": "openai-agents 0.27.0 / openai 3.73.0",
+  "stats": {
+    "primary": {
+      "cached": 115328,
+      "requests": 41,
+      "input_tokens": 176413,
+      "output_tokens": 32083,
+      "total_tokens": 208496,
+      "cases": 31
+    },
+    "variants": {
+      "cached": 99584,
+      "requests": 32,
+      "input_tokens": 154224,
+      "output_tokens": 14515,
+      "total_tokens": 168739,
+      "cases": 20
+    },
+    "projects": {
+      "cached": 58624,
+      "requests": 9,
+      "input_tokens": 76013,
+      "output_tokens": 4354,
+      "total_tokens": 80367,
+      "cases": 4
+    },
+    "repeat1": {
+      "cached": 13696,
+      "requests": 3,
+      "input_tokens": 20013,
+      "output_tokens": 1919,
+      "total_tokens": 21932,
+      "cases": 2
+    },
+    "repeat2": {
+      "cached": 14336,
+      "requests": 3,
+      "input_tokens": 16784,
+      "output_tokens": 1733,
+      "total_tokens": 18517,
+      "cases": 2
+    },
+    "recheck": {
+      "cached": 33792,
+      "requests": 9,
+      "input_tokens": 46765,
+      "output_tokens": 2773,
+      "total_tokens": 49538,
+      "cases": 4
+    },
+    "controls/primary": {
+      "cached": 25344,
+      "requests": 8,
+      "input_tokens": 32617,
+      "output_tokens": 9582,
+      "total_tokens": 42199,
+      "cases": 6
+    },
+    "controls/projects": {
+      "cached": 23552,
+      "requests": 4,
+      "input_tokens": 34709,
+      "output_tokens": 1912,
+      "total_tokens": 36621,
+      "cases": 2
+    }
+  },
+  "total": {
+    "cached": 384256,
+    "requests": 109,
+    "input_tokens": 557538,
+    "output_tokens": 68871,
+    "total_tokens": 626409,
+    "cases": 71
+  }
+}

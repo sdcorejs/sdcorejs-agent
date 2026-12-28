@@ -1,0 +1,78 @@
+{
+  "result": {
+    "schema_version": 1,
+    "change_ref": "agent-integration-165-docs-only",
+    "mode": "docs-only",
+    "status": "CONVERGED",
+    "fresh": true,
+    "source_identity": {
+      "repository_id": "github.com/sdcorejs/sdcorejs-agent",
+      "revision": "305cd5295c834397c012d35ebaaeb8681075b4ac",
+      "fingerprint": "sha256:v1:fbe47541e81d3b0bf5a718e1582aed4dd1d2b1fd3cd7a7d40882708fc606aaa6",
+      "portal_revision": "305cd5295c834397c012d35ebaaeb8681075b4ac",
+      "module_revision_map": {},
+      "pinned_module_revision_map": {},
+      "owner_thread_id": "agent-integration-165"
+    },
+    "blocker_codes": [],
+    "blockers": [],
+    "evidence_refs": [
+      "EVIDENCE-007"
+    ],
+    "summary": {
+      "requirements": 0,
+      "acceptance_criteria": 0,
+      "tasks": 1,
+      "changed_paths": 9,
+      "evidence": 1
+    },
+    "provenance": {
+      "evaluator": "sdcorejs-convergence:v1",
+      "input_hash": "sha256:v1:411b277dd7b481bc36994034b25ac98f04db7900ddd8e350c6c13674756186ce",
+      "projection_hash": "sha256:v1:3a28702f4061ccd5c9e756752b9e4c16198aea5f5ab884e15b9daea9ef4ef928"
+    }
+  },
+  "current": {
+    "repository_id": "github.com/sdcorejs/sdcorejs-agent",
+    "revision": "305cd5295c834397c012d35ebaaeb8681075b4ac",
+    "fingerprint": "sha256:v1:fbe47541e81d3b0bf5a718e1582aed4dd1d2b1fd3cd7a7d40882708fc606aaa6",
+    "portal_revision": "305cd5295c834397c012d35ebaaeb8681075b4ac",
+    "module_revision_map": {},
+    "pinned_module_revision_map": {},
+    "owner_thread_id": "agent-integration-165",
+    "mode": "docs-only",
+    "change_ref": "agent-integration-165-docs-only"
+  },
+  "receipt": {
+    "metadata": {
+      "allowed_paths": [
+        "**"
+      ],
+      "approval_source": "canonical-convergence-evaluator",
+      "approved_at": "2026-08-09T00:00:00.000Z",
+      "approved_by": null,
+      "artifact_id": "convergence-agent-integration-165-docs-only",
+      "artifact_kind": "release-evidence",
+      "change_ref": "agent-integration-165-docs-only",
+      "contract_id": "convergence-result:v1",
+      "convergence_input_hash": "sha256:v1:411b277dd7b481bc36994034b25ac98f04db7900ddd8e350c6c13674756186ce",
+      "convergence_mode": "docs-only",
+      "convergence_projection_hash": "sha256:v1:3a28702f4061ccd5c9e756752b9e4c16198aea5f5ab884e15b9daea9ef4ef928",
+      "owner_module_id": null,
+      "owner_repository_id": "github.com/sdcorejs/sdcorejs-agent",
+      "owner_repository_role": "standalone",
+      "parent_references": [],
+      "parent_repository_id": null,
+      "prohibited_paths": [],
+      "repository_relative_path": ".sdcorejs/evidence/convergence-result.json",
+      "requirement_id": "delivery-convergence",
+      "schema_version": 1,
+      "source_revision": "305cd5295c834397c012d35ebaaeb8681075b4ac",
+      "stack_profile": "markdown-skill-pack",
+      "supersedes": null,
+      "track": "workflow",
+      "approval_hash": "sha256:v1:4295e3544eb9a139221c52ef0291eb471d131bc4140270a3f5f176354eed4fb0"
+    },
+    "body": "{\"input\":{\"acceptance_criteria\":[],\"approved_scope\":{\"paths\":[\"_refs/design/visual-library/README.md\",\".claude/_refs/design/visual-library/README.md\",\".claude/skills/sdcorejs-design/references/design/visual-library/README.md\",\".sdcorejs/summary.md\",\"codex/skills/_refs/design/visual-library/README.md\",\"codex/skills/sdcorejs-design/references/design/visual-library/README.md\",\"plugin/_refs/design/visual-library/README.md\",\"plugin/skills/sdcorejs-design/references/design/visual-library/README.md\",\"VALIDATION.md\"],\"symbols\":[]},\"architecture\":{\"conflicted\":false,\"conformance_status\":\"conformant\",\"evidence_status\":\"current\",\"required\":true,\"snapshot_status\":\"verified\",\"violated_invariant_refs\":[]},\"artifacts\":{\"architecture\":{\"required\":true,\"status\":\"verified\"},\"assumption_set_status\":\"current\",\"decision_set_status\":\"current\",\"graph_status\":\"verified\",\"hash_status\":\"verified\",\"intent_status\":\"approved\",\"plan\":{\"required\":true,\"status\":\"verified\"},\"requirement_set_status\":\"current\",\"spec\":{\"required\":true,\"status\":\"verified\"}},\"change_ref\":\"agent-integration-165-docs-only\",\"changes\":[{\"acceptance_criterion_refs\":[],\"invariant_refs\":[],\"path\":\"_refs/design/visual-library/README.md\",\"requirement_refs\":[],\"symbols\":[],\"task_refs\":[\"TASK-007\"]},{\"acceptance_criterion_refs\":[],\"invariant_refs\":[],\"path\":\".claude/_refs/design/visual-library/README.md\",\"requirement_refs\":[],\"symbols\":[],\"task_refs\":[\"TASK-007\"]},{\"acceptance_criterion_refs\":[],\"invariant_refs\":[],\"path\":\".claude/skills/sdcorejs-design/references/design/visual-library/README.md\",\"requirement_refs\":[],\"symbols\":[],\"task_refs\":[\"TASK-007\"]},{\"acceptance_criterion_refs\":[],\"invariant_refs\":[],\"path\":\".sdcorejs/summary.md\",\"requirement_refs\":[],\"symbols\":[],\"task_refs\":[\"TASK-007\"]},{\"acceptance_criterion_refs\":[],\"invariant_refs\":[],\"path\":\"codex/skills/_refs/design/visual-library/README.md\",\"requirement_refs\":[],\"symbols\":[],\"task_refs\":[\"TASK-007\"]},{\"acceptance_criterion_refs\":[],\"invariant_refs\":[],\"path\":\"codex/skills/sdcorejs-design/references/design/visual-library/README.md\",\"requirement_refs\":[],\"symbols\":[],\"task_refs\":[\"TASK-007\"]},{\"acceptance_criterion_refs\":[],\"invariant_refs\":[],\"path\":\"plugin/_refs/design/visual-library/README.md\",\"requirement_refs\":[],\"symbols\":[],\"task_refs\":[\"TASK-007\"]},{\"acceptance_criterion_refs\":[],\"invariant_refs\":[],\"path\":\"plugin/skills/sdcorejs-design/references/design/visual-library/README.md\",\"requirement_refs\":[],\"symbols\":[],\"task_refs\":[\"TASK-007\"]},{\"acceptance_criterion_refs\":[],\"invariant_refs\":[],\"path\":\"VALIDATION.md\",\"requirement_refs\":[],\"symbols\":[],\"task_refs\":[\"TASK-007\"]}],\"conventions\":{\"accepted_violations\":[],\"conflicted\":false,\"evidence_status\":\"current\",\"observed_findings\":[]},\"debug\":{\"evidence_refs\":[],\"reproduction_status\":\"not-applicable\",\"status\":\"not-applicable\"},\"dependency_regression\":{\"changed_scope_status\":\"not-applicable\",\"evidence_refs\":[],\"manifest_paths\":[],\"status\":\"not-applicable\"},\"docs_hygiene\":{\"changed_scope_status\":\"documentation-only\",\"evidence_refs\":[\"EVIDENCE-007\"],\"status\":\"passed\"},\"evidence\":[{\"acceptance_criterion_refs\":[],\"case_ids\":[],\"freshness\":\"current\",\"id\":\"EVIDENCE-007\",\"invariant_refs\":[],\"module_revision_map\":{},\"path_refs\":[\"_refs/design/visual-library/README.md\",\".claude/_refs/design/visual-library/README.md\",\".claude/skills/sdcorejs-design/references/design/visual-library/README.md\",\".sdcorejs/summary.md\",\"codex/skills/_refs/design/visual-library/README.md\",\"codex/skills/sdcorejs-design/references/design/visual-library/README.md\",\"plugin/_refs/design/visual-library/README.md\",\"plugin/skills/sdcorejs-design/references/design/visual-library/README.md\",\"VALIDATION.md\"],\"portal_revision\":\"305cd5295c834397c012d35ebaaeb8681075b4ac\",\"requirement_refs\":[],\"result\":\"PASSED\",\"source_fingerprint\":\"sha256:v1:fbe47541e81d3b0bf5a718e1582aed4dd1d2b1fd3cd7a7d40882708fc606aaa6\",\"source_revision\":\"305cd5295c834397c012d35ebaaeb8681075b4ac\",\"symbol_refs\":[],\"task_refs\":[\"TASK-007\"]}],\"generated_mirrors\":{\"required\":true,\"status\":\"current\"},\"invariants\":[],\"ledgers\":{\"design\":{\"required\":false,\"status\":\"not-applicable\"},\"documentation\":{\"required\":true,\"status\":\"current\"},\"product\":{\"required\":false,\"status\":\"not-applicable\"}},\"lifecycle\":{\"artifact_closure_status\":\"complete\",\"artifact_thread_id\":\"agent-integration-165\",\"branch_ready_revision\":null,\"verification_revision\":\"305cd5295c834397c012d35ebaaeb8681075b4ac\",\"writes_after_branch_ready\":[],\"writes_after_verification\":[]},\"mode\":\"docs-only\",\"public_contract\":{\"changed\":false,\"migration_decision_status\":\"not-applicable\"},\"requirements\":[],\"risks\":[],\"schema_version\":1,\"source\":{\"fingerprint\":\"sha256:v1:fbe47541e81d3b0bf5a718e1582aed4dd1d2b1fd3cd7a7d40882708fc606aaa6\",\"module_revision_map\":{},\"pinned_module_revision_map\":{},\"portal_revision\":\"305cd5295c834397c012d35ebaaeb8681075b4ac\",\"repository_id\":\"github.com/sdcorejs/sdcorejs-agent\",\"revision\":\"305cd5295c834397c012d35ebaaeb8681075b4ac\"},\"summary\":{\"dependency_fingerprint_status\":\"current\",\"required\":true,\"status\":\"current\"},\"tasks\":[{\"acceptance_criterion_refs\":[],\"changed_path_refs\":[\"_refs/design/visual-library/README.md\",\".claude/_refs/design/visual-library/README.md\",\".claude/skills/sdcorejs-design/references/design/visual-library/README.md\",\".sdcorejs/summary.md\",\"codex/skills/_refs/design/visual-library/README.md\",\"codex/skills/sdcorejs-design/references/design/visual-library/README.md\",\"plugin/_refs/design/visual-library/README.md\",\"plugin/skills/sdcorejs-design/references/design/visual-library/README.md\",\"VALIDATION.md\"],\"changed_symbol_refs\":[],\"evidence_refs\":[\"EVIDENCE-007\"],\"id\":\"TASK-007\",\"invariant_refs\":[],\"planned_paths\":[\"_refs/design/visual-library/README.md\",\".claude/_refs/design/visual-library/README.md\",\".claude/skills/sdcorejs-design/references/design/visual-library/README.md\",\".sdcorejs/summary.md\",\"codex/skills/_refs/design/visual-library/README.md\",\"codex/skills/sdcorejs-design/references/design/visual-library/README.md\",\"plugin/_refs/design/visual-library/README.md\",\"plugin/skills/sdcorejs-design/references/design/visual-library/README.md\",\"VALIDATION.md\"],\"requirement_refs\":[],\"risk_refs\":[],\"status\":\"executed\"}],\"thread\":{\"owner_thread_id\":\"agent-integration-165\",\"thread_id\":\"agent-integration-165\"},\"toolchain\":{\"dependency_fingerprint_status\":\"current\",\"lockfile_status\":\"current\",\"manifest_status\":\"current\",\"runtime_engine_status\":\"compatible\"},\"validation_map\":[]},\"result\":{\"blocker_codes\":[],\"blockers\":[],\"change_ref\":\"agent-integration-165-docs-only\",\"evidence_refs\":[\"EVIDENCE-007\"],\"fresh\":true,\"mode\":\"docs-only\",\"provenance\":{\"evaluator\":\"sdcorejs-convergence:v1\",\"input_hash\":\"sha256:v1:411b277dd7b481bc36994034b25ac98f04db7900ddd8e350c6c13674756186ce\",\"projection_hash\":\"sha256:v1:3a28702f4061ccd5c9e756752b9e4c16198aea5f5ab884e15b9daea9ef4ef928\"},\"schema_version\":1,\"source_identity\":{\"fingerprint\":\"sha256:v1:fbe47541e81d3b0bf5a718e1582aed4dd1d2b1fd3cd7a7d40882708fc606aaa6\",\"module_revision_map\":{},\"owner_thread_id\":\"agent-integration-165\",\"pinned_module_revision_map\":{},\"portal_revision\":\"305cd5295c834397c012d35ebaaeb8681075b4ac\",\"repository_id\":\"github.com/sdcorejs/sdcorejs-agent\",\"revision\":\"305cd5295c834397c012d35ebaaeb8681075b4ac\"},\"status\":\"CONVERGED\",\"summary\":{\"acceptance_criteria\":0,\"changed_paths\":9,\"evidence\":1,\"requirements\":0,\"tasks\":1}}}\n"
+  }
+}

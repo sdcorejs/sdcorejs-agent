@@ -1,0 +1,742 @@
+{
+  "order": [
+    "@sdcorejs/angular",
+    "@angular/core",
+    "@angular/common",
+    "@angular/compiler",
+    "@angular/animations",
+    "@angular/forms",
+    "@angular/router",
+    "@angular/platform-browser",
+    "@angular/material",
+    "@angular/cdk",
+    "@angular/material-date-fns-adapter",
+    "date-fns",
+    "@sdcorejs/utils",
+    "rxjs",
+    "tslib",
+    "@angular/compiler-cli",
+    "@angular/cli",
+    "@angular/build",
+    "typescript"
+  ],
+  "highest": {
+    "@sdcorejs/angular": "22.3.14",
+    "@angular/core": "22.3.4",
+    "@angular/common": "22.3.4",
+    "@angular/compiler": "22.3.4",
+    "@angular/animations": "22.3.4",
+    "@angular/forms": "22.3.4",
+    "@angular/router": "22.3.4",
+    "@angular/platform-browser": "22.3.4",
+    "@angular/material": "22.3.5",
+    "@angular/cdk": "22.3.5",
+    "@angular/material-date-fns-adapter": "22.3.5",
+    "date-fns": "4.4.0",
+    "@sdcorejs/utils": "1.3.2",
+    "rxjs": "7.8.2",
+    "tslib": "2.9.1",
+    "@angular/compiler-cli": "22.3.4",
+    "@angular/cli": "22.3.2",
+    "@angular/build": "22.3.2",
+    "typescript": "7.1.2"
+  },
+  "versions": {
+    "@sdcorejs/angular": "22.3.14",
+    "@angular/core": "22.3.4",
+    "@angular/common": "22.3.4",
+    "@angular/compiler": "22.3.4",
+    "@angular/animations": "22.3.4",
+    "@angular/forms": "22.3.4",
+    "@angular/router": "22.3.4",
+    "@angular/platform-browser": "22.3.4",
+    "@angular/material": "22.3.5",
+    "@angular/cdk": "22.3.5",
+    "@angular/material-date-fns-adapter": "22.3.5",
+    "date-fns": "4.4.0",
+    "@sdcorejs/utils": "1.3.2",
+    "rxjs": "7.8.2",
+    "tslib": "2.9.1",
+    "@angular/compiler-cli": "22.3.4",
+    "@angular/cli": "22.3.2",
+    "@angular/build": "22.2.4",
+    "typescript": "6.0.3"
+  },
+  "sources": {},
+  "engine": ">=24.0.0 <25.0.0-0 >=24.15.0 >=14.17.0",
+  "rejected": [
+    {
+      "name": "@angular/core",
+      "version": "12.0.1",
+      "reason": "Node requires ^12.14.1 || ^14.0.0"
+    },
+    {
+      "name": "@angular/core",
+      "version": "12.0.0",
+      "reason": "Node requires ^12.14.1 || ^14.0.0"
+    },
+    {
+      "name": "@angular/common",
+      "version": "12.0.1",
+      "reason": "Node requires ^12.14.1 || ^14.0.0"
+    },
+    {
+      "name": "@angular/common",
+      "version": "12.0.0",
+      "reason": "Node requires ^12.14.1 || ^14.0.0"
+    },
+    {
+      "name": "@angular/compiler",
+      "version": "12.0.1",
+      "reason": "Node requires ^12.14.1 || ^14.0.0"
+    },
+    {
+      "name": "@angular/compiler",
+      "version": "12.0.0",
+      "reason": "Node requires ^12.14.1 || ^14.0.0"
+    },
+    {
+      "name": "@angular/animations",
+      "version": "12.0.1",
+      "reason": "Node requires ^12.14.1 || ^14.0.0"
+    },
+    {
+      "name": "@angular/animations",
+      "version": "12.0.0",
+      "reason": "Node requires ^12.14.1 || ^14.0.0"
+    },
+    {
+      "name": "@angular/forms",
+      "version": "12.0.1",
+      "reason": "Node requires ^12.14.1 || ^14.0.0"
+    },
+    {
+      "name": "@angular/forms",
+      "version": "12.0.0",
+      "reason": "Node requires ^12.14.1 || ^14.0.0"
+    },
+    {
+      "name": "@angular/router",
+      "version": "12.0.1",
+      "reason": "Node requires ^12.14.1 || ^14.0.0"
+    },
+    {
+      "name": "@angular/router",
+      "version": "12.0.0",
+      "reason": "Node requires ^12.14.1 || ^14.0.0"
+    },
+    {
+      "name": "@angular/platform-browser",
+      "version": "12.0.1",
+      "reason": "Node requires ^12.14.1 || ^14.0.0"
+    },
+    {
+      "name": "@angular/platform-browser",
+      "version": "12.0.0",
+      "reason": "Node requires ^12.14.1 || ^14.0.0"
+    },
+    {
+      "name": "@angular/compiler-cli",
+      "version": "12.0.1",
+      "reason": "Node requires ^12.14.1 || ^14.0.0"
+    },
+    {
+      "name": "@angular/compiler-cli",
+      "version": "12.0.0",
+      "reason": "Node requires ^12.14.1 || ^14.0.0"
+    },
+    {
+      "name": "@angular/cli",
+      "version": "12.0.2",
+      "reason": "Node requires ^12.14.1 || ^14.0.0"
+    },
+    {
+      "name": "@angular/cli",
+      "version": "12.0.1",
+      "reason": "Node requires ^12.14.1 || ^14.0.0"
+    },
+    {
+      "name": "@angular/cli",
+      "version": "12.0.0",
+      "reason": "Node requires ^12.14.1 || ^14.0.0"
+    },
+    {
+      "name": "@angular/build",
+      "version": "22.3.2",
+      "reason": "WASM binding 0.158.0 pins @emnapi/core@2.0.0-alpha.6 but @napi-rs/wasm-runtime@1.2.7 requires ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3"
+    },
+    {
+      "name": "@angular/build",
+      "version": "22.3.1",
+      "reason": "WASM binding 0.158.0 pins @emnapi/core@2.0.0-alpha.6 but @napi-rs/wasm-runtime@1.2.7 requires ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3"
+    },
+    {
+      "name": "@angular/build",
+      "version": "22.3.0",
+      "reason": "WASM binding 0.158.0 pins @emnapi/core@2.0.0-alpha.6 but @napi-rs/wasm-runtime@1.2.7 requires ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3"
+    },
+    {
+      "name": "@angular/build",
+      "version": "22.2.8",
+      "reason": "WASM binding 0.156.0 pins @emnapi/core@2.0.0-alpha.6 but @napi-rs/wasm-runtime@1.2.7 requires ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3"
+    },
+    {
+      "name": "@angular/build",
+      "version": "22.2.7",
+      "reason": "WASM binding 0.156.0 pins @emnapi/core@2.0.0-alpha.6 but @napi-rs/wasm-runtime@1.2.7 requires ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3"
+    },
+    {
+      "name": "@angular/build",
+      "version": "22.2.6",
+      "reason": "WASM binding 0.156.0 pins @emnapi/core@2.0.0-alpha.6 but @napi-rs/wasm-runtime@1.2.7 requires ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3"
+    },
+    {
+      "name": "@angular/build",
+      "version": "22.2.5",
+      "reason": "WASM binding 0.150.0 pins @emnapi/core@2.0.0-alpha.3 but @napi-rs/wasm-runtime@1.2.7 requires ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3"
+    },
+    {
+      "name": "@angular/core",
+      "version": "21.2.28",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/core ^22.0.0"
+    },
+    {
+      "name": "@angular/core",
+      "version": "21.2.27",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/core ^22.0.0"
+    },
+    {
+      "name": "@angular/core",
+      "version": "21.2.26",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/core ^22.0.0"
+    },
+    {
+      "name": "@angular/core",
+      "version": "21.2.25",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/core ^22.0.0"
+    },
+    {
+      "name": "@angular/core",
+      "version": "21.2.24",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/core ^22.0.0"
+    },
+    {
+      "name": "@angular/core",
+      "version": "21.2.23",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/core ^22.0.0"
+    },
+    {
+      "name": "@angular/common",
+      "version": "21.2.28",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/common ^22.0.0"
+    },
+    {
+      "name": "@angular/common",
+      "version": "21.2.27",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/common ^22.0.0"
+    },
+    {
+      "name": "@angular/common",
+      "version": "21.2.26",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/common ^22.0.0"
+    },
+    {
+      "name": "@angular/common",
+      "version": "21.2.25",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/common ^22.0.0"
+    },
+    {
+      "name": "@angular/common",
+      "version": "21.2.24",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/common ^22.0.0"
+    },
+    {
+      "name": "@angular/common",
+      "version": "21.2.23",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/common ^22.0.0"
+    },
+    {
+      "name": "@angular/animations",
+      "version": "21.2.28",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/animations ^22.0.0"
+    },
+    {
+      "name": "@angular/animations",
+      "version": "20.1.8",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/animations ^22.0.0"
+    },
+    {
+      "name": "@angular/animations",
+      "version": "20.1.7",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/animations ^22.0.0"
+    },
+    {
+      "name": "@angular/animations",
+      "version": "20.1.6",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/animations ^22.0.0"
+    },
+    {
+      "name": "@angular/animations",
+      "version": "20.1.5",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/animations ^22.0.0"
+    },
+    {
+      "name": "@angular/animations",
+      "version": "20.1.4",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/animations ^22.0.0"
+    },
+    {
+      "name": "@angular/forms",
+      "version": "21.2.28",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/forms ^22.0.0"
+    },
+    {
+      "name": "@angular/forms",
+      "version": "21.2.27",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/forms ^22.0.0"
+    },
+    {
+      "name": "@angular/forms",
+      "version": "21.2.26",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/forms ^22.0.0"
+    },
+    {
+      "name": "@angular/forms",
+      "version": "21.2.25",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/forms ^22.0.0"
+    },
+    {
+      "name": "@angular/forms",
+      "version": "21.2.24",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/forms ^22.0.0"
+    },
+    {
+      "name": "@angular/forms",
+      "version": "21.2.23",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/forms ^22.0.0"
+    },
+    {
+      "name": "@angular/router",
+      "version": "21.2.28",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/router ^22.0.0"
+    },
+    {
+      "name": "@angular/router",
+      "version": "21.2.27",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/router ^22.0.0"
+    },
+    {
+      "name": "@angular/router",
+      "version": "21.2.26",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/router ^22.0.0"
+    },
+    {
+      "name": "@angular/router",
+      "version": "21.2.25",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/router ^22.0.0"
+    },
+    {
+      "name": "@angular/router",
+      "version": "21.2.24",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/router ^22.0.0"
+    },
+    {
+      "name": "@angular/router",
+      "version": "21.2.23",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/router ^22.0.0"
+    },
+    {
+      "name": "@angular/platform-browser",
+      "version": "21.2.28",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/platform-browser ^22.0.0"
+    },
+    {
+      "name": "@angular/platform-browser",
+      "version": "21.2.27",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/platform-browser ^22.0.0"
+    },
+    {
+      "name": "@angular/platform-browser",
+      "version": "21.2.26",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/platform-browser ^22.0.0"
+    },
+    {
+      "name": "@angular/platform-browser",
+      "version": "21.2.25",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/platform-browser ^22.0.0"
+    },
+    {
+      "name": "@angular/platform-browser",
+      "version": "21.2.24",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/platform-browser ^22.0.0"
+    },
+    {
+      "name": "@angular/platform-browser",
+      "version": "21.2.23",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/platform-browser ^22.0.0"
+    },
+    {
+      "name": "@angular/material",
+      "version": "21.2.14",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/material ^22.0.0"
+    },
+    {
+      "name": "@angular/material",
+      "version": "21.2.13",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/material ^22.0.0"
+    },
+    {
+      "name": "@angular/material",
+      "version": "21.2.12",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/material ^22.0.0"
+    },
+    {
+      "name": "@angular/material",
+      "version": "21.2.11",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/material ^22.0.0"
+    },
+    {
+      "name": "@angular/material",
+      "version": "21.2.10",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/material ^22.0.0"
+    },
+    {
+      "name": "@angular/material",
+      "version": "21.2.9",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/material ^22.0.0"
+    },
+    {
+      "name": "@angular/material",
+      "version": "21.2.8",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/material ^22.0.0"
+    },
+    {
+      "name": "@angular/material",
+      "version": "21.2.7",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/material ^22.0.0"
+    },
+    {
+      "name": "@angular/cdk",
+      "version": "21.2.14",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/cdk ^22.0.0"
+    },
+    {
+      "name": "@angular/cdk",
+      "version": "21.2.13",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/cdk ^22.0.0"
+    },
+    {
+      "name": "@angular/cdk",
+      "version": "21.2.12",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/cdk ^22.0.0"
+    },
+    {
+      "name": "@angular/cdk",
+      "version": "21.2.11",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/cdk ^22.0.0"
+    },
+    {
+      "name": "@angular/cdk",
+      "version": "21.2.10",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/cdk ^22.0.0"
+    },
+    {
+      "name": "@angular/cdk",
+      "version": "21.2.9",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/cdk ^22.0.0"
+    },
+    {
+      "name": "@angular/cdk",
+      "version": "21.2.8",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/cdk ^22.0.0"
+    },
+    {
+      "name": "@angular/cdk",
+      "version": "21.2.7",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/cdk ^22.0.0"
+    },
+    {
+      "name": "@angular/material-date-fns-adapter",
+      "version": "21.2.14",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/material-date-fns-adapter ^22.0.0"
+    },
+    {
+      "name": "@angular/material-date-fns-adapter",
+      "version": "21.2.13",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/material-date-fns-adapter ^22.0.0"
+    },
+    {
+      "name": "@angular/material-date-fns-adapter",
+      "version": "21.2.12",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/material-date-fns-adapter ^22.0.0"
+    },
+    {
+      "name": "@angular/material-date-fns-adapter",
+      "version": "21.2.11",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/material-date-fns-adapter ^22.0.0"
+    },
+    {
+      "name": "@angular/material-date-fns-adapter",
+      "version": "21.2.10",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/material-date-fns-adapter ^22.0.0"
+    },
+    {
+      "name": "@angular/material-date-fns-adapter",
+      "version": "21.2.9",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/material-date-fns-adapter ^22.0.0"
+    },
+    {
+      "name": "@angular/material-date-fns-adapter",
+      "version": "21.2.8",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/material-date-fns-adapter ^22.0.0"
+    },
+    {
+      "name": "@angular/material-date-fns-adapter",
+      "version": "21.2.7",
+      "reason": "@sdcorejs/angular@22.3.14 requires @angular/material-date-fns-adapter ^22.0.0"
+    },
+    {
+      "name": "rxjs",
+      "version": "7.7.0",
+      "reason": "@sdcorejs/angular@22.3.14 requires rxjs ^7.8.0"
+    },
+    {
+      "name": "rxjs",
+      "version": "7.6.0",
+      "reason": "@sdcorejs/angular@22.3.14 requires rxjs ^7.8.0"
+    },
+    {
+      "name": "rxjs",
+      "version": "7.5.7",
+      "reason": "@sdcorejs/angular@22.3.14 requires rxjs ^7.8.0"
+    },
+    {
+      "name": "rxjs",
+      "version": "7.5.6",
+      "reason": "@sdcorejs/angular@22.3.14 requires rxjs ^7.8.0"
+    },
+    {
+      "name": "rxjs",
+      "version": "7.5.5",
+      "reason": "@sdcorejs/angular@22.3.14 requires rxjs ^7.8.0"
+    },
+    {
+      "name": "rxjs",
+      "version": "7.5.4",
+      "reason": "@sdcorejs/angular@22.3.14 requires rxjs ^7.8.0"
+    },
+    {
+      "name": "rxjs",
+      "version": "7.5.3",
+      "reason": "@sdcorejs/angular@22.3.14 requires rxjs ^7.8.0"
+    },
+    {
+      "name": "rxjs",
+      "version": "7.5.2",
+      "reason": "@sdcorejs/angular@22.3.14 requires rxjs ^7.8.0"
+    },
+    {
+      "name": "@angular/compiler",
+      "version": "22.3.3",
+      "reason": "@angular/core@22.3.4 requires @angular/compiler 22.3.4"
+    },
+    {
+      "name": "@angular/compiler",
+      "version": "22.3.2",
+      "reason": "@angular/core@22.3.4 requires @angular/compiler 22.3.4"
+    },
+    {
+      "name": "@angular/compiler",
+      "version": "22.3.0",
+      "reason": "@angular/core@22.3.4 requires @angular/compiler 22.3.4"
+    },
+    {
+      "name": "@angular/compiler",
+      "version": "22.2.7",
+      "reason": "@angular/core@22.3.4 requires @angular/compiler 22.3.4"
+    },
+    {
+      "name": "@angular/compiler",
+      "version": "22.2.6",
+      "reason": "@angular/core@22.3.4 requires @angular/compiler 22.3.4"
+    },
+    {
+      "name": "@angular/compiler",
+      "version": "22.2.5",
+      "reason": "@angular/core@22.3.4 requires @angular/compiler 22.3.4"
+    },
+    {
+      "name": "@angular/compiler-cli",
+      "version": "21.2.28",
+      "reason": "@angular/core adapter major mismatch"
+    },
+    {
+      "name": "@angular/compiler-cli",
+      "version": "21.2.27",
+      "reason": "@angular/core adapter major mismatch"
+    },
+    {
+      "name": "@angular/compiler-cli",
+      "version": "21.2.26",
+      "reason": "@angular/core adapter major mismatch"
+    },
+    {
+      "name": "@angular/compiler-cli",
+      "version": "21.2.25",
+      "reason": "@angular/core adapter major mismatch"
+    },
+    {
+      "name": "@angular/compiler-cli",
+      "version": "21.2.24",
+      "reason": "@angular/core adapter major mismatch"
+    },
+    {
+      "name": "@angular/compiler-cli",
+      "version": "21.2.23",
+      "reason": "@angular/core adapter major mismatch"
+    },
+    {
+      "name": "@angular/cli",
+      "version": "21.2.34",
+      "reason": "@angular/core adapter major mismatch"
+    },
+    {
+      "name": "@angular/cli",
+      "version": "21.2.33",
+      "reason": "@angular/core adapter major mismatch"
+    },
+    {
+      "name": "@angular/cli",
+      "version": "21.2.32",
+      "reason": "@angular/core adapter major mismatch"
+    },
+    {
+      "name": "@angular/cli",
+      "version": "21.2.31",
+      "reason": "@angular/core adapter major mismatch"
+    },
+    {
+      "name": "@angular/cli",
+      "version": "21.2.30",
+      "reason": "@angular/core adapter major mismatch"
+    },
+    {
+      "name": "@angular/build",
+      "version": "21.2.34",
+      "reason": "@angular/core adapter major mismatch"
+    },
+    {
+      "name": "date-fns",
+      "version": "2.20.0",
+      "reason": "@angular/material-date-fns-adapter@22.3.5 requires date-fns >2.20.0 <5.0"
+    },
+    {
+      "name": "date-fns",
+      "version": "2.19.0",
+      "reason": "@angular/material-date-fns-adapter@22.3.5 requires date-fns >2.20.0 <5.0"
+    },
+    {
+      "name": "date-fns",
+      "version": "2.18.0",
+      "reason": "@angular/material-date-fns-adapter@22.3.5 requires date-fns >2.20.0 <5.0"
+    },
+    {
+      "name": "date-fns",
+      "version": "2.17.0",
+      "reason": "@angular/material-date-fns-adapter@22.3.5 requires date-fns >2.20.0 <5.0"
+    },
+    {
+      "name": "date-fns",
+      "version": "2.16.1",
+      "reason": "@angular/material-date-fns-adapter@22.3.5 requires date-fns >2.20.0 <5.0"
+    },
+    {
+      "name": "date-fns",
+      "version": "2.16.0",
+      "reason": "@angular/material-date-fns-adapter@22.3.5 requires date-fns >2.20.0 <5.0"
+    },
+    {
+      "name": "date-fns",
+      "version": "2.15.0",
+      "reason": "@angular/material-date-fns-adapter@22.3.5 requires date-fns >2.20.0 <5.0"
+    },
+    {
+      "name": "date-fns",
+      "version": "2.14.0",
+      "reason": "@angular/material-date-fns-adapter@22.3.5 requires date-fns >2.20.0 <5.0"
+    },
+    {
+      "name": "typescript",
+      "version": "7.1.2",
+      "reason": "@angular/compiler-cli@22.3.4 requires typescript >=6.0 <6.1"
+    },
+    {
+      "name": "typescript",
+      "version": "7.0.2",
+      "reason": "@angular/compiler-cli@22.3.4 requires typescript >=6.0 <6.1"
+    },
+    {
+      "name": "typescript",
+      "version": "5.9.3",
+      "reason": "@angular/compiler-cli@22.3.4 requires typescript >=6.0 <6.1"
+    },
+    {
+      "name": "typescript",
+      "version": "5.9.2",
+      "reason": "@angular/compiler-cli@22.3.4 requires typescript >=6.0 <6.1"
+    },
+    {
+      "name": "typescript",
+      "version": "5.8.3",
+      "reason": "@angular/compiler-cli@22.3.4 requires typescript >=6.0 <6.1"
+    },
+    {
+      "name": "typescript",
+      "version": "5.8.2",
+      "reason": "@angular/compiler-cli@22.3.4 requires typescript >=6.0 <6.1"
+    },
+    {
+      "name": "typescript",
+      "version": "5.7.3",
+      "reason": "@angular/compiler-cli@22.3.4 requires typescript >=6.0 <6.1"
+    },
+    {
+      "name": "typescript",
+      "version": "5.7.2",
+      "reason": "@angular/compiler-cli@22.3.4 requires typescript >=6.0 <6.1"
+    }
+  ],
+  "track": "angular",
+  "node": "24.19.0",
+  "pins": {},
+  "dependencies": {
+    "@sdcorejs/angular": "22.3.14",
+    "@angular/core": "22.3.4",
+    "@angular/common": "22.3.4",
+    "@angular/compiler": "22.3.4",
+    "@angular/animations": "22.3.4",
+    "@angular/forms": "22.3.4",
+    "@angular/router": "22.3.4",
+    "@angular/platform-browser": "22.3.4",
+    "@angular/material": "22.3.5",
+    "@angular/cdk": "22.3.5",
+    "@angular/material-date-fns-adapter": "22.3.5",
+    "date-fns": "4.4.0",
+    "@sdcorejs/utils": "1.3.2",
+    "rxjs": "7.8.2",
+    "tslib": "2.9.1"
+  },
+  "devDependencies": {
+    "@angular/compiler-cli": "22.3.4",
+    "@angular/cli": "22.3.2",
+    "@angular/build": "22.2.4",
+    "typescript": "6.0.3"
+  },
+  "tableContract": {
+    "key": "quickSearch",
+    "source": "registry",
+    "sha256": "68b823b2bf063bb134e81c1fdf4dfa58ae81264e8fbeabaec2f7b8c50d6dcb88",
+    "types": "./types/sdcorejs-angular-components-table.d.ts",
+    "typesSha256": "8c5e362891e01b695be2bb45264ee9a92524bb7d8f57ae6474443303958a6734"
+  }
+}

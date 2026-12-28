@@ -1,0 +1,53 @@
+{
+  "bugfix": {
+    "TASK-001": {
+      "description": "AC02 Workflow coverage and strict fixture peer resolution",
+      "evidence": "EVIDENCE-001",
+      "files": 4
+    },
+    "TASK-002": {
+      "description": "AC05 Restore inventory and batch semantics on current cleanup engine",
+      "evidence": "EVIDENCE-002",
+      "files": 30
+    },
+    "TASK-003": {
+      "description": "AC06 Module ownership and Nest runtime verification",
+      "evidence": "EVIDENCE-003",
+      "files": 18
+    },
+    "TASK-004": {
+      "description": "AC06 Review and repair evidence, handoff and read-only scope",
+      "evidence": "EVIDENCE-004",
+      "files": 46
+    },
+    "TASK-005": {
+      "description": "AC07 Resolved package identity and table sample regression",
+      "evidence": "EVIDENCE-005",
+      "files": 53
+    },
+    "TASK-006": {
+      "description": "AC08 Catalog regression",
+      "evidence": "EVIDENCE-006",
+      "files": 1
+    }
+  },
+  "docs-only": {
+    "TASK-007": {
+      "description": "AC08 Catalog counts, current measurements and fingerprints",
+      "evidence": "EVIDENCE-007",
+      "files": 9
+    }
+  },
+  "dependency-regression": {
+    "TASK-008": {
+      "description": "AC03 Astro and selector compatibility",
+      "evidence": "EVIDENCE-008",
+      "files": 2
+    },
+    "TASK-009": {
+      "description": "AC04 Compiler and hook API compatibility",
+      "evidence": "EVIDENCE-009",
+      "files": 2
+    }
+  }
+}

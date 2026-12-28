@@ -1,0 +1,19 @@
+{
+  "aggregate": {
+    "baseline_jit_utf8_bytes": 514603,
+    "current_jit_utf8_bytes": 748236,
+    "baseline_visible_utf8_bytes": 42558,
+    "current_visible_utf8_bytes": 2802,
+    "baseline_visible_words": 3961,
+    "current_visible_words": 337,
+    "baseline_repeated_block_bytes": 2319,
+    "current_repeated_block_bytes": 0,
+    "current_portable_handoff_utf8_bytes": 25383,
+    "current_runtime_context_channel_utf8_bytes": 1819,
+    "required_fields": 361,
+    "preserved_fields": 361,
+    "baseline_total_communication_utf8_bytes": 577334,
+    "current_total_communication_utf8_bytes": 798187
+  },
+  "measurement_kind": "deterministic-source-bound-contract-projection"
+}

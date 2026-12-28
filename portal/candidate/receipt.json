@@ -1,0 +1,30 @@
+{
+  "profile": "angular",
+  "agent": "305cd5295c834397c012d35ebaaeb8681075b4ac",
+  "blueprint": null,
+  "pin": "1e83a74ed2e2611e75be5c7babc17653a24d1f6c8f8be3fdf75c30889e60888c",
+  "os": "linux",
+  "arch": "x64",
+  "node": "v24.19.0",
+  "npm": "10.9.2",
+  "steps": [
+    {
+      "name": "generate",
+      "exit": 0
+    },
+    {
+      "name": "ci",
+      "exit": 0
+    },
+    {
+      "name": "build",
+      "exit": 0
+    },
+    {
+      "name": "browser",
+      "exit": 0
+    }
+  ],
+  "installLockSha256": "84aa97c3d53524687d90ad46e6bfd807cc8232a75bc86b1bd3f3e80ca4c262c3",
+  "contactNoticesRedacted": true
+}

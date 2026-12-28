@@ -1,0 +1,4 @@
+angular generate 0 { name: 'generate', exit: 0 }
+angular ci 0 { name: 'ci', exit: 0 }
+angular build 0 { name: 'build', exit: 0 }
+angular browser 0 { name: 'browser', exit: 0 }

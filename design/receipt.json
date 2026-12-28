@@ -1,0 +1,1845 @@
+{
+  "status": "passed",
+  "assertions": 3788,
+  "library_revision": "sha256:ef28720cb20326406db6047fda83e1d7026cef188dc929bb1c2cbaa2c9944bd8",
+  "browser": "155.0.8059.79",
+  "remote_requests": [],
+  "script_errors": [],
+  "craft_at_1280": {
+    "op-list": {
+      "scores": {
+        "typography": 2,
+        "spacing": 2,
+        "alignment": 2,
+        "color": 2,
+        "hierarchy-action": 2,
+        "consistency": 2
+      },
+      "issues": []
+    },
+    "op-dashboard": {
+      "scores": {
+        "typography": 2,
+        "spacing": 2,
+        "alignment": 2,
+        "color": 2,
+        "hierarchy-action": 2,
+        "consistency": 2
+      },
+      "issues": []
+    },
+    "op-form": {
+      "scores": {
+        "typography": 2,
+        "spacing": 2,
+        "alignment": 2,
+        "color": 2,
+        "hierarchy-action": 2,
+        "consistency": 2
+      },
+      "issues": []
+    },
+    "op-detail": {
+      "scores": {
+        "typography": 2,
+        "spacing": 2,
+        "alignment": 2,
+        "color": 2,
+        "hierarchy-action": 2,
+        "consistency": 2
+      },
+      "issues": []
+    },
+    "op-split-after-select-and-search": {
+      "scores": {
+        "typography": 2,
+        "spacing": 2,
+        "alignment": 2,
+        "color": 2,
+        "hierarchy-action": 2,
+        "consistency": 2
+      },
+      "issues": []
+    },
+    "op-drawer-after-select": {
+      "scores": {
+        "typography": 2,
+        "spacing": 2,
+        "alignment": 2,
+        "color": 2,
+        "hierarchy-action": 2,
+        "consistency": 2
+      },
+      "issues": []
+    },
+    "op-wizard-last-step": {
+      "scores": {
+        "typography": 2,
+        "spacing": 2,
+        "alignment": 2,
+        "color": 2,
+        "hierarchy-action": 2,
+        "consistency": 2
+      },
+      "issues": []
+    }
+  },
+  "design_craft": {
+    "op-approval-inbox/split@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-approval-inbox/split@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-approval-inbox/split@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-approval-inbox/focused@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-approval-inbox/focused@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-approval-inbox/focused@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-workflow/stages@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-workflow/stages@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-workflow/stages@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-workflow/checklist@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-workflow/checklist@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-workflow/checklist@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-tasks/grouped@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-tasks/grouped@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-tasks/grouped@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-tasks/table@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-tasks/table@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-tasks/table@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-work-queue/split@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-work-queue/split@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-work-queue/split@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-work-queue/table@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-work-queue/table@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-work-queue/table@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-calendar/month@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-calendar/month@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-calendar/month@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-calendar/week@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-calendar/week@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-calendar/week@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-calendar/agenda@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-calendar/agenda@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-calendar/agenda@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-kanban/columns@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-kanban/columns@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-kanban/columns@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-kanban/swimlanes@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-kanban/swimlanes@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-kanban/swimlanes@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-notifications/feed@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-notifications/feed@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-notifications/feed@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-notifications/digest@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-notifications/digest@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-notifications/digest@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-audit-log/table@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-audit-log/table@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-audit-log/table@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-audit-log/record@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-audit-log/record@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-audit-log/record@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-permissions/matrix@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-permissions/matrix@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-permissions/matrix@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-permissions/role@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-permissions/role@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-permissions/role@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-records/standard@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-records/standard@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-records/standard@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-records/summary@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-records/summary@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-records/summary@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-record/overview@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-record/overview@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-record/overview@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-record/tabs@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-record/tabs@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-record/tabs@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-record-form/sections@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-record-form/sections@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-record-form/sections@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-record-form/compact@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-record-form/compact@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "op-record-form/compact@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-executive/standard@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-executive/standard@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-executive/standard@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-executive/single-column@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-executive/single-column@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-executive/single-column@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-analytics/standard@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-analytics/standard@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-analytics/standard@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-analytics/compact@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-analytics/compact@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-analytics/compact@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-operations/standard@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-operations/standard@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-operations/standard@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-operations/compact@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-operations/compact@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-operations/compact@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-sales/standard@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-sales/standard@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-sales/standard@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-sales/compact@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-sales/compact@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-sales/compact@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-finance/standard@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-finance/standard@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-finance/standard@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-finance/single-column@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-finance/single-column@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-finance/single-column@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-inventory/standard@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-inventory/standard@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-inventory/standard@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-inventory/compact@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-inventory/compact@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-inventory/compact@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-customer/standard@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-customer/standard@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-customer/standard@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-customer/compact@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-customer/compact@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-customer/compact@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-project/standard@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-project/standard@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-project/standard@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-project/compact@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-project/compact@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-project/compact@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-performance/standard@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-performance/standard@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-performance/standard@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-performance/compact@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-performance/compact@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "dash-performance/compact@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-saas/product-led@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-saas/product-led@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-saas/product-led@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-saas/product-led-premium@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-saas/product-led-premium@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-saas/product-led-premium@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-saas/product-led-creative@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-saas/product-led-creative@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-saas/product-led-creative@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-saas/sales-led@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-saas/sales-led@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-saas/sales-led@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-saas/sales-led-premium@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-saas/sales-led-premium@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-saas/sales-led-premium@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-saas/sales-led-creative@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-saas/sales-led-creative@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-saas/sales-led-creative@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-product/launch@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-product/launch@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-product/launch@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-product/launch-premium@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-product/launch-premium@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-product/launch-premium@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-product/launch-creative@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-product/launch-creative@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-product/launch-creative@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-corporate/overview@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-corporate/overview@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-corporate/overview@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-corporate/overview-premium@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-corporate/overview-premium@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-corporate/overview-premium@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-corporate/overview-creative@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-corporate/overview-creative@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-corporate/overview-creative@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-agency/studio@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-agency/studio@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-agency/studio@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-agency/studio-premium@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-agency/studio-premium@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-agency/studio-premium@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-agency/studio-creative@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-agency/studio-creative@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-agency/studio-creative@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-service/standard@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-service/standard@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-service/standard@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-service/standard-premium@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-service/standard-premium@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-service/standard-premium@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-service/standard-creative@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-service/standard-creative@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-service/standard-creative@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-ecommerce/collection@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-ecommerce/collection@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-ecommerce/collection@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-ecommerce/collection-premium@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-ecommerce/collection-premium@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-ecommerce/collection-premium@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-ecommerce/collection-creative@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-ecommerce/collection-creative@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-ecommerce/collection-creative@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-portfolio/selected-work@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-portfolio/selected-work@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-portfolio/selected-work@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-portfolio/selected-work-premium@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-portfolio/selected-work-premium@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-portfolio/selected-work-premium@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-portfolio/selected-work-creative@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-portfolio/selected-work-creative@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-portfolio/selected-work-creative@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-campaign/event@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-campaign/event@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-campaign/event@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-campaign/event-premium@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-campaign/event-premium@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-campaign/event-premium@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-campaign/event-creative@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-campaign/event-creative@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-campaign/event-creative@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-lead-gen/form-first@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-lead-gen/form-first@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-lead-gen/form-first@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-lead-gen/form-first-premium@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-lead-gen/form-first-premium@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-lead-gen/form-first-premium@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-lead-gen/form-first-creative@1440": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-lead-gen/form-first-creative@768": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    },
+    "web-page-lead-gen/form-first-creative@390": {
+      "typography": 2,
+      "spacing": 2,
+      "alignment": 2,
+      "color": 2,
+      "hierarchy-action": 2,
+      "consistency": 2
+    }
+  },
+  "limitations": [
+    "Live socket authentication/reconnect is covered by the separate runtime suite; this probe checks the rendered live document.",
+    "No claim of full assistive-technology certification."
+  ]
+}

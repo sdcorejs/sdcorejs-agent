@@ -1,0 +1,13 @@
+{
+  "approval_source": "delegated-session-scope",
+  "approved_by": null,
+  "document_review_performed": false,
+  "authority_ref": "session/goal#sha256:4f85548795f0ce7e714270b565c046d7610fdac37c19ccb0ba06da457af4c5f5",
+  "timestamp": "2026-12-28T07:53:01Z",
+  "documents": [
+    "spec",
+    "architecture",
+    "plan"
+  ],
+  "snapshot": "SHA256SUMS"
+}

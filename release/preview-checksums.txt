@@ -1,0 +1,5 @@
+1e905f11da8899a5ece3cf3eaf4a74e1c08373f71986ed42d96e87ff6b98e178  sdcorejs-agent-1.3.0.tgz
+707ae17064dc8116c38caeecd172618cd02c0cbc4e434c64320297337a0969b9  sdcorejs-agent-openai-1.3.0.zip
+15f3568e392fc0d50a2f61db66439f419fd3f4fec04c44566caffb4084cbdbae  sdcorejs-agent-claude-1.3.0.zip
+44bfda0e3721cd890549cab7bcf150f1f49ddcac3384f10ea3ef37dd7524eda2  release-manifest.json
+22d7cefe33e2d7d8aadbb3c767bfbc712aaf85941d5b13375831c70f227b2160  release-notes.md

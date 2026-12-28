@@ -1,0 +1,2850 @@
+{
+  "schema_version": 1,
+  "mode": "bugfix",
+  "change_ref": "agent-integration-165-bugfix",
+  "thread": {
+    "thread_id": "agent-integration-165",
+    "owner_thread_id": "agent-integration-165"
+  },
+  "source": {
+    "repository_id": "github.com/sdcorejs/sdcorejs-agent",
+    "revision": "305cd5295c834397c012d35ebaaeb8681075b4ac",
+    "fingerprint": "sha256:v1:fbe47541e81d3b0bf5a718e1582aed4dd1d2b1fd3cd7a7d40882708fc606aaa6",
+    "portal_revision": "305cd5295c834397c012d35ebaaeb8681075b4ac",
+    "module_revision_map": {},
+    "pinned_module_revision_map": {}
+  },
+  "artifacts": {
+    "intent_status": "approved",
+    "requirement_set_status": "current",
+    "decision_set_status": "current",
+    "assumption_set_status": "current",
+    "graph_status": "verified",
+    "hash_status": "verified",
+    "spec": {
+      "required": true,
+      "status": "verified"
+    },
+    "architecture": {
+      "required": true,
+      "status": "verified"
+    },
+    "plan": {
+      "required": true,
+      "status": "verified"
+    }
+  },
+  "approved_scope": {
+    "paths": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/project-contracts.yml",
+      ".github/workflows/release.yml",
+      "test/e2e/toolchain-compatibility.test.mjs",
+      ".claude/_refs/cleanup/cleanup-engine.mjs",
+      ".claude/_refs/cleanup/storage-audit.mjs",
+      ".claude/_refs/cleanup/storage_inventory.py",
+      ".claude/_refs/cleanup/workspace-batch.mjs",
+      ".claude/_refs/cleanup/workspace-inventory.md",
+      ".claude/_refs/cleanup/workspace-inventory.mjs",
+      ".claude/skills/sdcorejs-cleanup/references/cleanup/workspace-inventory.md",
+      "_refs/cleanup/cleanup-engine.mjs",
+      "_refs/cleanup/storage-audit.mjs",
+      "_refs/cleanup/storage_inventory.py",
+      "_refs/cleanup/workspace-batch.mjs",
+      "_refs/cleanup/workspace-inventory.md",
+      "_refs/cleanup/workspace-inventory.mjs",
+      "codex/skills/_refs/cleanup/cleanup-engine.mjs",
+      "codex/skills/_refs/cleanup/storage-audit.mjs",
+      "codex/skills/_refs/cleanup/storage_inventory.py",
+      "codex/skills/_refs/cleanup/workspace-batch.mjs",
+      "codex/skills/_refs/cleanup/workspace-inventory.md",
+      "codex/skills/_refs/cleanup/workspace-inventory.mjs",
+      "codex/skills/sdcorejs-cleanup/references/cleanup/workspace-inventory.md",
+      "plugin/_refs/cleanup/cleanup-engine.mjs",
+      "plugin/_refs/cleanup/storage-audit.mjs",
+      "plugin/_refs/cleanup/storage_inventory.py",
+      "plugin/_refs/cleanup/workspace-batch.mjs",
+      "plugin/_refs/cleanup/workspace-inventory.md",
+      "plugin/_refs/cleanup/workspace-inventory.mjs",
+      "plugin/skills/sdcorejs-cleanup/references/cleanup/workspace-inventory.md",
+      "test/e2e/cleanup-workspace.test.mjs",
+      "test/e2e/fixtures/cleanup-workspace-fixture.mjs",
+      "test/e2e/fixtures/cleanup-workspace-native-adapter.mjs",
+      ".claude/_refs/nestjs/write-code/init-project.md",
+      ".claude/_refs/shared/module-e2e-contract.mjs",
+      ".claude/skills/sdcorejs-nestjs/SKILL.md",
+      ".claude/skills/sdcorejs-test/SKILL.md",
+      "_refs/nestjs/write-code/init-project.md",
+      "_refs/shared/module-e2e-contract.mjs",
+      "codex/skills/_refs/nestjs/write-code/init-project.md",
+      "codex/skills/_refs/shared/module-e2e-contract.mjs",
+      "codex/skills/sdcorejs-nestjs/SKILL.md",
+      "codex/skills/sdcorejs-test/SKILL.md",
+      "plugin/_refs/nestjs/write-code/init-project.md",
+      "plugin/_refs/shared/module-e2e-contract.mjs",
+      "plugin/skills/sdcorejs-nestjs/SKILL.md",
+      "plugin/skills/sdcorejs-test/SKILL.md",
+      "skills/tracks/nestjs/sdcorejs-nestjs.md",
+      "skills/tracks/test/sdcorejs-test.md",
+      "test/e2e/module-e2e-contract.test.mjs",
+      "test/e2e/nestjs-pack-contract.test.mjs",
+      ".claude/_refs/harness/communication-economy.mjs",
+      ".claude/_refs/orchestration/repair-contract.mjs",
+      ".claude/_refs/orchestration/tail/repair-loop.md",
+      ".claude/_refs/shared/convention-contract.mjs",
+      ".claude/_refs/shared/review-code.md",
+      ".claude/_refs/shared/review-contract.mjs",
+      ".claude/_refs/shared/review-risk-contract.mjs",
+      ".claude/skills/sdcorejs-repair-loop/SKILL.md",
+      ".claude/skills/sdcorejs-review/SKILL.md",
+      ".claude/skills/sdcorejs-using-skills/SKILL.md",
+      "_refs/harness/communication-economy.mjs",
+      "_refs/orchestration/repair-contract.mjs",
+      "_refs/orchestration/tail/repair-loop.md",
+      "_refs/shared/convention-contract.mjs",
+      "_refs/shared/review-code.md",
+      "_refs/shared/review-contract.mjs",
+      "_refs/shared/review-risk-contract.mjs",
+      "codex/skills/_refs/harness/communication-economy.mjs",
+      "codex/skills/_refs/orchestration/repair-contract.mjs",
+      "codex/skills/_refs/orchestration/tail/repair-loop.md",
+      "codex/skills/_refs/shared/convention-contract.mjs",
+      "codex/skills/_refs/shared/review-code.md",
+      "codex/skills/_refs/shared/review-contract.mjs",
+      "codex/skills/_refs/shared/review-risk-contract.mjs",
+      "codex/skills/sdcorejs-repair-loop/SKILL.md",
+      "codex/skills/sdcorejs-review/SKILL.md",
+      "codex/skills/sdcorejs-using-skills/SKILL.md",
+      "plugin/_refs/harness/communication-economy.mjs",
+      "plugin/_refs/orchestration/repair-contract.mjs",
+      "plugin/_refs/orchestration/tail/repair-loop.md",
+      "plugin/_refs/shared/convention-contract.mjs",
+      "plugin/_refs/shared/review-code.md",
+      "plugin/_refs/shared/review-contract.mjs",
+      "plugin/_refs/shared/review-risk-contract.mjs",
+      "plugin/skills/sdcorejs-repair-loop/SKILL.md",
+      "plugin/skills/sdcorejs-review/SKILL.md",
+      "plugin/skills/sdcorejs-using-skills/SKILL.md",
+      "skills/orchestration/repair-loop.md",
+      "skills/orchestration/using-skills.md",
+      "skills/shared/workflow/review.md",
+      "test/e2e/communication-economy.test.mjs",
+      "test/e2e/convention-review.test.mjs",
+      "test/e2e/repair-contract.test.mjs",
+      "test/e2e/review-behavior-fixtures.test.mjs",
+      "test/e2e/review-risk-contract.test.mjs",
+      "test/e2e/ship-readiness-contract.test.mjs",
+      ".claude/_refs/angular/core-docs-fetch.mjs",
+      ".claude/_refs/angular/core-version.md",
+      ".claude/_refs/angular/generator/init-portal.mjs",
+      ".claude/_refs/angular/generator/table-contract.mjs",
+      ".claude/_refs/angular/templates/portal/products.ts.tpl",
+      ".claude/_refs/angular/write-code/init-portal.md",
+      ".claude/_refs/shared/greenfield.mjs",
+      ".claude/_refs/shared/npm-metadata.mjs",
+      ".claude/skills/sdcorejs-angular/SKILL.md",
+      ".claude/skills/sdcorejs-angular/references/angular/core-version.md",
+      ".claude/skills/sdcorejs-angular/references/angular/write-code/init-portal.md",
+      ".claude/skills/sdcorejs-explore/SKILL.md",
+      ".claude/skills/sdcorejs-nextjs/references/angular/core-version.md",
+      "_refs/angular/core-docs-fetch.mjs",
+      "_refs/angular/core-version.md",
+      "_refs/angular/generator/init-portal.mjs",
+      "_refs/angular/generator/table-contract.mjs",
+      "_refs/angular/templates/portal/products.ts.tpl",
+      "_refs/angular/write-code/init-portal.md",
+      "_refs/shared/greenfield.mjs",
+      "_refs/shared/npm-metadata.mjs",
+      "codex/skills/_refs/angular/core-docs-fetch.mjs",
+      "codex/skills/_refs/angular/core-version.md",
+      "codex/skills/_refs/angular/generator/init-portal.mjs",
+      "codex/skills/_refs/angular/generator/table-contract.mjs",
+      "codex/skills/_refs/angular/templates/portal/products.ts.tpl",
+      "codex/skills/_refs/angular/write-code/init-portal.md",
+      "codex/skills/_refs/shared/greenfield.mjs",
+      "codex/skills/_refs/shared/npm-metadata.mjs",
+      "codex/skills/sdcorejs-angular/SKILL.md",
+      "codex/skills/sdcorejs-angular/references/angular/core-version.md",
+      "codex/skills/sdcorejs-angular/references/angular/write-code/init-portal.md",
+      "codex/skills/sdcorejs-explore/SKILL.md",
+      "codex/skills/sdcorejs-nextjs/references/angular/core-version.md",
+      "plugin/_refs/angular/core-docs-fetch.mjs",
+      "plugin/_refs/angular/core-version.md",
+      "plugin/_refs/angular/generator/init-portal.mjs",
+      "plugin/_refs/angular/generator/table-contract.mjs",
+      "plugin/_refs/angular/templates/portal/products.ts.tpl",
+      "plugin/_refs/angular/write-code/init-portal.md",
+      "plugin/_refs/shared/greenfield.mjs",
+      "plugin/_refs/shared/npm-metadata.mjs",
+      "plugin/skills/sdcorejs-angular/SKILL.md",
+      "plugin/skills/sdcorejs-angular/references/angular/core-version.md",
+      "plugin/skills/sdcorejs-angular/references/angular/write-code/init-portal.md",
+      "plugin/skills/sdcorejs-explore/SKILL.md",
+      "plugin/skills/sdcorejs-nextjs/references/angular/core-version.md",
+      "scripts/verify-project-output.mjs",
+      "skills/shared/workflow/explore.md",
+      "skills/tracks/angular/sdcorejs-angular.md",
+      "test/e2e/greenfield-resolution.test.mjs",
+      "test/e2e/portal-browser.mjs",
+      "test/e2e/project-identity.test.mjs",
+      "test/e2e/design-coverage-matrix.test.mjs"
+    ],
+    "symbols": [
+      ".claude/_refs/cleanup/storage-audit.mjs#runStorageAudit",
+      ".claude/_refs/cleanup/workspace-batch.mjs#planWorkspaceBatch",
+      ".claude/_refs/cleanup/workspace-batch.mjs#applyWorkspaceBatch",
+      ".claude/_refs/cleanup/workspace-inventory.mjs#calendarCutoff",
+      ".claude/_refs/cleanup/workspace-inventory.mjs#buildWorkspaceInventory",
+      ".claude/_refs/cleanup/workspace-inventory.mjs#workspaceInventoryCsv",
+      "_refs/cleanup/storage-audit.mjs#runStorageAudit",
+      "_refs/cleanup/workspace-batch.mjs#planWorkspaceBatch",
+      "_refs/cleanup/workspace-batch.mjs#applyWorkspaceBatch",
+      "_refs/cleanup/workspace-inventory.mjs#calendarCutoff",
+      "_refs/cleanup/workspace-inventory.mjs#buildWorkspaceInventory",
+      "_refs/cleanup/workspace-inventory.mjs#workspaceInventoryCsv",
+      "codex/skills/_refs/cleanup/storage-audit.mjs#runStorageAudit",
+      "codex/skills/_refs/cleanup/workspace-batch.mjs#planWorkspaceBatch",
+      "codex/skills/_refs/cleanup/workspace-batch.mjs#applyWorkspaceBatch",
+      "codex/skills/_refs/cleanup/workspace-inventory.mjs#calendarCutoff",
+      "codex/skills/_refs/cleanup/workspace-inventory.mjs#buildWorkspaceInventory",
+      "codex/skills/_refs/cleanup/workspace-inventory.mjs#workspaceInventoryCsv",
+      "plugin/_refs/cleanup/storage-audit.mjs#runStorageAudit",
+      "plugin/_refs/cleanup/workspace-batch.mjs#planWorkspaceBatch",
+      "plugin/_refs/cleanup/workspace-batch.mjs#applyWorkspaceBatch",
+      "plugin/_refs/cleanup/workspace-inventory.mjs#calendarCutoff",
+      "plugin/_refs/cleanup/workspace-inventory.mjs#buildWorkspaceInventory",
+      "plugin/_refs/cleanup/workspace-inventory.mjs#workspaceInventoryCsv",
+      ".claude/_refs/shared/module-e2e-contract.mjs#resolveE2EAuthoringOwner",
+      "_refs/shared/module-e2e-contract.mjs#resolveE2EAuthoringOwner",
+      "codex/skills/_refs/shared/module-e2e-contract.mjs#resolveE2EAuthoringOwner",
+      "plugin/_refs/shared/module-e2e-contract.mjs#resolveE2EAuthoringOwner",
+      ".claude/_refs/harness/communication-economy.mjs#projectRuntimeContext",
+      ".claude/_refs/orchestration/repair-contract.mjs#evaluateExternalReviewFeedback",
+      ".claude/_refs/shared/convention-contract.mjs#evaluateConventionContext",
+      ".claude/_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+      ".claude/_refs/shared/convention-contract.mjs#hasApplicableRule",
+      ".claude/_refs/shared/review-contract.mjs#evaluateReviewContract",
+      ".claude/_refs/shared/review-risk-contract.mjs#evaluateRiskAssessment",
+      "_refs/harness/communication-economy.mjs#projectRuntimeContext",
+      "_refs/orchestration/repair-contract.mjs#evaluateExternalReviewFeedback",
+      "_refs/shared/convention-contract.mjs#evaluateConventionContext",
+      "_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+      "_refs/shared/convention-contract.mjs#hasApplicableRule",
+      "_refs/shared/review-contract.mjs#evaluateReviewContract",
+      "_refs/shared/review-risk-contract.mjs#evaluateRiskAssessment",
+      "codex/skills/_refs/harness/communication-economy.mjs#projectRuntimeContext",
+      "codex/skills/_refs/orchestration/repair-contract.mjs#evaluateExternalReviewFeedback",
+      "codex/skills/_refs/shared/convention-contract.mjs#evaluateConventionContext",
+      "codex/skills/_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+      "codex/skills/_refs/shared/convention-contract.mjs#hasApplicableRule",
+      "codex/skills/_refs/shared/review-contract.mjs#evaluateReviewContract",
+      "codex/skills/_refs/shared/review-risk-contract.mjs#evaluateRiskAssessment",
+      "plugin/_refs/harness/communication-economy.mjs#projectRuntimeContext",
+      "plugin/_refs/orchestration/repair-contract.mjs#evaluateExternalReviewFeedback",
+      "plugin/_refs/shared/convention-contract.mjs#evaluateConventionContext",
+      "plugin/_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+      "plugin/_refs/shared/convention-contract.mjs#hasApplicableRule",
+      "plugin/_refs/shared/review-contract.mjs#evaluateReviewContract",
+      "plugin/_refs/shared/review-risk-contract.mjs#evaluateRiskAssessment",
+      ".claude/_refs/angular/core-docs-fetch.mjs#inspectCoreWorkspace",
+      ".claude/_refs/angular/core-docs-fetch.mjs#detectInstalledPackage",
+      ".claude/_refs/angular/generator/table-contract.mjs#tableSearchKey",
+      ".claude/_refs/angular/generator/table-contract.mjs#selectPortalStack",
+      ".claude/_refs/shared/greenfield.mjs#selectVersions",
+      ".claude/_refs/shared/npm-metadata.mjs#registryTarball",
+      "_refs/angular/core-docs-fetch.mjs#inspectCoreWorkspace",
+      "_refs/angular/core-docs-fetch.mjs#detectInstalledPackage",
+      "_refs/angular/generator/table-contract.mjs#tableSearchKey",
+      "_refs/angular/generator/table-contract.mjs#selectPortalStack",
+      "_refs/shared/greenfield.mjs#selectVersions",
+      "_refs/shared/npm-metadata.mjs#registryTarball",
+      "codex/skills/_refs/angular/core-docs-fetch.mjs#inspectCoreWorkspace",
+      "codex/skills/_refs/angular/core-docs-fetch.mjs#detectInstalledPackage",
+      "codex/skills/_refs/angular/generator/table-contract.mjs#tableSearchKey",
+      "codex/skills/_refs/angular/generator/table-contract.mjs#selectPortalStack",
+      "codex/skills/_refs/shared/greenfield.mjs#selectVersions",
+      "codex/skills/_refs/shared/npm-metadata.mjs#registryTarball",
+      "plugin/_refs/angular/core-docs-fetch.mjs#inspectCoreWorkspace",
+      "plugin/_refs/angular/core-docs-fetch.mjs#detectInstalledPackage",
+      "plugin/_refs/angular/generator/table-contract.mjs#tableSearchKey",
+      "plugin/_refs/angular/generator/table-contract.mjs#selectPortalStack",
+      "plugin/_refs/shared/greenfield.mjs#selectVersions",
+      "plugin/_refs/shared/npm-metadata.mjs#registryTarball"
+    ]
+  },
+  "requirements": [],
+  "acceptance_criteria": [],
+  "invariants": [],
+  "risks": [],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "status": "executed",
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": [],
+      "risk_refs": [],
+      "planned_paths": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/project-contracts.yml",
+        ".github/workflows/release.yml",
+        "test/e2e/toolchain-compatibility.test.mjs"
+      ],
+      "changed_path_refs": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/project-contracts.yml",
+        ".github/workflows/release.yml",
+        "test/e2e/toolchain-compatibility.test.mjs"
+      ],
+      "changed_symbol_refs": [],
+      "evidence_refs": [
+        "EVIDENCE-001"
+      ]
+    },
+    {
+      "id": "TASK-002",
+      "status": "executed",
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": [],
+      "risk_refs": [],
+      "planned_paths": [
+        ".claude/_refs/cleanup/cleanup-engine.mjs",
+        ".claude/_refs/cleanup/storage-audit.mjs",
+        ".claude/_refs/cleanup/storage_inventory.py",
+        ".claude/_refs/cleanup/workspace-batch.mjs",
+        ".claude/_refs/cleanup/workspace-inventory.md",
+        ".claude/_refs/cleanup/workspace-inventory.mjs",
+        ".claude/skills/sdcorejs-cleanup/references/cleanup/workspace-inventory.md",
+        "_refs/cleanup/cleanup-engine.mjs",
+        "_refs/cleanup/storage-audit.mjs",
+        "_refs/cleanup/storage_inventory.py",
+        "_refs/cleanup/workspace-batch.mjs",
+        "_refs/cleanup/workspace-inventory.md",
+        "_refs/cleanup/workspace-inventory.mjs",
+        "codex/skills/_refs/cleanup/cleanup-engine.mjs",
+        "codex/skills/_refs/cleanup/storage-audit.mjs",
+        "codex/skills/_refs/cleanup/storage_inventory.py",
+        "codex/skills/_refs/cleanup/workspace-batch.mjs",
+        "codex/skills/_refs/cleanup/workspace-inventory.md",
+        "codex/skills/_refs/cleanup/workspace-inventory.mjs",
+        "codex/skills/sdcorejs-cleanup/references/cleanup/workspace-inventory.md",
+        "plugin/_refs/cleanup/cleanup-engine.mjs",
+        "plugin/_refs/cleanup/storage-audit.mjs",
+        "plugin/_refs/cleanup/storage_inventory.py",
+        "plugin/_refs/cleanup/workspace-batch.mjs",
+        "plugin/_refs/cleanup/workspace-inventory.md",
+        "plugin/_refs/cleanup/workspace-inventory.mjs",
+        "plugin/skills/sdcorejs-cleanup/references/cleanup/workspace-inventory.md",
+        "test/e2e/cleanup-workspace.test.mjs",
+        "test/e2e/fixtures/cleanup-workspace-fixture.mjs",
+        "test/e2e/fixtures/cleanup-workspace-native-adapter.mjs"
+      ],
+      "changed_path_refs": [
+        ".claude/_refs/cleanup/cleanup-engine.mjs",
+        ".claude/_refs/cleanup/storage-audit.mjs",
+        ".claude/_refs/cleanup/storage_inventory.py",
+        ".claude/_refs/cleanup/workspace-batch.mjs",
+        ".claude/_refs/cleanup/workspace-inventory.md",
+        ".claude/_refs/cleanup/workspace-inventory.mjs",
+        ".claude/skills/sdcorejs-cleanup/references/cleanup/workspace-inventory.md",
+        "_refs/cleanup/cleanup-engine.mjs",
+        "_refs/cleanup/storage-audit.mjs",
+        "_refs/cleanup/storage_inventory.py",
+        "_refs/cleanup/workspace-batch.mjs",
+        "_refs/cleanup/workspace-inventory.md",
+        "_refs/cleanup/workspace-inventory.mjs",
+        "codex/skills/_refs/cleanup/cleanup-engine.mjs",
+        "codex/skills/_refs/cleanup/storage-audit.mjs",
+        "codex/skills/_refs/cleanup/storage_inventory.py",
+        "codex/skills/_refs/cleanup/workspace-batch.mjs",
+        "codex/skills/_refs/cleanup/workspace-inventory.md",
+        "codex/skills/_refs/cleanup/workspace-inventory.mjs",
+        "codex/skills/sdcorejs-cleanup/references/cleanup/workspace-inventory.md",
+        "plugin/_refs/cleanup/cleanup-engine.mjs",
+        "plugin/_refs/cleanup/storage-audit.mjs",
+        "plugin/_refs/cleanup/storage_inventory.py",
+        "plugin/_refs/cleanup/workspace-batch.mjs",
+        "plugin/_refs/cleanup/workspace-inventory.md",
+        "plugin/_refs/cleanup/workspace-inventory.mjs",
+        "plugin/skills/sdcorejs-cleanup/references/cleanup/workspace-inventory.md",
+        "test/e2e/cleanup-workspace.test.mjs",
+        "test/e2e/fixtures/cleanup-workspace-fixture.mjs",
+        "test/e2e/fixtures/cleanup-workspace-native-adapter.mjs"
+      ],
+      "changed_symbol_refs": [
+        ".claude/_refs/cleanup/storage-audit.mjs#runStorageAudit",
+        ".claude/_refs/cleanup/workspace-batch.mjs#planWorkspaceBatch",
+        ".claude/_refs/cleanup/workspace-batch.mjs#applyWorkspaceBatch",
+        ".claude/_refs/cleanup/workspace-inventory.mjs#calendarCutoff",
+        ".claude/_refs/cleanup/workspace-inventory.mjs#buildWorkspaceInventory",
+        ".claude/_refs/cleanup/workspace-inventory.mjs#workspaceInventoryCsv",
+        "_refs/cleanup/storage-audit.mjs#runStorageAudit",
+        "_refs/cleanup/workspace-batch.mjs#planWorkspaceBatch",
+        "_refs/cleanup/workspace-batch.mjs#applyWorkspaceBatch",
+        "_refs/cleanup/workspace-inventory.mjs#calendarCutoff",
+        "_refs/cleanup/workspace-inventory.mjs#buildWorkspaceInventory",
+        "_refs/cleanup/workspace-inventory.mjs#workspaceInventoryCsv",
+        "codex/skills/_refs/cleanup/storage-audit.mjs#runStorageAudit",
+        "codex/skills/_refs/cleanup/workspace-batch.mjs#planWorkspaceBatch",
+        "codex/skills/_refs/cleanup/workspace-batch.mjs#applyWorkspaceBatch",
+        "codex/skills/_refs/cleanup/workspace-inventory.mjs#calendarCutoff",
+        "codex/skills/_refs/cleanup/workspace-inventory.mjs#buildWorkspaceInventory",
+        "codex/skills/_refs/cleanup/workspace-inventory.mjs#workspaceInventoryCsv",
+        "plugin/_refs/cleanup/storage-audit.mjs#runStorageAudit",
+        "plugin/_refs/cleanup/workspace-batch.mjs#planWorkspaceBatch",
+        "plugin/_refs/cleanup/workspace-batch.mjs#applyWorkspaceBatch",
+        "plugin/_refs/cleanup/workspace-inventory.mjs#calendarCutoff",
+        "plugin/_refs/cleanup/workspace-inventory.mjs#buildWorkspaceInventory",
+        "plugin/_refs/cleanup/workspace-inventory.mjs#workspaceInventoryCsv"
+      ],
+      "evidence_refs": [
+        "EVIDENCE-002"
+      ]
+    },
+    {
+      "id": "TASK-003",
+      "status": "executed",
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": [],
+      "risk_refs": [],
+      "planned_paths": [
+        ".claude/_refs/nestjs/write-code/init-project.md",
+        ".claude/_refs/shared/module-e2e-contract.mjs",
+        ".claude/skills/sdcorejs-nestjs/SKILL.md",
+        ".claude/skills/sdcorejs-test/SKILL.md",
+        "_refs/nestjs/write-code/init-project.md",
+        "_refs/shared/module-e2e-contract.mjs",
+        "codex/skills/_refs/nestjs/write-code/init-project.md",
+        "codex/skills/_refs/shared/module-e2e-contract.mjs",
+        "codex/skills/sdcorejs-nestjs/SKILL.md",
+        "codex/skills/sdcorejs-test/SKILL.md",
+        "plugin/_refs/nestjs/write-code/init-project.md",
+        "plugin/_refs/shared/module-e2e-contract.mjs",
+        "plugin/skills/sdcorejs-nestjs/SKILL.md",
+        "plugin/skills/sdcorejs-test/SKILL.md",
+        "skills/tracks/nestjs/sdcorejs-nestjs.md",
+        "skills/tracks/test/sdcorejs-test.md",
+        "test/e2e/module-e2e-contract.test.mjs",
+        "test/e2e/nestjs-pack-contract.test.mjs"
+      ],
+      "changed_path_refs": [
+        ".claude/_refs/nestjs/write-code/init-project.md",
+        ".claude/_refs/shared/module-e2e-contract.mjs",
+        ".claude/skills/sdcorejs-nestjs/SKILL.md",
+        ".claude/skills/sdcorejs-test/SKILL.md",
+        "_refs/nestjs/write-code/init-project.md",
+        "_refs/shared/module-e2e-contract.mjs",
+        "codex/skills/_refs/nestjs/write-code/init-project.md",
+        "codex/skills/_refs/shared/module-e2e-contract.mjs",
+        "codex/skills/sdcorejs-nestjs/SKILL.md",
+        "codex/skills/sdcorejs-test/SKILL.md",
+        "plugin/_refs/nestjs/write-code/init-project.md",
+        "plugin/_refs/shared/module-e2e-contract.mjs",
+        "plugin/skills/sdcorejs-nestjs/SKILL.md",
+        "plugin/skills/sdcorejs-test/SKILL.md",
+        "skills/tracks/nestjs/sdcorejs-nestjs.md",
+        "skills/tracks/test/sdcorejs-test.md",
+        "test/e2e/module-e2e-contract.test.mjs",
+        "test/e2e/nestjs-pack-contract.test.mjs"
+      ],
+      "changed_symbol_refs": [
+        ".claude/_refs/shared/module-e2e-contract.mjs#resolveE2EAuthoringOwner",
+        "_refs/shared/module-e2e-contract.mjs#resolveE2EAuthoringOwner",
+        "codex/skills/_refs/shared/module-e2e-contract.mjs#resolveE2EAuthoringOwner",
+        "plugin/_refs/shared/module-e2e-contract.mjs#resolveE2EAuthoringOwner"
+      ],
+      "evidence_refs": [
+        "EVIDENCE-003"
+      ]
+    },
+    {
+      "id": "TASK-004",
+      "status": "executed",
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": [],
+      "risk_refs": [],
+      "planned_paths": [
+        ".claude/_refs/harness/communication-economy.mjs",
+        ".claude/_refs/orchestration/repair-contract.mjs",
+        ".claude/_refs/orchestration/tail/repair-loop.md",
+        ".claude/_refs/shared/convention-contract.mjs",
+        ".claude/_refs/shared/review-code.md",
+        ".claude/_refs/shared/review-contract.mjs",
+        ".claude/_refs/shared/review-risk-contract.mjs",
+        ".claude/skills/sdcorejs-repair-loop/SKILL.md",
+        ".claude/skills/sdcorejs-review/SKILL.md",
+        ".claude/skills/sdcorejs-using-skills/SKILL.md",
+        "_refs/harness/communication-economy.mjs",
+        "_refs/orchestration/repair-contract.mjs",
+        "_refs/orchestration/tail/repair-loop.md",
+        "_refs/shared/convention-contract.mjs",
+        "_refs/shared/review-code.md",
+        "_refs/shared/review-contract.mjs",
+        "_refs/shared/review-risk-contract.mjs",
+        "codex/skills/_refs/harness/communication-economy.mjs",
+        "codex/skills/_refs/orchestration/repair-contract.mjs",
+        "codex/skills/_refs/orchestration/tail/repair-loop.md",
+        "codex/skills/_refs/shared/convention-contract.mjs",
+        "codex/skills/_refs/shared/review-code.md",
+        "codex/skills/_refs/shared/review-contract.mjs",
+        "codex/skills/_refs/shared/review-risk-contract.mjs",
+        "codex/skills/sdcorejs-repair-loop/SKILL.md",
+        "codex/skills/sdcorejs-review/SKILL.md",
+        "codex/skills/sdcorejs-using-skills/SKILL.md",
+        "plugin/_refs/harness/communication-economy.mjs",
+        "plugin/_refs/orchestration/repair-contract.mjs",
+        "plugin/_refs/orchestration/tail/repair-loop.md",
+        "plugin/_refs/shared/convention-contract.mjs",
+        "plugin/_refs/shared/review-code.md",
+        "plugin/_refs/shared/review-contract.mjs",
+        "plugin/_refs/shared/review-risk-contract.mjs",
+        "plugin/skills/sdcorejs-repair-loop/SKILL.md",
+        "plugin/skills/sdcorejs-review/SKILL.md",
+        "plugin/skills/sdcorejs-using-skills/SKILL.md",
+        "skills/orchestration/repair-loop.md",
+        "skills/orchestration/using-skills.md",
+        "skills/shared/workflow/review.md",
+        "test/e2e/communication-economy.test.mjs",
+        "test/e2e/convention-review.test.mjs",
+        "test/e2e/repair-contract.test.mjs",
+        "test/e2e/review-behavior-fixtures.test.mjs",
+        "test/e2e/review-risk-contract.test.mjs",
+        "test/e2e/ship-readiness-contract.test.mjs"
+      ],
+      "changed_path_refs": [
+        ".claude/_refs/harness/communication-economy.mjs",
+        ".claude/_refs/orchestration/repair-contract.mjs",
+        ".claude/_refs/orchestration/tail/repair-loop.md",
+        ".claude/_refs/shared/convention-contract.mjs",
+        ".claude/_refs/shared/review-code.md",
+        ".claude/_refs/shared/review-contract.mjs",
+        ".claude/_refs/shared/review-risk-contract.mjs",
+        ".claude/skills/sdcorejs-repair-loop/SKILL.md",
+        ".claude/skills/sdcorejs-review/SKILL.md",
+        ".claude/skills/sdcorejs-using-skills/SKILL.md",
+        "_refs/harness/communication-economy.mjs",
+        "_refs/orchestration/repair-contract.mjs",
+        "_refs/orchestration/tail/repair-loop.md",
+        "_refs/shared/convention-contract.mjs",
+        "_refs/shared/review-code.md",
+        "_refs/shared/review-contract.mjs",
+        "_refs/shared/review-risk-contract.mjs",
+        "codex/skills/_refs/harness/communication-economy.mjs",
+        "codex/skills/_refs/orchestration/repair-contract.mjs",
+        "codex/skills/_refs/orchestration/tail/repair-loop.md",
+        "codex/skills/_refs/shared/convention-contract.mjs",
+        "codex/skills/_refs/shared/review-code.md",
+        "codex/skills/_refs/shared/review-contract.mjs",
+        "codex/skills/_refs/shared/review-risk-contract.mjs",
+        "codex/skills/sdcorejs-repair-loop/SKILL.md",
+        "codex/skills/sdcorejs-review/SKILL.md",
+        "codex/skills/sdcorejs-using-skills/SKILL.md",
+        "plugin/_refs/harness/communication-economy.mjs",
+        "plugin/_refs/orchestration/repair-contract.mjs",
+        "plugin/_refs/orchestration/tail/repair-loop.md",
+        "plugin/_refs/shared/convention-contract.mjs",
+        "plugin/_refs/shared/review-code.md",
+        "plugin/_refs/shared/review-contract.mjs",
+        "plugin/_refs/shared/review-risk-contract.mjs",
+        "plugin/skills/sdcorejs-repair-loop/SKILL.md",
+        "plugin/skills/sdcorejs-review/SKILL.md",
+        "plugin/skills/sdcorejs-using-skills/SKILL.md",
+        "skills/orchestration/repair-loop.md",
+        "skills/orchestration/using-skills.md",
+        "skills/shared/workflow/review.md",
+        "test/e2e/communication-economy.test.mjs",
+        "test/e2e/convention-review.test.mjs",
+        "test/e2e/repair-contract.test.mjs",
+        "test/e2e/review-behavior-fixtures.test.mjs",
+        "test/e2e/review-risk-contract.test.mjs",
+        "test/e2e/ship-readiness-contract.test.mjs"
+      ],
+      "changed_symbol_refs": [
+        ".claude/_refs/harness/communication-economy.mjs#projectRuntimeContext",
+        ".claude/_refs/orchestration/repair-contract.mjs#evaluateExternalReviewFeedback",
+        ".claude/_refs/shared/convention-contract.mjs#evaluateConventionContext",
+        ".claude/_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+        ".claude/_refs/shared/convention-contract.mjs#hasApplicableRule",
+        ".claude/_refs/shared/review-contract.mjs#evaluateReviewContract",
+        ".claude/_refs/shared/review-risk-contract.mjs#evaluateRiskAssessment",
+        "_refs/harness/communication-economy.mjs#projectRuntimeContext",
+        "_refs/orchestration/repair-contract.mjs#evaluateExternalReviewFeedback",
+        "_refs/shared/convention-contract.mjs#evaluateConventionContext",
+        "_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+        "_refs/shared/convention-contract.mjs#hasApplicableRule",
+        "_refs/shared/review-contract.mjs#evaluateReviewContract",
+        "_refs/shared/review-risk-contract.mjs#evaluateRiskAssessment",
+        "codex/skills/_refs/harness/communication-economy.mjs#projectRuntimeContext",
+        "codex/skills/_refs/orchestration/repair-contract.mjs#evaluateExternalReviewFeedback",
+        "codex/skills/_refs/shared/convention-contract.mjs#evaluateConventionContext",
+        "codex/skills/_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+        "codex/skills/_refs/shared/convention-contract.mjs#hasApplicableRule",
+        "codex/skills/_refs/shared/review-contract.mjs#evaluateReviewContract",
+        "codex/skills/_refs/shared/review-risk-contract.mjs#evaluateRiskAssessment",
+        "plugin/_refs/harness/communication-economy.mjs#projectRuntimeContext",
+        "plugin/_refs/orchestration/repair-contract.mjs#evaluateExternalReviewFeedback",
+        "plugin/_refs/shared/convention-contract.mjs#evaluateConventionContext",
+        "plugin/_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+        "plugin/_refs/shared/convention-contract.mjs#hasApplicableRule",
+        "plugin/_refs/shared/review-contract.mjs#evaluateReviewContract",
+        "plugin/_refs/shared/review-risk-contract.mjs#evaluateRiskAssessment"
+      ],
+      "evidence_refs": [
+        "EVIDENCE-004"
+      ]
+    },
+    {
+      "id": "TASK-005",
+      "status": "executed",
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": [],
+      "risk_refs": [],
+      "planned_paths": [
+        ".claude/_refs/angular/core-docs-fetch.mjs",
+        ".claude/_refs/angular/core-version.md",
+        ".claude/_refs/angular/generator/init-portal.mjs",
+        ".claude/_refs/angular/generator/table-contract.mjs",
+        ".claude/_refs/angular/templates/portal/products.ts.tpl",
+        ".claude/_refs/angular/write-code/init-portal.md",
+        ".claude/_refs/shared/greenfield.mjs",
+        ".claude/_refs/shared/npm-metadata.mjs",
+        ".claude/skills/sdcorejs-angular/SKILL.md",
+        ".claude/skills/sdcorejs-angular/references/angular/core-version.md",
+        ".claude/skills/sdcorejs-angular/references/angular/write-code/init-portal.md",
+        ".claude/skills/sdcorejs-explore/SKILL.md",
+        ".claude/skills/sdcorejs-nextjs/references/angular/core-version.md",
+        "_refs/angular/core-docs-fetch.mjs",
+        "_refs/angular/core-version.md",
+        "_refs/angular/generator/init-portal.mjs",
+        "_refs/angular/generator/table-contract.mjs",
+        "_refs/angular/templates/portal/products.ts.tpl",
+        "_refs/angular/write-code/init-portal.md",
+        "_refs/shared/greenfield.mjs",
+        "_refs/shared/npm-metadata.mjs",
+        "codex/skills/_refs/angular/core-docs-fetch.mjs",
+        "codex/skills/_refs/angular/core-version.md",
+        "codex/skills/_refs/angular/generator/init-portal.mjs",
+        "codex/skills/_refs/angular/generator/table-contract.mjs",
+        "codex/skills/_refs/angular/templates/portal/products.ts.tpl",
+        "codex/skills/_refs/angular/write-code/init-portal.md",
+        "codex/skills/_refs/shared/greenfield.mjs",
+        "codex/skills/_refs/shared/npm-metadata.mjs",
+        "codex/skills/sdcorejs-angular/SKILL.md",
+        "codex/skills/sdcorejs-angular/references/angular/core-version.md",
+        "codex/skills/sdcorejs-angular/references/angular/write-code/init-portal.md",
+        "codex/skills/sdcorejs-explore/SKILL.md",
+        "codex/skills/sdcorejs-nextjs/references/angular/core-version.md",
+        "plugin/_refs/angular/core-docs-fetch.mjs",
+        "plugin/_refs/angular/core-version.md",
+        "plugin/_refs/angular/generator/init-portal.mjs",
+        "plugin/_refs/angular/generator/table-contract.mjs",
+        "plugin/_refs/angular/templates/portal/products.ts.tpl",
+        "plugin/_refs/angular/write-code/init-portal.md",
+        "plugin/_refs/shared/greenfield.mjs",
+        "plugin/_refs/shared/npm-metadata.mjs",
+        "plugin/skills/sdcorejs-angular/SKILL.md",
+        "plugin/skills/sdcorejs-angular/references/angular/core-version.md",
+        "plugin/skills/sdcorejs-angular/references/angular/write-code/init-portal.md",
+        "plugin/skills/sdcorejs-explore/SKILL.md",
+        "plugin/skills/sdcorejs-nextjs/references/angular/core-version.md",
+        "scripts/verify-project-output.mjs",
+        "skills/shared/workflow/explore.md",
+        "skills/tracks/angular/sdcorejs-angular.md",
+        "test/e2e/greenfield-resolution.test.mjs",
+        "test/e2e/portal-browser.mjs",
+        "test/e2e/project-identity.test.mjs"
+      ],
+      "changed_path_refs": [
+        ".claude/_refs/angular/core-docs-fetch.mjs",
+        ".claude/_refs/angular/core-version.md",
+        ".claude/_refs/angular/generator/init-portal.mjs",
+        ".claude/_refs/angular/generator/table-contract.mjs",
+        ".claude/_refs/angular/templates/portal/products.ts.tpl",
+        ".claude/_refs/angular/write-code/init-portal.md",
+        ".claude/_refs/shared/greenfield.mjs",
+        ".claude/_refs/shared/npm-metadata.mjs",
+        ".claude/skills/sdcorejs-angular/SKILL.md",
+        ".claude/skills/sdcorejs-angular/references/angular/core-version.md",
+        ".claude/skills/sdcorejs-angular/references/angular/write-code/init-portal.md",
+        ".claude/skills/sdcorejs-explore/SKILL.md",
+        ".claude/skills/sdcorejs-nextjs/references/angular/core-version.md",
+        "_refs/angular/core-docs-fetch.mjs",
+        "_refs/angular/core-version.md",
+        "_refs/angular/generator/init-portal.mjs",
+        "_refs/angular/generator/table-contract.mjs",
+        "_refs/angular/templates/portal/products.ts.tpl",
+        "_refs/angular/write-code/init-portal.md",
+        "_refs/shared/greenfield.mjs",
+        "_refs/shared/npm-metadata.mjs",
+        "codex/skills/_refs/angular/core-docs-fetch.mjs",
+        "codex/skills/_refs/angular/core-version.md",
+        "codex/skills/_refs/angular/generator/init-portal.mjs",
+        "codex/skills/_refs/angular/generator/table-contract.mjs",
+        "codex/skills/_refs/angular/templates/portal/products.ts.tpl",
+        "codex/skills/_refs/angular/write-code/init-portal.md",
+        "codex/skills/_refs/shared/greenfield.mjs",
+        "codex/skills/_refs/shared/npm-metadata.mjs",
+        "codex/skills/sdcorejs-angular/SKILL.md",
+        "codex/skills/sdcorejs-angular/references/angular/core-version.md",
+        "codex/skills/sdcorejs-angular/references/angular/write-code/init-portal.md",
+        "codex/skills/sdcorejs-explore/SKILL.md",
+        "codex/skills/sdcorejs-nextjs/references/angular/core-version.md",
+        "plugin/_refs/angular/core-docs-fetch.mjs",
+        "plugin/_refs/angular/core-version.md",
+        "plugin/_refs/angular/generator/init-portal.mjs",
+        "plugin/_refs/angular/generator/table-contract.mjs",
+        "plugin/_refs/angular/templates/portal/products.ts.tpl",
+        "plugin/_refs/angular/write-code/init-portal.md",
+        "plugin/_refs/shared/greenfield.mjs",
+        "plugin/_refs/shared/npm-metadata.mjs",
+        "plugin/skills/sdcorejs-angular/SKILL.md",
+        "plugin/skills/sdcorejs-angular/references/angular/core-version.md",
+        "plugin/skills/sdcorejs-angular/references/angular/write-code/init-portal.md",
+        "plugin/skills/sdcorejs-explore/SKILL.md",
+        "plugin/skills/sdcorejs-nextjs/references/angular/core-version.md",
+        "scripts/verify-project-output.mjs",
+        "skills/shared/workflow/explore.md",
+        "skills/tracks/angular/sdcorejs-angular.md",
+        "test/e2e/greenfield-resolution.test.mjs",
+        "test/e2e/portal-browser.mjs",
+        "test/e2e/project-identity.test.mjs"
+      ],
+      "changed_symbol_refs": [
+        ".claude/_refs/angular/core-docs-fetch.mjs#inspectCoreWorkspace",
+        ".claude/_refs/angular/core-docs-fetch.mjs#detectInstalledPackage",
+        ".claude/_refs/angular/generator/table-contract.mjs#tableSearchKey",
+        ".claude/_refs/angular/generator/table-contract.mjs#selectPortalStack",
+        ".claude/_refs/shared/greenfield.mjs#selectVersions",
+        ".claude/_refs/shared/npm-metadata.mjs#registryTarball",
+        "_refs/angular/core-docs-fetch.mjs#inspectCoreWorkspace",
+        "_refs/angular/core-docs-fetch.mjs#detectInstalledPackage",
+        "_refs/angular/generator/table-contract.mjs#tableSearchKey",
+        "_refs/angular/generator/table-contract.mjs#selectPortalStack",
+        "_refs/shared/greenfield.mjs#selectVersions",
+        "_refs/shared/npm-metadata.mjs#registryTarball",
+        "codex/skills/_refs/angular/core-docs-fetch.mjs#inspectCoreWorkspace",
+        "codex/skills/_refs/angular/core-docs-fetch.mjs#detectInstalledPackage",
+        "codex/skills/_refs/angular/generator/table-contract.mjs#tableSearchKey",
+        "codex/skills/_refs/angular/generator/table-contract.mjs#selectPortalStack",
+        "codex/skills/_refs/shared/greenfield.mjs#selectVersions",
+        "codex/skills/_refs/shared/npm-metadata.mjs#registryTarball",
+        "plugin/_refs/angular/core-docs-fetch.mjs#inspectCoreWorkspace",
+        "plugin/_refs/angular/core-docs-fetch.mjs#detectInstalledPackage",
+        "plugin/_refs/angular/generator/table-contract.mjs#tableSearchKey",
+        "plugin/_refs/angular/generator/table-contract.mjs#selectPortalStack",
+        "plugin/_refs/shared/greenfield.mjs#selectVersions",
+        "plugin/_refs/shared/npm-metadata.mjs#registryTarball"
+      ],
+      "evidence_refs": [
+        "EVIDENCE-005"
+      ]
+    },
+    {
+      "id": "TASK-006",
+      "status": "executed",
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": [],
+      "risk_refs": [],
+      "planned_paths": [
+        "test/e2e/design-coverage-matrix.test.mjs"
+      ],
+      "changed_path_refs": [
+        "test/e2e/design-coverage-matrix.test.mjs"
+      ],
+      "changed_symbol_refs": [],
+      "evidence_refs": [
+        "EVIDENCE-006"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".github/workflows/project-contracts.yml",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".github/workflows/release.yml",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "test/e2e/toolchain-compatibility.test.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/_refs/cleanup/cleanup-engine.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/_refs/cleanup/storage-audit.mjs",
+      "symbols": [
+        ".claude/_refs/cleanup/storage-audit.mjs#runStorageAudit"
+      ],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/_refs/cleanup/storage_inventory.py",
+      "symbols": [],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/_refs/cleanup/workspace-batch.mjs",
+      "symbols": [
+        ".claude/_refs/cleanup/workspace-batch.mjs#planWorkspaceBatch",
+        ".claude/_refs/cleanup/workspace-batch.mjs#applyWorkspaceBatch"
+      ],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/_refs/cleanup/workspace-inventory.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/_refs/cleanup/workspace-inventory.mjs",
+      "symbols": [
+        ".claude/_refs/cleanup/workspace-inventory.mjs#calendarCutoff",
+        ".claude/_refs/cleanup/workspace-inventory.mjs#buildWorkspaceInventory",
+        ".claude/_refs/cleanup/workspace-inventory.mjs#workspaceInventoryCsv"
+      ],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/skills/sdcorejs-cleanup/references/cleanup/workspace-inventory.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "_refs/cleanup/cleanup-engine.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "_refs/cleanup/storage-audit.mjs",
+      "symbols": [
+        "_refs/cleanup/storage-audit.mjs#runStorageAudit"
+      ],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "_refs/cleanup/storage_inventory.py",
+      "symbols": [],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "_refs/cleanup/workspace-batch.mjs",
+      "symbols": [
+        "_refs/cleanup/workspace-batch.mjs#planWorkspaceBatch",
+        "_refs/cleanup/workspace-batch.mjs#applyWorkspaceBatch"
+      ],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "_refs/cleanup/workspace-inventory.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "_refs/cleanup/workspace-inventory.mjs",
+      "symbols": [
+        "_refs/cleanup/workspace-inventory.mjs#calendarCutoff",
+        "_refs/cleanup/workspace-inventory.mjs#buildWorkspaceInventory",
+        "_refs/cleanup/workspace-inventory.mjs#workspaceInventoryCsv"
+      ],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/_refs/cleanup/cleanup-engine.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/_refs/cleanup/storage-audit.mjs",
+      "symbols": [
+        "codex/skills/_refs/cleanup/storage-audit.mjs#runStorageAudit"
+      ],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/_refs/cleanup/storage_inventory.py",
+      "symbols": [],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/_refs/cleanup/workspace-batch.mjs",
+      "symbols": [
+        "codex/skills/_refs/cleanup/workspace-batch.mjs#planWorkspaceBatch",
+        "codex/skills/_refs/cleanup/workspace-batch.mjs#applyWorkspaceBatch"
+      ],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/_refs/cleanup/workspace-inventory.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/_refs/cleanup/workspace-inventory.mjs",
+      "symbols": [
+        "codex/skills/_refs/cleanup/workspace-inventory.mjs#calendarCutoff",
+        "codex/skills/_refs/cleanup/workspace-inventory.mjs#buildWorkspaceInventory",
+        "codex/skills/_refs/cleanup/workspace-inventory.mjs#workspaceInventoryCsv"
+      ],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/sdcorejs-cleanup/references/cleanup/workspace-inventory.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/_refs/cleanup/cleanup-engine.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/_refs/cleanup/storage-audit.mjs",
+      "symbols": [
+        "plugin/_refs/cleanup/storage-audit.mjs#runStorageAudit"
+      ],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/_refs/cleanup/storage_inventory.py",
+      "symbols": [],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/_refs/cleanup/workspace-batch.mjs",
+      "symbols": [
+        "plugin/_refs/cleanup/workspace-batch.mjs#planWorkspaceBatch",
+        "plugin/_refs/cleanup/workspace-batch.mjs#applyWorkspaceBatch"
+      ],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/_refs/cleanup/workspace-inventory.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/_refs/cleanup/workspace-inventory.mjs",
+      "symbols": [
+        "plugin/_refs/cleanup/workspace-inventory.mjs#calendarCutoff",
+        "plugin/_refs/cleanup/workspace-inventory.mjs#buildWorkspaceInventory",
+        "plugin/_refs/cleanup/workspace-inventory.mjs#workspaceInventoryCsv"
+      ],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/skills/sdcorejs-cleanup/references/cleanup/workspace-inventory.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "test/e2e/cleanup-workspace.test.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "test/e2e/fixtures/cleanup-workspace-fixture.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "test/e2e/fixtures/cleanup-workspace-native-adapter.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/_refs/nestjs/write-code/init-project.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/_refs/shared/module-e2e-contract.mjs",
+      "symbols": [
+        ".claude/_refs/shared/module-e2e-contract.mjs#resolveE2EAuthoringOwner"
+      ],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/skills/sdcorejs-nestjs/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/skills/sdcorejs-test/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "_refs/nestjs/write-code/init-project.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "_refs/shared/module-e2e-contract.mjs",
+      "symbols": [
+        "_refs/shared/module-e2e-contract.mjs#resolveE2EAuthoringOwner"
+      ],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/_refs/nestjs/write-code/init-project.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/_refs/shared/module-e2e-contract.mjs",
+      "symbols": [
+        "codex/skills/_refs/shared/module-e2e-contract.mjs#resolveE2EAuthoringOwner"
+      ],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/sdcorejs-nestjs/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/sdcorejs-test/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/_refs/nestjs/write-code/init-project.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/_refs/shared/module-e2e-contract.mjs",
+      "symbols": [
+        "plugin/_refs/shared/module-e2e-contract.mjs#resolveE2EAuthoringOwner"
+      ],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/skills/sdcorejs-nestjs/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/skills/sdcorejs-test/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "skills/tracks/nestjs/sdcorejs-nestjs.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "skills/tracks/test/sdcorejs-test.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "test/e2e/module-e2e-contract.test.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "test/e2e/nestjs-pack-contract.test.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/_refs/harness/communication-economy.mjs",
+      "symbols": [
+        ".claude/_refs/harness/communication-economy.mjs#projectRuntimeContext"
+      ],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/_refs/orchestration/repair-contract.mjs",
+      "symbols": [
+        ".claude/_refs/orchestration/repair-contract.mjs#evaluateExternalReviewFeedback"
+      ],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/_refs/orchestration/tail/repair-loop.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/_refs/shared/convention-contract.mjs",
+      "symbols": [
+        ".claude/_refs/shared/convention-contract.mjs#evaluateConventionContext",
+        ".claude/_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+        ".claude/_refs/shared/convention-contract.mjs#hasApplicableRule"
+      ],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/_refs/shared/review-code.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/_refs/shared/review-contract.mjs",
+      "symbols": [
+        ".claude/_refs/shared/review-contract.mjs#evaluateReviewContract"
+      ],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/_refs/shared/review-risk-contract.mjs",
+      "symbols": [
+        ".claude/_refs/shared/review-risk-contract.mjs#evaluateRiskAssessment"
+      ],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/skills/sdcorejs-repair-loop/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/skills/sdcorejs-review/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/skills/sdcorejs-using-skills/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "_refs/harness/communication-economy.mjs",
+      "symbols": [
+        "_refs/harness/communication-economy.mjs#projectRuntimeContext"
+      ],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "_refs/orchestration/repair-contract.mjs",
+      "symbols": [
+        "_refs/orchestration/repair-contract.mjs#evaluateExternalReviewFeedback"
+      ],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "_refs/orchestration/tail/repair-loop.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "_refs/shared/convention-contract.mjs",
+      "symbols": [
+        "_refs/shared/convention-contract.mjs#evaluateConventionContext",
+        "_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+        "_refs/shared/convention-contract.mjs#hasApplicableRule"
+      ],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "_refs/shared/review-code.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "_refs/shared/review-contract.mjs",
+      "symbols": [
+        "_refs/shared/review-contract.mjs#evaluateReviewContract"
+      ],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "_refs/shared/review-risk-contract.mjs",
+      "symbols": [
+        "_refs/shared/review-risk-contract.mjs#evaluateRiskAssessment"
+      ],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/_refs/harness/communication-economy.mjs",
+      "symbols": [
+        "codex/skills/_refs/harness/communication-economy.mjs#projectRuntimeContext"
+      ],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/_refs/orchestration/repair-contract.mjs",
+      "symbols": [
+        "codex/skills/_refs/orchestration/repair-contract.mjs#evaluateExternalReviewFeedback"
+      ],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/_refs/orchestration/tail/repair-loop.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/_refs/shared/convention-contract.mjs",
+      "symbols": [
+        "codex/skills/_refs/shared/convention-contract.mjs#evaluateConventionContext",
+        "codex/skills/_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+        "codex/skills/_refs/shared/convention-contract.mjs#hasApplicableRule"
+      ],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/_refs/shared/review-code.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/_refs/shared/review-contract.mjs",
+      "symbols": [
+        "codex/skills/_refs/shared/review-contract.mjs#evaluateReviewContract"
+      ],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/_refs/shared/review-risk-contract.mjs",
+      "symbols": [
+        "codex/skills/_refs/shared/review-risk-contract.mjs#evaluateRiskAssessment"
+      ],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/sdcorejs-repair-loop/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/sdcorejs-review/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/sdcorejs-using-skills/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/_refs/harness/communication-economy.mjs",
+      "symbols": [
+        "plugin/_refs/harness/communication-economy.mjs#projectRuntimeContext"
+      ],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/_refs/orchestration/repair-contract.mjs",
+      "symbols": [
+        "plugin/_refs/orchestration/repair-contract.mjs#evaluateExternalReviewFeedback"
+      ],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/_refs/orchestration/tail/repair-loop.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/_refs/shared/convention-contract.mjs",
+      "symbols": [
+        "plugin/_refs/shared/convention-contract.mjs#evaluateConventionContext",
+        "plugin/_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+        "plugin/_refs/shared/convention-contract.mjs#hasApplicableRule"
+      ],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/_refs/shared/review-code.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/_refs/shared/review-contract.mjs",
+      "symbols": [
+        "plugin/_refs/shared/review-contract.mjs#evaluateReviewContract"
+      ],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/_refs/shared/review-risk-contract.mjs",
+      "symbols": [
+        "plugin/_refs/shared/review-risk-contract.mjs#evaluateRiskAssessment"
+      ],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/skills/sdcorejs-repair-loop/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/skills/sdcorejs-review/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/skills/sdcorejs-using-skills/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "skills/orchestration/repair-loop.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "skills/orchestration/using-skills.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "skills/shared/workflow/review.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "test/e2e/communication-economy.test.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "test/e2e/convention-review.test.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "test/e2e/repair-contract.test.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "test/e2e/review-behavior-fixtures.test.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "test/e2e/review-risk-contract.test.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "test/e2e/ship-readiness-contract.test.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/_refs/angular/core-docs-fetch.mjs",
+      "symbols": [
+        ".claude/_refs/angular/core-docs-fetch.mjs#inspectCoreWorkspace",
+        ".claude/_refs/angular/core-docs-fetch.mjs#detectInstalledPackage"
+      ],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/_refs/angular/core-version.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/_refs/angular/generator/init-portal.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/_refs/angular/generator/table-contract.mjs",
+      "symbols": [
+        ".claude/_refs/angular/generator/table-contract.mjs#tableSearchKey",
+        ".claude/_refs/angular/generator/table-contract.mjs#selectPortalStack"
+      ],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/_refs/angular/templates/portal/products.ts.tpl",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/_refs/angular/write-code/init-portal.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/_refs/shared/greenfield.mjs",
+      "symbols": [
+        ".claude/_refs/shared/greenfield.mjs#selectVersions"
+      ],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/_refs/shared/npm-metadata.mjs",
+      "symbols": [
+        ".claude/_refs/shared/npm-metadata.mjs#registryTarball"
+      ],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/skills/sdcorejs-angular/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/skills/sdcorejs-angular/references/angular/core-version.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/skills/sdcorejs-angular/references/angular/write-code/init-portal.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/skills/sdcorejs-explore/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/skills/sdcorejs-nextjs/references/angular/core-version.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "_refs/angular/core-docs-fetch.mjs",
+      "symbols": [
+        "_refs/angular/core-docs-fetch.mjs#inspectCoreWorkspace",
+        "_refs/angular/core-docs-fetch.mjs#detectInstalledPackage"
+      ],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "_refs/angular/core-version.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "_refs/angular/generator/init-portal.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "_refs/angular/generator/table-contract.mjs",
+      "symbols": [
+        "_refs/angular/generator/table-contract.mjs#tableSearchKey",
+        "_refs/angular/generator/table-contract.mjs#selectPortalStack"
+      ],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "_refs/angular/templates/portal/products.ts.tpl",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "_refs/angular/write-code/init-portal.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "_refs/shared/greenfield.mjs",
+      "symbols": [
+        "_refs/shared/greenfield.mjs#selectVersions"
+      ],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "_refs/shared/npm-metadata.mjs",
+      "symbols": [
+        "_refs/shared/npm-metadata.mjs#registryTarball"
+      ],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/_refs/angular/core-docs-fetch.mjs",
+      "symbols": [
+        "codex/skills/_refs/angular/core-docs-fetch.mjs#inspectCoreWorkspace",
+        "codex/skills/_refs/angular/core-docs-fetch.mjs#detectInstalledPackage"
+      ],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/_refs/angular/core-version.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/_refs/angular/generator/init-portal.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/_refs/angular/generator/table-contract.mjs",
+      "symbols": [
+        "codex/skills/_refs/angular/generator/table-contract.mjs#tableSearchKey",
+        "codex/skills/_refs/angular/generator/table-contract.mjs#selectPortalStack"
+      ],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/_refs/angular/templates/portal/products.ts.tpl",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/_refs/angular/write-code/init-portal.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/_refs/shared/greenfield.mjs",
+      "symbols": [
+        "codex/skills/_refs/shared/greenfield.mjs#selectVersions"
+      ],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/_refs/shared/npm-metadata.mjs",
+      "symbols": [
+        "codex/skills/_refs/shared/npm-metadata.mjs#registryTarball"
+      ],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/sdcorejs-angular/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/sdcorejs-angular/references/angular/core-version.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/sdcorejs-angular/references/angular/write-code/init-portal.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/sdcorejs-explore/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/sdcorejs-nextjs/references/angular/core-version.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/_refs/angular/core-docs-fetch.mjs",
+      "symbols": [
+        "plugin/_refs/angular/core-docs-fetch.mjs#inspectCoreWorkspace",
+        "plugin/_refs/angular/core-docs-fetch.mjs#detectInstalledPackage"
+      ],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/_refs/angular/core-version.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/_refs/angular/generator/init-portal.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/_refs/angular/generator/table-contract.mjs",
+      "symbols": [
+        "plugin/_refs/angular/generator/table-contract.mjs#tableSearchKey",
+        "plugin/_refs/angular/generator/table-contract.mjs#selectPortalStack"
+      ],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/_refs/angular/templates/portal/products.ts.tpl",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/_refs/angular/write-code/init-portal.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/_refs/shared/greenfield.mjs",
+      "symbols": [
+        "plugin/_refs/shared/greenfield.mjs#selectVersions"
+      ],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/_refs/shared/npm-metadata.mjs",
+      "symbols": [
+        "plugin/_refs/shared/npm-metadata.mjs#registryTarball"
+      ],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/skills/sdcorejs-angular/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/skills/sdcorejs-angular/references/angular/core-version.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/skills/sdcorejs-angular/references/angular/write-code/init-portal.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/skills/sdcorejs-explore/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/skills/sdcorejs-nextjs/references/angular/core-version.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "scripts/verify-project-output.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "skills/shared/workflow/explore.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "skills/tracks/angular/sdcorejs-angular.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "test/e2e/greenfield-resolution.test.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "test/e2e/portal-browser.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "test/e2e/project-identity.test.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "test/e2e/design-coverage-matrix.test.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-006"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    }
+  ],
+  "validation_map": [],
+  "evidence": [
+    {
+      "id": "EVIDENCE-001",
+      "result": "PASSED",
+      "freshness": "current",
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": [],
+      "path_refs": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/project-contracts.yml",
+        ".github/workflows/release.yml",
+        "test/e2e/toolchain-compatibility.test.mjs"
+      ],
+      "symbol_refs": [],
+      "case_ids": [],
+      "source_revision": "305cd5295c834397c012d35ebaaeb8681075b4ac",
+      "source_fingerprint": "sha256:v1:fbe47541e81d3b0bf5a718e1582aed4dd1d2b1fd3cd7a7d40882708fc606aaa6",
+      "portal_revision": "305cd5295c834397c012d35ebaaeb8681075b4ac",
+      "module_revision_map": {}
+    },
+    {
+      "id": "EVIDENCE-002",
+      "result": "PASSED",
+      "freshness": "current",
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": [],
+      "path_refs": [
+        ".claude/_refs/cleanup/cleanup-engine.mjs",
+        ".claude/_refs/cleanup/storage-audit.mjs",
+        ".claude/_refs/cleanup/storage_inventory.py",
+        ".claude/_refs/cleanup/workspace-batch.mjs",
+        ".claude/_refs/cleanup/workspace-inventory.md",
+        ".claude/_refs/cleanup/workspace-inventory.mjs",
+        ".claude/skills/sdcorejs-cleanup/references/cleanup/workspace-inventory.md",
+        "_refs/cleanup/cleanup-engine.mjs",
+        "_refs/cleanup/storage-audit.mjs",
+        "_refs/cleanup/storage_inventory.py",
+        "_refs/cleanup/workspace-batch.mjs",
+        "_refs/cleanup/workspace-inventory.md",
+        "_refs/cleanup/workspace-inventory.mjs",
+        "codex/skills/_refs/cleanup/cleanup-engine.mjs",
+        "codex/skills/_refs/cleanup/storage-audit.mjs",
+        "codex/skills/_refs/cleanup/storage_inventory.py",
+        "codex/skills/_refs/cleanup/workspace-batch.mjs",
+        "codex/skills/_refs/cleanup/workspace-inventory.md",
+        "codex/skills/_refs/cleanup/workspace-inventory.mjs",
+        "codex/skills/sdcorejs-cleanup/references/cleanup/workspace-inventory.md",
+        "plugin/_refs/cleanup/cleanup-engine.mjs",
+        "plugin/_refs/cleanup/storage-audit.mjs",
+        "plugin/_refs/cleanup/storage_inventory.py",
+        "plugin/_refs/cleanup/workspace-batch.mjs",
+        "plugin/_refs/cleanup/workspace-inventory.md",
+        "plugin/_refs/cleanup/workspace-inventory.mjs",
+        "plugin/skills/sdcorejs-cleanup/references/cleanup/workspace-inventory.md",
+        "test/e2e/cleanup-workspace.test.mjs",
+        "test/e2e/fixtures/cleanup-workspace-fixture.mjs",
+        "test/e2e/fixtures/cleanup-workspace-native-adapter.mjs"
+      ],
+      "symbol_refs": [
+        ".claude/_refs/cleanup/storage-audit.mjs#runStorageAudit",
+        ".claude/_refs/cleanup/workspace-batch.mjs#planWorkspaceBatch",
+        ".claude/_refs/cleanup/workspace-batch.mjs#applyWorkspaceBatch",
+        ".claude/_refs/cleanup/workspace-inventory.mjs#calendarCutoff",
+        ".claude/_refs/cleanup/workspace-inventory.mjs#buildWorkspaceInventory",
+        ".claude/_refs/cleanup/workspace-inventory.mjs#workspaceInventoryCsv",
+        "_refs/cleanup/storage-audit.mjs#runStorageAudit",
+        "_refs/cleanup/workspace-batch.mjs#planWorkspaceBatch",
+        "_refs/cleanup/workspace-batch.mjs#applyWorkspaceBatch",
+        "_refs/cleanup/workspace-inventory.mjs#calendarCutoff",
+        "_refs/cleanup/workspace-inventory.mjs#buildWorkspaceInventory",
+        "_refs/cleanup/workspace-inventory.mjs#workspaceInventoryCsv",
+        "codex/skills/_refs/cleanup/storage-audit.mjs#runStorageAudit",
+        "codex/skills/_refs/cleanup/workspace-batch.mjs#planWorkspaceBatch",
+        "codex/skills/_refs/cleanup/workspace-batch.mjs#applyWorkspaceBatch",
+        "codex/skills/_refs/cleanup/workspace-inventory.mjs#calendarCutoff",
+        "codex/skills/_refs/cleanup/workspace-inventory.mjs#buildWorkspaceInventory",
+        "codex/skills/_refs/cleanup/workspace-inventory.mjs#workspaceInventoryCsv",
+        "plugin/_refs/cleanup/storage-audit.mjs#runStorageAudit",
+        "plugin/_refs/cleanup/workspace-batch.mjs#planWorkspaceBatch",
+        "plugin/_refs/cleanup/workspace-batch.mjs#applyWorkspaceBatch",
+        "plugin/_refs/cleanup/workspace-inventory.mjs#calendarCutoff",
+        "plugin/_refs/cleanup/workspace-inventory.mjs#buildWorkspaceInventory",
+        "plugin/_refs/cleanup/workspace-inventory.mjs#workspaceInventoryCsv"
+      ],
+      "case_ids": [],
+      "source_revision": "305cd5295c834397c012d35ebaaeb8681075b4ac",
+      "source_fingerprint": "sha256:v1:fbe47541e81d3b0bf5a718e1582aed4dd1d2b1fd3cd7a7d40882708fc606aaa6",
+      "portal_revision": "305cd5295c834397c012d35ebaaeb8681075b4ac",
+      "module_revision_map": {}
+    },
+    {
+      "id": "EVIDENCE-003",
+      "result": "PASSED",
+      "freshness": "current",
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": [],
+      "path_refs": [
+        ".claude/_refs/nestjs/write-code/init-project.md",
+        ".claude/_refs/shared/module-e2e-contract.mjs",
+        ".claude/skills/sdcorejs-nestjs/SKILL.md",
+        ".claude/skills/sdcorejs-test/SKILL.md",
+        "_refs/nestjs/write-code/init-project.md",
+        "_refs/shared/module-e2e-contract.mjs",
+        "codex/skills/_refs/nestjs/write-code/init-project.md",
+        "codex/skills/_refs/shared/module-e2e-contract.mjs",
+        "codex/skills/sdcorejs-nestjs/SKILL.md",
+        "codex/skills/sdcorejs-test/SKILL.md",
+        "plugin/_refs/nestjs/write-code/init-project.md",
+        "plugin/_refs/shared/module-e2e-contract.mjs",
+        "plugin/skills/sdcorejs-nestjs/SKILL.md",
+        "plugin/skills/sdcorejs-test/SKILL.md",
+        "skills/tracks/nestjs/sdcorejs-nestjs.md",
+        "skills/tracks/test/sdcorejs-test.md",
+        "test/e2e/module-e2e-contract.test.mjs",
+        "test/e2e/nestjs-pack-contract.test.mjs"
+      ],
+      "symbol_refs": [
+        ".claude/_refs/shared/module-e2e-contract.mjs#resolveE2EAuthoringOwner",
+        "_refs/shared/module-e2e-contract.mjs#resolveE2EAuthoringOwner",
+        "codex/skills/_refs/shared/module-e2e-contract.mjs#resolveE2EAuthoringOwner",
+        "plugin/_refs/shared/module-e2e-contract.mjs#resolveE2EAuthoringOwner"
+      ],
+      "case_ids": [],
+      "source_revision": "305cd5295c834397c012d35ebaaeb8681075b4ac",
+      "source_fingerprint": "sha256:v1:fbe47541e81d3b0bf5a718e1582aed4dd1d2b1fd3cd7a7d40882708fc606aaa6",
+      "portal_revision": "305cd5295c834397c012d35ebaaeb8681075b4ac",
+      "module_revision_map": {}
+    },
+    {
+      "id": "EVIDENCE-004",
+      "result": "PASSED",
+      "freshness": "current",
+      "task_refs": [
+        "TASK-004"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": [],
+      "path_refs": [
+        ".claude/_refs/harness/communication-economy.mjs",
+        ".claude/_refs/orchestration/repair-contract.mjs",
+        ".claude/_refs/orchestration/tail/repair-loop.md",
+        ".claude/_refs/shared/convention-contract.mjs",
+        ".claude/_refs/shared/review-code.md",
+        ".claude/_refs/shared/review-contract.mjs",
+        ".claude/_refs/shared/review-risk-contract.mjs",
+        ".claude/skills/sdcorejs-repair-loop/SKILL.md",
+        ".claude/skills/sdcorejs-review/SKILL.md",
+        ".claude/skills/sdcorejs-using-skills/SKILL.md",
+        "_refs/harness/communication-economy.mjs",
+        "_refs/orchestration/repair-contract.mjs",
+        "_refs/orchestration/tail/repair-loop.md",
+        "_refs/shared/convention-contract.mjs",
+        "_refs/shared/review-code.md",
+        "_refs/shared/review-contract.mjs",
+        "_refs/shared/review-risk-contract.mjs",
+        "codex/skills/_refs/harness/communication-economy.mjs",
+        "codex/skills/_refs/orchestration/repair-contract.mjs",
+        "codex/skills/_refs/orchestration/tail/repair-loop.md",
+        "codex/skills/_refs/shared/convention-contract.mjs",
+        "codex/skills/_refs/shared/review-code.md",
+        "codex/skills/_refs/shared/review-contract.mjs",
+        "codex/skills/_refs/shared/review-risk-contract.mjs",
+        "codex/skills/sdcorejs-repair-loop/SKILL.md",
+        "codex/skills/sdcorejs-review/SKILL.md",
+        "codex/skills/sdcorejs-using-skills/SKILL.md",
+        "plugin/_refs/harness/communication-economy.mjs",
+        "plugin/_refs/orchestration/repair-contract.mjs",
+        "plugin/_refs/orchestration/tail/repair-loop.md",
+        "plugin/_refs/shared/convention-contract.mjs",
+        "plugin/_refs/shared/review-code.md",
+        "plugin/_refs/shared/review-contract.mjs",
+        "plugin/_refs/shared/review-risk-contract.mjs",
+        "plugin/skills/sdcorejs-repair-loop/SKILL.md",
+        "plugin/skills/sdcorejs-review/SKILL.md",
+        "plugin/skills/sdcorejs-using-skills/SKILL.md",
+        "skills/orchestration/repair-loop.md",
+        "skills/orchestration/using-skills.md",
+        "skills/shared/workflow/review.md",
+        "test/e2e/communication-economy.test.mjs",
+        "test/e2e/convention-review.test.mjs",
+        "test/e2e/repair-contract.test.mjs",
+        "test/e2e/review-behavior-fixtures.test.mjs",
+        "test/e2e/review-risk-contract.test.mjs",
+        "test/e2e/ship-readiness-contract.test.mjs"
+      ],
+      "symbol_refs": [
+        ".claude/_refs/harness/communication-economy.mjs#projectRuntimeContext",
+        ".claude/_refs/orchestration/repair-contract.mjs#evaluateExternalReviewFeedback",
+        ".claude/_refs/shared/convention-contract.mjs#evaluateConventionContext",
+        ".claude/_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+        ".claude/_refs/shared/convention-contract.mjs#hasApplicableRule",
+        ".claude/_refs/shared/review-contract.mjs#evaluateReviewContract",
+        ".claude/_refs/shared/review-risk-contract.mjs#evaluateRiskAssessment",
+        "_refs/harness/communication-economy.mjs#projectRuntimeContext",
+        "_refs/orchestration/repair-contract.mjs#evaluateExternalReviewFeedback",
+        "_refs/shared/convention-contract.mjs#evaluateConventionContext",
+        "_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+        "_refs/shared/convention-contract.mjs#hasApplicableRule",
+        "_refs/shared/review-contract.mjs#evaluateReviewContract",
+        "_refs/shared/review-risk-contract.mjs#evaluateRiskAssessment",
+        "codex/skills/_refs/harness/communication-economy.mjs#projectRuntimeContext",
+        "codex/skills/_refs/orchestration/repair-contract.mjs#evaluateExternalReviewFeedback",
+        "codex/skills/_refs/shared/convention-contract.mjs#evaluateConventionContext",
+        "codex/skills/_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+        "codex/skills/_refs/shared/convention-contract.mjs#hasApplicableRule",
+        "codex/skills/_refs/shared/review-contract.mjs#evaluateReviewContract",
+        "codex/skills/_refs/shared/review-risk-contract.mjs#evaluateRiskAssessment",
+        "plugin/_refs/harness/communication-economy.mjs#projectRuntimeContext",
+        "plugin/_refs/orchestration/repair-contract.mjs#evaluateExternalReviewFeedback",
+        "plugin/_refs/shared/convention-contract.mjs#evaluateConventionContext",
+        "plugin/_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+        "plugin/_refs/shared/convention-contract.mjs#hasApplicableRule",
+        "plugin/_refs/shared/review-contract.mjs#evaluateReviewContract",
+        "plugin/_refs/shared/review-risk-contract.mjs#evaluateRiskAssessment"
+      ],
+      "case_ids": [],
+      "source_revision": "305cd5295c834397c012d35ebaaeb8681075b4ac",
+      "source_fingerprint": "sha256:v1:fbe47541e81d3b0bf5a718e1582aed4dd1d2b1fd3cd7a7d40882708fc606aaa6",
+      "portal_revision": "305cd5295c834397c012d35ebaaeb8681075b4ac",
+      "module_revision_map": {}
+    },
+    {
+      "id": "EVIDENCE-005",
+      "result": "PASSED",
+      "freshness": "current",
+      "task_refs": [
+        "TASK-005"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": [],
+      "path_refs": [
+        ".claude/_refs/angular/core-docs-fetch.mjs",
+        ".claude/_refs/angular/core-version.md",
+        ".claude/_refs/angular/generator/init-portal.mjs",
+        ".claude/_refs/angular/generator/table-contract.mjs",
+        ".claude/_refs/angular/templates/portal/products.ts.tpl",
+        ".claude/_refs/angular/write-code/init-portal.md",
+        ".claude/_refs/shared/greenfield.mjs",
+        ".claude/_refs/shared/npm-metadata.mjs",
+        ".claude/skills/sdcorejs-angular/SKILL.md",
+        ".claude/skills/sdcorejs-angular/references/angular/core-version.md",
+        ".claude/skills/sdcorejs-angular/references/angular/write-code/init-portal.md",
+        ".claude/skills/sdcorejs-explore/SKILL.md",
+        ".claude/skills/sdcorejs-nextjs/references/angular/core-version.md",
+        "_refs/angular/core-docs-fetch.mjs",
+        "_refs/angular/core-version.md",
+        "_refs/angular/generator/init-portal.mjs",
+        "_refs/angular/generator/table-contract.mjs",
+        "_refs/angular/templates/portal/products.ts.tpl",
+        "_refs/angular/write-code/init-portal.md",
+        "_refs/shared/greenfield.mjs",
+        "_refs/shared/npm-metadata.mjs",
+        "codex/skills/_refs/angular/core-docs-fetch.mjs",
+        "codex/skills/_refs/angular/core-version.md",
+        "codex/skills/_refs/angular/generator/init-portal.mjs",
+        "codex/skills/_refs/angular/generator/table-contract.mjs",
+        "codex/skills/_refs/angular/templates/portal/products.ts.tpl",
+        "codex/skills/_refs/angular/write-code/init-portal.md",
+        "codex/skills/_refs/shared/greenfield.mjs",
+        "codex/skills/_refs/shared/npm-metadata.mjs",
+        "codex/skills/sdcorejs-angular/SKILL.md",
+        "codex/skills/sdcorejs-angular/references/angular/core-version.md",
+        "codex/skills/sdcorejs-angular/references/angular/write-code/init-portal.md",
+        "codex/skills/sdcorejs-explore/SKILL.md",
+        "codex/skills/sdcorejs-nextjs/references/angular/core-version.md",
+        "plugin/_refs/angular/core-docs-fetch.mjs",
+        "plugin/_refs/angular/core-version.md",
+        "plugin/_refs/angular/generator/init-portal.mjs",
+        "plugin/_refs/angular/generator/table-contract.mjs",
+        "plugin/_refs/angular/templates/portal/products.ts.tpl",
+        "plugin/_refs/angular/write-code/init-portal.md",
+        "plugin/_refs/shared/greenfield.mjs",
+        "plugin/_refs/shared/npm-metadata.mjs",
+        "plugin/skills/sdcorejs-angular/SKILL.md",
+        "plugin/skills/sdcorejs-angular/references/angular/core-version.md",
+        "plugin/skills/sdcorejs-angular/references/angular/write-code/init-portal.md",
+        "plugin/skills/sdcorejs-explore/SKILL.md",
+        "plugin/skills/sdcorejs-nextjs/references/angular/core-version.md",
+        "scripts/verify-project-output.mjs",
+        "skills/shared/workflow/explore.md",
+        "skills/tracks/angular/sdcorejs-angular.md",
+        "test/e2e/greenfield-resolution.test.mjs",
+        "test/e2e/portal-browser.mjs",
+        "test/e2e/project-identity.test.mjs"
+      ],
+      "symbol_refs": [
+        ".claude/_refs/angular/core-docs-fetch.mjs#inspectCoreWorkspace",
+        ".claude/_refs/angular/core-docs-fetch.mjs#detectInstalledPackage",
+        ".claude/_refs/angular/generator/table-contract.mjs#tableSearchKey",
+        ".claude/_refs/angular/generator/table-contract.mjs#selectPortalStack",
+        ".claude/_refs/shared/greenfield.mjs#selectVersions",
+        ".claude/_refs/shared/npm-metadata.mjs#registryTarball",
+        "_refs/angular/core-docs-fetch.mjs#inspectCoreWorkspace",
+        "_refs/angular/core-docs-fetch.mjs#detectInstalledPackage",
+        "_refs/angular/generator/table-contract.mjs#tableSearchKey",
+        "_refs/angular/generator/table-contract.mjs#selectPortalStack",
+        "_refs/shared/greenfield.mjs#selectVersions",
+        "_refs/shared/npm-metadata.mjs#registryTarball",
+        "codex/skills/_refs/angular/core-docs-fetch.mjs#inspectCoreWorkspace",
+        "codex/skills/_refs/angular/core-docs-fetch.mjs#detectInstalledPackage",
+        "codex/skills/_refs/angular/generator/table-contract.mjs#tableSearchKey",
+        "codex/skills/_refs/angular/generator/table-contract.mjs#selectPortalStack",
+        "codex/skills/_refs/shared/greenfield.mjs#selectVersions",
+        "codex/skills/_refs/shared/npm-metadata.mjs#registryTarball",
+        "plugin/_refs/angular/core-docs-fetch.mjs#inspectCoreWorkspace",
+        "plugin/_refs/angular/core-docs-fetch.mjs#detectInstalledPackage",
+        "plugin/_refs/angular/generator/table-contract.mjs#tableSearchKey",
+        "plugin/_refs/angular/generator/table-contract.mjs#selectPortalStack",
+        "plugin/_refs/shared/greenfield.mjs#selectVersions",
+        "plugin/_refs/shared/npm-metadata.mjs#registryTarball"
+      ],
+      "case_ids": [],
+      "source_revision": "305cd5295c834397c012d35ebaaeb8681075b4ac",
+      "source_fingerprint": "sha256:v1:fbe47541e81d3b0bf5a718e1582aed4dd1d2b1fd3cd7a7d40882708fc606aaa6",
+      "portal_revision": "305cd5295c834397c012d35ebaaeb8681075b4ac",
+      "module_revision_map": {}
+    },
+    {
+      "id": "EVIDENCE-006",
+      "result": "PASSED",
+      "freshness": "current",
+      "task_refs": [
+        "TASK-006"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": [],
+      "path_refs": [
+        "test/e2e/design-coverage-matrix.test.mjs"
+      ],
+      "symbol_refs": [],
+      "case_ids": [],
+      "source_revision": "305cd5295c834397c012d35ebaaeb8681075b4ac",
+      "source_fingerprint": "sha256:v1:fbe47541e81d3b0bf5a718e1582aed4dd1d2b1fd3cd7a7d40882708fc606aaa6",
+      "portal_revision": "305cd5295c834397c012d35ebaaeb8681075b4ac",
+      "module_revision_map": {}
+    }
+  ],
+  "architecture": {
+    "required": true,
+    "snapshot_status": "verified",
+    "conformance_status": "conformant",
+    "evidence_status": "current",
+    "conflicted": false,
+    "violated_invariant_refs": []
+  },
+  "conventions": {
+    "evidence_status": "current",
+    "conflicted": false,
+    "accepted_violations": [],
+    "observed_findings": []
+  },
+  "public_contract": {
+    "changed": false,
+    "migration_decision_status": "not-applicable"
+  },
+  "generated_mirrors": {
+    "required": true,
+    "status": "current"
+  },
+  "summary": {
+    "required": true,
+    "status": "current",
+    "dependency_fingerprint_status": "current"
+  },
+  "toolchain": {
+    "dependency_fingerprint_status": "current",
+    "manifest_status": "current",
+    "lockfile_status": "current",
+    "runtime_engine_status": "compatible"
+  },
+  "ledgers": {
+    "design": {
+      "required": false,
+      "status": "not-applicable"
+    },
+    "product": {
+      "required": false,
+      "status": "not-applicable"
+    },
+    "documentation": {
+      "required": true,
+      "status": "current"
+    }
+  },
+  "lifecycle": {
+    "verification_revision": "305cd5295c834397c012d35ebaaeb8681075b4ac",
+    "branch_ready_revision": null,
+    "writes_after_verification": [],
+    "writes_after_branch_ready": [],
+    "artifact_closure_status": "complete",
+    "artifact_thread_id": "agent-integration-165"
+  },
+  "debug": {
+    "status": "ready",
+    "reproduction_status": "reproduced",
+    "evidence_refs": [
+      "EVIDENCE-001",
+      "EVIDENCE-002",
+      "EVIDENCE-003",
+      "EVIDENCE-004",
+      "EVIDENCE-005",
+      "EVIDENCE-006"
+    ]
+  },
+  "docs_hygiene": {
+    "status": "not-applicable",
+    "changed_scope_status": "not-applicable",
+    "evidence_refs": []
+  },
+  "dependency_regression": {
+    "status": "not-applicable",
+    "changed_scope_status": "not-applicable",
+    "manifest_paths": [],
+    "evidence_refs": []
+  }
+}

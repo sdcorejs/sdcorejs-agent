@@ -1,0 +1,15 @@
+{
+  "browser": "161.0.8219.4",
+  "device": "desktop",
+  "width": 1280,
+  "height": 720,
+  "state": "07-descending",
+  "errors": [],
+  "path": "/products",
+  "dom": "- link \"Trang chủ\":\n  - /url: /layout/home\n- text: Products\n- button \"Home\"\n- button \"Products\"\n- tree\n- button \"Guest\"\n- button \"Thu gọn hoặc mở rộng thanh điều hướng\" [expanded]\n- banner:\n  - heading \"Products\" [level=1]\n- status\n- search \"Bộ lọc\":\n  - textbox \"Tìm kiếm\":\n    - /placeholder: Search products\n    - text: Cedar\n  - button \"Xóa từ khóa tìm kiếm\"\n  - button \"Bỏ lọc\"\n- table:\n  - rowgroup:\n    - row \"Code Name\":\n      - columnheader \"Code\":\n        - button \"Code\"\n        - textbox\n      - columnheader \"Name\":\n        - button \"Name\"\n        - textbox\n  - rowgroup:\n    - row \"P-48 Cedar 48\":\n      - cell \"P-48\":\n        - link \"P-48\":\n          - /url: /products/P-48\n      - cell \"Cedar 48\"\n    - row:\n      - cell\n    - row \"P-46 Cedar 46\":\n      - cell \"P-46\":\n        - link \"P-46\":\n          - /url: /products/P-46\n      - cell \"Cedar 46\"\n    - row:\n      - cell\n    - row \"P-44 Cedar 44\":\n      - cell \"P-44\":\n        - link \"P-44\":\n          - /url: /products/P-44\n      - cell \"Cedar 44\"\n    - row:\n      - cell\n    - row \"P-42 Cedar 42\":\n      - cell \"P-42\":\n        - link \"P-42\":\n          - /url: /products/P-42\n      - cell \"Cedar 42\"\n    - row:\n      - cell\n    - row \"P-40 Cedar 40\":\n      - cell \"P-40\":\n        - link \"P-40\":\n          - /url: /products/P-40\n      - cell \"Cedar 40\"\n    - row:\n      - cell\n    - row \"P-38 Cedar 38\":\n      - cell \"P-38\":\n        - link \"P-38\":\n          - /url: /products/P-38\n      - cell \"Cedar 38\"\n    - row:\n      - cell\n    - row \"P-36 Cedar 36\":\n      - cell \"P-36\":\n        - link \"P-36\":\n          - /url: /products/P-36\n      - cell \"Cedar 36\"\n    - row:\n      - cell\n    - row \"P-34 Cedar 34\":\n      - cell \"P-34\":\n        - link \"P-34\":\n          - /url: /products/P-34\n      - cell \"Cedar 34\"\n    - row:\n      - cell\n    - row \"P-32 Cedar 32\":\n      - cell \"P-32\":\n        - link \"P-32\":\n          - /url: /products/P-32\n      - cell \"Cedar 32\"\n    - row:\n      - cell\n    - row \"P-30 Cedar 30\":\n      - cell \"P-30\":\n        - link \"P-30\":\n          - /url: /products/P-30\n      - cell \"Cedar 30\"\n    - row:\n      - cell\n- group:\n  - combobox \"Đang hiển thị\": \"10\"\n  - status: 1-10/24\n  - button \"Trang trước\" [disabled]\n  - button \"Trang sau\"\n- status\n- alert",
+  "focus": [
+    "DIV",
+    null,
+    "Code"
+  ]
+}
