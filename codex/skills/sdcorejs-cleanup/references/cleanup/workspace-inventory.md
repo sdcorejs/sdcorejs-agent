@@ -1,4 +1,4 @@
-# Workspace storage inventory and delete batches
+# Workspace storage inventory and exact cleanup batches
 
 Use this workflow for explicit local collections of workspaces, age-based
 storage questions and reviewed delete batches. Keep storage, Git resource
@@ -26,10 +26,18 @@ the CLI by its installed absolute path when running outside the pack. CSV and
 JSON destinations must be new files outside the scan root with safe existing
 parents. A missing Windows drive on a Linux host is unavailable coverage.
 
-Use `age_groups`, `workspaces` and `details` in `workspace_inventory` as
-the three tables. The workspace rows include project and repository markers.
+Use `age_groups`, `file_age_groups`, `workspaces` and `details` in `workspace_inventory`.
+An ISO timestamp with seconds and an explicit offset or Z also works for
+`--as-of`. It selects the local calendar date in `--time-zone`. File-write
+totals (CSV `file-write`) count each regular file by its own modification
+date in that zone, including daylight saving transitions. Future dates fall
+in unknown. Partial totals cover observed files only. Never select deletions
+from file-write totals. Inspect `largest_entries` and `largest_workspaces`
+alongside the directory list. Use `--layout project` for a single project
+whose root date should cover its direct files and descendants. Select only
+relative subdirectories for cleanup. The default layout is `collection`. The workspace rows include project and repository markers.
 CSV carries the same rows and a `table` discriminator. Filter or total one
-table at a time. The workspace partition consists of each immediate physical
+table at a time. In collection mode the workspace partition consists of each immediate physical
 child directory plus one row for loose files at the root. Age totals sum this
 partition. The root total, subdirectories and nested repositories overlap the
 partition. Detail includes depths 2–3, large directories, and detected
@@ -83,9 +91,16 @@ node _refs/cleanup/cli.mjs workspace-plan --root <same-absolute-root> --input <r
 
 Supply `inventory` (the storage report), `python` (selected absolute trusted
 interpreter), `age_group` (`0-10`, `11-20`, `over-20` or `unknown`),
-`selections` (array of `{ path, evidence, reference_scope? }`), optional
+`selections` (array of `{ path, action?, evidence, reference_scope? }`), optional
 `task` and the existing optional `posix_boundary`. Per-file `evidence` uses
-the engine contract. Establish owner, finished producer, reproducibility,
+the engine contract. The default operation is `delete`. Explicit `quarantine`
+uses the existing engine's recovery location and changes the batch and receipt
+kinds to `workspace-cleanup-batch` and `workspace-cleanup-receipt`. Count
+`quarantined_paths` separately with zero reclaimed bytes. Keep the exact
+unit receipt and plan for the engine's separately approved restore operation.
+Other actions are rejected. A trusted programmatic caller can pass an async
+`observe(unit)` to recheck task and producer evidence before each operation.
+Establish owner, finished producer, reproducibility,
 and discharged retention with redacted evidence. Include known producer PIDs
 when available and confirm output/consumer references using the existing
 coverage fields. The engine hashes the exact scoped files. If it hits its
@@ -140,6 +155,8 @@ Report exact removed paths and files held, changed, failed or uncertain,
 with per-unit results and error reasons. Report observed removed logical bytes,
 native allocation (unknown if incomplete), and measured volume-free bytes
 before and after. For a mixed receipt, say partial and name the held scopes.
+A recovery copy with the original still present is partial. Preserve both,
+report the file's `recovery_path` and never count it as reclaimed space.
 A volume delta can include other writes and freed space elsewhere. Keep the
 runtime plan/receipt private unless the user requests a durable report.
 The CLI returns receipt JSON on stdout even when a partial or blocked batch

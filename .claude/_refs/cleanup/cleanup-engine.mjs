@@ -54,7 +54,7 @@ async function gitState(root) {
     if (!samePath(path.resolve(top.trim()), root)) throw new Error('AMBIGUOUS_REPOSITORY_ROOT');
     const [{ stdout: revision }, { stdout: dirty }, { stdout: index }] = await Promise.all([
       exec('git', ['rev-parse', 'HEAD'], { cwd: root, windowsHide: true }),
-      exec('git', ['status', '--porcelain=v1', '-z', '--untracked-files=all'], { cwd: root, windowsHide: true, maxBuffer: 4 * 1024 * 1024 }),
+      exec('git', ['--no-optional-locks', '-c', 'core.fsmonitor=false', 'status', '--porcelain=v1', '-z', '--untracked-files=all'], { cwd: root, windowsHide: true, maxBuffer: 4 * 1024 * 1024 }),
       exec('git', ['ls-files', '--stage', '-z'], { cwd: root, windowsHide: true, maxBuffer: 4 * 1024 * 1024 }),
     ]);
     const records = dirty.split('\0').filter(Boolean).filter((record) => !isCleanupRuntimePath(record.slice(3)));
@@ -346,6 +346,12 @@ export async function applyCleanupPlan({ root, plan, approval = null, policy = n
         if (destination) {
           if (destination === action.path || destination.startsWith(`${action.path}/`)) throw new Error('INVALID_DESTINATION');
           await checkedPath(root, destination, { missing: true, runtime: action.action === 'quarantine' });
+        }
+        const producer = liveNow.evidence?.[action.path]?.producer_pid;
+        if (producer !== undefined) {
+          if (!Number.isInteger(producer) || producer <= 0) throw new Error('PRODUCER_STATE_UNKNOWN');
+          try { process.kill(producer, 0); throw new Error('PRODUCER_ACTIVE'); }
+          catch (error) { if (error.code !== 'ESRCH') throw error; }
         }
         mutation = await performSafeFileOperation({ root, root_state: plan.state.root_state,
           source: action.path, destination, fingerprint: action.fingerprint, state: stateOf(stat), writer: lock,

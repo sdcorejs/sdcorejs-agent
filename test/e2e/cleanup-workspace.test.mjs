@@ -193,7 +193,7 @@ test('batch gates exact approval, stale units, producer activity and independent
   await access(path.join(f.root, third, 'log.txt'));
 });
 
-async function partialDeleteFixture(t, { adapter = false } = {}) {
+async function partialDeleteFixture(t, { adapter = false, quarantine = false } = {}) {
   const f = await fixture(t, process.env.SDCOREJS_CLEANUP_POSIX_FIXTURE_ROOT || tmpdir());
   const task = { id: 'workspace-fixture', status: 'completed', durable_finalized: true };
   let posix_boundary, maintenance;
@@ -211,7 +211,7 @@ async function partialDeleteFixture(t, { adapter = false } = {}) {
   }
   for (const unit of [first, second]) await f.put(unit + '/log.txt');
   const batch = await f.invoke('workspace-plan', { inventory: await f.audit(), age_group: 'over-20', task, posix_boundary,
-    selections: [first, second].map(unit => ({ path: unit, evidence: { [unit + '/log.txt']: proof } })) });
+    selections: [first, second].map(unit => ({ path: unit, action: quarantine ? 'quarantine' : 'delete', evidence: { [unit + '/log.txt']: proof } })) });
   assert.equal(batch.units.length, 2);
   await f.put(first + '/late.txt', 'hold the entire changed unit');
   const input = { batch, maintenance,
@@ -220,13 +220,43 @@ async function partialDeleteFixture(t, { adapter = false } = {}) {
   if (adapter) {
     const request = path.join(f.home, 'workspace-apply-fixture.json');
     await writeFile(request, JSON.stringify(input));
-    const script = fileURLToPath(new URL('./fixtures/cleanup-workspace-native-adapter.mjs', import.meta.url));
-    const { stdout } = await exec(process.execPath, ['--experimental-test-module-mocks', script, f.root, request]);
+    const script = fileURLToPath(new URL('./fixtures/cleanup-workspace-fixture.mjs', import.meta.url));
+    const { stdout } = await exec(process.execPath, [script, f.root, request, ...(quarantine ? ['preserve-both'] : [])]);
     receipt = JSON.parse(stdout);
   } else {
     receipt = await f.invoke('workspace-apply', input);
   }
   assert.equal(receipt.status, 'partial');
+  if (quarantine) {
+    const scoped = receipt.items[1].receipt;
+    if (adapter) {
+      assert.equal(receipt.items[1].status, 'partial');
+      assert.deepEqual(receipt.removed_paths, []);
+      assert.deepEqual(receipt.quarantined_paths, []);
+      assert.equal(receipt.allocation_bytes_removed, 0);
+      assert.equal(receipt.logical_bytes_removed, 0);
+      assert.equal(scoped.actions[0].recovery_copy, true);
+      for (const file of [receipt.items[1].files[0].recovery_path, path.join(f.root, second, 'log.txt')]) {
+        assert.equal(await readFile(file, 'utf8'), 'fixture');
+      }
+      return;
+    }
+    assert.equal(receipt.items[1].status, 'quarantined');
+    assert.deepEqual(receipt.removed_paths, []);
+    assert.equal(receipt.logical_bytes_removed, 0);
+    assert.equal(receipt.allocation_bytes_removed, 0);
+    assert.deepEqual(receipt.quarantined_paths, [path.join(f.root, second, 'log.txt')]);
+    const { approveCleanupRestore } = await import('../../_refs/cleanup/cleanup-contract.mjs');
+    const { restoreCleanup } = await import('../../_refs/cleanup/cleanup-engine.mjs');
+    await assert.rejects(restoreCleanup({ root: f.root, receipt: scoped, maintenance, approval: input.approval }),
+      /RESTORE_AUTHORITY_REQUIRED/u);
+    const approval = approveCleanupRestore(scoped, { source: 'conversation', decision: 'approve', authority: 'restore' });
+    const restored = await restoreCleanup({ root: f.root, receipt: scoped, approval, maintenance });
+    assert.equal(restored.status, 'restored', JSON.stringify(restored.errors));
+    for (const unit of [first, second]) assert.equal(await readFile(path.join(f.root, unit, 'log.txt'), 'utf8'), 'fixture');
+    await access(path.join(f.root, first, 'late.txt'));
+    return;
+  }
   assert.equal(receipt.logical_bytes_removed, 7);
   assert.deepEqual(receipt.removed_paths, [path.join(f.root, second, 'log.txt')]);
   await assert.rejects(access(path.join(f.root, second, 'log.txt')), { code: 'ENOENT' });
@@ -235,6 +265,130 @@ async function partialDeleteFixture(t, { adapter = false } = {}) {
   assert.equal(cleanupFingerprint(Object.fromEntries(Object.entries(batch).filter(([key]) => key !== 'batch_id'))), batch.batch_id);
 }
 
+test('a verified recovery copy with a retained source is a partial batch with zero reclaim', options,
+  t => partialDeleteFixture(t, { adapter: true, quarantine: true }));
+test('native quarantine preserves the stale unit and requires independent restore approval', options,
+  t => partialDeleteFixture(t, { quarantine: true }));
 test('native sample batch deletes only unchanged approved files and reports partial success', options, partialDeleteFixture);
 test('fixture adapter removes the unchanged file through the batch and engine, accounting for the stale unit', options,
   t => partialDeleteFixture(t, { adapter: true }));
+
+test('file write buckets use the local calendar independently of directory age, including DST', options, async t => {
+  const f = await fixture(t);
+  const csv = path.join(f.home, 'age.csv');
+  for (const [i, utc] of ['2026-03-09T04:00:00Z', '2026-03-09T03:59:59Z', '2026-02-27T04:59:59Z',
+    '2026-03-20T04:00:00Z'].entries()) await f.put('2025-01-01-old/cache/' + i, 'x'.repeat(i + 1), new Date(utc));
+  const report = await runCleanupCli(['storage-audit', '--root', f.root, '--python', python, '--as-of',
+    '2026-03-20T03:59:59Z', '--time-zone', 'America/New_York', '--csv', csv]);
+  const view = report.workspace_inventory;
+  assert.equal(view.as_of, '2026-03-19');
+  assert.equal(view.age_groups[2].logical_bytes, 10);
+  assert.deepEqual(view.file_age_groups.map(row => [row.age_group, row.files, row.logical_bytes]),
+    [['0-10', 1, 1], ['11-20', 1, 2], ['over-20', 1, 3], ['unknown', 1, 4]]);
+  assert.equal(view.age_groups[2].largest_workspaces[0].logical_bytes, 10);
+  assert.equal((await readFile(csv, 'utf8')).match(/^"file-write",/gmu).length, 4);
+  assert.equal(view.workspaces[0].recent_activity, true);
+  for (const bad of ['2026-02-30T01:00:00Z', '2026-03-19T01:00:00', '2026-03-19T24:01:00Z']) {
+    await assert.rejects(runCleanupCli(['storage-audit', '--root', f.root, '--python', python, '--as-of', bad,
+      '--time-zone', 'UTC']), /EXPLICIT_VALID_CUTOFF_REQUIRED/u);
+  }
+});
+
+test('a single project can report nested manifests, direct files and partial coverage without double counting', options, async t => {
+  const f = await fixture(t);
+  const project = '2026-10-25-app';
+  await f.put(project + '/package.json', '{}');
+  await f.put(project + '/packages/tool/pyproject.toml', 'package');
+  await f.put(project + '/cache/skip/x');
+  const root = path.join(f.root, project);
+  const report = await runCleanupCli(['storage-audit', '--root', root, '--python', python, ...cutoffArgs,
+    '--layout', 'project', '--exclude', path.join(root, 'cache/skip')]);
+  const view = report.workspace_inventory;
+  assert.deepEqual(view.workspaces.map(row => [row.age_group, row.logical_bytes]), [['over-20', 9]]);
+  assert.deepEqual(view.root.projects.map(project => project.name), ['2026-10-25-app', 'tool']);
+  assert.equal(view.root.largest_entries.find(item => item.name === 'package.json').logical_bytes, 2);
+  assert.equal(view.details.find(row => row.name === 'tool').age_days, 25);
+  assert.equal(view.file_age_groups[2].coverage, 'partial');
+  assert.equal(view.file_age_groups[2].logical_bytes, 9);
+  assert.equal(view.root.latest_write_known, false);
+});
+
+test('protected session, durable and recovery ancestors survive a narrower audit root', options, async t => {
+  const f = await fixture(t);
+  for (const scope of ['.sdcorejs/tasks/sessions', 'nested/.sdcorejs/sessions', 'dist/recovery', 'backup',
+    'evidence', '.sdcorejs/specs', '.aws', 'public', 'reference-screenshots']) {
+    const dir = scope + '/inner';
+    await f.put(dir + '/' + first + '/log.txt');
+    const root = path.join(f.root, dir);
+    const inventory = await runCleanupCli(['storage-audit', '--root', root, '--python', python, ...cutoffArgs]);
+    const { planWorkspaceBatch } = await import('../../_refs/cleanup/workspace-batch.mjs');
+    const batch = await planWorkspaceBatch({ root, python, inventory, age_group: 'over-20',
+      selections: [{ path: first, evidence: { [first + '/log.txt']: proof } }] });
+    assert.equal(batch.units.length, 0, scope);
+    assert.match(JSON.stringify(batch.held), /evidence|recovery/u, scope);
+  }
+});
+
+test('a batch binds quarantine separately from deletion and verifies live ownership', options, async t => {
+  const f = await fixture(t);
+  const file = first + '/log.txt';
+  await f.put(file);
+  const inventory = await f.audit();
+  const select = action => f.invoke('workspace-plan', { inventory, age_group: 'over-20',
+    selections: [{ path: first, action, evidence: { [file]: proof } }] });
+  const batch = await select('quarantine');
+  assert.equal(batch.units[0].operation, 'quarantine');
+  assert.equal(batch.units[0].estimated_reclaimable_bytes, 0);
+  assert.equal(batch.units[0].plan.actions[0].action, 'quarantine');
+  await assert.rejects(select('move'), /INVALID_WORKSPACE_SELECTION/u);
+  const { applyWorkspaceBatch } = await import('../../_refs/cleanup/workspace-batch.mjs');
+  const receipt = await applyWorkspaceBatch({ root: f.root, batch, approval: {
+    source: 'conversation', decision: 'approve', authority: 'mutation', batch_id: batch.batch_id },
+    observe: async () => ({ task: null, evidence: { [file]: { ...proof, active: true } } }) });
+  assert.match(JSON.stringify(receipt.items[0].errors), /active-producer/u);
+  assert.equal(receipt.logical_bytes_removed, 0);
+  assert.equal(await readFile(path.join(f.root, file), 'utf8'), 'fixture');
+});
+
+test('a Git observation leaves a stale index byte-identical', options, async t => {
+  const f = await fixture(t);
+  const file = first + '/tracked.txt';
+  await f.put(file);
+  for (const args of [['init'], ['add', '.'], ['-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'fixture']]) {
+    await exec('git', args, { cwd: f.root });
+  }
+  const index = path.join(f.root, '.git/index');
+  const before = await readFile(index);
+  await utimes(path.join(f.root, file), new Date(), new Date());
+  const { scanCleanup } = await import('../../_refs/cleanup/cleanup-engine.mjs');
+  await scanCleanup({ root: f.root, scope: [first], evidence: {} });
+  assert.deepEqual(await readFile(index), before);
+});
+
+test('loose file rankings mask private names and preserve the finest supported time boundary', options, async t => {
+  const f = await fixture(t);
+  const csv = path.join(f.home, 'root.csv');
+  await f.put('.env.local', 'synthetic');
+  const name = 'nanoseconds.txt';
+  await f.put(name, 'x');
+  const midnight = BigInt(Date.parse('2026-11-08T17:00:00Z')) * 1000000n;
+  const { stdout } = await exec(python, ['-I', '-S', '-B', '-c',
+    'import os,sys; n=int(sys.argv[2]); os.utime(sys.argv[1], ns=(n,n)); print(os.stat(sys.argv[1]).st_mtime_ns)',
+    path.join(f.root, name), String(midnight - 1n)]);
+  const view = (await f.audit('--csv', csv)).workspace_inventory;
+  assert.equal(view.file_age_groups[BigInt(stdout) < midnight ? 1 : 0].files, 1);
+  assert.deepEqual(view.workspaces[0].largest_entries.map(file => file.name), ['(sensitive entry)', name]);
+  assert.doesNotMatch(JSON.stringify(view) + await readFile(csv, 'utf8'), /\.env\.local/u);
+});
+
+test('the largest direct directory is visible below the detail cutoff without widening selections', options, async t => {
+  const f = await fixture(t);
+  const parent = first + '/inner';
+  await f.put(parent + '/small.txt', 'a');
+  await f.put(parent + '/exports/larger.txt', 'larger');
+  const view = (await f.audit()).workspace_inventory;
+  const row = view.details.find(row => row.name === 'inner');
+  assert.equal(row.largest_entries[0].name, 'exports');
+  assert.equal(row.largest_subdirectories[0].logical_bytes, 6);
+  assert.equal(view.details.some(row => row.name === 'exports'), false);
+});

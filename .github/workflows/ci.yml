@@ -317,6 +317,11 @@ jobs:
           node --test --test-reporter=tap test/e2e/cleanup-entrypoints.test.mjs test/e2e/cleanup-resources.test.mjs \
             test/e2e/cleanup-post-merge.test.mjs test/e2e/cleanup-recovery.test.mjs | tee "$RUNNER_TEMP/cleanup-host.tap"
           tr -d '\r' < "$RUNNER_TEMP/cleanup-host.tap" | grep -Fx '# skipped 0'
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            node --test --test-reporter=tap test/e2e/cleanup-workspace.test.mjs test/e2e/cleanup-storage.test.mjs \
+              | tr -d '\r' | tee "$RUNNER_TEMP/cleanup-workspace.tap"
+            grep -Fx '# skipped 0' "$RUNNER_TEMP/cleanup-workspace.tap"
+          fi
       - name: Verify Cleanup on a private APFS fixture
         if: runner.os == 'macOS'
         shell: bash
