@@ -140,3 +140,26 @@ test('a pnpm importer conflict blocks version advice as well as immediate genera
   assert.match(skill, /recommend no version[\s\S]{0,180}reconcil/i);
   assert.deepEqual(snapshot(), before);
 });
+
+for (const format of ['npm', 'pnpm']) {
+  test(format + ' rejects a stale workspace selector even when the installed version matches the resolution', t => {
+    const { app, root, put, packages, snapshot } = fixture(t);
+    if (format === 'npm') {
+      packages['apps/a'] = { dependencies: { [legacy]: '^18' } };
+      put('package-lock.json', { packages });
+    } else {
+      rmSync(join(root, 'package-lock.json'));
+      put('pnpm-lock.yaml', [
+        'importers:', '  apps/a:', '    dependencies:', "      '@sd-angular/core':", '        specifier: ^18',
+        '        version: 19.0.65(@angular/core@19.2.0)',
+      ].join('\n'));
+    }
+    const before = snapshot();
+    const inspected = docs.inspectCoreWorkspace(app);
+    assert.equal(inspected.locked, versions[legacy]);
+    assert.equal(inspected.generationVersion, null);
+    assert.match(inspected.conflicts.join(' '), /importer/i);
+    assert.throws(() => docs.detectInstalledPackage(app, { exact: true }), /importer/i);
+    assert.deepEqual(snapshot(), before);
+  });
+}

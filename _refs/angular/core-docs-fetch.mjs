@@ -177,7 +177,7 @@ function ancestorDirectories(dir) {
 
 // Read direct importer entries only. Never select the first transitive hit in
 // a text lock. Unsupported syntax or ambiguous descriptors remain unresolved.
-function textLockVersion(file, contents, importer, name, range) {
+function textLockVersion(file, contents, importer, name, range, conflicts) {
   if (!range) return null;
   const versions = new Set();
   const unquote = value => value.trim().replace(/^['"]|['"]$/gu, '');
@@ -201,6 +201,9 @@ function textLockVersion(file, contents, importer, name, range) {
       if (level === 2) {
         key = label;
         if (key === name) add(value);
+      }
+      if (level === 4 && key === name && label === 'specifier' && unquote(value) !== range) {
+        conflicts.push('pnpm importer specifier disagrees with the manifest for ' + name);
       }
       if (level === 4 && key === name && label === 'version') add(value);
     }
@@ -265,8 +268,14 @@ export function inspectCoreWorkspace(dir) {
         locked = lock?.packages?.[key] ?? (root === lockRoot && lock?.dependencies?.[name]);
       }
     }
+    const importerEntry = lock?.packages?.[importer === '.' ? '' : importer];
+    const selector = { ...importerEntry?.dependencies, ...importerEntry?.devDependencies,
+      ...importerEntry?.peerDependencies, ...importerEntry?.optionalDependencies }[name];
+    if (selector !== undefined && selector !== dependencies[name]) {
+      conflicts.push('npm importer specifier disagrees with the manifest for ' + name);
+    }
     for (const [file, contents] of textLocks) {
-      const entry = textLockVersion(file, contents, importer, name, dependencies[name]);
+      const entry = textLockVersion(file, contents, importer, name, dependencies[name], conflicts);
       if (!entry) continue;
       if (locked?.version && entry.version !== locked.version) conflicts.push('Lock resolutions disagree for ' + name);
       locked ??= entry;
