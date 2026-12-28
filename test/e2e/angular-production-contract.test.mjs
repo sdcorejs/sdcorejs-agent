@@ -289,6 +289,56 @@ test('admin deletion examples bind every route to permission, confirmation and a
   assert.doesNotMatch(primary, /admin_(tenant|department):delete/);
 });
 
+test('admin services keep each record identifier in one path segment', async () => {
+  for (const [file, resource, service] of [
+    ['admin-screens', 'user', 'AccountApiService'],
+    ['admin-enterprise', 'tenant', 'TenantApiService'],
+    ['admin-enterprise', 'department', 'DepartmentApiService'],
+  ]) {
+    const guide = await readFile(path.join(repoRoot, '_refs/angular/write-code', file + '.md'), 'utf8');
+    const snippet = guide.split(/```typescript\r?\n/u)
+      .find(block => block.includes('export class ' + service + ' ')).split('```')[0];
+    const { outputText } = ts.transpileModule(snippet, {
+      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, experimentalDecorators: true },
+    });
+    const api = {};
+    const http = Object.fromEntries(['get', 'put', 'post', 'delete'].map(method => [method, url => [method, url]]));
+    Function('exports', 'Injectable', 'inject', 'HttpClient', outputText)(api, () => target => target, token => token, http);
+    const client = new api[service]();
+    const id = 'region A/42';
+    const record = '/api/admin/' + resource + '/region%20A%2F42';
+    assert.deepEqual(client.detail(id), ['get', record]);
+    assert.deepEqual(client.update(id, {}), ['put', record]);
+    assert.deepEqual(client.delete(id), ['delete', record]);
+    if (resource === 'user') {
+      assert.deepEqual(client.resetPassword(id, ''), ['post', record + '/reset-password']);
+      assert.deepEqual(client.setEnabled(id, true), ['put', record + '/enabled']);
+      assert.deepEqual(client.assignRoles(id, []), ['post', record + '/roles']);
+    }
+  }
+});
+
+test('permission grid keeps each model and action pair distinct', async () => {
+  const guide = await readFile(path.join(repoRoot, '_refs/angular/write-code/admin-screens.md'), 'utf8');
+  const fields = guide.slice(guide.indexOf('readonly allPermissions'), guide.indexOf('\ntogglePermission('));
+  const { outputText } = ts.transpileModule('export class Grid {' + fields + '}', {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
+  });
+  const api = {};
+  const signal = value => Object.assign(() => value, { set: next => { value = next; } });
+  Function('exports', 'signal', 'computed', outputText)(api, signal, get => get);
+  const grid = new api.Grid();
+  const permissions = [
+    { model: 'team:member', action: 'view', code: 'a' },
+    { model: 'team', action: 'member:view', code: 'b' },
+  ];
+  grid.allPermissions.set(permissions);
+  grid.selectedCodes.set(new Set(['a']));
+  const cells = grid.permissionGrid().flatMap(row => row.cells);
+  assert.deepEqual(cells.filter(cell => cell.permission).map(cell => cell.permission.code).sort(), ['a', 'b']);
+  assert.deepEqual(cells.filter(cell => cell.checked).map(cell => cell.permission.code), ['a']);
+});
+
 test('enterprise selectors immediately clear the department and ignore late responses for an earlier tenant', async () => {
   const guide = await readFile(path.join(repoRoot, '_refs/angular/write-code/admin-enterprise.md'), 'utf8');
   const fragment = guide.split('#### Account create/edit drawer')[1].split('```typescript')[1].split('```')[0];
