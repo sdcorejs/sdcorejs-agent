@@ -306,7 +306,9 @@ export function inspectCoreWorkspace(dir) {
     const uri = new URL(config.get(name?.split('/')[0] + ':registry') ?? process.env.npm_config_registry ?? config.get('registry') ?? 'https://registry.npmjs.org/');
     if (/^https?:$/u.test(uri.protocol)) registry = uri.origin + uri.pathname;
   } catch { gaps.push('Registry unresolved'); }
-  return { app, name, version, locked, angularMajor, registry, imports: [...imports], declared,
+  const installedVersion = installed?.metadata?.version ?? null;
+  const generationVersion = !gaps.length && !conflicts.length && installedVersion === locked ? installedVersion : null;
+  return { app, name, version, installedVersion, locked, generationVersion, angularMajor, registry, imports: [...imports], declared,
     gaps: [...gaps, ...conflicts], conflicts, installedRoot: installed?.root };
 }
 

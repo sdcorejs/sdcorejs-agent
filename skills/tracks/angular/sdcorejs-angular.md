@@ -12,6 +12,11 @@ or placement. Use brainstorming when the user still needs to choose an
 approach. Intake grants no write approval. Plain Angular implementation
 stays on the generic harness.
 
+For existing apps, match imports, the app's lock importer and local metadata.
+On disagreement, recommend no version, even for a proposed next install.
+Report both observations and stop generation. Reconcile the intended state
+with the owner, then recheck. Preserve the manifest, lock and dependencies.
+
 ## Worked example
 
 **Request** — “Add a secondary export action beside the existing primary action on the approved Orders screen.”

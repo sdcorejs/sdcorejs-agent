@@ -50,6 +50,7 @@ test('read-only application identity checks scoped registry, lock, imports, majo
     assert.equal(found.name, name);
     assert.equal(found.version, versions[name]);
     assert.equal(found.locked, found.version);
+    assert.equal(found.generationVersion, found.version);
     assert.deepEqual(docs.detectInstalledPackage(dir, { exact: true }), { name, version: versions[name] });
   }
   assert.deepEqual(snapshot(), before);
@@ -115,4 +116,27 @@ test('pnpm importers and Yarn descriptors resolve only the declared app selector
   assert.throws(() => docs.detectInstalledPackage(app, { exact: true }), /lock resolutions disagree/i);
   put('yarn.lock', 'unsupported descriptor');
   assert.equal(docs.detectInstalledPackage(app, { exact: true }).version, '19.0.65');
+});
+
+test('a pnpm importer conflict blocks version advice as well as immediate generation', async t => {
+  const { root, app, put, snapshot } = fixture(t);
+  rmSync(join(root, 'package-lock.json'));
+  put('apps/a/package.json', { dependencies: { [legacy]: '^2', '@angular/core': '^19' } });
+  put('apps/a/node_modules/' + legacy + '/package.json', { name: legacy, version: '2.6.0' });
+  put('pnpm-lock.yaml', [
+    'importers:', '  apps/a:', '    dependencies:', "      '@sd-angular/core':", '        specifier: ^2',
+    '        version: 2.7.3(@angular/core@19.2.0)', '  apps/b:', '    dependencies:',
+    "      '@sdcorejs/angular':", '        version: 22.3.14',
+  ].join('\n'));
+  const before = snapshot();
+  const inspection = docs.inspectCoreWorkspace(app);
+  assert.equal(inspection.name, legacy);
+  assert.equal(inspection.locked, '2.7.3');
+  assert.match(inspection.conflicts.join(' '), /installation and lock disagree/i);
+  assert.throws(() => docs.detectInstalledPackage(app, { exact: true }), /lock/i);
+  assert.equal(inspection.generationVersion, null);
+  assert.equal(inspection.installedVersion, '2.6.0');
+  const skill = readFileSync(new URL('../../skills/tracks/angular/sdcorejs-angular.md', import.meta.url), 'utf8');
+  assert.match(skill, /recommend no version[\s\S]{0,180}reconcil/i);
+  assert.deepEqual(snapshot(), before);
 });

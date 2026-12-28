@@ -13,6 +13,13 @@ Do not borrow a sibling's hoisted package, a range minimum or a registry tag as
 proof. Report inconsistencies and missing evidence. For other lock formats verify
 the importer and exact resolution with that package manager.
 
+Treat `version`, `installedVersion` and `locked` as observations.
+A null `generationVersion` means the evidence is incomplete or inconsistent.
+If local and importer versions disagree, name the conflict and stop. Neither
+version is a recommended target, including for a future install. Verify the
+workspace, importer, active lock and owner-approved intent read-only. Recheck
+after reconciliation. Never reinstall or rewrite the lock during review.
+
 These names have independent release histories. Preserve the installed package,
 version, import prefixes and Angular line. Never infer matching APIs, migrate a
 project or run greenfield selection during Review. If both are declared, resolve
