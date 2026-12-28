@@ -89,6 +89,15 @@ export function resolveE2EAuthoringOwner(request) {
       requested_module: request.requested_module,
       execution_host_repository_id: executionHost,
     });
+    const portalId = request.portal?.repository_id ?? request.topology?.portal?.repository_id;
+    if (owner.status === 'resolved' && (owner.owner_repository_role !== 'module' ||
+      typeof owner.owner_repository_id !== 'string' || !owner.owner_repository_id.trim() || owner.owner_repository_id === portalId)) {
+      return {
+        ...owner, status: 'blocked', write_target: null, copy_tests_to_portal: false,
+        registry_version: systemRegistry.registry_version,
+        blockers: ['Module ownership must identify a module repository distinct from the portal.'],
+      };
+    }
     if (owner.status !== 'resolved') {
       return {
         ...owner,

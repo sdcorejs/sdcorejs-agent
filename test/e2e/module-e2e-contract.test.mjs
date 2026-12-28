@@ -352,3 +352,17 @@ test('module manifests reject credential material and non-module data ownership'
     /cleanup_owner_repository_id/iu,
   );
 });
+
+test('a mislabeled module or a portal alias cannot authorize module E2E edits', () => {
+  const portal = { repository_id: 'example/portal', available: true, writable: true };
+  for (const [role, repository_id] of [['portal', 'example/shipping'], ['module', portal.repository_id],
+    [undefined, portal.repository_id], ['portal', portal.repository_id]]) {
+    const owner = resolveE2EAuthoringOwner({
+      behavior_scope: 'module', requested_module: 'shipping', execution_host_repository_id: portal.repository_id,
+      portal, topology: { modules: [{ module_id: 'shipping', repository_id, role, available: true, writable: true }] },
+    });
+    assert.equal(owner.status, 'blocked');
+    assert.equal(owner.write_target, null);
+    assert.equal(owner.copy_tests_to_portal, false);
+  }
+});
