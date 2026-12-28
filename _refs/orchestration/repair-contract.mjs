@@ -474,11 +474,11 @@ export function evaluateExternalReviewFeedback(input = {}) {
   } else if (verification?.scope_applies === false) {
     feedbackVerdict = 'not-applicable';
     repairStatus = 'MIS-SCOPED';
-  } else if (verification?.existing_mechanism_satisfies === true) {
-    feedbackVerdict = 'not-applicable';
-    repairStatus = 'REDUNDANT';
   } else if (verification?.technical_claim_supported === false) {
     feedbackVerdict = 'incorrect';
+    repairStatus = 'REDUNDANT';
+  } else if (verification?.existing_mechanism_satisfies === true) {
+    feedbackVerdict = 'not-applicable';
     repairStatus = 'REDUNDANT';
   } else if (verification?.technical_claim_supported === true) {
     feedbackVerdict = 'correct';

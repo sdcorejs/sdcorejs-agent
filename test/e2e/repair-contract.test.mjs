@@ -1265,3 +1265,17 @@ test('external technical pushback has a single classification when current evide
   const guide = await readFile(new URL('../../skills/orchestration/repair-loop.md', import.meta.url), 'utf8');
   assert.match(guide, /disprove[\s\S]{0,130}`incorrect`[\s\S]{0,40}`REDUNDANT`/iu);
 });
+
+test('disproof takes precedence over an existing mechanism within the correct scope', () => {
+  const input = externalFeedback({ verification: {
+    technical_claim_supported: false, existing_mechanism_satisfies: true,
+    evidence: [evidence(), evidence({ kind: 'test', path: 'test/approval.test.ts', locator: 'L88',
+      summary: 'The regression test verifies the existing denial.' })],
+  } });
+  const result = evaluateExternalReviewFeedback(input);
+  assert.equal(result.valid, true, JSON.stringify(result.blockers));
+  assert.equal(result.feedback_verdict, 'incorrect');
+  assert.equal(result.repair_status, 'REDUNDANT');
+  assert.equal(result.pushback.evidence_refs.length, 2);
+  assert.equal(result.write_eligible, false);
+});
