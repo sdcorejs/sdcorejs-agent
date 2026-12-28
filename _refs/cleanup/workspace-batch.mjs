@@ -71,13 +71,14 @@ export async function planWorkspaceBatch({ root, inventory, age_group, selection
     !samePath(root, view.root.path) || !workspaceAgeGroups.includes(age_group) || !Array.isArray(selections)) throw new Error('INVALID_WORKSPACE_SELECTION');
   if (!samePath(root, await realpath(root))) throw new Error('ROOT_ALIAS');
   const candidates = view.workspaces.filter(row => row.age_group === age_group).map(row => ({
-    ...row, status: 'review', proposed_operation: 'delete exact approved reproducible files',
+    ...row, status: 'review', proposed_operation: 'review exact reproducible files for deletion or quarantine',
     review_reasons: [...disposition(row, root), 'exact scope and recovery evidence required'],
   }));
   const index = new Map(sourceRows(view).map(row => [path.relative(root, row.path).split(path.sep).join('/'), row]));
   const units = [], held = [], requests = [];
   for (const selection of selections) {
-    if (!isObject(selection) || !isObject(selection.evidence) || selection.reference_scope !== undefined && !Array.isArray(selection.reference_scope)) throw new Error('INVALID_WORKSPACE_SELECTION');
+    if (!isObject(selection) || selection.action !== undefined && !['delete', 'quarantine'].includes(selection.action) ||
+      !isObject(selection.evidence) || selection.reference_scope !== undefined && !Array.isArray(selection.reference_scope)) throw new Error('INVALID_WORKSPACE_SELECTION');
     const relative = cleanupPath(selection.path);
     const absolute = path.join(root, relative);
     const row = index.get(relative);
@@ -131,16 +132,18 @@ export async function planWorkspaceBatch({ root, inventory, age_group, selection
         }))] });
         continue;
       }
+      const operation = selection.action ?? 'delete';
       const plan = freezeCleanupPlan(analysis, { posix_boundary,
-        actions: analysis.findings.map(item => ({ path: item.path, action: 'delete' })) });
-      units.push({ path: absolute, operation: 'delete', scope: 'exact regular files; directory entries remain',
+        actions: analysis.findings.map(item => ({ path: item.path, action: operation })) });
+      units.push({ path: absolute, operation, scope: 'exact regular files; directory entries remain',
         contents: fresh.contents, logical_bytes: logicalBytes,
-        estimated_reclaimable_bytes: process.platform === 'win32' ? sizeEstimate(scopedAudit.observed_allocation_bytes) :
+        estimated_reclaimable_bytes: operation === 'quarantine' ? 0 : process.platform === 'win32' ? sizeEstimate(scopedAudit.observed_allocation_bytes) :
           await observedAllocation(root, analysis.state.inventory),
         recovery: [...new Set(analysis.findings.flatMap(finding => finding.evidence))], plan });
     } catch (error) { hold([errorCode(error)]); }
   }
-  const payload = { schema_version: 1, kind: 'workspace-delete-batch', root_id: root, age_group,
+  const kind = units.some(unit => unit.operation === 'quarantine') ? 'workspace-cleanup-batch' : 'workspace-delete-batch';
+  const payload = { schema_version: 1, kind, root_id: root, age_group,
     as_of: view.as_of, time_zone: view.time_zone, candidates, units, held, mutation_authorized: false,
     native_precondition: process.platform === 'win32' ? 'supported Windows local drive' :
       posix_boundary ? 'current POSIX maintenance required' : 'native apply requires a frozen POSIX maintenance boundary' };
@@ -161,7 +164,7 @@ async function volumeFree(root) {
 }
 
 function validateWorkspaceBatch(root, batch, approval) {
-  if (batch?.kind !== 'workspace-delete-batch' || batch.schema_version !== 1 || !Array.isArray(batch.units) ||
+  if (!['workspace-delete-batch', 'workspace-cleanup-batch'].includes(batch?.kind) || batch.schema_version !== 1 || !Array.isArray(batch.units) ||
     !Array.isArray(batch.held) || !path.isAbsolute(root ?? '') || !samePath(root, batch.root_id)) throw new Error('INVALID_WORKSPACE_BATCH');
   const { batch_id, ...payload } = batch;
   if (batch_id !== cleanupFingerprint(payload)) throw new Error('BATCH_IDENTITY_CHANGED');
@@ -171,9 +174,10 @@ function validateWorkspaceBatch(root, batch, approval) {
   for (const unit of batch.units) {
     validateCleanupPlan(unit.plan);
     const tracked = new Set(unit.plan.state.git.tracked);
-    if (!samePath(root, unit.plan.root_id) || unit.operation !== 'delete' || unit.plan.scope.length !== 1 ||
+    if (!samePath(root, unit.plan.root_id) || !['delete', 'quarantine'].includes(unit.operation) ||
+      batch.kind === 'workspace-delete-batch' && unit.operation !== 'delete' || unit.plan.scope.length !== 1 ||
       !samePath(path.join(root, cleanupPath(unit.plan.scope[0])), unit.path) ||
-      !unit.plan.actions.length || unit.plan.actions.some(action => action.action !== 'delete' ||
+      !unit.plan.actions.length || unit.plan.actions.some(action => action.action !== unit.operation ||
         tracked.has(action.path) || samePath(unit.path, path.join(root, action.path)) || !containsPath(unit.path, path.join(root, action.path))) ||
       scopes.some(scope => overlaps(scope, unit.path))) throw new Error('INVALID_BATCH_UNIT_SCOPE');
     scopes.push(unit.path);
@@ -184,27 +188,31 @@ function validateWorkspaceBatch(root, batch, approval) {
 }
 
 /** Project one exact user approval into independent engine plans. */
-export async function applyWorkspaceBatch({ root, batch, approval, maintenance = null, verify = null } = {}) {
+export async function applyWorkspaceBatch({ root, batch, approval, maintenance = null, verify = null, observe: observeUnit = null } = {}) {
   validateWorkspaceBatch(root, batch, approval);
   if (!samePath(root, await realpath(root))) throw new Error('ROOT_ALIAS');
   const before = await volumeFree(root);
   const items = structuredClone(batch.held);
-  const removed_paths = [];
+  const removed_paths = [], quarantined_paths = [];
   let logical_bytes_removed = 0, allocation_bytes_removed = 0, metrics_known = true, sharedBoundaryFailed = false;
   for (const unit of batch.units) {
     const entry = { path: unit.path, operation: unit.operation, directory_removed: false, status: 'retained', files: [], errors: [] };
     items.push(entry);
     const { plan } = unit;
-    const observe = () => {
-      activeProducers(plan.evidence);
-      return { task: plan.task, evidence: plan.evidence };
+    const observe = async () => {
+      const { task, evidence } = observeUnit ? await observeUnit(structuredClone(unit)) : plan;
+      activeProducers(evidence);
+      if (cleanupFingerprint({ task, evidence }) !== cleanupFingerprint({ task: plan.task, evidence: plan.evidence })) {
+        throw new Error('OWNERSHIP_OR_PRODUCER_CHANGED');
+      }
+      return { task, evidence };
     };
     let dispatched = false;
     try {
       if (sharedBoundaryFailed) throw new Error('SHARED_MUTATION_BOUNDARY_UNCERTAIN');
       const rootHold = await gitRootHold(root);
       if (rootHold) throw new Error(rootHold);
-      const live = await scanCleanup({ root, scope: plan.scope, reference_scope: plan.reference_scope, ...observe() });
+      const live = await scanCleanup({ root, scope: plan.scope, reference_scope: plan.reference_scope, ...await observe() });
       if (live.state.fingerprint !== plan.state.fingerprint) throw new Error('STALE_PLAN');
       dispatched = true;
       const receipt = await applyCleanupPlan({ root, plan, maintenance, observe, verify,
@@ -215,16 +223,18 @@ export async function applyWorkspaceBatch({ root, batch, approval, maintenance =
       for (const action of plan.actions) {
         const result = receipt.actions.find(item => item.id === action.id);
         const file = { path: path.join(root, action.path), status: result?.status ?? 'retained' };
+        if (result?.recovery_copy) file.recovery_path = path.join(root, result.destination);
         entry.files.push(file);
+        if (result?.status === 'quarantined') quarantined_paths.push(file.path);
         if (result?.status === 'removed') {
           removed_paths.push(file.path);
           file.logical_bytes_removed = result.bytes;
           logical_bytes_removed += result.bytes;
         }
       }
-      const removed = entry.files.filter(file => file.status === 'removed').length;
-      entry.status = receipt.status === 'applied' || receipt.status === 'verified' ? 'removed' :
-        removed ? 'partial' : receipt.metrics_known === false ? 'unknown' : 'retained';
+      const outcome = unit.operation === 'quarantine' ? 'quarantined' : 'removed';
+      entry.status = receipt.status === 'applied' || receipt.status === 'verified' ? outcome :
+        entry.files.some(file => file.status === outcome || file.recovery_path) ? 'partial' : receipt.metrics_known === false ? 'unknown' : 'retained';
       allocation_bytes_removed += receipt.metrics.reclaimed_bytes;
       if (receipt.metrics_known === false) metrics_known = false;
       if (receipt.metrics_known === false || receipt.errors.some(error => error.code === 'WRITER_LOCK_BOUNDARY_CHANGED')) sharedBoundaryFailed = true;
@@ -235,9 +245,10 @@ export async function applyWorkspaceBatch({ root, batch, approval, maintenance =
     }
   }
   const after = await volumeFree(root);
-  const status = items.length && items.every(item => item.status === 'removed') ? 'applied' :
-    removed_paths.length || !metrics_known ? 'partial' : 'blocked';
-  return { kind: 'workspace-delete-receipt', batch_id: batch.batch_id, root_id: root, status, items, removed_paths,
+  const status = items.length && items.every(item => ['removed', 'quarantined'].includes(item.status)) ? 'applied' :
+    items.some(item => item.status === 'partial') || removed_paths.length || quarantined_paths.length || !metrics_known ? 'partial' : 'blocked';
+  const kind = batch.kind === 'workspace-cleanup-batch' ? 'workspace-cleanup-receipt' : 'workspace-delete-receipt';
+  return { kind, batch_id: batch.batch_id, root_id: root, status, items, removed_paths, quarantined_paths,
     logical_bytes_removed, allocation_bytes_removed: metrics_known ? allocation_bytes_removed : null, metrics_known,
     volumes: { before, after, observed_free_delta: before && after && before.root_identity === after.root_identity ? after.free - before.free : null } };
 }

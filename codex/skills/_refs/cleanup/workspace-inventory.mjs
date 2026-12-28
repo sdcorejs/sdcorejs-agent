@@ -35,14 +35,31 @@ function validDate(value) {
 }
 
 export function calendarCutoff(asOf, timeZone) {
-  if (!validDate(asOf) || typeof timeZone !== 'string' || !timeZone.trim()) throw new Error('EXPLICIT_VALID_CUTOFF_REQUIRED');
+  const datedInstant = typeof asOf === 'string' && /^\d{4}-\d\d-\d\dT(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/u.test(asOf)
+    && validDate(asOf.slice(0, 10)) && Number.isFinite(Date.parse(asOf));
+  if ((!validDate(asOf) && !datedInstant) || typeof timeZone !== 'string' || !timeZone.trim()) throw new Error('EXPLICIT_VALID_CUTOFF_REQUIRED');
   const format = new Intl.DateTimeFormat('en-CA', { timeZone, calendar: 'iso8601', numberingSystem: 'latn',
     year: 'numeric', month: '2-digit', day: '2-digit' });
-  return { dateAt: epoch => {
+  const dateAt = epoch => {
     if (!Number.isFinite(epoch)) return null;
     const parts = Object.fromEntries(format.formatToParts(epoch * 1000).map(item => [item.type, item.value]));
     return `${parts.year.padStart(4, '0')}-${parts.month}-${parts.day}`;
-  }, asOf, timeZone };
+  };
+  if (datedInstant) asOf = dateAt(Date.parse(asOf) / 1000);
+  // Find the first instant of a local date, even across a DST transition or
+  // a missing midnight. Only three searches are needed for the entire walk.
+  const boundary = offset => {
+    const utc = Date.parse(asOf) + offset * dayMs;
+    const target = new Date(utc).toISOString().slice(0, 10);
+    let lo = utc / 1000 - 86400, hi = utc / 1000 + 86400;
+    while (lo < hi) {
+      const mid = Math.floor((lo + hi) / 2);
+      if (dateAt(mid) < target) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  };
+  return { dateAt, asOf, timeZone, fileCutoffs: [boundary(-10), boundary(-20), boundary(1)] };
 }
 
 function dateBasis(record, dateAt) {
@@ -97,27 +114,21 @@ function makeRow(record, cutoff, anchor, name, projects, additive, children = []
   return { name, path: record.path, projects, logical_bytes: record.logical_bytes, reclaimable_bytes: null,
     files: record.files, age_date: anchor.date, age_basis: anchor.basis, ...ageFor(anchor.date, cutoff.asOf),
     ...writes, coverage: record.coverage, additive, keep_signals: [...keep_signals].sort(), contents,
+    largest_entries: [...children.map(child => ({ name: path.basename(child.path), kind: 'directory',
+      logical_bytes: child.logical_bytes, coverage: child.coverage })),
+      ...(record.largest_files ?? []).map(file => ({ ...file, kind: 'file' }))]
+      .sort((a, b) => b.logical_bytes - a.logical_bytes || a.name.localeCompare(b.name)).slice(0, 3),
     largest_subdirectories: children.map(child => ({ name: path.basename(child.path), path: child.path,
       logical_bytes: child.logical_bytes, coverage: child.coverage })),
     description: descriptionOf(contents, projects) };
 }
 
-export async function buildWorkspaceInventory(data, cutoff, { inspectGit = true } = {}) {
+export async function buildWorkspaceInventory(data, cutoff, { inspectGit = true, layout = 'collection' } = {}) {
   const records = data.records;
   const top = new Map(records.filter(record => record.depth === 1).map(record => [record.path, record]));
   const rootRecord = records.find(record => record.depth === 0);
   const groups = new Map();
   const projectsAt = new Map();
-  const childrenAt = new Map();
-  for (const record of records) {
-    if (record.depth === 0) continue;
-    const parent = path.dirname(record.path);
-    const largest = childrenAt.get(parent) ?? [];
-    largest.push(record);
-    largest.sort((left, right) => right.logical_bytes - left.logical_bytes || left.path.localeCompare(right.path));
-    if (largest.length > 3) largest.pop();
-    childrenAt.set(parent, largest);
-  }
   const deadline = Date.now() + 5000;
   const workspaceOf = record => path.join(data.root, path.relative(data.root, record.path).split(path.sep)[0]);
   for (const record of records.filter(item => item.markers?.length && !item.path.split(path.sep).some(
@@ -125,7 +136,6 @@ export async function buildWorkspaceInventory(data, cutoff, { inspectGit = true 
   )).sort((a, b) => a.path.localeCompare(b.path))) {
     const repo = record.markers.includes('.git');
     const workspace = workspaceOf(record);
-    if (!repo && workspace !== record.path && record !== rootRecord) continue;
     const project = { name: path.basename(record.path) || record.path, path: record.path, markers: record.markers,
       git_state: repo ? inspectGit && Date.now() < deadline
         ? await observeLocalRepository(record.path, deadline, { ignoreCleanupRuntime: true }) : 'state-unknown' : null };
@@ -142,14 +152,15 @@ export async function buildWorkspaceInventory(data, cutoff, { inspectGit = true 
   };
   const unknown = { date: null, basis: 'unknown' };
   const root = makeRow(rootRecord, cutoff, dateBasis(rootRecord, cutoff.dateAt), path.basename(data.root) || data.root,
-    [...projectsAt.values()], false, childrenAt.get(data.root));
-  const workspaces = [...top.values()].map(record => makeRow(record, cutoff, dateBasis(record, cutoff.dateAt),
-    path.basename(record.path), projectsFor(record), true, childrenAt.get(record.path)));
-  if (data.root_files.files) workspaces.push(makeRow(data.root_files, cutoff, unknown, 'Files directly under root', rootProjects, true));
+    [...projectsAt.values()], false, rootRecord.largest_children);
+  const single = layout === 'project';
+  const workspaces = single ? [{ ...root, additive: true }] : [...top.values()].map(record => makeRow(record, cutoff, dateBasis(record, cutoff.dateAt),
+    path.basename(record.path), projectsFor(record), true, record.largest_children));
+  if (!single && data.root_files.files) workspaces.push(makeRow(data.root_files, cutoff, unknown, 'Files directly under root', rootProjects, true));
   workspaces.sort((left, right) => right.logical_bytes - left.logical_bytes || left.path.localeCompare(right.path));
-  const details = records.filter(record => record.depth >= 2 && !record.path.split(path.sep).some(segment => segment.toLowerCase() === '.git'))
-    .map(record => makeRow(record, cutoff, dateBasis(top.get(workspaceOf(record)), cutoff.dateAt), path.basename(record.path),
-      projectsFor(record), false, childrenAt.get(record.path)))
+  const details = records.filter(record => record.depth >= (single ? 1 : 2) && !record.path.split(path.sep).some(segment => segment.toLowerCase() === '.git'))
+    .map(record => makeRow(record, cutoff, dateBasis(single ? rootRecord : top.get(workspaceOf(record)), cutoff.dateAt), path.basename(record.path),
+      projectsFor(record), false, record.largest_children))
     .sort((left, right) => right.logical_bytes - left.logical_bytes || left.path.localeCompare(right.path));
   const age_groups = workspaceAgeGroups.map(age_group => {
     const rows = workspaces.filter(row => row.age_group === age_group);
@@ -163,29 +174,36 @@ export async function buildWorkspaceInventory(data, cutoff, { inspectGit = true 
       files: rows.reduce((total, row) => total + row.files, 0), logical_bytes: rows.reduce((total, row) => total + row.logical_bytes, 0),
       reclaimable_bytes: null, latest_write_observed: writes.at(-1) ?? null, latest_write_known: coverage === 'complete',
       recent_activity: rows.some(row => row.recent_activity === true) ? true : coverage === 'complete' ? false : null,
+      largest_workspaces: rows.slice(0, 3).map(({ name, path, logical_bytes, coverage }) => ({ name, path, logical_bytes, coverage })),
       coverage, additive: true, workspaces: rows.length, keep_signals: [...new Set(rows.flatMap(row => row.keep_signals))].sort(),
       contents, description: descriptionOf(contents, projects.slice(0, 3)) };
   });
-  return { as_of: cutoff.asOf, time_zone: cutoff.timeZone, root, age_groups, workspaces, details,
-    accounting: 'Age groups and workspaces are alternative disjoint summaries. Detail rows and root totals overlap them.',
+  const file_age_groups = workspaceAgeGroups.map((age_group, index) => ({
+    name: age_group, path: data.root, age_group, age_basis: 'file-last-write', ...data.file_age_totals[index],
+    coverage: root.coverage, additive: true, projects: [], keep_signals: [], reclaimable_bytes: null,
+    description: 'Observed regular files by last write, independent of workspace age.',
+  }));
+  return { as_of: cutoff.asOf, time_zone: cutoff.timeZone, layout, root, age_groups, file_age_groups, workspaces, details,
+    accounting: 'File age groups, workspace age groups and workspaces are alternative disjoint summaries. Detail rows and root totals overlap them.',
     reclaimability: 'Inventory does not establish recoverable allocation. Logical bytes can include shared links.' };
 }
 
 export function workspaceInventoryCsv(view) {
   const columns = ['table', 'as_of', 'time_zone', 'name', 'path', 'projects', 'project_paths', 'logical_bytes', 'reclaimable_bytes', 'files',
     'age_date', 'age_basis', 'age_days', 'age_group', 'latest_write_observed', 'latest_write_known', 'recent_activity',
-    'coverage', 'additive', 'keep_signals', 'largest_subdirectories', 'description'];
+    'coverage', 'additive', 'keep_signals', 'largest_subdirectories', 'largest_entries', 'description'];
   const cell = (value) => {
     let text = value == null ? '' : String(value);
     if (typeof value === 'string' && /^(?:\s*[=+@-]|[\t\r\n])/u.test(text)) text = "'" + text;
     return '"' + text.replaceAll('"', '""') + '"';
   };
-  const sections = [['age', view.age_groups], ['workspace', view.workspaces], ['detail', view.details]];
+  const sections = [['age', view.age_groups], ['file-write', view.file_age_groups], ['workspace', view.workspaces], ['detail', view.details]];
   const csv = sections.flatMap(([table, rows]) => rows.map(row => {
     const values = { ...row, table, as_of: view.as_of, time_zone: view.time_zone,
       projects: row.projects.map(project => project.name).join(' | '),
       project_paths: row.projects.map(project => project.path).join(' | '),
       largest_subdirectories: (row.largest_subdirectories ?? []).map(child => `${child.name}: ${child.logical_bytes} bytes`).join(' | '),
+      largest_entries: (row.largest_entries ?? row.largest_workspaces ?? []).map(entry => `${entry.name}: ${entry.logical_bytes} bytes`).join(' | '),
       keep_signals: row.keep_signals.join(' | ') };
     return columns.map(key => cell(values[key])).join(',');
   }));

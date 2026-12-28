@@ -33,7 +33,7 @@ export async function runStorageAudit(argv, { inspectGit = true, measureAllocati
   const options = { excludes: [] };
   for (let index = 0; index < argv.length; index += 2) {
     const flag = argv[index], value = argv[index + 1];
-    if (!value || !['--root', '--python', '--exclude', '--max-seconds', '--out', '--as-of', '--time-zone', '--csv'].includes(flag)) throw new Error('INVALID_ARGUMENTS');
+    if (!value || !['--root', '--python', '--exclude', '--max-seconds', '--out', '--as-of', '--time-zone', '--csv', '--layout'].includes(flag)) throw new Error('INVALID_ARGUMENTS');
     if (flag === '--exclude') options.excludes.push(value);
     else {
       const key = flag.slice(2);
@@ -44,7 +44,9 @@ export async function runStorageAudit(argv, { inspectGit = true, measureAllocati
   if (!options.root || !path.isAbsolute(options.root)) throw new Error('ABSOLUTE_ANALYSIS_ROOT_REQUIRED');
   if (!options.python || !path.isAbsolute(options.python) || options.python.includes('\0')) throw new Error('ABSOLUTE_PYTHON_REQUIRED');
   const root = path.resolve(options.root);
-  const cutoff = options['as-of'] || options['time-zone'] || options.csv
+  const layout = options.layout ?? 'collection';
+  if (!['collection', 'project'].includes(layout)) throw new Error('INVALID_WORKSPACE_LAYOUT');
+  const cutoff = options['as-of'] || options['time-zone'] || options.csv || options.layout
     ? calendarCutoff(options['as-of'], options['time-zone']) : null;
   const executable = await realpath(options.python);
   if (!(await lstat(executable)).isFile()) throw new Error('PYTHON_NOT_EXECUTABLE');
@@ -60,7 +62,7 @@ export async function runStorageAudit(argv, { inspectGit = true, measureAllocati
   const args = ['-I', '-S', '-B', helper, '--root', root];
   for (const exclude of options.excludes) args.push('--exclude', exclude);
   if (options['max-seconds'] !== undefined) args.push('--max-seconds', options['max-seconds']);
-  if (cutoff) args.push('--workspace-metadata');
+  if (cutoff) args.push('--workspace-metadata', '--file-cutoffs', ...cutoff.fileCutoffs.map(String));
   if (measureAllocation) args.push('--measure-allocation');
   if (classificationRoot) args.push('--classification-root', classificationRoot);
   // No implicit timeout or content-hashing/file-count cap. Partition large scans
@@ -69,7 +71,7 @@ export async function runStorageAudit(argv, { inspectGit = true, measureAllocati
   pending.child.stderr.on('data', chunk => process.stderr.write(chunk));
   const { stdout } = await pending;
   const result = { ...JSON.parse(stdout), schema_version: 1, kind: 'storage-audit', mutation_authorized: false };
-  if (cutoff) result.workspace_inventory = await buildWorkspaceInventory(result, cutoff, { inspectGit });
+  if (cutoff) result.workspace_inventory = await buildWorkspaceInventory(result, cutoff, { inspectGit, layout });
   if (options.out) {
     await reportTarget(root, options.out);
     await writeFile(options.out, `${JSON.stringify(result, null, 2)}\n`, { flag: 'wx' });
