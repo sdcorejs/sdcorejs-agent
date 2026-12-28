@@ -23,6 +23,16 @@ test('Next.js preserves the real contact adapter and explains the validation ord
   assert.match(form, /client.*before (?:a )?POST/is);
 });
 
+test('Next.js exposes read-only contact and locale questions without authorizing new features', async () => {
+  const entry = await readFile(path.join(repoRoot, 'skills/tracks/nextjs/sdcorejs-nextjs.md'), 'utf8');
+  const description = entry.split('\n').find(line => line.startsWith('description:'));
+  assert.match(description, /questions.*contact.*localized URLs/i);
+  assert.match(description, /omit i18n and contact unless approved/i);
+  const outcome = entry.split('## Read-only answers')[1].split('**Contact outcomes.**')[1].split('\n')[0];
+  assert.match(outcome, /fresh.*window.*429.*Retry-After/i);
+  assert.match(outcome, /before strict validation/i);
+});
+
 test('Next.js checks the actual SSR data and preview asset before any sharing', async () => {
   const guide = name => readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code', name + '.md'), 'utf8');
   assert.match(await guide('seo'), /textContent.*JSON\.parse.*deep.*both.*original/is);

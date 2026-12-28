@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-nextjs
-description: Use for approved Next.js site bootstrap, theme, responsive pages and sections, SEO, caching/ISR, analytics or CMS. Basic sites omit i18n and contact unless approved. Route audits to sdcorejs-review.
+description: Use for approved Next.js site bootstrap, theme, responsive pages and sections, SEO, caching/ISR, analytics or CMS. Answer App Router questions on contact form validation, localized URLs and social previews. Basic sites omit i18n and contact unless approved. Route audits to sdcorejs-review.
 allowed-tools: AskUserQuestion, Bash, Edit, Glob, Grep, Read, TodoWrite, WebFetch, Write
 metadata:
   author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
@@ -312,6 +312,6 @@ Lead with the applicable check below, even for a short technical question.
 Describe the expected result and distinguish it from anything actually run.
 
 - **Contact test plan.** State the isolation and live boundary together. Keep the real adapter with synthetic data and replace only the provider SDK with local capture. Disable webhooks. Real delivery needs explicit approval for the destination and the send. Include the message and failure assertions.
-- **Contact outcomes.** Explain the server order before listing statuses and delivery counts. Limit before decoding JSON. Acknowledge a filled string honeypot before strict validation. Only valid messages reach delivery. The strict client rejects the trap before POST.
+- **Contact outcomes.** Limit before decoding JSON. Acknowledge a filled string honeypot before strict validation with 200 and no delivery. Ordinary invalid data yields 400 and no delivery. The strict client rejects the trap before POST. Count all attempts against the limit. Test throttling in a fresh window and report the first blocked request, HTTP 429, `Retry-After` in seconds and zero additional deliveries.
 - **JSON-LD implementation.** Include the round-trip test in the answer. Parse the rendered script text and deep-compare every record with the original. Show the escaped single text child and use consistent locale URLs for all page links.
 - **Social preview.** Verify the absolute image URL and compare actual and declared 1200×630 dimensions locally. Keep private previews local. External checks require a public URL and approval of the action and destination.

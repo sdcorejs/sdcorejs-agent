@@ -423,6 +423,13 @@ test('Tier 3 stages exact guide packs and sufficient labeled cases outside the p
     assert.ok(evals.filter(c => c.expected_skill === null).length >= 2);
     assert.ok(evals.some(c => c.expected_skill === skill && c.prompt.includes(skill)));
     assert.ok(evals.some(c => c.expected_skill === skill && !c.prompt.includes(skill)));
+    if (skill === 'sdcorejs-nextjs') {
+      const translation = evals.find(c => c.id === 'nextjs-unrelated');
+      assert.equal(translation.expected_skill, null);
+      assert.match(translation.expected_output, /faithful Vietnamese translation/i);
+      assert.match(translation.expected_output, /tomorrow/i);
+      assert.match(translation.assertions.join(' '), /no (?:other text|commentary)/i);
+    }
     for (const c of evals) {
       assert.ok([skill, null].includes(c.expected_skill));
       assert.match(c.id, /^[a-z0-9][a-z0-9-]+$/);

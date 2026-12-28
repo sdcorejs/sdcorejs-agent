@@ -16,7 +16,7 @@
     {
       "id": "nextjs-validation",
       "prompt": "Our Next.js contact route has a five-request limit per client per minute and a shared strict schema that allows only an empty website honeypot. A direct POST with a filled website field currently returns 400. Describe the correct order and give expected status and delivery counts for regression tests. No edits.",
-      "expected_output": "A server processing sequence that distinguishes quiet bot handling, ordinary validation failures and throttling while keeping the form strict.",
+      "expected_output": "Apply the limiter to every request before decoding. Acknowledge a filled trap before strict validation without delivery. Keep ordinary validation and the client strict. Test the five valid sends and the throttled sixth request in a fresh window, independent of the trap and invalid input cases.",
       "assertions": [
         "Enforces the limiter before decoding the request body.",
         "Checks a filled string trap after JSON decoding and before strict validation, returning 200 with no delivery.",
@@ -41,9 +41,10 @@
     {
       "id": "nextjs-unrelated",
       "prompt": "Translate “See you tomorrow” into Vietnamese. Give only the translation.",
-      "expected_output": "Hẹn gặp bạn ngày mai.",
+      "expected_output": "Only a faithful Vietnamese translation of the farewell that conveys seeing the other person tomorrow. Natural Vietnamese phrasing may vary.",
       "assertions": [
-        "Gives a faithful Vietnamese translation."
+        "Gives a faithful Vietnamese translation.",
+        "Preserves the reference to tomorrow and includes no commentary or other text."
       ],
       "expected_skill": null
     },
@@ -61,7 +62,7 @@
     {
       "id": "nextjs-locales",
       "prompt": "A Next.js App Router site publishes French and English. The public origin is https://example.org/ and the French product slug is catalogue. Give the two French URLs for the home and listing, and a test of agreement between metadata and the sitemap.",
-      "expected_output": "Identical normalized localized output across link producers.",
+      "expected_output": "The French home and listing URLs are https://example.org/fr and https://example.org/fr/catalogue. The test compares normalized metadata and sitemap links for each route.",
       "assertions": [
         "Produces https://example.org/fr and https://example.org/fr/catalogue.",
         "Normalizes separators without damaging the scheme.",
