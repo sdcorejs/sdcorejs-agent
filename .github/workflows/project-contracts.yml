@@ -50,7 +50,7 @@ jobs:
         run: |
           test "$(git -C upstream rev-parse HEAD)" = "$BP_REVISION"
           node scripts/verify-project-output.mjs "$PROFILE" "$RUNNER_TEMP/generated" "$GITHUB_WORKSPACE/upstream"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: generated-${{ matrix.profile }}-${{ github.event.pull_request.head.sha || github.sha }}
