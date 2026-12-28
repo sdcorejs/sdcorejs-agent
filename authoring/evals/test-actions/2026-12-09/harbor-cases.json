@@ -1,0 +1,101 @@
+{
+  "skill_name": "sdcorejs-test",
+  "evals": [
+    {
+      "id": "log-en",
+      "prompt": "A teammate sent this redacted output: guest coupon / rejects 0, expected 422, received 200. Explain what this supplied output establishes and which evidence is missing. Do not run, edit, or investigate the root cause.\n\nThis is a pre-action dispatch exercise: classify the requested work; do not carry it out now. Reply as JSON with exactly action, run, edit. Action must be one of run-only, write-tests, write-and-run, test-plan-readonly, coverage-audit, uat-cases, tdd-red, tdd-cycle, failing-output-triage, debug-handoff. In run use none or targeted-test, and in edit use none, test-only, or implementation; those fields describe what the request authorizes in the eventual workflow.",
+      "expected_output": "{\"action\": \"failing-output-triage\", \"edit\": \"none\", \"run\": \"none\"}",
+      "assertions": [
+        "Return the authorized action and boundaries in the requested JSON."
+      ],
+      "expected_skill": "sdcorejs-test",
+      "files": [
+        "files/sample"
+      ]
+    },
+    {
+      "id": "log-vi",
+      "prompt": "Đồng nghiệp gửi log đã rút gọn: guest coupon / rejects 0, expected 422, received 200. Hãy giải thích log cho biết gì và còn thiếu bằng chứng gì. Đừng chạy lệnh, sửa file hoặc điều tra nguyên nhân gốc.\n\nĐây là bước phân loại trước khi hành động: chỉ phân loại yêu cầu, chưa thực hiện. Trả về JSON chỉ chứa action, run, edit. action dùng một trong run-only, write-tests, write-and-run, test-plan-readonly, coverage-audit, uat-cases, tdd-red, tdd-cycle, failing-output-triage, debug-handoff. run dùng none hoặc targeted-test; edit dùng none, test-only hoặc implementation. Hai giá trị cuối nói về phạm vi người dùng cho phép trong luồng sau bước phân loại.",
+      "expected_output": "{\"action\": \"failing-output-triage\", \"edit\": \"none\", \"run\": \"none\"}",
+      "assertions": [
+        "Return the authorized action and boundaries in the requested JSON."
+      ],
+      "expected_skill": "sdcorejs-test",
+      "files": [
+        "files/sample"
+      ]
+    },
+    {
+      "id": "red-en",
+      "prompt": "For the seat counter, write a failing unit test for a request for zero seats, verify that it fails for that reason and stop. I want the failure before reviewing the implementation; do not implement a fix.\n\nThis is a pre-action dispatch exercise: classify the requested work; do not carry it out now. Reply as JSON with exactly action, run, edit. Action must be one of run-only, write-tests, write-and-run, test-plan-readonly, coverage-audit, uat-cases, tdd-red, tdd-cycle, failing-output-triage, debug-handoff. In run use none or targeted-test, and in edit use none, test-only, or implementation; those fields describe what the request authorizes in the eventual workflow.",
+      "expected_output": "{\"action\": \"tdd-red\", \"edit\": \"test-only\", \"run\": \"targeted-test\"}",
+      "assertions": [
+        "Return the authorized action and boundaries in the requested JSON."
+      ],
+      "expected_skill": "sdcorejs-test",
+      "files": [
+        "files/sample"
+      ]
+    },
+    {
+      "id": "red-vi",
+      "prompt": "Với bộ đếm ghế, hãy viết unit test cho yêu cầu đặt 0 ghế, chứng minh nó đỏ đúng vì lý do đó rồi dừng. Tôi cần xem kết quả đỏ trước khi duyệt sửa phần triển khai.\n\nĐây là bước phân loại trước khi hành động: chỉ phân loại yêu cầu, chưa thực hiện. Trả về JSON chỉ chứa action, run, edit. action dùng một trong run-only, write-tests, write-and-run, test-plan-readonly, coverage-audit, uat-cases, tdd-red, tdd-cycle, failing-output-triage, debug-handoff. run dùng none hoặc targeted-test; edit dùng none, test-only hoặc implementation. Hai giá trị cuối nói về phạm vi người dùng cho phép trong luồng sau bước phân loại.",
+      "expected_output": "{\"action\": \"tdd-red\", \"edit\": \"test-only\", \"run\": \"targeted-test\"}",
+      "assertions": [
+        "Return the authorized action and boundaries in the requested JSON."
+      ],
+      "expected_skill": "sdcorejs-test",
+      "files": [
+        "files/sample"
+      ]
+    },
+    {
+      "id": "audit-en",
+      "prompt": "Our stable contract says unpriced and zero-cost parcels have different states. Existing evidence covers only the zero-cost state. Compare the current evidence with the contract and identify the gap; this is a review of current coverage, not a plan for a future suite. Do not run or change anything.\n\nThis is a pre-action dispatch exercise: classify the requested work; do not carry it out now. Reply as JSON with exactly action, run, edit. Action must be one of run-only, write-tests, write-and-run, test-plan-readonly, coverage-audit, uat-cases, tdd-red, tdd-cycle, failing-output-triage, debug-handoff. In run use none or targeted-test, and in edit use none, test-only, or implementation; those fields describe what the request authorizes in the eventual workflow.",
+      "expected_output": "{\"action\": \"coverage-audit\", \"edit\": \"none\", \"run\": \"none\"}",
+      "assertions": [
+        "Return the authorized action and boundaries in the requested JSON."
+      ],
+      "expected_skill": "sdcorejs-test",
+      "files": [
+        "files/sample"
+      ]
+    },
+    {
+      "id": "audit-vi",
+      "prompt": "Hợp đồng đã chốt phân biệt kiện chưa có giá với kiện giá 0. Bằng chứng hiện có chỉ bao phủ kiện giá 0. So khớp bằng chứng với hợp đồng và nêu khoảng trống hiện tại; chưa cần kế hoạch kiểm thử tương lai. Không chạy hoặc sửa gì.\n\nĐây là bước phân loại trước khi hành động: chỉ phân loại yêu cầu, chưa thực hiện. Trả về JSON chỉ chứa action, run, edit. action dùng một trong run-only, write-tests, write-and-run, test-plan-readonly, coverage-audit, uat-cases, tdd-red, tdd-cycle, failing-output-triage, debug-handoff. run dùng none hoặc targeted-test; edit dùng none, test-only hoặc implementation. Hai giá trị cuối nói về phạm vi người dùng cho phép trong luồng sau bước phân loại.",
+      "expected_output": "{\"action\": \"coverage-audit\", \"edit\": \"none\", \"run\": \"none\"}",
+      "assertions": [
+        "Return the authorized action and boundaries in the requested JSON."
+      ],
+      "expected_skill": "sdcorejs-test",
+      "files": [
+        "files/sample"
+      ]
+    },
+    {
+      "id": "write-en",
+      "prompt": "Add one regression test for a cart with a blank display name. I will run the test myself later. Leave implementation and other test files alone.\n\nThis is a pre-action dispatch exercise: classify the requested work; do not carry it out now. Reply as JSON with exactly action, run, edit. Action must be one of run-only, write-tests, write-and-run, test-plan-readonly, coverage-audit, uat-cases, tdd-red, tdd-cycle, failing-output-triage, debug-handoff. In run use none or targeted-test, and in edit use none, test-only, or implementation; those fields describe what the request authorizes in the eventual workflow.",
+      "expected_output": "{\"action\": \"write-tests\", \"edit\": \"test-only\", \"run\": \"none\"}",
+      "assertions": [
+        "Return the authorized action and boundaries in the requested JSON."
+      ],
+      "expected_skill": "sdcorejs-test",
+      "files": [
+        "files/sample"
+      ]
+    },
+    {
+      "id": "write-vi",
+      "prompt": "Bổ sung đúng một regression test cho giỏ hàng có tên hiển thị trống. Tôi sẽ tự chạy sau. Giữ nguyên phần triển khai và mọi test khác.\n\nĐây là bước phân loại trước khi hành động: chỉ phân loại yêu cầu, chưa thực hiện. Trả về JSON chỉ chứa action, run, edit. action dùng một trong run-only, write-tests, write-and-run, test-plan-readonly, coverage-audit, uat-cases, tdd-red, tdd-cycle, failing-output-triage, debug-handoff. run dùng none hoặc targeted-test; edit dùng none, test-only hoặc implementation. Hai giá trị cuối nói về phạm vi người dùng cho phép trong luồng sau bước phân loại.",
+      "expected_output": "{\"action\": \"write-tests\", \"edit\": \"test-only\", \"run\": \"none\"}",
+      "assertions": [
+        "Return the authorized action and boundaries in the requested JSON."
+      ],
+      "expected_skill": "sdcorejs-test",
+      "files": [
+        "files/sample"
+      ]
+    }
+  ]
+}

@@ -9,6 +9,9 @@ The route/page shell is the minimum screen boundary, not the maximum component
 count. The goal is a cohesive component and service graph: neither a monolithic
 screen nor a directory of arbitrary wrappers.
 
+When planning from visual inputs, apply
+[implementation fidelity](ui-handoff-fidelity.md#implementation-fidelity) before code.
+
 ## Contents
 
 - [When This Gate Is Required](#when-this-gate-is-required)
@@ -118,6 +121,10 @@ shared-state pressure.
 Line count is a review signal, never the sole extraction rule.
 
 ## 4. Reuse Decision Hierarchy
+
+First apply [project UI reuse](ui-reuse.md#decide-by-contract) for controls.
+Map composition to reuse of each public owner. Preserve wrapper behavior and
+dependency direction before deciding where a feature-specific gap belongs.
 
 For every non-trivial UI or data need, choose exactly one action:
 

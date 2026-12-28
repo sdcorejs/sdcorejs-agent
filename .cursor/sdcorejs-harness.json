@@ -2,8 +2,8 @@
   "schema_version": 1,
   "adapter": "cursor",
   "source_path": "_refs/harness/capability-contract.json",
-  "source_hash": "sha256:d56e9766ccbbc98360fd42eea6df5aa6578fde5dec29656d74f4141f601c2bcd",
-  "content_hash": "sha256:0d9ae9a4a0f34602c07d45f880f9adb44aa244a3ea85f3a23ca884f28e2290b6",
+  "source_hash": "sha256:7ba920a805054d3455c9d2ddfd2fd65800f24433fa0dc21205f50732fb28aa6a",
+  "content_hash": "sha256:f3df4f4e746491a1c43db63a6120ed12526631d40bfffad7f7b89a1875652ca0",
   "generated_path": ".cursor/sdcorejs-harness.json",
   "capabilities": {
     "runtime_context_channel": "unknown",
@@ -244,7 +244,7 @@
       ]
     },
     "sdcorejs-brainstorming": {
-      "source_path": "skills/shared/sdlc/01-brainstorming.md",
+      "source_path": "skills/shared/adlc/01-brainstorming.md",
       "required_actions": [
         "artifact.read",
         "context.pass",
@@ -259,7 +259,7 @@
       ]
     },
     "sdcorejs-spec": {
-      "source_path": "skills/shared/sdlc/02-spec.md",
+      "source_path": "skills/shared/adlc/02-spec.md",
       "required_actions": [
         "artifact.read",
         "artifact.write",
@@ -269,7 +269,7 @@
       ]
     },
     "sdcorejs-plan": {
-      "source_path": "skills/shared/sdlc/03-plan.md",
+      "source_path": "skills/shared/adlc/03-plan.md",
       "required_actions": [
         "artifact.read",
         "artifact.write",
@@ -279,7 +279,7 @@
       ]
     },
     "sdcorejs-execute-plan": {
-      "source_path": "skills/shared/sdlc/04-execute-plan.md",
+      "source_path": "skills/shared/adlc/04-execute-plan.md",
       "required_actions": [
         "artifact.read",
         "artifact.write",
@@ -293,7 +293,7 @@
       ]
     },
     "sdcorejs-architecture": {
-      "source_path": "skills/shared/sdlc/architecture.md",
+      "source_path": "skills/shared/adlc/architecture.md",
       "required_actions": [
         "artifact.read",
         "artifact.write",

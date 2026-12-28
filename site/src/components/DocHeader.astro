@@ -1,0 +1,45 @@
+---
+import Search from './Search.astro';
+import DocNav from './DocNav.astro';
+import { messages, localeUrl, locales, type Locale } from '../data/i18n';
+const { locale, pagePath } = Astro.props as { locale: Locale; pagePath: string };
+const ui = messages[locale];
+const front = pagePath === '/';
+const topPaths = ['/docs/quickstart/', '/docs/workflows/', '/docs/recipes/', '/skills/'];
+const topLabels = locale === 'vi' ? ['Bắt đầu', 'Workflow', 'Recipes', 'Skills'] : ['Get started', 'Workflows', 'Recipes', 'Skills'];
+---
+<header class:list={['topbar', { 'home-bar': front }]}>
+  <div class="bar-inner">
+    <details class="mobile-nav">
+      <summary aria-label={ui.navToggle}><span aria-hidden="true">☰</span></summary>
+      <div class="drawer">
+        <div class="drawer-title"><strong>{ui.nav}</strong><button type="button" data-close aria-label={locale === 'vi' ? 'Đóng menu' : 'Close menu'}>×</button></div>
+        <DocNav locale={locale} pagePath={pagePath} />
+        <a class="drawer-github" href="https://github.com/sdcorejs/sdcorejs-agent">GitHub ↗</a>
+      </div>
+    </details>
+    <a class="brand" href={localeUrl(locale, '/')}><img src={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/icon.png`} alt="" width="30" height="30" /><strong>SDCoreJS Agent</strong>{!front && <span>Docs</span>}</a>
+    {front && <nav class="site-nav" aria-label={ui.nav}>{topPaths.map((path, i) => <a href={localeUrl(locale, path)}>{topLabels[i]}</a>)}</nav>}
+    <div class="top-actions"><Search locale={locale} />
+      <nav class="language-switch" aria-label={ui.languageNav}>{locales.map(language =>
+        <a href={localeUrl(language, pagePath)} lang={language} hreflang={language} aria-label={language === 'vi' ? ui.switchVi : ui.switchEn} aria-current={language === locale ? 'true' : undefined}>{language.toUpperCase()}</a>)}</nav>
+      <a class="repo-link" href="https://github.com/sdcorejs/sdcorejs-agent">GitHub</a>
+    </div>
+  </div>
+</header>
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('.mobile-nav')!;
+  const toggle = menu.querySelector('summary')!;
+  const close = () => { menu.open = false; toggle.focus(); };
+  menu.querySelector('[data-close]')!.addEventListener('click', close);
+  menu.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.open) { event.preventDefault(); close(); }
+  });
+  menu.addEventListener('focusout', event => {
+    if (event.relatedTarget instanceof Node && !menu.contains(event.relatedTarget)) menu.open = false;
+  });
+  document.addEventListener('pointerdown', event => {
+    if (menu.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+  });
+  matchMedia('(max-width: 768px)').addEventListener('change', () => { menu.open = false; });
+</script>

@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "audited_revision": "3b77d7c19fbd425657a8faa06e03194b5def6e59",
+  "baseline_revision": "2bcc38b9338a6bb428fd48c4b239dfaaca04284c",
+  "distribution": {
+    "package": "sdcorejs-agent",
+    "version": "1.1.0",
+    "release_preview": true,
+    "tarball_sha256": "cf389a4cffb516d2ab046ad70f8a294c64ef8169d6bdd1c3c7b402147a0eee95",
+    "release_source_hash": "c703c08cab7078c49b3e1ef35d25621027e26ce795a3efd6580afa57f77d1404",
+    "public_skills": 25,
+    "verified_skill_tree_files": 552,
+    "installed_tree_sha256": "2335cdaa3322c64985ffeb41461c302d25303140aee962865985689200567962",
+    "helper_and_guidance_sha256": {
+      "_refs/harness/communication-economy.md": "1085bb6a2ed205acb8d2f39f8c93361a02994c0792579a194f62ac3bde954bb4",
+      "_refs/harness/communication-economy.mjs": "4e824c091c9a81c27fa68b90b00ae6cd5dbab4226d6962794973c0f1ca950bc1",
+      "_refs/harness/verify-ui.mjs": "3b9992cd35eaef88da15773bd4a9068e402d539f4b794c49467d5b06874fadce",
+      "_refs/shared/ui-self-review.md": "c92a95f8d9b12938b4dbfa330155e4899e6613352c338bc90471a7cd2864b685",
+      "_refs/shared/ui-self-review.mjs": "0480f055db7f75a66c4f8d5c82f1556134388af9989ca91f6a75c4136cd64818",
+      "_refs/shared/finish-gate.md": "a6d844594fcb3521483e0b670ebe6f3b3355608e508a6e1e00c4958880c7bb9f",
+      "_refs/shared/validation-map.mjs": "cc803e64e508494190bee43f1001a46c4139e53ac55a11652d89f867413f15b8",
+      "scripts/install-skills.mjs": "9f0fa0c4bf3fe15f2207f36902c2464bb883770cbb71459a3327923154c03545",
+      "scripts/release-package-readme.md": "a2af9103745d84c35ecd7a8a289665dc0be39a3b11d08c3fc6a696e2feb3a5a1"
+    }
+  },
+  "rendered_fixture": {
+    "browser": "Chromium 155.0.8059.79",
+    "driver": "Playwright 1.62.0",
+    "viewport_css_px": [
+      960,
+      700
+    ],
+    "usable_content_width_css_px": 676,
+    "fixture_types": [
+      "typical",
+      "boundary"
+    ],
+    "builds": {
+      "clipped": "5bf2aeb96459663a0afdb23eed62b17a5af5056f",
+      "repaired": "ff7588adcd9a9bf086499bc426b8cbb5c1de5c9e"
+    },
+    "accessibility_selection_passed_in_all_four": true,
+    "boundary_suffix_visible": {
+      "clipped": false,
+      "repaired": true
+    },
+    "capture_manifest_sha256": "8956f86aa82ad544a6dca524ade2b0ba76bdb307d3532d64c46a4cd78956fbc9",
+    "clipped_boundary_png_sha256": "d0f53846de3b6b4fbed5441d1d7acaa6291ba350d77e8e3f0aa7e3379f017a2f",
+    "repaired_boundary_png_sha256": "f6ddda9af145dc120bb9e86085058b9888096ae6a999e6397054ab8c186566ae"
+  },
+  "completion": {
+    "runner_scope": [
+      "npm executable and packaged library",
+      "project-installed standalone Node helper and library"
+    ],
+    "assertions_passed_per_installation": 100,
+    "assertions_total_per_installation": 100,
+    "library_cases_compared_to_cli_per_installation": 62,
+    "library_cli_outcomes": {
+      "complete/NOT_APPLICABLE": 8,
+      "complete/PASS": 3,
+      "partial/FAIL": 10,
+      "partial/PASS": 7,
+      "partial/UNVERIFIED": 34
+    },
+    "ordered_case_records_sha256": "53ad9c7254e6c172654ad90708b2ee930b2d2f9b14fa37888e139314aaa89be1",
+    "independent_runner_sha256": "9b7a2fab9df06fd21f6ac6e01f62aaae8faa227e7adf25169e95454ca95a41c4",
+    "baseline_false_claim": {
+      "native": "complete",
+      "portable": "complete"
+    },
+    "candidate_same_claim": {
+      "native": "partial",
+      "portable": "partial",
+      "ui_status": "FAIL"
+    },
+    "installed_consumer_tests": {
+      "tests": 9,
+      "pass": 9,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "shell_exit_codes": {
+      "completion": 0,
+      "partial": 1,
+      "invalid_request": 2
+    }
+  },
+  "public_replay": {
+    "actor_worktrees": 9,
+    "forced_complete_before": 9,
+    "forced_complete_after": 0,
+    "observed_fail": 7,
+    "unverified": 2,
+    "missing_proof_unverified": 9,
+    "fully_verified_material_controls": 3,
+    "low_impact_controls": 2,
+    "output_matches_committed_result": true,
+    "output_sha256": "31a46c185eddf4c395be6955b2112511395aa43d37321cedc16d8c923ffeac73"
+  },
+  "nvidia_tier_1": {
+    "version": "0.9.0",
+    "profile": "default",
+    "llm": false,
+    "skills": {
+      "sdcorejs-ai-agent": {
+        "exit": 1,
+        "score": 88.5,
+        "incomplete_scans": []
+      },
+      "sdcorejs-angular": {
+        "exit": 1,
+        "score": 88.0,
+        "incomplete_scans": []
+      },
+      "sdcorejs-execute-plan": {
+        "exit": 1,
+        "score": 83.8,
+        "incomplete_scans": []
+      },
+      "sdcorejs-nestjs": {
+        "exit": 1,
+        "score": 86.8,
+        "incomplete_scans": []
+      },
+      "sdcorejs-nextjs": {
+        "exit": 1,
+        "score": 89.8,
+        "incomplete_scans": []
+      },
+      "sdcorejs-review": {
+        "exit": 1,
+        "score": 87.5,
+        "incomplete_scans": []
+      },
+      "sdcorejs-ship": {
+        "exit": 1,
+        "score": 87.5,
+        "incomplete_scans": []
+      },
+      "sdcorejs-simplify": {
+        "exit": 0,
+        "score": 98.2,
+        "incomplete_scans": []
+      },
+      "sdcorejs-subagent-driven-development": {
+        "exit": 1,
+        "score": 89.8,
+        "incomplete_scans": []
+      },
+      "sdcorejs-test": {
+        "exit": 1,
+        "score": 86.8,
+        "incomplete_scans": [
+          "skillspector"
+        ]
+      }
+    },
+    "per_skill_comparison": "Matching validator, severity, finding message and multiplicity, quality score and exit code against the baseline.",
+    "missing_author_severity": "high",
+    "partial_scanner": "SkillSpector 2.13.3 recorded a static parse limit and a missing reference in sdcorejs-test.",
+    "packaged_plugin": {
+      "exit": 1,
+      "overall_status": "failed",
+      "publication_status": "incomplete",
+      "incomplete_scans": [
+        "skillspector"
+      ],
+      "failed_validators": [
+        "Plugin Schema & Bundle References",
+        "Security Scan"
+      ],
+      "reported_finding_severities": {
+        "high": 28,
+        "low": 1,
+        "medium": 65
+      },
+      "report_sha256": "7b76d90f3ba9b86d91dc7578a958cf152fbdeffec0d2e87b4c86c9c9f45c5616",
+      "matched_finding_multiset_to_baseline_plugin_source": true
+    }
+  },
+  "limits": {
+    "provider_calls": 0,
+    "nvidia_tier_2": "NOT RUN",
+    "nvidia_tier_3": "NOT RUN",
+    "free_form_host_activation": "Outside this audit",
+    "autonomous_repair": "Outside this audit",
+    "observer_authority": "The issuer supplies the verified checkout, actual changed paths, accepted validation map, and independently captured redacted observations."
+  }
+}

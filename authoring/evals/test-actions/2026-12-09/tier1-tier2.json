@@ -1,0 +1,406 @@
+{
+  "base": "1a413b3655783ba1ee1f3bda56a2fe0b312abfd7",
+  "candidate": "bb852c41054ac5b10e12a087cf293a2606282d40",
+  "catalog": {
+    "report_sha256": "5123002bcd1cf60929c831d4c02dac67fe2bbc9bc3fd3d293e232818d73ae219",
+    "validators": 1,
+    "status": "passed",
+    "errors": 0,
+    "warnings": 6,
+    "skipped": 0,
+    "incomplete": [],
+    "sec_levels": {
+      "critical": 0,
+      "high": 0,
+      "medium": 6,
+      "low": 0
+    },
+    "publication": "incomplete",
+    "pairs": [
+      {
+        "first": "sdcorejs-plan",
+        "second": "sdcorejs-spec",
+        "score": 0.8397,
+        "severity": "medium"
+      },
+      {
+        "first": "sdcorejs-debug",
+        "second": "sdcorejs-test",
+        "score": 0.834,
+        "severity": "medium"
+      },
+      {
+        "first": "sdcorejs-execute-plan",
+        "second": "sdcorejs-plan",
+        "score": 0.8195,
+        "severity": "medium"
+      },
+      {
+        "first": "sdcorejs-git",
+        "second": "sdcorejs-ship",
+        "score": 0.8025,
+        "severity": "medium"
+      },
+      {
+        "first": "sdcorejs-repair-loop",
+        "second": "sdcorejs-review",
+        "score": 0.7933,
+        "severity": "medium"
+      },
+      {
+        "first": "sdcorejs-execute-plan",
+        "second": "sdcorejs-nestjs",
+        "score": 0.7697,
+        "severity": "medium"
+      }
+    ]
+  },
+  "tier2": {
+    "codex": {
+      "report_sha256": "5be2b7d91ba1980385553d17ff4e63b0085699634114b44e77c8a450332f6e3c",
+      "validators": 2,
+      "status": "passed",
+      "errors": 0,
+      "warnings": 1,
+      "skipped": 0,
+      "incomplete": [],
+      "sec_levels": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "low": 0
+      },
+      "publication": "incomplete",
+      "pairs": [
+        {
+          "first": "sdcorejs-test",
+          "second": "sdcorejs-debug",
+          "score": 0.8341,
+          "severity": "medium"
+        }
+      ],
+      "compared_other_descriptions": 24,
+      "self_excluded": true,
+      "files": 1,
+      "intra_chunks": 7,
+      "intra_clusters": 0
+    },
+    "plugin": {
+      "report_sha256": "48642e320307d33580fb4d44edf59285a987fb9d99c9cc9aace8090917289d1d",
+      "validators": 2,
+      "status": "passed",
+      "errors": 0,
+      "warnings": 1,
+      "skipped": 0,
+      "incomplete": [],
+      "sec_levels": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "low": 0
+      },
+      "publication": "incomplete",
+      "pairs": [
+        {
+          "first": "sdcorejs-test",
+          "second": "sdcorejs-debug",
+          "score": 0.8341,
+          "severity": "medium"
+        }
+      ],
+      "compared_other_descriptions": 24,
+      "self_excluded": true,
+      "files": 1,
+      "intra_chunks": 7,
+      "intra_clusters": 0
+    }
+  },
+  "tier1_and_quality": {
+    "baseline": {
+      "codex/design": {
+        "quality": 88.5,
+        "quality_exit": 0,
+        "quick_validate_exit": 0,
+        "tier1_exit": 0,
+        "tier1_status": "passed",
+        "static_errors": 0,
+        "static_warnings": 13,
+        "static_high_critical": [],
+        "incomplete_scans": [],
+        "publication_status": "incomplete",
+        "entry_sha256": "ccc88cd8901fb440c7e5cd49b63fe8c2049f6fac17507ae68d67304a7860f805"
+      },
+      "codex/review": {
+        "quality": 91.5,
+        "quality_exit": 0,
+        "quick_validate_exit": 0,
+        "tier1_exit": 0,
+        "tier1_status": "passed",
+        "static_errors": 0,
+        "static_warnings": 12,
+        "static_high_critical": [],
+        "incomplete_scans": [],
+        "publication_status": "incomplete",
+        "entry_sha256": "d714756ed69fcb9d7232fc27fd6163c419dc44d973d74e8bdbdfe9de729b8773"
+      },
+      "codex/test": {
+        "quality": 86.8,
+        "quality_exit": 0,
+        "quick_validate_exit": 0,
+        "tier1_exit": 1,
+        "tier1_status": "failed",
+        "static_errors": 1,
+        "static_warnings": 15,
+        "static_high_critical": [
+          "author_missing"
+        ],
+        "incomplete_scans": [],
+        "publication_status": "fail",
+        "entry_sha256": "fe93fa0baf1fed7c943d385bf19399e6fd927c644d2b6151ffbb5a8a1e7fc591"
+      },
+      "codex/product": {
+        "quality": 95.2,
+        "quality_exit": 0,
+        "quick_validate_exit": 0,
+        "tier1_exit": 0,
+        "tier1_status": "passed",
+        "static_errors": 0,
+        "static_warnings": 7,
+        "static_high_critical": [],
+        "incomplete_scans": [],
+        "publication_status": "incomplete",
+        "entry_sha256": "790e8b10f730ca7d61cc5bb1fa0865a4ecf20fa6646333642440393d00c883cb"
+      },
+      "codex/simplify": {
+        "quality": 98.2,
+        "quality_exit": 0,
+        "quick_validate_exit": 0,
+        "tier1_exit": 0,
+        "tier1_status": "passed",
+        "static_errors": 0,
+        "static_warnings": 8,
+        "static_high_critical": [],
+        "incomplete_scans": [],
+        "publication_status": "incomplete",
+        "entry_sha256": "d8bc955ae9d9ba1926cfccf95f0d8b2f2a4a3d94b6934801f25561e5a61a881e"
+      },
+      "plugin/design": {
+        "quality": 88.5,
+        "quality_exit": 0,
+        "quick_validate_exit": 0,
+        "tier1_exit": 0,
+        "tier1_status": "passed",
+        "static_errors": 0,
+        "static_warnings": 13,
+        "static_high_critical": [],
+        "incomplete_scans": [],
+        "publication_status": "incomplete",
+        "entry_sha256": "55f4d88602b6082a99c17f66a473c8e59792a233548832cc0a631c6090b702fa"
+      },
+      "plugin/review": {
+        "quality": 91.5,
+        "quality_exit": 0,
+        "quick_validate_exit": 0,
+        "tier1_exit": 0,
+        "tier1_status": "passed",
+        "static_errors": 0,
+        "static_warnings": 12,
+        "static_high_critical": [],
+        "incomplete_scans": [],
+        "publication_status": "incomplete",
+        "entry_sha256": "c33a737af8dbef3aab40fd723f5421cecebc879936627a1bf7d46f2dc89417c8"
+      },
+      "plugin/test": {
+        "quality": 86.8,
+        "quality_exit": 0,
+        "quick_validate_exit": 0,
+        "tier1_exit": 1,
+        "tier1_status": "failed",
+        "static_errors": 1,
+        "static_warnings": 15,
+        "static_high_critical": [
+          "author_missing"
+        ],
+        "incomplete_scans": [],
+        "publication_status": "fail",
+        "entry_sha256": "833e12b6384eacfc4f6a04b66468cdd57f27ecea962a64d4dc8e820ffabcb5e6"
+      },
+      "plugin/product": {
+        "quality": 95.2,
+        "quality_exit": 0,
+        "quick_validate_exit": 0,
+        "tier1_exit": 0,
+        "tier1_status": "passed",
+        "static_errors": 0,
+        "static_warnings": 7,
+        "static_high_critical": [],
+        "incomplete_scans": [],
+        "publication_status": "incomplete",
+        "entry_sha256": "51971fa941d1e1403b61b116312d3777f69803cd563c5c440a5ca37ed312241e"
+      },
+      "plugin/simplify": {
+        "quality": 98.2,
+        "quality_exit": 0,
+        "quick_validate_exit": 0,
+        "tier1_exit": 0,
+        "tier1_status": "passed",
+        "static_errors": 0,
+        "static_warnings": 8,
+        "static_high_critical": [],
+        "incomplete_scans": [],
+        "publication_status": "incomplete",
+        "entry_sha256": "4a0b9b9f453446793f934fccc440b0ff0432fff49d4e5e5b785568136568e771"
+      }
+    },
+    "candidate": {
+      "codex/design": {
+        "quality": 88.5,
+        "quality_exit": 0,
+        "quick_validate_exit": 0,
+        "tier1_exit": 0,
+        "tier1_status": "passed",
+        "static_errors": 0,
+        "static_warnings": 13,
+        "static_high_critical": [],
+        "incomplete_scans": [],
+        "publication_status": "incomplete",
+        "entry_sha256": "ccc88cd8901fb440c7e5cd49b63fe8c2049f6fac17507ae68d67304a7860f805"
+      },
+      "codex/review": {
+        "quality": 91.5,
+        "quality_exit": 0,
+        "quick_validate_exit": 0,
+        "tier1_exit": 0,
+        "tier1_status": "passed",
+        "static_errors": 0,
+        "static_warnings": 12,
+        "static_high_critical": [],
+        "incomplete_scans": [],
+        "publication_status": "incomplete",
+        "entry_sha256": "d714756ed69fcb9d7232fc27fd6163c419dc44d973d74e8bdbdfe9de729b8773"
+      },
+      "codex/test": {
+        "quality": 88.5,
+        "quality_exit": 0,
+        "quick_validate_exit": 0,
+        "tier1_exit": 0,
+        "tier1_status": "passed",
+        "static_errors": 0,
+        "static_warnings": 14,
+        "static_high_critical": [],
+        "incomplete_scans": [],
+        "publication_status": "incomplete",
+        "entry_sha256": "5eb05d86e0430e6ad7e7f4652f7669487c6ef43ae267cfe67ac4792efcf28ac9"
+      },
+      "codex/product": {
+        "quality": 95.2,
+        "quality_exit": 0,
+        "quick_validate_exit": 0,
+        "tier1_exit": 0,
+        "tier1_status": "passed",
+        "static_errors": 0,
+        "static_warnings": 7,
+        "static_high_critical": [],
+        "incomplete_scans": [],
+        "publication_status": "incomplete",
+        "entry_sha256": "790e8b10f730ca7d61cc5bb1fa0865a4ecf20fa6646333642440393d00c883cb"
+      },
+      "codex/simplify": {
+        "quality": 98.2,
+        "quality_exit": 0,
+        "quick_validate_exit": 0,
+        "tier1_exit": 0,
+        "tier1_status": "passed",
+        "static_errors": 0,
+        "static_warnings": 8,
+        "static_high_critical": [],
+        "incomplete_scans": [],
+        "publication_status": "incomplete",
+        "entry_sha256": "d8bc955ae9d9ba1926cfccf95f0d8b2f2a4a3d94b6934801f25561e5a61a881e"
+      },
+      "plugin/design": {
+        "quality": 88.5,
+        "quality_exit": 0,
+        "quick_validate_exit": 0,
+        "tier1_exit": 0,
+        "tier1_status": "passed",
+        "static_errors": 0,
+        "static_warnings": 13,
+        "static_high_critical": [],
+        "incomplete_scans": [],
+        "publication_status": "incomplete",
+        "entry_sha256": "55f4d88602b6082a99c17f66a473c8e59792a233548832cc0a631c6090b702fa"
+      },
+      "plugin/review": {
+        "quality": 91.5,
+        "quality_exit": 0,
+        "quick_validate_exit": 0,
+        "tier1_exit": 0,
+        "tier1_status": "passed",
+        "static_errors": 0,
+        "static_warnings": 12,
+        "static_high_critical": [],
+        "incomplete_scans": [],
+        "publication_status": "incomplete",
+        "entry_sha256": "c33a737af8dbef3aab40fd723f5421cecebc879936627a1bf7d46f2dc89417c8"
+      },
+      "plugin/test": {
+        "quality": 88.5,
+        "quality_exit": 0,
+        "quick_validate_exit": 0,
+        "tier1_exit": 0,
+        "tier1_status": "passed",
+        "static_errors": 0,
+        "static_warnings": 14,
+        "static_high_critical": [],
+        "incomplete_scans": [],
+        "publication_status": "incomplete",
+        "entry_sha256": "091c64e763e6c69dae52fb28edbb5ee7ce56110a96ed6c3a71f47394b0ea0ada"
+      },
+      "plugin/product": {
+        "quality": 95.2,
+        "quality_exit": 0,
+        "quick_validate_exit": 0,
+        "tier1_exit": 0,
+        "tier1_status": "passed",
+        "static_errors": 0,
+        "static_warnings": 7,
+        "static_high_critical": [],
+        "incomplete_scans": [],
+        "publication_status": "incomplete",
+        "entry_sha256": "51971fa941d1e1403b61b116312d3777f69803cd563c5c440a5ca37ed312241e"
+      },
+      "plugin/simplify": {
+        "quality": 98.2,
+        "quality_exit": 0,
+        "quick_validate_exit": 0,
+        "tier1_exit": 0,
+        "tier1_status": "passed",
+        "static_errors": 0,
+        "static_warnings": 8,
+        "static_high_critical": [],
+        "incomplete_scans": [],
+        "publication_status": "incomplete",
+        "entry_sha256": "4a0b9b9f453446793f934fccc440b0ff0432fff49d4e5e5b785568136568e771"
+      }
+    }
+  },
+  "budget": {
+    "attempts": 5,
+    "http200": 5,
+    "provider_prompt_tokens": 4530,
+    "provider_total_tokens": 4530,
+    "price_usd_per_million_input_tokens": "0.02",
+    "price_source": "https://developers.openai.com/api/docs/models/text-embedding-3-small",
+    "usage_times_price_usd": "0.0000906",
+    "lane_limit_usd": "0.35",
+    "transport_ceiling_usd": "0.0025",
+    "attempted_utf8_bytes": 22022,
+    "retry_requests": 0,
+    "chat_requests": 0,
+    "invoices": "not accessed"
+  },
+  "inputs_sha256": "82a1d497d1c33539a76eba345b0304a0883b7ce740674f8f719bc481b056c866",
+  "scope_sha256": "0e92c1131df61f9f4a9c7866708ce376a3c0eda276d6029ca5ed94e76811dda7",
+  "scope": "Tier 1 before/after on five skills across two distributions; Tier 2 on both installed Test entries using public OpenAI text-embedding-3-small. This file retains compact metrics and digests of the original CLI reports."
+}

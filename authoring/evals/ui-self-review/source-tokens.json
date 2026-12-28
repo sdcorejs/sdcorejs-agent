@@ -1,0 +1,406 @@
+{
+  "measurement": "Source tokens for the listed Codex reads. The runtime scenarios include whole conditional references. Provider, message, project, tool and output tokens are outside this measure.",
+  "tokenizer": {
+    "package": "js-tiktoken",
+    "version": "1.0.21",
+    "encoding": "o200k_base"
+  },
+  "groups": {
+    "bootstrap": {
+      "shared": [
+        "dispatch",
+        "runtime"
+      ],
+      "candidate_only": [],
+      "baseline": 2298,
+      "candidate": 2298,
+      "delta": 0
+    },
+    "direct_backend": {
+      "shared": [
+        "nest",
+        "finish"
+      ],
+      "candidate_only": [],
+      "baseline": 3727,
+      "candidate": 3763,
+      "delta": 36
+    },
+    "governed_backend": {
+      "shared": [
+        "plan",
+        "execute",
+        "nest",
+        "test",
+        "review",
+        "ship",
+        "map",
+        "finish",
+        "verify",
+        "branch"
+      ],
+      "candidate_only": [],
+      "baseline": 36844,
+      "candidate": 37562,
+      "delta": 718
+    },
+    "direct_next_ui": {
+      "shared": [
+        "next",
+        "uiIndex"
+      ],
+      "candidate_only": [
+        "ui"
+      ],
+      "baseline": 5962,
+      "candidate": 7052,
+      "delta": 1090
+    },
+    "direct_core_ui": {
+      "shared": [
+        "angular",
+        "uiIndex",
+        "input",
+        "styles"
+      ],
+      "candidate_only": [
+        "ui"
+      ],
+      "baseline": 9251,
+      "candidate": 10308,
+      "delta": 1057
+    },
+    "generic_frontend": {
+      "shared": [
+        "execute",
+        "architecture"
+      ],
+      "candidate_only": [
+        "ui"
+      ],
+      "baseline": 8548,
+      "candidate": 9642,
+      "delta": 1094
+    },
+    "ui_runtime": {
+      "shared": [
+        "plan",
+        "execute",
+        "next",
+        "uiIndex",
+        "test",
+        "review",
+        "ship",
+        "map",
+        "finish",
+        "verify",
+        "branch"
+      ],
+      "candidate_only": [
+        "ui",
+        "evidence"
+      ],
+      "baseline": 41665,
+      "candidate": 45091,
+      "delta": 3426
+    },
+    "handoff_runtime": {
+      "shared": [
+        "angular",
+        "input",
+        "styles",
+        "uiIndex",
+        "test",
+        "review",
+        "ship",
+        "handoff",
+        "evidence",
+        "map",
+        "finish",
+        "verify",
+        "branch"
+      ],
+      "candidate_only": [
+        "ui"
+      ],
+      "baseline": 36468,
+      "candidate": 38701,
+      "delta": 2233
+    }
+  },
+  "sources": {
+    "dispatch": {
+      "path": "sdcorejs-using-skills/SKILL.md",
+      "baseline": {
+        "tokens": 1819,
+        "sha256": "1ea6b853e0303927a648c3429d67af5b12b8266966be491ea180b06400e7c61c"
+      },
+      "candidate": {
+        "tokens": 1819,
+        "sha256": "1ea6b853e0303927a648c3429d67af5b12b8266966be491ea180b06400e7c61c"
+      },
+      "delta": 0
+    },
+    "plan": {
+      "path": "sdcorejs-plan/SKILL.md",
+      "baseline": {
+        "tokens": 4342,
+        "sha256": "15b1c111b052a2370ff03811f2ffa7a17ed68d345b011b6a15ab9251168b6ca8"
+      },
+      "candidate": {
+        "tokens": 4375,
+        "sha256": "47ce88ec8825a3e917ff853ec886e1748ab7e39e2baa1f08d2a797ee312f4f48"
+      },
+      "delta": 33
+    },
+    "execute": {
+      "path": "sdcorejs-execute-plan/SKILL.md",
+      "baseline": {
+        "tokens": 5878,
+        "sha256": "f8a197d8e58810f3b057367f18692eda3c9c0623ed5b221a32d74bc8b9aa0e51"
+      },
+      "candidate": {
+        "tokens": 5905,
+        "sha256": "0a6304cf6bcc9b0a068ed12e8a74258b9d7cabb58524fb50fd403c890a7630e8"
+      },
+      "delta": 27
+    },
+    "angular": {
+      "path": "sdcorejs-angular/SKILL.md",
+      "baseline": {
+        "tokens": 2475,
+        "sha256": "2e73dd3731d3f0b5ef25b92954144c3499ebbd4e96eb1d436ff59281d8f7de31"
+      },
+      "candidate": {
+        "tokens": 2503,
+        "sha256": "8642c2df404b9b893b45efcfadba5854b4875955e330e6fc94d052f66fb73612"
+      },
+      "delta": 28
+    },
+    "next": {
+      "path": "sdcorejs-nextjs/SKILL.md",
+      "baseline": {
+        "tokens": 4306,
+        "sha256": "2b582ed0731a260b2e21d5fd9b100192a16a0177a8b7cb45de7c4624831eabfb"
+      },
+      "candidate": {
+        "tokens": 4329,
+        "sha256": "6a6f13390a274f133a6be7bc023bce76b2178fd81ddb8197be9e9460b9c24157"
+      },
+      "delta": 23
+    },
+    "design": {
+      "path": "sdcorejs-design/SKILL.md",
+      "baseline": {
+        "tokens": 5513,
+        "sha256": "ecc97ad9940ef87cc6a1b17333ac1e66616470473baf89d1939254c26c7cdcb0"
+      },
+      "candidate": {
+        "tokens": 5533,
+        "sha256": "5014a110ff9942debd7ab9fcba9202077d1d391968c81dcae4e7e69fab03724b"
+      },
+      "delta": 20
+    },
+    "test": {
+      "path": "sdcorejs-test/SKILL.md",
+      "baseline": {
+        "tokens": 3033,
+        "sha256": "79bf916bb5e6ada522500e50ad2c0ce7f0d35fcb54a5e13e76461643a121b7c3"
+      },
+      "candidate": {
+        "tokens": 3068,
+        "sha256": "d62a769f6c871b02dd89226f34b7971b819821d3c6ff2a2bcef9e8654ad91ec1"
+      },
+      "delta": 35
+    },
+    "review": {
+      "path": "sdcorejs-review/SKILL.md",
+      "baseline": {
+        "tokens": 5722,
+        "sha256": "cd1746e3ebcba3a31f54af791f028a3979b7fca2cd0e2cd2b5b0c0de59ab473a"
+      },
+      "candidate": {
+        "tokens": 5740,
+        "sha256": "c962f1fe415c28f2b2772d2a43483639cbf35b6dd46b485a6025605548027e0c"
+      },
+      "delta": 18
+    },
+    "ship": {
+      "path": "sdcorejs-ship/SKILL.md",
+      "baseline": {
+        "tokens": 5436,
+        "sha256": "74caf21089e8198298e7c2c5fb735ad7e33523b3ecb9fe4780957e77be2fbffc"
+      },
+      "candidate": {
+        "tokens": 5463,
+        "sha256": "d9ebc509b262da328ce781e1265234b0df30a2d18b69ebf186abde492f4e7852"
+      },
+      "delta": 27
+    },
+    "nest": {
+      "path": "sdcorejs-nestjs/SKILL.md",
+      "baseline": {
+        "tokens": 1141,
+        "sha256": "88fcd4704667876c3c3ebaca8f9d105075a53570eb939779d8368e9cd2cc43a3"
+      },
+      "candidate": {
+        "tokens": 1141,
+        "sha256": "88fcd4704667876c3c3ebaca8f9d105075a53570eb939779d8368e9cd2cc43a3"
+      },
+      "delta": 0
+    },
+    "runtime": {
+      "path": "_refs/shared/runtime-protocols.md",
+      "baseline": {
+        "tokens": 479,
+        "sha256": "aef8378a11715ec0348c60ee3a2ab097a4d7479e02aa03248231d16e8cbf4cfa"
+      },
+      "candidate": {
+        "tokens": 479,
+        "sha256": "aef8378a11715ec0348c60ee3a2ab097a4d7479e02aa03248231d16e8cbf4cfa"
+      },
+      "delta": 0
+    },
+    "architecture": {
+      "path": "_refs/shared/frontend-architecture.md",
+      "baseline": {
+        "tokens": 2670,
+        "sha256": "bf7a775926954eb220ab3598ea7cab7d80bbbc051ae423bbeb9f016fe6a14cb9"
+      },
+      "candidate": {
+        "tokens": 2670,
+        "sha256": "bf7a775926954eb220ab3598ea7cab7d80bbbc051ae423bbeb9f016fe6a14cb9"
+      },
+      "delta": 0
+    },
+    "uiIndex": {
+      "path": "_refs/design/uiux/index.md",
+      "baseline": {
+        "tokens": 1656,
+        "sha256": "307d3eccbc7b0426f8d870153135f15a94cbee73cd628482fee397f7c867f609"
+      },
+      "candidate": {
+        "tokens": 1656,
+        "sha256": "307d3eccbc7b0426f8d870153135f15a94cbee73cd628482fee397f7c867f609"
+      },
+      "delta": 0
+    },
+    "ui": {
+      "path": "_refs/shared/ui-self-review.md",
+      "baseline": null,
+      "candidate": {
+        "tokens": 1067,
+        "sha256": "1486d8ca78fa4a20ffc4e9aca5debb85e44850651516c7dda49caefc7baa463f"
+      },
+      "delta": 1067
+    },
+    "input": {
+      "path": "_refs/angular/write-code/input-analysis.md",
+      "baseline": {
+        "tokens": 3210,
+        "sha256": "5f4fbccf44f0db511e176857f1c91d898bdce090b8089b0931a7daa78de93cfb"
+      },
+      "candidate": {
+        "tokens": 3171,
+        "sha256": "b956ec562319c9844e4b18c59e6df743ad8f96dfc15816170809e97933530915"
+      },
+      "delta": -39
+    },
+    "styles": {
+      "path": "_refs/angular/styling.md",
+      "baseline": {
+        "tokens": 1910,
+        "sha256": "bd9daf4cb94576198af145f01f43c36cba5428c74edb69247ae805e7e1f766f3"
+      },
+      "candidate": {
+        "tokens": 1911,
+        "sha256": "936befa07d6546f8bf5af6bfa1e40ee478727282cbdc763dc2a59b0e1f302f3e"
+      },
+      "delta": 1
+    },
+    "coreReview": {
+      "path": "_refs/angular/review-code.md",
+      "baseline": {
+        "tokens": 10483,
+        "sha256": "6894d5b097c4329d24f7e1c6cad13d4ba8e87bdfc0ace286f7386425f2f6d3fe"
+      },
+      "candidate": {
+        "tokens": 10611,
+        "sha256": "614e3dcad4357188eaaf1789ff4c91b9cfa3d189a36795c4c7de7cfb77962f50"
+      },
+      "delta": 128
+    },
+    "handoff": {
+      "path": "_refs/shared/ui-handoff-fidelity.md",
+      "baseline": {
+        "tokens": 654,
+        "sha256": "34fed470858b2f72582abb2cf468e9b197c89c3ebdee77631ed719a44b1b4ad4"
+      },
+      "candidate": {
+        "tokens": 634,
+        "sha256": "2006be2832c9703bccb0bb0ca04c540660682b1d22c113003c126cb284914bbe"
+      },
+      "delta": -20
+    },
+    "map": {
+      "path": "_refs/shared/validation-map.md",
+      "baseline": {
+        "tokens": 1939,
+        "sha256": "89fe1cdf352a24e86ba5ae33df9374f1aee4699b0e9036d111a162d574e5502b"
+      },
+      "candidate": {
+        "tokens": 2307,
+        "sha256": "027695011c2346aaf957c151ec5475bbbf0b99809054f509c166e92e5665884b"
+      },
+      "delta": 368
+    },
+    "evidence": {
+      "path": "_refs/shared/test-ui-evidence.md",
+      "baseline": {
+        "tokens": 1080,
+        "sha256": "0781a0a7c3ffaffc79c01fd641037637e2a7ac17e8f2e73f88d0f12ee4808926"
+      },
+      "candidate": {
+        "tokens": 1618,
+        "sha256": "799500ab35f15052bdd7273e538f8d8526016cec113ffe04b1ddfcf6edec7176"
+      },
+      "delta": 538
+    },
+    "finish": {
+      "path": "_refs/shared/finish-gate.md",
+      "baseline": {
+        "tokens": 2586,
+        "sha256": "f8d18418c14ece9f69ca7cba5612013dfc6a4999b3f81469eb73fd3b41c80be3"
+      },
+      "candidate": {
+        "tokens": 2622,
+        "sha256": "7de6e7734a58005b5786b5ab056f5682532fe2da4e6d01801852faeb8b027fb7"
+      },
+      "delta": 36
+    },
+    "verify": {
+      "path": "_refs/orchestration/tail/verify-before-done.md",
+      "baseline": {
+        "tokens": 3419,
+        "sha256": "3b3365e71aae7a7e9356cf0c636fe33ba103ae08c588fed5e093be159f054e3a"
+      },
+      "candidate": {
+        "tokens": 3506,
+        "sha256": "e942230c29e2e65bc4645e4451e32e12dd89dde8a4e93bf6f43479eee5617d1c"
+      },
+      "delta": 87
+    },
+    "branch": {
+      "path": "_refs/orchestration/tail/branch-ready.md",
+      "baseline": {
+        "tokens": 3348,
+        "sha256": "a7fddf4c535116be1070154c26cbf3588494589aa1e09a77ac634dd06236dc82"
+      },
+      "candidate": {
+        "tokens": 3435,
+        "sha256": "835faefb89c17254b5c2a8f57f99e060740511ace432a23a93aa224a0ad90671"
+      },
+      "delta": 87
+    }
+  }
+}

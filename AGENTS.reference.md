@@ -1,5 +1,8 @@
 # Shared agent reference
 
+Follow `_refs/adlc/lifecycle.md` for the Agentic Development Life Cycle (ADLC).
+Check current project evidence, demonstrate the outcome and review feedback.
+
 This repository-owned reference supplements root AGENTS.md. Load the relevant sections when executing a track or finish chain; root approval, ownership, language and production-scope rules remain authoritative. The retained CLAUDE.md remains the provenance source for these consolidated details.
 
 ## Explicit finish tail
@@ -17,7 +20,7 @@ sdcorejs-test
 -> _refs/orchestration/tail/auto-docs.md
 -> sdcorejs-documentation (write-user-guide mode)
 -> _refs/orchestration/tail/auto-task-tracker.md when the sequential/integration owner updates durable backlog
--> sdcorejs-explore (memories mode) when durable knowledge surfaced
+-> sdcorejs-explore (memories-write-approved) only with memory authority when durable knowledge surfaced
 -> sdcorejs-explore (conventions-sync-write-approved) when convention candidates exist and policy or explicit authority permits persistence
 -> authorized current-task cleanup and affected verification
 -> sdcorejs-ship (verify-before-done mode)
@@ -60,10 +63,10 @@ reported live verification. It does not bundle an agent runtime.
 
 | Group | Skills |
 |---|---|
-| SDLC | `sdcorejs-brainstorming`, `sdcorejs-spec`, `sdcorejs-plan` |
+| ADLC | `sdcorejs-brainstorming`, `sdcorejs-spec`, `sdcorejs-plan` |
 | Execution | `sdcorejs-execute-plan`, `sdcorejs-ai-agent`, other track executors, `sdcorejs-product`, `sdcorejs-design`, `sdcorejs-test` |
 | Delegated execution | `sdcorejs-subagent-driven-development`; `sdcorejs-parallel-dispatch` schedules safe waves; workspace isolation is a provider-neutral orchestration action |
-| Finish | `_refs/orchestration/tail/auto-docs.md`, `sdcorejs-documentation (write-user-guide mode)`, `_refs/orchestration/tail/auto-task-tracker.md`, `sdcorejs-explore (memories mode)`, `sdcorejs-explore (conventions-sync-write-approved)`, `sdcorejs-ship (verify-before-done mode)`, `sdcorejs-ship (branch-ready mode as the final read-only gate)` |
+| Finish | `_refs/orchestration/tail/auto-docs.md`, `sdcorejs-documentation (write-user-guide mode)`, `_refs/orchestration/tail/auto-task-tracker.md`, `sdcorejs-explore (memories-write-approved) only with memory authority`, `sdcorejs-explore (conventions-sync-write-approved)`, `sdcorejs-ship (verify-before-done mode)`, `sdcorejs-ship (branch-ready mode as the final read-only gate)` |
 | Utilities | `sdcorejs-cleanup`, `sdcorejs-simplify`, `sdcorejs-explore`, `sdcorejs-git`, `sdcorejs-review`, `sdcorejs-debug`, `sdcorejs-ship`, `sdcorejs-documentation` |
 
 ## Mirrors

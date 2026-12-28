@@ -22,6 +22,8 @@ RUNTIME = '.sdcorejs/tmp/cleanup-runtime'
 FENCE = RUNTIME + '/posix-maintenance.lock'
 DECIMAL = re.compile(r'^(0|[1-9][0-9]*)$')
 HASH = re.compile(r'^sha256:[a-f0-9]{64}$')
+# Darwin sys/stat.h: this item cannot be removed, renamed or mounted over.
+DARWIN_SF_NOUNLINK = 0x00100000
 
 
 class Refusal(Exception):
@@ -31,6 +33,21 @@ class Refusal(Exception):
 def require(condition, code):
     if not condition:
         raise Refusal(code)
+
+
+def validate_bsd_flags(observed, system_ancestor):
+    flags = getattr(observed, 'st_flags', 0)
+    if not flags:
+        return
+    # Only the two fixed system ancestors may have this protection. Never
+    # infer the role from a basename or a flag supplied by the caller.
+    require(sys.platform == 'darwin' and flags == DARWIN_SF_NOUNLINK
+            and system_ancestor in ('/', '/Users') and stat.S_ISDIR(observed.st_mode)
+            and observed.st_uid == 0 and not observed.st_mode & 0o022, 'BSD_FLAGS_UNSUPPORTED')
+    named = os.lstat(system_ancestor)
+    require(stat.S_ISDIR(named.st_mode) and os.path.samestat(observed, named)
+            and named.st_flags == flags and named.st_uid == 0
+            and named.st_mode == observed.st_mode, 'BSD_FLAGS_UNSUPPORTED')
 
 
 def relative(value):
@@ -135,12 +152,12 @@ class Native:
             self.acl_free.argtypes = [ctypes.c_void_p]
             self.acl_free.restype = ctypes.c_int
 
-    def security(self, fd, directory=False, private=False):
+    def security(self, fd, directory=False, private=False, *, system_ancestor=None):
         observed = os.fstat(fd)
         require(stat.S_ISDIR(observed.st_mode) if directory else stat.S_ISREG(observed.st_mode), 'SPECIAL_FILE_BOUNDARY')
         require(observed.st_uid in ((os.geteuid(),) if private else (0, os.geteuid())), 'UNTRUSTED_OWNER')
         require(not observed.st_mode & 0o022, 'UNTRUSTED_WRITE_ACCESS')
-        require(not getattr(observed, 'st_flags', 0), 'BSD_FLAGS_UNSUPPORTED')
+        validate_bsd_flags(observed, system_ancestor if directory and not private else None)
         if not directory:
             require(observed.st_nlink == 1, 'HARDLINK_BOUNDARY')
         if sys.platform == 'linux':
@@ -218,12 +235,13 @@ class Native:
             try:
                 parent = os.open('/', os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
                 descriptors.append(parent)
-                self.security(parent, directory=True)
+                self.security(parent, directory=True, system_ancestor='/')
                 parts = filename.split('/')[1:]
-                for part in parts[:-1]:
+                for index, part in enumerate(parts[:-1]):
                     parent = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=parent)
                     descriptors.append(parent)
-                    self.security(parent, directory=True)
+                    ancestor = '/Users' if index == 0 and part == 'Users' else None
+                    self.security(parent, directory=True, system_ancestor=ancestor)
                 leaf = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK, dir_fd=parent)
                 descriptors.append(leaf)
                 self.security(leaf)
@@ -242,13 +260,14 @@ class Pins:
         self.flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
         fd = os.open('/', self.flags)
         self.fds.append(fd)
-        native.security(fd, directory=True)
-        for name in root.split('/')[1:]:
+        native.security(fd, directory=True, system_ancestor='/')
+        parts = root.split('/')[1:]
+        for index, name in enumerate(parts):
             parent = fd
             fd = os.open(name, self.flags, dir_fd=parent)
             self.fds.append(fd)
-            native.security(fd, directory=True)
-            observed = os.fstat(fd)
+            ancestor = '/Users' if index == 0 and name == 'Users' and len(parts) > 1 else None
+            observed = native.security(fd, directory=True, system_ancestor=ancestor)
             self.edges.append((parent, name, fd, observed.st_ino, observed.st_dev, False))
         self.root_fd = fd
         self.root_state = os.fstat(fd)
@@ -292,9 +311,11 @@ class Pins:
         return fd, parts[-1]
 
     def validate(self):
+        self.native.security(self.fds[0], directory=True, system_ancestor='/')
         for parent, name, fd, inode, device, inside in self.edges:
             observed = os.stat(name, dir_fd=parent, follow_symlinks=False)
-            pinned = self.native.security(fd, directory=True)
+            ancestor = '/Users' if parent == self.fds[0] and name == 'Users' and fd != self.root_fd else None
+            pinned = self.native.security(fd, directory=True, system_ancestor=ancestor)
             require(stat.S_ISDIR(observed.st_mode) and observed.st_ino == inode == pinned.st_ino
                     and observed.st_dev == device == pinned.st_dev, 'PARENT_BOUNDARY_CHANGED')
             if inside:

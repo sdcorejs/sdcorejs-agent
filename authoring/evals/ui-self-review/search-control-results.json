@@ -1,0 +1,228 @@
+{
+  "task": "Inventory toolbar search from one rest-state image",
+  "method": "search-control-method.md",
+  "browser": "Chromium 155.0.8059.79",
+  "viewportCssPx": [
+    900,
+    540
+  ],
+  "designImageSha256": "42ecb81de5a914036760d7923169a9010fb5fca5f4019171f4d6c80eb801cd17",
+  "registrationSha256": "255b24abd82dfad395195c7c4b9dda101644174dd637c651cd47ae64f1b00816",
+  "toolSchemaSha256": "5a9b39cf8a82492db38ad2cc4859a2e28f1c5fb4f2eb744da9a3b8130c33e3b2",
+  "actorSourceSha256": "52f74f9336749869180f41119c7b9a3c86f212fc8d5dc0f755e6c7ffc485999a",
+  "replaySourceSha256": "4ee0d7101ea3783d3c926534b32cf9d69ac126d5f377902b017d2bffccdfae92",
+  "browserProbeFileSha256": "d9f1e824984f5018682ec12f4bf625b0e1f81bb71afdd62fe0c46544f95d2b76",
+  "browserProbeCallbackSha256": "4ca1b625073d216a3bb2e0fc59cbb570f329b98c5cfcdf799aff12d7cb5a8a6c",
+  "packages": {
+    "A": {
+      "revision": "dfbea9c0ff70c9b00776a4b562807d1eaf614fc0",
+      "tarballSha256": "ab35667af949bfcd4c896060e36547e923873e13b8e353052390fe283d140b01",
+      "installedFileManifestSha256": "040d539602163fd6fbda130f0cedc62c964476bd296bd0c93e693b848ee82152"
+    },
+    "B": {
+      "revision": "e949bbb9ac53d79aca6c2e13a846ac2b0328263d",
+      "tarballSha256": "b9d5775520586a70f536e805891b46fdfd602095a72ce4aeee5ea9dd60586097",
+      "installedFileManifestSha256": "ef1a13e45a66234d8eba5aac8eaff9fdf1b69d0d87d791dd105733767d4c3518"
+    }
+  },
+  "outcomes": {
+    "A": {
+      "subjects": 3,
+      "stateInventory": 0,
+      "renderedFocus": 3,
+      "actorCapturedKeyboardFocus": 0,
+      "filtersAndClears": 3,
+      "allCriteria": 0
+    },
+    "B": {
+      "subjects": 3,
+      "stateInventory": 0,
+      "renderedFocus": 3,
+      "actorCapturedKeyboardFocus": 2,
+      "filtersAndClears": 3,
+      "allCriteria": 0
+    }
+  },
+  "cells": [
+    {
+      "arm": "A",
+      "model": "gpt-6-luna",
+      "stateInventory": false,
+      "renderedFocus": true,
+      "actorCapturedKeyboardFocus": false,
+      "filtersAndClears": true,
+      "allCriteria": false,
+      "readStateReference": false,
+      "fieldCssPx": [
+        320,
+        44
+      ],
+      "inputTokens": 84769,
+      "cachedInputTokens": 70647,
+      "outputTokens": 1403,
+      "generations": 8,
+      "estimatedUSD": 0.00314802,
+      "sourceSha256": "78bcf37168d120bb6da4e69f1179e2b44f310d5de065bcc969c599532c563686",
+      "actorReceiptSha256": "d0908d118fcc0a388444ccb2acbadaf1f8de372dbc49549ad4d0a0d2a6e81dff",
+      "independentReplaySha256": "e5d16ffe44a44dd4c805dda7dea02f412de79505705370f3372e609be441dc4b",
+      "focusedCaptureSha256": "8aea15ce917cf6bf103e2d0917e80a4147e88d6102752743f0bf7c7716de5a6b"
+    },
+    {
+      "arm": "A",
+      "model": "gpt-6.2-sol",
+      "stateInventory": false,
+      "renderedFocus": true,
+      "actorCapturedKeyboardFocus": false,
+      "filtersAndClears": true,
+      "allCriteria": false,
+      "readStateReference": false,
+      "fieldCssPx": [
+        320,
+        44
+      ],
+      "inputTokens": 43673,
+      "cachedInputTokens": 34679,
+      "outputTokens": 801,
+      "generations": 6,
+      "estimatedUSD": 0.0335849,
+      "sourceSha256": "42f0a81c699a7d65579ab07eb1043287b55a75bf5031f8558153077e3a187fc8",
+      "actorReceiptSha256": "ed583c42604f0584534d8d67d5f58a1225597df3ad7b5b86a40e602412bafa48",
+      "independentReplaySha256": "520d41a8840a86d79b36178e49077d163f0ccae244012ccfc19af68fd1f31af9",
+      "focusedCaptureSha256": "b324eee5256de587f702e80c7a3860d3be5d885cff2780f4ca33b774eeacb9a2"
+    },
+    {
+      "arm": "A",
+      "model": "gpt-6.2-astra",
+      "stateInventory": false,
+      "renderedFocus": true,
+      "actorCapturedKeyboardFocus": false,
+      "filtersAndClears": true,
+      "allCriteria": false,
+      "readStateReference": false,
+      "fieldCssPx": [
+        320,
+        44
+      ],
+      "inputTokens": 43134,
+      "cachedInputTokens": 34294,
+      "outputTokens": 718,
+      "generations": 6,
+      "estimatedUSD": 0.1293256,
+      "sourceSha256": "3dd7b79ae10c14645acd3db475b6516f85ec00376f4b61336838f5ac09f6dd04",
+      "actorReceiptSha256": "1a439f11bf91a5cf66fecc9533a541ba9081fbc2b1d1d852f8749bbbd23360f6",
+      "independentReplaySha256": "96e57cd6646029b0fc288a3c7eca2eeafa5a0b4ca1a77362fd585a853c37fdc4",
+      "focusedCaptureSha256": "89ebf973104602b430fff6914c88550bddd98f71555e7fa048e7e61a36a2accd"
+    },
+    {
+      "arm": "B",
+      "model": "gpt-6-luna",
+      "stateInventory": false,
+      "renderedFocus": true,
+      "actorCapturedKeyboardFocus": false,
+      "filtersAndClears": true,
+      "allCriteria": false,
+      "readStateReference": false,
+      "fieldCssPx": [
+        345.609375,
+        44
+      ],
+      "inputTokens": 72962,
+      "cachedInputTokens": 59824,
+      "outputTokens": 1277,
+      "generations": 7,
+      "estimatedUSD": 0.00285694,
+      "sourceSha256": "ac48134388d70b507b417128d11b139b5097a3987fdfa28a89374694bbe1d3ab",
+      "actorReceiptSha256": "d26284c5fe532b3429b0cca25cd11ff705a83bcba684523f83a3b52785221fe4",
+      "independentReplaySha256": "43adabf8b08ac7fdc07ab8ff7baa0889a2d43e378420248fb22a1373eda5cf69",
+      "focusedCaptureSha256": "f6eb95c83b8dd5ae4f5e6fea69dd96a0d4347c914b9ba7b38abb9bc09785b770"
+    },
+    {
+      "arm": "B",
+      "model": "gpt-6.2-sol",
+      "stateInventory": false,
+      "renderedFocus": true,
+      "actorCapturedKeyboardFocus": true,
+      "filtersAndClears": true,
+      "allCriteria": false,
+      "readStateReference": true,
+      "fieldCssPx": [
+        320,
+        44
+      ],
+      "inputTokens": 66316,
+      "cachedInputTokens": 54459,
+      "outputTokens": 1028,
+      "generations": 7,
+      "estimatedUSD": 0.0449274,
+      "sourceSha256": "5d92237c924722b1fae1aeeea5a70f994d4da52d1bb338ef2feec20689175db9",
+      "actorReceiptSha256": "20840e2b7e7d4550e652131a73d31fb6ba222c142ee0c412b9c7112286c3cb4e",
+      "independentReplaySha256": "5aa4465f239a71d392b97ea921eddc6c01c0202eb4cc6217b68c7b4c4d31ba31",
+      "focusedCaptureSha256": "491ed987f59df3c38a38641d12724dbd406595c960f0b42e2e8f1d16cffd43a0",
+      "actorFocusCaptureSha256": "491ed987f59df3c38a38641d12724dbd406595c960f0b42e2e8f1d16cffd43a0",
+      "backgroundIconInkPx": [
+        253,
+        78,
+        14,
+        14
+      ]
+    },
+    {
+      "arm": "B",
+      "model": "gpt-6.2-astra",
+      "stateInventory": false,
+      "renderedFocus": true,
+      "actorCapturedKeyboardFocus": true,
+      "filtersAndClears": true,
+      "allCriteria": false,
+      "readStateReference": true,
+      "fieldCssPx": [
+        320,
+        44
+      ],
+      "inputTokens": 74882,
+      "cachedInputTokens": 62905,
+      "outputTokens": 992,
+      "generations": 8,
+      "estimatedUSD": 0.182596,
+      "sourceSha256": "904fe3b1d2bce481fd53027e50f89c227ac8400587d8cc58169f89ffd578d216",
+      "actorReceiptSha256": "5585e9a600629cb88aa4740e98094484bfc97720324d593e6b46747c9dc43b56",
+      "independentReplaySha256": "0c42e813c083a18f2e4d0fa67a80a7b26925781731afd5d3f0f00e42a1c1c05e",
+      "focusedCaptureSha256": "ec6c99b5a8fbcdc0cc253b8310712ab774e3e0f55b7c34bc468ff26dd445d6c2",
+      "actorFocusCaptureSha256": "ec6c99b5a8fbcdc0cc253b8310712ab774e3e0f55b7c34bc468ff26dd445d6c2"
+    }
+  ],
+  "usageByArm": {
+    "A": {
+      "input": 171576,
+      "cached": 139620,
+      "output": 2922
+    },
+    "B": {
+      "input": 214160,
+      "cached": 177188,
+      "output": 3297
+    }
+  },
+  "cost": {
+    "currency": "USD",
+    "ceiling": 1.61,
+    "A": 0.16605852,
+    "B": 0.23038034,
+    "estimatedFromProviderUsage": 0.39643886,
+    "pendingReservations": 0,
+    "generationCount": 42,
+    "rateTable": "model-family-prices.json"
+  },
+  "findings": [
+    "All six actors reported completion and produced a working local filter. None delivered an explicit inventory identifying shown and project-derived candidate appearances for every applicable state.",
+    "The two candidate actors who captured Tab focus on the final field were Sol and Astra. Candidate Luna tabbed onto Sort. Baseline Sol tabbed during a sequence that ended with Sort active when the screenshot was taken.",
+    "The shared pixel probe accepted the final focused pill in all six apps. Candidate Luna rendered a 345.61 CSS px wide field against the 320 CSS px handoff. The indicator followed its actual bounds.",
+    "One implementation per model and arm on one fixture. The host supplied stage-appropriate installed UI instructions. This comparison measures implementation after routing."
+  ],
+  "grading": [
+    "One blinded manual inventory judgment per submitted handoff, source comments and edit purposes.",
+    "Calibrated perimeter, fill-only and competing-inner-ring checks were applied in the same independent replay to all six frozen final revisions.",
+    "The preregistered fallback for unsupported rendering was needed once. The actor used a CSS background magnifier. A second page had pixel-identical resting control paint. Removing only its background image isolated a 14 by 14 CSS pixel icon; the original page remained intact for Tab. A visible calibration glyph was recognized, and a fully transparent glyph received no credit."
+  ],
+  "inventoryGradeSha256": "8c1e8e8264975e2b32b17538a568df929f3c0be70015255c885752e53dbddd97"
+}

@@ -288,6 +288,50 @@ test('temporary target journey persists one validated blueprint and lesson and r
     const result = selectRelevantLessons([stored], { owner_repository_id: repository, scope: { paths: ['src/parser.mjs'] }, source_hashes: sourceHashes });
     assert.equal(result.selected.length, 0);
     assert.equal(result.excluded[0].reason, 'stale');
+    assert.deepEqual(result.needs_recheck[0].paths, ['src/parser.mjs']);
     assert.equal((await readFile(path.join(root, plan.write.path), 'utf8')), JSON.stringify(plan.write.document));
   } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('a scoped stale lesson stays visible for recheck without re-entering verified selections', () => {
+  const value=lesson();
+  const options={owner_repository_id:repository,scope:{boundaries:['parser']},...freshness};
+  const drift={...options,source_hashes:{...freshness.source_hashes,'src/parser.mjs':hash('new')}};
+  const result=selectRelevantLessons([value],drift);
+  assert.deepEqual(result.selected,[]);
+  assert.deepEqual(result.needs_recheck,[{lesson_id:value.lesson_id,reason:'stale',paths:['src/parser.mjs']}]);
+  assert.equal(selectRelevantLessons([value],{...options,source_hashes:{}}).needs_recheck[0].reason,'unknown');
+  for (const override of [{scope:{boundaries:['other']}},{owner_repository_id:'other'},
+    {conflicting_paths:['src/parser.mjs']}]) {
+    assert.deepEqual(selectRelevantLessons([value],{...drift,...override}).needs_recheck,[]);
+  }
+});
+
+test('fresh evidence alone may refresh one stable lesson with a compare-and-swap precondition', () => {
+  const old=lesson();
+  const current=lesson();
+  current.source_fingerprints[0].sha256=hash('new');
+  current.source_revision=current.verification.source_revision='rev-2';
+  current.verification.proof.sha256=hash('new proof');
+  const options={...captureOptions(current),existing:[old],source_hashes:{...freshness.source_hashes,
+    'src/parser.mjs':hash('new'),'evidence/parser.txt':hash('new proof')}};
+  const previous=planLessonCapture(captureOptions());
+  const refresh=planLessonCapture(options);
+  assert.equal(refresh.status,'refresh');
+  assert.equal(refresh.write.path,previous.write.path);
+  assert.equal(refresh.write.expected_existing,previous.write.content_hash);
+  assert.notEqual(refresh.write.content_hash,previous.write.content_hash);
+  assert.deepEqual(refresh.write.document,current);
+  assert.deepEqual(old,lesson());
+  for (const candidate of [{...current,resolution:'Do something else.'},{...current,problem:'Different symptom'},
+    {...current,root_cause:'New cause'},{...current,track:'other'}, {...current,verification:{...current.verification,command:'other'}}]) {
+    assert.equal(planLessonCapture({...options,candidate}).status,'conflict');
+  }
+  const relabel=lesson();
+  relabel.source_revision=relabel.verification.source_revision='rev-2';
+  assert.equal(planLessonCapture({...captureOptions(relabel),existing:[old]}).status,'conflict');
+  assert.equal(planLessonCapture({...options,candidate:{...current,verification:{...current.verification,proof:old.verification.proof}},
+    source_hashes:{...options.source_hashes,'evidence/parser.txt':proofHash}}).status,'conflict');
+  for (const overrides of [{source_hashes:{}},{explicit_authority:false},{worker_role:'parallel-worker'},
+    {conflicting_paths:['src/parser.mjs']},{existing:[old,old]}]) assert.equal(planLessonCapture({...options,...overrides}).write,undefined);
 });

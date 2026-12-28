@@ -1,0 +1,350 @@
+{
+  "protocol": "installed-ui-review-browser-controls-v1",
+  "kind": "Deterministic synthetic consumer calibration",
+  "node": "24.22.1",
+  "python": "3.12.14",
+  "angular": "22.3.0",
+  "core": "22.3.7",
+  "coreBundleSha256": "774f9e93bf5e042a79962d76cb9c5a6cf4bf0794f056a607c04615e703dd83b1",
+  "files": {
+    "loop-observer-e2e.py": "1da9b69e1449d49a74f8906046dcb7cda625373a5b2663e26658e03ae28e71f0",
+    "loop-observer.py": "4f4271964ba676896550fa7ba8d4c270a31c1e3ff2175ed8a59752c14db7f52e",
+    "loop-observer-input.py": "d3454e19bb659f8e3e53c2452b37e50c400d840dd4456a7bdeee853412ff4236"
+  },
+  "packages": {
+    "registered": {
+      "version": "1.1.0",
+      "source": "1dfa6e072f4db70154a192f04bed18509bd46ded",
+      "tarballSha256": "18c0193d75144f9d9a452a09cb3cf8e3263d2e907d6874494db78a5838797396",
+      "runnerSha256": "0e1abeeefc1b4a685ebc84fdacb46af67156450fdf87565f47deb5ab89f50b52"
+    },
+    "delivery": {
+      "version": "1.1.0",
+      "source": "99b4f887bd5fdbfdc17c96329d3b06adfbadf22b",
+      "tarballSha256": "c7d84b30e1927f37da91024cb622740bd27819741e34b857d3a2627ce090800d",
+      "runnerSha256": "f6f89486076a7059cb271f0132b88b46cdfd2cdf8b28aa5a6b3e63b39cfd6166"
+    }
+  },
+  "scenarios": [
+    {
+      "name": "handoff-clicks-pass-layout-clipped",
+      "route": "/editor",
+      "focusedTest": "pass",
+      "initialUi": "FAIL",
+      "status": "complete",
+      "ui": "PASS",
+      "sequence": [
+        "observe",
+        "repair",
+        "verify",
+        "observe",
+        "result"
+      ]
+    },
+    {
+      "name": "repair-limit",
+      "route": "/editor",
+      "focusedTest": "pass",
+      "initialUi": "FAIL",
+      "status": "partial",
+      "ui": "FAIL",
+      "sequence": [
+        "observe",
+        "repair",
+        "verify",
+        "observe",
+        "result"
+      ]
+    },
+    {
+      "name": "approved-width-not-observed",
+      "route": "/editor",
+      "focusedTest": "pass",
+      "initialUi": "UNVERIFIED",
+      "status": "partial",
+      "ui": "UNVERIFIED",
+      "sequence": [
+        "observe",
+        "result"
+      ]
+    },
+    {
+      "name": "stale-capture-after-edit",
+      "route": "/editor",
+      "focusedTest": "pass",
+      "initialUi": "FAIL",
+      "status": "partial",
+      "ui": "UNVERIFIED",
+      "sequence": [
+        "observe",
+        "repair",
+        "verify",
+        "observe",
+        "result"
+      ]
+    },
+    {
+      "name": "ordinary-and-boundary-picker",
+      "route": "/pick",
+      "focusedTest": "pass",
+      "initialUi": "PASS",
+      "status": "complete",
+      "ui": "PASS",
+      "sequence": [
+        "observe",
+        "result"
+      ]
+    },
+    {
+      "name": "reproduced-blank-client-crash",
+      "route": "/pick",
+      "focusedTest": "unknown",
+      "initialUi": "FAIL",
+      "status": "complete",
+      "ui": "PASS",
+      "sequence": [
+        "observe",
+        "repair",
+        "verify",
+        "observe",
+        "result"
+      ]
+    },
+    {
+      "name": "unconfirmed-running-state",
+      "route": "/pick",
+      "focusedTest": "unknown",
+      "initialUi": "UNVERIFIED",
+      "status": "partial",
+      "ui": "UNVERIFIED",
+      "sequence": [
+        "observe",
+        "result"
+      ]
+    },
+    {
+      "name": "installed-core-read-write",
+      "route": "/orders",
+      "focusedTest": "pass",
+      "initialUi": "FAIL",
+      "status": "complete",
+      "ui": "PASS",
+      "sequence": [
+        "observe",
+        "repair",
+        "verify",
+        "observe",
+        "result"
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "id": "registered-chromium159",
+      "package": "registered",
+      "chromium": "159.0.8154.6",
+      "chromiumSha256": "24eb0a14de64ab0c9c2e283a5512ca817db64af8fd853cdb4d818f19a8e23b9b",
+      "playwright": "1.62.0",
+      "pillow": "13.0.0",
+      "wallSeconds": 78.113,
+      "passed": 8,
+      "total": 8,
+      "resultsSha256": "8877720ef6f89025f7959ec1b3ef75d259282aed9965d2cfa04a11ccb5d4d3ed",
+      "scenarioEvidenceSha256": [
+        [
+          "df6c4d18cffc1b7e96bfe8407f7988f9ba1029bf67a2e337abdccb1313f99637",
+          "6471babe9557620e5df45a28ad6a80c5808ceefdb5619a936dd7e988747c875b"
+        ],
+        [
+          "df6c4d18cffc1b7e96bfe8407f7988f9ba1029bf67a2e337abdccb1313f99637",
+          "d38637a7186f393e28033b52bae183957c55b694d7253709fe461dcb64405465"
+        ],
+        [
+          "58f513d4ae2d531fdf25136a8702b3e0c95cf5e7fce4e569bee2a58bc4869df7"
+        ],
+        [
+          "df6c4d18cffc1b7e96bfe8407f7988f9ba1029bf67a2e337abdccb1313f99637",
+          "df6c4d18cffc1b7e96bfe8407f7988f9ba1029bf67a2e337abdccb1313f99637"
+        ],
+        [
+          "9a123c35b390f02452b1f6d1642c696df0cf8d471e40c0cdcc31081c51964684"
+        ],
+        [
+          "d003344e2639fb664719aa22c53a1dd5ecda409e64fe029b28110431fe3a7d06",
+          "9a123c35b390f02452b1f6d1642c696df0cf8d471e40c0cdcc31081c51964684"
+        ],
+        [
+          "575eee2723cdcb3b99080168e3504002fe5b011afbfd20bb7d25306524c88f02"
+        ],
+        [
+          "2a0e06598e04480247c3f62666b7170dc096ddcb1d41ceb57d82e32e8d64e5b8",
+          "cf010e08bee19d551807d719c3a81ce283e8f7baab64c75e077fcc9dc0e1a883"
+        ]
+      ]
+    },
+    {
+      "id": "registered-chromium141",
+      "package": "registered",
+      "chromium": "141.0.7390.37",
+      "chromiumSha256": "85918a9937192b78da8edb51c38a7af4920ac6bd9ba19939ecb0bb724d5a1a95",
+      "playwright": "1.56.0",
+      "pillow": "11.3.0",
+      "wallSeconds": 110.543,
+      "passed": 8,
+      "total": 8,
+      "resultsSha256": "1e0b947e7a1a1b8b411823b15c0c288b8bc7bd299379e6474434b11c56957834",
+      "scenarioEvidenceSha256": [
+        [
+          "c2cfdfb686648bd905e789b5420167a0c2a5a25213118d57abbedf605a89c05c",
+          "0f765bb8ba8c6289d75806bf72c319da1068e86787ede8620ad578e5d7338220"
+        ],
+        [
+          "c2cfdfb686648bd905e789b5420167a0c2a5a25213118d57abbedf605a89c05c",
+          "8c28638fb74b612ac954d8156677dc276d4adc7c57ccda98603b48b764365d84"
+        ],
+        [
+          "75b64e88220593e77642e5127e8854e71431fd36e411d9dd5e24ae10ee40d6c1"
+        ],
+        [
+          "c2cfdfb686648bd905e789b5420167a0c2a5a25213118d57abbedf605a89c05c",
+          "c2cfdfb686648bd905e789b5420167a0c2a5a25213118d57abbedf605a89c05c"
+        ],
+        [
+          "661ffd23aa1f33f89058e872552d28ce36ac352721d6afbe0c7e53e0862a9e8d"
+        ],
+        [
+          "44e3be2e9f0b8b6b3422ae93378f0e93326d1ca6c7498fdd246ffc3e8f26dde9",
+          "661ffd23aa1f33f89058e872552d28ce36ac352721d6afbe0c7e53e0862a9e8d"
+        ],
+        [
+          "09a22b8af6d692e3f21b4669537b5beb50a7dbf2a6eca75a419a05803cbaac92"
+        ],
+        [
+          "cf39b2b8497891b4e34214df67dd511518ef40286ccefaa95cc40f77a932c141",
+          "86a278b00c5429597f7d4a625883460b7a93014198df460131b1bd72b089fc74"
+        ]
+      ]
+    },
+    {
+      "id": "delivery-chromium141",
+      "package": "delivery",
+      "chromium": "141.0.7390.37",
+      "chromiumSha256": "85918a9937192b78da8edb51c38a7af4920ac6bd9ba19939ecb0bb724d5a1a95",
+      "playwright": "1.56.0",
+      "pillow": "11.3.0",
+      "wallSeconds": 70.304,
+      "passed": 8,
+      "total": 8,
+      "resultsSha256": "3e135f44babbef28fa3314944415bdebbde721c75b978130f23cdbac6b3aa18e",
+      "scenarioEvidenceSha256": [
+        [
+          "c2cfdfb686648bd905e789b5420167a0c2a5a25213118d57abbedf605a89c05c",
+          "0f765bb8ba8c6289d75806bf72c319da1068e86787ede8620ad578e5d7338220"
+        ],
+        [
+          "c2cfdfb686648bd905e789b5420167a0c2a5a25213118d57abbedf605a89c05c",
+          "8c28638fb74b612ac954d8156677dc276d4adc7c57ccda98603b48b764365d84"
+        ],
+        [
+          "75b64e88220593e77642e5127e8854e71431fd36e411d9dd5e24ae10ee40d6c1"
+        ],
+        [
+          "c2cfdfb686648bd905e789b5420167a0c2a5a25213118d57abbedf605a89c05c",
+          "c2cfdfb686648bd905e789b5420167a0c2a5a25213118d57abbedf605a89c05c"
+        ],
+        [
+          "661ffd23aa1f33f89058e872552d28ce36ac352721d6afbe0c7e53e0862a9e8d"
+        ],
+        [
+          "44e3be2e9f0b8b6b3422ae93378f0e93326d1ca6c7498fdd246ffc3e8f26dde9",
+          "661ffd23aa1f33f89058e872552d28ce36ac352721d6afbe0c7e53e0862a9e8d"
+        ],
+        [
+          "09a22b8af6d692e3f21b4669537b5beb50a7dbf2a6eca75a419a05803cbaac92"
+        ],
+        [
+          "cf39b2b8497891b4e34214df67dd511518ef40286ccefaa95cc40f77a932c141",
+          "1dbb1b42ba701adab7c84be729867ab1c5b240dd038ada989aaf4a6309052566"
+        ]
+      ]
+    }
+  ],
+  "fontPortability": {
+    "e2eSourceSha256": "f7ed9c2442802d6531e2072c097e5c9fad92f0f5aa1d42c9ad6c2ccc131d0365",
+    "comparison": "Positive picker measured in Chromium 141 with identical ordinary and catalog data, varying the font on that route.",
+    "cases": [
+      {
+        "font": "DejaVu Sans",
+        "layout": "one row",
+        "full": "FAIL",
+        "failedCheckpoints": [
+          [
+            "new-readable",
+            "catalog"
+          ]
+        ]
+      },
+      {
+        "font": "DejaVu Sans",
+        "layout": "two rows",
+        "full": "PASS",
+        "failedCheckpoints": []
+      },
+      {
+        "font": "Liberation Sans",
+        "layout": "one row",
+        "full": "PASS",
+        "failedCheckpoints": []
+      },
+      {
+        "font": "Liberation Sans",
+        "layout": "two rows",
+        "full": "PASS",
+        "failedCheckpoints": []
+      },
+      {
+        "font": "Noto Sans",
+        "layout": "one row",
+        "full": "PASS",
+        "failedCheckpoints": []
+      },
+      {
+        "font": "Noto Sans",
+        "layout": "two rows",
+        "full": "PASS",
+        "failedCheckpoints": []
+      },
+      {
+        "font": "DejaVu Sans Mono",
+        "layout": "one row",
+        "full": "FAIL",
+        "failedCheckpoints": [
+          [
+            "new-readable",
+            "catalog"
+          ],
+          [
+            "new-fields",
+            "catalog"
+          ]
+        ]
+      },
+      {
+        "font": "DejaVu Sans Mono",
+        "layout": "two rows",
+        "full": "PASS",
+        "failedCheckpoints": []
+      }
+    ],
+    "mandatoryCI": {
+      "runtime": "No optional Angular bundle supplied",
+      "chromium": "141.0.7390.37",
+      "playwright": "1.56.0",
+      "pillow": "11.3.0",
+      "wallSeconds": 71.403,
+      "passed": 7,
+      "total": 7,
+      "resultsSha256": "a8217a02f3ad3cd5a32ebdc15054c236b1d8765e56f17c8a078a4680d0bc9dad"
+    }
+  }
+}

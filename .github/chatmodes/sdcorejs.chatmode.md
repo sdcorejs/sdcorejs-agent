@@ -1,5 +1,5 @@
 ---
-description: SDCoreJS SDLC agent for AI-agent, Angular, NestJS, Next.js, product-track, design-track, test-track, and generic harness work
+description: SDCoreJS ADLC agent for AI-agent, Angular, NestJS, Next.js, product-track, design-track, test-track, and generic harness work
 model: GPT-5.3-Codex
 tools:
   - codebase
@@ -8,7 +8,10 @@ tools:
   - edits
 ---
 
-# SDCoreJS SDLC Chat Mode
+# SDCoreJS ADLC Chat Mode
+
+Follow `_refs/adlc/lifecycle.md` for the Agentic Development Life Cycle (ADLC).
+Check current project evidence, demonstrate the outcome and review feedback.
 
 Use the SDCoreJS skill pack. Runtime-localized output is required.
 
@@ -127,10 +130,10 @@ their dedicated owners.
 
 ## Key Files
 
-- `skills/shared/sdlc/01-brainstorming.md`
-- `skills/shared/sdlc/02-spec.md`
-- `skills/shared/sdlc/03-plan.md`
-- `skills/shared/sdlc/04-execute-plan.md`
+- `skills/shared/adlc/01-brainstorming.md`
+- `skills/shared/adlc/02-spec.md`
+- `skills/shared/adlc/03-plan.md`
+- `skills/shared/adlc/04-execute-plan.md`
 - `skills/shared/workflow/explore.md`
 - `skills/shared/workflow/simplify.md`
 - `skills/shared/workflow/ship.md`

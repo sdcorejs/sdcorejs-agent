@@ -59,4 +59,4 @@ This is an example prompt, not an executed transcript. For an audit only, add "r
 - [Diagnose and fix a bug](/docs/recipes/debug/)
 - [AI-agent application](/docs/recipes/ai-agent/)
 
-Routing and fast-fix sources: [AGENTS.md](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/AGENTS.md), [Adoption Guide](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/docs/ADOPTION.md). Each skill reference links to its canonical source.
+Routing and fast-fix sources: [AGENTS.md](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/AGENTS.md), [Adoption Guide](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/docs/ADOPTION.md). Each skill reference links to its canonical source.

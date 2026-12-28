@@ -1,5 +1,4 @@
 import { readFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
 
 const catalog = JSON.parse(readFileSync(new URL('./catalog.json', import.meta.url), 'utf8'));
 
@@ -36,7 +35,7 @@ export function selectUiuxReferences(input) {
   };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (import.meta.main) {
   try {
     const [surface, task, ...topics] = process.argv.slice(2);
     process.stdout.write(`${JSON.stringify(selectUiuxReferences({ surface, task, topics }), null, 2)}\n`);

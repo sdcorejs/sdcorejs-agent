@@ -100,7 +100,7 @@ handlers or exported API units, route to `_refs/documentation/code-documentation
 instead.
 
 Discovery boundary: first-run setup diagnosis, missing env files, port conflicts,
-and "<localized text>" belong to `sdcorejs-explore (env-setup mode)`.
+and requests to diagnose local startup failures belong to `sdcorejs-explore (env-setup mode)`.
 Use this reference only when the user explicitly asks to write a persistent
 setup/maintenance doc, or when env-setup/source evidence already exists and
 should be converted into documentation.
@@ -136,7 +136,7 @@ Before writing or changing a technical doc:
 - Avoid marketing language. Technical docs should explain how the system works and how to verify it.
 - Preserve existing terminology unless the operation is `standardize`; then define the canonical term once and update consistently.
 - Do not invent acceptance criteria, product commitments, API fields, or operational guarantees.
-- Do not create production-SDLC surfaces such as CI/CD release governance, SRE incident runbooks, observability playbooks, or compliance gates unless the user explicitly approved that scope through the SDLC flow.
+- Do not create production-ADLC surfaces such as CI/CD release governance, SRE incident runbooks, observability playbooks, or compliance gates unless the user explicitly approved that scope through the ADLC flow.
 - Never include real secrets, tokens, passwords, private keys, production
   credentials, or sensitive internal values. Use placeholders such as
   `<API_KEY>`, `<DATABASE_URL>`, `<PROJECT_ID>`, or `example.com`.
@@ -153,6 +153,37 @@ When applicable, render the technical inventory from inspected evidence:
 | Framework / Core UI unit | Role in this feature | Inspected source |
 |---|---|---|
 | `<actual imported symbol>` | <concrete technical responsibility> | `<source path>` |
+
+### Rendering
+
+When the project explicitly requests presentation v1, follow the
+[Technical doc block table](../shared/output-presentation.md#technical-doc).
+Run `check presentation -` for `kind: technical-doc` using the selected doc
+type, technical audience, count of level-2 headings and inspected evidence.
+With no v1 preference, use the selected profile and existing project layout.
+Use the doc type's required sections above to identify missing evidence.
+
+- Open with the reader's purpose. For an API reference with at least two
+  evidenced endpoints, place the method, path, permission and purpose table
+  immediately after the opening. Group the supporting detail by endpoint.
+  Show request and response examples from inspected DTOs, schemas or sample
+  payloads, using placeholders for credentials. Under each relevant endpoint
+  show its own error table with the observed code and triggering condition.
+- Open an architecture note with its one-sentence decision directly under the
+  title. For an architecture note or integration guide with three or more
+  evidenced components in the flow, show the interactions in a Mermaid
+  sequence diagram or flowchart. When diagrams are off, show the same actors
+  and interactions as numbered steps. Mark each unproven statement inline
+  with **Inference** and its basis. Fill the technical component table above
+  from inspected imports and source paths when selected.
+- For required sections that lack evidence, collect their names once in a
+  **Not verified from code** NOTE before the open questions. With callouts
+  off, use a bold-labelled paragraph. Include the open question needed to
+  establish the missing behavior. Keep unverified claims and empty headings
+  out of the endpoint or architecture sections.
+- Put a short table of contents after the opening when `toc` is selected.
+  Count level-2 headings using `thresholds.toc_headings` (default eight);
+  the table of contents appears only above that threshold.
 
 ## Operation Rules
 

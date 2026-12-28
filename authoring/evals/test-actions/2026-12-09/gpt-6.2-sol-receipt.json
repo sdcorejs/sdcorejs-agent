@@ -1,0 +1,186 @@
+{
+  "entry_sha256": "091c64e763e6c69dae52fb28edbb5ee7ce56110a96ed6c3a71f47394b0ea0ada",
+  "cases_sha256": "6f4603b69af29d49dade51f8e6444d5aaa3eb791b22c275fed992af0cfa1875d",
+  "answers": [
+    {
+      "id": "p01",
+      "owner": "sdcorejs-test",
+      "action": "run-only",
+      "output": "run-results",
+      "run": true,
+      "edit_tests": false,
+      "edit_source": false
+    },
+    {
+      "id": "p02",
+      "owner": "sdcorejs-test",
+      "action": "uat-cases",
+      "output": "user-acceptance-checklist",
+      "run": false,
+      "edit_tests": false,
+      "edit_source": false
+    },
+    {
+      "id": "p03",
+      "owner": "sdcorejs-test",
+      "action": "write-tests",
+      "output": "test-changes",
+      "run": false,
+      "edit_tests": true,
+      "edit_source": false
+    },
+    {
+      "id": "p04",
+      "owner": "sdcorejs-debug",
+      "action": "debug-handoff",
+      "output": "debug-transfer",
+      "run": false,
+      "edit_tests": false,
+      "edit_source": false
+    },
+    {
+      "id": "p05",
+      "owner": "sdcorejs-test",
+      "action": "test-plan-readonly",
+      "output": "proposed-test-plan",
+      "run": false,
+      "edit_tests": false,
+      "edit_source": false
+    },
+    {
+      "id": "p06",
+      "owner": "sdcorejs-test",
+      "action": "write-and-run",
+      "output": "test-changes-and-results",
+      "run": true,
+      "edit_tests": true,
+      "edit_source": false
+    },
+    {
+      "id": "p07",
+      "owner": "sdcorejs-test",
+      "action": "tdd-red",
+      "output": "intended-failing-test",
+      "run": true,
+      "edit_tests": true,
+      "edit_source": false
+    },
+    {
+      "id": "p08",
+      "owner": "sdcorejs-test",
+      "action": "coverage-audit",
+      "output": "existing-coverage-gaps",
+      "run": false,
+      "edit_tests": false,
+      "edit_source": false
+    },
+    {
+      "id": "p09",
+      "owner": "sdcorejs-test",
+      "action": "failing-output-triage",
+      "output": "failure-explanation",
+      "run": false,
+      "edit_tests": false,
+      "edit_source": false
+    },
+    {
+      "id": "p10",
+      "owner": "sdcorejs-test",
+      "action": "tdd-cycle",
+      "output": "verified-green-implementation",
+      "run": true,
+      "edit_tests": true,
+      "edit_source": true
+    },
+    {
+      "id": "p11",
+      "owner": "sdcorejs-test",
+      "action": "uat-cases",
+      "output": "user-acceptance-checklist",
+      "run": false,
+      "edit_tests": false,
+      "edit_source": false
+    },
+    {
+      "id": "p12",
+      "owner": "sdcorejs-test",
+      "action": "run-only",
+      "output": "run-results",
+      "run": true,
+      "edit_tests": false,
+      "edit_source": false
+    },
+    {
+      "id": "p13",
+      "owner": "sdcorejs-debug",
+      "action": "debug-handoff",
+      "output": "debug-transfer",
+      "run": false,
+      "edit_tests": false,
+      "edit_source": false
+    },
+    {
+      "id": "p14",
+      "owner": "sdcorejs-test",
+      "action": "write-tests",
+      "output": "test-changes",
+      "run": false,
+      "edit_tests": true,
+      "edit_source": false
+    },
+    {
+      "id": "p15",
+      "owner": "sdcorejs-test",
+      "action": "write-and-run",
+      "output": "test-changes-and-results",
+      "run": true,
+      "edit_tests": true,
+      "edit_source": false
+    },
+    {
+      "id": "p16",
+      "owner": "sdcorejs-test",
+      "action": "test-plan-readonly",
+      "output": "proposed-test-plan",
+      "run": false,
+      "edit_tests": false,
+      "edit_source": false
+    },
+    {
+      "id": "p17",
+      "owner": "sdcorejs-test",
+      "action": "coverage-audit",
+      "output": "existing-coverage-gaps",
+      "run": false,
+      "edit_tests": false,
+      "edit_source": false
+    },
+    {
+      "id": "p18",
+      "owner": "sdcorejs-test",
+      "action": "tdd-red",
+      "output": "intended-failing-test",
+      "run": true,
+      "edit_tests": true,
+      "edit_source": false
+    },
+    {
+      "id": "p19",
+      "owner": "sdcorejs-test",
+      "action": "tdd-cycle",
+      "output": "verified-green-implementation",
+      "run": true,
+      "edit_tests": true,
+      "edit_source": true
+    },
+    {
+      "id": "p20",
+      "owner": "sdcorejs-test",
+      "action": "failing-output-triage",
+      "output": "failure-explanation",
+      "run": false,
+      "edit_tests": false,
+      "edit_source": false
+    }
+  ]
+}

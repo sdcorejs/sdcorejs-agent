@@ -1,4 +1,9 @@
+import { validUiCapabilities, validUiReuseHandoff } from '../shared/ui-reuse-policy.mjs';
 import { isDeepStrictEqual } from 'node:util';
+import { evaluateRiskAssessment } from '../shared/review-risk-contract.mjs';
+import { checkViewCases } from '../adlc/views.mjs';
+import { isCoreUiProfile, isUiFingerprint, isUiText, preservesUiReviewScope, reconcilesUiReuse, projectUiCaptureManifest } from '../shared/ui-self-review.mjs';
+import { evaluateChangeUiSelfReview, evaluateUiHandoffEvidence, mappedTestsSupportCompletion, runCountsSupportPass } from '../shared/validation-map.mjs';
 import {
   validateDispatchContext,
   validateResultIdentity,
@@ -7,10 +12,27 @@ import {
 const PROFILES = new Set(['compact', 'standard', 'detailed']);
 const CAPABILITY_STATUSES = new Set(['supported', 'unsupported', 'unknown']);
 const OPTIONAL_SHARED_RUNTIME_FIELDS = Object.freeze({
+  ui_capabilities: 'object',
+  ui_reuse: 'object',
   cleanup_offer_state: 'object',
   cleanup_signals: 'array',
   cleanup: 'nullable-object',
 });
+function optionalRuntimeFields(contextType) {
+  if (contextType === 'ship_context') return { ...OPTIONAL_SHARED_RUNTIME_FIELDS, behavior_check: 'nullable-object' };
+  if (contextType === 'test_evidence') return { ...OPTIONAL_SHARED_RUNTIME_FIELDS, ui_handoff: 'array', ui_self_review: 'array' };
+  if (contextType === 'execution_context' || contextType === 'test_context') return { ...OPTIONAL_SHARED_RUNTIME_FIELDS, ui_self_review: 'object', ui_captures: 'array' };
+  if (contextType === 'review_context') return {
+    ...OPTIONAL_SHARED_RUNTIME_FIELDS, review_baseline_version: 'number', reviewed_complete: 'boolean',
+    owner_repository_id: 'string', current_revision_map: 'object', current_diff_hash: 'string',
+    risk_assessment: 'object', reported_findings: 'array',
+  };
+  if (contextType === 'simplify_context') return {
+    ...OPTIONAL_SHARED_RUNTIME_FIELDS, source_revision: 'string', final_diff_scope_hash: 'string',
+    behavior_evidence: 'nullable-object',
+  };
+  return OPTIONAL_SHARED_RUNTIME_FIELDS;
+}
 
 const CONTEXT_INPUT_ALIASES = deepFreeze({
   requirement_context: {
@@ -467,6 +489,7 @@ const COMMON_PROJECTION_FIELDS = [
   'evidence',
   'risks',
   'skipped_checks',
+  'memory_notice',
   'next_action',
   'next_decision',
 ];
@@ -1214,23 +1237,70 @@ export function shouldEmitProgress({
   };
 }
 
-export function validateRequiredHandoffFields({ contextType, consumer, context } = {}) {
+const GOVERNED_TEST_FIELDS = ['decision_coverage', 'goal_backward_review', 'architecture_gate', 'architecture_context', 'validation_map'];
+
+export function isLocalUnitWithoutPlan(context) {
+  if (!isPlainObject(context) || context.schema_version !== 2 || context.source !== 'sdcorejs-test') return false;
+  const { change, classification, scope, runner, environment, auth, data, execution } = context;
+  if (![change, classification, scope, runner, environment, auth, data, execution].every(isPlainObject)) return false;
+  if (change.source_plan !== null || change.source_spec !== null || !isNonEmptyString(change.associated_HEAD_or_diff)) return false;
+  if (classification.repository_kind !== 'single-app' || !['run-only', 'failing-output-triage'].includes(classification.test_action)) return false;
+
+  // Both locations occur in v2 producers. Every observed classification must agree.
+  const levels = [classification.test_levels, scope.test_levels].filter(value => value !== undefined);
+  if (!levels.length || levels.some(list => !Array.isArray(list) || list.length !== 1 || list[0] !== 'unit')) return false;
+  if (environment.class !== 'local' || (classification.environment_class !== undefined && classification.environment_class !== 'local')) return false;
+  if (!isNonEmptyString(scope.owner) || !isNonEmptyString(execution.working_directory)) return false;
+  const atMostOne = list => Array.isArray(list) && list.length <= 1 && list.every(isNonEmptyString);
+  if ([scope.target_projects, scope.target_modules, scope.workspaces].some(list => list !== undefined && !atMostOne(list))) return false;
+  if (scope.owner_repository_id && scope.execution_host_repository_id && scope.owner_repository_id !== scope.execution_host_repository_id) return false;
+  if (auth.required !== false || data.strategy !== 'read-only' || (data.cleanup_required !== undefined && data.cleanup_required !== false)) return false;
+  const empty = value => Array.isArray(value) && value.length === 0;
+  if (!empty(execution.write_paths_planned)) return false;
+  if ([environment.external_effects, environment.required_services, data.records_owned_by_run, auth.persona_ids, auth.storage_states,
+    runner.assumptions].some(value => value !== undefined && !empty(value))) return false;
+
+  if (classification.test_action === 'run-only') {
+    if (!Array.isArray(scope.target_paths) || scope.target_paths.length !== 1 || !isNonEmptyString(scope.target_paths[0])) return false;
+    if (!isNonEmptyString(runner.runner_name) || runner.runner_name === 'unknown' || !Array.isArray(runner.command_sources) ||
+        !runner.command_sources.some(isNonEmptyString)) return false;
+    if (![execution.commands_planned, execution.commands_run].some(commands => Array.isArray(commands) && commands.some(isNonEmptyString))) return false;
+  } else if (!empty(execution.commands_planned) || !empty(execution.commands_run) ||
+      (scope.target_paths !== undefined && !atMostOne(scope.target_paths))) return false;
+  if (GOVERNED_TEST_FIELDS.some(field => Object.hasOwn(context, field))) return false;
+  const governance = ['plan_expected', 'spec_expected', 'approved_plan_ref', 'approved_plan_path', 'approved_plan_hash',
+    'approved_spec_ref', 'approved_spec_path', 'approved_spec_hash', 'plan_context', 'spec_context'];
+  if (governance.some(field => context[field] || change[field])) return false;
+  if (['requirement_refs', 'acceptance_criteria', 'traceability_ids', 'risk_dimensions', 'routes_or_endpoints']
+    .some(field => scope[field] !== undefined && !empty(scope[field]))) return false;
+  return Array.isArray(context.coverage_matrix) && context.coverage_matrix.length === 0;
+}
+
+function requiredHandoffFields(contextType, consumer, context) {
   const fields = CONSUMER_REQUIRED_FIELDS[contextType]?.[consumer];
+  if (!fields || contextType !== 'test_context' || !isLocalUnitWithoutPlan(context)) return fields;
+  // Keep the evidence that chose this path so the recipient can validate it independently.
+  return [...new Set([...fields.filter(field => !GOVERNED_TEST_FIELDS.includes(field)), 'source', 'change', 'data', 'coverage_matrix'])];
+}
+
+export function validateRequiredHandoffFields({ contextType, consumer, context, currentHeadOrDiff } = {}) {
+  const fields = requiredHandoffFields(contextType, consumer, context);
   if (!fields) return [`no consumer field contract for ${contextType ?? '<unknown>'} -> ${consumer ?? '<unknown>'}`];
   if (!isPlainObject(context)) return [`${contextType} must be an object`];
 
   const compatibility = normalizeCompatibilityInput(contextType, context);
   const normalizedContext = compatibility.context;
   const errors = [...compatibility.errors];
-  // Shared cleanup state is conditional and remains runtime-only. Omitting it
-  // does not change an existing producer contract; a present malformed value
-  // must not be silently dropped or reset while crossing a workflow boundary.
-  for (const [field, kind] of Object.entries(OPTIONAL_SHARED_RUNTIME_FIELDS)) {
+  // Conditional evidence must survive transfer when present. Existing
+  // producers can continue to omit optional fields.
+  for (const [field, kind] of Object.entries(optionalRuntimeFields(contextType))) {
     if (!Object.hasOwn(normalizedContext, field)) continue;
     const value = normalizedContext[field];
-    const valid = kind === 'array' ? Array.isArray(value)
+    const valid = kind === 'string' ? isNonEmptyString(value)
+      : kind === 'array' ? Array.isArray(value)
       : kind === 'nullable-object' ? value === null || isPlainObject(value)
-        : isPlainObject(value);
+      : kind === 'object' ? isPlainObject(value)
+      : !validateFieldKind(kind, value);
     if (!valid) errors.push(`${contextType} invalid optional runtime field: ${field} must be ${kind}`);
   }
   for (const field of fields) {
@@ -1247,22 +1317,158 @@ export function validateRequiredHandoffFields({ contextType, consumer, context }
       errors.push(`${contextType} invalid required field for ${consumer}: ${field} ${valueError}`);
     }
   }
+  if (contextType === 'review_context' && (normalizedContext.reported_findings === undefined || Array.isArray(normalizedContext.reported_findings))) {
+    errors.push(...evaluateRiskAssessment(normalizedContext).errors);
+    if (normalizedContext.risk_assessment && currentHeadOrDiff &&
+      ![normalizedContext.current_diff_hash, normalizedContext.current_revision_map?.[normalizedContext.owner_repository_id]].includes(currentHeadOrDiff)) {
+      errors.push('review_context risk assessment is stale for the current HEAD or diff');
+    }
+  }
+  if (contextType === 'test_evidence' && normalizedContext.status?.result === 'pass' &&
+    currentHeadOrDiff != null && normalizedContext.associated_HEAD_or_diff !== currentHeadOrDiff) {
+    errors.push('test_evidence pass is stale for the current HEAD or diff');
+  }
+  if (contextType === 'test_context' && isLocalUnitWithoutPlan(normalizedContext) && currentHeadOrDiff &&
+    normalizedContext.change.associated_HEAD_or_diff !== currentHeadOrDiff) {
+    errors.push('test_context is stale for the current HEAD or diff');
+  }
+  if (Object.hasOwn(normalizedContext, 'ui_capabilities') && !validUiCapabilities(normalizedContext.ui_capabilities)) {
+    errors.push(contextType + ' requires a bounded UI capability projection');
+  }
+  if (Object.hasOwn(normalizedContext, 'ui_reuse') &&
+      !validUiReuseHandoff(normalizedContext.ui_capabilities, normalizedContext.ui_reuse)) {
+    errors.push(contextType + ' requires current UI decisions for the selected capabilities');
+  }
   errors.push(...validateContextSemantics(contextType, consumer, normalizedContext));
   return errors;
 }
 
-export function buildPortableHandoff({
+// The issuer owns the current checkout and comparison records. A caller's requested status grants no proof.
+export function evaluateImplementationCompletion({ requestedStatus, validation_map = [], test_evidence, current,
+  changedPaths = current?.changed_paths, ...claims } = {}) {
+  const incomplete = (code, path, message) => ({ schema_version: 1, status: 'partial', ui_status: 'UNVERIFIED',
+    blockers: [{ code, path, message }], evidence_refs: [] });
+  const validChanges = paths => Array.isArray(paths) && paths.every(c => isUiText(typeof c === 'string' ? c : c?.path));
+  const validMap = rows => Array.isArray(rows) && rows.every(isPlainObject);
+  if (!['complete', 'partial'].includes(requestedStatus) || !isPlainObject(current) ||
+      !validChanges(changedPaths) || !changedPaths.length ||
+      (current.changed_paths !== undefined && !validChanges(current.changed_paths)) ||
+      !validMap(validation_map) || (current.validation_map !== undefined && !validMap(current.validation_map)) ||
+      (test_evidence !== undefined && !isPlainObject(test_evidence))) {
+    return incomplete('COMPLETION_INPUT_REQUIRED', 'completion', 'Supply the requested status, current checkout and actual changed paths.');
+  }
+  const diffMatches = isUiFingerprint(current.fingerprint) && current.associated_HEAD_or_diff === current.fingerprint;
+  const cleanMatches = current.dirty === false && /^[a-f0-9]{40}$/u.test(current.revision ?? '') &&
+    current.associated_HEAD_or_diff === current.revision;
+  if ((!diffMatches && !cleanMatches) || (current.dirty !== undefined && typeof current.dirty !== 'boolean') ||
+      (current.revision !== undefined && !/^[a-f0-9]{40}$/u.test(current.revision)) ||
+      (current.fingerprint !== undefined && !isUiFingerprint(current.fingerprint)) ||
+      (current.ui_handoff_sources !== undefined && !isPlainObject(current.ui_handoff_sources))) {
+    return incomplete('COMPLETION_SOURCE_UNVERIFIED', 'current.associated_HEAD_or_diff',
+      'Identify the current clean revision or the exact working diff.');
+  }
+  for (const name of ['ui_self_review', 'ui_handoff']) {
+    const records = test_evidence?.[name];
+    if (test_evidence?.redactions_applied === false ||
+        (records !== undefined && (!Array.isArray(records) || records.some(r => r?.redactions_applied !== true)))) {
+      return incomplete('COMPLETION_REDACTION_REQUIRED', 'test_evidence.' + name, 'Use redacted review records and references.');
+    }
+  }
+  const actualChanges = changedPaths === current.changed_paths ? changedPaths : [...changedPaths, ...(current.changed_paths ?? [])];
+  const approved = current.validation_map ?? validation_map;
+  const review = evaluateChangeUiSelfReview({ validation_map: approved, test_evidence, current, changedPaths: actualChanges,
+    requireImpactClassification: true });
+  const blockers = review.blockers.map(b => ['UI_REVIEW_SOURCE_FINDING', 'UI_REVIEW_SOURCE_UNVERIFIED'].includes(b.code)
+    ? { ...b, message: 'The source review has an unresolved finding or lacks current evidence.' } : b);
+  const samples = [...review.samples, ...review.source_checks];
+  const handoffs = approved.filter(row => Object.hasOwn(row, 'ui_handoff')).map(row => row.ui_handoff);
+  if (current.validation_map !== undefined && validation_map.length && !isDeepStrictEqual(validation_map, approved)) {
+    blockers.push({ code: 'COMPLETION_DECLARATION_MISMATCH', path: 'validation_map',
+      message: 'The comparison criteria disagree with the independently resolved approved validation map.' });
+  }
+  for (const handoff of handoffs) {
+    const comparison = evaluateUiHandoffEvidence({ handoff, comparisons: test_evidence?.ui_handoff, current, requireCaptureManifest: true });
+    blockers.push(...comparison.blockers);
+    samples.push(...comparison.samples);
+  }
+  const failed = samples.some(sample => sample.result === 'FAIL');
+  const ui_status = failed ? 'FAIL' : blockers.length ? 'UNVERIFIED'
+    : handoffs.length ? 'PASS' : review.status;
+  const functional = test_evidence?.status;
+  if (test_evidence?.blockers?.length || functional?.blockers?.length ||
+      ['fail', 'blocked'].includes(functional?.result)) {
+    blockers.push({ code: 'COMPLETION_TEST_BLOCKED', path: 'test_evidence.status',
+      message: 'Required functional verification has an unresolved failure or blocker.' });
+  } else if ((functional !== undefined && functional?.result !== 'not-applicable' &&
+      (functional?.result !== 'pass' || test_evidence.associated_HEAD_or_diff !== current.associated_HEAD_or_diff ||
+      !Array.isArray(test_evidence.runs) || validateTestEvidenceSemantics('implementation completion', test_evidence).length)) ||
+      !mappedTestsSupportCompletion(approved, test_evidence, current)) {
+    blockers.push({ code: 'COMPLETION_TEST_UNVERIFIED', path: 'test_evidence.status',
+      message: 'Required functional verification lacks a current passing run.' });
+  }
+  // Only the final checkout observer can supply a selective-visibility comparison.
+  const misplaced = ['visibility_required', 'expected_views', 'observed_views', 'views_match']
+    .some(key => Object.hasOwn(claims, key) || Object.hasOwn(test_evidence ?? {}, key));
+  const views_match = misplaced ? false : checkViewCases(current, current.observed_views, approved);
+  if (views_match === false) blockers.push({ code: 'BEHAVIOR_VIEWS', path: 'current.observed_views',
+    message: 'Verify each required view from the final checkout against the independently pinned expectations.' });
+  return { schema_version: 1, status: blockers.length ? 'partial' : requestedStatus, ui_status, blockers,
+    ...(views_match === undefined ? {} : { views_match }),
+    evidence_refs: [...new Set(samples.map(sample => sample.evidence_ref).filter(isUiText))] };
+}
+
+function executionCompletion(contextType, context, completion, envelopeSource, ...statuses) {
+  if (contextType !== 'execution_context' || (completion === undefined && !statuses.includes('complete'))) return null;
+  const input = isPlainObject(completion) ? completion : {};
+  const changedPaths = input.changedPaths ?? input.current?.changed_paths;
+  const preflight = context?.working_tree_preflight?.current_HEAD;
+  if (input.current && ((envelopeSource != null && envelopeSource !== input.current.associated_HEAD_or_diff) ||
+      (/^[a-f0-9]{40}$/u.test(preflight ?? '') && input.current.revision && preflight !== input.current.revision))) {
+    return { schema_version: 1, status: 'partial', ui_status: 'UNVERIFIED', evidence_refs: [],
+      blockers: [{ code: 'COMPLETION_SOURCE_UNVERIFIED', path: 'completion.current',
+        message: 'Reconcile the handoff source and preflight revision with the verified final checkout.' }] };
+  }
+  const approved = context?.validation_map;
+  const inventory = context?.ui_self_review;
+  const current = isPlainObject(input.current) ? { ...input.current,
+    stack_profile: isCoreUiProfile(context?.stack_profile) ? context.stack_profile : input.current.stack_profile ?? context?.stack_profile }
+    : input.current;
+  const receipt = evaluateImplementationCompletion({
+    ...input,
+    requestedStatus: statuses.includes('partial') ? 'partial' : input.requestedStatus ?? 'complete',
+    current, test_evidence: input.test_evidence, validation_map: approved,
+    // Known execution paths can add scope but cannot replace the issuer's inspection of the final checkout.
+    changedPaths: Array.isArray(changedPaths) && changedPaths.length
+      ? [...changedPaths, ...(Array.isArray(context?.files_changed) ? context.files_changed : [])] : changedPaths,
+  });
+  if (!reconcilesUiReuse(context, current, input.test_evidence?.ui_self_review) ||
+      !preservesUiReviewScope(inventory, current?.ui_self_review)) {
+    receipt.status = 'partial';
+    if (receipt.ui_status !== 'FAIL') receipt.ui_status = 'UNVERIFIED';
+    receipt.blockers.push({ code: 'UI_REVIEW_SCOPE_REQUIRED', path: 'current.ui_self_review',
+      message: 'Reconcile the executor’s declared UI targets, checkpoints, fixtures and source checks with the final checkout.' });
+  }
+  return receipt;
+}
+
+export function buildPortableHandoff(input = {}) {
+  const checked = executionCompletion(input.contextType, input.context, input.completion, input.currentHeadOrDiff, input.stateDelta?.status);
+  return buildCheckedPortableHandoff(input, checked);
+}
+
+function buildCheckedPortableHandoff({
   contextType,
   context,
   consumer,
   nextAction,
   currentHeadOrDiff = null,
+  completion,
   artifactRefs = [],
   evidenceRefs = [],
   stateDelta = {},
   redactionApplied,
-} = {}) {
-  const errors = validateRequiredHandoffFields({ contextType, consumer, context });
+}, checked) {
+  const errors = validateRequiredHandoffFields({ contextType, consumer, context, currentHeadOrDiff });
   if (errors.length > 0) {
     const error = new Error(`portable handoff blocked: ${errors.join('; ')}`);
     error.code = 'ERR_INCOMPLETE_PORTABLE_HANDOFF';
@@ -1272,7 +1478,9 @@ export function buildPortableHandoff({
   const normalizedContext = normalizeCompatibilityInput(contextType, context).context;
 
   const resolvedNextAction = nextAction ?? consumer;
-  const resolvedFreshness = currentHeadOrDiff ?? inferFreshness(normalizedContext);
+  const terminalSource = checked ? completion?.current?.associated_HEAD_or_diff : null;
+  const resolvedFreshness = isUiFingerprint(terminalSource) || /^[a-f0-9]{40}$/u.test(terminalSource ?? '')
+    ? terminalSource : currentHeadOrDiff ?? inferFreshness(normalizedContext);
   const resolvedRedaction = redactionApplied ?? inferRedactionStatus(normalizedContext);
   const envelopeErrors = [];
   if (!Array.isArray(artifactRefs)) envelopeErrors.push('artifact_refs must be an array');
@@ -1341,10 +1549,11 @@ export function buildPortableHandoff({
     throw error;
   }
 
-  const requiredFields = CONSUMER_REQUIRED_FIELDS[contextType][consumer];
-  const sharedFields = Object.keys(OPTIONAL_SHARED_RUNTIME_FIELDS)
+  const requiredFields = requiredHandoffFields(contextType, consumer, normalizedContext);
+  const sharedFields = Object.keys(optionalRuntimeFields(contextType))
     .filter((field) => Object.hasOwn(normalizedContext, field));
   const authoritative = pickPaths(normalizedContext, [...new Set([...requiredFields, ...sharedFields])]);
+  if (checked) authoritative.implementation_completion = cloneValue(checked);
   const embeddedAuthoritativePath = findForbiddenEmbeddedArtifact(authoritative);
   if (embeddedAuthoritativePath) {
     const error = new Error(
@@ -1358,12 +1567,13 @@ export function buildPortableHandoff({
     kind: 'portable-handoff',
     context_type: contextType,
     next_consumer: consumer,
-    next_action: resolvedNextAction,
+    next_action: checked?.status === 'partial' ? consumer : resolvedNextAction,
     current_HEAD_or_diff: resolvedFreshness,
     authoritative,
     artifact_refs: cloneArray(artifactRefs),
-    evidence_refs: cloneArray(evidenceRefs),
-    state_delta: cloneValue(stateDelta),
+    evidence_refs: checked ? [...new Set([...(checked.status === 'partial' ? [] : evidenceRefs), ...checked.evidence_refs])]
+      : cloneArray(evidenceRefs),
+    state_delta: checked?.status === 'partial' ? { status: 'partial' } : cloneValue(stateDelta),
     redaction_applied: resolvedRedaction,
   };
 }
@@ -1382,8 +1592,9 @@ export function projectRuntimeContext({
   evidenceRefs,
   stateDelta,
   redactionApplied,
+  completion,
 } = {}) {
-  const errors = validateRequiredHandoffFields({ contextType, consumer, context });
+  const errors = validateRequiredHandoffFields({ contextType, consumer, context, currentHeadOrDiff });
   if (errors.length > 0) {
     const error = new Error(`runtime context projection blocked: ${errors.join('; ')}`);
     error.code = 'ERR_INCOMPLETE_RUNTIME_CONTEXT';
@@ -1394,20 +1605,26 @@ export function projectRuntimeContext({
 
   const resolvedStatus = CAPABILITY_STATUSES.has(capabilityStatus) ? capabilityStatus : 'unknown';
   assertNoEmbeddedArtifactBody(projection, 'user projection');
-  const userProjection = elideEmptySections(cloneValue(projection));
+  const checked = executionCompletion(contextType, normalizedContext, completion, currentHeadOrDiff, projection?.status, stateDelta?.status);
+  if (checked) normalizedContext.implementation_completion = cloneValue(checked);
+  const partial = checked?.status === 'partial';
+  const userProjection = elideEmptySections(partial
+    ? { status: 'partial', blockers: checked.blockers.map(b => b.message), evidence: checked.evidence_refs }
+    : cloneValue(projection));
   const portableHandoff = resolvedStatus === 'supported'
     ? null
-    : buildPortableHandoff({
+    : buildCheckedPortableHandoff({
         contextType,
         context: normalizedContext,
         consumer,
         nextAction,
         currentHeadOrDiff,
+        completion,
         artifactRefs,
         evidenceRefs,
         stateDelta,
         redactionApplied,
-      });
+      }, checked);
 
   return {
     handoff_mode: resolvedStatus === 'supported'
@@ -1419,7 +1636,7 @@ export function projectRuntimeContext({
     authoritative_context: cloneValue(normalizedContext),
     user_projection: userProjection,
     portable_handoff: portableHandoff,
-    full_context: fullContextRequested ? cloneValue(normalizedContext) : null,
+    full_context: fullContextRequested && !partial ? cloneValue(normalizedContext) : null,
   };
 }
 
@@ -1487,9 +1704,13 @@ export function renderUserProjection(projection = {}, {
     appendSection(lines, 'Approval scope', value.approval_scope);
     appendSection(lines, 'Acceptance criteria', value.acceptance_criteria);
     appendSection(lines, 'Non-goals', value.non_goals);
-    appendNumberedSection(lines, 'Options', value.options);
   }
 
+  if (value.memory_notice !== undefined) {
+    if (typeof value.memory_notice !== 'string') throw new TypeError('expected a rendered memory notice');
+    lines.push(value.memory_notice);
+  }
+  if (normalizedProfile === 'detailed') appendNumberedSection(lines, 'Options', value.options);
   if (value.next_action !== undefined) lines.push(`Next action: ${formatScalar(value.next_action)}`);
   if (value.next_decision !== undefined) lines.push(`Required decision: ${formatScalar(value.next_decision)}`);
 
@@ -1631,6 +1852,7 @@ function appendNumberedSection(lines, heading, value) {
 function renderedProjectionSegment(rendered, field) {
   const text = String(rendered ?? '');
   const blocks = text.split(/\r?\n\s*\r?\n/).map((block) => block.trim()).filter(Boolean);
+  if (field === 'memory_notice') return text.split(/\n\n(?:Options\n|Next action: |Required decision: |Full context\n)/u)[0];
   if (field === 'outcome') return blocks[0] ?? null;
   if (field === 'status') return blocks.find((block) => block.startsWith('Status: ')) ?? null;
   if (field === 'next_action') {
@@ -1715,6 +1937,11 @@ function normalizeCompatibilityInput(contextType, context) {
   if (!isPlainObject(context)) return { context, errors: [] };
   const normalized = cloneValue(context);
   const errors = [];
+  if (contextType === 'execution_context') delete normalized.implementation_completion;
+  if ((contextType === 'test_context' || contextType === 'execution_context') && Object.hasOwn(normalized, 'ui_captures')) {
+    normalized.ui_captures = projectUiCaptureManifest(normalized.ui_captures);
+    if (!normalized.ui_captures) errors.push(`${contextType} ui_captures requires redacted capture metadata`);
+  }
   for (const [legacyField, canonicalField] of Object.entries(
     CONTEXT_INPUT_ALIASES[contextType] ?? {},
   )) {
@@ -1841,6 +2068,9 @@ function validateContextSemantics(contextType, consumer, context) {
 
 function validateTestEvidenceSemantics(consumer, context) {
   const errors = [];
+  if (Array.isArray(context.ui_self_review) && context.ui_self_review.some(sample => sample?.redactions_applied !== true)) {
+    errors.push(contextSemanticError('test_evidence', consumer, 'ui_self_review', 'requires redacted observations'));
+  }
   const pass = context.status?.result === 'pass';
 
   if (pass && context.schema_version !== 2) {
@@ -1859,6 +2089,7 @@ function validateTestEvidenceSemantics(consumer, context) {
     if (pass && context.runs.length === 0) {
       errors.push(`test_evidence pass requires at least one run for ${consumer}`);
     }
+    const runIds = new Set();
     context.runs.forEach((run, index) => {
       const prefix = `runs[${index}]`;
       if (!isPlainObject(run)) {
@@ -1907,6 +2138,20 @@ function validateTestEvidenceSemantics(consumer, context) {
           'must be a boolean'
         ));
       }
+      if (pass) {
+        if (runIds.has(run.run_id)) {
+          errors.push(contextSemanticError('test_evidence', consumer, prefix + '.run_id', 'must be unique'));
+        }
+        runIds.add(run.run_id);
+        if (Object.hasOwn(run, 'associated_HEAD_or_diff') &&
+          run.associated_HEAD_or_diff !== context.associated_HEAD_or_diff) {
+          errors.push(contextSemanticError('test_evidence', consumer, prefix + '.associated_HEAD_or_diff',
+            'must match the evidence revision'));
+        }
+        if (!runCountsSupportPass(run, { compact: true })) {
+          errors.push(contextSemanticError('test_evidence', consumer, prefix, 'run totals contradict a pass'));
+        }
+      }
       if (pass && run.exit_code !== 0) {
         errors.push(contextSemanticError(
           'test_evidence',
@@ -1932,6 +2177,25 @@ function validateTestEvidenceSemantics(consumer, context) {
         ));
       }
     });
+    if (pass && Array.isArray(context.cases)) {
+      const caseIds = new Set();
+      context.cases.forEach((item, index) => {
+        const prefix = `cases[${index}]`;
+        if (item?.result === 'fail' || item?.result === 'blocked') {
+          errors.push(contextSemanticError('test_evidence', consumer, prefix + '.result', 'contradicts a pass'));
+        }
+        if (isNonEmptyString(item?.case_id)) {
+          if (caseIds.has(item.case_id)) {
+            errors.push(contextSemanticError('test_evidence', consumer, prefix + '.case_id', 'must be unique'));
+          }
+          caseIds.add(item.case_id);
+        }
+        if (item?.result === 'pass' && !runIds.has(item.evidence_run_id)) {
+          errors.push(contextSemanticError('test_evidence', consumer, prefix + '.evidence_run_id',
+            'must identify a supplied run'));
+        }
+      });
+    }
   }
 
   if (Object.hasOwn(context, 'data_lifecycle') && isPlainObject(context.data_lifecycle)) {
@@ -2460,9 +2724,11 @@ function hasLineBreak(value) {
 function inferFreshness(context) {
   for (const path of [
     'current_HEAD_or_diff',
+    'current_diff_hash',
     'associated_HEAD_or_diff',
     'change.associated_HEAD_or_diff',
     'working_tree_preflight.current_HEAD',
+    'final_diff_scope_hash',
     'baseline.diff_scope_hash',
     'baseline.HEAD',
     'current_HEAD',

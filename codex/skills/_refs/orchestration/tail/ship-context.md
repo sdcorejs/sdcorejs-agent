@@ -53,6 +53,15 @@ ship_context:
   convergence_receipt: # verified approved release-evidence artifact whose body is the exact result
     metadata: { contract_id: convergence-result:v1, change_ref: <id>, convergence_mode: <mode>, approval_hash: sha256:v1:<hash> }
     body: <canonical compact result>
+  behavior_check: # exact `_refs/adlc/workflow.mjs check` output for a governed feature; null otherwise
+    ready: true | false
+    behavior_coverage: true | false
+    evidence_result:
+    case_ids: []
+    input_hash: sha256:v1:<hash>
+    revision: <HEAD when checked>
+    associated_HEAD_or_diff: <workflow.mjs identity value>
+    blockers: []
   decision_coverage:
     schema_version: 1
     revision: <integer>
@@ -185,6 +194,9 @@ ship_context:
   stale, or inconsistent with the approved spec and plan lineage.
 - Block Git handoff when validation-map projection/evidence evaluation is
   missing, stale, drifted, failed, deferred, or awaiting acknowledgement.
+- Block Git handoff for a governed feature unless `behavior_check` is ready,
+  was produced in the target Git root for the current checkout, and covers
+  every required validation case.
 - Block Git handoff unless `evaluateConvergenceHandoff` accepts a `CONVERGED`,
   fresh result for current source/module/pin/thread identity.
 - Include only commands that actually ran; never report a skipped command as

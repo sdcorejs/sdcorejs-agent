@@ -71,4 +71,4 @@ Kết quả đáng nhận gồm: đường dẫn đã thay đổi, artifacts, co
 - Không có design handoff cho production UI: chuyển Design trước implementation.
 - Tests không chạy vì environment: ghi NOT RUN và blocker, giữ evidence đã có.
 
-Nguồn quy trình: [Worked Example](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/docs/WORKED_EXAMPLE.md), [Angular canonical skill](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/skills/tracks/angular/sdcorejs-angular.md), [Design canonical skill](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/skills/tracks/design/sdcorejs-design.md).
+Nguồn quy trình: [Worked Example](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/docs/WORKED_EXAMPLE.md), [Angular canonical skill](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/skills/tracks/angular/sdcorejs-angular.md), [Design canonical skill](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/skills/tracks/design/sdcorejs-design.md).

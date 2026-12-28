@@ -1,0 +1,25 @@
+:root {
+  --control-bg: #fff;
+  --control-border: #8997a4;
+  --control-muted: #536374;
+  --control-hover-bg: #edf2f6;
+  --control-active-bg: #dce6ef;
+  --control-focus: #275bc1;
+  --control-ring: 2px solid var(--control-focus);
+  --control-ring-offset: 2px;
+  --control-disabled: #77828d;
+}
+.toolbar { display: flex; align-items: center; gap: 8px; }
+.toolbar-action {
+  border: 1px solid var(--control-border);
+  border-radius: 6px;
+  background: var(--control-bg);
+  color: var(--control-muted);
+  padding: 6px 10px;
+  white-space: nowrap;
+}
+.toolbar-action:hover { background: var(--control-hover-bg); }
+.toolbar-action:active { background: var(--control-active-bg); }
+.toolbar-action:focus-visible { outline: var(--control-ring); outline-offset: var(--control-ring-offset); }
+.toolbar-action:disabled { color: var(--control-disabled); background: var(--control-bg); }
+ul { padding-inline-start: 20px; }

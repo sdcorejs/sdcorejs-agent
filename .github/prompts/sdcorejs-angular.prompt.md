@@ -13,22 +13,22 @@ Mandatory sequence:
 1. Resolve missing module/entity context.
 2. If module is missing, ask which module to use.
 3. If module does not exist, create module first.
-4. Generate entity CRUD.
+4. Generate the approved entity operations.
 5. Refine form behavior.
 6. Add workflow actions if requested.
 
 Mandatory rules:
-- Prefer side-drawer when the form is around 5-6 common fields.
+- Choose embedded or routed pages from the user journey, deep links, permissions and existing host conventions.
 - Use full page for complex workflows (approval, multi-sections, child tables, heavy attachments).
 - If page has many fields/sections, combine sd-section groups with sd-anchor for fast scroll.
-- Keep actions state-based and permission-based.
+- Follow the routes and service guides for guarded ID reads, registered error destinations and one confirmed save notification. Keep actions state-based and permission-based.
 - Keep save and submit actions sharing one validation gate.
 - Keep approve and reject independent from field validation when operating on existing records.
 - Do not modify global CSS/SCSS unless user explicitly requests.
 - Prefer Core UI components first; if custom UI is required, warn explicitly.
-- If API contract is unclear, generate localStorage mock CRUD first.
+- Inspect existing service contracts. Model mock CRUD and seed data only within their separately approved scope.
 - For portal initialization, use only the current local Angular write-code refs and templates under _refs/angular.
-- Ensure generated starter includes src/libs/sample scaffold with seeded employee and product entities.
+- Start with the portal shell. Include sample entities only when requested and seed only approved rows.
 - For portal init, pin @sdcorejs/angular as an npm version string from local baseline guidance (never file:*.tgz).
 - For portal init, starter can include src/app/pages/home and should support LayoutConfiguration.homeUrl for custom home navigation.
 - Do not read starter template content from sibling workspace folders.

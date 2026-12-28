@@ -1,0 +1,21 @@
+{
+  "id": "clean-web-ecommerce",
+  "class": "clean",
+  "profile": "web",
+  "input": {
+    "kind": "design-json",
+    "path": "design.json"
+  },
+  "viewports": [
+    "desktop",
+    "tablet",
+    "mobile"
+  ],
+  "states": [
+    "data",
+    "loading",
+    "empty",
+    "error"
+  ],
+  "labels": []
+}

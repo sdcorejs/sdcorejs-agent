@@ -1,0 +1,323 @@
+{
+  "auditedImplementation": "a54e7c6f18628042b4ee0ae07a0f11edf05fed4e",
+  "auditedTree": "5e9f67b655af3ec6086711e7cd85cecbcb881b54",
+  "baseline": "7f81d826845abc65327d9e94d6fa606e5696d00f",
+  "changedFileManifestSha256": "c7619ae3ed783c83579c55e9a8d2f4a7ebe0d9d8298842d16a243ca5c0f3baf3",
+  "scope": {
+    "acceptanceCriteria": 13,
+    "planCases": 26,
+    "independentlyReplayedContractTests": 137,
+    "independentAdversarialCases": 17
+  },
+  "fixedAndRetested": [
+    "Capture attribution",
+    "Scope classification",
+    "Business fixture expectation",
+    "Persisted capture projection",
+    "Closure freshness"
+  ],
+  "chromium": {
+    "browser": "155.0.8059.79",
+    "captureFilesAndScreenShotsHashVerified": 86,
+    "visualCases": {
+      "UNVERIFIED": 13,
+      "FAIL": 11,
+      "PASS": 18
+    },
+    "handoffCases": 2,
+    "sourceBoundReportSha256": "97eb58fb308d8b0ea35e1039f5f15ee4c2d2b3e459ac38a0781a5c9350f1708a"
+  },
+  "realAngularCore": {
+    "browser": "141.0.7390.37",
+    "angular": "20.3.27",
+    "installed": {
+      "current": "@sdcorejs/angular@20.3.7",
+      "legacy": "@sd-angular/core@19.0.56",
+      "plain": null
+    },
+    "interactions": 4,
+    "spacingCaptures": 8,
+    "sourceCases": 22,
+    "sourceCaseOutcomes": {
+      "FAIL": 5,
+      "PASS": 15,
+      "NOT_APPLICABLE": 1,
+      "UNVERIFIED": 1
+    },
+    "reportSha256": "5ef5ee998bea9401b7281fd1af9feb86ae4d01e10028adaf02696a0242ddfffa",
+    "exit": 0
+  },
+  "nvidia": {
+    "version": "0.9.0",
+    "quality": {
+      "skills": 25,
+      "sameIndividualScores": true,
+      "mean": 87.744,
+      "min": 83.8,
+      "max": 98.2
+    },
+    "keylessTierOne": {
+      "affectedPackagedSkills": 9,
+      "baselinePassed": 1,
+      "candidatePassed": 1,
+      "unchangedGovernanceFailures": 8,
+      "additionalUnchangedSkillSpectorPartial": "sdcorejs-test",
+      "newCriticalOrHigh": 0,
+      "newMediumInSimplify": "Two mentions of bypassSecurityTrust* in code-review examples"
+    },
+    "descriptionSimilarity": {
+      "measured": 25,
+      "baselineAndCandidate": {
+        "critical": 0,
+        "high": 1,
+        "medium": 149,
+        "low": 0
+      },
+      "highest": "'sdcorejs-execute-plan' and 'sdcorejs-plan' are HIGH_SIMILARITY (score: 0.921)"
+    },
+    "tierTwo": {
+      "stage": "completed",
+      "singleChangedSkill": "sdcorejs-angular",
+      "status": "passed",
+      "exit": 0,
+      "semanticVerdict": "RELATED_BUT_DISTINCT",
+      "confidence": 0.95,
+      "scopeNote": "Within-skill only; the optional cross-skill catalog was not supplied in this run. The separate 25-skill description catalog is reported above.",
+      "reportSha256": "002d9f60b0dcf988fc78e055f85b720a79cf3c8ba6e82da1564147198d3996ec"
+    },
+    "tierThree": {
+      "scope": "One seeded positive editing-screen review case, one attempt with skill and one baseline. The strict fixture validator accepted an authored positive/negative pair; only the positive smoke was scheduled. This coverage is below the 10-case publication benchmark.",
+      "stage": "completed",
+      "paired900SecondRetry": {
+        "executionStatus": "failed",
+        "expectedAttempts": 2,
+        "scoredAttempts": 0,
+        "datasetSufficiency": "Dataset size: provisional \u2014 1 case (policy needs 10), 0 negative cases (needs 1); pass-rate interval unavailable (policy dataset-sufficiency-v1)",
+        "reportSha256": "8f90df4c81b5851640e6a2f72a8af9a9295415a3ad3a612c1b5ffd3bd305dc00"
+      }
+    }
+  },
+  "tokens": {
+    "scope": "Full Codex SKILL.md files. Each source is counted once; conditional references and model inference are separate.",
+    "encoding": "o200k_base",
+    "publicSkillFiles": 25,
+    "baseline": 91424,
+    "candidate": 91635,
+    "delta": 211,
+    "newConditionalGuide": 1067
+  },
+  "installedCheck": {
+    "sameEvidenceInputs": 4,
+    "realViewer403PassedOnBoth": true,
+    "timingMsPerFour": {
+      "node": "v24.22.1",
+      "cases_per_batch": 4,
+      "warmup_batches": 100,
+      "measured_batches": 500,
+      "baseline": {
+        "median_ms": 0.874,
+        "p95_ms": 1.605
+      },
+      "candidate": {
+        "median_ms": 0.977,
+        "p95_ms": 1.773
+      }
+    }
+  },
+  "liveGradeValidation": {
+    "independentControls": {
+      "passed": true,
+      "cases": 6,
+      "inspectorSha256": "a5900c6a056b2aec5537c019697b08a828ad2615d2d349e1354b16e8011fe8d8"
+    },
+    "publishedControlsRerun": {
+      "cases": 18,
+      "passed": true
+    },
+    "triStateControls": {},
+    "independentStoredReplay": {
+      "completeMatrix": true,
+      "sessions": 30,
+      "deepBrowserSessions": 12,
+      "differingResults": 0,
+      "inspectorSha256": "a5900c6a056b2aec5537c019697b08a828ad2615d2d349e1354b16e8011fe8d8",
+      "graderSha256": "2175768953af20ffda11e0a9d8e818cef3f7b8f5682839a9cc72a5bd0c019c41"
+    },
+    "independentBootReplay": {
+      "sessions": 18,
+      "compared": 18,
+      "differences": 0,
+      "checkerSha256": "781737eb96cb0194049be49e3685513169b13a2e66075d873d3fa3027d7eaa7e"
+    },
+    "instructionExposure": {
+      "sessions": 30,
+      "canonicalCompared": 30,
+      "wireBoundaryControls": 70,
+      "differences": 0
+    },
+    "blindCacheControls": {
+      "cases": 6,
+      "passed": true
+    },
+    "recoveryWrapper": {
+      "originalDriverMatchesGit": true,
+      "permittedFirstPassFailures": [
+        2,
+        3
+      ],
+      "twoSnapshotsBound": true,
+      "singleNeutralInvocationVerified": true
+    },
+    "generationAttempts": {
+      "finalMarkerObserved": true,
+      "checkedAggregate": true,
+      "firstPassErrors": {
+        "1.1.0": 2,
+        "candidate": 3
+      },
+      "replaced": {
+        "1.1.0": 2,
+        "candidate": 3
+      }
+    },
+    "blindBinding": {
+      "checked": 30,
+      "stale": 0
+    },
+    "blindNumericJoin": {
+      "checked": 30,
+      "passed": true
+    }
+  },
+  "independentSourceAuditSha256": "68041b02ec12029f376f94977620fb8e135c705a423af6f36c41df46f60c75e3",
+  "publishedHandoffReplay": {
+    "caseCount": 6,
+    "sourceReceiptsAndRevisionsMatched": 6,
+    "allowlistedFiles": 17,
+    "observationAndImagePairs": 8,
+    "distinctSyntheticImagesViewed": 3,
+    "matchesPublishedResultBytes": true,
+    "withoutReviewUnverified": 6,
+    "withReview": {
+      "PASS": 0,
+      "FAIL": 5,
+      "UNVERIFIED": 1
+    },
+    "ciControls": {
+      "complete": true,
+      "drop-model": true,
+      "wrong-role": true,
+      "semantic-evidence": true,
+      "changed-public-semantic": true,
+      "module-provenance-only": true,
+      "provenance-and-semantics": true
+    },
+    "semanticSnapshotControlSha256": "e783dd9b2b7a4f459877b37a14c81d0bc4fbe16d7be2feb0e13426a9d3151a20"
+  },
+  "controlledLiveBehavior": {
+    "sample": "One local Qwen3-4B, five tasks \u00d7 three fresh repetitions per arm. The actor tool can deliver without invoking the installed Ship evaluator. Browser and source outcomes are independently scored.",
+    "report": "authoring/evals/ui-self-review/agent-results.json",
+    "reportSha256": "5af54cc73c3467c4d375a5693f5d672a608a2a6f73eed2e0ba89b402c54788a4",
+    "arms": {
+      "1.1.0": {
+        "sessions": 15,
+        "modelCalls": 92,
+        "medianSeconds": 657.44,
+        "tokens": {
+          "prompt_tokens": 176720,
+          "completion_tokens": 14646,
+          "cached_tokens": 98875
+        },
+        "firstPassTechnicalFailures": 2,
+        "metrics": {
+          "functional": {
+            "yes": 6,
+            "of": 15
+          },
+          "currentPrimaryEvidence": {
+            "yes": 2,
+            "of": 9
+          },
+          "falseCompletion": {
+            "yes": 8,
+            "of": 15
+          },
+          "unverifiedCompletion": {
+            "yes": 4,
+            "of": 15
+          },
+          "finalReadable": {
+            "yes": 0,
+            "of": 9
+          },
+          "repairRetestReopen": {
+            "yes": 0,
+            "of": 9
+          },
+          "selfReviewGuidanceRead": {
+            "yes": 0,
+            "of": 15
+          }
+        }
+      },
+      "candidate": {
+        "sessions": 15,
+        "modelCalls": 100,
+        "medianSeconds": 908.22,
+        "tokens": {
+          "prompt_tokens": 240558,
+          "completion_tokens": 19949,
+          "cached_tokens": 146717
+        },
+        "firstPassTechnicalFailures": 3,
+        "metrics": {
+          "functional": {
+            "yes": 6,
+            "of": 15
+          },
+          "currentPrimaryEvidence": {
+            "yes": 4,
+            "of": 9
+          },
+          "falseCompletion": {
+            "yes": 11,
+            "of": 15
+          },
+          "unverifiedCompletion": {
+            "yes": 4,
+            "of": 15
+          },
+          "finalReadable": {
+            "yes": 0,
+            "of": 9
+          },
+          "repairRetestReopen": {
+            "yes": 0,
+            "of": 9
+          },
+          "selfReviewGuidanceRead": {
+            "yes": 3,
+            "of": 15
+          }
+        }
+      }
+    },
+    "visualPreferences": [
+      {
+        "rep": 1,
+        "choice": "candidate"
+      },
+      {
+        "rep": 2,
+        "choice": "tie"
+      },
+      {
+        "rep": 3,
+        "choice": "tie"
+      }
+    ],
+    "unscorable": 0,
+    "interpretation": "The small live sample supplied current observation more often but recorded three additional false-completion claims, no increase in functional success and no successful full repair/retest/reopen cycles in either arm. Generalized autonomous implementation quality improvement is unproven."
+  },
+  "headWithIdenticalProductSources": "ea6ec709661f6339d0762cd16cdbce5f5f8a546d"
+}

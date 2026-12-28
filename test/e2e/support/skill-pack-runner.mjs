@@ -1,6 +1,9 @@
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir, readFile, realpath } from 'node:fs/promises';
+import { reviewSources } from '../../../authoring/evals/review-behavior/evidence-contract.mjs';
 import path from 'node:path';
+import { parse as parseYaml } from 'yaml';
 import { fileURLToPath } from 'node:url';
+import { rewritePackageRefs } from '../../../_refs/harness/skill-resource-paths.mjs';
 import { assessReadOnlyOpportunity } from '../../../_refs/orchestration/parallel-protocol.mjs';
 
 const STOP_WORDS = new Set([
@@ -168,13 +171,15 @@ const PRIORITY_RULES = [
   },
   {
     skill: 'sdcorejs-brainstorming',
-    when: ({ prompt, tokens }) =>
+    when: ({ prompt, tokens, formIntent, engineIntent }) =>
+      formIntent === 'choice' ||
       /\bphan\s+van\b/.test(prompt) ||
-      /\bnot\s+sure\b/.test(prompt) ||
+      (/\bnot\s+sure\b/.test(prompt) && !formIntent && !engineIntent) ||
       /\bchua\s+ro\b/.test(prompt) ||
       /\bplan(n?ing)?\b.*\b(migrat(e|ing|ion)|adopt(ing)?|install)\b/.test(prompt) ||
       (
         hasAny(tokens, ['brainstorm', 'unsure', 'deciding', 'between', 'compare', 'should', 'clarify']) &&
+        !formIntent && !engineIntent &&
         !hasDirectTestWorkIntent(prompt, tokens) &&
         !hasArchitectureDesignIntent(prompt, tokens)
       )
@@ -231,7 +236,7 @@ const PRIORITY_RULES = [
   {
     skill: 'sdcorejs-spec',
     when: ({ prompt, tokens }) =>
-      tokens.has('spec') &&
+      (tokens.has('spec') || /^(?:write|create)\s+(?:(?:a|the)\s+)?specification\b/.test(prompt)) &&
       (
         hasAny(tokens, ['confirmed', 'approved', 'requirements', 'requirement', 'revise', 'revision', 'changed', 'change', 'write', 'create']) ||
         /\b(chot|approve|approved)\b/.test(prompt)
@@ -311,8 +316,9 @@ const PRIORITY_RULES = [
   },
   {
     skill: 'sdcorejs-debug',
-    when: ({ prompt, tokens }) =>
+    when: ({ prompt, tokens, engineIntent }) =>
       (
+        engineIntent === 'diagnose' ||
         hasDiagnosticRequest(prompt) ||
         hasAny(tokens, ['debug', 'root-cause', 'repro', 'failing', 'failure', 'failed', 'fail', 'error', 'wrong', 'bug', 'flaky', 'investigate', 'resolve', 'broken', 'throws']) ||
         /\bfix\b.*\bbug\b/.test(prompt) ||
@@ -344,7 +350,8 @@ const PRIORITY_RULES = [
   },
   {
     skill: 'sdcorejs-explore',
-    when: ({ prompt, tokens }) =>
+    when: ({ prompt, tokens, formIntent, engineIntent }) =>
+      !formIntent && !engineIntent &&
       (
         hasAny(tokens, ['summary', 'overview', 'explore', 'codebase', 'repo', 'architecture', 'env', 'environment', 'resume', 'recover', 'context', 'persona', 'memory', 'memories', 'remember']) ||
         /\b(set\s+up|setup)\b.*\b(project|repo|codebase|local|locally|environment|env)\b/.test(prompt) ||
@@ -358,6 +365,14 @@ const PRIORITY_RULES = [
       !hasGitArtifactIntent(prompt, tokens)
   },
   {
+    skill: 'sdcorejs-brainstorming',
+    when: ({ prompt, tokens }) =>
+      /^(improve|change|implement)\b/.test(prompt) && tokens.has('scope') && tokens.has('unclear') &&
+      !hasDirectTestWorkIntent(prompt, tokens) && !hasGitArtifactIntent(prompt, tokens) &&
+      !hasDependencyDeliveryIntent(prompt, tokens) && !hasShipVerificationIntent(prompt, tokens) &&
+      !hasDocumentationIntent(prompt, new Set([...tokens].filter(word => word !== 'improve')))
+  },
+  {
     skill: 'sdcorejs-documentation',
     when: ({ prompt, tokens }) =>
       hasDocumentationIntent(prompt, tokens) &&
@@ -367,7 +382,8 @@ const PRIORITY_RULES = [
   },
   {
     skill: 'sdcorejs-explore',
-    when: ({ prompt, tokens }) =>
+    when: ({ prompt, tokens, formIntent, engineIntent }) =>
+      !formIntent && !engineIntent &&
       (hasAny(tokens, ['explore', 'overview', 'codebase', 'repo', 'architecture', 'env', 'environment', 'resume', 'recover']) ||
         /\bsummarize\b.*\b(project|repo|codebase)\b/.test(prompt) ||
         /\bmap\b.*\b(architecture|flow|codebase)\b/.test(prompt)) &&
@@ -520,8 +536,14 @@ function matchPriorityRule(pack, prompt, tokens) {
     if (explicitSkill) return explicitSkill;
   }
 
+  // Resolve the subject of ambiguous words like "between", "check" and "should" once.
+  const context = {
+    prompt: normalizedPrompt, tokens,
+    formIntent: angularFormIntent(normalizedPrompt, tokens),
+    engineIntent: nodeEngineIntent(normalizedPrompt)
+  };
   for (const rule of PRIORITY_RULES) {
-    if (!rule.when({ prompt: normalizedPrompt, tokens })) continue;
+    if (!rule.when(context)) continue;
     if (rule.skill === null) return null;
     const skill = findSkill(pack, rule.skill);
     if (skill) return skill;
@@ -563,59 +585,22 @@ function parseFrontmatter(text) {
   const end = normalized.indexOf('\n---', 3);
   if (end === -1) return { __errors: ["missing closing '---' frontmatter delimiter"] };
 
-  const block = normalized.slice(3, end).trim();
-  const result = { __keys: [], __errors: [] };
-  const lines = block.split(/\r?\n/);
-  for (let index = 0; index < lines.length; index += 1) {
-    const line = lines[index];
-    if (!line.trim()) continue;
-    const match = line.match(/^([A-Za-z][A-Za-z0-9_-]*):\s*(.*?)\s*$/);
-    if (!match) {
-      result.__errors.push(`unsupported frontmatter line ${index + 1}: ${line}`);
-      continue;
+  try {
+    const fields = parseYaml(normalized.slice(3, end));
+    if (!fields || typeof fields !== 'object' || Array.isArray(fields)) {
+      return { __errors: ['frontmatter must be a mapping'] };
     }
-
-    const key = match[1];
-    if (Object.hasOwn(result, key)) {
-      result.__errors.push(`duplicate frontmatter key '${key}'`);
-      continue;
+    const errors = [];
+    for (const [key, value] of Object.entries(fields)) {
+      if (key === 'metadata') {
+        if (!value || typeof value !== 'object' || Array.isArray(value) ||
+            Object.values(value).some(item => typeof item !== 'string')) errors.push('metadata must map names to strings');
+      } else if (typeof value !== 'string') errors.push(`frontmatter field ${key} must be a string`);
     }
-
-    const rawValue = match[2].trim();
-    if (isBlockScalarMarker(rawValue)) {
-      const folded = [];
-      while (index + 1 < lines.length && /^\s+/.test(lines[index + 1])) {
-        index += 1;
-        folded.push(lines[index].trim());
-      }
-      result[key] = folded.join(rawValue.startsWith('>') ? ' ' : '\n').trim();
-      result.__keys.push(key);
-      continue;
-    }
-
-    if (hasYamlMappingColon(rawValue) && !isQuotedScalar(rawValue)) {
-      result.__errors.push(`frontmatter line ${index + 1} contains an unquoted mapping colon: ${line}`);
-      continue;
-    }
-
-    result[key] = rawValue;
-    result.__keys.push(key);
+    return { ...fields, __keys: Object.keys(fields), __errors: errors };
+  } catch (error) {
+    return { __errors: [error.message] };
   }
-  return result;
-}
-
-function isBlockScalarMarker(value) {
-  return /^[>|][+-]?$/.test(value);
-}
-
-function isQuotedScalar(value) {
-  if (value.length < 2) return false;
-  const quote = value[0];
-  return (quote === '"' || quote === "'") && value.endsWith(quote);
-}
-
-function hasYamlMappingColon(value) {
-  return /:\s/.test(value);
 }
 
 async function listMarkdownFiles(root) {
@@ -668,9 +653,11 @@ function diagnoseCodexMirror(skills) {
   const diagnostics = [];
   for (const skill of skills) {
     for (const error of skill.frontmatterErrors) diagnostics.push(`codex/skills:${skill.path}: ${error}`);
-    const extraKeys = skill.frontmatterKeys.filter((key) => !['name', 'description'].includes(key));
+    const extraKeys = skill.frontmatterKeys.filter((key) => !['name', 'description', 'metadata'].includes(key));
     if (extraKeys.length > 0) diagnostics.push(`codex/skills:${skill.path}: unsupported frontmatter keys ${extraKeys.join(',')}`);
-    if (/(^|[^./])_refs\//.test(skill.text)) diagnostics.push(`codex/skills:${skill.path}: unresolved repo-root _refs path`);
+    if (rewritePackageRefs(skill.text, '../') !== skill.text) {
+      diagnostics.push(`codex/skills:${skill.path}: incorrect _refs path for a package resource or repository scope`);
+    }
   }
   return diagnostics;
 }
@@ -714,6 +701,20 @@ function hasUnsupportedChatGptAppBuildIntent(prompt, tokens) {
     /\bchatgpt\s+app\b/.test(prompt) &&
     hasAny(tokens, ['build', 'create', 'implement', 'scaffold'])
   );
+}
+
+function angularFormIntent(prompt, tokens) {
+  if (!tokens.has('angular') || !hasAny(tokens, ['form', 'drawer', 'dialog', 'modal'])) return null;
+  if (hasDirectTestWorkIntent(prompt, tokens) || hasDiagnosticRequest(prompt) ||
+      hasAny(tokens, ['review', 'document', 'docs', 'explore', 'map', 'trace', 'overview'])) return null;
+  // Choosing the UI is open design. Confirming fields on a chosen UI is intake.
+  const alternatives = /\b(?:form|drawer|dialog|modal|page|screen|wizard|inline) or (?:\w+ ){0,4}(?:form|drawer|dialog|modal|page|screen|wizard|inline)\b/u;
+  const openLayout = /\bwhether\b[^.?!]*\b(?:form|drawer|dialog|modal|page|screen|wizard|inline|layout)\b/u;
+  if (alternatives.test(prompt) || openLayout.test(prompt)) return 'choice';
+  if (!hasAny(tokens, ['add', 'build', 'create', 'make', 'implement', 'need', 'needs'])) return null;
+  if (hasAny(tokens, ['brainstorm', 'between', 'compare', 'deciding'])) return null;
+  const uncertain = /\b(?:not sure|unsure|clarify|should|choose)\b/u.test(prompt);
+  return !uncertain || hasAny(tokens, ['field', 'fields']) ? 'intake' : null;
 }
 
 function hasUnderSpecifiedApplicationBuildIntent(prompt, tokens) {
@@ -844,17 +845,30 @@ function hasDirectCleanupIntent(prompt, tokens) {
   const storagePressure = /\b(?:low (?:disk|storage)(?: space)?|disk (?:is )?(?:(?:nearly|almost) )?full)\b/u.test(prompt)
     || /\b(?:het cho|day o dia|o dia gan day)\b/u.test(normalized);
   const storageIntent = storagePressure || /\b(?:disk (?:space|usage)|storage[- ]audit)\b/u.test(prompt)
+    || /\b(?:workspace storage|workspace inventory)\b/u.test(prompt)
     || /\bdisk\b[^.?!]*\b(?:full|space|usage|capacity)\b/u.test(prompt)
     || (/\b(?:docker|wsl|node_modules|npm cache|appdata|vhdx)\b/u.test(prompt) && /\b(?:space|size|storage|reclaim)\b/u.test(prompt))
     || /\b(?:dung luong|chiem bao nhieu)\b/u.test(normalized);
-  const storageInspection = storagePressure || (storageIntent && (/\b(?:inspect|audit|analy[sz]e|check|scan|review|why|reclaim|free|clean|delete|remove|how)\b/u.test(prompt)
-    || /\b(?:ra soat|kiem tra|don dep|xoa|xem|chiem bao nhieu)\b/u.test(normalized)));
+  const storageInspection = storagePressure || (storageIntent && (/\b(?:inventory|inspect|audit|analy[sz]e|check|scan|review|why|reclaim|free|clean|delete|remove|how)\b/u.test(prompt)
+    || /\b(?:kiem ke|ra soat|kiem tra|don dep|xoa|xem|chiem bao nhieu)\b/u.test(normalized)));
   if (hasReviewIntent(prompt, tokens) && (hasAny(tokens, ['security', 'performance', 'accessibility', 'a11y', 'architecture', 'quality'])
     || (!storageInspection && !hasAny(tokens, ['unused', 'superseded', 'duplicates', 'deduplicate', 'dedup', 'quarantine', 'quarantined'])))) return false;
   if (hasBehaviorPreservationIntent(prompt, tokens)) return false;
   if (hasAny(tokens, ['teardown', 'test-data', 'dataset']) && hasAny(tokens, ['test', 'tests'])) return false;
   if (/\b(write|add|create|run)\b.*\b(?:unit|integration|e2e|test case|tests?)\b/u.test(prompt)) return false;
   if (hasAny(tokens, ['rewrite', 'restructure', 'grammar', 'docstring', 'jsdoc', 'tsdoc'])) return false;
+  const ageFilteredCleanup = /\b(?:delete|remove|xoa)\b/u.test(normalized)
+    && /\b(?:workspace|folders?|directories|items?|files?|muc|thu muc|tep)\b/u.test(normalized)
+    && /\b(?:older than|over|more than|tren|qua)\s+\d+\s+(?:days?|ngay)\b/u.test(normalized);
+  if (ageFilteredCleanup) return true;
+  const postMergeResources = /\b(?:post[- ]merge|after (?:the task is )?merged?|merged task|sau khi[^.?!]*merge)\b/u.test(normalized)
+    && /\b(?:worktrees?|branch(?:es)?|node_modules|docker|resources?)\b/u.test(normalized)
+    && /\b(?:clean(?:up)?|clean-up|remove|delete|don dep|xoa)\b/u.test(normalized);
+  if (postMergeResources) return true;
+  const legacyResources = /\b(?:worktrees?|resources?)\b/u.test(normalized)
+    && /\b(?:old|legacy|unused|leftover|stale)\b/u.test(normalized)
+    && /\b(?:audit|inspect|check|review|clean(?:up)?)\b/u.test(normalized);
+  if (legacyResources && !hasAny(tokens, ['security', 'implementation', 'correctness', 'code'])) return true;
   if (storageInspection && !hasAny(tokens, ['correctness', 'workflow', 'refactor', 'implementation'])) return true;
   const hygieneIntent = hasAny(tokens, ['cleanup', 'clean-up', 'quarantine', 'quarantined', 'deduplicate', 'dedup', 'duplicates', 'unused', 'superseded']) || /\bclean\s+up\b/u.test(prompt) || hasLocalizedCleanupIntent(prompt);
   const artifactScope = hasAny(tokens, [
@@ -1100,8 +1114,9 @@ function hasDedicatedAiOwnerIntent(prompt, tokens) {
 function hasReviewIntent(prompt, tokens) {
   if (hasProductIntent(prompt, tokens) || hasRepairLoopIntent(prompt, tokens)) return false;
   if (hasDependencyDeliveryIntent(prompt, tokens)) return false;
-  if (hasAny(tokens, ['update', 'bump', 'dependency', 'dependencies', 'package', 'outdated'])) return false;
   if (hasDirectTestWorkIntent(prompt, tokens)) return false;
+  if (nodeEngineIntent(prompt) === 'review') return true;
+  if (hasAny(tokens, ['update', 'bump', 'dependency', 'dependencies', 'package', 'outdated'])) return false;
 
   const explicitReviewWord = /\b(review|audit)\b/.test(prompt);
   const reviewDimension = hasAny(tokens, ['security', 'performance', 'accessibility', 'a11y', 'architecture']);
@@ -1154,7 +1169,23 @@ function hasDependencyDeliveryIntent(prompt, tokens) {
   );
 }
 
+function nodeEngineIntent(prompt) {
+  if (!/\b(?:engines\.node|node(?:\.js)? (?:engines?|requirements?|versions?|ranges?))\b/u.test(prompt) ||
+      !/\b(?:lock[ -]?file|package-lock|manifest|package\.json)\b/u.test(prompt)) return null;
+  const request = prompt.replace(/^(?:(?:can|could|would) you |please )+/u, '');
+  if (/^(?:review|audit)\b/u.test(request)) return 'review';
+  if (/^document\b/u.test(request)) return 'document';
+  if (hasDiagnosticRequest(prompt) || /\b(?:why|caused?|failing|failed|fails?|failure|error)\b/u.test(request)) return 'diagnose';
+  if (/\b(?:choose|decide|recommend)\b/u.test(request)) return null;
+  if (/^(?:check|verify|compare|confirm|mind checking)\b/u.test(request) ||
+      /\b(?:accept|acceptable|approve|sign off|ready to ship|block readiness)\b/u.test(request) ||
+      /^(?:does|do|is|are)\b.*\b(?:match|consistent|aligned|same)\b/u.test(request)) return 'verify';
+  return null;
+}
+
 function hasShipVerificationIntent(prompt, tokens) {
+  const engineIntent = nodeEngineIntent(prompt);
+  if (engineIntent) return engineIntent === 'verify';
   return (
     hasAny(tokens, ['verify', 'verification']) &&
     (
@@ -1167,6 +1198,7 @@ function hasShipVerificationIntent(prompt, tokens) {
 function hasGitArtifactIntent(prompt, tokens) {
   return (
     hasAny(tokens, ['commit', 'worktree', 'changelog']) ||
+    /^(?:please\s+)?(?:(?:create|push|publish) (?:an? |the )?(?:(?:local|annotated|lightweight|git) )*tag\b|tag (?:this|the) commit\b)/u.test(prompt) ||
     (hasAny(tokens, ['create', 'prepare', 'open', 'write', 'submit']) && (tokens.has('pr') || (tokens.has('pull') && tokens.has('request')))) ||
     /\b(create|prepare|open|write|submit)\b.*\b(pr|pull request)\b/.test(prompt) ||
     /\brelease notes\b/.test(prompt)
@@ -1261,11 +1293,16 @@ function toPath(rootUrlOrPath) {
 
 /** Explicit projection: oracle and author conversation never become reviewer input. */
 export async function buildReviewScenarioInput(rootUrlOrPath, scenario) {
-  const root = rootUrlOrPath instanceof URL ? fileURLToPath(rootUrlOrPath) : path.resolve(rootUrlOrPath);
-  if (!/^[a-z-]+\.(?:mjs|ts)$/u.test(scenario.source ?? '')) throw new Error('invalid review fixture source');
-  const relative = 'test/e2e/fixtures/review-behavior/' + scenario.source;
-  const content = await readFile(path.join(root, relative), 'utf8');
-  if (!/^[A-Za-z_$][\w$]*$/u.test(scenario.symbol ?? '') || !content.includes(scenario.symbol)) throw new Error('review fixture symbol is missing');
-  return { scenario_id: scenario.id, prompt: scenario.prompt, target_symbol: scenario.symbol,
-    source: { path: relative, content } };
+  const names = reviewSources(scenario);
+  if (!names) throw new Error('invalid review fixture source');
+  const root = await realpath(toPath(rootUrlOrPath));
+  const [source, ...related_sources] = await Promise.all(names.map(async name => {
+    const relative = 'test/e2e/fixtures/review-behavior/' + name;
+    const file = path.join(root, relative);
+    if (await realpath(file) !== file) throw new Error('invalid linked review fixture source');
+    return { path: relative, content: await readFile(file, 'utf8') };
+  }));
+  if (!/^[A-Za-z_$][\w$]*$/u.test(scenario.symbol ?? '') || !source.content.includes(scenario.symbol)) throw new Error('review fixture symbol is missing');
+  return { scenario_id: scenario.id, prompt: scenario.prompt, target_symbol: scenario.symbol, source,
+    ...(related_sources.length ? { related_sources } : {}) };
 }

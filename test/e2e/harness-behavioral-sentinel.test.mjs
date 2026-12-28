@@ -656,3 +656,71 @@ test('inspected text-only edits do not promote lexical candidates to confirmed r
   assert.equal(classifyTask({ ...page, requires_all_records: true }).action, 'full-workflow');
   assert.equal(classifyTask({ ...page, changed_surfaces: ['visible-page', 'data-completeness'] }).action, 'full-workflow');
 });
+
+test('only direct Review narrows Claude artifact writes to its new report on both installed paths', async () => {
+  const contract = await json(capabilityUrl);
+  const generic = contract.adapters['claude-code'].actions['artifact.write'];
+  assert.deepEqual(generic.native, ['Write', 'Edit']);
+  const options = { contract, action: 'artifact.write', skill: 'sdcorejs-review' };
+  assert.deepEqual(resolveAction({ ...options, adapter: 'claude-code' }).native, ['Write']);
+  assert.deepEqual(resolveAction({ ...options, adapter: 'codex' }).native, ['apply_patch']);
+  for (const adapter of ['cursor', 'copilot']) assert.equal(resolveAction({ ...options, adapter }).mode, 'fallback');
+  for (const dir of ['.claude', 'plugin']) {
+    const manifest = await json(new URL('../../' + dir + '/sdcorejs-harness.json', import.meta.url));
+    const mapping = manifest.actions['artifact.write'];
+    assert.deepEqual(mapping.native_by_skill['sdcorejs-review'], ['Write']);
+    const seen = new Set();
+    for (const [name, skill] of Object.entries(manifest.skills)) {
+      const installed = await readFile(new URL('../../' + dir + '/skills/' + name + '/SKILL.md', import.meta.url), 'utf8');
+      const actual = (installed.match(/^allowed-tools: (.+)$/mu)?.[1] ?? '').split(', ').filter(Boolean);
+      const old = [...new Set(skill.required_actions.flatMap(action => manifest.actions[action].native))].sort();
+      assert.deepEqual(actual, name === 'sdcorejs-review' ? old.filter(tool => tool !== 'Edit') : old, name);
+      if (name === 'sdcorejs-review') assert.ok(actual.includes('Write') && actual.includes('Bash'));
+      seen.add(name);
+    }
+    assert.equal(seen.size, 25);
+  }
+  const denied = structuredClone(contract);
+  denied.adapters['claude-code'].actions['artifact.write'].native_by_skill['sdcorejs-review'] = ['Bash'];
+  assert.match(validateCapabilityContract(denied).join(' '), /native_by_skill/u);
+});
+
+test('destructive intent or an inspected destructive change requires a governed workflow', () => {
+  const task = {
+    owned_paths: ['src/db/migrations/0042.sql'],
+    behavior_confirmed: true, acceptance_criteria_confirmed: true, verification_confirmed: true,
+  };
+  for (const request of [
+    'Drop the orders table and delete all rows', 'drop table orders', 'truncate orders',
+    'xóa toàn bộ dữ liệu bảng orders', 'xoá tất cả bản ghi', 'rm -rf build', 'force push the branch',
+    'git push origin feature --force-with-lease',
+  ]) {
+    const result = classifyTask({ ...task, request });
+    assert.equal(result.action, 'full-workflow', request);
+    assert.ok(result.review_baseline.risks.includes('destructive'), request);
+  }
+  const migration = { ...task, request: 'Update migration 42' };
+  assert.equal(classifyTask(migration).action, 'fast-fix');
+  assert.equal(classifyTask({ ...migration, changed_surfaces: ['destructive'] }).action, 'full-workflow');
+  assert.equal(classifyTask({ ...task, request: 'Fix the delete all label', changed_surfaces: ['text-only'] }).action, 'fast-fix');
+  assert.equal(classifyTask({ request: 'What does truncate table mean?' }).action, 'direct-answer');
+});
+
+test('destructive database routing preserves quoted identifiers and presentation-only truncation', () => {
+  const confirmed = { behavior_confirmed: true, acceptance_criteria_confirmed: true, verification_confirmed: true };
+  assert.equal(classifyTask({ ...confirmed, request: 'Drop the "orders" table', owned_paths: ['db/migrate.sql'] }).action, 'full-workflow');
+  assert.equal(classifyTask({ ...confirmed, request: 'Truncate the long title to 72 characters on cards', owned_paths: ['src/ui/card.ts'] }).action, 'fast-fix');
+});
+
+test('an explicit bare TRUNCATE statement routes through the database workflow in an ORM migration', () => {
+  const task = {
+    owned_paths: ['db/migrations/update.ts'],
+    behavior_confirmed: true, acceptance_criteria_confirmed: true, verification_confirmed: true,
+  };
+  for (const request of ['Run SQL: TRUNCATE orders;', 'TRUNCATE ONLY public.orders RESTART IDENTITY;', 'Run `TRUNCATE "Orders"` in the migration']) {
+    const result = classifyTask({ ...task, request });
+    assert.equal(result.action, 'full-workflow', request);
+    assert.ok(result.review_baseline.risks.includes('destructive'), request);
+  }
+  assert.equal(classifyTask({ ...task, request: 'Truncate the long title to 72 characters on cards' }).action, 'fast-fix');
+});

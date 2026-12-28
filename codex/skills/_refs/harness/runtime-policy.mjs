@@ -192,7 +192,7 @@ export function validateCapabilityContract(contract) {
         errors.push(`adapter ${adapterName} action ${action} must be an object`);
         continue;
       }
-      const mappingKeys = new Set(['status', 'native', 'capability', 'fallback']);
+      const mappingKeys = new Set(['status', 'native', 'native_by_skill', 'capability', 'fallback']);
       for (const key of Object.keys(mapping)) {
         if (!mappingKeys.has(key)) {
           errors.push(`adapter ${adapterName} action ${action} has unsupported field: ${key}`);
@@ -203,6 +203,14 @@ export function validateCapabilityContract(contract) {
       }
       if (!Array.isArray(mapping.native) || mapping.native.some((item) => !isNonEmptyString(item))) {
         errors.push(`adapter ${adapterName} action ${action} native must be a string array`);
+      }
+      if (Object.hasOwn(mapping, 'native_by_skill')) {
+        const scoped = mapping.native_by_skill;
+        if (!isPlainObject(scoped) || !Object.keys(scoped).length || Object.entries(scoped).some(([skill, tools]) =>
+          !/^sdcorejs-[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(skill) || !Array.isArray(tools) || !tools.length ||
+          new Set(tools).size !== tools.length || tools.some(tool => !Array.isArray(mapping.native) || !mapping.native.includes(tool)))) {
+          errors.push(`adapter ${adapterName} action ${action} native_by_skill must narrow its declared native tools`);
+        }
       }
       if (mapping.capability !== null && !CAPABILITIES.includes(mapping.capability)) {
         errors.push(`adapter ${adapterName} action ${action} references an unknown capability`);
@@ -216,10 +224,19 @@ export function validateCapabilityContract(contract) {
   return errors;
 }
 
+const destructiveIntent = [
+  /\bdrop\s+(?:table|schema|database|column|index)\b|\bdrop\s+(?:the\s+)?(?:"[^"]+"|`[^`]+`|\[[^\]]+\]|[\w.-]+)\s+(?:table|schema|database|column|index)\b/u,
+  /\b(?:delete|remove|purge|wipe)\s+(?:all|every)\b|\btruncate\s+table\b/u,
+  // SQL can be embedded in application code. Match a relation and a SQL boundary.
+  /\btruncate\s+(?:only\s+)?(?:"[^"]+"|[a-z_][\w$.]*)(?:\."[^"]+")?(?=\s*(?:[;,`]|$)|\s+(?:restart identity|continue identity|cascade|restrict)\b)/u,
+  /\bxoa\s+(?:toan bo|tat ca|het|bang|co so du lieu)\b/u,
+  /\brm\s+-(?:rf|fr)\b|\bforce[- ]push\b|\bgit\s+push\b[^\n]*?\s(?:--force(?:-with-lease)?|-f)\b/u,
+];
+
 // Lexical signals are conservative routing candidates; source review resolves them.
 // The caller supplies changed surfaces after inspecting the diff, not line count.
 export function assessChangeBaseline(task = {}) {
-  const request = String(task.request ?? task.objective ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replaceAll('đ', 'd');
+  const request = String(task.request ?? task.objective ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replaceAll('đ', 'd');
   const surfaces = new Set(task.changed_surfaces ?? []);
   const question = task.kind === 'question' || (/^(?:what|why|how|explain|describe)\b/u.test(request) && task.writes !== true && !(task.owned_paths?.length));
   if (question || task.read_only === true || task.writes === false) return { required: false, risks: [], checks: [], reason: 'read-only request or pure question' };
@@ -227,6 +244,11 @@ export function assessChangeBaseline(task = {}) {
   const confirmedTextOnly = task.behavior_confirmed === true && surfaces.size === 1 && surfaces.has('text-only');
   const confirmedVisiblePage = task.behavior_confirmed === true && task.requires_all_records === false && surfaces.size === 1 && surfaces.has('visible-page');
   if (['authorization', 'tenant', 'permissions'].some(s => surfaces.has(s)) || (!confirmedTextOnly && /\b(?:tenant|permission|authorization|rbac|authguard|canactivate)\b|auth guard|chinh guard/u.test(request))) risks.push('authorization');
+  const migrationSql = task.owned_paths?.some(file => /\.sql$/iu.test(file));
+  const truncatesRelation = migrationSql && /\btruncate\s+(?:only\s+)?[\w"`[]/u.test(request);
+  if (surfaces.has('destructive') || (!confirmedTextOnly && (truncatesRelation || destructiveIntent.some(pattern => pattern.test(request))))) {
+    risks.push('destructive');
+  }
   if (surfaces.has('public-contract') || task.public_contract === true) risks.push('public-contract');
   if (surfaces.has('data-completeness') || task.requires_all_records === true || (!confirmedTextOnly && !confirmedVisiblePage && /pagesize|lay (?:tat ca|toan bo)|(?:load|fetch|export) all/u.test(request))) risks.push('data-completeness');
   const docsOnly = task.owned_paths?.length > 0 && task.owned_paths.every(p => /\.(?:md|txt)$/iu.test(p));
@@ -281,9 +303,14 @@ export function classifyTask(task = {}) {
     entry_gate: 'brainstorm-first',
     review_baseline: reviewBaseline,
     reason: highRisk
-      ? 'security, architecture, concurrency, or public-contract work needs the full workflow'
+      ? 'the inspected change or task category requires the full workflow'
       : 'scope or behavior is not bounded enough for fast-fix',
   };
+}
+
+export function nativeToolsForSkill(mapping, skill) {
+  return mapping?.native_by_skill && Object.hasOwn(mapping.native_by_skill, skill)
+    ? mapping.native_by_skill[skill] : mapping?.native ?? [];
 }
 
 export function resolveAction({
@@ -292,6 +319,7 @@ export function resolveAction({
   contract,
   adapter,
   action,
+  skill,
   runtimeCapabilities = {},
   runtimeActions = {},
   runtime,
@@ -334,14 +362,15 @@ export function resolveAction({
     ? normalizeCapabilityStatus(runtimeCapabilities[mapping.capability] ?? contract.adapters[adapter].capabilities[mapping.capability])
     : null;
   const actionStatus = normalizeCapabilityStatus(runtimeActions[action] ?? mapping.status);
+  const nativeTools = nativeToolsForSkill(mapping, skill);
   const nativeSupported =
     actionStatus !== 'unsupported' &&
     (!mapping.capability || capabilityStatus === 'supported') &&
     (actionStatus === 'supported' || runtimeCapabilityDeclared) &&
-    mapping.native.length > 0;
+    nativeTools.length > 0;
 
   return nativeSupported
-    ? { mode: 'native', action, native: [...mapping.native], fallback: mapping.fallback }
+    ? { mode: 'native', action, native: [...nativeTools], fallback: mapping.fallback }
     : {
         mode: 'fallback',
         action,

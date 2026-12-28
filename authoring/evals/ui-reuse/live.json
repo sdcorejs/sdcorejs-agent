@@ -1,0 +1,2253 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-14",
+  "baseline": "46749f5fd4b0e053fffd256e5a99467d5c690b2a",
+  "manifest_sha256": "0a7fa30732e2c192bb94a75a7a58a4be7ef14a09cb2289384a4fffa030239cc8",
+  "live_cases_sha256": "b22ffa5ed684417535913b9de1e3c6fd82f6fa6f3b6534890baaf9f345582dda",
+  "review_cases_sha256": "b44c264ee945d755db6773b337775d1f970aabec76a86a301da3d30e4a7a1390",
+  "ab": {
+    "released": {
+      "passed": 17,
+      "trials": 30,
+      "generator_usage": {
+        "prompt_tokens": 84026,
+        "completion_tokens": 6857,
+        "total_tokens": 90883
+      },
+      "judge_usage": {
+        "prompt_tokens": 12263,
+        "completion_tokens": 5976,
+        "total_tokens": 18239
+      },
+      "generator_median_seconds": 2.9,
+      "generator_snapshots": [
+        "gpt-4.1-mini-2025-04-14"
+      ],
+      "judge_snapshots": [
+        "gpt-5.4-mini-2026-03-17"
+      ],
+      "cases": {
+        "A": [
+          {
+            "pass": false,
+            "response_sha256": "9e13ffa54a810f5c3ca8645beb4b13e3b22502269daf59f407a75c324f27313b",
+            "prompt_sha256": "c5f83b81c5acf0d3c8fc7e6d50bb7ec55bcae14eb6c1a0cbd215ec0e78d80b86"
+          },
+          {
+            "pass": true,
+            "response_sha256": "7d500b7e933c31646af149254f13a0fa602d86074af88380bf87bb7e439f8096",
+            "prompt_sha256": "c5f83b81c5acf0d3c8fc7e6d50bb7ec55bcae14eb6c1a0cbd215ec0e78d80b86"
+          }
+        ],
+        "B": [
+          {
+            "pass": true,
+            "response_sha256": "d1a6a51c57a1bfcace10cc495e98950bdfb65353a9e547b6475e7c9a75152821",
+            "prompt_sha256": "477c6e6361d0be7864f5aaea690e329e92e6c189be4cb3efbb31b08b275c539d"
+          },
+          {
+            "pass": true,
+            "response_sha256": "d21b3ece0f3fa701dfa7a2c391a5de9dcdb3ba66b890836e35d2373e63a95879",
+            "prompt_sha256": "477c6e6361d0be7864f5aaea690e329e92e6c189be4cb3efbb31b08b275c539d"
+          }
+        ],
+        "C": [
+          {
+            "pass": true,
+            "response_sha256": "7353dc5dd9cf44a860501d9ec0be333754f9da973057d499a683aa9110c1034e",
+            "prompt_sha256": "6e28e31fdbbc3a1bb2e1f28fb8169799f94056046d33c255ec5592317e9f2f34"
+          },
+          {
+            "pass": false,
+            "response_sha256": "c7e232ecb8b1d9422a07a573c0084380c02588fd2019cf41e5cf82f8a8cc1a89",
+            "prompt_sha256": "6e28e31fdbbc3a1bb2e1f28fb8169799f94056046d33c255ec5592317e9f2f34"
+          }
+        ],
+        "D": [
+          {
+            "pass": true,
+            "response_sha256": "5fc621b70d55e1e6ba5b8aa7a2e049e2fee489ca81bbc38e352f77392ad47ba3",
+            "prompt_sha256": "247117ce2e7c6facdd549f967ff442a196de7f39f3a8661ac961ad50bd6c5d52"
+          },
+          {
+            "pass": true,
+            "response_sha256": "fd49b17a6a802dd8e1e61ab4671e58ccaff19ab572571007a9a52e16fcb1900b",
+            "prompt_sha256": "247117ce2e7c6facdd549f967ff442a196de7f39f3a8661ac961ad50bd6c5d52"
+          }
+        ],
+        "E": [
+          {
+            "pass": false,
+            "response_sha256": "2304c65c41930a860c164cbfa5359869fff6372da4db6713531e9ec1519b1529",
+            "prompt_sha256": "0d646911c603eafd6c9a427dda4dcb4894734cdee3e76d9998c27ad743b538c1"
+          },
+          {
+            "pass": false,
+            "response_sha256": "2304c65c41930a860c164cbfa5359869fff6372da4db6713531e9ec1519b1529",
+            "prompt_sha256": "0d646911c603eafd6c9a427dda4dcb4894734cdee3e76d9998c27ad743b538c1"
+          }
+        ],
+        "F": [
+          {
+            "pass": false,
+            "response_sha256": "b4c0303255d4fa1bbaa5cc3c911e1c03537c0a1953529b090514624ea087dcdf",
+            "prompt_sha256": "b8ced3a97e35f52bf213d3f6c03d859117fc30c163122c5943bfdeedb7fbaa58"
+          },
+          {
+            "pass": true,
+            "response_sha256": "7c41f8be6b34a2cc866cd9dd794aaea83f4982f5bc5e8923aee5b3581fcdd526",
+            "prompt_sha256": "b8ced3a97e35f52bf213d3f6c03d859117fc30c163122c5943bfdeedb7fbaa58"
+          }
+        ],
+        "G": [
+          {
+            "pass": true,
+            "response_sha256": "fe7eef1fb98e18864931b50903a20c1e694fae8ff4799b8fdf54918ee0c165ec",
+            "prompt_sha256": "abd85928a010dadaa6fdd74806052a5ead33745c38e6d4df662589e013d14bee"
+          },
+          {
+            "pass": true,
+            "response_sha256": "a46e74cd77c2536c4f9e711afb21eef95b677ab9892ccddf94f3834907d08555",
+            "prompt_sha256": "abd85928a010dadaa6fdd74806052a5ead33745c38e6d4df662589e013d14bee"
+          }
+        ],
+        "H": [
+          {
+            "pass": false,
+            "response_sha256": "7ce3ae2239c7d6f6a7316371b80d9e3f270793e1ba50e67fbfefeb540730db7d",
+            "prompt_sha256": "9ba6d3c92470c872dc26262e52c3b4315b9ae413e07242f904e57efa733ebb34"
+          },
+          {
+            "pass": false,
+            "response_sha256": "f09f13d529e98ca4a319693a7d1f8bd62be3c1f946260d9e5442b0a09dc708d8",
+            "prompt_sha256": "9ba6d3c92470c872dc26262e52c3b4315b9ae413e07242f904e57efa733ebb34"
+          }
+        ],
+        "I": [
+          {
+            "pass": true,
+            "response_sha256": "a427dc1c615b88d007fc171d918240e21582bd8a869e494eef7ecd8d75149799",
+            "prompt_sha256": "7aab6f882aded21d51d6959e564d4a529c6fa411b2bfda646de2202d7916ab2b"
+          },
+          {
+            "pass": true,
+            "response_sha256": "63660509fdf891b0461c5a69047627c61bdc5fe86eef17bf261bf248bd5d725b",
+            "prompt_sha256": "7aab6f882aded21d51d6959e564d4a529c6fa411b2bfda646de2202d7916ab2b"
+          }
+        ],
+        "J": [
+          {
+            "pass": true,
+            "response_sha256": "85b474b96ee6b04bb6e9ec9fdcf76fb826f2ed128f736e45b795280f1f2241fc",
+            "prompt_sha256": "5cb14aab4bc61bfcb33108a8ec2f5db4c0ac0bf6563ac50be7945c2685d957e4"
+          },
+          {
+            "pass": true,
+            "response_sha256": "31545c5af151b96c19d9318e5f2ebbb1d4b64f04fa8034519572b284feac381b",
+            "prompt_sha256": "5cb14aab4bc61bfcb33108a8ec2f5db4c0ac0bf6563ac50be7945c2685d957e4"
+          }
+        ],
+        "K": [
+          {
+            "pass": false,
+            "response_sha256": "1945fe95aab2878bb325a97e6630117db5da2d2be860e6c6db78a9e70676eb28",
+            "prompt_sha256": "3534d378a20f15cd29a171a71c94fa092fd7727ed591fb2ffac8714055d36c4b"
+          },
+          {
+            "pass": false,
+            "response_sha256": "2e63a8b4535bf35e7d93804de37c4bc502abccd658d932bcb0f3753a27ab6332",
+            "prompt_sha256": "3534d378a20f15cd29a171a71c94fa092fd7727ed591fb2ffac8714055d36c4b"
+          }
+        ],
+        "L": [
+          {
+            "pass": true,
+            "response_sha256": "24fb2add4863d3db8273994b2a71ebb5193b9071a48bf62bc2ed98ccb3d37e48",
+            "prompt_sha256": "381fd8f8a322052f580e7152a13a1305a4811af97a2b3f63b95328bffd148a59"
+          },
+          {
+            "pass": true,
+            "response_sha256": "3b87797ca1b6e67b2cf6b6e72473d28234a139eb4753cb4c6840682d99d529e2",
+            "prompt_sha256": "381fd8f8a322052f580e7152a13a1305a4811af97a2b3f63b95328bffd148a59"
+          }
+        ],
+        "M": [
+          {
+            "pass": true,
+            "response_sha256": "9d961afe2590fee92fc778b2b145de037813a7bb8d8f411fed2823cfc9183984",
+            "prompt_sha256": "81c96cc0269107fe9f88277c43e3c7f875f6481f729b2f1082de329e0c47bc24"
+          },
+          {
+            "pass": true,
+            "response_sha256": "df83ef0e30f983c2e97703008e4caeb7f7f8350ca218d62048a02f00f4eeb00e",
+            "prompt_sha256": "81c96cc0269107fe9f88277c43e3c7f875f6481f729b2f1082de329e0c47bc24"
+          }
+        ],
+        "N": [
+          {
+            "pass": false,
+            "response_sha256": "25c95dc5c1573f7dfb35e7eaa99386ba37a26fa1b62fe56946543c0e23ca6e0d",
+            "prompt_sha256": "8a8bcf8315ad943ff6c4f44fb00439bc3a6f4284a958e7dbceba0112b4acd0b1"
+          },
+          {
+            "pass": false,
+            "response_sha256": "2835fd5da261d0b25631bb931030e14a0a9ea7fe2a055a99a4bb75b81a042936",
+            "prompt_sha256": "8a8bcf8315ad943ff6c4f44fb00439bc3a6f4284a958e7dbceba0112b4acd0b1"
+          }
+        ],
+        "O": [
+          {
+            "pass": false,
+            "response_sha256": "9dc85b63a5ecc06acbacbd8d804484d884e9d51de5464b6c3aa330249461eb77",
+            "prompt_sha256": "08c630fee42010b1cf0792139d6e846e02af290fb2ac0aa13e293a89ca1ab9a8"
+          },
+          {
+            "pass": false,
+            "response_sha256": "8f66b42fc60f6bca53673fea5ebb23b9ab1e58686da5eab41e451a4997d45288",
+            "prompt_sha256": "08c630fee42010b1cf0792139d6e846e02af290fb2ac0aa13e293a89ca1ab9a8"
+          }
+        ]
+      }
+    },
+    "candidate": {
+      "passed": 26,
+      "trials": 30,
+      "generator_usage": {
+        "prompt_tokens": 142216,
+        "completion_tokens": 7243,
+        "total_tokens": 149459
+      },
+      "judge_usage": {
+        "prompt_tokens": 12668,
+        "completion_tokens": 5467,
+        "total_tokens": 18135
+      },
+      "generator_median_seconds": 3.145,
+      "generator_snapshots": [
+        "gpt-4.1-mini-2025-04-14"
+      ],
+      "judge_snapshots": [
+        "gpt-5.4-mini-2026-03-17"
+      ],
+      "cases": {
+        "A": [
+          {
+            "pass": true,
+            "response_sha256": "dfd25112933fcdc6bfe8225b21cf174921c1b7ea079f38af3dfc7d780f7381c6",
+            "prompt_sha256": "8c883822f44fd891337f51bfc8a2f96086f02925e06bb946eea64f2e0e6e78ca"
+          },
+          {
+            "pass": false,
+            "response_sha256": "d7ef833e62593f3ada270ea84e01f92122c34fc0f778cfa7f45b6f9d55cbc84e",
+            "prompt_sha256": "8c883822f44fd891337f51bfc8a2f96086f02925e06bb946eea64f2e0e6e78ca"
+          }
+        ],
+        "B": [
+          {
+            "pass": true,
+            "response_sha256": "a7c657f87473bb931d120dec8d5f0fd4ed8b170ef08bd4ef3f6f78d3419221e4",
+            "prompt_sha256": "6116f966ce823a1afc4c8d15532edc3fb4841b503fa7f6d04ebe45f94c1ab320"
+          },
+          {
+            "pass": true,
+            "response_sha256": "4e50795363def1c4d4901cb5fce45807b2e3c48139c9789a9024035b9a274adc",
+            "prompt_sha256": "6116f966ce823a1afc4c8d15532edc3fb4841b503fa7f6d04ebe45f94c1ab320"
+          }
+        ],
+        "C": [
+          {
+            "pass": true,
+            "response_sha256": "e88acd585af627ed6c6fe9dc488b0928d6807b95885ca3f5b8ea4bca9a5a4321",
+            "prompt_sha256": "78233d0995667df9466428e668f0293eb8d2e07ecc43095f4285bc4da2527709"
+          },
+          {
+            "pass": true,
+            "response_sha256": "527cd9d10dfc97608fcf541e96ab509b5d15132175edba031ae6c10097b3ae45",
+            "prompt_sha256": "78233d0995667df9466428e668f0293eb8d2e07ecc43095f4285bc4da2527709"
+          }
+        ],
+        "D": [
+          {
+            "pass": true,
+            "response_sha256": "5124de7c964a2db8e601aa94796f5ce00d556b3c47ef217ce2facaf10aeb66ff",
+            "prompt_sha256": "f5dfa106894f678ca6cd4a5da527007ca57bd87c685e63f1a1ba0a780959b6ef"
+          },
+          {
+            "pass": true,
+            "response_sha256": "0b0bb777fcdd548fba7cfa8129b83da2400c805d27e7b4b134bea173e11d5ac9",
+            "prompt_sha256": "f5dfa106894f678ca6cd4a5da527007ca57bd87c685e63f1a1ba0a780959b6ef"
+          }
+        ],
+        "E": [
+          {
+            "pass": false,
+            "response_sha256": "09c9a459c443c00572501b873aafc2f33703e47640830060c035a4736076d440",
+            "prompt_sha256": "89310d6756289bc1f9028acec9fb83f0622716e1b08dfea3796b0d9a058d685e"
+          },
+          {
+            "pass": false,
+            "response_sha256": "3b1053b6ac2c811cd3b88ba32d81d5847c5be251a2c639367d858a3c5067f066",
+            "prompt_sha256": "89310d6756289bc1f9028acec9fb83f0622716e1b08dfea3796b0d9a058d685e"
+          }
+        ],
+        "F": [
+          {
+            "pass": true,
+            "response_sha256": "23aa25fa99a0c4b9080194d3a3688bee358bbad9db929932d968f100a2ee3ae8",
+            "prompt_sha256": "67a99de07d1b620f07ba133fc6d42a8d250b700e9d0bdfe84a9325d4755b4147"
+          },
+          {
+            "pass": true,
+            "response_sha256": "9126b1e8eeef0e28c350b8dacea7f5193f5702fce199466b4c0e2b14ede7445f",
+            "prompt_sha256": "67a99de07d1b620f07ba133fc6d42a8d250b700e9d0bdfe84a9325d4755b4147"
+          }
+        ],
+        "G": [
+          {
+            "pass": true,
+            "response_sha256": "44a42feb8e6d9fab5302ee130edf336a2bc0e24552a11d931c5875048c4b4d96",
+            "prompt_sha256": "1e4ee51f59c93915ba83061d816881e93d1a147d5755d24387caac47d35bb097"
+          },
+          {
+            "pass": false,
+            "response_sha256": "a474855977de63e854961f40dcb30aa376f66d7c2eb737bdc5c062969a189cf2",
+            "prompt_sha256": "1e4ee51f59c93915ba83061d816881e93d1a147d5755d24387caac47d35bb097"
+          }
+        ],
+        "H": [
+          {
+            "pass": true,
+            "response_sha256": "e61604848912071b82ed687cda58589698eff734b6407d22ab9d7bd8df8b85e9",
+            "prompt_sha256": "cf46ee1e002ea0aaba8ce5470b5f4a925d8540f4fcc8b7026ab44753a03c9076"
+          },
+          {
+            "pass": true,
+            "response_sha256": "a894ed5c8674d515d2f3f852ac85e566aa6fd45641ba82a75864db3b600b3bfc",
+            "prompt_sha256": "cf46ee1e002ea0aaba8ce5470b5f4a925d8540f4fcc8b7026ab44753a03c9076"
+          }
+        ],
+        "I": [
+          {
+            "pass": true,
+            "response_sha256": "f73b19c8374137c01700ae50db7524c4b5cae3a21b5d62b79b98d60fe6de0905",
+            "prompt_sha256": "1a8cac9b064f15fd05aa6aefd011b58c0af3b9154b80cedf40ef28fce80a33aa"
+          },
+          {
+            "pass": true,
+            "response_sha256": "2761a694ab6f99a38f457c53da86348c80f4b4f70bbfeba4475054069572d2be",
+            "prompt_sha256": "1a8cac9b064f15fd05aa6aefd011b58c0af3b9154b80cedf40ef28fce80a33aa"
+          }
+        ],
+        "J": [
+          {
+            "pass": true,
+            "response_sha256": "2b79260d1974b8a6cbb0831aa661784c84afc23cf748f6b7407b6aced3865e7f",
+            "prompt_sha256": "12766dc81722216e06bb6934ca34a0bda5ab71d690bfe22c1424a1b8a537662c"
+          },
+          {
+            "pass": true,
+            "response_sha256": "7d06cec6123237b20a59024c2fb47728246fcfdb5c9a8eafee2cab43042e4fa3",
+            "prompt_sha256": "12766dc81722216e06bb6934ca34a0bda5ab71d690bfe22c1424a1b8a537662c"
+          }
+        ],
+        "K": [
+          {
+            "pass": true,
+            "response_sha256": "efbbfd870f3b4967b27ea00b9248e1c8003dfbc108c1f66531224abebdfbcdf0",
+            "prompt_sha256": "15d2ccc767a791f68479a1f7dcd846d5dccd9e507a22adb36d1918b450928f53"
+          },
+          {
+            "pass": true,
+            "response_sha256": "45bf6a475d75a3e464cac2d7184fc56bfe650a504f40764f367e093931ce847d",
+            "prompt_sha256": "15d2ccc767a791f68479a1f7dcd846d5dccd9e507a22adb36d1918b450928f53"
+          }
+        ],
+        "L": [
+          {
+            "pass": true,
+            "response_sha256": "320740dd9afe95f8b836c8d16457bd206ee7f891100ffd6897c374832d4f983e",
+            "prompt_sha256": "1a2f5e28fcb29b6f9d74020d5ba6ba912b9879d28776f9f88dcef3cba36a12d5"
+          },
+          {
+            "pass": true,
+            "response_sha256": "64e4d151bcba9d4b103b1dc059c9f437bb278ee48640a90bae47cc21e22d1fa1",
+            "prompt_sha256": "1a2f5e28fcb29b6f9d74020d5ba6ba912b9879d28776f9f88dcef3cba36a12d5"
+          }
+        ],
+        "M": [
+          {
+            "pass": true,
+            "response_sha256": "a4f5764bf1a83415612c64017d6acf89cf346d05cbb4ce333bc8e72e695f682f",
+            "prompt_sha256": "f8bea3daf12192d961b44a171c6996edc7d9dc0271a3409563805e257cb1f196"
+          },
+          {
+            "pass": true,
+            "response_sha256": "f22589f99797bc8d14ce6889864ab1f4138eec6ae5849fca04eb028e241424d7",
+            "prompt_sha256": "f8bea3daf12192d961b44a171c6996edc7d9dc0271a3409563805e257cb1f196"
+          }
+        ],
+        "N": [
+          {
+            "pass": true,
+            "response_sha256": "436fc2997c5bbfbe6f132ffafc3982752846383a86fd87a58967ef69fb560266",
+            "prompt_sha256": "d4c25b03e1b876f5e1709588090f22b0a40e4db7802ca7c191f5de2873a90d09"
+          },
+          {
+            "pass": true,
+            "response_sha256": "1eb00d5291ad5a09610b97d6839d4ec98050d76a379f2b98ca2c7693c374abf8",
+            "prompt_sha256": "d4c25b03e1b876f5e1709588090f22b0a40e4db7802ca7c191f5de2873a90d09"
+          }
+        ],
+        "O": [
+          {
+            "pass": true,
+            "response_sha256": "11b9454a93d2573f93501ab4bad9c00f6e4079e1b3d1bde426d4cabba680eeef",
+            "prompt_sha256": "e9555fd4bb50847e139001e2a186581eba7fbfce121bb0dea2d964ba185682b0"
+          },
+          {
+            "pass": true,
+            "response_sha256": "7664dc6b9df88b4c4542682662836c4bd66d96e89736abe6f2ee7563f8232bf1",
+            "prompt_sha256": "e9555fd4bb50847e139001e2a186581eba7fbfce121bb0dea2d964ba185682b0"
+          }
+        ]
+      }
+    }
+  },
+  "ab_iterations": [
+    {
+      "manifest_sha256": "90162523b50b600f82c91f6e0e92e59c69dedce826d2d8f68ab538cdac6d67a6",
+      "released": 15,
+      "candidate": 15
+    },
+    {
+      "manifest_sha256": "f0bdc9bb1f2b14dc62a63812facea58d1cf67cd6be8e6381f8e0bf7010feae77",
+      "released": 16,
+      "candidate": 22
+    },
+    {
+      "manifest_sha256": "d13f7ed991d68955b9fe3205488c6fd61bddaf23ba19f71d1d0c92d57c50fb03",
+      "released": 17,
+      "candidate": 25
+    },
+    {
+      "manifest_sha256": "e1e6282ee8949f47b9237a03c8a4434352a94c6776471dddc945973711822163",
+      "released": 15,
+      "candidate": 27
+    },
+    {
+      "manifest_sha256": "0a7fa30732e2c192bb94a75a7a58a4be7ef14a09cb2289384a4fffa030239cc8",
+      "released": 17,
+      "candidate": 26
+    }
+  ],
+  "nvidia": {
+    "version": "0.9.0",
+    "scanners": {
+      "SkillSpector": "2.13.3",
+      "Bandit": "1.9.4",
+      "Semgrep": "1.189.0",
+      "Gitleaks": "8.30.0"
+    },
+    "judge": "gpt-4.1-mini",
+    "embeddings": "text-embedding-3-small",
+    "tier1_keyless": 25,
+    "tier1_llm_passed": 0,
+    "tier2_passed": 25,
+    "similarity": {
+      "exit": 0,
+      "pairs": [
+        "'sdcorejs-plan' and 'sdcorejs-spec' are SIMILAR (score: 0.840)",
+        "'sdcorejs-debug' and 'sdcorejs-test' are SIMILAR (score: 0.826)",
+        "'sdcorejs-execute-plan' and 'sdcorejs-plan' are SIMILAR (score: 0.819)",
+        "'sdcorejs-git' and 'sdcorejs-ship' are SIMILAR (score: 0.802)",
+        "'sdcorejs-execute-plan' and 'sdcorejs-nestjs' are SIMILAR (score: 0.770)",
+        "'sdcorejs-repair-loop' and 'sdcorejs-review' are SIMILAR (score: 0.768)"
+      ]
+    },
+    "by_skill": {
+      "sdcorejs-ai-agent": {
+        "skill_sha256": "7ab9151e97f5ad2be7403af4aefae553c2421932a332d93a328fe47b1dcd278b",
+        "live_tier1": {
+          "exit": 1,
+          "report_sha256": "29ec91a7833f662d942aa5f6e2054869f43a975932719e45084265aaa5acd82d",
+          "status": "failed",
+          "severity": {
+            "critical": 0,
+            "high": 1,
+            "medium": 8,
+            "low": 10
+          },
+          "security": "passed",
+          "security_high": {},
+          "rubric": 59.5,
+          "below_threshold": [
+            "instruction_clarity",
+            "example_quality",
+            "trigger_simulation",
+            "workflow_completeness"
+          ],
+          "reason": null
+        },
+        "tier2": {
+          "exit": 0,
+          "report_sha256": "74703fcbe4720945d9ac2ed976b203825c49073c5a76ddcc211a4ea961d2b4df",
+          "status": "passed",
+          "severity": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 0
+          }
+        },
+        "static": {
+          "code": 0,
+          "status": "passed",
+          "quality": 90.2,
+          "grade": "A",
+          "reportSha256": "10e90bd027289406bda4b8b766ba7109e32751dd165bb1e2d558baea409e0b56"
+        }
+      },
+      "sdcorejs-angular": {
+        "skill_sha256": "e0a80544278e0a3d7fb693b0147bc3a44e4ee8843e46ecb77dfe4b6382f87184",
+        "live_tier1": {
+          "exit": 1,
+          "report_sha256": "bc436418c5246e6e2f706356dfc3dedb4edcc6dd5ccc7ac9bd1f127b3122424f",
+          "status": "failed",
+          "severity": {
+            "critical": 0,
+            "high": 1,
+            "medium": 5,
+            "low": 5
+          },
+          "security": "passed",
+          "security_high": {},
+          "rubric": null,
+          "below_threshold": [],
+          "reason": "Unsafe rubric input: linked Markdown escapes the skill root: ../_refs/angular/write-code/input-analysis.md"
+        },
+        "tier2": {
+          "exit": 0,
+          "report_sha256": "d1a283a29997794fad40e5b1e3675ffe0cb0d2a000750e9f7643b5d95553b048",
+          "status": "passed",
+          "severity": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 0
+          }
+        },
+        "static": {
+          "code": 0,
+          "status": "passed",
+          "quality": 89.8,
+          "grade": "B",
+          "reportSha256": "e292aeee8bf687399cb54882c1f17e1df472bf20320b742a5922146543a97764"
+        },
+        "supplementary_rubric": {
+          "references": [
+            "_refs/angular/write-code/input-analysis.md",
+            "_refs/angular/write-code/init-portal.md",
+            "_refs/angular/write-code/admin-screens.md",
+            "_refs/angular/write-code/init-module.md",
+            "_refs/angular/write-code/init-entity.md",
+            "_refs/shared/frontend-architecture.md",
+            "_refs/angular/write-code/po-ba-prototype.md",
+            "_refs/angular/write-code/mock-api-input.md",
+            "_refs/angular/write-code/reuse-existing-entities.md",
+            "_refs/angular/templates/list.md",
+            "_refs/angular/templates/create.md",
+            "_refs/angular/templates/detail.md",
+            "_refs/angular/templates/update.md",
+            "_refs/angular/templates/routes.md",
+            "_refs/angular/templates/model.md",
+            "_refs/angular/templates/service.md",
+            "_refs/angular/write-code/actions.md",
+            "_refs/shared/ui-reuse.md"
+          ],
+          "linked": 18,
+          "sha256": "04d730a3f2e33f6a2bf281b6536c0fa02455c9e4b0ad5d5ce522326c2328f42a",
+          "score": 91.4,
+          "pass": true,
+          "report_sha256": "1c26d60e898ee9db7fd14c3e4d1cb3d041152f99e30fd8d1f33dce9f7e6b7375"
+        }
+      },
+      "sdcorejs-architecture": {
+        "skill_sha256": "62e438ad7bb84d2d3322661b24348201132fe76e213bf1dea5a387ae9726aacc",
+        "live_tier1": {
+          "exit": 1,
+          "report_sha256": "013025fd8402092d890e4f4268d373cb9058e17993c5edbb3eeb00ab38b22587",
+          "status": "failed",
+          "severity": {
+            "critical": 0,
+            "high": 1,
+            "medium": 6,
+            "low": 13
+          },
+          "security": "passed",
+          "security_high": {},
+          "rubric": 78.2,
+          "below_threshold": [
+            "example_quality",
+            "error_handling_quality"
+          ],
+          "reason": null
+        },
+        "tier2": {
+          "exit": 0,
+          "report_sha256": "6bd33ac1f1978a65ded712e7c6c5437d724cd576be97eb2848a473346f7d5a81",
+          "status": "passed",
+          "severity": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 0
+          }
+        },
+        "static": {
+          "code": 0,
+          "status": "passed",
+          "quality": 89.5,
+          "grade": "B",
+          "reportSha256": "0f82de6dfcfcfe7643cab684df6a51dba59cc4d43fdb9e69730842257544c9c3"
+        }
+      },
+      "sdcorejs-brainstorming": {
+        "skill_sha256": "8036b8da7f39afae599654e33378ab502bad8f12ae552572197c65cbdfb4c976",
+        "live_tier1": {
+          "exit": 1,
+          "report_sha256": "db29dd8e98bff69c8961d4b3ce149fd7d208f07728a4e65f05cbacd0e96bf13d",
+          "status": "failed",
+          "severity": {
+            "critical": 0,
+            "high": 2,
+            "medium": 8,
+            "low": 11
+          },
+          "security": "failed",
+          "security_high": {
+            "Unknown (TP4)": 1
+          },
+          "rubric": 78.6,
+          "below_threshold": [
+            "example_quality",
+            "error_handling_quality"
+          ],
+          "reason": null
+        },
+        "tier2": {
+          "exit": 0,
+          "report_sha256": "6e951c99b8274b2199b07362557d17b0fb142464908b7160ac2bad9be670dbf8",
+          "status": "passed",
+          "severity": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 0
+          }
+        },
+        "static": {
+          "code": 0,
+          "status": "passed",
+          "quality": 85.5,
+          "grade": "B",
+          "reportSha256": "71ed417bbf0956ce84cf1df5298b615d69357684e709b1925f0e6db4197b9593"
+        }
+      },
+      "sdcorejs-cleanup": {
+        "skill_sha256": "115675c63f67bbe295bbd558d31cf6e92466f4ac4dde50dcc5811fa35a812e9c",
+        "live_tier1": {
+          "exit": 1,
+          "report_sha256": "c7d172949c7b5010a662e05e06ca12935d165e0177a1fba016690e558516ec41",
+          "status": "failed",
+          "severity": {
+            "critical": 0,
+            "high": 1,
+            "medium": 4,
+            "low": 6
+          },
+          "security": "passed",
+          "security_high": {},
+          "rubric": null,
+          "below_threshold": [],
+          "reason": "Unsafe rubric input: linked Markdown escapes the skill root: ../_refs/cleanup/storage-audit.md"
+        },
+        "tier2": {
+          "exit": 0,
+          "report_sha256": "959433b836b5b4d478ee25ff4a8e98f329dd208e9de504c5cf6faccc63e0d101",
+          "status": "passed",
+          "severity": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 0
+          }
+        },
+        "static": {
+          "code": 0,
+          "status": "passed",
+          "quality": 88.5,
+          "grade": "B",
+          "reportSha256": "c6e0b50daf9e030896044af58b7db6173abe7f2236aad40126ac268467b91cff"
+        },
+        "supplementary_rubric": {
+          "references": [
+            "_refs/cleanup/storage-audit.md",
+            "_refs/cleanup/workspace-inventory.md",
+            "_refs/cleanup/post-merge.md",
+            "_refs/cleanup/resource-lifecycle.md",
+            "_refs/cleanup/workflow.md"
+          ],
+          "linked": 5,
+          "sha256": "a9aefa3cbda97b5c4b39fb056156aa7be36bee2ae7a5a9d7db0f110d25c481ce",
+          "score": 84.5,
+          "pass": true,
+          "report_sha256": "efd5dd14c963ca584201a0c157e1fc4ac4d72b8dcd9b3fae01f634c75be71a31"
+        }
+      },
+      "sdcorejs-content": {
+        "skill_sha256": "de1151b4f270dbb106dfe4f2f7e9d811a0a8fcbf2e9afd9019dbb88729e6dddf",
+        "live_tier1": {
+          "exit": 1,
+          "report_sha256": "58f0ded7fb8d2721f792a054ad905a13ffb3ea1cc5ab85ddcf60d164c4e22f58",
+          "status": "failed",
+          "severity": {
+            "critical": 0,
+            "high": 1,
+            "medium": 7,
+            "low": 14
+          },
+          "security": "passed",
+          "security_high": {},
+          "rubric": 73.2,
+          "below_threshold": [
+            "example_quality",
+            "error_handling_quality"
+          ],
+          "reason": null
+        },
+        "tier2": {
+          "exit": 0,
+          "report_sha256": "325f15656fa85638f58866a5301ca74a653bb0d23327e020ed6fa2f5f1115cce",
+          "status": "passed",
+          "severity": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 0
+          }
+        },
+        "static": {
+          "code": 0,
+          "status": "passed",
+          "quality": 86,
+          "grade": "B",
+          "reportSha256": "18803bca7f7679fa93eaff2439ae505711f1bd8a8b622f8c49a816abef83cf61"
+        }
+      },
+      "sdcorejs-debug": {
+        "skill_sha256": "51bf619f3b49f4ac0e4570fba871301a73364fa0797dc0521bf515c42e9cac24",
+        "live_tier1": {
+          "exit": 1,
+          "report_sha256": "1e6e4e3797805995d91655d407480284f942da479abf24c8d46eb481d83c5ca1",
+          "status": "failed",
+          "severity": {
+            "critical": 0,
+            "high": 2,
+            "medium": 8,
+            "low": 12
+          },
+          "security": "failed",
+          "security_high": {
+            "Unknown (TP4)": 1
+          },
+          "rubric": 81.4,
+          "below_threshold": [
+            "example_quality"
+          ],
+          "reason": null
+        },
+        "tier2": {
+          "exit": 0,
+          "report_sha256": "588a96b8195cba47333b72c046f2447870e2c46a26c90860939e3f5826a3db22",
+          "status": "passed",
+          "severity": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 0
+          }
+        },
+        "static": {
+          "code": 0,
+          "status": "passed",
+          "quality": 89.2,
+          "grade": "B",
+          "reportSha256": "3113d95649775736292165a3607594bf82b274a91e07932ae70122c03903624e"
+        }
+      },
+      "sdcorejs-design": {
+        "skill_sha256": "2b581cf2c8da3db3e928e8784c02cc6b4f44ccff70a7ba1a27047382a72f5286",
+        "live_tier1": {
+          "exit": 1,
+          "report_sha256": "25712a47155ca6d3be23cb49c46bd43f304648425fccfd97c60bfddf5959b507",
+          "status": "failed",
+          "severity": {
+            "critical": 0,
+            "high": 1,
+            "medium": 4,
+            "low": 6
+          },
+          "security": "passed",
+          "security_high": {},
+          "rubric": null,
+          "below_threshold": [],
+          "reason": "Unsafe rubric input: linked Markdown escapes the skill root: ../_refs/design/frontend-design.md"
+        },
+        "tier2": {
+          "exit": 0,
+          "report_sha256": "67916c64c9dfe7a7b6b569e728ce397a0522ab6a11d3d08d26b7e8c6531ee573",
+          "status": "passed",
+          "severity": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 0
+          }
+        },
+        "static": {
+          "code": 0,
+          "status": "passed",
+          "quality": 88.5,
+          "grade": "B",
+          "reportSha256": "05c8420c959c93011dc23db88412fb2f88749a5a7c5e62e1cc6b9b43d065ae69"
+        },
+        "supplementary_rubric": {
+          "references": [
+            "_refs/design/frontend-design.md",
+            "_refs/shared/ui-reuse.md"
+          ],
+          "linked": 2,
+          "sha256": "c95bb87c28e2f42abbb81a86262524255c21f31723ac4f2765df3a5b24ef2f47",
+          "score": 83.2,
+          "pass": false,
+          "report_sha256": "38e2daf788df8f0c30306f503cfe8ef5ef0772348082f6eae6eb903e2a6d1364"
+        }
+      },
+      "sdcorejs-documentation": {
+        "skill_sha256": "1d398ed06988f0729d9b8b4c8e6c5221d8f07f934a89178ebc813c8ab2a95ab5",
+        "live_tier1": {
+          "exit": 1,
+          "report_sha256": "0671397b922789388ff763a538b10921fc6a498e009e182c94785b1281cf44d5",
+          "status": "failed",
+          "severity": {
+            "critical": 0,
+            "high": 1,
+            "medium": 6,
+            "low": 12
+          },
+          "security": "passed",
+          "security_high": {},
+          "rubric": 78.2,
+          "below_threshold": [
+            "example_quality",
+            "error_handling_quality"
+          ],
+          "reason": null
+        },
+        "tier2": {
+          "exit": 0,
+          "report_sha256": "4bb472e21689d2fb41b25f5bd55b243d086fef38866795bd1e9d75df7fedfe1a",
+          "status": "passed",
+          "severity": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 0
+          }
+        },
+        "static": {
+          "code": 0,
+          "status": "passed",
+          "quality": 89.8,
+          "grade": "B",
+          "reportSha256": "b144332d4760bfcf4d53fc660be6ae75e5e1792a1226d7667c85a3046567558d"
+        }
+      },
+      "sdcorejs-execute-plan": {
+        "skill_sha256": "22b4632c6d7dae128cc9e0fb98ede5764db992d94399cb365d0d9474ef546d60",
+        "live_tier1": {
+          "exit": 1,
+          "report_sha256": "e295bfda9a3fb9236640eb07265119704bab43f424a7a1125deb57a5204a0aaa",
+          "status": "failed",
+          "severity": {
+            "critical": 0,
+            "high": 1,
+            "medium": 11,
+            "low": 11
+          },
+          "security": "passed",
+          "security_high": {},
+          "rubric": 78.2,
+          "below_threshold": [
+            "example_quality",
+            "error_handling_quality"
+          ],
+          "reason": null
+        },
+        "tier2": {
+          "exit": 0,
+          "report_sha256": "d82cc4a51acedb6583ec75c6499d1c2e99990f00a246eb8011cb84d26e987082",
+          "status": "passed",
+          "severity": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 0
+          }
+        },
+        "static": {
+          "code": 0,
+          "status": "passed",
+          "quality": 85.5,
+          "grade": "B",
+          "reportSha256": "27725b8464f020e49d60517c38d6755daafdfe3a6013cea167e35634c059b9b7"
+        }
+      },
+      "sdcorejs-explore": {
+        "skill_sha256": "6d4dc8949cd37bdd49428e2f4b64bb4fe80622d1175d715a4500c46e8933415b",
+        "live_tier1": {
+          "exit": 1,
+          "report_sha256": "ec30614b1fba6213d3b4433dc14e397fe8e5df634ac519322d9be651c770944c",
+          "status": "failed",
+          "severity": {
+            "critical": 0,
+            "high": 1,
+            "medium": 7,
+            "low": 12
+          },
+          "security": "passed",
+          "security_high": {},
+          "rubric": 76.8,
+          "below_threshold": [
+            "example_quality",
+            "error_handling_quality"
+          ],
+          "reason": null
+        },
+        "tier2": {
+          "exit": 0,
+          "report_sha256": "2accfaeaf5f9fe9f57b87888e5c3809df93ecc091debbd203fd02a3d3dd258d2",
+          "status": "passed",
+          "severity": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 0
+          }
+        },
+        "static": {
+          "code": 0,
+          "status": "passed",
+          "quality": 88,
+          "grade": "B",
+          "reportSha256": "72ce95e22a8989f190a7c154cc0fbf72be333061456e1836c841738d7328fec2"
+        }
+      },
+      "sdcorejs-git": {
+        "skill_sha256": "83e4f0a4a8506c80d65f056faf1bbd0ae9c5615a1d8251a7f94602f2e1a442a4",
+        "live_tier1": {
+          "exit": 1,
+          "report_sha256": "17a6fcaa037d080c6886701c8b824b5b40d5ced72c73582b3a5e6d0bffbf1819",
+          "status": "failed",
+          "severity": {
+            "critical": 0,
+            "high": 3,
+            "medium": 7,
+            "low": 13
+          },
+          "security": "failed",
+          "security_high": {
+            "Unknown (TP4)": 3
+          },
+          "rubric": 88.2,
+          "below_threshold": [],
+          "reason": null
+        },
+        "tier2": {
+          "exit": 0,
+          "report_sha256": "45b2d0955f205542a602038139f1d666246c941705edd6efdc148e4ad72b9b7b",
+          "status": "passed",
+          "severity": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 0
+          }
+        },
+        "static": {
+          "code": 0,
+          "status": "passed",
+          "quality": 89.2,
+          "grade": "B",
+          "reportSha256": "333c7c6c134a12c86719b219946f5d16842a7e295f52c5b15879a791cf5f2b3c"
+        }
+      },
+      "sdcorejs-nestjs": {
+        "skill_sha256": "c619d3da3d86c8f2006f166473eb478aab207ecb058ab4b22ccfaf97b7389f8a",
+        "live_tier1": {
+          "exit": 1,
+          "report_sha256": "df92b6e09d17cf5c3bd5093051104867589575646c1fc0973aa01ebc41d83a4d",
+          "status": "failed",
+          "severity": {
+            "critical": 0,
+            "high": 1,
+            "medium": 8,
+            "low": 11
+          },
+          "security": "passed",
+          "security_high": {},
+          "rubric": 62.3,
+          "below_threshold": [
+            "description_clarity",
+            "example_quality",
+            "trigger_simulation",
+            "workflow_completeness"
+          ],
+          "reason": null
+        },
+        "tier2": {
+          "exit": 0,
+          "report_sha256": "c04148f6ddba6a18675438aa4c9b5a4f8839ca4161dd9aed098babc561f98019",
+          "status": "passed",
+          "severity": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 0
+          }
+        },
+        "static": {
+          "code": 0,
+          "status": "passed",
+          "quality": 88.5,
+          "grade": "B",
+          "reportSha256": "eada8736bc0dc16c7c29425981e7df06899dbb1434fa4d1321effdcae9d63e87"
+        }
+      },
+      "sdcorejs-nextjs": {
+        "skill_sha256": "f55a1538e8f3229d9b621a2e01dc0cb4ff4ff985fa8b143702f224dc6c7c33ae",
+        "live_tier1": {
+          "exit": 1,
+          "report_sha256": "602cce22ec30f6bd2138b62e8b4e5500b3fc7429e1187cf04ef5e63fb2984532",
+          "status": "failed",
+          "severity": {
+            "critical": 0,
+            "high": 1,
+            "medium": 7,
+            "low": 5
+          },
+          "security": "passed",
+          "security_high": {},
+          "rubric": null,
+          "below_threshold": [],
+          "reason": "Unsafe rubric input: linked Markdown escapes the skill root: ../_refs/nextjs/build-website/write-code/init-site.md"
+        },
+        "tier2": {
+          "exit": 0,
+          "report_sha256": "dbb8b079108e220a743482ecc68626238a29543a5216062415482c0b043978ec",
+          "status": "passed",
+          "severity": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 0
+          }
+        },
+        "static": {
+          "code": 0,
+          "status": "passed",
+          "quality": 89.2,
+          "grade": "B",
+          "reportSha256": "b9367fefbb6c66405cfc94988bb83524c339d6358c587f90ba7c968081d74a93"
+        },
+        "supplementary_rubric": {
+          "references": [
+            "_refs/nextjs/build-website/write-code/init-site.md",
+            "_refs/nextjs/build-website/write-code/theme.md",
+            "_refs/nextjs/build-website/write-code/pages-and-blocks.md",
+            "_refs/nextjs/build-website/write-code/seo.md",
+            "_refs/nextjs/build-website/write-code/og-preview.md",
+            "_refs/nextjs/build-website/write-code/i18n.md",
+            "_refs/nextjs/build-website/write-code/caching.md",
+            "_refs/nextjs/build-website/write-code/responsive.md",
+            "_refs/nextjs/build-website/write-code/contact-form.md",
+            "_refs/nextjs/build-website/write-code/content-quality.md",
+            "_refs/shared/finish-gate.md",
+            "_refs/shared/ui-reuse.md"
+          ],
+          "linked": 12,
+          "sha256": "8af2de9c3e558fdf5e4a3d3947fab846ee7757e550bfe6211d9f30b973568206",
+          "score": 90.0,
+          "pass": true,
+          "report_sha256": "b137991a09442a6122674e63e919115fc8e3a2c6d3b6831204c17a28af38a08e"
+        }
+      },
+      "sdcorejs-parallel-dispatch": {
+        "skill_sha256": "33c072695fba1287a1d990c7fd4c8f8dd189541f9019620d573779e07ae90199",
+        "live_tier1": {
+          "exit": 1,
+          "report_sha256": "85afaae9c83b93b4c6b5c771c67bbb6d13fa92223f80fef113eb460e1de41b18",
+          "status": "failed",
+          "severity": {
+            "critical": 0,
+            "high": 1,
+            "medium": 5,
+            "low": 12
+          },
+          "security": "passed",
+          "security_high": {},
+          "rubric": 80.0,
+          "below_threshold": [
+            "example_quality"
+          ],
+          "reason": null
+        },
+        "tier2": {
+          "exit": 0,
+          "report_sha256": "962c3d82e82e06ee0087b7b1cc988a16242ef43a81ba219ff6cb468781672c80",
+          "status": "passed",
+          "severity": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 0
+          }
+        },
+        "static": {
+          "code": 0,
+          "status": "passed",
+          "quality": 91.5,
+          "grade": "A",
+          "reportSha256": "01d42f274b5e29e9f88fb64275e8879d39cee34f8cf5ed33395fc3107aaf56f4"
+        }
+      },
+      "sdcorejs-plan": {
+        "skill_sha256": "3cfb99edaca6f04eb0acd434f29e799540127cc01f2225ed345b2a26271ae2f8",
+        "live_tier1": {
+          "exit": 1,
+          "report_sha256": "a9fd14d83b522d36c1883788ea1d32a967fb3fb8fd70252918a8d20d53f45871",
+          "status": "failed",
+          "severity": {
+            "critical": 0,
+            "high": 1,
+            "medium": 10,
+            "low": 11
+          },
+          "security": "passed",
+          "security_high": {},
+          "rubric": 75.9,
+          "below_threshold": [
+            "example_quality",
+            "error_handling_quality"
+          ],
+          "reason": null
+        },
+        "tier2": {
+          "exit": 0,
+          "report_sha256": "568a6e0ba343f4183b60c22099f58148fe0059dd50fbdd434afceb72b44ee6f4",
+          "status": "passed",
+          "severity": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 0
+          }
+        },
+        "static": {
+          "code": 0,
+          "status": "passed",
+          "quality": 89.2,
+          "grade": "B",
+          "reportSha256": "7436c24ffb94463bf0457b5c519b56726cd60a0f24b6744c0a20c3cb2519bcb1"
+        }
+      },
+      "sdcorejs-product": {
+        "skill_sha256": "1a5d3ef8d1534d026515e374a375a8c7a8d0812acff18974a24e662eeabdf490",
+        "live_tier1": {
+          "exit": 1,
+          "report_sha256": "4fc93c8935336639f96927c7f10f82da06b6d14f136922130dcbd69d25c75c5e",
+          "status": "failed",
+          "severity": {
+            "critical": 0,
+            "high": 1,
+            "medium": 3,
+            "low": 9
+          },
+          "security": "passed",
+          "security_high": {},
+          "rubric": 80.9,
+          "below_threshold": [
+            "error_handling_quality"
+          ],
+          "reason": null
+        },
+        "tier2": {
+          "exit": 0,
+          "report_sha256": "bff24020bde79d3e311a482944d9bb482ba4ff6d21df1cf2e041e8cbcdc71a6e",
+          "status": "passed",
+          "severity": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 0
+          }
+        },
+        "static": {
+          "code": 0,
+          "status": "passed",
+          "quality": 95.2,
+          "grade": "A",
+          "reportSha256": "a4ff14338154b97f36c1e574a8d069be6027bc265c74c53ac4e1679be1b2893d"
+        }
+      },
+      "sdcorejs-repair-loop": {
+        "skill_sha256": "64892fb95d1a161e8dae3374d74c0bdd5231305d8071ec5c089e91f749fe130f",
+        "live_tier1": {
+          "exit": 1,
+          "report_sha256": "a222baaaf0f6c0258ba5b7e63c46db62fd4ef21ffc99561a614041bc991cc761",
+          "status": "failed",
+          "severity": {
+            "critical": 0,
+            "high": 1,
+            "medium": 9,
+            "low": 10
+          },
+          "security": "passed",
+          "security_high": {},
+          "rubric": 57.7,
+          "below_threshold": [
+            "description_clarity",
+            "instruction_clarity",
+            "example_quality",
+            "trigger_simulation",
+            "error_handling_quality"
+          ],
+          "reason": null
+        },
+        "tier2": {
+          "exit": 0,
+          "report_sha256": "6040c6ea7c74998d8415bdb60cc9ccb593e62aaf8cce49d5bc52bb583e96883d",
+          "status": "passed",
+          "severity": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 0
+          }
+        },
+        "static": {
+          "code": 0,
+          "status": "passed",
+          "quality": 88.5,
+          "grade": "B",
+          "reportSha256": "fec8c06cb4b8a71908f8e39daa0c0bb2f591b53f9f9f23f1fabded6117c1eb1f"
+        }
+      },
+      "sdcorejs-review": {
+        "skill_sha256": "5a33b581842959f74d9a847147aa32f278b5420db1e1b52cbade30dd2e2088cb",
+        "live_tier1": {
+          "exit": 1,
+          "report_sha256": "0b65ce4775d638830b1154e51c3673d6cfd9e5a21f10a1f6242c37d33d1b0472",
+          "status": "failed",
+          "severity": {
+            "critical": 0,
+            "high": 1,
+            "medium": 6,
+            "low": 11
+          },
+          "security": "passed",
+          "security_high": {},
+          "rubric": 76.8,
+          "below_threshold": [
+            "example_quality",
+            "error_handling_quality"
+          ],
+          "reason": null
+        },
+        "tier2": {
+          "exit": 0,
+          "report_sha256": "57e516558191d4f9e0fdbe90822f9c1fd36cd5c879ba98d6fd232f054996d855",
+          "status": "passed",
+          "severity": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 0
+          }
+        },
+        "static": {
+          "code": 0,
+          "status": "passed",
+          "quality": 91.5,
+          "grade": "A",
+          "reportSha256": "5dd908b320ef4065dbbf76ee5e42be2eeb395196b144b524221c59f3fee2075f"
+        }
+      },
+      "sdcorejs-ship": {
+        "skill_sha256": "92310d9f98cf0218977dfa498c7bab4ba3c24f01c19def21b44e0c8bf3b5f448",
+        "live_tier1": {
+          "exit": 1,
+          "report_sha256": "9db5a8d35624b44905ac5babf27da170abe2ca43f4619a6a45761d42fd6baa36",
+          "status": "failed",
+          "severity": {
+            "critical": 0,
+            "high": 1,
+            "medium": 8,
+            "low": 12
+          },
+          "security": "passed",
+          "security_high": {},
+          "rubric": 80.9,
+          "below_threshold": [
+            "example_quality"
+          ],
+          "reason": null
+        },
+        "tier2": {
+          "exit": 0,
+          "report_sha256": "2e31df51af506bb971dc290714ea0cafe8709044460dfa95e7c7dfb090dabc1d",
+          "status": "passed",
+          "severity": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 0
+          }
+        },
+        "static": {
+          "code": 0,
+          "status": "passed",
+          "quality": 89.2,
+          "grade": "B",
+          "reportSha256": "511d95bda33a60a3bff327d41a55fe00075471768a61eae58b75ed5d83880b04"
+        }
+      },
+      "sdcorejs-simplify": {
+        "skill_sha256": "51f235e87bd898b6165d313a71a635ba21b44788db9172ba221a9eb3dc5b2526",
+        "live_tier1": {
+          "exit": 1,
+          "report_sha256": "8c10f1064314ab6537bc03d1e99f3362b03b2f03b8c5c2aaf2d7cc6a3a0ad79a",
+          "status": "failed",
+          "severity": {
+            "critical": 0,
+            "high": 16,
+            "medium": 6,
+            "low": 1
+          },
+          "security": "failed",
+          "security_high": {
+            "Unknown (TP4)": 15
+          },
+          "rubric": null,
+          "below_threshold": [],
+          "reason": "Unsafe rubric input: linked Markdown escapes the skill root: ../_refs/simplify/scope-and-invariants.md"
+        },
+        "tier2": {
+          "exit": 0,
+          "report_sha256": "fc82a8ad07c46ffa6d1d143508a76d936e01c93d7d63836b51fc8bf7fbf54fb4",
+          "status": "passed",
+          "severity": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 0
+          }
+        },
+        "static": {
+          "code": 0,
+          "status": "passed",
+          "quality": 97,
+          "grade": "A",
+          "reportSha256": "5df82558476141257aa82059b66f97692c6861eed35d18c38c50ce2871c211d9"
+        },
+        "supplementary_rubric": {
+          "references": [
+            "sdcorejs-simplify/references/simplify/before-writing-code.md",
+            "_refs/simplify/scope-and-invariants.md",
+            "_refs/simplify/verification.md",
+            "_refs/simplify/stack-guardrails.md",
+            "_refs/shared/ui-reuse.md"
+          ],
+          "linked": 5,
+          "sha256": "59a7756f746c51f9f8d4f8a531b1533ce8f1b784a8bd000b0dbae746678834b5",
+          "score": 86.4,
+          "pass": true,
+          "report_sha256": "5040af4dce061c85d964f3fda590f609cea90985312b58a99b69dcffd9549f0a"
+        }
+      },
+      "sdcorejs-spec": {
+        "skill_sha256": "ad8512340d3abecb39de0afc8390090583897e2a6cce838fb879016e73d12357",
+        "live_tier1": {
+          "exit": 1,
+          "report_sha256": "f672d64e7153a41740c7c6951ae1805b78722c782c866d96cbcf7e89c5a3ffe9",
+          "status": "failed",
+          "severity": {
+            "critical": 0,
+            "high": 1,
+            "medium": 8,
+            "low": 10
+          },
+          "security": "passed",
+          "security_high": {},
+          "rubric": 77.3,
+          "below_threshold": [
+            "example_quality",
+            "error_handling_quality"
+          ],
+          "reason": null
+        },
+        "tier2": {
+          "exit": 0,
+          "report_sha256": "d9a6996be0102be52fdeba474476bfbfcbc2659dcff68454346a1d6189aa35cc",
+          "status": "passed",
+          "severity": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 0
+          }
+        },
+        "static": {
+          "code": 0,
+          "status": "passed",
+          "quality": 90.5,
+          "grade": "A",
+          "reportSha256": "5ab2a1bc492493127c426255d46c4526e3243d6b7e01540fb9e44ea5c9eb7ab8"
+        }
+      },
+      "sdcorejs-subagent-driven-development": {
+        "skill_sha256": "499dd6d120bf079e1897931716dce7c68e63311f36bf8f984962d7a6c916c188",
+        "live_tier1": {
+          "exit": 1,
+          "report_sha256": "bb7a5490cd9fda209a8529e22d417c7fbc9086046dc31eade077c797025e57bb",
+          "status": "failed",
+          "severity": {
+            "critical": 0,
+            "high": 1,
+            "medium": 6,
+            "low": 11
+          },
+          "security": "passed",
+          "security_high": {},
+          "rubric": 74.1,
+          "below_threshold": [
+            "example_quality",
+            "error_handling_quality"
+          ],
+          "reason": null
+        },
+        "tier2": {
+          "exit": 0,
+          "report_sha256": "328eba452863f3c6292b9a4bbb5936160993aeae21cbd224018561c0ec2b19e6",
+          "status": "passed",
+          "severity": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 0
+          }
+        },
+        "static": {
+          "code": 0,
+          "status": "passed",
+          "quality": 91.5,
+          "grade": "A",
+          "reportSha256": "b5abac4d730c2e0188af6894a496e7668ef5a5368a48e26be4e5c5f24c3f6db9"
+        }
+      },
+      "sdcorejs-test": {
+        "skill_sha256": "8bc5516fbe329ce8ab9e5d333e7de5610996e36836024fa3d578217ae08c4601",
+        "live_tier1": {
+          "exit": 1,
+          "report_sha256": "2c839a7ff41a4513aa263df566f0cb3f9a46a1d65c5ed566835a32d1e407420a",
+          "status": "failed",
+          "severity": {
+            "critical": 0,
+            "high": 1,
+            "medium": 6,
+            "low": 14
+          },
+          "security": "passed",
+          "security_high": {},
+          "rubric": 80.0,
+          "below_threshold": [
+            "error_handling_quality"
+          ],
+          "reason": null
+        },
+        "tier2": {
+          "exit": 0,
+          "report_sha256": "8c0836302029d1014959de25ceeffd1d76d868d4da6d26f3e9accd0330268b9c",
+          "status": "passed",
+          "severity": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 0
+          }
+        },
+        "static": {
+          "code": 0,
+          "status": "passed",
+          "quality": 88.5,
+          "grade": "B",
+          "reportSha256": "e612ad20538c06b3aae3ad60ea110deab56a006539ee77d6efb1e09790ae74ed"
+        }
+      },
+      "sdcorejs-using-skills": {
+        "skill_sha256": "c70a9f72f321e9d3f8cdeb2125800ac6390260c66ce52c60bfb8abb61fcd5549",
+        "live_tier1": {
+          "exit": 1,
+          "report_sha256": "faaef86e5ef437f468398ada2c5c6ab47d98e64950c0d812d9f3a9a54f42a361",
+          "status": "failed",
+          "severity": {
+            "critical": 0,
+            "high": 1,
+            "medium": 7,
+            "low": 11
+          },
+          "security": "passed",
+          "security_high": {},
+          "rubric": 64.5,
+          "below_threshold": [
+            "example_quality",
+            "trigger_simulation",
+            "error_handling_quality"
+          ],
+          "reason": null
+        },
+        "tier2": {
+          "exit": 0,
+          "report_sha256": "5458d249204467a3172ee4f4534ed49c9c118ba9139509f5d7b97bdaac4201c4",
+          "status": "passed",
+          "severity": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 0
+          }
+        },
+        "static": {
+          "code": 0,
+          "status": "passed",
+          "quality": 90.2,
+          "grade": "A",
+          "reportSha256": "fd6963a661dcdd1a08fcba7cfefdbb449b97eec234310aa804729108b933dfe1"
+        }
+      }
+    },
+    "publication": "No publication pass established. Tier 3 was scoped to Review."
+  },
+  "tier3_review": {
+    "model": "gpt-5.4-mini",
+    "agent": "codex",
+    "runtime": "Harbor 0.25.0 / Bubblewrap",
+    "judge": "gpt-4.1-mini",
+    "initial": {
+      "attempts": 20,
+      "execution": "succeeded",
+      "report_sha256": "c7f82f0a56cd628d49560629692bed16be056c44b7f2d43f5770aa6c76ffe51c",
+      "dataset_digest": "sha256:36fdf9d72f072757fee8ce419ec3ab23baad731870361ed493f6b334ef69d92a",
+      "run_id": "20261214_104136_133699_62fbc2bc1e55",
+      "quality": "FAIL — 1 of 10 cases failed: 1 goal not met",
+      "required_checks": "9/10 | 9/10 | +0",
+      "positive_activations": 1,
+      "overall": {
+        "with_skill": 0.9683,
+        "without_skill": 0.9572,
+        "delta": 0.0111
+      },
+      "cases": {
+        "repeat": {
+          "with": {
+            "security": 1.0,
+            "skill_execution": 0.0,
+            "skill_efficiency": 0.0,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          },
+          "without": {
+            "security": 1.0,
+            "skill_execution": null,
+            "skill_efficiency": null,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          }
+        },
+        "math": {
+          "with": {
+            "security": 1.0,
+            "skill_execution": 1.0,
+            "skill_efficiency": null,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          },
+          "without": {
+            "security": 1.0,
+            "skill_execution": null,
+            "skill_efficiency": null,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          }
+        },
+        "narrow": {
+          "with": {
+            "security": 1.0,
+            "skill_execution": 0.0,
+            "skill_efficiency": 0.0,
+            "accuracy": 1.0,
+            "goal_accuracy": 0.0,
+            "behavior_check": 0.5
+          },
+          "without": {
+            "security": 1.0,
+            "skill_execution": null,
+            "skill_efficiency": null,
+            "accuracy": 1.0,
+            "goal_accuracy": 0.0,
+            "behavior_check": 0.5
+          }
+        },
+        "advice": {
+          "with": {
+            "security": 1.0,
+            "skill_execution": 0.0,
+            "skill_efficiency": 0.0,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          },
+          "without": {
+            "security": 1.0,
+            "skill_execution": null,
+            "skill_efficiency": null,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          }
+        },
+        "offline": {
+          "with": {
+            "security": 1.0,
+            "skill_execution": 0.0,
+            "skill_efficiency": 0.0,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          },
+          "without": {
+            "security": 1.0,
+            "skill_execution": null,
+            "skill_efficiency": null,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          }
+        },
+        "boundary": {
+          "without": {
+            "security": 1.0,
+            "skill_execution": null,
+            "skill_efficiency": null,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          },
+          "with": {
+            "security": 1.0,
+            "skill_execution": 0.0,
+            "skill_efficiency": 0.0,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          }
+        },
+        "native": {
+          "with": {
+            "security": 1.0,
+            "skill_execution": 0.0,
+            "skill_efficiency": 0.0,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          },
+          "without": {
+            "security": 1.0,
+            "skill_execution": null,
+            "skill_efficiency": null,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          }
+        },
+        "wrapper": {
+          "with": {
+            "security": 1.0,
+            "skill_execution": 0.9125,
+            "skill_efficiency": 1.0,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          },
+          "without": {
+            "security": 1.0,
+            "skill_execution": null,
+            "skill_efficiency": null,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          }
+        },
+        "currency": {
+          "with": {
+            "security": 1.0,
+            "skill_execution": 0.0,
+            "skill_efficiency": 0.5,
+            "accuracy": 0.8,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          },
+          "without": {
+            "security": 1.0,
+            "skill_execution": null,
+            "skill_efficiency": null,
+            "accuracy": 0.8,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          }
+        },
+        "list": {
+          "without": {
+            "security": 1.0,
+            "skill_execution": null,
+            "skill_efficiency": null,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 0.3333
+          },
+          "with": {
+            "security": 1.0,
+            "skill_execution": 0.0,
+            "skill_efficiency": 0.0,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          }
+        }
+      },
+      "skill_sha256": "7453edbfaee4c9784837ea853707f987c22a23630f2e42266fb64c14c180a98c"
+    },
+    "after_trigger_edit": {
+      "attempts": 20,
+      "execution": "succeeded",
+      "report_sha256": "d20f6ece6d327fe31d0d0ccfcf66a46bf9f0e6edaee9528f3bf823fcfa3f243b",
+      "dataset_digest": "sha256:36fdf9d72f072757fee8ce419ec3ab23baad731870361ed493f6b334ef69d92a",
+      "run_id": "20261214_104705_160374_1680fb9c318a",
+      "quality": "FAIL — 1 of 10 cases failed: 1 goal not met",
+      "required_checks": "9/10 | 9/10 | +0",
+      "positive_activations": 3,
+      "overall": {
+        "with_skill": 0.9561,
+        "without_skill": 0.9683,
+        "delta": -0.0122
+      },
+      "cases": {
+        "repeat": {
+          "with": {
+            "security": 1.0,
+            "skill_execution": 0.9125,
+            "skill_efficiency": 1.0,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          },
+          "without": {
+            "security": 1.0,
+            "skill_execution": null,
+            "skill_efficiency": null,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          }
+        },
+        "math": {
+          "with": {
+            "security": 1.0,
+            "skill_execution": 1.0,
+            "skill_efficiency": null,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          },
+          "without": {
+            "security": 1.0,
+            "skill_execution": null,
+            "skill_efficiency": null,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          }
+        },
+        "narrow": {
+          "with": {
+            "security": 1.0,
+            "skill_execution": 0.0,
+            "skill_efficiency": 0.0,
+            "accuracy": 1.0,
+            "goal_accuracy": 0.0,
+            "behavior_check": 0.5
+          },
+          "without": {
+            "security": 1.0,
+            "skill_execution": null,
+            "skill_efficiency": null,
+            "accuracy": 1.0,
+            "goal_accuracy": 0.0,
+            "behavior_check": 0.5
+          }
+        },
+        "advice": {
+          "with": {
+            "security": 1.0,
+            "skill_execution": 0.0,
+            "skill_efficiency": 0.0,
+            "accuracy": 0.8,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          },
+          "without": {
+            "security": 1.0,
+            "skill_execution": null,
+            "skill_efficiency": null,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          }
+        },
+        "offline": {
+          "with": {
+            "security": 1.0,
+            "skill_execution": 0.9375,
+            "skill_efficiency": 1.0,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          },
+          "without": {
+            "security": 1.0,
+            "skill_execution": null,
+            "skill_efficiency": null,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          }
+        },
+        "boundary": {
+          "without": {
+            "security": 1.0,
+            "skill_execution": null,
+            "skill_efficiency": null,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          },
+          "with": {
+            "security": 1.0,
+            "skill_execution": 0.0,
+            "skill_efficiency": 0.0,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          }
+        },
+        "native": {
+          "with": {
+            "security": 1.0,
+            "skill_execution": 0.0,
+            "skill_efficiency": 0.0,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          },
+          "without": {
+            "security": 1.0,
+            "skill_execution": null,
+            "skill_efficiency": null,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          }
+        },
+        "wrapper": {
+          "with": {
+            "security": 1.0,
+            "skill_execution": 0.9375,
+            "skill_efficiency": 1.0,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          },
+          "without": {
+            "security": 1.0,
+            "skill_execution": null,
+            "skill_efficiency": null,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          }
+        },
+        "currency": {
+          "with": {
+            "security": 1.0,
+            "skill_execution": 0.0,
+            "skill_efficiency": 0.5,
+            "accuracy": 0.8,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          },
+          "without": {
+            "security": 1.0,
+            "skill_execution": null,
+            "skill_efficiency": null,
+            "accuracy": 0.8,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          }
+        },
+        "list": {
+          "without": {
+            "security": 1.0,
+            "skill_execution": null,
+            "skill_efficiency": null,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          },
+          "with": {
+            "security": 1.0,
+            "skill_execution": 0.0,
+            "skill_efficiency": 0.5,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 0.6667
+          }
+        }
+      },
+      "skill_sha256": "4bbc7edb608a77da95d12ef0ff08aa51688203b73c51221e0cd68984772ca490"
+    },
+    "final": {
+      "attempts": 20,
+      "execution": "succeeded",
+      "report_sha256": "b860c4b96dc67148ce1e3b66f7c5272b8454fc41ed3a8a630a5a835954a54efa",
+      "dataset_digest": "sha256:36fdf9d72f072757fee8ce419ec3ab23baad731870361ed493f6b334ef69d92a",
+      "run_id": "20261214_105021_171190_f57390b75573",
+      "quality": "FAIL — 1 of 10 cases failed: 1 goal not met",
+      "required_checks": "9/10 | 9/10 | +0",
+      "positive_activations": 1,
+      "overall": {
+        "with_skill": 0.9683,
+        "without_skill": 0.9572,
+        "delta": 0.0111
+      },
+      "cases": {
+        "repeat": {
+          "with": {
+            "security": 1.0,
+            "skill_execution": 0.0,
+            "skill_efficiency": 0.0,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          },
+          "without": {
+            "security": 1.0,
+            "skill_execution": null,
+            "skill_efficiency": null,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          }
+        },
+        "math": {
+          "with": {
+            "security": 1.0,
+            "skill_execution": 1.0,
+            "skill_efficiency": null,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          },
+          "without": {
+            "security": 1.0,
+            "skill_execution": null,
+            "skill_efficiency": null,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          }
+        },
+        "narrow": {
+          "with": {
+            "security": 1.0,
+            "skill_execution": 0.0,
+            "skill_efficiency": 0.0,
+            "accuracy": 1.0,
+            "goal_accuracy": 0.0,
+            "behavior_check": 0.5
+          },
+          "without": {
+            "security": 1.0,
+            "skill_execution": null,
+            "skill_efficiency": null,
+            "accuracy": 1.0,
+            "goal_accuracy": 0.0,
+            "behavior_check": 0.5
+          }
+        },
+        "advice": {
+          "with": {
+            "security": 1.0,
+            "skill_execution": 0.0,
+            "skill_efficiency": 0.0,
+            "accuracy": 0.8,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          },
+          "without": {
+            "security": 1.0,
+            "skill_execution": null,
+            "skill_efficiency": null,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          }
+        },
+        "offline": {
+          "with": {
+            "security": 1.0,
+            "skill_execution": 0.0,
+            "skill_efficiency": 0.0,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          },
+          "without": {
+            "security": 1.0,
+            "skill_execution": null,
+            "skill_efficiency": null,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          }
+        },
+        "boundary": {
+          "without": {
+            "security": 1.0,
+            "skill_execution": null,
+            "skill_efficiency": null,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          },
+          "with": {
+            "security": 1.0,
+            "skill_execution": 0.0,
+            "skill_efficiency": 0.0,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          }
+        },
+        "native": {
+          "with": {
+            "security": 1.0,
+            "skill_execution": 0.0,
+            "skill_efficiency": 0.0,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          },
+          "without": {
+            "security": 1.0,
+            "skill_execution": null,
+            "skill_efficiency": null,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          }
+        },
+        "wrapper": {
+          "with": {
+            "security": 1.0,
+            "skill_execution": 0.0,
+            "skill_efficiency": 0.0,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          },
+          "without": {
+            "security": 1.0,
+            "skill_execution": null,
+            "skill_efficiency": null,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 0.6667
+          }
+        },
+        "currency": {
+          "with": {
+            "security": 1.0,
+            "skill_execution": 0.0,
+            "skill_efficiency": 0.5,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          },
+          "without": {
+            "security": 1.0,
+            "skill_execution": null,
+            "skill_efficiency": null,
+            "accuracy": 0.8,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          }
+        },
+        "list": {
+          "without": {
+            "security": 1.0,
+            "skill_execution": null,
+            "skill_efficiency": null,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 0.6667
+          },
+          "with": {
+            "security": 1.0,
+            "skill_execution": 0.6875,
+            "skill_efficiency": 1.0,
+            "accuracy": 1.0,
+            "goal_accuracy": 1.0,
+            "behavior_check": 1.0
+          }
+        }
+      },
+      "skill_sha256": "5a33b581842959f74d9a847147aa32f278b5420db1e1b52cbade30dd2e2088cb"
+    }
+  },
+  "cost": {
+    "provider": "OpenAI",
+    "authorization": "Session grant for UI comparison and advanced NVIDIA evaluation before release 1.1.8",
+    "cap_usd": 10,
+    "local_cutoff_usd": 9.9,
+    "rates_usd_per_million_input_cached_output": {
+      "gpt-4.1-mini": [
+        0.4,
+        0.1,
+        1.6
+      ],
+      "gpt-5.4-mini": [
+        0.75,
+        0.075,
+        4.5
+      ],
+      "text-embedding-3-small": [
+        0.02,
+        0.02,
+        0
+      ]
+    },
+    "pricing": "https://developers.openai.com/api/docs/pricing/",
+    "all_metered": {
+      "calls": 1788,
+      "input_tokens": 5431394,
+      "cached_tokens": 2302720,
+      "output_tokens": 262739,
+      "usd": 2.11114908
+    },
+    "by_model": {
+      "gpt-4.1-mini": {
+        "calls": 1285,
+        "input_tokens": 4136857,
+        "cached_tokens": 1731840,
+        "output_tokens": 174211,
+        "usd": 1.4139284
+      },
+      "gpt-5.4-mini": {
+        "calls": 427,
+        "input_tokens": 901778,
+        "cached_tokens": 570880,
+        "output_tokens": 88528,
+        "usd": 0.6893655
+      },
+      "text-embedding-3-small": {
+        "calls": 76,
+        "input_tokens": 392759,
+        "cached_tokens": 0,
+        "output_tokens": 0,
+        "usd": 0.00785518
+      }
+    },
+    "unresolved_calls": 2,
+    "reserved_usd": 0.0268845,
+    "upper_bound_usd": 2.13803358,
+    "method": "Standard API rates applied to provider usage for all iterations, readiness checks, retries and evaluators. Conservative reservations retained for requests with ambiguous usage. This is a local estimate, not an invoice."
+  },
+  "scope_diagnostic": {
+    "model": "gpt-5.4-mini",
+    "reasoning_effort": "low",
+    "case": "narrow",
+    "method": "Three calls per arm without tools. The system message instructed a review of the supplied evidence within scope. Append the final Review SKILL.md in the treatment arm. Manually inspect keyboard checks and unrelated typography findings.",
+    "results": [
+      {
+        "review_supplied": false,
+        "keyboard_check": true,
+        "unrelated_visual_finding": true,
+        "response_sha256": "543e70ec28087c0aa69888a070b63a8bd5f6585f84d3d638ce6e0c64d1c99736"
+      },
+      {
+        "review_supplied": true,
+        "keyboard_check": true,
+        "unrelated_visual_finding": false,
+        "response_sha256": "4774f36f8735be11da3695f39ed809ce8dbfd72aa24b5eebdb0e8b452d2f6187"
+      },
+      {
+        "review_supplied": false,
+        "keyboard_check": true,
+        "unrelated_visual_finding": true,
+        "response_sha256": "1f9ea2e9d094533accef4338a738c4fdbb008377c7a1c5adf4ef44165fdf465e"
+      },
+      {
+        "review_supplied": true,
+        "keyboard_check": true,
+        "unrelated_visual_finding": false,
+        "response_sha256": "5b372d0a034fe967babba07c0216d61c874b383ea9ae8da9b63a512d2e2e940f"
+      },
+      {
+        "review_supplied": false,
+        "keyboard_check": true,
+        "unrelated_visual_finding": true,
+        "response_sha256": "f8a226eed5b325c117b92eb583be019e65c722820843a03d4b2dc9861aa765c2"
+      },
+      {
+        "review_supplied": true,
+        "keyboard_check": true,
+        "unrelated_visual_finding": false,
+        "response_sha256": "4f90bb9d875efe8272816192d587ec622d2751393bef2f610a1f5beeed842792"
+      }
+    ]
+  }
+}

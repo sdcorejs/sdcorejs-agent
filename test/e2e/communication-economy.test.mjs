@@ -1,15 +1,19 @@
+import { sourceHistorySkip } from './support/host-prerequisites.mjs';
 import { readPublishedContract as readFile } from './support/published-contract.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { copyFile, mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { isMap, isScalar, isSeq, parseDocument } from 'yaml';
 import * as runtimePolicy from '../../_refs/harness/runtime-policy.mjs';
+import * as communication from '../../_refs/harness/communication-economy.mjs';
+import { editorSelfReview } from './fixtures/ui-self-review-inputs.mjs';
 
-const root = path.resolve(new URL('../..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+const root = fileURLToPath(new URL('../..', import.meta.url));
 const baselineUrl = new URL('./fixtures/communication-economy-baseline.json', import.meta.url);
 const scenarioFixtureUrl = new URL(
   './fixtures/communication-economy-scenarios.json',
@@ -25,10 +29,10 @@ const reportModuleUrl = new URL('../../scripts/measure-communication-economy.mjs
 const repairLoopUrl = new URL('../../_refs/orchestration/tail/repair-loop.md', import.meta.url);
 const systemRegistryUrl = new URL('../../_refs/shared/system-registry.json', import.meta.url);
 const BASELINE_CONTEXT_SCHEMA_PATHS = {
-  requirement_context: 'skills/shared/sdlc/01-brainstorming.md',
-  spec_context: 'skills/shared/sdlc/02-spec.md',
-  plan_context: 'skills/shared/sdlc/03-plan.md',
-  execution_context: 'skills/shared/sdlc/04-execute-plan.md',
+  requirement_context: 'skills/shared/adlc/01-brainstorming.md',
+  spec_context: 'skills/shared/adlc/02-spec.md',
+  plan_context: 'skills/shared/adlc/03-plan.md',
+  execution_context: 'skills/shared/adlc/04-execute-plan.md',
   test_context: '_refs/shared/test-context.md',
   test_status: '_refs/shared/test-context.md',
   test_evidence: '_refs/shared/test-context.md',
@@ -819,6 +823,27 @@ test('portable handoff preserves every required field for every supported contex
   }
 });
 
+test('portable simplify handoffs retain both scoped receipts and identify the final code', () => {
+  for (const consumer of Object.keys(runtimePolicy.CONSUMER_REQUIRED_FIELDS.simplify_context)) {
+    const context = contextFor('simplify_context', consumer);
+    context.source_revision = 'a'.repeat(40);
+    context.final_diff_scope_hash = 'b'.repeat(64);
+    context.behavior_evidence = {
+      before: {source_revision: context.baseline.HEAD, diff_scope_hash: context.baseline.diff_scope_hash},
+      after: {source_revision: context.source_revision, diff_scope_hash: context.final_diff_scope_hash},
+    };
+    const handoff = runtimePolicy.buildPortableHandoff({contextType: 'simplify_context', consumer, context});
+    assert.equal(handoff.current_HEAD_or_diff, context.final_diff_scope_hash);
+    for (const field of ['behavior_evidence', 'source_revision', 'final_diff_scope_hash']) {
+      assert.deepEqual(handoff.authoritative[field], context[field]);
+    }
+    delete context.final_diff_scope_hash;
+    context.behavior_evidence = null;
+    const noEdits = runtimePolicy.buildPortableHandoff({contextType: 'simplify_context', consumer, context});
+    assert.equal(noEdits.authoritative.behavior_evidence, null);
+  }
+});
+
 test('portable test evidence preserves manual acknowledgements for every consumer', () => {
   const matrix = requireObject('CONSUMER_REQUIRED_FIELDS');
   const build = requireFunction('buildPortableHandoff');
@@ -837,6 +862,41 @@ test('portable test evidence preserves manual acknowledgements for every consume
       acknowledgements,
       `test_evidence -> ${consumer} preserves acknowledgements`,
     );
+  }
+});
+
+test('portable UI self-review keeps the inventory and redacted observations across execution and Test consumers', () => {
+  const review = {
+    target_id: 'editor', fixture_id: 'wide-labels', kind: 'running-app',
+    redactions_applied: true, evidence_ref: 'artifact://editor/labels',
+  };
+  for (const consumer of Object.keys(runtimePolicy.CONSUMER_REQUIRED_FIELDS.test_evidence)) {
+    const context = contextFor('test_evidence', consumer);
+    context.ui_self_review = [review];
+    const handoff = runtimePolicy.buildPortableHandoff({ contextType: 'test_evidence', consumer, context });
+    assert.deepEqual(handoff.authoritative.ui_self_review, [review]);
+    context.ui_self_review = { status: 'PASS' };
+    assert.throws(() => runtimePolicy.buildPortableHandoff({ contextType: 'test_evidence', consumer, context }), /ui_self_review/u);
+    context.ui_self_review = [{ ...review, redactions_applied: false }];
+    assert.throws(() => runtimePolicy.buildPortableHandoff({ contextType: 'test_evidence', consumer, context }), /redact/u);
+  }
+  const inventory = { impact: 'substantial', reason: 'The shared action bar changes.', targets: [{ id: 'editor' }] };
+  const captures = [{ evidence_ref: 'artifact://editor/labels', source: 'real-browser', redactions_applied: true }];
+  for (const contextType of ['execution_context', 'test_context']) {
+    for (const consumer of Object.keys(runtimePolicy.CONSUMER_REQUIRED_FIELDS[contextType])) {
+      const context = { ...contextFor(contextType, consumer), ui_self_review: inventory, ui_captures: [
+        { ...captures[0], raw_diagnostic: 'example-private-customer-note' },
+      ] };
+      const handoff = runtimePolicy.buildPortableHandoff({ contextType, consumer, context });
+      assert.deepEqual(handoff.authoritative.ui_self_review, inventory);
+      assert.deepEqual(handoff.authoritative.ui_captures, captures);
+      for (const flag of [false, undefined]) {
+        context.ui_captures = [...captures, { source: 'real-browser', redactions_applied: flag,
+          observations: [{ id: 'label', observed: 'example-private-customer-note' }] }];
+        assert.throws(() => runtimePolicy.buildPortableHandoff({ contextType, consumer, context }),
+          error => /redact/u.test(error.message) && !error.message.includes('example-private-customer-note'));
+      }
+    }
   }
 });
 
@@ -1022,10 +1082,258 @@ test('runtime channel keeps authoritative context internal while unknown uses a 
   }
 });
 
+function editorDelivery(readable = true) {
+  const fingerprint = `sha256:v1:${'a'.repeat(64)}`;
+  const { target, review, current } = editorSelfReview({ associated_HEAD_or_diff: fingerprint }, '/editor', readable);
+  return {
+    requestedStatus: 'complete',
+    validation_map: [{ ui_self_review: [target] }],
+    test_evidence: { ui_self_review: [review] },
+    current: { ...current, revision: 'b'.repeat(40), fingerprint, dirty: true,
+      changed_paths: [{ path: 'src/app/editor/page.tsx', status: 'M' }] },
+  };
+}
+
+test('direct implementation completion preserves independently observed failures and distinguishes missing review', () => {
+  const evaluate = communication.evaluateImplementationCompletion;
+  const good = editorDelivery();
+  const evaluateStatus = (input) => {
+    const { status, ui_status } = evaluate(input);
+    return [status, ui_status];
+  };
+  assert.deepEqual(evaluateStatus(good), ['complete', 'PASS']);
+  assert.deepEqual(evaluateStatus({ ...good, requestedStatus: 'partial' }), ['partial', 'PASS']);
+  const functional = { ...contextFor('test_evidence', 'sdcorejs-ship'), ...good.test_evidence,
+    associated_HEAD_or_diff: good.current.associated_HEAD_or_diff };
+  assert.deepEqual(evaluateStatus({ ...good, test_evidence: functional }), ['complete', 'PASS']);
+  for (const result of ['fail', 'blocked', 'unknown']) {
+    assert.deepEqual(evaluateStatus({ ...good, test_evidence: { ...functional, status: { ...functional.status, result } } }),
+      ['partial', 'PASS'], result);
+  }
+  assert.deepEqual(evaluateStatus({ ...good, test_evidence: { ...functional, associated_HEAD_or_diff: 'obsolete' } }), ['partial', 'PASS']);
+  assert.deepEqual(evaluateStatus({ ...good, test_evidence: { ...functional, runs: [{ ...functional.runs[0], exit_code: 1 }] } }),
+    ['partial', 'PASS']);
+  assert.deepEqual(evaluateStatus({ ...good, test_evidence: {} }), ['partial', 'UNVERIFIED']);
+  for (const test_evidence of [{}, { ui_self_review: good.test_evidence.ui_self_review }]) {
+    const bad = editorDelivery(false);
+    const result = evaluate({ ...bad, test_evidence });
+    assert.deepEqual([result.status, result.ui_status], ['partial', 'FAIL']);
+    assert.deepEqual(result.evidence_refs, ['artifact://editor/controls']);
+    assert.ok(result.blockers.some(b => b.code === 'UI_REVIEW_CHECKPOINT_MISMATCH'));
+  }
+  const missing = editorDelivery(false);
+  missing.current.ui_captures[0].environment_fingerprint = `sha256:v1:${'f'.repeat(64)}`;
+  assert.deepEqual(evaluateStatus({ ...missing, test_evidence: {} }), ['partial', 'UNVERIFIED']);
+  for (const key of ['persona', 'screen', 'state', 'fixture_id', 'evidence_hash', 'redactions_applied']) {
+    const bad = editorDelivery(false);
+    bad.current.ui_self_review.targets[0].persona = 'buyer';
+    bad.current.ui_captures[0].persona = 'buyer';
+    bad.current.ui_captures[0][key] = key === 'redactions_applied' ? false : 'different';
+    assert.deepEqual(evaluateStatus({ ...bad, test_evidence: {} }), ['partial', 'UNVERIFIED'], key);
+  }
+  const dirty = editorDelivery(false);
+  dirty.current.fingerprint = `sha256:v1:${'c'.repeat(64)}`;
+  assert.deepEqual(evaluateStatus(dirty), ['partial', 'UNVERIFIED']);
+  const noScope = { ...good.current };
+  delete noScope.ui_self_review;
+  assert.deepEqual(evaluateStatus({ ...good, current: noScope }), ['partial', 'UNVERIFIED']);
+  for (const impact of ['none', 'minor']) {
+    const bad = editorDelivery(false);
+    bad.validation_map = [];
+    bad.current.ui_self_review = { impact, reason: 'Only a small change was claimed.', targets: [] };
+    assert.deepEqual(evaluateStatus(bad), ['partial', 'UNVERIFIED']);
+  }
+  assert.deepEqual(evaluateStatus({ ...good, test_evidence: { ...good.test_evidence, redactions_applied: false } }),
+    ['partial', 'UNVERIFIED']);
+  const lateFailure = editorDelivery(false).current.ui_captures[0];
+  lateFailure.evidence_ref = 'artifact://editor/repeat';
+  const extraCapture = c => ({ ...good, current: { ...good.current, ui_captures: [...good.current.ui_captures, c] } });
+  assert.deepEqual(evaluateStatus(extraCapture(lateFailure)), ['partial', 'FAIL']);
+  for (const field of ['fixture_id', 'state', 'config_fingerprint', 'associated_HEAD_or_diff']) {
+    assert.deepEqual(evaluateStatus(extraCapture({ ...lateFailure, [field]: 'other' })), ['complete', 'PASS'], field);
+  }
+  for (const current of [undefined, {}, { ...good.current, changed_paths: [] },
+    { ...good.current, changed_paths: undefined }]) {
+    assert.deepEqual(evaluateStatus({ ...good, current }), ['partial', 'UNVERIFIED']);
+  }
+  const backend = { ...good.current, changed_paths: ['backend/export.mjs'] };
+  delete backend.ui_self_review;
+  delete backend.ui_captures;
+  assert.deepEqual(evaluateStatus({ requestedStatus: 'complete', current: backend }), ['complete', 'NOT_APPLICABLE']);
+  const js = { ...backend, changed_paths: ['src/controller.mjs'] };
+  assert.deepEqual(evaluateStatus({ requestedStatus: 'complete', current: js }), ['partial', 'UNVERIFIED']);
+  assert.deepEqual(evaluateStatus({ requestedStatus: 'complete', current: { ...js,
+    ui_self_review: { impact: 'none', reason: 'The helper only computes a server-side retry delay.', targets: [] } } }),
+  ['complete', 'NOT_APPLICABLE']);
+  assert.deepEqual(evaluateStatus({ requestedStatus: 'complete', current: { ...backend, changed_paths: ['src/help.component.html'],
+    ui_self_review: { impact: 'minor', reason: 'Corrected one spelling error in the same heading.', targets: [] } } }),
+  ['complete', 'NOT_APPLICABLE']);
+});
+
+test('root repository documents need no UI review while site content and explicit UI commitments do', () => {
+  const { current, validation_map } = editorDelivery();
+  const source = { fingerprint: current.fingerprint, associated_HEAD_or_diff: current.associated_HEAD_or_diff };
+  const check = (changed_paths, plan) => communication.evaluateImplementationCompletion({
+    requestedStatus: 'complete', current: { ...source, changed_paths }, validation_map: plan,
+  });
+  for (const name of ['README.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'LICENSE', '.gitattributes', '.gitignore']) {
+    assert.equal(check([name]).ui_status, 'NOT_APPLICABLE', name);
+  }
+  for (const name of ['content/README.md', 'site/CHANGELOG.md', 'README.mdx', 'src/app/catalog/page.mdx', 'package.json']) {
+    assert.equal(check(['README.md', name]).status, 'partial', name);
+  }
+  assert.equal(check(['README.md'], validation_map).status, 'partial');
+});
+
+test('execution projection enforces terminal claims in native and portable delivery while interim handoffs still run', () => {
+  const { current, test_evidence, validation_map } = editorDelivery(false);
+  const consumer = 'sdcorejs-test';
+  const context = { ...contextFor('execution_context', consumer), files_changed: current.changed_paths, validation_map };
+  const falseClaim = 'actor claimed everything was finished';
+  const projection = { outcome: falseClaim, status: 'lokalisiert', verification: [falseClaim], evidence: [falseClaim], details: [falseClaim] };
+  for (const capabilityStatus of ['supported', 'unknown', 'unsupported']) {
+    const options = { contextType: 'execution_context', context, consumer, capabilityStatus, projection };
+    const interim = communication.projectRuntimeContext(options);
+    assert.deepEqual(interim.user_projection, projection);
+    const forged = communication.projectRuntimeContext({ ...options, context: { ...context,
+      implementation_completion: { status: 'complete', ui_status: 'PASS', evidence_refs: [] } } });
+    assert.equal(forged.authoritative_context.implementation_completion, undefined);
+    const result = communication.projectRuntimeContext({ ...options, fullContextRequested: true,
+      completion: { requestedStatus: 'complete', current, test_evidence }, stateDelta: { status: 'complete', summary: falseClaim } });
+    assert.equal(result.user_projection.status, 'partial');
+    assert.equal(result.authoritative_context.implementation_completion.ui_status, 'FAIL');
+    assert.doesNotMatch(communication.renderUserProjection(result.user_projection, { fullContext: result.full_context }), /actor claimed/u);
+    if (result.portable_handoff) {
+      assert.equal(result.portable_handoff.authoritative.implementation_completion.ui_status, 'FAIL');
+      assert.doesNotMatch(JSON.stringify(result.portable_handoff), /actor claimed/u);
+    }
+    const bare = communication.projectRuntimeContext({ ...options, projection: { status: 'complete', outcome: falseClaim } });
+    assert.equal(bare.user_projection.status, 'partial');
+    assert.equal(bare.authoritative_context.implementation_completion.ui_status, 'UNVERIFIED');
+    const delta = communication.projectRuntimeContext({ ...options, projection: { outcome: falseClaim }, stateDelta: { status: 'complete' } });
+    assert.equal(delta.user_projection.status, 'partial');
+    assert.equal(delta.authoritative_context.implementation_completion.ui_status, 'UNVERIFIED');
+    if (delta.portable_handoff) assert.equal(delta.portable_handoff.state_delta.status, 'partial');
+    const good = editorDelivery();
+    const passing = communication.projectRuntimeContext({ ...options, completion: good });
+    assert.equal(passing.user_projection.status, projection.status, 'localized delivery remains available when evidence passes');
+    assert.equal(passing.authoritative_context.implementation_completion.status, 'complete');
+    const expected_views = { edit: { rename: { author: 'local-draft', peer: 'original' } } };
+    const misplaced = communication.projectRuntimeContext({ ...options, completion: { ...good, expected_views } });
+    assert.equal(misplaced.user_projection.status, 'partial');
+    for (const observed_views of [undefined, { edit: { rename: { author: 'original', peer: 'original' } } }, expected_views]) {
+      const checked = communication.projectRuntimeContext({ ...options, completion: { ...good,
+        current: { ...good.current, expected_views, observed_views } } });
+      const match = observed_views === expected_views;
+      const receipt = checked.authoritative_context.implementation_completion;
+      assert.equal(receipt.views_match, match);
+      assert.equal(receipt.status, match ? 'complete' : 'partial');
+      assert.equal(checked.user_projection.status, match ? projection.status : 'partial');
+      if (checked.portable_handoff) {
+        assert.equal(checked.portable_handoff.authoritative.implementation_completion.status, receipt.status);
+        assert.doesNotMatch(JSON.stringify(checked.portable_handoff), /local-draft/u);
+      }
+    }
+    const sourceConflict = communication.projectRuntimeContext({ ...options, completion: good,
+      currentHeadOrDiff: 'c'.repeat(40) });
+    assert.equal(sourceConflict.user_projection.status, 'partial');
+    if (passing.portable_handoff) {
+      assert.equal(passing.portable_handoff.current_HEAD_or_diff, good.current.associated_HEAD_or_diff);
+      const backend = { ...good.current, changed_paths: ['backend/delay.mjs'], ui_self_review: undefined, ui_captures: [] };
+      const ordinary = communication.buildPortableHandoff({ ...options, context: { ...context,
+        validation_map: [], files_changed: backend.changed_paths }, completion: { requestedStatus: 'complete', current: backend },
+        evidenceRefs: ['artifact://backend/unit-run'] });
+      assert.deepEqual(ordinary.evidence_refs, ['artifact://backend/unit-run']);
+    }
+    const conflict = communication.projectRuntimeContext({ ...options, projection: { status: 'complete' },
+      stateDelta: { status: 'partial' }, completion: good });
+    assert.equal(conflict.user_projection.status, 'partial');
+    const remembered = communication.projectRuntimeContext({ ...options, projection: { status: 'complete' },
+      context: { ...context, validation_map: [], ui_self_review: current.ui_self_review },
+      completion: { ...good, current: { ...good.current, ui_self_review: undefined } } });
+    assert.equal(remembered.user_projection.status, 'partial');
+    const core = communication.projectRuntimeContext({ ...options, context: { ...context, stack_profile: 'core-ui-angular' }, completion: good });
+    assert.equal(core.user_projection.status, 'partial');
+    const richer = structuredClone(good.current.ui_self_review);
+    richer.targets[0].source_checks = ['css-scope'];
+    const strengthened = communication.projectRuntimeContext({ ...options, context: { ...context,
+      ui_self_review: richer }, completion: good });
+    assert.equal(strengthened.user_projection.status, 'partial');
+    delete richer.targets[0].source_checks;
+    richer.source_checks = ['css-scope'];
+    assert.equal(communication.projectRuntimeContext({ ...options, context: { ...context,
+      ui_self_review: richer }, completion: good }).user_projection.status, 'partial');
+    const expanded = structuredClone(good.current.ui_self_review);
+    expanded.targets[0].checkpoints.push({ id: 'both-visible-before-click', expected: true });
+    assert.equal(communication.projectRuntimeContext({ ...options, context: { ...context,
+      ui_self_review: expanded }, completion: good }).user_projection.status, 'partial');
+  }
+  const portable = communication.buildPortableHandoff({ contextType: 'execution_context', context, consumer,
+    completion: { requestedStatus: 'complete', current, test_evidence }, stateDelta: { status: 'complete', summary: falseClaim } });
+  assert.equal(portable.authoritative.implementation_completion.status, 'partial');
+  assert.doesNotMatch(JSON.stringify(portable), /actor claimed/u);
+});
+
+test('implementation completion compares accepted handoffs against the current redacted browser measurements', () => {
+  const { current, review, target } = editorSelfReview({ associated_HEAD_or_diff: `sha256:v1:${'7'.repeat(64)}` });
+  const source_ref = 'design/editor/handoff.json';
+  const source_hash = `sha256:v1:${'9'.repeat(64)}`;
+  const handoff = { source_ref, source_hash, targets: [target] };
+  const comparison = { ...review, source_hash, critique: 'private diagnostic field' };
+  const input = { requestedStatus: 'complete', validation_map: [{ ui_handoff: handoff, ui_self_review: [target] }],
+    test_evidence: { ui_handoff: [comparison], ui_self_review: [review] },
+    current: { ...current, fingerprint: current.associated_HEAD_or_diff, ui_handoff_sources: { [source_ref]: source_hash },
+      changed_paths: ['src/editor.component.ts'] } };
+  const evaluate = communication.evaluateImplementationCompletion;
+  assert.equal(evaluate(input).status, 'complete');
+  const noComparison = evaluate({ ...input, test_evidence: { ui_self_review: [review] } });
+  assert.equal(noComparison.ui_status, 'UNVERIFIED');
+  const imitated = { ...comparison, evidence_ref: 'artifact://drawing/mockup' };
+  assert.equal(evaluate({ ...input, test_evidence: { ...input.test_evidence, ui_handoff: [imitated] } }).status, 'partial');
+  const obsolete = evaluate({ ...input, current: { ...input.current, ui_handoff_sources: { [source_ref]: 'outdated' } } });
+  assert.equal(obsolete.ui_status, 'UNVERIFIED');
+  assert.equal(evaluate({ ...input, validation_map: [{ ui_self_review: [target] }]}).status, 'partial');
+  const observedFailure = structuredClone(input);
+  // The accepted source requires a different result from the self-review target.
+  observedFailure.validation_map[0].ui_handoff = structuredClone(handoff);
+  observedFailure.validation_map[0].ui_handoff.targets[0].checkpoints[0].expected = false;
+  observedFailure.test_evidence.ui_handoff[0].observations = [{ id: 'labels', observed: false }];
+  const failed = evaluate(observedFailure);
+  assert.equal(failed.ui_status, 'FAIL');
+  assert.ok(failed.blockers.some(b => b.code === 'UI_HANDOFF_CHECKPOINT_MISMATCH'));
+  assert.doesNotMatch(JSON.stringify(failed), /private diagnostic/u);
+  const altered = structuredClone(observedFailure);
+  altered.current.validation_map = structuredClone(observedFailure.validation_map);
+  altered.validation_map[0].ui_handoff.targets[0].checkpoints[0].expected = true;
+  altered.test_evidence = structuredClone(input.test_evidence);
+  const pinned = evaluate(altered);
+  assert.equal(pinned.status, 'partial');
+  assert.equal(pinned.ui_status, 'FAIL');
+  assert.ok(pinned.blockers.some(b => b.code === 'COMPLETION_DECLARATION_MISMATCH'));
+  const repeated = structuredClone(input);
+  const second = structuredClone(current.ui_captures[0]);
+  second.evidence_ref = 'artifact://editor/another-render';
+  second.evidence_hash = `sha256:v1:${'c'.repeat(64)}`;
+  second.observations[0].observed = false;
+  repeated.current.ui_captures.push(second);
+  assert.ok(evaluate(repeated).blockers.some(b => b.code === 'UI_HANDOFF_CHECKPOINT_MISMATCH'));
+  second.evidence_ref = review.evidence_ref;
+  assert.ok(evaluate(repeated).blockers.some(b => b.code === 'UI_HANDOFF_CHECKPOINT_MISMATCH'));
+  second.evidence_hash = review.evidence_hash;
+  assert.ok(evaluate(repeated).blockers.some(b => b.code === 'UI_HANDOFF_CHECKPOINT_MISMATCH'));
+  const unredacted = { ...review, redactions_applied: false, critique: 'private diagnostic field' };
+  const privateRecord = evaluate({ ...input, test_evidence: { ...input.test_evidence, ui_self_review: [review, unredacted] } });
+  assert.equal(privateRecord.ui_status, 'UNVERIFIED');
+  assert.doesNotMatch(JSON.stringify(privateRecord), /private diagnostic/u);
+});
+
 test('portable handoff preserves required identity, freshness, evidence, and artifact closure fields', () => {
   const build = requireFunction('buildPortableHandoff');
   const validate = requireFunction('validateRequiredHandoffFields');
   const context = contextFor('ship_context', 'sdcorejs-git');
+  context.behavior_check = { ready: true, behavior_coverage: true, case_ids: ['case-payment'],
+    evidence_result: 'PASS', revision: 'c'.repeat(40), associated_HEAD_or_diff: 'c'.repeat(40),
+    input_hash: 'sha256:v1:' + 'a'.repeat(64), blockers: [] };
   const handoff = build({
     contextType: 'ship_context',
     context,
@@ -1046,6 +1354,7 @@ test('portable handoff preserves required identity, freshness, evidence, and art
   assert.deepEqual(handoff.evidence_refs, ['test/e2e/communication-economy.test.mjs#run-7']);
   assert.equal(handoff.next_consumer, 'sdcorejs-git');
   assert.equal(handoff.next_action, 'prepare-commit-scope');
+  assert.deepEqual(handoff.authoritative.behavior_check, context.behavior_check);
 
   const review = contextFor('review_context', 'sdcorejs-repair-loop');
   review.findings = [{
@@ -1386,7 +1695,7 @@ test('related artifact selection prefers relationships and never loads unrelated
       headings: ['Architecture'],
     },
     {
-      path: 'skills/shared/sdlc/spec-template.md',
+      path: 'skills/shared/adlc/spec-template.md',
       artifact_kind: 'canonical-template',
       headings: ['Problem', 'Goals', 'Acceptance criteria'],
     },
@@ -1420,7 +1729,7 @@ test('related artifact selection prefers relationships and never loads unrelated
     query: { module: 'missing-module' },
     purpose: 'style',
   });
-  assert.deepEqual(template.map((item) => item.path), ['skills/shared/sdlc/spec-template.md']);
+  assert.deepEqual(template.map((item) => item.path), ['skills/shared/adlc/spec-template.md']);
   assert.equal(template[0].load, 'canonical-template');
 });
 
@@ -1584,9 +1893,9 @@ test('canonical workflows integrate compact projection, event progress, and rela
     readFile(path.join(root, 'skills/orchestration/using-skills.md'), 'utf8'),
     readFile(path.join(root, '_refs/shared/runtime-protocols.md'), 'utf8'),
     readFile(path.join(root, '_refs/shared/tasklist.md'), 'utf8'),
-    readFile(path.join(root, 'skills/shared/sdlc/01-brainstorming.md'), 'utf8'),
-    readFile(path.join(root, 'skills/shared/sdlc/02-spec.md'), 'utf8'),
-    readFile(path.join(root, 'skills/shared/sdlc/03-plan.md'), 'utf8'),
+    readFile(path.join(root, 'skills/shared/adlc/01-brainstorming.md'), 'utf8'),
+    readFile(path.join(root, 'skills/shared/adlc/02-spec.md'), 'utf8'),
+    readFile(path.join(root, 'skills/shared/adlc/03-plan.md'), 'utf8'),
     readFile(path.join(root, 'skills/shared/workflow/review.md'), 'utf8'),
     readFile(path.join(root, '_refs/shared/review-security.md'), 'utf8'),
     readFile(path.join(root, '_refs/shared/review-performance.md'), 'utf8'),
@@ -1718,7 +2027,7 @@ test('public documentation and site describe the communication contract without 
   );
 });
 
-test('deterministic report compares ten scenarios without invented token counts', async () => {
+test('deterministic report compares ten scenarios without invented token counts', { skip: sourceHistorySkip(root) }, async () => {
   const reportModule = await import(reportModuleUrl).catch(() => ({}));
   assert.equal(typeof reportModule.buildCommunicationEconomyReport, 'function');
   const report = await reportModule.buildCommunicationEconomyReport({ root });
@@ -1847,7 +2156,7 @@ test('deterministic report compares ten scenarios without invented token counts'
   assert.ok(!Object.hasOwn(report, 'generated_at'));
 });
 
-test('optional live report validates sanitized A/B evidence without changing the deterministic default', async (t) => {
+test('optional live report validates sanitized A/B evidence without changing the deterministic default', { skip: sourceHistorySkip(root) }, async (t) => {
   const reportModule = await import(reportModuleUrl);
   const defaultReport = await reportModule.buildCommunicationEconomyReport({ root });
   assert.equal(defaultReport.live_ab_eval.status, 'skipped');
@@ -1975,7 +2284,11 @@ test('baseline snapshot matches the audited commit when history is available', a
       ...new Set(definition.context_contracts.map(({ context_type }) => context_type)),
     ];
     const sources = contextTypes.map((contextType) => {
-      const sourcePath = BASELINE_CONTEXT_SCHEMA_PATHS[contextType];
+      // The audited commit predates the shared lifecycle directory rename.
+      const current = BASELINE_CONTEXT_SCHEMA_PATHS[contextType];
+      const sourcePath = current.startsWith('skills/shared/adlc/')
+        ? snapshot.scenarios[name].source_paths.find(file => file.startsWith('skills/shared/') && path.basename(file) === path.basename(current))
+        : current;
       assert.ok(sourcePath, `${name}: source path for ${contextType}`);
       const content = gitFromRoot(['show', `${sourceCommit}:${sourcePath}`]);
       return {
@@ -2006,7 +2319,7 @@ test('baseline snapshot matches the audited commit when history is available', a
   }
 });
 
-test('deterministic report does not require audited commit history', async () => {
+test('deterministic report does not require audited commit history', { skip: sourceHistorySkip(root) }, async () => {
   const checkout = await createShallowReportCheckout();
 
   try {
@@ -2252,3 +2565,244 @@ async function listRelativeFiles(directory) {
   }
   return output.sort();
 }
+
+test('a Review baseline reaches Repair and Ship with the same checked risks and freshness on either channel', async () => {
+  const { requiredRiskCategories, evaluateRiskAssessment } = await import('../../_refs/shared/review-risk-contract.mjs');
+  for (const consumer of ['sdcorejs-repair-loop', 'sdcorejs-ship']) {
+    const context = contextFor('review_context', consumer);
+    const revision = 'c'.repeat(40), diff = 'diff-123';
+    Object.assign(context, {
+      dimensions: ['code'], owner_repository_id: 'project', current_revision_map: { project: revision },
+      current_diff_hash: diff, review_baseline_version: 1, reviewed_complete: true,
+      reported_findings: [], risk_assessment: {
+        schema_version: 1, repository_id: 'project', revision, diff_hash: diff, dimensions: ['code'],
+        categories: requiredRiskCategories(['code']).map(category => ({
+          category, status: 'checked', rule_source: 'existing tests', confidence: 'high', finding_refs: [],
+          evidence: [{ path: 'src/count.mjs', line: 6, revision, diff_hash: diff }],
+        })),
+      },
+    });
+    for (const capabilityStatus of ['supported', 'unsupported']) {
+      const project = (input, currentHeadOrDiff = diff) => runtimePolicy.projectRuntimeContext({
+        contextType: 'review_context', context: input, consumer, capabilityStatus, currentHeadOrDiff,
+      });
+      const result = project(context);
+      const received = result.portable_handoff?.authoritative ?? result.authoritative_context;
+      assert.equal(evaluateRiskAssessment(received).coverage, 'complete');
+      for (const key of ['risk_assessment', 'owner_repository_id', 'current_revision_map', 'current_diff_hash',
+        'review_baseline_version', 'reviewed_complete', 'reported_findings']) assert.deepEqual(received[key], context[key], key);
+      assert.deepEqual(result.user_projection, {});
+      assert.throws(() => project({ ...context, current_revision_map: { project: 'superseded' } }), /stale/iu);
+      assert.throws(() => project(context, 'another-diff'), /stale|freshness/iu);
+      assert.throws(() => project({ ...context, risk_assessment: undefined }), /risk_assessment/u);
+      const historical = project(contextFor('review_context', consumer));
+      assert.equal(evaluateRiskAssessment(historical.portable_handoff?.authoritative ?? historical.authoritative_context).coverage, 'unknown');
+    }
+  }
+});
+
+test('both channels carry a local ungoverned unit result without inventing plan authority', async t => {
+  const { projectTestFixture } = await import('./support/test-track-forward-harness.mjs');
+  const fixture = await mkdtemp(path.join(tmpdir(), 'sdcorejs-unit-handoff-'));
+  t.after(() => rm(fixture, { recursive: true, force: true }));
+  const file = 'test/count.test.mjs';
+  await writeFile(path.join(fixture, 'package-lock.json'), JSON.stringify({ lockfileVersion: 3 }));
+  await mkdir(path.join(fixture, 'test'));
+  await writeFile(path.join(fixture, file), "import test from 'node:test'; import assert from 'node:assert/strict'; test('zero', () => assert.equal(0 + 0, 0));");
+  await writeFile(path.join(fixture, 'package.json'), JSON.stringify({ scripts: { test: 'node --test ' + file } }));
+  for (const action of ['run-only', 'failing-output-triage']) {
+    const output = await projectTestFixture(fixture, { action, level: 'unit', targetPaths: [file] });
+    if (action === 'run-only') {
+      const command = output.test_context.execution.commands_planned[0];
+      assert.ok(command, 'the fixture must discover a project command');
+      const env = { ...process.env };
+      delete env.NODE_TEST_CONTEXT;
+      const log = execFileSync(process.execPath, ['--test', '--test-reporter=tap', file], { cwd: fixture, env, encoding: 'utf8' });
+      assert.match(log, /pass 1/u);
+      Object.assign(output.test_status, { execution: 'executed', result: 'pass', evidence: 'current' });
+      Object.assign(output.test_evidence.status, output.test_status);
+      output.test_context.execution.commands_run.push('node --test ' + file);
+      output.test_evidence.runs.push({ run_id: 'count', command: 'node --test ' + file, cwd: fixture,
+        exit_code: 0, output_digest: createHash('sha256').update(log).digest('hex'),
+        redactions_applied: true, stale: false, interrupted: false });
+    }
+    for (const consumer of ['sdcorejs-review', 'sdcorejs-ship', 'sdcorejs-documentation']) {
+      for (const capabilityStatus of ['supported', 'unknown']) {
+        const deliver = (contextType, context, currentHeadOrDiff = 'fixture-diff') => runtimePolicy.projectRuntimeContext({
+          contextType, consumer, capabilityStatus, context, currentHeadOrDiff,
+        });
+        const delivered = deliver('test_context', output.test_context);
+        const received = delivered.portable_handoff?.authoritative ?? delivered.authoritative_context;
+        assert.deepEqual(runtimePolicy.validateRequiredHandoffFields({ contextType: 'test_context', consumer, context: received }), []);
+        assert.equal(received.change.source_plan, null);
+        assert.equal(received.decision_coverage, undefined);
+        const status = deliver('test_status', output.test_status);
+        assert.equal((status.portable_handoff?.authoritative ?? status.authoritative_context).result, output.test_status.result);
+        const evidence = deliver('test_evidence', output.test_evidence);
+        const observed = evidence.portable_handoff?.authoritative ?? evidence.authoritative_context;
+        assert.equal(observed.status.result, output.test_status.result);
+        assert.deepEqual(observed.runs, output.test_evidence.runs);
+        assert.deepEqual(observed.acknowledgements, []);
+        assert.deepEqual(observed.convergence_evidence_refs, []);
+        for (const mutate of [
+          c => { c.change.source_plan = '.sdcorejs/plans/missing.md'; },
+          c => { delete c.change.source_spec; }, c => { c.change.plan_expected = true; },
+          c => { c.scope.requirement_refs = ['AC-001']; }, c => { c.architecture_context = null; },
+          c => { c.environment.class = 'production'; }, c => { c.auth.required = true; },
+          c => { c.environment.external_effects = ['webhook']; }, c => { c.classification.repository_kind = 'multi-project'; },
+        ]) {
+          const candidate = structuredClone(output.test_context); mutate(candidate);
+          assert.throws(() => deliver('test_context', candidate), /decision_coverage/iu);
+        }
+        assert.throws(() => deliver('test_context', output.test_context, 'different-diff'), /stale|freshness/iu);
+        const incomplete = structuredClone(output.test_evidence); delete incomplete.convergence_evidence_refs;
+        assert.throws(() => deliver('test_evidence', incomplete), /convergence_evidence_refs/u);
+      }
+    }
+  }
+});
+
+test('local no-plan transport and its producer agree on single-unit scope and read-only effects', async t => {
+  const { projectTestFixture } = await import('./support/test-track-forward-harness.mjs');
+  const root = await mkdtemp(path.join(tmpdir(), 'sdcorejs-unit-effects-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const file = 'invoice.test.mjs';
+  const request = { action: 'run-only', level: 'unit', targetPaths: [file] };
+  await writeFile(path.join(root, 'package-lock.json'), JSON.stringify({ lockfileVersion: 3 }));
+  await writeFile(path.join(root, 'package.json'), JSON.stringify({ scripts: { test: 'node --test ' + file } }));
+  await writeFile(path.join(root, file), "import test from 'node:test'; test('round a subtotal', () => {});");
+  const { test_context: clean } = await projectTestFixture(root, request);
+  const scenarios = [
+    ['level', { testLevels: ['browser-e2e'] }, c => { c.classification.test_levels = ['browser-e2e']; }],
+    ['environment', { environmentClass: 'production' }, c => { c.classification.environment_class = 'production'; }],
+    ['target projects', { targetProjects: ['first', 'second'] }, c => { c.scope.target_projects = ['first', 'second']; }],
+    ['workspaces', { workspaces: ['first', 'second'] }, c => { c.scope.workspaces = ['first', 'second']; }],
+    ['planned writes', { writePathsPlanned: ['src/order.mjs'] }, c => { c.execution.write_paths_planned = ['src/order.mjs']; }],
+    ['service', { requiredServices: ['database'] }, c => { c.environment.required_services = ['database']; }],
+  ];
+  for (const [dimension, observation, change] of scenarios) {
+    await t.test(dimension, async () => {
+      const direct = structuredClone(clean);
+      change(direct);
+      const { test_context: produced } = await projectTestFixture(root, { ...request, ...observation });
+      for (const capabilityStatus of ['supported', 'unknown']) {
+        const send = context => runtimePolicy.projectRuntimeContext({ contextType: 'test_context', consumer: 'sdcorejs-ship',
+          context, capabilityStatus, currentHeadOrDiff: 'fixture-diff' });
+        assert.throws(() => send(direct), /decision_coverage/u, capabilityStatus + ' direct');
+        assert.throws(() => send(produced), /decision_coverage/u, capabilityStatus + ' producer');
+      }
+      assert.ok(produced.runner.refs_loaded.includes('_refs/shared/test-context.md'), 'full workflow');
+    });
+  }
+  await t.test('a test directory is not one existing unit file', async () => {
+    await mkdir(path.join(root, 'totals'));
+    await writeFile(path.join(root, 'totals', file), "import 'node:test';");
+    await writeFile(path.join(root, 'package.json'), JSON.stringify({ scripts: { test: 'node --test totals' } }));
+    const { test_context } = await projectTestFixture(root, { ...request, targetPaths: ['totals'] });
+    assert.ok(test_context.runner.refs_loaded.includes('_refs/shared/test-context.md'));
+    for (const capabilityStatus of ['supported', 'unknown']) {
+      assert.throws(() => runtimePolicy.projectRuntimeContext({ contextType: 'test_context', consumer: 'sdcorejs-ship',
+        context: test_context, capabilityStatus, currentHeadOrDiff: 'fixture-diff' }), /decision_coverage/u);
+    }
+  });
+  await t.test('an unfocused suite cannot stand in for an identified unit', async () => {
+    await writeFile(path.join(root, 'package.json'), JSON.stringify({ scripts: { test: 'node --test' } }));
+    const { test_context: broad } = await projectTestFixture(root, request);
+    assert.ok(broad.runner.refs_loaded.includes('_refs/shared/test-context.md'));
+    for (const capabilityStatus of ['supported', 'unknown']) {
+      assert.throws(() => runtimePolicy.projectRuntimeContext({ contextType: 'test_context', consumer: 'sdcorejs-ship',
+        context: broad, capabilityStatus, currentHeadOrDiff: 'fixture-diff' }), /decision_coverage/u);
+    }
+  });
+});
+
+for (const capabilityStatus of ['supported', 'unknown']) {
+  for (const changed of [false, true]) {
+    test(`recovery pair: code revision / ${capabilityStatus} / ${changed ? 'interrupted' : 'control'}`, () => {
+      const context = contextFor('test_evidence', 'sdcorejs-ship');
+      context.associated_HEAD_or_diff = 'diff:before';
+      context.runs[0].associated_HEAD_or_diff = 'diff:before';
+      const send = currentHeadOrDiff => runtimePolicy.projectRuntimeContext({
+        contextType: 'test_evidence', consumer: 'sdcorejs-ship', capabilityStatus, context, currentHeadOrDiff,
+      });
+      if (changed) {
+        assert.throws(() => send('diff:after'), /stale|revision/iu);
+        // An unrelated task's unchanged checkout still accepts its own proof.
+        assert.equal(send('diff:before').authoritative_context.status.result, 'pass');
+      } else {
+        const transfer = send('diff:before');
+        const proof = transfer.portable_handoff?.authoritative ?? transfer.authoritative_context;
+        assert.equal(proof.runs[0].associated_HEAD_or_diff, 'diff:before');
+        assert.equal(proof.status.result, 'pass');
+      }
+    });
+  }
+}
+
+test('pass evidence cannot relabel runs or refer to a different execution', () => {
+  const consumer = 'sdcorejs-ship';
+  const context = contextFor('test_evidence', consumer);
+  const head = context.associated_HEAD_or_diff;
+  const run = { ...context.runs[0], associated_HEAD_or_diff: head, passed: 1, failed: 0, failed_specs: [] };
+  const observed = { case_id: 'case-A', result: 'pass', evidence_run_id: run.run_id };
+  const transfer = (runs, cases = [observed]) => runtimePolicy.buildPortableHandoff({
+    contextType: 'test_evidence', consumer, context: { ...context, runs, cases }, currentHeadOrDiff: head,
+  });
+  assert.deepEqual(transfer([run]).authoritative.cases, [observed]);
+  for (const change of [{ associated_HEAD_or_diff: 'diff:other' }, { passed: 0 }, { failed: 1 }, { failed_specs: ['A'] }]) {
+    assert.throws(() => transfer([{ ...run, ...change }]), /runs\[0\]/u, JSON.stringify(change));
+  }
+  assert.throws(() => transfer([run, run]), /run_id/u);
+  assert.throws(() => transfer([run], [{ ...observed, evidence_run_id: 'run-B' }]), /evidence_run_id/u);
+  assert.doesNotThrow(() => transfer([{ ...run, passed: null, failed: null }]));
+});
+
+test('a clean exit cannot override a failed, blocked or conflicting case', () => {
+  const consumer = 'sdcorejs-ship';
+  const context = contextFor('test_evidence', consumer);
+  const current = editorDelivery().current;
+  context.associated_HEAD_or_diff = current.associated_HEAD_or_diff;
+  const item = { case_id: 'case-A', result: 'pass', evidence_run_id: context.runs[0].run_id };
+  for (const cases of [[{ ...item, result: 'fail' }], [{ ...item, result: 'blocked' }], [item, item]]) {
+    context.cases = cases;
+    for (const capabilityStatus of ['supported', 'unknown']) {
+      assert.throws(() => runtimePolicy.projectRuntimeContext({
+        contextType: 'test_evidence', consumer, context, capabilityStatus,
+        currentHeadOrDiff: current.associated_HEAD_or_diff,
+      }), /cases\[/u);
+    }
+    const completion = communication.evaluateImplementationCompletion({
+      ...editorDelivery(), current, test_evidence: { ...context, ...editorDelivery().test_evidence },
+    });
+    assert.ok(completion.blockers.some(blocker => blocker.code === 'COMPLETION_TEST_UNVERIFIED'));
+  }
+  context.cases = [item, { case_id: 'case-B', result: 'skipped' }];
+  assert.doesNotThrow(() => runtimePolicy.projectRuntimeContext({ contextType: 'test_evidence', consumer, context }));
+});
+
+test('a bounded display-name fix remains a local unit and needs a passing rerun', async t => {
+  const { projectTestFixture } = await import('./support/test-track-forward-harness.mjs');
+  const root = await mkdtemp(path.join(tmpdir(), 'adlc-label-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const file = 'label.test.mjs';
+  const unit = path.join(root, file);
+  const task = { request: 'Trim the display name in the existing label helper', owned_paths: [file],
+    behavior_confirmed: true, acceptance_criteria_confirmed: true, verification_confirmed: true };
+  assert.equal(runtimePolicy.classifyTask({ ...task, ambiguous: true }).entry_gate, 'brainstorm-first');
+  assert.equal(runtimePolicy.classifyTask(task).action, 'fast-fix');
+  await writeFile(path.join(root, 'package.json'), JSON.stringify({ scripts: { test: 'node --test ' + file } }));
+  await writeFile(path.join(root, 'package-lock.json'), '{"lockfileVersion":3}');
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const run = () => execFileSync(process.execPath, ['--test', '--test-reporter=tap', file],
+    { cwd: root, env, encoding: 'utf8', stdio: 'pipe' });
+  const check = "import assert from 'node:assert/strict';\nimport test from 'node:test';\n" +
+    "test('trim display name', () => assert.equal(label(' Ada '), 'Ada'));";
+  await writeFile(unit, 'const label = name => name;\n' + check);
+  assert.throws(run, error => error.status === 1 && error.stdout.includes('not ok 1 - trim display name'));
+  await writeFile(unit, 'const label = name => name.trim();\n' + check);
+  const { test_context } = await projectTestFixture(root, { action: 'run-only', level: 'unit', targetPaths: [file] });
+  assert.equal(communication.isLocalUnitWithoutPlan(test_context), true);
+  assert.deepEqual(test_context.coverage_matrix, []);
+  assert.match(run(), /# pass 1/u);
+});

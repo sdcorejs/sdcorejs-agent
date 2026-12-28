@@ -96,3 +96,12 @@ test('Content inventory increase binds the actual 24-to-25 decision and user aut
   assert.throws(()=>verifyApprovedArtifact(altered),/hash mismatch/);
  }
 });
+
+test('ordinary supplied facts retain their attribution without independent verification', async () => {
+  const { assessContentClaim } = await import('../../_refs/content/content-contract.mjs');
+  const evidence = { source: 'owner interview', supporting_excerpt: 'The clinic opened in 2004.', review_status: 'user-supplied', scope_matches: true };
+  const assess = (kind, changes = {}) => assessContentClaim({ kind, evidence: { ...evidence, ...changes } }).decision;
+  assert.equal(assess('fact'), 'retain-as-attributed');
+  for (const kind of ['benchmark', 'testimonial', 'platform-limit']) assert.equal(assess(kind), 'rewrite-or-omit');
+  for (const invalid of [{ stale: true }, { scope_matches: false }, { supporting_excerpt: ' ' }, { source: '' }]) assert.equal(assess('fact', invalid), 'rewrite-or-omit');
+});

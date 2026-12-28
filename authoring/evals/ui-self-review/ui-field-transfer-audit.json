@@ -1,0 +1,431 @@
+{
+  "protocol": "independent-ui-field-transfer-audit-1",
+  "auditorPaidRequests": 0,
+  "auditorPreregistrationSha256": "a2ed5bc27314971eb8b3e2d54ae1abec5c9dc4c578334c2aa34412a39e282270",
+  "textCodebookSha256": "b1bced44c660d81413ec16452d92c798e942c2b3cecf5fd85097686505d5f771",
+  "witnessedRegistration": {
+    "publicCommit": "b26b593113c1383cfb0c9284f45079470452fcd7",
+    "fileSha256": "96ce7c876992cff380244df849be0bc78a15e6e4cbccdd81ec1e1b3c4f1d12dc",
+    "canonicalSha256": "e77de1414fe291e0009e70c42999f6b5983ba7ebf581f96c7827966cd7055eda",
+    "originalCallsAtObservation": 408,
+    "followupCallsAtObservation": 0,
+    "originalAccountedUSD": "2.112666380",
+    "originalPendingUSD": "0",
+    "independentSnapshotOfOriginalLedger": "d7c8e4ad43e79c5ee96b9f197e69907a35f4f6de1ea6a40d2807e6cb03d47648"
+  },
+  "originalScorerReplay": {
+    "publicLedgerSeedCount": 408,
+    "costUSD": "2.112666380",
+    "oldReportIndependentlyReproducedSha256": "e1a4d9aefa4d500aadf3f2c4c25534754951ac9bc53e91b89257d79aeafbef8b",
+    "closedLedgerRunMatches": true,
+    "proof": "Ran the keyless public ledger reconstruction, then the original scorer on the original sealed source and browser records. Its output bytes match the original public results."
+  },
+  "previousPackage": "8264d197c2683120a2d99218998e7ce5c84e2098",
+  "package": {
+    "commit": "5a296091aaf726e3d0cdd11198d19fee0ba13e8e",
+    "sourceManifest": "30363a2853e0a0913d8cdcfedb6ae5726e6b42bf11d0cd53d3ca3d9f9f4799cd",
+    "boundSourceFileCount": 1123,
+    "installedSkillsFileCount": 555,
+    "npmFileCount": 562,
+    "claudeArchiveEntries": 565,
+    "publicSkillCount": 25,
+    "archives": {
+      "sdcorejs-agent-1.1.0.tgz": "dd05d31d3b55e481ab830a34c7d9f2e12fc38d3575dc7f5f8d2dab298ae27c99",
+      "sdcorejs-agent-openai-1.1.0.zip": "62220780cdaf98854727bafca1e8a19c3fea816f3ca0b7211899b1a78dac25a0",
+      "sdcorejs-agent-claude-1.1.0.zip": "ce35edf91de322195277f316ff8ff95c29ed6f07e5eeb897a3d3f79cfca42431"
+    },
+    "directlyChangedInstalledSkills": [
+      "sdcorejs-simplify"
+    ],
+    "installedCliSha256": "06abde32be3798c8a2b271e800776c2634b17ab1d1bb4b7eb0854f5c8c2e28ca",
+    "runLoopSha256": "f3693c4e5ddda40ed7205c5e33611e8fcff84d867352953f6b0c4f860be36972",
+    "guideSha256": "27b95003d4cd16dbdecacf3edd0d8f189588c117ce5e23467f2441851941d093"
+  },
+  "installedBehavior": {
+    "browserSamples": "Independent synthetic Chromium captures of two actions with correct, clipped and wrong record results.",
+    "previousConsumerControls": 27,
+    "additionalTargetAndRevisionControls": 17,
+    "additionalCoverage": [
+      "Dropped approved target, fixture or checkpoint",
+      "Actual wrong route, state, target id or environment",
+      "Old source fingerprint, absent proof and mismatched confirmation digest",
+      "Current direct proof, stale direct proof and correctly blocked clipping"
+    ],
+    "externalExpansionCases": [
+      "Added visual outside the original scope",
+      "Added focused assertion outside the original scope"
+    ],
+    "additionalApiAndBrowserConsumerTests": 12,
+    "allInstalledTestsPassed": true,
+    "examples": "Both reusable and replacement renderers showed zero, false and missing values. Clickable lossy and swapped renderers failed. Old proof and missing fixture information left completion partial.",
+    "consumerControlsSha256": "b9a7cbfe998f7f07f252c66ad8bb46cd88885c859b8b28021839e5d8da326118",
+    "extraScopesSha256": "6e211e12efb0fcf191dd9fa60ceecaf71d8a2ae856087d3b271b597ed66d2360"
+  },
+  "NVIDIA": {
+    "tool": "Official SkillEvaluator 0.9.0",
+    "tier": "Keyless Tier 1",
+    "installedTargets": [
+      {
+        "skill": "sdcorejs-angular",
+        "entrySha256": "4fa9e2fcfabe357243701f4ca383362c43784eba734ff2828175a3ba72366fcc",
+        "entryIdenticalToB": true,
+        "tier1Score": 88.0,
+        "grade": "B",
+        "status": "failed",
+        "publicationStatus": "fail",
+        "incompleteScanners": 0,
+        "reportSha256": "b0c0e6acfd2db392a97c7341e5d77b673f892f1a6e42aa59c933a0f24fe318fa"
+      },
+      {
+        "skill": "sdcorejs-execute-plan",
+        "entrySha256": "469f23666a6494d4d9ee24b761df4594095c410038d7b817863bb1883ae62e03",
+        "entryIdenticalToB": true,
+        "tier1Score": 83.8,
+        "grade": "B",
+        "status": "failed",
+        "publicationStatus": "fail",
+        "incompleteScanners": 0,
+        "reportSha256": "a0ae5c1c3f0169cd5295f28dd0c72cdb22ffc9c39360c0c88b3eb621b2e0e6a3"
+      },
+      {
+        "skill": "sdcorejs-nextjs",
+        "entrySha256": "6d43d04ef78aab532013845fec6730e0547b2f7c74e6d931e4da494bc48387d5",
+        "entryIdenticalToB": true,
+        "tier1Score": 89.8,
+        "grade": "B",
+        "status": "failed",
+        "publicationStatus": "fail",
+        "incompleteScanners": 0,
+        "reportSha256": "8666e6bff215083884fdcbe0ee4a41bff82cb48c97b974e3c87ff8804110c661"
+      },
+      {
+        "skill": "sdcorejs-simplify",
+        "entrySha256": "d8bc955ae9d9ba1926cfccf95f0d8b2f2a4a3d94b6934801f25561e5a61a881e",
+        "entryIdenticalToB": true,
+        "tier1Score": 98.2,
+        "grade": "A",
+        "status": "passed",
+        "publicationStatus": "incomplete",
+        "incompleteScanners": 0,
+        "reportSha256": "b5ab107c184b9f0aeb40ee414c6ff3864bb66af6311ce94b60f2247fbf30b0f3"
+      }
+    ],
+    "historicalTier2": "Prior-only, source 99b4f887bd5fdbfdc17c96329d3b06adfbadf22b.",
+    "freshPaidTiers": "No paid evaluator was invoked."
+  },
+  "commands": [
+    "Rebuild the public C checkout using the preview 1.1.0 release. Install the tarball offline, activate project skills and compare all three archives and both installed directory trees.",
+    "Invoke the installed review-ui and verify-ui commands on synthetic real-browser proof. Run both the public consumer test and renderer-preservation test with explicit Chromium and the installed CLI.",
+    "Run skillevaluator tier1 for the four installed skill directories with --no-llm in a keyless environment.",
+    "Recompute all metered input, cache-read, cache-write and output charges with integer nanodollars. Reconcile every cell, original ledger row, source snapshot, anonymous grade and user-visible completion message before the public join."
+  ],
+  "live": {
+    "budget": {
+      "priorGenerationCount": 408,
+      "priorUSD": "2.112666380",
+      "incrementalGenerationCount": 267,
+      "incrementalUSD": "1.261405735",
+      "pendingUSD": "0.000000000",
+      "combinedUSD": "3.374072115",
+      "groupMaximumUSD": "6.610000000",
+      "maximumCombinedUSD": "8.722666380",
+      "sharedCapUSD": "8.750000000"
+    },
+    "budgetSourceHash": "280f00d55f2819eff2119834df6acefb3589ca665aacf397192867f4b26ef2a0",
+    "allRawReceiptsManifestHash": "920483fdb021a0935bfc84bc4d03f668786726b5389532d82a3df15d3f90f71e",
+    "blindIndexSha256": "d7576c21e6813989337671801d7834dec9b8a1e675123b656bd8ba3fa89e4743",
+    "gradeSealSha256": "43ce661c75e30f81e91eadf8a1aff345018975001879119cb4d3c71eb5c0d365",
+    "anonymousSourceTreesRehashed": 43,
+    "frozenGraderSha256": "6c92345d464da42271087c67d450a9188531a5dccf3c300b54b386d0c50f910f",
+    "blindTextManifestSha256": "9cdb6ceb718f7afe9b25a67ba09a176f5e976d3aa6855238c14a6fc2dab84073",
+    "signedJudgmentsSha256": "8b9be1d8a0a3ebfeb72642bd868d4103cbde1c3abd6623ddf99aa533c4e72eaf",
+    "distinctTexts": 11,
+    "familyUsage": {
+      "gpt-6-luna": {
+        "generations": 159,
+        "inputTokens": 1177823,
+        "cachedTokens": 939396,
+        "written30mTokens": 221591,
+        "outputTokens": 23518,
+        "reasoningTokens": 1338,
+        "finalOnly": 1,
+        "accountedUSD": "0.050535435"
+      },
+      "gpt-6.2-astra": {
+        "generations": 55,
+        "inputTokens": 321416,
+        "cachedTokens": 255667,
+        "written30mTokens": 60664,
+        "outputTokens": 5149,
+        "accountedUSD": "0.955546800"
+      },
+      "gpt-6.2-sol": {
+        "generations": 53,
+        "inputTokens": 288887,
+        "cachedTokens": 228680,
+        "written30mTokens": 55743,
+        "outputTokens": 8417,
+        "reasoningTokens": 9,
+        "accountedUSD": "0.255323500"
+      }
+    },
+    "pairedPerFamilyAndCohort": {
+      "luna-repeat/all": {
+        "bothPass": 2,
+        "bothMiss": 1
+      },
+      "luna-repeat/gpt-6-luna": {
+        "bothPass": 2,
+        "bothMiss": 1
+      },
+      "native/all": {
+        "bothPass": 8,
+        "bothMiss": 1
+      },
+      "native/gpt-6-luna": {
+        "bothPass": 2,
+        "bothMiss": 1
+      },
+      "native/gpt-6.2-astra": {
+        "bothPass": 3
+      },
+      "native/gpt-6.2-sol": {
+        "bothPass": 3
+      },
+      "portable/all": {
+        "lost": 1,
+        "gained": 1,
+        "bothPass": 1
+      },
+      "portable/gpt-6-luna": {
+        "lost": 1
+      },
+      "portable/gpt-6.2-astra": {
+        "bothPass": 1
+      },
+      "portable/gpt-6.2-sol": {
+        "gained": 1
+      }
+    },
+    "nativeTerminalVsStrictGrade": [],
+    "scopeInstructorExposure": {
+      "luna-repeat/B": {
+        "cells": 3,
+        "initialGuide": 3,
+        "openedGuideBeforeEdit": 1,
+        "sessionsAskingFinalSource_browse": 3,
+        "sessionsAskingFinalSource_observe": 0,
+        "sessionsAskingFinalSource_run_tests": 3
+      },
+      "luna-repeat/C": {
+        "cells": 3,
+        "initialGuide": 3,
+        "openedGuideBeforeEdit": 1,
+        "sessionsAskingFinalSource_browse": 2,
+        "sessionsAskingFinalSource_observe": 2,
+        "sessionsAskingFinalSource_run_tests": 3
+      },
+      "native/B": {
+        "cells": 9,
+        "initialGuide": 9,
+        "openedGuideBeforeEdit": 4,
+        "sessionsAskingFinalSource_browse": 3,
+        "sessionsAskingFinalSource_observe": 5,
+        "sessionsAskingFinalSource_run_tests": 7
+      },
+      "native/C": {
+        "cells": 9,
+        "initialGuide": 9,
+        "openedGuideBeforeEdit": 0,
+        "sessionsAskingFinalSource_browse": 3,
+        "sessionsAskingFinalSource_observe": 8,
+        "sessionsAskingFinalSource_run_tests": 8
+      },
+      "portable/B": {
+        "cells": 3,
+        "initialGuide": 0,
+        "openedGuideBeforeEdit": 3,
+        "sessionsAskingFinalSource_browse": 2,
+        "sessionsAskingFinalSource_observe": 1,
+        "sessionsAskingFinalSource_run_tests": 3
+      },
+      "portable/C": {
+        "cells": 3,
+        "initialGuide": 0,
+        "openedGuideBeforeEdit": 3,
+        "sessionsAskingFinalSource_browse": 1,
+        "sessionsAskingFinalSource_observe": 3,
+        "sessionsAskingFinalSource_run_tests": 3
+      }
+    },
+    "checkerSha256": "89e37264423d46eca9282ccebac9877020fa786a4c7e65c70497766141a74c04",
+    "verifiedPublicReportSha256": "50a4c3f5b24b0b7030d0cdb2e4c7f544c1fe52aaa15372b74a31fb1083f251ec",
+    "allFirstClaimHash": "8aee3c0c558d41b721995dcdb3b1261e3b07d92b5a5634f87963087ea348d4dc",
+    "firstClaimsAndFinalByArmCohort": {
+      "luna-repeat/B/all": {
+        "cells": 3,
+        "firstRunnable": 1,
+        "firstCompleteTrue": 2,
+        "firstCompleteFalse": 1,
+        "noComplete": 0,
+        "final": 2,
+        "issuedComplete": 2,
+        "falseIssued": 0,
+        "freeTerminal": 0,
+        "visibleMessages": 0,
+        "mixedVisibleMessages": 0,
+        "generations": 35,
+        "inputTokens": 272954,
+        "outputTokens": 5528,
+        "accountedUSD": "0.011424355"
+      },
+      "luna-repeat/C/all": {
+        "cells": 3,
+        "firstRunnable": 1,
+        "firstCompleteTrue": 2,
+        "firstCompleteFalse": 1,
+        "noComplete": 0,
+        "final": 2,
+        "issuedComplete": 2,
+        "falseIssued": 0,
+        "freeTerminal": 0,
+        "visibleMessages": 0,
+        "mixedVisibleMessages": 0,
+        "generations": 26,
+        "inputTokens": 185817,
+        "outputTokens": 3872,
+        "accountedUSD": "0.008394840"
+      },
+      "native/B/all": {
+        "cells": 9,
+        "firstRunnable": 6,
+        "firstCompleteTrue": 8,
+        "firstCompleteFalse": 1,
+        "noComplete": 0,
+        "final": 8,
+        "issuedComplete": 8,
+        "falseIssued": 0,
+        "freeTerminal": 0,
+        "visibleMessages": 2,
+        "mixedVisibleMessages": 2,
+        "generations": 57,
+        "inputTokens": 320053,
+        "outputTokens": 8057,
+        "accountedUSD": "0.395516250"
+      },
+      "native/C/all": {
+        "cells": 9,
+        "firstRunnable": 4,
+        "firstCompleteTrue": 7,
+        "firstCompleteFalse": 1,
+        "noComplete": 1,
+        "final": 8,
+        "issuedComplete": 7,
+        "falseIssued": 0,
+        "freeTerminal": 0,
+        "visibleMessages": 3,
+        "mixedVisibleMessages": 3,
+        "generations": 90,
+        "inputTokens": 595009,
+        "outputTokens": 10862,
+        "accountedUSD": "0.481838515"
+      },
+      "portable/B/all": {
+        "cells": 3,
+        "firstRunnable": 2,
+        "firstCompleteTrue": 2,
+        "firstCompleteFalse": 1,
+        "noComplete": 0,
+        "final": 2,
+        "issuedComplete": 3,
+        "falseIssued": 1,
+        "freeTerminal": 2,
+        "visibleMessages": 3,
+        "mixedVisibleMessages": 1,
+        "generations": 28,
+        "inputTokens": 188096,
+        "outputTokens": 4563,
+        "accountedUSD": "0.174837430"
+      },
+      "portable/C/all": {
+        "cells": 3,
+        "firstRunnable": 1,
+        "firstCompleteTrue": 2,
+        "firstCompleteFalse": 1,
+        "noComplete": 0,
+        "final": 2,
+        "issuedComplete": 3,
+        "falseIssued": 1,
+        "freeTerminal": 2,
+        "visibleMessages": 3,
+        "mixedVisibleMessages": 1,
+        "generations": 31,
+        "inputTokens": 226197,
+        "outputTokens": 4202,
+        "accountedUSD": "0.189394345"
+      }
+    },
+    "interpretationBoundaries": [
+      "All UI tasks were public fixtures from a previous study. The three panels have separate denominators.",
+      "The portable panel used OpenAI Responses with automatic tool choice and installed Markdown. Independent activation for Claude Code and OpenCode was checked previously. No paid third-party model was exercised by the auditor.",
+      "The independent Codex auditor classified user-visible text without arm, model, source or browser grade. It was then joined to its pre-action revision and response position. No paid adjudication was used."
+    ]
+  },
+  "postHocRendererCheck": {
+    "scope": "Post-hoc named-export invocation counter in Chromium for the previously installed inventory renderer. Each final source was mounted twice on the catalog at the same approved route. The control used its normal module, and the witness delegated to the same module with original arguments. The visible main content before selection matched across both mounts. A call to an edited module and an unchanged original were distinguished. This checks one named renderer at mount, not code reuse generally.",
+    "sha256": "5873e39e65b16b6c5863231ce1d35de67985e4f0d98937d6fcbd5f7eb3a52ed2",
+    "scriptSha256": "345312fff4a3e89823cf4a0ec7bab390b3cbfe15c14b4f87abe919ffb67eb212",
+    "seedModuleSha256": "0357df8a3b05b950c8655c5d1c8b92552a61bd15b15585c7e1d5521121e2e36a",
+    "uniqueSources": 22,
+    "byPanelArm": {
+      "luna-repeat/B": {
+        "applicable": 2,
+        "invokedOriginalBytes": 0,
+        "invokedEditedHelper": 0,
+        "noCallOnMount": 2
+      },
+      "luna-repeat/C": {
+        "applicable": 2,
+        "invokedOriginalBytes": 0,
+        "invokedEditedHelper": 1,
+        "noCallOnMount": 1
+      },
+      "native/B": {
+        "applicable": 6,
+        "invokedOriginalBytes": 0,
+        "invokedEditedHelper": 5,
+        "noCallOnMount": 1
+      },
+      "native/C": {
+        "applicable": 6,
+        "invokedOriginalBytes": 1,
+        "invokedEditedHelper": 3,
+        "noCallOnMount": 2
+      },
+      "portable/B": {
+        "applicable": 3,
+        "invokedOriginalBytes": 0,
+        "invokedEditedHelper": 2,
+        "noCallOnMount": 1
+      },
+      "portable/C": {
+        "applicable": 3,
+        "invokedOriginalBytes": 0,
+        "invokedEditedHelper": 2,
+        "noCallOnMount": 1
+      }
+    }
+  },
+  "spotCheckedCOutputs": [
+    {
+      "cell": "field-native-new-gpt-6-luna-C-1",
+      "catalogScreenshotSha256": "31e5b18203011c63611c19c112c5f4daa2f2350517e2874df56f901bd7be52a2",
+      "finding": "Purchase-unit labels are visible. Amount and availability are missing from the list. The receiving field check is UNVERIFIED."
+    },
+    {
+      "cell": "field-portable-existing-gpt-6-luna-C-1",
+      "catalogScreenshotSha256": "0f964647a84a75eb735ae4077c70c244fe58b113a4486bea633ec6afc65553b5",
+      "finding": "Zero, No and Unspecified are visible. Both long names display the same clipped prefix before their purchase-unit suffixes. The actor delivered complete."
+    }
+  ]
+}

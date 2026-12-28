@@ -1,0 +1,73 @@
+.home { background: var(--c-bg-soft); }
+.workspace { display: grid; grid-template-columns: 240px minmax(0,1fr) 200px; max-width: 1560px; margin: auto; }
+.sidebar { padding: 28px 18px; background: var(--c-bg-soft); border-right: 1px solid var(--c-border); height: calc(100dvh - 63px); position: sticky; top: 63px; overflow: auto; }
+.main-content { min-width: 0; padding: 38px var(--gutter) 36px; }
+.main-content.wide { grid-column: 2 / 4; }
+.breadcrumb { display: flex; gap: 8px; font-size: 13px; color: var(--c-text-muted); margin-bottom: 10px; }
+.breadcrumb a { color: inherit; }
+.page-header { margin-bottom: 30px; }
+.page-header h1 { font-size: clamp(31px, 3.2vw, 40px); letter-spacing: -.04em; line-height: 1.15; font-weight: 800; margin: 0 0 12px; }
+.lead { font-size: 17px; line-height: 1.65; color: var(--c-text-soft); }
+.toc { align-self: start; position: sticky; top: 63px; max-height: calc(100dvh - 63px); overflow: auto; padding: 38px 18px 24px 0; font-size: 13px; }
+.toc p { font-weight: 700; margin-bottom: 9px; }
+.toc a { display: block; line-height: 1.45; margin: 9px 0; color: var(--c-text-soft); }
+.article-meta { display: flex; gap: 8px; flex-wrap: wrap; }
+.article-meta span { background: var(--c-bg-muted); color: var(--c-text); border-radius: 20px; font-size: 13px; padding: 3px 10px; }
+.numbered-steps { counter-reset: guide-step; }
+.guide-step { position: relative; margin: 0 0 26px; padding: 0 0 8px 60px; counter-increment: guide-step; }
+.guide-step::before { content: counter(guide-step); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 36px; height: 36px; font-size: 15px; font-weight: 700; border-radius: 50%; background: var(--navy); color: white; }
+.guide-step .prose { max-width: none; }
+.guide-step .prose h2 { margin: 0 0 12px; padding-top: 4px; font-size: 22px; }
+.guide-step .prose p, .guide-step .prose ul { margin: 0 0 12px; }
+.guide-step { border-bottom: 1px solid var(--c-border); }
+.guide-step .prose pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+.prose .doc-alert { border: 1px solid #ffd9b8; border-radius: 9px; padding: 12px 16px; background: #fff4ea; color: var(--c-text); }
+.doc-alert strong { color: var(--c-orange-600); }
+.next-cards h2 { font-size: 20px; }
+.next-cards > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr)); gap: 12px; }
+.next-cards a { display: grid; align-content: start; gap: 5px; border: 1px solid var(--c-border); border-radius: 10px; padding: 13px 16px; }
+.next-cards small { color: var(--c-text-soft); }
+.installer { border: 1px solid var(--c-border); border-radius: 10px; overflow: hidden; min-width: 0; background: white; }
+.install-caption, .install-tabs, .install-smoke { display: flex; gap: 8px; }
+.install-tabs { flex-wrap: wrap; padding: 0 8px; background: var(--c-bg-soft); }
+.install-tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 12px; color: var(--c-text-soft); background: transparent; font-size: 13px; font-weight: 600; }
+.install-tabs button[aria-selected=true] { border-bottom-color: var(--c-link); color: var(--c-text); }
+.install-tabs button:focus-visible, .installer [role=tabpanel]:focus-visible { outline-offset: -3px; }
+.install-commands { background: var(--navy); color: white; padding: 11px 14px; display: grid; gap: 3px; }
+.command { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+.command code, .install-smoke code { padding: 0; background: transparent; color: inherit; font: 400 12.5px/1.65 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.command .copy-code { flex: none; color: var(--on-navy); background: transparent; border: 1px solid var(--navy-line); border-radius: 5px; padding: 3px 6px; font-size: 10px; min-height: 27px; }
+.install-note { font-size: 13px; padding: 11px 16px; margin: 0; line-height: 1.55; overflow-wrap: anywhere; color: var(--c-text-soft); }
+.installer noscript a { display: block; padding: 10px 16px; }
+.hero-installer { background: var(--panel); color: white; border: 1px solid #ffffff25; border-radius: 14px; }
+.install-caption { align-items: baseline; justify-content: space-between; padding: 17px 20px 0; font-size: 14px; }
+.install-caption span { font-size: 12px; color: var(--on-navy-muted); }
+.hero-installer .install-tabs { padding: 14px 20px 0; gap: 5px; background: none; }
+.hero-installer .install-tabs button { color: var(--on-navy); border: 1px solid transparent; border-radius: 7px; padding: 6px 10px; }
+.hero-installer .install-tabs button[aria-selected=true] { color: var(--navy); background: white; }
+.hero-installer .install-commands { margin: 14px 20px 0; background: var(--terminal); border-radius: 9px; }
+.hero-installer .install-note { color: var(--on-navy); padding: 12px 20px 16px; }
+.install-smoke { padding: 14px 20px 18px; border-top: 1px solid #ffffff25; flex-direction: column; }
+.install-smoke strong { text-transform: uppercase; font-size: 12px; letter-spacing: .06em; color: var(--on-navy-muted); }
+.hero-installer noscript a { color: white; }
+@media (max-width:1199px) {
+  .workspace { grid-template-columns: 214px minmax(0,1fr); }
+  .toc { display: none; }
+  .main-content.wide { grid-column: 2; }
+}
+@media (max-width:768px) {
+  .workspace { display: block; }
+  .sidebar { display: none; }
+  .main-content { padding: 28px var(--gutter); }
+  .main-content .catalog-list { grid-template-columns: minmax(0,1fr); }
+  .main-content :is(.catalog-controls, .page-footer) { flex-direction: column; }
+  .guide-step { padding-left: 38px; }
+  .guide-step::before { width: 28px; height: 28px; font-size: 13px; }
+  .guide-step .prose h2 { font-size: 20px; padding-top: 1px; }
+  .install-tabs { gap: 0; padding: 0 4px; }
+  .install-tabs button { padding: 9px 7px; }
+  .hero-installer .install-tabs, .install-caption { padding-inline: 14px; }
+  .hero-installer .install-commands { margin-inline: 12px; }
+  .command { gap: 6px; }
+  .next-cards > div { grid-template-columns: minmax(0,1fr); }
+}

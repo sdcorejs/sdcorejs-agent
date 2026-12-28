@@ -1,0 +1,170 @@
+{
+  "schema_version": 2,
+  "id": "modern-saas",
+  "name": "Modern SaaS",
+  "direction": "modern-saas",
+  "source_refs": [
+    "sdcorejs-agent-in-house"
+  ],
+  "description": "Product-led SaaS theme: one vivid indigo accent, rounded large radius, soft layered elevation and a tight modern type ramp with display steps for marketing pages. Default for the web profile.",
+  "expressiveness": {
+    "gradient": false,
+    "multi_accent": false,
+    "centered_hero": false
+  },
+  "color": {
+    "light": {
+      "bg": "#f8f8fc",
+      "surface": "#ffffff",
+      "surface_alt": "#f3f3fa",
+      "text": "#17172e",
+      "muted": "#565873",
+      "border": "#8c8ea9",
+      "accent": "#5046e4",
+      "accent_text": "#ffffff",
+      "soft": "#efeefe",
+      "focus": "#5046e4",
+      "status": {
+        "neutral": {
+          "fg": "#40425a",
+          "bg": "#f0f0f6"
+        },
+        "info": {
+          "fg": "#2448b8",
+          "bg": "#ecf0fe"
+        },
+        "success": {
+          "fg": "#0b7350",
+          "bg": "#e7f7f0"
+        },
+        "warning": {
+          "fg": "#a14a00",
+          "bg": "#fff3e2"
+        },
+        "danger": {
+          "fg": "#c0262d",
+          "bg": "#fff0f0"
+        }
+      }
+    },
+    "dark": {
+      "bg": "#0d0d17",
+      "surface": "#15151f",
+      "surface_alt": "#1c1c2a",
+      "text": "#ededf6",
+      "muted": "#a5a7c0",
+      "border": "#62648a",
+      "accent": "#8f88ff",
+      "accent_text": "#0d0d17",
+      "soft": "#24224a",
+      "focus": "#a39eff",
+      "status": {
+        "neutral": {
+          "fg": "#d4d5e3",
+          "bg": "#23233a"
+        },
+        "info": {
+          "fg": "#a6b8ff",
+          "bg": "#18204a"
+        },
+        "success": {
+          "fg": "#6ee0b0",
+          "bg": "#0b2e22"
+        },
+        "warning": {
+          "fg": "#ffc670",
+          "bg": "#3a2406"
+        },
+        "danger": {
+          "fg": "#ff9da0",
+          "bg": "#4a1418"
+        }
+      }
+    }
+  },
+  "typography": {
+    "family": {
+      "body": "system-ui,-apple-system,\"Segoe UI Variable Text\",\"Segoe UI\",Roboto,Ubuntu,sans-serif",
+      "heading": "system-ui,-apple-system,\"Segoe UI Variable Display\",\"Segoe UI\",Roboto,Ubuntu,sans-serif",
+      "mono": "ui-monospace,\"SF Mono\",\"Cascadia Code\",Menlo,Consolas,monospace"
+    },
+    "scale": [
+      12,
+      13,
+      14,
+      16,
+      18,
+      24,
+      30,
+      40,
+      48,
+      60
+    ],
+    "weight": {
+      "regular": 400,
+      "medium": 500,
+      "semibold": 600,
+      "bold": 700
+    },
+    "line_height": {
+      "tight": 1.2,
+      "normal": 1.5,
+      "relaxed": 1.65
+    },
+    "tracking": {
+      "heading": -0.02,
+      "body": -0.005
+    }
+  },
+  "spacing": {
+    "unit": 4,
+    "scale": [
+      4,
+      8,
+      12,
+      16,
+      24,
+      32,
+      48,
+      64
+    ]
+  },
+  "density": "comfortable",
+  "radius": {
+    "sm": 6,
+    "md": 10,
+    "lg": 16,
+    "pill": 999
+  },
+  "elevation": {
+    "flat": "none",
+    "raised": "0 1px 2px rgba(23,23,46,0.06), 0 8px 24px rgba(23,23,46,0.08)",
+    "overlay": "0 16px 40px rgba(23,23,46,0.18)",
+    "border_width": 1
+  },
+  "chart": {
+    "categorical": [
+      "#5b52e8",
+      "#0f9c98",
+      "#e5603b",
+      "#c48a00",
+      "#3d8bfd",
+      "#c2417a",
+      "#7c7f93"
+    ],
+    "sequential": [
+      "#e4e2fc",
+      "#bcb7f7",
+      "#8f87f0",
+      "#6157e6",
+      "#3a30b8"
+    ],
+    "diverging": [
+      "#c43d31",
+      "#eba597",
+      "#ededf4",
+      "#a8a3f3",
+      "#4b41d6"
+    ]
+  }
+}

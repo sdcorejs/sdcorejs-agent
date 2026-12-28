@@ -1,4 +1,7 @@
-# SDCoreJS SDLC Agent
+# SDCoreJS ADLC Agent
+
+Follow `_refs/adlc/lifecycle.md` for the Agentic Development Life Cycle (ADLC).
+Check current project evidence, demonstrate the outcome and review feedback.
 
 Use `skills/**/*.md` frontmatter for dispatch. Runtime-localized output is required.
 
@@ -40,6 +43,7 @@ Rules:
   never satisfies an approval gate.
 - Explicit approval required for spec and plan.
 - Approved plans execute through `sdcorejs-execute-plan`.
+- Before writing production code, apply `_refs/simplify/before-writing-code.md` automatically.
 - Pure Q&A answers directly; bounded low-risk fixes use targeted context,
   focused verification, and concise review.
 - Apply `_refs/harness/communication-economy.md` just in time. Default routine

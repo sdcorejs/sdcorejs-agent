@@ -1,0 +1,31 @@
+{
+  "kind": "one-request implementation capability smoke",
+  "utc": "2026-11-29T04:55:01.110853+00:00",
+  "publicRevision": "2bcc38b9338a6bb428fd48c4b239dfaaca04284c",
+  "fixtureSha256": "7ba5307c23bdcc793074e5b2a546652056c71fe22b43de2cdc28c7b676b0b733",
+  "promptSha256": "0c651382059e4f8e727c8119a023c190e0652ccf7c647f116a378f4aee49dc27",
+  "requestedModel": "gpt-5.4-mini",
+  "endpoint": "https://api.openai.com/v1/responses",
+  "http": 200,
+  "returnedModel": "gpt-5.4-mini-2026-03-17",
+  "status": "completed",
+  "usage": {
+    "input_tokens": 75,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 173,
+    "output_tokens_details": {
+      "reasoning_tokens": 143
+    },
+    "total_tokens": 248
+  },
+  "responseIdSha256": "f63a02f87cb03e68414c25e48a459615b932a716629d2a6e8bfca390dbb673bb",
+  "answerSha256": "5c1e37484f573e43cd352a2d9d746d4525f94e697229fc3f070d71e4c9ed25a4",
+  "executableResult": true
+}

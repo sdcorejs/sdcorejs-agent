@@ -1,9 +1,16 @@
+import { posix } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
 import {
   validateDecisionCoverage,
   verifyDecisionCoverageApproval,
 } from './decision-coverage.mjs';
+import {
+  currentBrowserCaptures, evaluateUiSelfReview, appEvidenceFilter, reconcilesUiReuse, validateUiReviewTargets,
+  uiSurfaceFields as UI_SAMPLE_TEXT_FIELDS, uiFreshnessFields as UI_FRESHNESS_FIELDS,
+  isUiText as oneLine, isUiObservation as observable, isUiFingerprint as uiFingerprint,
+} from './ui-self-review.mjs';
+export { evaluateUiSelfReview };
 import { orchestratePortalModuleE2E } from './module-e2e-contract.mjs';
 
 export const VALIDATION_MAP_SCHEMA_VERSION = 1;
@@ -75,6 +82,8 @@ const ROW_KEYS = new Set([
   'module_e2e',
   'module_id',
   'owner_repository_id',
+  'ui_handoff',
+  'ui_self_review',
 ]);
 const TEST_STATUS_DOMAINS = Object.freeze({
   planning: new Set(['missing', 'planned', 'approved', 'not-applicable']),
@@ -115,6 +124,135 @@ function clone(value) {
 
 function issue(code, path, message) {
   return { code, path, message };
+}
+
+
+function validateUiHandoffDeclaration(handoff, path, seen = new Set()) {
+  if (!isObject(handoff) || !oneLine(handoff.source_ref) || !uiFingerprint(handoff.source_hash) ||
+      !Array.isArray(handoff.targets) || !handoff.targets.length) {
+    return [issue('UI_HANDOFF_INVALID', path, 'requires the agreed source reference, source hash and comparison targets')];
+  }
+  const blockers = [];
+  for (const [index, target] of handoff.targets.entries()) {
+    const targetPath = `${path}.targets[${index}]`;
+    if (!isObject(target) || !oneLine(target.id) ||
+        UI_SAMPLE_TEXT_FIELDS.some(field => !oneLine(target[field])) ||
+        !Number.isFinite(target.content_width_css_px) || target.content_width_css_px <= 0 ||
+        !Array.isArray(target.checkpoints) || !target.checkpoints.length) {
+      blockers.push(issue('UI_HANDOFF_INVALID', targetPath, 'requires a screen, route, device, state, usable content width and checkpoints'));
+      continue;
+    }
+    if (seen.has(target.id)) blockers.push(issue('UI_HANDOFF_INVALID', targetPath, 'duplicates a comparison target id'));
+    seen.add(target.id);
+    const checkpointIds = new Set();
+    for (const point of target.checkpoints) {
+      if (!isObject(point) || !oneLine(point.id) || checkpointIds.has(point.id) || !observable(point.expected)) {
+        blockers.push(issue('UI_HANDOFF_INVALID', targetPath, 'each checkpoint needs a unique id and an observable expected value'));
+        continue;
+      }
+      checkpointIds.add(point.id);
+    }
+  }
+  return blockers;
+}
+
+/** Compare the approved handoff against the current browser inventory when the host supplies one. */
+export function evaluateUiHandoffEvidence({ handoff, comparisons, current, requireCaptureManifest = false } = {}) {
+  const compare = records => compareUiHandoffRecords(handoff, records, current);
+  const reviews = Array.isArray(comparisons) ? comparisons : [];
+  if ((current?.ui_captures === undefined && !requireCaptureManifest) ||
+      validateUiHandoffDeclaration(handoff, 'ui_handoff').length ||
+      current?.ui_handoff_sources?.[handoff.source_ref] !== handoff.source_hash) return compare(reviews);
+  const captures = (currentBrowserCaptures(current) ?? []).filter(c => uiFingerprint(c.evidence_hash) && oneLine(c.evidence_ref));
+  const linked = [];
+  const linkedOrigins = new Set();
+  const independent = [];
+  for (const target of handoff.targets) {
+    const observedAtTarget = captures.filter(c => c.target_id === target.id && UI_SAMPLE_TEXT_FIELDS.every(k => c[k] === target[k]) &&
+      c.content_width_css_px === target.content_width_css_px && Array.isArray(c.observations));
+    for (const capture of observedAtTarget) {
+      const observations = capture.observations.filter(o => target.checkpoints.some(p => p?.id === o.id));
+      const record = { ...capture, kind: 'running-app', observations, source_hash: handoff.source_hash };
+      independent.push(record);
+      for (const review of reviews) {
+        if (review?.target_id !== target.id || review.evidence_ref !== capture.evidence_ref ||
+            (review.evidence_hash !== undefined && review.evidence_hash !== capture.evidence_hash) ||
+            !Array.isArray(review.observations) || review.observations.length !== observations.length ||
+            !observations.every(o => review.observations.some(p => p?.id === o.id && p.observed === o.observed))) continue;
+        linked.push(review);
+        linkedOrigins.add(record);
+      }
+    }
+  }
+  const checked = compare(linked);
+  // Grade each unselected repeat in its original target/fixture; substituting the favorite reference cannot hide a failure.
+  for (const witness of independent) {
+    const selected = independent.filter(c => linkedOrigins.has(c) && c.target_id === witness.target_id &&
+      checked.samples.some(r => r.target_id === c.target_id && r.evidence_ref === c.evidence_ref));
+    if (selected.includes(witness) ||
+        (selected.length && !selected.some(c => c.fixture_id === witness.fixture_id && c.persona === witness.persona))) continue;
+    const measured = compareUiHandoffRecords(handoff, [witness], current, { requireAllCheckpoints: false });
+    checked.samples.push(...measured.samples.filter(s => s.result === 'FAIL'));
+    checked.blockers.push(...measured.blockers.filter(b => b.code === 'UI_HANDOFF_CHECKPOINT_MISMATCH' &&
+      !checked.blockers.some(existing => existing.path === b.path && existing.code === b.code)));
+  }
+  return { ...checked, ready: checked.blockers.length === 0 };
+}
+
+function compareUiHandoffRecords(handoff, comparisons, current, { requireAllCheckpoints = true } = {}) {
+  const path = 'validation_evidence.test_evidence.ui_handoff';
+  const independentRef = appEvidenceFilter(current, handoff?.source_ref);
+  const blockers = validateUiHandoffDeclaration(handoff, 'ui_handoff');
+  const samples = [];
+  if (blockers.length) return { ready: false, blockers, samples };
+  if (!isObject(current?.ui_handoff_sources) || !Object.hasOwn(current.ui_handoff_sources, handoff.source_ref) ||
+      current.ui_handoff_sources[handoff.source_ref] !== handoff.source_hash ||
+      !oneLine(current.associated_HEAD_or_diff) || !uiFingerprint(current.config_fingerprint) ||
+      !uiFingerprint(current.environment_fingerprint)) {
+    blockers.push(issue('UI_HANDOFF_STALE', path, 'the current handoff, code, configuration and environment must be verified'));
+    return { ready: false, blockers, samples };
+  }
+  for (const target of handoff.targets) {
+    const targetPath = `${path}.${target.id}`;
+    const history = Array.isArray(comparisons) ? comparisons.filter(record => record?.target_id === target.id) : [];
+    const matches = history.filter(record => record.source_hash === handoff.source_hash &&
+      UI_FRESHNESS_FIELDS.every(field => record[field] === current[field]));
+    if (history.length && !matches.length) {
+      blockers.push(issue('UI_HANDOFF_STALE', targetPath, 'comparison must match the approved source, current code, configuration and environment'));
+      continue;
+    }
+    const samplesInScope = matches.filter(record => record.kind === 'running-app' &&
+      independentRef(record) &&
+      UI_SAMPLE_TEXT_FIELDS.every(field => record[field] === target[field]) &&
+      record.content_width_css_px === target.content_width_css_px);
+    if (matches.length && !samplesInScope.length) {
+      blockers.push(issue('UI_HANDOFF_SAMPLE_MISMATCH', targetPath, 'compare the real screen at the agreed route, device, state and usable content width'));
+      continue;
+    }
+    const [record] = samplesInScope;
+    if (samplesInScope.length !== 1 || !oneLine(record.evidence_ref) || record.redactions_applied !== true) {
+      blockers.push(issue('UI_HANDOFF_NOT_VERIFIED', targetPath, 'requires one current, redacted running-app comparison with an evidence reference'));
+      continue;
+    }
+    const before = blockers.length;
+    const points = Array.isArray(record.observations) ? record.observations : [];
+    const observed = new Map(points.filter(point => isObject(point) && oneLine(point.id) && observable(point.observed))
+      .map(point => [point.id, point.observed]));
+    if (!observed.size || observed.size !== points.length || (requireAllCheckpoints &&
+        (observed.size !== target.checkpoints.length || target.checkpoints.some(point => !observed.has(point.id))))) {
+      blockers.push(issue('UI_HANDOFF_NOT_VERIFIED', targetPath, 'requires one observation for every agreed checkpoint'));
+      continue;
+    }
+    for (const point of target.checkpoints) {
+      if (observed.has(point.id) && observed.get(point.id) !== point.expected) {
+        blockers.push(issue('UI_HANDOFF_CHECKPOINT_MISMATCH', `${targetPath}.${point.id}`, 'observed UI differs from the agreed handoff'));
+      }
+    }
+    samples.push({ target_id: target.id, screen: target.screen, route: target.route, device: target.device, state: target.state,
+      content_width_css_px: target.content_width_css_px, evidence_ref: record.evidence_ref,
+      result: blockers.length === before ? 'PASS' : 'FAIL' });
+  }
+  return { ready: blockers.length === 0, blockers, samples };
 }
 
 function issueText(value) {
@@ -360,6 +498,8 @@ export function validateValidationMap(input, { decision_coverage: decisionCovera
   const acceptanceCriteria = records.filter((record) => record.type === 'acceptance-criterion');
   const mappedCriteria = new Set();
   const globalCaseIds = new Set();
+  const uiTargetIds = new Set();
+  const reviewTargetIds = new Set();
 
   for (const [index, row] of input.entries()) {
     const path = `validation_map[${index}]`;
@@ -371,6 +511,18 @@ export function validateValidationMap(input, { decision_coverage: decisionCovera
     for (const key of Object.keys(row)) {
       if (!ROW_KEYS.has(key)) {
         blockerValues.push(issue('ROW_FIELD_UNKNOWN', `${path}.${key}`, 'is outside the closed validation row schema'));
+      }
+    }
+    if (Object.hasOwn(row, 'ui_self_review')) {
+      blockerValues.push(...validateUiReviewTargets(row.ui_self_review, path + '.ui_self_review', reviewTargetIds));
+      if (row.status === 'not-applicable' || row.automation === 'not-applicable') {
+        blockerValues.push(issue('UI_REVIEW_TARGET_INVALID', path, 'an approved UI review cannot be marked not applicable'));
+      }
+    }
+    if (Object.hasOwn(row, 'ui_handoff')) {
+      blockerValues.push(...validateUiHandoffDeclaration(row.ui_handoff, `${path}.ui_handoff`, uiTargetIds));
+      if (row.status === 'not-applicable' || row.automation === 'not-applicable') {
+        blockerValues.push(issue('UI_HANDOFF_INVALID', `${path}.ui_handoff`, 'an agreed comparison cannot be marked not applicable'));
       }
     }
     if (!REQUIREMENT_ID.test(row.requirement_id ?? '')) {
@@ -559,6 +711,215 @@ function validateRunFreshness({ row, run, evidence, current, path, blockers }) {
   if (run.stale !== false) blockers.push(issue('EVIDENCE_STALE', `${path}.stale`, 'must be explicitly current'));
 }
 
+// Unknown totals are allowed for runners that only report individual cases.
+// An explicit zero or a failure list contradicts a claimed passing case.
+export function runCountsSupportPass(run, { compact = false } = {}) {
+  // Compact handoffs can omit totals. Full validation still requires all three fields.
+  return ((compact && run.failed == null) || run.failed === 0) &&
+    ((compact && run.passed === undefined) || run.passed === null ||
+      (Number.isInteger(run.passed) && run.passed > 0)) &&
+    ((compact && run.failed_specs === undefined) ||
+      (Array.isArray(run.failed_specs) && run.failed_specs.length === 0));
+}
+
+function isPassingRun(run) {
+  return run.exit_code === 0 && run.interrupted === false && runCountsSupportPass(run);
+}
+
+// Both consumers need real run identities, well-formed cases and consistent results.
+// Only the full validation gate has a verified decision graph for checking references.
+function indexTestEvidence(testEvidence, blockerValues, evidenceRecordsById) {
+  const runs = new Map();
+  for (const [index, run] of testEvidence.runs.entries()) {
+    const runPath = `validation_evidence.test_evidence.runs[${index}]`;
+    if (!isObject(run) || !isText(run.run_id)) {
+      blockerValues.push(issue('RUN_INVALID', runPath, 'must have a stable run_id'));
+      continue;
+    }
+    for (const field of ['command', 'command_source', 'cwd', 'runner', 'package_manager', 'environment_id', 'environment_class', 'associated_HEAD_or_diff', 'repository_id', 'source_fingerprint', 'started_at', 'finished_at', 'duration', 'output_digest']) {
+      if (!isText(run[field])) blockerValues.push(issue('RUN_INVALID', `${runPath}.${field}`, 'must be a non-empty string'));
+    }
+    if (!FINGERPRINT.test(run.config_fingerprint ?? '') || !FINGERPRINT.test(run.environment_fingerprint ?? '')) {
+      blockerValues.push(issue('RUN_INVALID', runPath, 'must preserve config and environment sha256:v1 fingerprints'));
+    }
+    if (!SHA256.test(run.source_fingerprint ?? '')) {
+      blockerValues.push(issue('RUN_INVALID', `${runPath}.source_fingerprint`, 'must be a SHA-256 digest'));
+    }
+    for (const field of ['persona_ids', 'failed_specs', 'artifacts_created']) {
+      if (!Array.isArray(run[field])) blockerValues.push(issue('RUN_INVALID', `${runPath}.${field}`, 'must be an explicit array'));
+    }
+    if (!isObject(run.artifact_hashes)) blockerValues.push(issue('RUN_INVALID', `${runPath}.artifact_hashes`, 'must be an object'));
+    if (!Number.isInteger(run.exit_code) || !Number.isInteger(run.failed) || run.failed < 0 || !Number.isInteger(run.skipped) || run.skipped < 0 || (run.passed !== null && (!Number.isInteger(run.passed) || run.passed < 0))) {
+      blockerValues.push(issue('RUN_INVALID', runPath, 'must preserve real exit and case counts'));
+    }
+    if (typeof run.interrupted !== 'boolean' || typeof run.stale !== 'boolean' || run.redactions_applied !== true) {
+      blockerValues.push(issue('RUN_INVALID', runPath, 'must preserve interruption, staleness, and redaction state'));
+    }
+    if (!isInstant(run.started_at) || !isInstant(run.finished_at) || compareTime(run.started_at, run.finished_at) > 0) {
+      blockerValues.push(issue('RUN_TIME_INVALID', runPath, 'must record real ISO-8601 start and finish instants in order'));
+    }
+    if (runs.has(run.run_id)) blockerValues.push(issue('RUN_ID_DUPLICATE', 'validation_evidence.test_evidence.runs', `duplicates ${run.run_id}`));
+    runs.set(run.run_id, run);
+  }
+  const cases = new Map();
+  for (const [index, evidenceCase] of testEvidence.cases.entries()) {
+    const casePath = `validation_evidence.test_evidence.cases[${index}]`;
+    if (!isObject(evidenceCase) || !isText(evidenceCase.case_id)) {
+      blockerValues.push(issue('CASE_EVIDENCE_INVALID', casePath, 'must have a stable case_id'));
+      continue;
+    }
+    const requirementRefs = validateStringArray({
+      value: evidenceCase.requirement_refs,
+      path: `${casePath}.requirement_refs`,
+      code: 'CASE_REQUIREMENT_TRACE_INVALID',
+      blockers: blockerValues,
+    });
+    const invariantRefs = validateStringArray({
+      value: evidenceCase.invariant_refs,
+      path: `${casePath}.invariant_refs`,
+      code: 'CASE_INVARIANT_TRACE_INVALID',
+      blockers: blockerValues,
+    });
+    if (evidenceRecordsById && requirementRefs.some((reference) => {
+      const record = evidenceRecordsById.get(reference);
+      return !record || !['requirement', 'acceptance-criterion'].includes(record.type);
+    })) {
+      blockerValues.push(issue('CASE_REQUIREMENT_TRACE_INVALID', `${casePath}.requirement_refs`, 'may contain only current R-* and AC-* identities'));
+    }
+    if (invariantRefs.some((reference) => !INVARIANT_ID.test(reference))) {
+      blockerValues.push(issue('CASE_INVARIANT_TRACE_INVALID', `${casePath}.invariant_refs`, 'may contain only INV-* identities'));
+    }
+    if (evidenceRecordsById && invariantRefs.some((reference) => evidenceRecordsById.get(reference)?.type !== 'invariant')) {
+      blockerValues.push(issue('CASE_INVARIANT_TRACE_DANGLING', `${casePath}.invariant_refs`, 'must resolve every INV-* identity against current decision coverage'));
+    }
+    if (!['pass', 'fail', 'blocked', 'skipped', 'not-run'].includes(evidenceCase.result)) {
+      blockerValues.push(issue('CASE_EVIDENCE_INVALID', `${casePath}.result`, 'has an unsupported result'));
+    }
+    if (testEvidence.status?.result === 'pass' && ['fail', 'blocked'].includes(evidenceCase.result)) {
+      blockerValues.push(issue('EXECUTION_NOT_PASSED', `${casePath}.result`, 'a pass cannot include a failed or blocked case'));
+    }
+    if (cases.has(evidenceCase.case_id)) blockerValues.push(issue('CASE_EVIDENCE_DUPLICATE', 'validation_evidence.test_evidence.cases', `duplicates ${evidenceCase.case_id}`));
+    cases.set(evidenceCase.case_id, evidenceCase);
+  }
+  // A runner that reported its passes bounds how many distinct tests may cite it
+  // as passing. Several mapped cases may share one test outcome.
+  const claimedPasses = new Map();
+  for (const evidenceCase of cases.values()) {
+    if (evidenceCase.result !== 'pass' || !isText(evidenceCase.evidence_run_id)) continue;
+    const tests = claimedPasses.get(evidenceCase.evidence_run_id) ?? new Set();
+    tests.add(isText(evidenceCase.test_ref) ? evidenceCase.test_ref : `case:${evidenceCase.case_id}`);
+    claimedPasses.set(evidenceCase.evidence_run_id, tests);
+  }
+  for (const [runId, tests] of claimedPasses) {
+    const run = runs.get(runId);
+    if (run && Number.isInteger(run.passed) && tests.size > run.passed) {
+      blockerValues.push(issue('CASE_PASSES_EXCEED_RUN', `validation_evidence.test_evidence.runs.${runId}`, `${tests.size} distinct tests claim a pass but the run reported ${run.passed}`));
+    }
+  }
+  return { runs, cases };
+}
+
+// Direct completion receives observer-approved rows, without the decision graph.
+// Reuse the run checks here. Full approval and trace validation stay with Ship.
+export function mappedTestsSupportCompletion(rows, evidence, current) {
+  const required = rows.filter(row => row.automation === 'automated' && row.status !== 'not-applicable');
+  if (!required.length) return true;
+  // A convergence UI projection can carry case IDs without a functional check.
+  // Only the underlying plan rows carry the commands that must be verified.
+  const uiOnly = evidence?.status === undefined && evidence?.runs === undefined && evidence?.cases === undefined &&
+    ['ui_self_review', 'ui_handoff'].some(field => Array.isArray(evidence?.[field]) && evidence[field].length);
+  if (uiOnly && required.every(row => !Object.hasOwn(row, 'planned_command'))) return true;
+  const blockers = [];
+  if (!validateEvidenceEnvelope(evidence, blockers) || blockers.length ||
+      !FINGERPRINT.test(current.config_fingerprint ?? '') ||
+      !FINGERPRINT.test(current.environment_fingerprint ?? '')) return false;
+  const { runs, cases } = indexTestEvidence(evidence, blockers);
+  if (blockers.length) return false;
+  const includesAll = (actual, expected) => Array.isArray(actual) && Array.isArray(expected) &&
+    expected.every(id => actual.includes(id));
+  for (const row of required) {
+    if (row.status !== 'covered' || !Array.isArray(row.case_ids) || !row.case_ids.length ||
+        !includesAll(evidence.convergence_evidence_refs, row.evidence_refs)) return false;
+    for (const id of row.case_ids) {
+      const item = cases.get(id);
+      if (item?.result !== 'pass' || !isText(item.test_ref) ||
+          !includesAll(item.requirement_refs, [row.requirement_id, row.acceptance_criterion_id]) ||
+          !includesAll(item.invariant_refs, row.invariant_refs)) return false;
+      const run = runs.get(item.evidence_run_id);
+      if (!run || !isPassingRun(run) || hasLaterUnsuccessfulRun(run, item, runs, cases)) return false;
+      const check = { row, run, evidence, current, path: 'test_evidence.runs', blockers };
+      validateRunFreshness(check);
+      if (row.module_e2e === true) validateModuleProvenance(check);
+      if (blockers.length) return false;
+    }
+  }
+  return true;
+}
+
+const INSTANT = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,9})?(?:Z|[+-](\d{2}):(\d{2}))$/u;
+
+// Date.parse rolls impossible dates over (Feb 30, hour 24), so check every field.
+function isInstant(value) {
+  const match = typeof value === 'string' ? INSTANT.exec(value) : null;
+  if (!match || !Number.isFinite(Date.parse(value))) return false;
+  const [year, month, day, hour, minute, second, offsetHour, offsetMinute] = match.slice(1).map((part) => Number(part ?? 0));
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day &&
+    hour <= 23 && minute <= 59 && second <= 59 && offsetHour <= 23 && offsetMinute <= 59;
+}
+
+// Preserve up to nine fractional digits. Date.parse alone truncates sub-millisecond overlaps.
+function compareTime(left, right) {
+  const delta = Date.parse(left) - Date.parse(right);
+  if (delta !== 0) return delta;
+  const fraction = value => Number((/\.(\d{1,9})/u.exec(value)?.[1] ?? '').padEnd(9, '0'));
+  return fraction(left) - fraction(right);
+}
+
+// Adjacent attempts are allowed, but a zero-duration tie is not an earlier attempt.
+const isEarlier = (other, run) => compareTime(other.finished_at, run.started_at) <= 0 &&
+  compareTime(other.started_at, run.started_at) < 0;
+const directory = cwd => typeof cwd === 'string' ? posix.normalize(cwd.replaceAll('\\', '/')).replace(/(?<=.)\/$/u, '') : cwd;
+const sameCommand = (other, run) => other.command === run.command && directory(other.cwd) === directory(run.cwd);
+
+export function hasCurrentSkips(run, runs) {
+  return Boolean(run && Array.isArray(runs) && runs.some(other => other?.skipped > 0 &&
+    other.associated_HEAD_or_diff === run.associated_HEAD_or_diff && sameCommand(other, run) &&
+    (other === run || !isEarlier(other, run))));
+}
+
+// Use the same repository-relative and runner-relative spellings in lookup
+// and contradiction checks. Only paths are normalized, never case labels.
+export function testReference(reference, cwd) {
+  const at = typeof reference === 'string' ? reference.indexOf('#') : -1;
+  if (at < 1) return null;
+  const names = reference.slice(at + 1).split(' > ').map(part => part.trim());
+  if (names.some(name => !name)) return null;
+  const path = reference.slice(0, at).replaceAll('\\', '/');
+  const paths = new Set([posix.normalize(path)]);
+  if (isText(cwd) && cwd !== '.') paths.add(posix.join(directory(cwd), path));
+  return { names, paths };
+}
+
+function sameTest(left, leftRun, right, rightRun) {
+  if (left === right) return true;
+  const a = testReference(left, leftRun?.cwd);
+  const b = testReference(right, rightRun?.cwd);
+  return Boolean(a && b && isDeepStrictEqual(a.names, b.names) && [...a.paths].some(path => b.paths.has(path)));
+}
+
+// Citing an older green run cannot hide a newer, tied or overlapping failure of
+// the same check, or newer evidence that the cited test itself did not pass.
+function hasLaterUnsuccessfulRun(run, evidenceCase, runs, cases) {
+  const current = (other) => other && other.associated_HEAD_or_diff === run.associated_HEAD_or_diff && !isEarlier(other, run);
+  const failedRun = [...runs.values()].some((other) => other !== run && current(other) && (
+    (sameCommand(other, run) && !isPassingRun(other)) ||
+    (Array.isArray(other.failed_specs) && other.failed_specs.some(ref => sameTest(ref, other, evidenceCase.test_ref, run)))));
+  return failedRun || [...cases.values()].some((other) => other !== evidenceCase &&
+    other.result !== 'pass' && sameTest(other.test_ref, runs.get(other.evidence_run_id), evidenceCase.test_ref, run) &&
+    isText(other.evidence_run_id) && (runs.get(other.evidence_run_id) === run || current(runs.get(other.evidence_run_id))));
+}
+
 function validateModuleProvenance({ row, run, current, path, blockers }) {
   const scope = current?.module_e2e;
   if (
@@ -585,7 +946,7 @@ function validateModuleProvenance({ row, run, current, path, blockers }) {
       run_results: {
         [row.module_id]: {
           result:
-            run.exit_code === 0 && run.interrupted === false && run.failed === 0
+            isPassingRun(run)
               ? 'PASSED'
               : 'FAILED',
           evidence: {
@@ -611,6 +972,49 @@ function validateModuleProvenance({ row, run, current, path, blockers }) {
   if (!record || record.result !== 'PASSED' || record.evidence_status !== 'current') {
     blockers.push(issue('MODULE_E2E_PROVENANCE_INVALID', path, record?.blocker ?? 'canonical module E2E evidence is not current'));
   }
+}
+
+// Used by the validation map and delivery gates, including legacy or direct work without a plan.
+export function evaluateChangeUiSelfReview({ validation_map = [], test_evidence, current, changedPaths,
+  requireImpactClassification = false } = {}) {
+  if (!Array.isArray(validation_map)) return evaluateUiSelfReview({ planned: null });
+  const rows = validation_map;
+  const planned = [];
+  for (const row of rows) {
+    if (!row || !Object.hasOwn(row, 'ui_self_review')) continue;
+    if (!Array.isArray(row.ui_self_review) || !row.ui_self_review.length ||
+        row.status === 'not-applicable' || row.automation === 'not-applicable') {
+      return { ready: false, status: 'UNVERIFIED', samples: [], source_checks: [],
+        blockers: [issue('UI_REVIEW_TARGET_INVALID', 'validation_map.ui_self_review', 'an explicit declaration must contain applicable review targets')] };
+    }
+    planned.push(...row.ui_self_review);
+  }
+  const applicable = rows.filter(row => row && !row.ui_handoff && row.status !== 'not-applicable' &&
+    row.automation !== 'not-applicable' && Array.isArray(row.levels));
+  const visual = applicable.some(row => row.levels.includes('ui-evidence-capture'));
+  const browser = applicable.some(row => row.levels.includes('browser-e2e') &&
+    !(row.authorization_boundary && row.levels.includes('api-e2e')));
+  const uiSignal = visual || ((browser || requireImpactClassification) && 'browser');
+  const review = evaluateUiSelfReview({ planned, scope: current?.ui_self_review, reviews: test_evidence?.ui_self_review,
+    current, changedPaths: changedPaths === undefined ? current?.changed_paths : changedPaths, uiSignal });
+  if (![current, test_evidence].every(p => reconcilesUiReuse(p, current, test_evidence?.ui_self_review))) {
+    review.blockers.push(issue('UI_REVIEW_SOURCE_UNVERIFIED', 'ui_reuse', 'Reconcile UI decisions with the current source audit.'));
+  }
+  const handoffs = rows.flatMap(row => row?.ui_handoff ? [row.ui_handoff] : []);
+  const isCurrent = record => UI_FRESHNESS_FIELDS.every(k => oneLine(current?.[k]) && record?.[k] === current[k]);
+  if (!current?.ui_self_review?.targets?.length &&
+      ((Array.isArray(test_evidence?.ui_self_review) && test_evidence.ui_self_review.some(r => r?.kind === 'running-app' && isCurrent(r))) ||
+       (currentBrowserCaptures(current) ?? []).some(c =>
+         !handoffs.some(h => Array.isArray(h.targets) && h.targets.some(t => t?.id === c.target_id))))) {
+    if (!review.blockers.some(b => b.code === 'UI_REVIEW_SCOPE_REQUIRED')) {
+      review.blockers.push(issue('UI_REVIEW_SCOPE_REQUIRED', 'current.ui_self_review', 'Reconcile the captured UI with the declared change and its review targets.'));
+    }
+  }
+  if (Object.keys(current?.ui_handoff_sources ?? {}).some(ref => !handoffs.some(h => h.source_ref === ref)) ||
+      (test_evidence?.ui_handoff?.length && !handoffs.length)) {
+    review.blockers.push(issue('UI_HANDOFF_DECLARATION_REQUIRED', 'validation_map.ui_handoff', 'Supply the accepted handoff and its comparison targets.'));
+  }
+  return review.ready && review.blockers.length ? { ...review, status: 'UNVERIFIED', ready: false } : review;
 }
 
 export function evaluateValidationEvidence({
@@ -666,77 +1070,13 @@ export function evaluateValidationEvidence({
       blockerValues.push(issue('CURRENT_EVIDENCE_REF_DANGLING', 'validation_evidence.test_evidence.convergence_evidence_refs', `references unavailable evidence identity ${reference}`));
     }
   }
-  const runs = new Map();
-  for (const [index, run] of testEvidence.runs.entries()) {
-    const runPath = `validation_evidence.test_evidence.runs[${index}]`;
-    if (!isObject(run) || !isText(run.run_id)) {
-      blockerValues.push(issue('RUN_INVALID', runPath, 'must have a stable run_id'));
-      continue;
-    }
-    for (const field of ['command', 'command_source', 'cwd', 'runner', 'package_manager', 'environment_id', 'environment_class', 'associated_HEAD_or_diff', 'repository_id', 'source_fingerprint', 'started_at', 'finished_at', 'duration', 'output_digest']) {
-      if (!isText(run[field])) blockerValues.push(issue('RUN_INVALID', `${runPath}.${field}`, 'must be a non-empty string'));
-    }
-    if (!FINGERPRINT.test(run.config_fingerprint ?? '') || !FINGERPRINT.test(run.environment_fingerprint ?? '')) {
-      blockerValues.push(issue('RUN_INVALID', runPath, 'must preserve config and environment sha256:v1 fingerprints'));
-    }
-    if (!SHA256.test(run.source_fingerprint ?? '')) {
-      blockerValues.push(issue('RUN_INVALID', `${runPath}.source_fingerprint`, 'must be a SHA-256 digest'));
-    }
-    for (const field of ['persona_ids', 'failed_specs', 'artifacts_created']) {
-      if (!Array.isArray(run[field])) blockerValues.push(issue('RUN_INVALID', `${runPath}.${field}`, 'must be an explicit array'));
-    }
-    if (!isObject(run.artifact_hashes)) blockerValues.push(issue('RUN_INVALID', `${runPath}.artifact_hashes`, 'must be an object'));
-    if (!Number.isInteger(run.exit_code) || !Number.isInteger(run.failed) || run.failed < 0 || !Number.isInteger(run.skipped) || run.skipped < 0 || (run.passed !== null && (!Number.isInteger(run.passed) || run.passed < 0))) {
-      blockerValues.push(issue('RUN_INVALID', runPath, 'must preserve real exit and case counts'));
-    }
-    if (typeof run.interrupted !== 'boolean' || typeof run.stale !== 'boolean' || run.redactions_applied !== true) {
-      blockerValues.push(issue('RUN_INVALID', runPath, 'must preserve interruption, staleness, and redaction state'));
-    }
-    if (runs.has(run.run_id)) blockerValues.push(issue('RUN_ID_DUPLICATE', 'validation_evidence.test_evidence.runs', `duplicates ${run.run_id}`));
-    runs.set(run.run_id, run);
-  }
-  const cases = new Map();
-  for (const [index, evidenceCase] of testEvidence.cases.entries()) {
-    const casePath = `validation_evidence.test_evidence.cases[${index}]`;
-    if (!isObject(evidenceCase) || !isText(evidenceCase.case_id)) {
-      blockerValues.push(issue('CASE_EVIDENCE_INVALID', casePath, 'must have a stable case_id'));
-      continue;
-    }
-    const requirementRefs = validateStringArray({
-      value: evidenceCase.requirement_refs,
-      path: `${casePath}.requirement_refs`,
-      code: 'CASE_REQUIREMENT_TRACE_INVALID',
-      blockers: blockerValues,
-    });
-    const invariantRefs = validateStringArray({
-      value: evidenceCase.invariant_refs,
-      path: `${casePath}.invariant_refs`,
-      code: 'CASE_INVARIANT_TRACE_INVALID',
-      blockers: blockerValues,
-    });
-    if (requirementRefs.some((reference) => {
-      const record = evidenceRecordsById.get(reference);
-      return !record || !['requirement', 'acceptance-criterion'].includes(record.type);
-    })) {
-      blockerValues.push(issue('CASE_REQUIREMENT_TRACE_INVALID', `${casePath}.requirement_refs`, 'may contain only current R-* and AC-* identities'));
-    }
-    if (invariantRefs.some((reference) => !INVARIANT_ID.test(reference))) {
-      blockerValues.push(issue('CASE_INVARIANT_TRACE_INVALID', `${casePath}.invariant_refs`, 'may contain only INV-* identities'));
-    }
-    if (invariantRefs.some((reference) => evidenceRecordsById.get(reference)?.type !== 'invariant')) {
-      blockerValues.push(issue('CASE_INVARIANT_TRACE_DANGLING', `${casePath}.invariant_refs`, 'must resolve every INV-* identity against current decision coverage'));
-    }
-    if (!['pass', 'fail', 'blocked', 'skipped', 'not-run'].includes(evidenceCase.result)) {
-      blockerValues.push(issue('CASE_EVIDENCE_INVALID', `${casePath}.result`, 'has an unsupported result'));
-    }
-    if (cases.has(evidenceCase.case_id)) blockerValues.push(issue('CASE_EVIDENCE_DUPLICATE', 'validation_evidence.test_evidence.cases', `duplicates ${evidenceCase.case_id}`));
-    cases.set(evidenceCase.case_id, evidenceCase);
-  }
+  const { runs, cases } = indexTestEvidence(testEvidence, blockerValues, evidenceRecordsById);
   const acknowledgements = Array.isArray(testEvidence.acknowledgements)
     ? testEvidence.acknowledgements
     : [];
   let hasDeferred = false;
   let hasManual = false;
+  const uiSamples = [];
   for (const [rowIndex, row] of validationMap.entries()) {
     if (!isObject(row)) continue;
     if (row.automation === 'not-applicable' || row.status === 'not-applicable') continue;
@@ -750,6 +1090,11 @@ export function evaluateValidationEvidence({
       if (!currentEvidenceRefs.includes(reference)) {
         blockerValues.push(issue('CURRENT_EVIDENCE_REF_MISSING', `validation_evidence.validation_map[${rowIndex}].evidence_refs`, `current test evidence must emit ${reference}`));
       }
+    }
+    if (row.ui_handoff) {
+      const comparison = evaluateUiHandoffEvidence({ handoff: row.ui_handoff, comparisons: testEvidence.ui_handoff, current });
+      blockerValues.push(...comparison.blockers);
+      uiSamples.push(...comparison.samples);
     }
     if (row.automation === 'manual') {
       hasManual = true;
@@ -827,10 +1172,13 @@ export function evaluateValidationEvidence({
       }
       const runPath = `validation_evidence.test_evidence.runs.${run.run_id}`;
       validateRunFreshness({ row, run, evidence: testEvidence, current: current ?? {}, path: runPath, blockers: blockerValues });
+      if (hasLaterUnsuccessfulRun(run, evidenceCase, runs, cases)) {
+        blockerValues.push(issue('LATER_RUN_NOT_PASSED', runPath, 'a run of this checkout that is not earlier failed this test or its command; cite the latest run'));
+      }
       if (row.module_e2e === true) {
         validateModuleProvenance({ row, run, current, path: runPath, blockers: blockerValues });
       }
-      if (run.exit_code !== 0 || run.interrupted !== false || run.failed !== 0 || evidenceCase.result !== 'pass') {
+      if (!isPassingRun(run) || evidenceCase.result !== 'pass') {
         blockerValues.push(issue('EXECUTION_NOT_PASSED', `validation_evidence.${caseId}`, 'executed evidence did not pass'));
         lifecycleValues.push(lifecycle(caseId, 'executed'));
       } else if (blockerValues.length > caseBlockerCount) {
@@ -840,6 +1188,8 @@ export function evaluateValidationEvidence({
       }
     }
   }
+  const review = evaluateChangeUiSelfReview({ validation_map: validationMap, test_evidence: testEvidence, current });
+  blockerValues.push(...review.blockers);
   const blockers = finalize(blockerValues);
   const ready = blockers.length === 0;
   return {
@@ -847,6 +1197,10 @@ export function evaluateValidationEvidence({
     ready,
     result: ready ? (hasManual ? 'MANUAL' : 'PASS') : hasDeferred ? 'DEFERRED' : 'FAIL',
     lifecycle: lifecycleValues,
+    ...(uiSamples.length ? { ui_handoff: uiSamples } : {}),
+    ...(review.status !== 'NOT_APPLICABLE' ? { ui_self_review: {
+      status: review.status, samples: review.samples, source_checks: review.source_checks,
+    } } : {}),
     blockers,
     blocker_messages: blockers.map(issueText),
   };

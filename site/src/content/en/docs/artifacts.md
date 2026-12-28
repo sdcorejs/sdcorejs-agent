@@ -70,7 +70,7 @@ This policy helps teams receive concise, complete responses while preserving evi
 
 **Runtime context** preserves the full typed information, scope, IDs, hashes and evidence required by the consumer. **User projection** presents what the user needs to understand the outcome and next decision. When `runtime_context_channel` is unsupported or unknown, a **portable handoff** preserves the exact consumer-required fields and bounded artifact/evidence references. Preserve authority and evidence relationships; do not copy full artifact bodies into the handoff or user response.
 
-For example, an ordinary progress update needs an outcome and blockers. Before approval or handoff, request explicit scope, checks run/skipped and limits. Read the [canonical policy](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/_refs/harness/communication-economy.md) for this version's profiles and fallback.
+For example, an ordinary progress update needs an outcome and blockers. Before approval or handoff, request explicit scope, checks run/skipped and limits. Read the [canonical policy](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/_refs/harness/communication-economy.md) for this version's profiles and fallback.
 
 ## Handoff checklist
 
@@ -81,4 +81,4 @@ For example, an ordinary progress update needs an outcome and blockers. Before a
 - Are failed/skipped checks, live-provider limits and blockers explicit?
 - Were docs/artifacts completed before the final read-only gate?
 
-Sources: [artifact roots](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/_refs/shared/system-registry.json), [finish gate](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/_refs/shared/finish-gate.md), [documentation layout](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/_refs/shared/documentation-layout.md).
+Sources: [artifact roots](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/_refs/shared/system-registry.json), [finish gate](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/_refs/shared/finish-gate.md), [documentation layout](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/_refs/shared/documentation-layout.md).

@@ -373,7 +373,7 @@ function shipFixture(input, cleanup) {
     schema_version: 1, artifact_id: 'cleanup-fixture-plan', artifact_kind: 'plan', contract_id: 'cleanup-fixture',
     requirement_id: 'cleanup-fixture', change_ref: input.change_ref, track: 'workflow', stack_profile: 'general',
     owner_repository_id: source.repository_id, owner_repository_role: 'standalone', owner_module_id: null,
-    parent_repository_id: null, parent_references: [], approval_source: 'explicit-fixture-approval',
+    parent_repository_id: null, parent_references: [], approval_source: 'explicit-user-choice',
     approved_at: '2026-10-01T00:00:00.000Z', approved_by: 'fixture-owner',
     repository_relative_path: '.sdcorejs/plans/cleanup-fixture.md', source_revision: source.revision,
     convergence_mode: input.mode, supersedes: null,

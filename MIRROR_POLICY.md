@@ -1,7 +1,7 @@
 # Generated Mirror Policy
 
 This repository keeps source skills and generated mirrors in the same tree so
-different agent tools can install the same SDLC pack.
+different agent tools can install the same ADLC pack.
 
 ## Canonical Sources
 
@@ -13,12 +13,14 @@ Edit these files directly:
 - `CLAUDE.md`, `.github/copilot-instructions.md`, and `.github/chatmodes/**`
   when the entrypoint itself needs a source change.
 - `scripts/sync-skills.mjs` when mirror generation behavior changes.
+- `scripts/release-claude-readme.md` and `CHANGELOG.md` for the Claude plugin's install guide and release history. The mapping in `scripts/release.mjs` also verifies the archive inputs.
 
 ## Generated Mirrors
 
 Do not edit these by hand:
 
 - `.claude/skills/**`
+- `plugin/README.md` and `plugin/CHANGELOG.md`
 - `plugin/skills/**`
 - `plugin/_refs/**`
 - `codex/skills/**`

@@ -1,0 +1,60 @@
+{
+  "sourceCommit": "8264d197c2683120a2d99218998e7ce5c84e2098",
+  "guideSha256": "dddf80397d6d545279c6eb57e5f638c9886c557daa1cf41fc2cdb755544dbf54",
+  "bytes": 1010,
+  "words": 159,
+  "endpoint": "https://api.openai.com/v1/responses/input_tokens",
+  "baseUserMessage": "Implement the approved UI change in the receiving project.",
+  "appendedLabel": "\nInstalled executor implementation brief\n",
+  "generations": 0,
+  "models": {
+    "gpt-6-luna": {
+      "baseline": {
+        "inputTokens": 16,
+        "requestSha256": "80b4be6894b541f3693c4666301b6922d35ccfd56db2173a509d7d9259fc17d9"
+      },
+      "withLabel": {
+        "inputTokens": 21,
+        "requestSha256": "96077afe3e0d6bb376f2f186e5044a0fa4d1649ae8afc607f1545a1bc7b244a7"
+      },
+      "withGuide": {
+        "inputTokens": 206,
+        "requestSha256": "a57e465c780a1e551464a582fe69f0b837075a510b9670c6ae5783f6bb42f744"
+      },
+      "incrementWithLabel": 190,
+      "incrementAfterLabel": 185
+    },
+    "gpt-6.2-sol": {
+      "baseline": {
+        "inputTokens": 16,
+        "requestSha256": "29d8b259efa929f95b219a31e740507834786c5890da5b83092d11f81145a33f"
+      },
+      "withLabel": {
+        "inputTokens": 21,
+        "requestSha256": "34c04dc1fbd211b6d34e8a98f8408a7c8a61794ce38cc5632d049f6ff5afc6a4"
+      },
+      "withGuide": {
+        "inputTokens": 206,
+        "requestSha256": "3f69229750a0e0f4c16beb5f93ab2ce52a4f773c23dbe98e01a5987de01bb0ed"
+      },
+      "incrementWithLabel": 190,
+      "incrementAfterLabel": 185
+    },
+    "gpt-6.2-astra": {
+      "baseline": {
+        "inputTokens": 16,
+        "requestSha256": "5fd34ddd5185ca7643ad09d9e1bb8f6a369f2c099707dade5012df88467c7b02"
+      },
+      "withLabel": {
+        "inputTokens": 21,
+        "requestSha256": "7b502dc54e7dae81f2198147bb88f9762500a0a503afc625dbb9bae7aedf9011"
+      },
+      "withGuide": {
+        "inputTokens": 206,
+        "requestSha256": "6d5b9c149b762cc523f87da4ddaa1e2f8a5975b2838771e1685cb5732442bf1d"
+      },
+      "incrementWithLabel": 190,
+      "incrementAfterLabel": 185
+    }
+  }
+}

@@ -54,4 +54,4 @@ A screenshot helps inspect layout; it does not prove keyboard or screen-reader b
 
 Editable handoff, decisions/token/component map, changed paths, focused tests, rendered/interaction evidence and remaining findings. Read [artifacts](/docs/artifacts/) to distinguish mockups from real UI captures.
 
-Sources: [UI/UX index](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/_refs/design/uiux/index.md), [Accessibility baseline](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/_refs/shared/review-accessibility.md).
+Sources: [UI/UX index](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/_refs/design/uiux/index.md), [Accessibility baseline](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/_refs/shared/review-accessibility.md).

@@ -1,3 +1,4 @@
+import { sourceHistorySkip } from '../../../test/e2e/support/host-prerequisites.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -9,22 +10,27 @@ const root = new URL('../../../', import.meta.url);
 const read = async (path) => (await readFile(new URL(path, root), 'utf8')).replace(/\r\n?/g, '\n');
 const hash = (text) => `sha256:${createHash('sha256').update(text).digest('hex')}`;
 const deliveryRevision = '03563d26837751d67a354d38589c6ed0fe67ed24';
-const historicalRead = (path) => execFileSync('git', ['show', `${deliveryRevision}:${path}`], { encoding: 'utf8', windowsHide: true }).replace(/\r\n?/g, '\n');
+const historicalRead = (path) => execFileSync('git', ['show', `${deliveryRevision}:${path}`], { cwd: root, encoding: 'utf8', windowsHide: true }).replace(/\r\n?/g, '\n');
 // The cleanup storage continuation is history once main moved past it (1fca9c3);
 // the task-breakdown port continuation below binds its own delivered revision.
 const portSourceRevision = '1fca9c3fa90cd259056234b27cf978a606fd927b';
+const storageBase = JSON.parse(await read('authoring/evals/records/cleanup-storage-audit.json')).base_revision;
+const continuationSkip = sourceHistorySkip(root, [storageBase, portSourceRevision]);
 const immutableSources = new Map();
 const atRevision = (revision, path) => {
   const key = `${revision}:${path}`;
-  if (!immutableSources.has(key)) immutableSources.set(key, execFileSync('git', ['show', key], { encoding: 'utf8', windowsHide: true }).replace(/\r\n?/g, '\n'));
+  if (!immutableSources.has(key)) immutableSources.set(key, execFileSync('git', ['show', key], { cwd: root, encoding: 'utf8', windowsHide: true }).replace(/\r\n?/g, '\n'));
   return immutableSources.get(key);
 };
 
-test('UI/UX authoring evidence binds real baseline, transcripts and current sources', async () => {
+test('UI/UX authoring evidence binds real baseline, transcripts and current sources', async t => {
   const record = JSON.parse(await read('authoring/evals/uiux/records.json'));
+  const skip = sourceHistorySkip(root, [deliveryRevision, record.base_revision, record.visual_offer_integration?.source_revision,
+    storageBase, portSourceRevision].filter(Boolean));
+  if (skip) return t.skip(skip);
   assert.equal(hash(await read('authoring/evals/uiux/records.json')), hash(historicalRead('authoring/evals/uiux/records.json')), 'historical evidence remains immutable');
-  assert.equal(execFileSync('git', ['rev-parse', `${record.base_revision}^{commit}`], { encoding: 'utf8', windowsHide: true }).trim(), record.base_revision);
-  const absent = spawnSync('git', ['cat-file', '-e', `${record.base_revision}:_refs/design/uiux/select-references.mjs`], { windowsHide: true });
+  assert.equal(execFileSync('git', ['rev-parse', `${record.base_revision}^{commit}`], { cwd: root, encoding: 'utf8', windowsHide: true }).trim(), record.base_revision);
+  const absent = spawnSync('git', ['cat-file', '-e', `${record.base_revision}:_refs/design/uiux/select-references.mjs`], { cwd: root, windowsHide: true });
   assert.notEqual(absent.status, 0);
   assert.deepEqual(record.phases.map(({ phase }) => phase), ['RED', 'GREEN', 'REFACTOR']);
   const snapshotText = await read(record.green_snapshot.path);
@@ -49,9 +55,9 @@ test('UI/UX authoring evidence binds real baseline, transcripts and current sour
   if (record.visual_offer_integration) {
     const integration = record.visual_offer_integration;
     assert.equal(integration.change_ref, 'visual-companion-offer');
-    assert.equal(execFileSync('git', ['rev-parse', `${integration.source_revision}^{commit}`], { encoding: 'utf8', windowsHide: true }).trim(), integration.source_revision);
+    assert.equal(execFileSync('git', ['rev-parse', `${integration.source_revision}^{commit}`], { cwd: root, encoding: 'utf8', windowsHide: true }).trim(), integration.source_revision);
     for (const entry of integration.previous_final_sources) {
-      const historical = execFileSync('git', ['show', `${integration.source_revision}:${entry.path}`], { encoding: 'utf8', windowsHide: true });
+      const historical = execFileSync('git', ['show', `${integration.source_revision}:${entry.path}`], { cwd: root, encoding: 'utf8', windowsHide: true });
       assert.equal(hash(historical.replace(/\r\n?/g, '\n')), entry.sha256, entry.path);
     }
     assert.deepEqual(integration.changed_paths, record.final_sources.filter(entry =>
@@ -87,7 +93,7 @@ test('UI/UX authoring evidence binds real baseline, transcripts and current sour
   validateStorageContinuation(context.storage, context);
 });
 
-test('UI/UX cleanup continuation rejects source drift, missing scope and unsupported evidence claims', async () => {
+test('UI/UX cleanup continuation rejects source drift, missing scope and unsupported evidence claims', { skip: continuationSkip }, async () => {
   const record = JSON.parse(await read('authoring/evals/uiux/records.json'));
   const context = await loadContinuationContext(record);
   for (const mutate of [
@@ -106,7 +112,7 @@ test('UI/UX cleanup continuation rejects source drift, missing scope and unsuppo
   }
 });
 
-test('UI/UX review repair continuation rejects parent drift, missing current scope and unsupported claims', async () => {
+test('UI/UX review repair continuation rejects parent drift, missing current scope and unsupported claims', { skip: continuationSkip }, async () => {
   const context = await loadContinuationContext(JSON.parse(await read('authoring/evals/uiux/records.json')));
   validateReviewRepairContinuation(context.repair, context);
   for (const mutate of [
@@ -131,7 +137,7 @@ async function loadContinuationContext(record) {
   const repairText = await read('authoring/evals/uiux/cleanup-review-repair.json');
   const repair = JSON.parse(repairText);
   const storage = JSON.parse(await read('authoring/evals/records/cleanup-storage-audit.json'));
-  const atStorageBase = path => execFileSync('git', ['show', `${storage.base_revision}:${path}`], { encoding: 'utf8', windowsHide: true }).replace(/\r\n?/g, '\n');
+  const atStorageBase = path => execFileSync('git', ['show', `${storage.base_revision}:${path}`], { cwd: root, encoding: 'utf8', windowsHide: true }).replace(/\r\n?/g, '\n');
   assert.equal(hash(repairText), hash(atStorageBase('authoring/evals/uiux/cleanup-review-repair.json')), 'preserve the historical review-repair record');
   const historicalEntries = new Map([...record.final_sources, ...record.visual_offer_integration.verification.contract_manifest].map(entry => [entry.path, entry]));
   const currentSources = new Map([...historicalEntries.keys()].map(path => [path, hash(atRevision(portSourceRevision, path))]));
@@ -235,7 +241,7 @@ function validateStorageContinuation(storage, context) {
   for (const [path, digest] of changed) assert.equal(bindings.get(path), digest, path);
 }
 
-test('storage continuation preserves historical UI/UX evidence and rejects unbound current routing drift', async () => {
+test('storage continuation preserves historical UI/UX evidence and rejects unbound current routing drift', { skip: continuationSkip }, async () => {
   const context = await loadContinuationContext(JSON.parse(await read('authoring/evals/uiux/records.json')));
   validateStorageContinuation(context.storage, context);
   const candidate = structuredClone(context.storage);
@@ -309,7 +315,7 @@ async function validatePortContinuation(port, context) {
   verifyApprovedArtifactGraph(plan, [architecture]);
   assert.equal(port.source_revision, plan.metadata.source_revision);
   assert.equal(port.source_revision, portSourceRevision);
-  assert.equal(execFileSync('git', ['rev-parse', `${port.source_revision}^{commit}`], { encoding: 'utf8', windowsHide: true }).trim(), port.source_revision);
+  assert.equal(execFileSync('git', ['rev-parse', `${port.source_revision}^{commit}`], { cwd: root, encoding: 'utf8', windowsHide: true }).trim(), port.source_revision);
   assert.equal(port.previous_continuation.path, portPreviousPath);
   assert.equal(port.previous_continuation.sha256, context.previousHash, 'history must remain immutable');
   assert.equal(hash(atRevision(portSourceRevision, portPreviousPath)), context.previousHash);
@@ -339,12 +345,14 @@ async function validatePortContinuation(port, context) {
   assert.equal(port.tokens, null);
 }
 
-test('case-port-evidence-continuation: delivered content is bound to the approved port plan and an actual run', async () => {
+const portSkip = sourceHistorySkip(root, [portDeliveryRevision, portSourceRevision]);
+
+test('case-port-evidence-continuation: delivered content is bound to the approved port plan and an actual run', { skip: portSkip }, async () => {
   const context = await loadPortContext();
   await validatePortContinuation(context.port, context);
 });
 
-test('case-port-evidence-continuation: omitted, stale, mutated and fabricated evidence is rejected', async () => {
+test('case-port-evidence-continuation: omitted, stale, mutated and fabricated evidence is rejected', { skip: portSkip }, async () => {
   const context = await loadPortContext();
   await validatePortContinuation(context.port, context);
   for (const mutate of [

@@ -1,4 +1,7 @@
 import { createHash } from 'node:crypto';
+import fixtures from '../../../test/e2e/fixtures/review-behavior/manifest.json' with { type: 'json' };
+
+const allowedSources = new Set(fixtures.reviewer_inputs);
 export const evidenceHash = text => createHash('sha256').update(text).digest('hex');
 const nonempty = x => typeof x === 'string' && x.trim().length > 0;
 const hash = x => typeof x === 'string' && /^[a-f0-9]{64}$/u.test(x);
@@ -22,13 +25,25 @@ export function validateFreshRun(record, { expected, verify_capture } = {}) {
   return { valid: errors.length === 0, status: errors.length ? 'INVALID' : 'CAPTURE-VERIFIED', errors, semantic_acceptance: false };
 }
 
+// All reviewer files are siblings. Only the primary fixture supplies a target symbol.
+export function reviewSources(scenario) {
+  const { source, related_sources: related } = scenario ?? {};
+  if (!allowedSources.has(source) || !/^[a-z-]+\.(?:mjs|ts)$/u.test(source)) return null;
+  if (related === undefined) return [source];
+  if (!Array.isArray(related) || !related.length ||
+    !related.every(name => allowedSources.has(name) && /^[a-z-]+\.(?:mjs|ts|html)$/u.test(name))) return null;
+  const names = [source, ...related];
+  return new Set(names).size === names.length ? names : null;
+}
+
 export function validateScenarioDataset(dataset) {
   const errors = [], ids = new Set();
   if (dataset?.schema_version !== 1 || !Array.isArray(dataset?.scenarios) || dataset.scenarios.length === 0) return { valid: false, errors: ['nonempty versioned scenarios required'] };
   for (const scenario of dataset.scenarios) {
+    if (!scenario) { errors.push('missing scenario'); continue; }
     if (!nonempty(scenario.id) || ids.has(scenario.id)) errors.push('missing or duplicate scenario id');
     ids.add(scenario.id);
-    if (!nonempty(scenario.prompt) || !nonempty(scenario.symbol) || !/^[a-z-]+\.(?:mjs|ts)$/u.test(scenario.source ?? '')) errors.push('bounded source/prompt/symbol required');
+    if (!nonempty(scenario.prompt) || !nonempty(scenario.symbol) || !reviewSources(scenario)) errors.push('bounded source/prompt/symbol required');
     if (!Array.isArray(scenario.oracle?.required_findings) || !Array.isArray(scenario.oracle?.forbidden_findings)) errors.push('adjudicator-only oracle required');
   }
   return { valid: errors.length === 0, errors };

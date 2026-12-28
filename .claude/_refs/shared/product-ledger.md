@@ -44,13 +44,15 @@ It must not duplicate editable requirements.
 | Resolve module or integration owner plus the complete canonical path bundle | `resolveProductLedgerTarget` |
 | Resolve canonical-first reads with an explicit legacy fallback | `resolveProductDocumentSources` |
 | Plan a scoped legacy-to-canonical migration | `planProductArtifactMigration` |
-| Build `artifact_context` closure entries for the whole Product bundle | `buildProductArtifactContext` |
-| Build an immutable-reference cross-module view | `buildCrossRepositoryProductView` |
+| Build `artifact_context` from the documents written in this run | `buildProductArtifactContext` |
+| Build a v1 cross-module view or a grouped report | `buildCrossRepositoryProductView` / `buildCrossRepositoryProductReport` |
 
 `resolveProductLedgerTarget` returns `repository_relative_path`,
 `ledger_relative_path`, `document_root`, `ledger_root`, `documents`,
 `document_paths`, `metadata_paths`, and `legacy_read_only_paths`. Callers write
 the Product bundle from that result instead of rebuilding path strings.
+
+An existing or requested compact PRD uses the same v1 ledger and only its physical `prd_path`. See `_refs/product/compact-seed.md` for section references, observed closure and expansion.
 
 ## Lifecycle Metadata
 
@@ -61,7 +63,7 @@ fields:
 schema_version: 1
 artifact_id: product-ledger:<feature>
 artifact_kind: product-ledger
-contract_id: <approved contract identity>
+contract_id: <Spec contract identity or provisional draft identity>
 requirement_id: <primary requirement identity>
 change_ref: <logical change identity>
 track: <canonical registry track>
@@ -87,6 +89,8 @@ acceptance_criteria_path: .sdcorejs/product/acceptance-criteria/<feature>.md
 uat_checklist_path: .sdcorejs/product/uat-checklists/<feature>.md
 decisions_path: .sdcorejs/product/decisions/<feature>.md
 ```
+
+Before Spec approval, leave `contract_id` unset when creating a new ledger with draft rows, a source requirement, and no Spec reference or approval hash. `createProductLedger` assigns `draft-contract:<feature>` within the selected repository. Keep ticket ACs proposed. When Spec approves the behavior, record its actual contract identity, `source_spec` path and pinned parent on the same ledger. Audit withholds verified delivery for a provisional ID or an explicitly missing Spec. A ticket-derived claim needs an approved, revision-pinned Spec parent and coverage for the claimed AC.
 
 Repository paths are always repository-relative. Checkout locations and the
 current working directory are not durable identity. `artifact_hash` binds the
@@ -120,9 +124,7 @@ commit_policy: with-change
 owner: sdcorejs-product
 ```
 
-`buildProductArtifactContext` emits every created or updated document plus the
-ledger in `artifact_context.required_with_change`. Emitting only the ledger is a
-contract violation.
+`buildProductArtifactContext({mode, feature, change_ref, written_documents, ledger_written})` takes the categories actually written and a boolean recording the ledger write. Full `seed` requires each of the five categories exactly once and the ledger. For `update`, an empty category list is valid, including a ledger-only change. If a write failed, report it and the observed paths before claiming closure. Historical callers without a mode retain their v1 defaults.
 
 ## Legacy Layout Compatibility
 
@@ -170,9 +172,17 @@ Duplicate acceptance-criterion sources, parent references, or module ledger
 sources fail closed. Product audit reports the gap; it never invents criteria,
 implementation, tests, evidence, or delivery success.
 
+## Current assessment
+
+For Audit, closure or readiness, call `assessProductLedger(ledger, {repository_revisions})` on the persisted artifact with observed HEADs for each implementation, test and evidence repository. Report its gaps per AC. For implemented or partial rows, flag supplied proof whose HEAD is missing or has moved. These warnings retain the partial verdict. Structural reading through `validateProductLedger` also supports historical v1 records without live HEADs.
+
+For ticket-derived delivery or approval, reopen the approved Spec from the parent's repository and pass its ordinary `{metadata, body}` envelope as `approved_spec` in the same options. Audit verifies the approval hash, artifact identity, repository, revision, declared Spec path and ledger contract. It reads the Spec's typed `decision_coverage` from protected metadata or from the single `spec_context` block in its signed body. For the full YAML syntax, pass the host's strict, single-document YAML decoder as `parse_yaml`. The default reader supports the pack's restricted frontmatter syntax. A verified AC must occur in the validated Spec records, apply to an active requirement owned by the ledger repository and match the row's typed requirement ID when supplied. Deferred criteria and untyped receipts leave the corresponding AC unverified. Structural reads keep their existing v1 format.
+
+Ledger header status describes the document (draft, planned, implemented, verified or partial). A row records delivery (draft, planned, implemented, verified, partial, stale, blocked, deferred or referenced). The report verdict is done, partial or blocked. Only a current assessment can produce done. Preserve historical labels when reading; never promote a stored done label into verified evidence.
+
 ## Cross-Repository View
 
-`buildCrossRepositoryProductView` requires an integration/portal-owned
+`buildCrossRepositoryProductView` persists a flat v1 view and requires an integration/portal-owned
 `cross-repository-aggregate`. Every module contribution contains:
 
 ```yaml

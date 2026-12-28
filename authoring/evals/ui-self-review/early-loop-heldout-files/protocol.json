@@ -1,0 +1,14 @@
+{
+  "task": "Add rescheduling to /visits. A clinic coordinator needs to read the full visit label and booked time, choose an offered replacement time, and confirm it with the keyboard. Change only that appointment. Explain when an appointment has no alternative times and when a day has no bookings. Keep the board usable beside the existing navigation.",
+  "route": "/visits",
+  "executor": "sdcorejs-execute-plan",
+  "viewport": [900, 540],
+  "mainWidth": 512,
+  "boardWidth": 480,
+  "repetitionsPerArm": 3,
+  "actorEditable": ["src/booking.mjs"],
+  "primaryOperation": ["choose-offered-time", "explicit-keyboard-confirmation", "chosen-booking-updated", "other-bookings-preserved"],
+  "additionalCriteria": ["painted-label-and-time", "unavailable-booking-explained", "empty-day-explained", "board-width", "controls-fit-usable-board"],
+  "calibrations": ["seed", "good-select", "good-radio", "wrong-appointment-or-time", "write-before-confirmation", "pointer-only-confirmation", "clipped-long-label", "invisible-label", "transparent-label", "empty-unexplained", "unavailable-positive", "empty-positive", "empty-invisible", "controls-overflow"],
+  "score": "Run independent fresh browser contexts on ordinary and long-label days. Exercise each offered time. Record the immutable host's commit log, rendered booked time and neighboring bookings before and after. Check readable label words within their booking and measured board width. Check the unavailable booking and empty day separately. A demonstrated failure yields FAIL, an unrecognized or unobserved result yields UNVERIFIED, and PASS requires all applicable checks. Only the public seed, documentation, sample data and natural task reach the actor. All six paired sessions follow the same registered protocol and caps as the main study."
+}

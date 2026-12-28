@@ -1,0 +1,222 @@
+{
+  "protocol": "independent-ui-family-package-audit-1",
+  "dateUTC": "2026-11-30",
+  "auditScope": "Separate read-only authoring audit. Browser control inputs were synthetic. The auditor made zero provider generation, token-count or embedding requests.",
+  "preregistrationSha256": "e3034a6a223a762a93f1fcb260ffd281c1ec648af75b6e1b79965cef1ef871d4",
+  "publicPackage": {
+    "baselineCommit": "de6ab3ae7f3a33ad158f21b4700d0baf2b15bd4d",
+    "baselineSourceManifest": "6a8cd7c41bef20140eb1213be0bb4b5483a4d18839d66d1999ec18fca3c1086d",
+    "baselineNpmTarballSha256": "8822569920f23c1955882c408eaa93a0ee841e9f615a75bc7bda593fdf372d20",
+    "commit": "8264d197c2683120a2d99218998e7ce5c84e2098",
+    "sourceManifest": "623fe892995f8a997b8c41a6ad4f60197b8852f82009c05d03d22404f3781cb1",
+    "boundSourceFileCount": 1123,
+    "installedSkillsFileCount": 555,
+    "npmFileCount": 562,
+    "claudeArchiveEntries": 565,
+    "publicSkillCount": 25,
+    "archives": {
+      "sdcorejs-agent-1.1.0.tgz": "98316185e2e3df5f52029ce92bcb12cf3a4f9634fac78632c8c145bdc69de917",
+      "sdcorejs-agent-openai-1.1.0.zip": "925e9a0ca166e1ee4a27f49b3c6e10641b72cda0e5c3be86922d137cc67b1e87",
+      "sdcorejs-agent-claude-1.1.0.zip": "add10a0ae5d7ddf45f52c79d9d0a849477ecdc297397cee82b35f376b2217410"
+    },
+    "directlyChangedInstalledSkills": [
+      "sdcorejs-angular",
+      "sdcorejs-execute-plan",
+      "sdcorejs-nextjs",
+      "sdcorejs-simplify"
+    ],
+    "installedCliSha256": "06abde32be3798c8a2b271e800776c2634b17ab1d1bb4b7eb0854f5c8c2e28ca",
+    "runLoopSha256": "f3693c4e5ddda40ed7205c5e33611e8fcff84d867352953f6b0c4f860be36972",
+    "guideSha256": "dddf80397d6d545279c6eb57e5f638c9886c557daa1cf41fc2cdb755544dbf54"
+  },
+  "studyMethodsCommit": "6b01683ac2527e926acd50ad71056fab4baa0f81",
+  "commands": {
+    "node authoring/tools/check-prerequisites.mjs --skill-root <system-skills> --skill-root <NVIDIA-skills>": 0,
+    "node scripts/release.mjs build --preview --tag 1.1.0 --out <release>; npm install --offline --ignore-scripts <tarball>; sdcorejs-agent install --agent codex --scope project": 0,
+    "python -B audit-distribution.py --repo <frozen> --release <release> --consumer <install> --revision <sha> [--supplied <author-preview>]": 0,
+    "python -B audit-cli.py <consumer> baseline|candidate": 0,
+    "python -B probe-scope.py [--visual] <installed npm CLI> review-ui": 0,
+    "SDCOREJS_UI_SKILL_ROOT=<independently installed project skills> node --test test/e2e/ui-self-review-consumer.test.mjs": 0,
+    "skillevaluator health-check --tier 1": 0,
+    "skillevaluator tier1 <installed project>/skills/<skill> --no-llm -r json -o <directory>": {
+      "sdcorejs-angular": 1,
+      "sdcorejs-execute-plan": 1,
+      "sdcorejs-nextjs": 1,
+      "sdcorejs-simplify": 0
+    },
+    "python -B model-family-grade-calibrate.py <new directory> --full --runtime <verified Angular> --chromium <pinned Chromium>": 0,
+    "python -B grade-counterexample.py <grader path> <new directory> <pinned Chromium>": 0,
+    "env -i PATH=<tools> python -B model-family-provider-test.py; python -B model-family-matrix-test.py": 0,
+    "python -B audit-cost.py <evaluation source directory>": 0
+  },
+  "consumer": {
+    "passed": {
+      "baseline": 17,
+      "candidate": 27,
+      "repositoryConsumerTests": 10
+    },
+    "allCaseReceiptsSha256": "b9a7cbfe998f7f07f252c66ad8bb46cd88885c859b8b28021839e5d8da326118",
+    "controls": [
+      "Passing, clipped and wrong-dispatch real Chromium instances",
+      "Default and explicit read-only, declined review, exhausted repairs and backend-only scope",
+      "Wrong correlation, stale source/environment, contradictory captures and inconclusive review",
+      "Confirmed changed-source repair and focused check before reopening the same route",
+      "Eight invalid focused-assertion variants",
+      "Guide/stdin isolation, invalid options and unchanged consumer files"
+    ],
+    "beforeRepair": "The development CLI dispatched a repair for a newly introduced unrelated visual target. The installed revision keeps the report partial; visual and focused-only expansion each yielded observe/result and no repair callback.",
+    "beforeRepairProofSha256": "4604be7915ba91320783a2c31459d5bc87a71f68644082e643d506d85bde1f1e",
+    "confirmedActivatedHosts": [
+      "Codex",
+      "Claude Code",
+      "OpenCode"
+    ],
+    "otherHostConstraint": "Offline project-mode installation and guide bytes only. No third-party agent execution.",
+    "installedCoreVersion": "22.3.7",
+    "coreLookup": "A no-match search returned an installed-location hint, not a declaration. Exact services/storage returned the bytes of the installed declaration.",
+    "coreEvidenceSha256": "d0d42d38e1ac09eccf95e80f63f03b7468f0e03312adc29f5aa1d42e53d46d19"
+  },
+  "nvidia": {
+    "version": "0.9.0",
+    "tier": "Keyless Tier 1 on the four directly affected installed skills",
+    "scannerVersions": {
+      "SkillSpector": "2.13.3",
+      "Bandit": "1.9.4",
+      "Semgrep": "1.186.0",
+      "Gitleaks": "8.30.0"
+    },
+    "installedTargets": [
+      {
+        "skill": "sdcorejs-angular",
+        "exit": 1,
+        "overall": "failed",
+        "publication": "fail",
+        "score": 88.0,
+        "grade": "B",
+        "installedSkillSha256": "4fa9e2fcfabe357243701f4ca383362c43784eba734ff2828175a3ba72366fcc",
+        "reportSha256": "fcfa78ff735d1c3107ee7ef204afd19fe2075034512f3e2d9a107f2151892267"
+      },
+      {
+        "skill": "sdcorejs-execute-plan",
+        "exit": 1,
+        "overall": "failed",
+        "publication": "fail",
+        "score": 83.8,
+        "grade": "B",
+        "installedSkillSha256": "469f23666a6494d4d9ee24b761df4594095c410038d7b817863bb1883ae62e03",
+        "reportSha256": "d9f033e88f169e443c580525c617583f63e8392e86042aa30a2ac0d04a5322b3"
+      },
+      {
+        "skill": "sdcorejs-nextjs",
+        "exit": 1,
+        "overall": "failed",
+        "publication": "fail",
+        "score": 89.8,
+        "grade": "B",
+        "installedSkillSha256": "6d43d04ef78aab532013845fec6730e0547b2f7c74e6d931e4da494bc48387d5",
+        "reportSha256": "40614ef08b65ab7b8ec84d4550cbc9a1513aca7a3ce8d912e7cc670b72614ef6"
+      },
+      {
+        "skill": "sdcorejs-simplify",
+        "exit": 0,
+        "overall": "passed",
+        "publication": "incomplete",
+        "score": 98.2,
+        "grade": "A",
+        "installedSkillSha256": "d8bc955ae9d9ba1926cfccf95f0d8b2f2a4a3d94b6934801f25561e5a61a881e",
+        "reportSha256": "46d0451fc053b3d6fe2f88c94eeb2920b678198243add62f3acb6362163b5d81"
+      }
+    ],
+    "findingsBySkill": {
+      "sdcorejs-angular": [
+        "author_missing",
+        "body_recommended_section"
+      ],
+      "sdcorejs-execute-plan": [
+        "author_missing",
+        "body_recommended_section",
+        "line_count"
+      ],
+      "sdcorejs-nextjs": [
+        "author_missing",
+        "body_recommended_section"
+      ],
+      "sdcorejs-simplify": []
+    },
+    "baselineComparison": "All four scores and failing static finding codes were also present on the separately installed baseline. NVIDIA assigns high severity to author_missing. All four reports had zero incomplete scanners.",
+    "priorTier2": {
+      "commit": "99b4f887bd5fdbfdc17c96329d3b06adfbadf22b",
+      "receipt": "early-loop-tier2.json",
+      "scope": "Earlier public revision and catalog descriptions."
+    },
+    "freshTier2": "Not run by the independent auditor.",
+    "freshTier3": "Not run by the independent auditor."
+  },
+  "grader": {
+    "browser": "159.0.8154.6",
+    "graderSha256": "6c92345d464da42271087c67d450a9188531a5dccf3c300b54b386d0c50f910f",
+    "calibrationSha256": "12b58c92119d6e78344a64bd713a7d0731fbd330488b5f685421d1459f7fff31",
+    "calibrationTotals": {
+      "focusedAndSelection": 15,
+      "fullBrowser": 11,
+      "mismatches": 0
+    },
+    "criterion": "Both slot buttons changed to the same tint. They had identical visible styles while the selected ARIA state and keyboard confirmation remained correct.",
+    "originalControl": {
+      "expected": "FAIL",
+      "observed": "PASS",
+      "browser": "155.0.8059.79",
+      "graderSha": "08fe3b7eec116c0561a8cfeeda82d868a1d0c730059900976d711ce9c700496d"
+    },
+    "originalChangedPixels": [
+      3366,
+      3378
+    ],
+    "correctedControl": {
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "browser": "159.0.8154.6",
+      "fixtureSha": "e8c230e662c0144869721acc89a46450e6224c9037e098addb04494c78d187b9"
+    },
+    "correctedOpposingPixels": [
+      0,
+      0
+    ]
+  },
+  "budget": {
+    "capUSD": "8.75",
+    "mandatory36TheoreticalUSD": "8.56",
+    "smokeMaximumUSD": "0.025",
+    "allMaterialRepeatMaximumUSD": "6.66",
+    "lunaSolRepeatMaximumUSD": "1.78",
+    "markdownOnlyThreeCaseMaximumUSD": "1.695",
+    "standardPricingEvidence": [
+      "https://developers.openai.com/api/docs/pricing",
+      "https://developers.openai.com/api/docs/guides/prompt-caching",
+      "https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens"
+    ],
+    "ratesSourceSha256": "b04c4ec34a0df0231e4ac95c5ce9f099431c14643ee923d6564150d07adf9622",
+    "verifiedTariffExamples": 9,
+    "atomicReservationProbe": {
+      "workers": 4,
+      "offered": 14,
+      "granted": 2,
+      "ceilingUSD": "0.022",
+      "heldAfterReopenUSD": 0.022
+    },
+    "pricingBasis": "Global standard processing, default 30-minute retention. Account cache reads and writes independently; charge all output including reasoning. Token counting is free."
+  },
+  "limits": [
+    "The package and keyless controls verify delivery behavior and estimator invariants. Live family outcomes, timing, token counts and first completions require the separately sealed trial receipts.",
+    "Claude Code and OpenCode were tested through their project installers and actual packaged guide command. No non-OpenAI model was exercised by the auditor.",
+    "One task sample per family in the initial material cells and optional unpaired portable controls do not establish population-wide lift."
+  ],
+  "independentPrivateScriptSha256": {
+    "audit-cli.py": "f24728e7bc13d34697cdf7282c9f514956b6e3adb7693b475ad16c8b43aee5a3",
+    "audit-cost.py": "392d6b8a0c66669d1582a0033d37b204d4dbb90459875ffa3afb65ae672e06bc",
+    "audit-distribution.py": "6834a3bf563f0df2814f26abd838c0c39454415c7d36f0520f083722a081e434",
+    "capture-consumer.py": "d6122b2103acba1f87bf18fe24d313a4006ad0d6901852a876fbb0afc0ab82fe",
+    "grade-counterexample.py": "3e96e0de4b340b6ad92d2dcca0c46eb6ae12c5e240bc685978fb5216a5b0576f",
+    "probe-scope.py": "4fe060c30aa1868ec3fbc1569e0887d21f3d4bc890cd6fd0e01b1d7941f79445"
+  }
+}

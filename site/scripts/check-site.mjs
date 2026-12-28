@@ -47,6 +47,41 @@ for(const [url,html]of pages){
   if(html.includes('\ufffd'))problems.push(`${url}: replacement character`);
   for(const match of html.matchAll(/<(?:a|link|img|script)\b[^>]*?\b(?:href|src)="([^"]+)"/g))check(match[1],url);
 }
+// A change to the install recipe must reach both pages and both locales.
+const readme = readFileSync(resolve('..', 'README.md'), 'utf8');
+function readmeBlock(heading) {
+  const section = readme.split(heading)[1]?.split('\n##')[0];
+  const block = section?.match(/```[^\n]*\n([\s\S]*?)\n```/);
+  if (!block) throw new Error(`Missing README command block for ${heading}`);
+  return block[1].trim();
+}
+const attached = readmeBlock('### Attached repository');
+const hostCommands = {
+  claude: readmeBlock('### Claude Code plugin'), codex: readmeBlock('### Native skills from npm'),
+  cursor: attached, copilot: attached,
+};
+const smoke = readmeBlock('### Check that it loaded').replace(/\s+/g, ' ');
+for (const locale of ['vi', 'en']) {
+  for (const path of ['/', '/docs/quickstart/']) {
+    const route = `${base}/${locale}${path}`;
+    const html = pages.get(route) ?? '';
+    for (const [host, expected] of Object.entries(hostCommands)) {
+      const id = `id="panel-${host}"`;
+      const panel = html.split(id)[1]?.split('class="install-note"')[0] ?? '';
+      const commands = [...panel.matchAll(/<code>([^<]*)<\/code>/g)].map(match => decode(match[1]));
+      if (commands.join('\n') !== expected) problems.push(`${route}: ${host} commands differ from README`);
+      if (!html.includes(`aria-controls="panel-${host}"`) || !panel.startsWith(` aria-labelledby="tab-${host}"`)) {
+        problems.push(`${route}: missing accessible tab/panel relationship for ${host}`);
+      }
+    }
+    const text = decode(html.replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ');
+    if (!text.includes(smoke)) problems.push(`${route}: first-session prompt differs from README`);
+    if (path.includes('quickstart') && ((html.match(/class="guide-step"/g) ?? []).length !== 3 ||
+        !html.includes(`<strong>${locale === 'vi' ? 'Lưu ý' : 'Note'}</strong>`))) {
+      problems.push(`${route}: expected three installation steps and a localized verification note`);
+    }
+  }
+}
 const indexes={};
 for(const locale of ['vi','en']){
   const search=JSON.parse(readFileSync(resolve(dist,locale,'search-index.json'),'utf8'));

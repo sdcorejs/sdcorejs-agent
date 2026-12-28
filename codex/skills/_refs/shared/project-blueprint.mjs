@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { systemRegistry } from './system-registry.mjs';
 import { classifyConventionPath, isSafeRuleId, ruleFileStem } from './convention-paths.mjs';
 
@@ -81,6 +82,20 @@ export function validateProjectBlueprint(document, { path: candidatePath = null 
   return { ok: errors.length === 0, status: errors.length ? 'invalid' : gaps.length || observed.length ? 'incomplete' : 'complete', errors, gaps, observed };
 }
 
+/** Return a confirmed project decision only while its owner and cited bytes match. */
+export function selectConfirmedBlueprintDecision(document, { path, area, owner_repository_id, evidence_bytes } = {}) {
+  if (typeof path !== 'string' || !validateProjectBlueprint(document, { path }).ok ||
+      document.owner_repository_id !== owner_repository_id || !BLUEPRINT_AREAS.includes(area)) return null;
+  const decision = document.areas[area];
+  if (decision.status !== 'confirmed' || !(evidence_bytes instanceof Map)) return null;
+  const current = decision.evidence.every(ref => {
+    const bytes = evidence_bytes.get(ref.path);
+    return (typeof bytes === 'string' || bytes instanceof Uint8Array) &&
+      createHash('sha256').update(bytes).digest('hex') === ref.sha256;
+  });
+  return current ? structuredClone(decision) : null;
+}
+
 /** Classify actual behavior; an installed framework does not determine the layer. */
 export function selectBehavioralE2E(behaviors = []) {
   const required = [], exemptions = [], errors = [], seen = new Set();
@@ -132,4 +147,27 @@ export function evaluateBlueprintTesting({ behaviors, evidence = [], current_sou
     }
   }
   return { ...selection, ok: errors.length === 0, errors, validation_map_required: true };
+}
+
+/** Project-owned approval bytes anchor one scoped rule, leaving all other areas open. */
+export function projectRuleInventory({ decision, authority, bytes }) {
+  const { id, area, level, binding } = decision;
+  if (!isText(id) || !BLUEPRINT_AREAS.includes(area) || !['MUST', 'SHOULD', 'MAY'].includes(level)) throw Error('Invalid decision');
+  const areas = Object.fromEntries(BLUEPRINT_AREAS.map(key => [key, {
+    status: 'gap', reason: 'No decision supplied', next_action: 'Check with the responsible project owner',
+  }]));
+  areas[area] = { status: 'confirmed', decision: id, evidence: [
+    { kind: 'explicit-user-decision', path: authority.path, sha256: authority.sha256 },
+  ] };
+  const document = {
+    schema_version: 1, artifact_kind: 'project-blueprint', artifact_id: id,
+    owner: 'sdcorejs-explore', owner_repository_id: authority.owner,
+    source_revision: binding.source.commit, project_state: decision.project_state ?? 'existing',
+    migration_policy: 'no-automatic-migration', redaction_applied: true, areas,
+  };
+  const path = '.sdcorejs/blueprints/project.json';
+  const inventory = validateProjectBlueprint(document, { path });
+  const confirmed = selectConfirmedBlueprintDecision(document, { area, path, owner_repository_id: authority.owner,
+    evidence_bytes: new Map([[authority.path, bytes]]) });
+  return { document, inventory, confirmed };
 }

@@ -1,0 +1,22 @@
+{
+  "name": "sdcorejs-core-review-fixture",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@angular/animations": "20.3.27",
+    "@angular/cdk": "20.2.14",
+    "@angular/common": "20.3.27",
+    "@angular/compiler": "20.3.27",
+    "@angular/core": "20.3.27",
+    "@angular/forms": "20.3.27",
+    "@angular/material": "20.2.14",
+    "@angular/material-date-fns-adapter": "20.2.14",
+    "@angular/platform-browser": "20.3.27",
+    "@angular/router": "20.3.27",
+    "@sd-angular/core": "19.0.56",
+    "@sdcorejs/angular": "20.3.7",
+    "esbuild": "0.27.7",
+    "rxjs": "7.8.2",
+    "sass": "1.90.0"
+  }
+}

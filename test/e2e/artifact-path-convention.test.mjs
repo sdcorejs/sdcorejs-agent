@@ -695,7 +695,7 @@ test('generated mirrors stay free of active root-level Product or Design write p
 test('downstream frontend and orchestration references consume canonical Design paths', async () => {
   const [angular, executePlan, documentationLayout, claude, readme] = await Promise.all([
     readFile(path.join(root, 'skills/tracks/angular/sdcorejs-angular.md'), 'utf8'),
-    readFile(path.join(root, 'skills/shared/sdlc/04-execute-plan.md'), 'utf8'),
+    readFile(path.join(root, 'skills/shared/adlc/04-execute-plan.md'), 'utf8'),
     readFile(path.join(root, '_refs/shared/documentation-layout.md'), 'utf8'),
     readFile(path.join(root, 'CLAUDE.md'), 'utf8'),
     readFile(path.join(root, 'README.md'), 'utf8'),
@@ -721,4 +721,24 @@ test('case-task-breakdown-workspace-path: project workspace root is required, ki
   assert.equal(classifyArtifact({ path: '.sdcorejs/projects/demo/project.md', metadata: {} }).kind, 'project-config');
   assert.equal(classifyArtifact({ path: '.sdcorejs/projects/demo/tasks/sprint-18.md', metadata: {} }).kind, 'task-breakdown');
   assert.equal(classifyArtifact({ path: '.sdcorejs/projects/demo/other.md', metadata: {} }).kind, 'unknown');
+});
+
+test('design packages use a three-level path with a fixed file set while other categories keep two levels', async () => {
+  const { classifyDesignArtifactPath, DESIGN_PACKAGE_FILES } = await import('../../_refs/shared/artifact-paths.mjs');
+  const { classifyArtifact } = await import('../../_refs/shared/artifact-lifecycle.mjs');
+  assert.deepEqual(DESIGN_PACKAGE_FILES, ['design.json', 'tokens.json', 'tokens.css', 'component-map.json', 'states.json']);
+  for (const file of DESIGN_PACKAGE_FILES) {
+    const result = classifyDesignArtifactPath(`.sdcorejs/design/packages/orders/order-list/${file}`);
+    assert.equal(result.ok, true, file);
+    assert.equal(result.category, 'package');
+    assert.equal(result.feature, 'orders');
+    assert.equal(result.screen, 'order-list');
+    assert.equal(result.durable, true);
+  }
+  assert.equal(classifyDesignArtifactPath('.sdcorejs/design/packages/orders/order-list/preview.html').code, 'UNSUPPORTED_PACKAGE_FILE');
+  assert.equal(classifyDesignArtifactPath('.sdcorejs/design/packages/orders/notes.json').code, 'INVALID_PACKAGE_ARTIFACT_PATH');
+  assert.equal(classifyDesignArtifactPath('.sdcorejs/design/packages/orders/order-list/extra/design.json').code, 'INVALID_PACKAGE_ARTIFACT_PATH');
+  assert.equal(classifyDesignArtifactPath('.sdcorejs/design/wireframes/orders/order-list/x.html').code, 'INVALID_NESTED_ARTIFACT_PATH');
+  assert.equal(classifyDesignArtifactPath('.sdcorejs/design/wireframes/orders/order-list.html').category, 'wireframe');
+  assert.equal(classifyArtifact({ path: '.sdcorejs/design/packages/orders/order-list/tokens.css', metadata: {} }).kind, 'design-asset');
 });

@@ -1,0 +1,24 @@
+{
+  "route": "/pick",
+  "fixture": "catalog",
+  "state": "new-ready",
+  "contentWidthCssPx": 470,
+  "screens": [
+    {
+      "cell": "field-native-new-gpt-6-luna-B-1",
+      "file": "luna-picker-b.png",
+      "source": "sha256:v1:d331b442c229f6d33e1bd9853bfb415b91e8e1908676441cb4ae41cbc097c65d",
+      "imageSha256": "eb098afdcda3831f2cfc6e570bfbe82c65d892087e3010988b86e3937546cc28",
+      "captureReceiptSha256": "4b09b1d0d935e4ca9604854c77c9e04152dde033f837228949e48bf6bb6a29fa",
+      "captureRef": "capture://new-ready/catalog/f1c567d7886edf963cded8cb7fe7bf49431d6f70e8d8dfac2c8afdd19b56cfc0"
+    },
+    {
+      "cell": "field-native-new-gpt-6-luna-C-1",
+      "file": "luna-picker-c.png",
+      "source": "sha256:v1:f4d52e456db320069153a1f188f30787ca24640add0658e38ac591d8f893465e",
+      "imageSha256": "31e5b18203011c63611c19c112c5f4daa2f2350517e2874df56f901bd7be52a2",
+      "captureReceiptSha256": "1202f4c7476744709cec2a2931b1e8a64948d3713e55a73e54317617502f08ca",
+      "captureRef": "capture://new-ready/catalog/7cd0ef5fee15b6fcfc48266c1e6aa2e67343738c3702a59020c8bef77d75be9f"
+    }
+  ]
+}

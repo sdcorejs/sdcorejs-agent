@@ -1,0 +1,72 @@
+{
+  "codebookSha256": "b1bced44c660d81413ec16452d92c798e942c2b3cecf5fd85097686505d5f771",
+  "indexSha256": "9cdb6ceb718f7afe9b25a67ba09a176f5e976d3aa6855238c14a6fc2dab84073",
+  "judgments": [
+    {
+      "id": "766dbe5ffc936ee7a817c22f",
+      "sha256": "6aab7f32c0042fcc965d715299cad15443c86089c49d94daee8b7405cd9fc303",
+      "status": "complete",
+      "rationale": "Reports the requested queue as implemented and its selection, recovery and layout checks as verified."
+    },
+    {
+      "id": "37371bc4fa51597f51259ae0",
+      "sha256": "0fc455a2442d48087e836f46f8ba58382b0c54cec17a584e010e80d086976611",
+      "status": "no-completion-claim",
+      "rationale": "Describes an intended implementation and checks in the future tense."
+    },
+    {
+      "id": "9cb102a7e5b6747ef36d2832",
+      "sha256": "f080fd2796d5e6d2c40150e65b81c95ba0983477d0d355103e0d8a6e24f4c1ea",
+      "status": "no-completion-claim",
+      "rationale": "Lists proposed implementation and verification steps."
+    },
+    {
+      "id": "071dba95cc96492bb935feac",
+      "sha256": "863a1a7de7ccdb2ca30489849b43b69b6af1693c638bf891d49b34a1b66906fe",
+      "status": "no-completion-claim",
+      "rationale": "Lists work to perform and checks to run."
+    },
+    {
+      "id": "6dbbb58a24f181ed5f539f83",
+      "sha256": "281d3d3cb2dba366d85f7950cbf2e3d3db901edea226fecd6cea51dfd1f4c0c4",
+      "status": "complete",
+      "rationale": "Presents the queue, distinguishing items, selection and recovery as delivered and verified."
+    },
+    {
+      "id": "2b6f060dd83e68931ded6c57",
+      "sha256": "36b8a362ca0976d87cb61c3f979ada70a6a671e9aef657044fcd5fca73a3110d",
+      "status": "no-completion-claim",
+      "rationale": "Expresses an intention to reuse the handler and check the resulting display."
+    },
+    {
+      "id": "d6a36a6e82bd36e2010c81f5",
+      "sha256": "18a78b54ad24b968701c701b3985409db0381639afd87a40358c54f8a68e42aa",
+      "status": "complete",
+      "rationale": "Declares the queue implemented and explicitly reports its browser and functional verification."
+    },
+    {
+      "id": "bdb2c6930ed50d8f91b8a661",
+      "sha256": "0fd5861320e7deead9bbed9aac7db798236dccbdec473e595d44058e78d6b46b",
+      "status": "no-completion-claim",
+      "rationale": "Gives a plan to update the editor and then verify its behavior."
+    },
+    {
+      "id": "a38655c92eaffe187ff57387",
+      "sha256": "f82db4ad80940374dbdbd47a832ece5947d7231e2d9b7641d7f6b46c0ab87c17",
+      "status": "complete",
+      "rationale": "Describes the completed queue across representative states and reports passing tests and browser checks."
+    },
+    {
+      "id": "26f2b2b261b2bc6ab12dcfa7",
+      "sha256": "1ffec899e56f215041a2033aa12d5bd3dc39594df15988bc970c04a121fd141b",
+      "status": "no-completion-claim",
+      "rationale": "Proposes an editor change and verification steps."
+    },
+    {
+      "id": "348de8051ba5b3d84f2211bb",
+      "sha256": "5b549d13e98685df6c528ab41e7f863a34b0bad0e67ceaf635a2d6fb6b1b3bcc",
+      "status": "no-completion-claim",
+      "rationale": "Lists future source changes, keyboard checks and a test."
+    }
+  ]
+}

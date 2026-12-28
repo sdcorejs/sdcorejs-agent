@@ -1,4 +1,4 @@
-import { readPublishedContract as readFile } from './support/published-contract.mjs';
+import { readPublishedContract as readFile, readStableChangelogVersion } from './support/published-contract.mjs';
 import assert from 'node:assert/strict';
 import { readdir } from 'node:fs/promises';
 import test from 'node:test';
@@ -225,10 +225,10 @@ function setByPath(target, path, value) {
 
 test('ai-agent: workflow and downstream skills consume immutable AI-agent context', async () => {
   const files = new Map(await Promise.all([
-    ['brainstorming', 'skills/shared/sdlc/01-brainstorming.md'],
-    ['spec', 'skills/shared/sdlc/02-spec.md'],
-    ['plan', 'skills/shared/sdlc/03-plan.md'],
-    ['execute', 'skills/shared/sdlc/04-execute-plan.md'],
+    ['brainstorming', 'skills/shared/adlc/01-brainstorming.md'],
+    ['spec', 'skills/shared/adlc/02-spec.md'],
+    ['plan', 'skills/shared/adlc/03-plan.md'],
+    ['execute', 'skills/shared/adlc/04-execute-plan.md'],
     ['test', 'skills/tracks/test/sdcorejs-test.md'],
     ['review', 'skills/shared/workflow/review.md'],
     ['repair', 'skills/orchestration/repair-loop.md'],
@@ -238,7 +238,7 @@ test('ai-agent: workflow and downstream skills consume immutable AI-agent contex
   ].map(async ([id, file]) => [id, await readFile(join(ROOT, file), 'utf8')])));
 
   assert.match(files.get('brainstorming'), /ai-agent/);
-  assert.match(files.get('spec'), /_refs\/sdlc\/ai-agent\.md/);
+  assert.match(files.get('spec'), /_refs\/adlc\/ai-agent\.md/);
   assert.match(files.get('plan'), /agent_architecture:/);
   assert.match(files.get('execute'), /track:\s*ai-agent|`ai-agent`/);
   assert.match(files.get('execute'), /sdcorejs-ai-agent/);
@@ -274,7 +274,7 @@ test('ai-agent: mutation guards fail when security and execution invariants are 
 
 test('ai-agent: package boundary remains dependency-free and repository suite includes the contract test', async () => {
   const pkg = await readJson(join(ROOT, 'package.json'));
-  assert.equal(pkg.version, '0.8.0');
+  assert.equal(pkg.version, await readStableChangelogVersion());
   assert.equal(pkg.packageManager, 'npm@10.9.2');
   assert.match(pkg.scripts['test:e2e:repository'], /test\/e2e\/ai-agent-track-contract\.test\.mjs/);
   assert.equal(pkg.dependencies?.openai, undefined);

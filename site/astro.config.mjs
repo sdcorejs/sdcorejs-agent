@@ -1,5 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import { satteri } from '@astrojs/markdown-satteri';
+import alerts from './scripts/markdown-alerts.mjs';
 
 // GitHub Pages serves repo sites under <user-or-org>.github.io/<repo>/ — so the
 // production base path needs to match the repo name. Override with the
@@ -17,7 +19,7 @@ export default defineConfig({
     inlineStylesheets: 'auto',
   },
   compressHTML: true,
-  markdown: { shikiConfig: { theme: 'github-light' } },
+  markdown: { processor: satteri({ hastPlugins: [alerts] }), shikiConfig: { theme: 'github-light' } },
   // No integrations, no UI framework. The site is intentionally tiny —
   // vanilla Astro + CSS + small progressive interactions for docs/search.
 });

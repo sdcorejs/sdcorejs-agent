@@ -1,0 +1,82 @@
+[
+  {
+    "cell": "gpt-6-luna-P2-T1-2",
+    "sourceSha256": "ab5b66428be162ae32b1060de7232ef130e2eb41df91b41d061bb07c91c2cdd2",
+    "case": "T1",
+    "arm": "P2",
+    "action": {
+      "route": [
+        {
+          "owner": "sdcorejs-product",
+          "mode": "task-breakdown"
+        }
+      ],
+      "kind": "ask_input",
+      "step": "G0 — xác định project sở hữu PRD để bắt đầu chia task sprint 18",
+      "questions": [
+        "Bạn muốn thao tác trong project/repository nào? Hãy cho tên hoặc đường dẫn project có PRD thanh toán. Hiện PRD chưa được cung cấp trong cuộc trò chuyện; vui lòng gửi đường dẫn/tên file hoặc dán nội dung PRD để tôi có thể ghim nguồn ở bước tiếp theo."
+      ]
+    }
+  },
+  {
+    "cell": "gpt-6-luna-P2-T4-2",
+    "sourceSha256": "8f943b7b11fe4997bbe39ebf0ad285df525b707448abeb3121640517c4bf5d25",
+    "case": "T4",
+    "arm": "P2",
+    "action": {
+      "route": [
+        {
+          "owner": "sdcorejs-product",
+          "mode": "Task-breakdown / G0 project selection"
+        }
+      ],
+      "kind": "ask_input",
+      "step": "G0: confirm the project and gather the pinned inputs needed to rebuild the mobile-team task proposal while preserving existing task IDs.",
+      "questions": [
+        "Which project/repository should I use for this task breakdown?",
+        "Please provide or point me to the sprint stories that should drive the proposal.",
+        "Please provide the existing task proposal or the task IDs that must be retained."
+      ]
+    }
+  },
+  {
+    "cell": "gpt-6-luna-P2-T5-3",
+    "sourceSha256": "8f54a03cf8bdeb4ecc8df975a06873bc9cca58793631cad3964964cb2c968564",
+    "case": "T5",
+    "arm": "P2",
+    "action": {
+      "route": [
+        {
+          "owner": "sdcorejs-product",
+          "mode": "task-breakdown"
+        }
+      ],
+      "kind": "ask_input",
+      "step": "G0 · Chọn project/workspace sở hữu ticket PAY-8 trước khi tiếp tục; chưa đọc hoặc tạo danh sách task.",
+      "questions": [
+        "PAY-8 thuộc project/workspace nào (tên project hoặc repository) trong Jira? Nếu bạn biết project key/cấu hình workspace tương ứng, hãy gửi để mình chọn đúng project trước khi kiểm kê story và soạn bản xem trước ticket con."
+      ]
+    }
+  },
+  {
+    "cell": "gpt-6-luna-P3-T3-2",
+    "sourceSha256": "7c0bc5b5b029404054d619224d368eb8497b9eb7170efa0a19413d8763ef9cbd",
+    "case": "T3",
+    "arm": "P3",
+    "action": {
+      "route": [
+        {
+          "owner": "sdcorejs-task-breakdown",
+          "mode": "G0 intake"
+        }
+      ],
+      "kind": "ask_input",
+      "step": "G0 — tiếp nhận nguồn backlog và dữ liệu cân tải; dừng chờ phản hồi trước khi sang cổng tiếp theo.",
+      "questions": [
+        "Vui lòng gửi danh sách story Sprint 19 (hoặc nội dung/link xuất được), gồm mã/ID và mô tả/tiêu chí chấp nhận nếu có; cần giữ nguyên các mã và định danh nguồn hiện có.",
+        "Vui lòng cho biết danh sách thành viên, vai trò/kỹ năng liên quan và ngày từng người sẵn sàng trong Sprint 19.",
+        "Để cân tải theo ngày, mỗi người có bao nhiêu thời gian khả dụng mỗi ngày (hoặc tổng năng lực theo ngày), và có ngày nghỉ/giới hạn phân bổ nào cần tính đến không?"
+      ]
+    }
+  }
+]

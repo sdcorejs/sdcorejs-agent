@@ -1,0 +1,5 @@
+/* Existing project-wide keyboard treatment for native inputs. */
+main input:focus-visible {
+  outline: var(--control-ring);
+  outline-offset: var(--control-ring-offset);
+}

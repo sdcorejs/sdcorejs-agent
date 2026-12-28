@@ -1,0 +1,22 @@
+{
+  "id": "clean-dashboard-operations",
+  "class": "clean",
+  "profile": "dashboard",
+  "input": {
+    "kind": "design-json",
+    "path": "design.json"
+  },
+  "viewports": [
+    "desktop",
+    "tablet",
+    "mobile"
+  ],
+  "states": [
+    "data",
+    "loading",
+    "error",
+    "stale",
+    "bulk-select"
+  ],
+  "labels": []
+}

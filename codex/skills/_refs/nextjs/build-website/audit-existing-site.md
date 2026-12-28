@@ -9,7 +9,7 @@
 ## Purpose
 `01-brainstorming` assumes greenfield (we choose industry, tier, theme from nothing). **This skill is the opposite entry**: a Next.js repo already exists, and the user wants to know what's missing or weak so they can prioritise improvements.
 
-The audit measures the existing repo against the same 14-point quality bar that this skill pack would produce from scratch, then surfaces the gaps as a structured report that maps each finding to the specific sub-skill that fixes it. The user picks priorities; the standard SDLC (`01-brainstorming` → `02-spec` → `03-plan` → `sdcorejs-execute-plan` → track executor) executes them.
+The audit measures the existing repo against the same 14-point quality bar that this skill pack would produce from scratch, then surfaces the gaps as a structured report that maps each finding to the specific sub-skill that fixes it. The user picks priorities; the standard ADLC (`01-brainstorming` → `02-spec` → `03-plan` → `sdcorejs-execute-plan` → track executor) executes them.
 
 This skill is **read-only**. It never modifies code, never auto-applies fixes. Approval gates downstream are sacred.
 
@@ -109,7 +109,7 @@ Each check maps to one sub-skill from the build-website pack. The findings table
 | E2 | **i18n** `routing.ts` with `pathnames` (localized URLs) | `artifact.read`: search for `pathnames:` |
 | E3 | **i18n** Both `vi.json` + `en.json` exist | `artifact.read`: match both files |
 | E4 | **i18n** Keys symmetric (handled by `check:i18n` in Step 2) | from /tmp/audit-i18n.log |
-| F1 | **caching** `"use cache"` + `cacheLife` on pages | `artifact.read`: search `"use cache"` in `src/app/**/*.tsx` |
+| F1 | **caching** directive and lifetime on approved cache owners | Follow the selected-file probe in `review-performance.md` (NX-P5) |
 | F2 | **caching** On-demand revalidation route exists if content can change | `artifact.read`: match `src/app/api/revalidate/route.ts` |
 | G1 | **responsive** Tailwind mobile-first; no `lg:hidden md:hidden` blocking mobile nav | `artifact.read`: search `md:hidden\|lg:hidden` in `src/components/layout/` |
 | G2 | **responsive** `next/image` everywhere; no raw `<img>` | `artifact.read`: search `<img ` in `src/`; expected count 0 |
@@ -235,7 +235,7 @@ Pass these context fields to `01-brainstorming` so it knows to skip what's alrea
 - Map each finding to the EXACT reference pack that fixes it (dispatched via `sdcorejs-nextjs`) — don't make the user search
 - Acknowledge strengths — "what this site does well" prevents the report feeling adversarial
 - Save the audit report via `auto-docs` for traceability
-- Hand off to `01-brainstorming` with the audit context — do NOT skip the SDLC
+- Hand off to `01-brainstorming` with the audit context — do NOT skip the ADLC
 
 ### MUST NOT
 - Modify any file in the target repo

@@ -34,6 +34,15 @@ the acceptance scope.
 Read `_refs/shared/validation-map.md`. For plan-backed acceptance, call
 `evaluateValidationEvidence` from `_refs/shared/validation-map.mjs` with the
 approved map, exact coverage projection, actual evidence, and current state.
+For a governed feature, also require current `checkBehaviorEvidence` from
+`_refs/adlc/workflow.mjs` per `_refs/adlc/lifecycle.md`, including direct
+handoffs. Run its `check` command in the target Git root so the result binds
+the checkout and test references, then record the exact output as
+`ship_context.behavior_check` and pass it to convergence. Reuse matching test
+evidence or check the same inputs plus the behavior map. Use the same
+`identity` output as the convergence `source.associated_HEAD_or_diff`. A
+missing case, a false positive, a skipped or superseded cited case or a
+different checkout blocks readiness.
 Read `_refs/shared/convergence-contract.md` and use its executable evaluator;
 verification is not complete until delivery convergence is current.
 
@@ -136,6 +145,18 @@ Use package-manager placeholders in guidance only after detection, such as
 reports only when the script exists.
 
 ## Step 4 - Verify By Mode
+
+For actual UI impact, reconcile approved targets with the final diff, including
+shared selectors and child components. Apply [UI self-review](../../shared/ui-self-review.md)
+through the [validation map](../../shared/validation-map.md#ui-self-review).
+For an absent map call `evaluateChangeUiSelfReview` with actual changed paths. Name each failed or
+unverified target and applicable source audit, even when its behavior passed.
+
+For an affected screen with an agreed handoff, apply the
+[running UI comparison](../../shared/ui-handoff-fidelity.md#running-ui-comparison).
+Use the approved validation map when available. For a bounded change without
+a map, call `evaluateUiHandoffEvidence` on its recorded checks and report the
+visual result alongside the independent test result.
 
 ### feature-acceptance
 
@@ -250,8 +271,11 @@ Assemble the canonical mode input from approved intent/spec/architecture/plan,
 `execution_context.convergence_trace`, the validation map, current
 `test_evidence.convergence_evidence_refs`, review architecture/convention
 findings, required ledgers, source/module/pin identity, lifecycle writes, and
-artifact closure. Call `evaluateConvergence`; do not reconstruct its rules.
-Preserve its compact result as `ship_context.convergence_result`. `BLOCKED`,
+artifact closure. Run `node _refs/harness/check.mjs convergence --input convergence.json`
+with that evidence to call `evaluateConvergence`.
+Preserve its compact result as `ship_context.convergence_result`. After a fresh
+`CONVERGED` result, run the `convergence-receipt` operation on the same input and
+pass its JSON output as `ship_context.convergence_receipt`. `BLOCKED`,
 `DEFERRED`, `fresh: false`, missing input, or a later write blocks readiness.
 
 ## Step 6 - Failure Handoff

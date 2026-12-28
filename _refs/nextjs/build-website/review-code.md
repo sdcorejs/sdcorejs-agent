@@ -134,20 +134,15 @@ Severity:
 - 🔴 Critical: hardcoded VI/EN in production component
 - Acceptable: comments + aria-label IF they're already in i18n keys
 
-### 6. `"use cache"` + `cacheLife` on every page (from the `caching` pack)
+### 6. Cache directives on approved cache owners
 
-Each `src/app/[locale]/**/page.tsx` should declare a cache strategy explicitly (default 30 min ISR per the build-website pack).
+Run this probe with the approved cache-owner files as positional arguments in the target repository. Resolve the script path against the installed skill pack. Omit static pages, request-specific pages and pages that delegate caching to a loader. With no selected files the probe produces no findings.
 
-Probe:
 ```bash
-find src/app -name 'page.tsx' | while read f; do
-  if ! grep -q '"use cache"' "$f"; then
-    echo "MISSING-CACHE: $f"
-  fi
-done
+node _refs/nextjs/build-website/probe-page-cache.mjs "$@"
 ```
 
-Severity: 🟡 Important — uncached pages hit server on every request → slow + costly.
+An approved cache boundary missing from its selected page or loader is an Important finding.
 
 ### 7. `setRequestLocale(locale)` in every `[locale]/page.tsx` (from the `i18n` pack)
 
@@ -214,7 +209,7 @@ Probe:
 ```bash
 find src/app/api -name 'route.ts' | while read f; do
   echo "=== $f ==="
-  grep -cE "rateLimit|RATE_LIMIT|x-forwarded-for" "$f" || echo "  no rate-limit reference"
+  grep -cE "rateLimit|RATE_LIMIT" "$f" || echo "  no rate-limit reference"
   grep -cE "z\.object|z\.string|zod" "$f" || echo "  no zod"
 done
 ```

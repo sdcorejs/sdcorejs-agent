@@ -749,13 +749,14 @@ test('secret screening survives the binary-safe read for every file shape', asyn
   );
   // A text artifact carrying a stray NUL must not be downgraded to path-only
   // screening, or a private key rides along inside an approved wireframe.
+  const pemLabel = 'PRIVATE KEY';
   await writeBytes(
     root,
     nulBearingText,
     Buffer.concat([
       Buffer.from('<main>'),
       Buffer.from([0]),
-      Buffer.from('</main>\n-----BEGIN PRIVATE KEY-----\nredacted\n'),
+      Buffer.from(`</main>\n-----BEGIN ${pemLabel}-----\nredacted\n`),
     ]),
   );
   // A binary extension holding decodable text is still text.
@@ -1156,7 +1157,7 @@ test('local runtime writes are a consent boundary separate from durable writes',
   const root = path.resolve('.');
   const lifecycle = await readFile(join(root, '_refs/shared/artifact-lifecycle.md'), 'utf8');
   const context = await readFile(join(root, '_refs/shared/project-context.md'), 'utf8');
-  const companion = await readFile(join(root, '_refs/sdlc/visual-companion.md'), 'utf8');
+  const companion = await readFile(join(root, '_refs/adlc/visual-companion.md'), 'utf8');
 
   assert.match(lifecycle, /\.sdcorejs\/tmp\/\*\*` is conversation-local runtime state/);
   assert.match(lifecycle, /\.sdcorejs\/tmp\/visual-companion\/\*\*/);
@@ -1169,7 +1170,7 @@ test('local runtime writes are a consent boundary separate from durable writes',
 
   // The two prohibitions the live runtime replaced must be gone, or the
   // contract would still tell a reader that the runtime cannot exist.
-  const brainstorming = await readFile(join(root, 'skills/shared/sdlc/01-brainstorming.md'), 'utf8');
+  const brainstorming = await readFile(join(root, 'skills/shared/adlc/01-brainstorming.md'), 'utf8');
   assert.doesNotMatch(brainstorming, /Do not start or invent a local server\/event bridge/);
   assert.doesNotMatch(companion, /A future local server or event bridge is intentionally out of scope/);
 
@@ -1197,9 +1198,9 @@ test('local runtime writes are a consent boundary separate from durable writes',
 test('every durable artifact producer participates in lifecycle propagation', async () => {
   const root = path.resolve('.');
   const producerPaths = [
-    'skills/shared/sdlc/02-spec.md',
-    'skills/shared/sdlc/03-plan.md',
-    'skills/shared/sdlc/04-execute-plan.md',
+    'skills/shared/adlc/02-spec.md',
+    'skills/shared/adlc/03-plan.md',
+    'skills/shared/adlc/04-execute-plan.md',
     'skills/orchestration/documentation.md',
     'skills/tracks/product/sdcorejs-product.md',
     'skills/tracks/test/sdcorejs-test.md',

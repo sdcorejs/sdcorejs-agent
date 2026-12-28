@@ -1,0 +1,162 @@
+{
+  "schema_version": 2,
+  "baseline": "46749f5fd4b0e053fffd256e5a99467d5c690b2a",
+  "audited_source": {
+    "manifest_sha256": "0a7fa30732e2c192bb94a75a7a58a4be7ef14a09cb2289384a4fffa030239cc8",
+    "file_count": 207,
+    "recipe": "README.md#validation-record"
+  },
+  "runtime": {
+    "node": "24.22.1",
+    "platform": "linux",
+    "chromium": "155.0.8059.79"
+  },
+  "deterministic": {
+    "provider_calls": 0,
+    "scenario_sha256": "a089ef7d7aa0b173963f7fe4395dd3d5c9e11b540e837d97a414fdaabde19257",
+    "integration_sha256": "4ef3bd6733edb1ba3942099eb98c502a0c830680b6312045395cfb2c0931bc00",
+    "cases": "A-O",
+    "baseline": {
+      "passed": 0,
+      "assertion_failures": 15
+    },
+    "candidate": {
+      "passed": 15,
+      "failed": 0
+    },
+    "mirror_passes": {
+      ".claude": 15,
+      "plugin": 15,
+      "codex/skills": 15,
+      "local_npm_preview": 15
+    },
+    "additional_integration_passes": 25,
+    "scope": "Runtime contracts and local fixtures only."
+  },
+  "verification": {
+    "repository": {
+      "passed": 1520,
+      "skipped": 3,
+      "failed": 0
+    },
+    "ui_self_review_with_browser": {
+      "passed": 261,
+      "skipped": 0,
+      "failed": 0,
+      "initial_timeouts": 2,
+      "isolated_rerun_exit": 0
+    },
+    "npm_test_exit": 1,
+    "cleanup_per_revision": {
+      "passed": 99,
+      "failed": 110,
+      "skipped": 3,
+      "failure_names_sha256": "7225314ad8c8b37a9dc74f3b205d0b95c8501d7bfefb6e7db352218728731f10",
+      "limitation": "Native preflight requires a supported filesystem. OverlayFS is unsupported.",
+      "failure_name_recipe": "Sort the 110 failed test names including nested cases, omit durations and join with LF without a trailing newline."
+    },
+    "baseline_repository": {
+      "passed": 1480,
+      "skipped": 3,
+      "failed": 0
+    },
+    "other_suites_passed": {
+      "angular_golden": 2,
+      "nestjs": 27,
+      "nestjs_golden": 2,
+      "nextjs_golden": 2,
+      "uiux": 39,
+      "skill_authoring": 7
+    },
+    "note": "Overlapping suites. Full repository tests ran in a disposable clone with additions indexed. The 3 skipped browser cases were rerun with the installed 1.1.8 preview and Chromium. Two timeouts under concurrent load cleared on isolated rerun with unchanged timeouts and assertions.",
+    "preview_source_hash": "ff4535932828d9a6a52bb81387370f4b0b063c05a96ff4f7c01c50b8a4400c0d",
+    "preview_tarball_sha256": "fdafb4f21f9acdb069b7a33f15e2101667e44ff21f6e6476b1cc761039097f96"
+  },
+  "independent_audit": {
+    "base": "1.1.7",
+    "revision": "46749f5fd4b0e053fffd256e5a99467d5c690b2a",
+    "inputs_sha256": "0a7fa30732e2c192bb94a75a7a58a4be7ef14a09cb2289384a4fffa030239cc8",
+    "input_count": 207,
+    "role": "Fresh read-only audit and independent recheck after repairs",
+    "result": "No remaining material finding in the audited UI changes. Provider-backed measurements are separate.",
+    "checks": {
+      "prerequisites": 0,
+      "focused_pass": 40,
+      "related_contracts_pass": 342,
+      "mirrors_pass_each": 15,
+      "deterministic": 0,
+      "hygiene": 0,
+      "references": 0,
+      "sync_check": 0,
+      "diff_check": 0
+    },
+    "nvidia": {
+      "version": "0.9.0",
+      "mode": "tier1 --no-llm",
+      "files": 57,
+      "files_manifest_sha256": "a55eb6d5256a6b41fd911ca320eb6e16ce1606bec961e0bb1c8461c38b62fcae",
+      "summary_sha256": "c1679683149903dd8cb55375941b181a2c1b8ae24bcee9bb67412c4636c67124",
+      "skills": 25,
+      "passed": 25,
+      "validators": {
+        "Schema & Repository Governance passed": 25,
+        "Semantic Version Validation passed": 25,
+        "Security Scan passed": 25,
+        "PII Scan passed": 25,
+        "License Compliance passed": 25,
+        "Code Risk Analysis passed": 25,
+        "Secrets Detection passed": 25,
+        "Code Integrity & Hygiene passed": 25,
+        "Dependency Vulnerability Audit passed": 25,
+        "Unicode Smuggling Detection passed": 25,
+        "QUALITY passed": 25,
+        "SCRIPT_LINT passed": 25
+      },
+      "warnings": 331,
+      "severity": {
+        "critical": 0,
+        "high": 0,
+        "medium": 119,
+        "low": 114
+      },
+      "errors": 0,
+      "incompleteScans": 0,
+      "average": 89.60799999999999,
+      "min": 85.5,
+      "max": 97,
+      "gradeA": 8,
+      "gradeB": 17,
+      "publication": {
+        "incomplete": 25
+      }
+    },
+    "limits": [
+      "Single-folder scans do not validate the entire shared reference tree.",
+      "Dynamic file picker types and spaced TypeScript generics may require manual inspection.",
+      "Documentation and live evidence are outside the audited source manifest."
+    ]
+  },
+  "live_ab": {
+    "status": "RUN",
+    "provider": "OpenAI",
+    "model": "gpt-4.1-mini",
+    "judge": "gpt-5.4-mini",
+    "released_pass": 17,
+    "candidate_pass": 26,
+    "trials_per_arm": 30,
+    "scope": "Synthetic UI decisions A through O. Separate from the repository-wide historical live authoring matrix.",
+    "evidence": "live.json",
+    "evidence_sha256": "07eb6ecc74e28c0be8108019af75d7a65ccf659a61c8eeb1a931e6d78fcf70e1"
+  },
+  "release": "1.1.8-preview",
+  "release_readiness": {
+    "status": "HOLD",
+    "published": false,
+    "merged": false,
+    "reason": [
+      "Full npm test requires native Cleanup validation on a supported filesystem.",
+      "LLM Tier 1 gate did not pass.",
+      "Review Tier 3 failed the narrow case and skill lift remained below threshold."
+    ]
+  }
+}

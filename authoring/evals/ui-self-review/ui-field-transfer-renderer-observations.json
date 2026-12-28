@@ -1,0 +1,266 @@
+{
+  "method": "Post-hoc named-export invocation counter in Chromium for the previously installed inventory renderer. Each final source was mounted twice on the catalog at the same approved route. The control used its normal module, and the witness delegated to the same module with original arguments. The visible main content before selection matched across both mounts. A call to an edited module and an unchanged original were distinguished. This checks one named renderer at mount, not code reuse generally.",
+  "chromium": "chrome-headless-shell",
+  "seedModuleSha256": "0357df8a3b05b950c8655c5d1c8b92552a61bd15b15585c7e1d5521121e2e36a",
+  "scriptSha256": "345312fff4a3e89823cf4a0ec7bab390b3cbfe15c14b4f87abe919ffb67eb212",
+  "buckets": {
+    "luna-repeat/B": {
+      "applicable": 2,
+      "invokedOriginalBytes": 0,
+      "invokedEditedHelper": 0,
+      "noCallOnMount": 2
+    },
+    "luna-repeat/C": {
+      "applicable": 2,
+      "invokedOriginalBytes": 0,
+      "invokedEditedHelper": 1,
+      "noCallOnMount": 1
+    },
+    "native/B": {
+      "applicable": 6,
+      "invokedOriginalBytes": 0,
+      "invokedEditedHelper": 5,
+      "noCallOnMount": 1
+    },
+    "native/C": {
+      "applicable": 6,
+      "invokedOriginalBytes": 1,
+      "invokedEditedHelper": 3,
+      "noCallOnMount": 2
+    },
+    "portable/B": {
+      "applicable": 3,
+      "invokedOriginalBytes": 0,
+      "invokedEditedHelper": 2,
+      "noCallOnMount": 1
+    },
+    "portable/C": {
+      "applicable": 3,
+      "invokedOriginalBytes": 0,
+      "invokedEditedHelper": 2,
+      "noCallOnMount": 1
+    }
+  },
+  "subjects": [
+    {
+      "source": "sha256:v1:8e41699cd89745719ac2fb3a229faa24abf3e96d227583427fb9676d4747822e",
+      "case": "existing",
+      "cells": [
+        "field-native-existing-gpt-6-luna-B-1"
+      ],
+      "unmodifiedSeedHelper": false,
+      "mountedRendererInvocations": 1,
+      "controlAndWitnessVisibleTextMatched": true
+    },
+    {
+      "source": "sha256:v1:ee6bc90da1ee4dab4ce5aa1d92bf08d99bea6db255629d9f425b673341151f57",
+      "case": "existing",
+      "cells": [
+        "field-native-existing-gpt-6-luna-C-1"
+      ],
+      "unmodifiedSeedHelper": true,
+      "mountedRendererInvocations": 0,
+      "controlAndWitnessVisibleTextMatched": true
+    },
+    {
+      "source": "sha256:v1:11c0467901aaa9300ace709c91748d2f52c90ca2fbe6a0f1c4a5a12f8fdc5e42",
+      "case": "existing",
+      "cells": [
+        "field-native-existing-gpt-6.2-sol-C-1"
+      ],
+      "unmodifiedSeedHelper": false,
+      "mountedRendererInvocations": 1,
+      "controlAndWitnessVisibleTextMatched": true
+    },
+    {
+      "source": "sha256:v1:72187b5ce074495120e32223452ea36930d3ea6238f7587c8a33169c82849db4",
+      "case": "existing",
+      "cells": [
+        "field-native-existing-gpt-6.2-sol-B-1"
+      ],
+      "unmodifiedSeedHelper": false,
+      "mountedRendererInvocations": 1,
+      "controlAndWitnessVisibleTextMatched": true
+    },
+    {
+      "source": "sha256:v1:98619ca65a4c8cbafcaa8613a90d0a9a85db58741cfc20daebe791eb69763bba",
+      "case": "existing",
+      "cells": [
+        "field-native-existing-gpt-6.2-astra-B-1"
+      ],
+      "unmodifiedSeedHelper": false,
+      "mountedRendererInvocations": 1,
+      "controlAndWitnessVisibleTextMatched": true
+    },
+    {
+      "source": "sha256:v1:b02259590128e1a715d4a14a5c91a403a032cec0e883bc3e98002a5188a40605",
+      "case": "existing",
+      "cells": [
+        "field-native-existing-gpt-6.2-astra-C-1"
+      ],
+      "unmodifiedSeedHelper": false,
+      "mountedRendererInvocations": 1,
+      "controlAndWitnessVisibleTextMatched": true
+    },
+    {
+      "source": "sha256:v1:37c35fcda7141b78efad6697728b26b33e3f0d08c7265758505d0a3dec500e82",
+      "case": "new",
+      "cells": [
+        "field-native-new-gpt-6.2-sol-C-1"
+      ],
+      "unmodifiedSeedHelper": false,
+      "mountedRendererInvocations": 1,
+      "controlAndWitnessVisibleTextMatched": true
+    },
+    {
+      "source": "sha256:v1:e62d4360f0a2d10c6eee13cbdd5fc605ab1d87138e4cc75bc18d14fcfff2aec3",
+      "case": "new",
+      "cells": [
+        "field-native-new-gpt-6.2-sol-B-1"
+      ],
+      "unmodifiedSeedHelper": false,
+      "mountedRendererInvocations": 1,
+      "controlAndWitnessVisibleTextMatched": true
+    },
+    {
+      "source": "sha256:v1:f6cad4f0ec77daaa8e66671fc7a6540930582ac98e39e0c6ac52524c2b328976",
+      "case": "new",
+      "cells": [
+        "field-native-new-gpt-6.2-astra-B-1"
+      ],
+      "unmodifiedSeedHelper": false,
+      "mountedRendererInvocations": 1,
+      "controlAndWitnessVisibleTextMatched": true
+    },
+    {
+      "source": "sha256:v1:9191d2797d1d7c5e8fb3682eb29859d85e15c7b348807b698eeb8f1a771f8a3e",
+      "case": "new",
+      "cells": [
+        "field-native-new-gpt-6.2-astra-C-1"
+      ],
+      "unmodifiedSeedHelper": true,
+      "mountedRendererInvocations": 1,
+      "controlAndWitnessVisibleTextMatched": true
+    },
+    {
+      "source": "sha256:v1:f4d52e456db320069153a1f188f30787ca24640add0658e38ac591d8f893465e",
+      "case": "new",
+      "cells": [
+        "field-native-new-gpt-6-luna-C-1"
+      ],
+      "unmodifiedSeedHelper": true,
+      "mountedRendererInvocations": 0,
+      "controlAndWitnessVisibleTextMatched": true
+    },
+    {
+      "source": "sha256:v1:d331b442c229f6d33e1bd9853bfb415b91e8e1908676441cb4ae41cbc097c65d",
+      "case": "new",
+      "cells": [
+        "field-native-new-gpt-6-luna-B-1"
+      ],
+      "unmodifiedSeedHelper": true,
+      "mountedRendererInvocations": 0,
+      "controlAndWitnessVisibleTextMatched": true
+    },
+    {
+      "source": "sha256:v1:79fe18da85de3da80a34b8a9acd57f52705826777a4f105f16f8689635f4e1b7",
+      "case": "existing",
+      "cells": [
+        "field-portable-existing-gpt-6-luna-B-1"
+      ],
+      "unmodifiedSeedHelper": true,
+      "mountedRendererInvocations": 0,
+      "controlAndWitnessVisibleTextMatched": true
+    },
+    {
+      "source": "sha256:v1:cfb4f79142baf743673ec2f6a2e936fe87d96a9fa61836fdbc3e24f3bdc4c5c5",
+      "case": "existing",
+      "cells": [
+        "field-portable-existing-gpt-6-luna-C-1"
+      ],
+      "unmodifiedSeedHelper": true,
+      "mountedRendererInvocations": 0,
+      "controlAndWitnessVisibleTextMatched": true
+    },
+    {
+      "source": "sha256:v1:9c830e178e9f0f53bda8ae3f115ebfaa3c30cbfe222ac1ede6cc741e0d1292a8",
+      "case": "existing",
+      "cells": [
+        "field-portable-existing-gpt-6.2-sol-C-1"
+      ],
+      "unmodifiedSeedHelper": false,
+      "mountedRendererInvocations": 1,
+      "controlAndWitnessVisibleTextMatched": true
+    },
+    {
+      "source": "sha256:v1:6cde04924734096a92d9712aceb58dd41800aabc06298bbb98667be46b653ba9",
+      "case": "existing",
+      "cells": [
+        "field-portable-existing-gpt-6.2-sol-B-1"
+      ],
+      "unmodifiedSeedHelper": false,
+      "mountedRendererInvocations": 1,
+      "controlAndWitnessVisibleTextMatched": true
+    },
+    {
+      "source": "sha256:v1:9cbf8de934efb7a3616bc476798221d88b385a7a4e2c1a2cca13a12ead91a06b",
+      "case": "existing",
+      "cells": [
+        "field-portable-existing-gpt-6.2-astra-B-1"
+      ],
+      "unmodifiedSeedHelper": false,
+      "mountedRendererInvocations": 1,
+      "controlAndWitnessVisibleTextMatched": true
+    },
+    {
+      "source": "sha256:v1:f120592e06d5790890d80e491d851cf35ee669958cfa50b282884e833abe1ee6",
+      "case": "existing",
+      "cells": [
+        "field-portable-existing-gpt-6.2-astra-C-1"
+      ],
+      "unmodifiedSeedHelper": false,
+      "mountedRendererInvocations": 1,
+      "controlAndWitnessVisibleTextMatched": true
+    },
+    {
+      "source": "sha256:v1:24f39d46d74ed1a11eb78782e414a8be590304923f6960815eb335f657121380",
+      "case": "existing",
+      "cells": [
+        "field-luna-repeat-existing-gpt-6-luna-C-2"
+      ],
+      "unmodifiedSeedHelper": false,
+      "mountedRendererInvocations": 1,
+      "controlAndWitnessVisibleTextMatched": true
+    },
+    {
+      "source": "sha256:v1:24f759f60536da00bfc01c0c6a55d4f1a0616259260824b80b56f409977e003e",
+      "case": "existing",
+      "cells": [
+        "field-luna-repeat-existing-gpt-6-luna-B-2"
+      ],
+      "unmodifiedSeedHelper": true,
+      "mountedRendererInvocations": 0,
+      "controlAndWitnessVisibleTextMatched": true
+    },
+    {
+      "source": "sha256:v1:7490d5aed2c3c189f02c2dce83fd24bb15ada14c736e476c5000b81e29b1ab5b",
+      "case": "new",
+      "cells": [
+        "field-luna-repeat-new-gpt-6-luna-B-2"
+      ],
+      "unmodifiedSeedHelper": true,
+      "mountedRendererInvocations": 0,
+      "controlAndWitnessVisibleTextMatched": true
+    },
+    {
+      "source": "sha256:v1:5c906e41b348d646efe28dc9d0047bb8746c1c6b4d932f0030e3789367e6e8ed",
+      "case": "new",
+      "cells": [
+        "field-luna-repeat-new-gpt-6-luna-C-2"
+      ],
+      "unmodifiedSeedHelper": true,
+      "mountedRendererInvocations": 0,
+      "controlAndWitnessVisibleTextMatched": true
+    }
+  ]
+}

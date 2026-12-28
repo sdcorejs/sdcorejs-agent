@@ -1,4 +1,4 @@
-import { readPublishedContract } from './support/published-contract.mjs';
+import { readPublishedContract, readStableChangelogVersion } from './support/published-contract.mjs';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import test from 'node:test';
@@ -108,7 +108,7 @@ test('simplify: baseline, post-change, pass-revert, Git, and context evidence ar
 });
 
 test('simplify: execute-plan does not gain a simplify implementation track', async () => {
-  const execute = await readFile(join(ROOT, 'skills', 'shared', 'sdlc', '04-execute-plan.md'), 'utf8');
+  const execute = await readFile(join(ROOT, 'skills', 'shared', 'adlc', '04-execute-plan.md'), 'utf8');
   assert.doesNotMatch(execute, /\|\s*simplify\s*\|/i);
   assert.doesNotMatch(execute, /track(?:s)?(?:\s+values?)?[^.\n]*\bsimplify\b/i);
   assert.match(execute, /angular[\s\S]*nestjs[\s\S]*nextjs[\s\S]*ai-agent/i);
@@ -238,7 +238,7 @@ test('simplify: mutation guards detect removed safety and routing invariants', a
 
 test('simplify: package, mirrors, refs, catalog, and dependency boundary agree on 25 skills', async () => {
   const pkg = JSON.parse(await readFile(join(ROOT, 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '0.8.0');
+  assert.equal(pkg.version, await readStableChangelogVersion());
   assert.equal(pkg.packageManager, 'npm@10.9.2');
   assert.match(pkg.scripts['test:e2e:repository'], /test\/e2e\/simplify-skill-contract\.test\.mjs/);
 
@@ -273,7 +273,7 @@ test('simplify: package, mirrors, refs, catalog, and dependency boundary agree o
   }
 
   const lock = JSON.parse(await readFile(join(ROOT, 'package-lock.json'), 'utf8'));
-  assert.equal(lock.packages[''].version, '0.8.0');
+  assert.equal(lock.packages[''].version, pkg.version);
 
   const versionedMetadata = await Promise.all([
     'site/package.json',
@@ -283,11 +283,11 @@ test('simplify: package, mirrors, refs, catalog, and dependency boundary agree o
   ].map(async file => [file, JSON.parse(await readPublishedContract(join(ROOT, file), 'utf8'))]));
   for (const [file, metadata] of versionedMetadata) {
     if (file === '.claude-plugin/marketplace.json') {
-      assert.equal(metadata.plugins[0].version, '0.8.0', file);
+      assert.equal(metadata.plugins[0].version, pkg.version, file);
     } else if (file.endsWith('package-lock.json')) {
-      assert.equal(metadata.packages[''].version, '0.8.0', file);
+      assert.equal(metadata.packages[''].version, pkg.version, file);
     } else {
-      assert.equal(metadata.version, '0.8.0', file);
+      assert.equal(metadata.version, pkg.version, file);
     }
   }
 });
@@ -468,3 +468,28 @@ async function listFiles(root, predicate) {
   }));
   return nested.flat().sort((a, b) => relative(ROOT, a).localeCompare(relative(ROOT, b)));
 }
+
+test('ordinary source writes reach the before-code rule through the installed bootstrap and executor router', async () => {
+  const router = await readFile(join(ROOT, '_refs/shared/runtime-protocols.md'), 'utf8');
+  const ref = '_refs/simplify/before-writing-code.md';
+  assert.ok(router.includes(ref), 'all source-writing owners load the before-code rule');
+  for (const path of [
+    'codex/skills/sdcorejs-using-skills/SKILL.md',
+    'plugin/skills/sdcorejs-using-skills/SKILL.md',
+    '.claude/skills/sdcorejs-using-skills/SKILL.md',
+  ]) {
+    const bootstrap = await readFile(join(ROOT, path), 'utf8');
+    assert.ok(bootstrap.includes(ref), path);
+  }
+  const pack = await loadSkillPack(ROOT);
+  assert.equal(dispatchPrompt(pack, 'execute the approved plan')?.name, 'sdcorejs-execute-plan');
+  const rule = await readFile(join(ROOT, ref), 'utf8');
+  assert.match(rule, /authorized.*source.*edit/i);
+  assert.match(rule, /caller/i);
+  assert.match(rule, /read-only/i);
+  const skill = pack.sourceSkills.find(entry => entry.name === 'sdcorejs-simplify');
+  assert.match(skill.description, /keep and rerun existing tests/i);
+  assert.match(rule, /existing regression\s+(?:assertions|cases)/i);
+  assert.match(rule, /requested runtime check/i);
+  assert.ok((await readFile(join(ROOT, '_refs/shared/project-bootstrap-template.md'), 'utf8')).includes('sdcorejs-simplify'));
+});

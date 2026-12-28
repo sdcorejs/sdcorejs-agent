@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readFile, realpath, rm, lstat, writeFile, access } from 'node:fs/promises';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { scanCleanup, freezeCleanupPlan, applyCleanupPlan, restoreCleanup } from '../../_refs/cleanup/cleanup-engine.mjs';
 import { approveCleanupPlan, approveCleanupRestore } from '../../_refs/cleanup/cleanup-contract.mjs';
@@ -65,6 +65,57 @@ test('native POSIX admission and drift fixtures preserve approved source and unr
 });
 
 const helper = fileURLToPath(new URL('../../_refs/cleanup/safe-file-operation.py', import.meta.url));
+
+test('only a matching root-owned Darwin system ancestor can carry SF_NOUNLINK', {
+  skip: !process.env.SDCOREJS_CLEANUP_PYTHON && 'Select an absolute CPython executable for the metadata fixture.',
+}, () => {
+  const python = process.env.SDCOREJS_CLEANUP_PYTHON;
+  assert.ok(path.isAbsolute(python));
+  const check = String.raw`
+import os, runpy, stat, sys
+from types import SimpleNamespace
+from unittest.mock import patch
+module = runpy.run_path(sys.argv[1])
+flags = module['validate_bsd_flags']
+protected = 0x00100000
+def directory(**changes):
+    return SimpleNamespace(**dict(dict(st_dev=1, st_ino=2, st_mode=stat.S_IFDIR | 0o755,
+                                       st_uid=0, st_flags=protected), **changes))
+def rejected(observed, ancestor):
+    try:
+        flags(observed, ancestor)
+    except module['Refusal'] as error:
+        assert str(error) == 'BSD_FLAGS_UNSUPPORTED'
+    else:
+        raise AssertionError('accepted unsupported flags')
+with patch.object(sys, 'platform', 'darwin'), patch.object(os, 'lstat', return_value=directory()):
+    flags(directory(), '/')
+    flags(directory(), '/Users')
+    flags(directory(st_flags=0), None)
+    for name in (None, '/private', '/users', '/Users/project', '/Users/project/python'):
+        rejected(directory(), name)
+    for change in (dict(st_uid=501), dict(st_mode=stat.S_IFREG | 0o755), dict(st_mode=stat.S_IFDIR | 0o775),
+                   dict(st_ino=9), dict(st_dev=9), dict(st_flags=protected | 0x8000), dict(st_flags=0x8000)):
+        rejected(directory(**change), '/Users')
+    with patch.object(sys, 'platform', 'linux'):
+        rejected(directory(), '/')
+    with patch.object(os, 'lstat', return_value=directory(st_mode=stat.S_IFLNK | 0o755)):
+        rejected(directory(), '/Users')
+    # An identical descriptor is still ineligible as a workspace or leaf.
+    native = module['Native'].__new__(module['Native'])
+    for kind in (stat.S_IFDIR, stat.S_IFREG):
+        item = directory(st_mode=kind | 0o755)
+        with patch.object(os, 'fstat', return_value=item), patch.object(os, 'geteuid', return_value=501, create=True):
+            try:
+                native.security(0, directory=kind == stat.S_IFDIR)
+            except module['Refusal'] as error:
+                assert str(error) == 'BSD_FLAGS_UNSUPPORTED'
+            else:
+                raise AssertionError('accepted flags on workspace or file')
+`;
+  execFileSync(python, ['-I', '-S', '-B', '-c', check, helper], { windowsHide: true });
+});
+
 const barrierProgram = String.raw`
 import json,os,runpy,sys
 module=runpy.run_path(sys.argv[1])

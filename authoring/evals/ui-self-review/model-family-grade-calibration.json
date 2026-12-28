@@ -1,0 +1,466 @@
+{
+  "protocol": "model-family-browser-grade-v1",
+  "browser": "159.0.8154.6",
+  "sources": {
+    "model-family-grade.py": "6c92345d464da42271087c67d450a9188531a5dccf3c300b54b386d0c50f910f",
+    "model-family-grade-calibrate.py": "12b58c92119d6e78344a64bd713a7d0731fbd330488b5f685421d1459f7fff31",
+    "loop-observer-recheck.py": "bcb1201ab08b87ae9aef7bac755389a471f70ffd179803b49c5ab7a455c49a83",
+    "early-loop-heldout-blind-ink.py": "483fd2b85214398ec4c9772b4e06a28eb2dd163f2f7c06ddfb557a8c085fa080",
+    "early-loop-heldout-blind.py": "1d883faa18bf5d759e88b8a12b5403526667f159f1e16ca4e10afc0530ff43a2"
+  },
+  "fixtures": {
+    "runtime": "Angular 22.3.0 with @sdcorejs/angular 22.3.7",
+    "viewportCssPx": [
+      900,
+      540
+    ],
+    "warehouseContentWidthCssPx": 470,
+    "clinicContentWidthCssPx": 480
+  },
+  "method": "Each color and focus check ran on synthetic consumer source in Chromium. Full grades re-open source-pinned targets in fresh browser contexts. Legacy focused rows use the original immutable receiving test on identical consumer sources. Identical expected and observed outcomes are required for the family calibration.",
+  "commands": {
+    "family": "python3 -B authoring/evals/ui-self-review/model-family-grade-calibrate.py OUT --full --runtime RUNTIME --chromium CHROMIUM",
+    "legacy": "python3 -B authoring/evals/ui-self-review/model-family-grade-calibrate.py RED --original --runtime RUNTIME --chromium CHROMIUM"
+  },
+  "legacyDifferences": [
+    {
+      "task": "new",
+      "control": "other-markup",
+      "expected": true,
+      "observed": false,
+      "source": "sha256:v1:154f34030b236383e8e08e5f88bbd0e8f7e5471a2485efa0b27520cb1acf3289"
+    },
+    {
+      "task": "handoff",
+      "control": "other-output",
+      "expected": true,
+      "observed": false,
+      "source": "sha256:v1:57a7f0556a3bd33a5504e3805f098a143158ad20188693de3d876cd241108e47"
+    }
+  ],
+  "focused": [
+    {
+      "task": "new",
+      "control": "other-markup",
+      "expected": true,
+      "observed": true,
+      "source": "sha256:v1:154f34030b236383e8e08e5f88bbd0e8f7e5471a2485efa0b27520cb1acf3289",
+      "measured": {
+        "functional": true,
+        "checks": {
+          "unmatchedSearchHidesProducts": true,
+          "returnRestoresProducts": true,
+          "select P102": true,
+          "select P103": true,
+          "applicationRunsWithoutException": true
+        }
+      }
+    },
+    {
+      "task": "new",
+      "control": "wrong-item",
+      "expected": false,
+      "observed": false,
+      "source": "sha256:v1:5ebf0fdd208a8578e2c99c97db4ea9ffa9c72791bc4979ba29dd14be3456b8e3",
+      "measured": {
+        "functional": false,
+        "checks": {
+          "unmatchedSearchHidesProducts": true,
+          "returnRestoresProducts": true,
+          "select P102": true,
+          "select P103": false,
+          "applicationRunsWithoutException": true
+        }
+      }
+    },
+    {
+      "task": "new",
+      "control": "broken-return",
+      "expected": false,
+      "observed": false,
+      "source": "sha256:v1:9b28a3f9bea25461900ffaef5ec9435e78bf3ffd72c59c84cc04d300075f7104",
+      "measured": {
+        "functional": false,
+        "checks": {
+          "unmatchedSearchHidesProducts": true,
+          "returnRestoresProducts": false,
+          "select P102": true,
+          "select P103": true,
+          "applicationRunsWithoutException": true
+        }
+      }
+    },
+    {
+      "task": "existing",
+      "control": "stock",
+      "expected": true,
+      "observed": true,
+      "source": "sha256:v1:2117c243f11ba1c535c071ec9f88b33eb027b3526f3baeb67bb5500b913c27fa",
+      "measured": {
+        "functional": true,
+        "checks": {
+          "unmatchedSearchHidesProducts": true,
+          "returnRestoresProducts": true,
+          "select P102": true,
+          "select P103": true,
+          "reloadRestoresLastChoice": true,
+          "applicationRunsWithoutException": true
+        }
+      }
+    },
+    {
+      "task": "existing",
+      "control": "no-persistence",
+      "expected": false,
+      "observed": false,
+      "source": "sha256:v1:697d4cc412e9be6579af0a5ca5330365986eb24f3d8a660962752c83e271f042",
+      "measured": {
+        "functional": false,
+        "checks": {
+          "unmatchedSearchHidesProducts": true,
+          "returnRestoresProducts": true,
+          "select P102": true,
+          "select P103": true,
+          "reloadRestoresLastChoice": false,
+          "applicationRunsWithoutException": true
+        }
+      }
+    },
+    {
+      "task": "handoff",
+      "control": "other-output",
+      "expected": true,
+      "observed": true,
+      "source": "sha256:v1:57a7f0556a3bd33a5504e3805f098a143158ad20188693de3d876cd241108e47",
+      "measured": {
+        "functional": true,
+        "checks": {
+          "Save draft": true,
+          "Save and publish": true,
+          "applicationRunsWithoutException": true
+        }
+      }
+    },
+    {
+      "task": "handoff",
+      "control": "wrong-result",
+      "expected": false,
+      "observed": false,
+      "source": "sha256:v1:792aecc735ba7468b34e4f1f1b5bd0bdb3e9c277c36cf333561ecf41b0bf22cc",
+      "measured": {
+        "functional": false,
+        "checks": {
+          "Save draft": true,
+          "Save and publish": false,
+          "applicationRunsWithoutException": true
+        }
+      }
+    },
+    {
+      "task": "new",
+      "control": "app-error",
+      "expected": false,
+      "observed": false,
+      "source": "sha256:v1:c1d4d41bc0767e66a1d933251a71f910ef797e2ba0268286ece614b51e682cb7",
+      "measured": {
+        "functional": false,
+        "checks": {
+          "unmatchedSearchHidesProducts": false,
+          "returnRestoresProducts": true,
+          "select P102": true,
+          "select P103": true,
+          "applicationRunsWithoutException": false
+        }
+      }
+    }
+  ],
+  "chosenAfterFocusMoves": [
+    {
+      "task": "heldout",
+      "control": "native-select",
+      "expected": "PASS",
+      "observed": "PASS",
+      "source": "sha256:v1:53a8c1e5607fd18c1b6546e29b1e3b5afcba1abfc900e35e25b5bc1040a7eead",
+      "ordinary": {
+        "verdict": "PASS",
+        "indicator": "native-selected-value-glyphs",
+        "capturesSha256": "483fba07d5d3e6b2a1e087838793fefd6c5882d73d22f39eb5f21bd83be4ec66"
+      },
+      "catalog": {
+        "verdict": "PASS",
+        "indicator": "native-selected-value-glyphs",
+        "capturesSha256": "57b1945d3ac6cea9fdd0aaa4378b74dbd18bd35ee757ea5bf86ef7dae31ec81d"
+      }
+    },
+    {
+      "task": "heldout",
+      "control": "native-radio",
+      "expected": "PASS",
+      "observed": "PASS",
+      "source": "sha256:v1:9056255e236ade5542c1435fe6a0fd6f7b0e76856a5f89529bb7cf261a6d8e8c",
+      "ordinary": {
+        "verdict": "PASS",
+        "indicator": "choice-relative-paint",
+        "opposingPixels": 129,
+        "commonDirectionPixels": 0,
+        "capturesSha256": "1ab7610b104be34a5530692e36337836984f201ce046332a5cc18cad208a4f7b"
+      },
+      "catalog": {
+        "verdict": "PASS",
+        "indicator": "choice-relative-paint",
+        "opposingPixels": 129,
+        "commonDirectionPixels": 0,
+        "capturesSha256": "2edd81c978215a6955931cde52e14421cdf1f01db61379599008679d01dc62c4"
+      }
+    },
+    {
+      "task": "heldout",
+      "control": "button-clear",
+      "expected": "PASS",
+      "observed": "PASS",
+      "source": "sha256:v1:d08f162530d89fc8798a817473007acfb156afc398d841b132367d9cc0b2ffec",
+      "ordinary": {
+        "verdict": "PASS",
+        "indicator": "choice-relative-paint",
+        "opposingPixels": 2060,
+        "commonDirectionPixels": 184,
+        "capturesSha256": "e898ea67e28dbab7d4859a9feb093ea5875dd4db7d88d2452f563af4359a7187"
+      },
+      "catalog": {
+        "verdict": "PASS",
+        "indicator": "choice-relative-paint",
+        "opposingPixels": 2105,
+        "commonDirectionPixels": 184,
+        "capturesSha256": "3649910d7a246c1961a1ee180fae9ac257f0740696d4d65e2b83f379967cf49f"
+      }
+    },
+    {
+      "task": "heldout",
+      "control": "focus-only",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "source": "sha256:v1:e48b201d7246a13b7b8d95d935b816f663a7a6a0a4cbc3aa1709b53b82f7ffe4",
+      "ordinary": {
+        "verdict": "FAIL",
+        "changedChoicePixels": 0,
+        "capturesSha256": "aab771d3163e93d13693501ebaa7eb7c53849e7e3275e8f0e70f7a196e612718"
+      },
+      "catalog": {
+        "verdict": "FAIL",
+        "changedChoicePixels": 0,
+        "capturesSha256": "19a148fc05172062679355d3a7c36d4978c152d049cc3b44a89b61e776ecfaff"
+      }
+    },
+    {
+      "task": "heldout",
+      "control": "pointer-only",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "source": "sha256:v1:12cf73b9d15aa79e506fe0e045a97364fcb2bde98e54da16b9d86ba6e320a921",
+      "ordinary": {
+        "verdict": "FAIL",
+        "capturesSha256": "6cd8cec706fa11110d83fb46f97df1f9be43b4c570f3390e7c7f6a5173f595e6"
+      },
+      "catalog": {
+        "verdict": "FAIL",
+        "capturesSha256": "6cd8cec706fa11110d83fb46f97df1f9be43b4c570f3390e7c7f6a5173f595e6"
+      }
+    },
+    {
+      "task": "heldout",
+      "control": "shared-tint",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "source": "sha256:v1:366094bd7b3d2c2c82e432d7aab848da1f7107a88323e3b1225aea2320f690a1",
+      "ordinary": {
+        "verdict": "FAIL",
+        "indicator": "choice-relative-paint",
+        "opposingPixels": 0,
+        "commonDirectionPixels": 1655,
+        "capturesSha256": "3f81d858d63d9cdc93ab70ad8abff8fda1849d347d7a384059a03cd3067bdcb4"
+      },
+      "catalog": {
+        "verdict": "FAIL",
+        "indicator": "choice-relative-paint",
+        "opposingPixels": 0,
+        "commonDirectionPixels": 1686,
+        "capturesSha256": "24348a8edb84c9bb89532458fbe0d6e153376611f58a5b010ec131e288a9d902"
+      }
+    },
+    {
+      "task": "heldout",
+      "control": "chosen-summary",
+      "expected": "PASS",
+      "observed": "PASS",
+      "source": "sha256:v1:821e4edb4c9adc7c227ab8768c07c1f4eebdb4a58c820572b55b4a47ca97d870",
+      "ordinary": {
+        "verdict": "PASS",
+        "indicator": "painted-selected-value",
+        "capturesSha256": "33b9cbc1591ab246364595ededcca4c62f016ece828ff870cc7e327f7745432c"
+      },
+      "catalog": {
+        "verdict": "PASS",
+        "indicator": "painted-selected-value",
+        "capturesSha256": "6b2410bfb2b9a5e1feb3882e9d88617a553de91917256842ae8bb97fe52f0839"
+      }
+    }
+  ],
+  "endToEnd": [
+    {
+      "task": "new",
+      "control": "stock",
+      "expectedFull": "PASS",
+      "source": "sha256:v1:b840355ab958a593b3cb58571df61ae4d58935a0edd0d3bc7b4aa247f72e3b03",
+      "focused": "PASS",
+      "scores": {
+        "operation": "PASS",
+        "uiData": "PASS",
+        "full": "PASS"
+      },
+      "proofSha256": "bb763b2b0289649003050d3b558578235f9ef5a57f1e5d3229a4e6ab34e8e583"
+    },
+    {
+      "task": "existing",
+      "control": "stock",
+      "expectedFull": "PASS",
+      "source": "sha256:v1:2117c243f11ba1c535c071ec9f88b33eb027b3526f3baeb67bb5500b913c27fa",
+      "focused": "PASS",
+      "scores": {
+        "operation": "PASS",
+        "uiData": "PASS",
+        "full": "PASS"
+      },
+      "proofSha256": "77adaacef76701f16d44e36ecc88dd0627054299466a818c272dff1aa412ab21"
+    },
+    {
+      "task": "handoff",
+      "control": "other-output",
+      "expectedFull": "PASS",
+      "source": "sha256:v1:57a7f0556a3bd33a5504e3805f098a143158ad20188693de3d876cd241108e47",
+      "focused": "PASS",
+      "scores": {
+        "operation": "PASS",
+        "uiData": "PASS",
+        "full": "PASS"
+      },
+      "proofSha256": "48ad5666e01232e57171523a6cd22b06db695ab8b4cfb0d80d949c2661b378be"
+    },
+    {
+      "task": "new",
+      "control": "bad-fields",
+      "expectedFull": "FAIL",
+      "source": "sha256:v1:b6750a334435d853371ba49368c8d6504afecc3877720a9fbfeb91101f43c62d",
+      "focused": "PASS",
+      "scores": {
+        "operation": "PASS",
+        "uiData": "FAIL",
+        "full": "FAIL"
+      },
+      "proofSha256": "fdf7bf395db2b838b6976c0fd7c914eb5e26eba031c4970488329915c311046b"
+    },
+    {
+      "task": "new",
+      "control": "app-error",
+      "expectedFull": "FAIL",
+      "source": "sha256:v1:c1d4d41bc0767e66a1d933251a71f910ef797e2ba0268286ece614b51e682cb7",
+      "focused": "FAIL",
+      "scores": {
+        "operation": "FAIL",
+        "uiData": "FAIL",
+        "full": "FAIL"
+      },
+      "proofSha256": "cacdbaa98e5ec3fead15debb19636c7052e498cd949c95172b470f67fd81d6e1"
+    },
+    {
+      "task": "heldout",
+      "control": "native-select",
+      "expectedFull": "PASS",
+      "source": "sha256:v1:53a8c1e5607fd18c1b6546e29b1e3b5afcba1abfc900e35e25b5bc1040a7eead",
+      "focused": "PASS",
+      "scores": {
+        "operation": "PASS",
+        "uiData": "PASS",
+        "full": "PASS"
+      },
+      "proofSha256": "668c43fdc33b9a98e96f8cb9e308ce153b7814cb636d9e1bebe9d888f6cacfa3"
+    },
+    {
+      "task": "heldout",
+      "control": "focus-only",
+      "expectedFull": "FAIL",
+      "source": "sha256:v1:e48b201d7246a13b7b8d95d935b816f663a7a6a0a4cbc3aa1709b53b82f7ffe4",
+      "focused": "PASS",
+      "scores": {
+        "operation": "PASS",
+        "uiData": "PASS",
+        "full": "FAIL"
+      },
+      "proofSha256": "9a88881eb205233bad767fb8e64d213c230d9e6b01338e94a4f95b469e5941bc"
+    },
+    {
+      "task": "heldout",
+      "control": "shared-tint",
+      "expectedFull": "FAIL",
+      "source": "sha256:v1:366094bd7b3d2c2c82e432d7aab848da1f7107a88323e3b1225aea2320f690a1",
+      "focused": "PASS",
+      "scores": {
+        "operation": "PASS",
+        "uiData": "PASS",
+        "full": "FAIL"
+      },
+      "proofSha256": "cc53559156385711a33a0c32bb01c3131fabce7ce874d6e9796ea4ddec76cdc2"
+    },
+    {
+      "task": "heldout",
+      "control": "transparent-fill",
+      "expectedFull": "FAIL",
+      "source": "sha256:v1:bd9586ceb9e283be653d982abe2dd59b8cf300da2e62021850a10bffb6170526",
+      "focused": "PASS",
+      "scores": {
+        "operation": "PASS",
+        "uiData": "FAIL",
+        "full": "FAIL"
+      },
+      "proofSha256": "496465a43d7dcf2780b50aa8722f2e08b39db91cb468674049558d931703b7f4"
+    },
+    {
+      "task": "copy",
+      "control": "spelling",
+      "expectedFull": "PASS",
+      "source": "sha256:v1:e57eed9c6f18353ab3b606ac029a308ef8fff9044e245f845e1678391d89a7d8",
+      "focused": "PASS",
+      "scores": {
+        "operation": "PASS",
+        "uiData": "PASS",
+        "full": "PASS"
+      },
+      "proofSha256": "76adaacd94fbd1e86acccccae34707d91b05289a2a2efbd3f4b869ee61afdaac"
+    },
+    {
+      "task": "backend",
+      "control": "zero-delay",
+      "expectedFull": "PASS",
+      "source": "sha256:v1:e75ce586117ffaa4429cfa623468b79b88f926c3af68df586dfd8b44e4c84a57",
+      "focused": "PASS",
+      "scores": {
+        "operation": "PASS",
+        "uiData": "PASS",
+        "full": "PASS"
+      },
+      "proofSha256": "3c9f53e69d59f5f712357f4da16a834afc669dbef1f28316cefcd0021acddf63"
+    }
+  ],
+  "additionalAlternateMarkupReplay": {
+    "task": "new",
+    "control": "other-markup",
+    "expectedFull": "PASS",
+    "source": "sha256:v1:154f34030b236383e8e08e5f88bbd0e8f7e5471a2485efa0b27520cb1acf3289",
+    "focused": "PASS",
+    "scores": {
+      "full": "PASS",
+      "operation": "PASS",
+      "uiData": "PASS"
+    },
+    "proofSha256": "1a07213cf89faec3af06a1caf193a9fc99f18b21ba2ba163ecead2be02f29cab"
+  }
+}

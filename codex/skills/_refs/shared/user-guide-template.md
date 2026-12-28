@@ -41,6 +41,14 @@ never insert these markers around existing human text to claim ownership.
 Keep previous generated-body hashes and exact document hashes as producer
 evidence. Preserve human frontmatter unless a narrow metadata patch is approved.
 
+Use the body shown below when the project explicitly requests presentation v1.
+Compose only the blocks selected for this guide using the [User guide block
+table](output-presentation.md#user-guide). In the default layout, follow the
+existing outline inside the same markers: title, Overview, evidenced profile
+sections, Coverage vs Requirements with its open table or gap explanation,
+then the Illustration Image Checklist when needed. Keep saved guides in their
+existing layout until an authorized content update requests the new layout.
+
 ````markdown
 ---
 artifact_id: guide-<module>
@@ -70,39 +78,68 @@ coverage: { status: gap, total: null, met: null, partial: null, missing: null }
 <!-- sdcorejs:managed:guide-body:start -->
 # <Scope title> - User Guide
 
-## Overview
-<Describe the selected audience's goal and supported behavior in plain language.>
+For **<audience>**. <Reader's goal>.
+
+**Requires:** <Permissions and preconditions>
 
 ## <Selected profile section title>
-<Explain the evidenced steps, responsibilities, states, handoffs or behavior.
-Render as many supported profile sections as needed, using actual titles.
-Include prerequisites, access restrictions, visible inputs, results and recovery
-only when the source supports them. Omit inapplicable fields or screens.>
+<Reader-facing behavior, state or responsibility supported by the selected sources.>
 
-<If a verified UI state helps this task, render
-`![<Observed UI state>](images/<screen>.png)` only when current
-`ui_capture_context` verifies the target state, auth provenance, PII screening,
-image hash, change identity, and same-unit containment. Otherwise omit the image
-link.>
+| Role | Allowed tasks | Permission codes |
+|---|---|---|
+| <Observed role> | <Allowed task or restriction> | <Verified permission code> |
+
+## <Task or journey>
+
+1. <Action and visible response>
+
+   ![<Observed state after this step>](images/<screen>.png)
+
+> [!CAUTION]
+> <Specific consequence of the next action that cannot be undone.>
+
+2. <Irreversible action>
+
+**Result:** <Observed outcome after the last step>
+
+## When something goes wrong
+
+| Message | Cause | Action |
+|---|---|---|
+| <User-visible message> | <Verified trigger> | <Supported recovery> |
 
 ## Coverage vs Requirements
-<Call selectDocumentationCoverage with trusted host current-spec verification
-receipts. Render this table only for selected active accepted ACs. For gap or
-conflict, explain the blocker and retain null counts. Keep PRD/ticket proposals,
-provenance and observed code behavior outside approved coverage.>
+
+<Met> of <total> criteria met, <partial> partial, <missing> missing.
+
+<details>
+<summary>Coverage by acceptance criterion</summary>
+
 | AC ID | Approved criterion | Current spec identity | Status | Documented in section |
 |---|---|---|---|---|
-| AC-001 | <accepted criterion> | <artifact ID and approval hash> | <evidenced status> | <actual section title or gap> |
+| <Active AC ID> | <Accepted criterion> | <Verified artifact ID and approval hash> | <Met, Partial or Missing> | <Actual section title or gap> |
+
+</details>
 
 ## Illustration Image Checklist
-<Omit this entire section when no UI evidence is required.>
-- [ ] `images/<observed-state>.png` - <required state and evidence blocker>
 
-Capture evidence request: `sdcorejs-test (ui-evidence-capture)` using the
-target project's existing runner, environment key reference, logical persona,
-route/target state, and approved output path.
+- [ ] `images/<observed-state>.png` - <Required state and evidence blocker>
 <!-- sdcorejs:managed:guide-body:end -->
 ````
+
+The sample shows block placement. Omit unsupported blocks and empty tables.
+Keep a role table in the role profile and put each verified image directly
+after the step it illustrates. A missing, stale or blocked capture goes only
+in the checklist as a code path. Verify evidence through `ui_capture_context`
+as described in Mode 1 of `_refs/documentation/write-user-guide.md`.
+
+For selected coverage, derive the summary and rows from
+`selectDocumentationCoverage` with trusted host current-spec verification
+receipts. Use an open table under a level-4 heading when collapsing is
+unavailable. For a gap or conflict, replace the summary and AC table with a
+NOTE giving the selector's reason and a separate **Observed behavior** table
+for inspected facts. Keep all four counts null. The coverage examples in
+Mode 4 show the evidence for each path.
 
 Pass the rendered content through `planDocumentationUpdate`. On existing guides,
 replace only owned managed bodies with matching prior hashes; keep manual text

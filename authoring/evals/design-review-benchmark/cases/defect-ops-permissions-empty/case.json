@@ -1,0 +1,34 @@
+{
+  "id": "defect-ops-permissions-empty",
+  "class": "defect",
+  "profile": "ops",
+  "input": {
+    "kind": "design-json",
+    "path": "design.json"
+  },
+  "viewports": [
+    "desktop",
+    "tablet",
+    "mobile"
+  ],
+  "states": [
+    "data",
+    "loading",
+    "empty",
+    "error"
+  ],
+  "labels": [
+    {
+      "rubric_dimension": "interaction",
+      "rule_id": "UX-CRAFT-10",
+      "target": "region:matrix",
+      "detectable": "deterministic"
+    },
+    {
+      "rubric_dimension": "responsive",
+      "rule_id": "UX-TABLE-MOBILE",
+      "target": "region:matrix",
+      "detectable": "judgement"
+    }
+  ]
+}

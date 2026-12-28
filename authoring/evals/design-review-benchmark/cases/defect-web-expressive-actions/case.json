@@ -1,0 +1,29 @@
+{
+  "id": "defect-web-expressive-actions",
+  "class": "defect",
+  "profile": "web",
+  "input": {
+    "kind": "html",
+    "path": "page.html"
+  },
+  "viewports": [
+    "desktop"
+  ],
+  "states": [
+    "data"
+  ],
+  "labels": [
+    {
+      "rubric_dimension": "hierarchy",
+      "rule_id": "UX-CRAFT-07",
+      "target": "selector:main > header:nth-of-type(1)",
+      "detectable": "deterministic"
+    },
+    {
+      "rubric_dimension": "conversion",
+      "rule_id": "UX-WEB-ACTION",
+      "target": "selector:main > header:nth-of-type(1)",
+      "detectable": "judgement"
+    }
+  ]
+}

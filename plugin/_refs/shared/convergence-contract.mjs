@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
 
 import { createApprovedArtifact, verifyApprovedArtifact } from './approved-artifact.mjs';
+import { evaluateChangeUiSelfReview, evaluateUiHandoffEvidence } from './validation-map.mjs';
+import { currentBrowserCaptures, projectUiCaptureManifest } from './ui-self-review.mjs';
 import { evaluateCleanupLifecycle } from '../cleanup/offer-policy.mjs';
 
 /**
@@ -35,8 +37,22 @@ function receiptHash(value) {
   return `sha256:v1:${createHash('sha256').update(JSON.stringify(canonicalizeReceipt(value)), 'utf8').digest('hex')}`;
 }
 
+// Ship and Git obtain these fields from the current source and render environment.
+export function projectUiSelfReviewContext(source) {
+  const fields = ['ui_capabilities', 'ui_reuse', 'ui_self_review', 'ui_handoff_sources', 'associated_HEAD_or_diff', 'config_fingerprint', 'environment_fingerprint', 'stack_profile'];
+  const context = Object.fromEntries(fields.filter(field => source?.[field] !== undefined).map(field => [field, source[field]]));
+  if (source?.ui_captures !== undefined) context.ui_captures = projectUiCaptureManifest(source.ui_captures);
+  if ((source?.associated_HEAD_or_diff === undefined || REVISION.test(source.associated_HEAD_or_diff)) && source?.dirty !== undefined) context.dirty = source.dirty;
+  return context;
+}
+
+function receiptInput(input) {
+  if (input?.source?.ui_captures === undefined) return input;
+  return { ...input, source: { ...input.source, ui_captures: projectUiCaptureManifest(input.source.ui_captures) } };
+}
+
 function receiptBody(input, result) {
-  return `${JSON.stringify(canonicalizeReceipt({ input, result }))}\n`;
+  return `${JSON.stringify(canonicalizeReceipt({ input: receiptInput(input), result }))}\n`;
 }
 
 export function createConvergenceReceiptArtifact(input, {
@@ -78,7 +94,7 @@ export function createConvergenceReceiptArtifact(input, {
   });
 }
 
-function verifyConvergenceReceipt(receipt, result, blockers) {
+function verifyConvergenceReceipt(receipt, result, current, blockers) {
   const B = CONVERGENCE_BLOCKER_CODES;
   try {
     const verified = verifyApprovedArtifact(receipt);
@@ -111,6 +127,11 @@ function verifyConvergenceReceipt(receipt, result, blockers) {
       receipt.body !== receiptBody(payload.input, evaluated)
     ) {
       throw new Error('receipt metadata or body does not bind the supplied convergence result');
+    }
+    const checked = payload.input.behavior_check;
+    if (evaluated.mode === 'feature' && checked && !matchesBehaviorSource(checked, current)) {
+      blockers.push(issue(B.CONVERGENCE_SOURCE_MISMATCH, 'convergence_current.associated_HEAD_or_diff',
+        'the checkout changed after the behavior check'));
     }
   } catch (error) {
     blockers.push(issue(B.CONVERGENCE_RESULT_INVALID, 'convergence_receipt', `must be a verified canonical evaluator receipt: ${error?.message ?? String(error)}`));
@@ -158,6 +179,7 @@ export const CONVERGENCE_BLOCKER_CODES = Object.freeze({
   ...CONVERGENCE_DRIFT_CODES,
   INPUT_INVALID: 'INPUT_INVALID',
   FEATURE_CHAIN_INCOMPLETE: 'FEATURE_CHAIN_INCOMPLETE',
+  BEHAVIOR_CHECK_REQUIRED: 'BEHAVIOR_CHECK_REQUIRED',
   BUGFIX_DEBUG_REPRO_REQUIRED: 'BUGFIX_DEBUG_REPRO_REQUIRED',
   DOCS_HYGIENE_REQUIRED: 'DOCS_HYGIENE_REQUIRED',
   DEPENDENCY_REGRESSION_REQUIRED: 'DEPENDENCY_REGRESSION_REQUIRED',
@@ -168,6 +190,8 @@ export const CONVERGENCE_BLOCKER_CODES = Object.freeze({
   CONVERGENCE_RESULT_NOT_CONVERGED: 'CONVERGENCE_RESULT_NOT_CONVERGED',
   CONVERGENCE_RESULT_STALE: 'CONVERGENCE_RESULT_STALE',
   CONVERGENCE_SOURCE_MISMATCH: 'CONVERGENCE_SOURCE_MISMATCH',
+  UI_SELF_REVIEW_SOURCE_MISMATCH: 'UI_SELF_REVIEW_SOURCE_MISMATCH',
+  UI_EVIDENCE_REDACTION_REQUIRED: 'UI_EVIDENCE_REDACTION_REQUIRED',
 });
 
 const REVISION = /^[a-f0-9]{40}$/u;
@@ -253,6 +277,9 @@ const FRESHNESS_BLOCKERS = new Set([
   CONVERGENCE_DRIFT_CODES.POST_VERIFICATION_WRITE,
   CONVERGENCE_DRIFT_CODES.ARTIFACT_CLOSURE_OR_THREAD_OWNERSHIP_INVALID,
   CONVERGENCE_BLOCKER_CODES.REQUIRED_ARTIFACT_MISSING,
+  CONVERGENCE_BLOCKER_CODES.UI_SELF_REVIEW_SOURCE_MISMATCH,
+  'UI_HANDOFF_STALE',
+  'UI_HANDOFF_NOT_VERIFIED',
 ]);
 
 function isObject(value) {
@@ -899,7 +926,7 @@ export function validateConvergenceInput(input) {
   return { valid: result.length === 0, errors: result };
 }
 
-function compactResult(input, blockers, { validationErrors = false } = {}) {
+function compactResult(input, blockers, { validationErrors = false, uiUnverified = false, uiFingerprint } = {}) {
   const sortedBlockers = sortIssues(blockers);
   const blockerCodes = sortedUnique(sortedBlockers.map(({ code }) => code));
   const manualOnly =
@@ -909,7 +936,7 @@ function compactResult(input, blockers, { validationErrors = false } = {}) {
     (evidence) => isObject(evidence) && evidence.freshness !== 'current',
   );
   const freshnessBlocked =
-    validationErrors ||
+    validationErrors || uiUnverified ||
     staleEvidence ||
     blockerCodes.some((code) => FRESHNESS_BLOCKERS.has(code));
   const sourceIdentityIsSafe =
@@ -942,6 +969,7 @@ function compactResult(input, blockers, { validationErrors = false } = {}) {
       : null,
     blocker_codes: blockerCodes,
     blockers: sortedBlockers,
+    ...(uiFingerprint ? { ui_self_review_fingerprint: uiFingerprint } : {}),
     evidence_refs: sortedUnique(
       (Array.isArray(input?.evidence) ? input.evidence : [])
         .filter(isObject)
@@ -966,7 +994,7 @@ function compactResult(input, blockers, { validationErrors = false } = {}) {
     ...projection,
     provenance: {
       evaluator: CONVERGENCE_EVALUATOR_ID,
-      input_hash: receiptHash(input),
+      input_hash: receiptHash(receiptInput(input)),
       projection_hash: receiptHash(projection),
     },
   };
@@ -1690,6 +1718,43 @@ function evaluateManualOrDeferred(input, blockers) {
   }
 }
 
+function evaluateUiDelivery(input, blockers) {
+  const review = evaluateChangeUiSelfReview({
+    validation_map: input.validation_map,
+    test_evidence: input.test_evidence,
+    current: input.source,
+    changedPaths: input.changes,
+  });
+  blockers.push(...review.blockers);
+  const handoffs = input.validation_map.filter(row => Object.hasOwn(row, 'ui_handoff'));
+  for (const row of handoffs) {
+    const comparison = evaluateUiHandoffEvidence({
+      handoff: row.ui_handoff, comparisons: input.test_evidence?.ui_handoff, current: input.source,
+    });
+    blockers.push(...comparison.blockers);
+  }
+  const source = input.source;
+  const currentRender = source.associated_HEAD_or_diff === source.fingerprint ||
+    (source.dirty === false && source.associated_HEAD_or_diff === source.revision);
+  if ((review.status !== 'NOT_APPLICABLE' || handoffs.length) && !currentRender) {
+    add(blockers, CONVERGENCE_BLOCKER_CODES.UI_SELF_REVIEW_SOURCE_MISMATCH, 'convergence.source.associated_HEAD_or_diff',
+      'rendered evidence must identify the current clean source revision or exact diff fingerprint');
+  }
+  // The immutable receipt contains historical observations as well as the selected current sample.
+  for (const field of ['ui_self_review', 'ui_handoff']) {
+    const records = input.test_evidence?.[field];
+    if (records !== undefined && (!Array.isArray(records) || records.some(record => record?.redactions_applied !== true))) {
+      add(blockers, CONVERGENCE_BLOCKER_CODES.UI_EVIDENCE_REDACTION_REQUIRED, `convergence.test_evidence.${field}`,
+        'convergence receives only redacted UI evidence');
+    }
+  }
+  return {
+    uiUnverified: review.status === 'UNVERIFIED',
+    uiFingerprint: isObject(input.source.ui_self_review) || handoffs.length
+      ? receiptHash(projectUiSelfReviewContext(input.source)) : null,
+  };
+}
+
 /**
  * Evaluate the full mode-specific chain. The returned projection is compact:
  * it contains identities, status, freshness, blockers, evidence ids, and
@@ -1711,7 +1776,49 @@ export function evaluateConvergence(input) {
   evaluateArtifactsAndFreshness(input, blockers);
   evaluateDelivery(input, blockers);
   evaluateManualOrDeferred(input, blockers);
-  return compactResult(input, blockers);
+  evaluateBehaviorCheck(input, blockers);
+  const ui = evaluateUiDelivery(input, blockers);
+  return compactResult(input, blockers, ui);
+}
+
+function matchesBehaviorSource(check, source) {
+  if (!isObject(source) || !isObject(check) || check.revision !== source.revision) return false;
+  const state = source.associated_HEAD_or_diff === undefined ? source.revision : source.associated_HEAD_or_diff;
+  return check.associated_HEAD_or_diff === state &&
+    (state === source.revision ? source.dirty !== true : RECEIPT_HASH.test(state ?? ''));
+}
+
+// Only outstanding work present in this map can leave a feature deferred.
+function evaluateBehaviorCheck(input, blockers) {
+  if (input.mode !== 'feature') return;
+  const active = input.validation_map.filter(row =>
+    ![row.status, row.automation].some(value => ['not-applicable', 'deferred'].includes(value)));
+  if (!active.some(row => row.automation !== 'manual')) return;
+  const required = new Set(active.flatMap(row => row.case_ids ?? []));
+  const manual = active.some(row => row.automation === 'manual');
+  const deferred = input.validation_map.some(row => row.status === 'deferred' || row.automation === 'deferred');
+  const check = input.behavior_check;
+  const outstanding = check?.blockers;
+  const result = deferred ? 'DEFERRED' : outstanding?.length ? 'FAIL' : manual ? 'MANUAL' : 'PASS';
+  if (
+    !isObject(check) || !Array.isArray(outstanding) ||
+    check.ready !== (outstanding.length === 0) || check.evidence_result !== result ||
+    deferred !== outstanding.includes('DEFERRED_EVIDENCE_OUTSTANDING') ||
+    !outstanding.every(code => code === 'DEFERRED_EVIDENCE_OUTSTANDING' ||
+      (manual && code === 'MANUAL_ACKNOWLEDGEMENT_REQUIRED')) ||
+    check.behavior_coverage !== true ||
+    !matchesBehaviorSource(check, input.source) ||
+    !RECEIPT_HASH.test(check.input_hash ?? '') ||
+    !Array.isArray(check.case_ids) || required.size === 0 || check.case_ids.length !== required.size ||
+    !check.case_ids.every(id => required.delete(id))
+  ) {
+    add(
+      blockers,
+      CONVERGENCE_BLOCKER_CODES.BEHAVIOR_CHECK_REQUIRED,
+      'convergence.behavior_check',
+      'requires a ready ADLC behavior check from the evaluated revision covering every required validation case',
+    );
+  }
 }
 
 /**
@@ -1790,7 +1897,16 @@ export function evaluateConvergenceHandoff(input = {}) {
       blockers.push(issue(B.CONVERGENCE_RESULT_INVALID, 'convergence_result.evidence_refs', 'must exactly account for the compact evidence count'));
     }
   }
-  verifyConvergenceReceipt(receipt, result, blockers);
+  verifyConvergenceReceipt(receipt, result, current, blockers);
+  const captures = currentBrowserCaptures(current);
+  if (result?.ui_self_review_fingerprint !== undefined || current?.ui_self_review !== undefined || current?.ui_capabilities !== undefined || current?.ui_reuse !== undefined || captures === null || captures.length > 0 ||
+      (isObject(current?.ui_handoff_sources) && Object.keys(current.ui_handoff_sources).length > 0)) {
+    if (!RECEIPT_HASH.test(result?.ui_self_review_fingerprint ?? '') ||
+        result.ui_self_review_fingerprint !== receiptHash(projectUiSelfReviewContext(current))) {
+      blockers.push(issue(B.CONVERGENCE_SOURCE_MISMATCH, 'convergence_result.ui_self_review_fingerprint',
+        'the current UI scope, source, configuration, environment or stack differs from verified convergence'));
+    }
+  }
   if (result?.cleanup_receipt_ids !== undefined || current?.cleanup_receipt_ids !== undefined) {
     if (!Array.isArray(result?.cleanup_receipt_ids) || !Array.isArray(current?.cleanup_receipt_ids) ||
         result.cleanup_receipt_ids.some((id) => !RECEIPT_HASH.test(id)) ||

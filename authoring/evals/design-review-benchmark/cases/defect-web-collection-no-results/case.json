@@ -1,0 +1,29 @@
+{
+  "id": "defect-web-collection-no-results",
+  "class": "defect",
+  "profile": "web",
+  "input": {
+    "kind": "design-json",
+    "path": "design.json"
+  },
+  "viewports": [
+    "desktop",
+    "tablet",
+    "mobile"
+  ],
+  "states": [
+    "data",
+    "loading",
+    "empty",
+    "no-results",
+    "error"
+  ],
+  "labels": [
+    {
+      "rubric_dimension": "interaction",
+      "rule_id": "UX-CRAFT-10",
+      "target": "region:products",
+      "detectable": "deterministic"
+    }
+  ]
+}

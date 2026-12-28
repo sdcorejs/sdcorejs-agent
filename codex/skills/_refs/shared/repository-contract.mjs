@@ -1,4 +1,5 @@
 const ABSOLUTE_WINDOWS_PATH = /^[A-Za-z]:[\\/]/u;
+const STANDALONE_REPOSITORY_ID = /^[a-z0-9.-]+(?:\/(?:[a-z0-9._-]|%20)+){2,}$/u;
 const GIT_REVISION = /^[a-f0-9]{40}$/u;
 const RESULTS = new Set([
   'PASSED',
@@ -56,6 +57,7 @@ export function stableRepositoryId({ remote_url: remoteUrl }) {
 export function resolveArtifactOwner({
   artifact_kind: artifactKind,
   scope,
+  repository,
   module,
   portal,
   execution_host_repository_id: executionHostRepositoryId,
@@ -63,6 +65,20 @@ export function resolveArtifactOwner({
   requiredString(artifactKind, 'artifact_kind');
   requiredString(scope, 'scope');
   requiredString(executionHostRepositoryId, 'execution_host_repository_id');
+  if (scope === 'repository') {
+    const id = repository?.repository_id;
+    if (typeof id !== 'string' || !STANDALONE_REPOSITORY_ID.test(id) ||
+        id.split('/').some(segment => ['', '.', '..'].includes(segment.replaceAll('%20', ' ').trim()))) {
+      throw new TypeError('repository.repository_id must be an explicit stable repository identity');
+    }
+    return {
+      artifact_kind: artifactKind,
+      owner_repository_id: id,
+      owner_repository_role: 'standalone',
+      owner_module_id: null,
+      execution_host_repository_id: executionHostRepositoryId,
+    };
+  }
   if (scope === 'module') {
     requiredString(module?.id, 'module.id');
     requiredString(module?.repository_id, 'module.repository_id');

@@ -40,6 +40,10 @@ task_brief:
   escalation_conditions: []
 ```
 
+UI briefs reference the applicable `ui_capabilities` fingerprint, owners,
+candidate evidence and decisions. The integration owner rechecks affected
+rows on the merged source before consuming results.
+
 Use IDs, exact paths, and bounded excerpts. `context_refs` contains portable
 contract, artifact, diff, and evidence references required by the worker.
 Reference the approved spec and plan by stable ID/path/hash; do not embed their

@@ -1,0 +1,98 @@
+{
+  "caution": {
+    "vi": "Thận trọng",
+    "en": "Caution"
+  },
+  "done_when": {
+    "vi": "Hoàn thành khi",
+    "en": "Done when"
+  },
+  "waiting_on": {
+    "vi": "Đang chờ",
+    "en": "Waiting on"
+  },
+  "decide_first": {
+    "vi": "Cần chốt trước khi làm",
+    "en": "Decide before starting"
+  },
+  "open_question": {
+    "vi": "Cần chốt (không chặn)",
+    "en": "Open question (not blocking)"
+  },
+  "risk": {
+    "vi": "Rủi ro",
+    "en": "Risk"
+  },
+  "checked_none": {
+    "vi": "Đã kiểm tra, không có",
+    "en": "Checked, none"
+  },
+  "unknown": {
+    "vi": "Chưa có thông tin",
+    "en": "Unknown"
+  },
+  "reference": {
+    "vi": "Tham chiếu",
+    "en": "Reference"
+  },
+  "machine_data": {
+    "vi": "Dữ liệu máy",
+    "en": "Machine data"
+  },
+  "not_verified": {
+    "vi": "Chưa xác minh từ code",
+    "en": "Not verified from code"
+  },
+  "inference": {
+    "vi": "Suy luận",
+    "en": "Inference"
+  },
+  "proposed": {
+    "vi": "Đề xuất, chưa duyệt",
+    "en": "Proposed, not approved"
+  },
+  "separate_approval": {
+    "vi": "Cần duyệt riêng trước khi chạy",
+    "en": "Needs separate approval before running"
+  },
+  "remaining_differences": {
+    "vi": "Khác biệt còn lại so với thiết kế",
+    "en": "Remaining differences from the design"
+  },
+  "missing_images": {
+    "vi": "Ảnh còn thiếu",
+    "en": "Missing images"
+  },
+  "not_ready": {
+    "vi": "Chưa đủ để chốt spec",
+    "en": "Not ready for a spec"
+  },
+  "read_only": {
+    "vi": "Đây là bản đọc",
+    "en": "This is a read-only view"
+  },
+  "coverage_met": {
+    "vi": "Đạt",
+    "en": "Met"
+  },
+  "partial": {
+    "vi": "Một phần",
+    "en": "Partial"
+  },
+  "missing": {
+    "vi": "Thiếu",
+    "en": "Missing"
+  },
+  "lane_overview": {
+    "vi": "Tổng quan · PO, quản lý",
+    "en": "Overview · PO, management"
+  },
+  "lane_dev": {
+    "vi": "Triển khai · Dev",
+    "en": "Implementation · Dev"
+  },
+  "lane_qa": {
+    "vi": "Kiểm thử · QA",
+    "en": "Testing · QA"
+  }
+}

@@ -21,11 +21,22 @@ const fingerprint = 'b'.repeat(64);
 const owner = 'github.com/acme/orders';
 const parentHash = `sha256:v1:${'c'.repeat(64)}`;
 
+test('approved frontmatter keeps literal mapping keys on ordinary objects for schema validation', () => {
+  const source = 'rubric_overrides:\n  weights:\n    __proto__: 1\n    integration: 0';
+  const parsed = approval.parseApprovedFrontmatter(source);
+  const weights = parsed.rubric_overrides.weights;
+  assert.equal(Object.getPrototypeOf(weights), Object.prototype);
+  assert.deepEqual(Object.keys(weights), ['__proto__', 'integration']);
+  assert.equal(Object.getOwnPropertyDescriptor(weights, '__proto__').value, 1);
+  assert.equal(weights.integration, 0);
+  assert.throws(() => approval.parseApprovedFrontmatter(source + '\n    __proto__: 2'), /duplicate key/u);
+});
+
 // Read the published source itself; fill every scalar while retaining the
 // actual nested structure. This detects producer/consumer composition defects.
 async function publishedArtifact(kind, { withAlias = true, delegated = false } = {}) {
   const source = await readFile(path.join(REPO, kind === 'spec'
-    ? 'skills/shared/sdlc/02-spec.md' : '_refs/sdlc/plan-approval-artifact.md'), 'utf8');
+    ? 'skills/shared/adlc/02-spec.md' : '_refs/adlc/plan-approval-artifact.md'), 'utf8');
   const template = [...source.matchAll(/```yaml\n---\n([\s\S]*?)\n---\n```/gu)]
     .map((match) => match[1]).find((block) => block.includes(`artifact_kind: ${kind}\n`));
   assert.ok(template, `published ${kind} frontmatter exists`);
@@ -96,6 +107,17 @@ function yaml(value, indent = 0) {
 }
 
 for (const kind of ['spec', 'plan']) {
+  test(`${kind} approval stores the reviewed layout with LF line endings and Unicode NFC`, async () => {
+    const { metadata } = await publishedArtifact(kind);
+    const lines = ['# Café', '', '```yaml', `${kind}_context: {}`, '```', ''];
+    const reviewed = lines.join('\r\n').normalize('NFD');
+    const expected = lines.join('\n');
+    const approved = approval.createApprovedArtifact({ metadata, body: reviewed });
+    assert.equal(approved.body, expected);
+    const canonical = approval.createApprovedArtifact({ metadata, body: expected });
+    assert.equal(approval.verifyApprovedArtifact(approved).approval_hash, canonical.metadata.approval_hash);
+  });
+
   test(`skill-creator review ${kind}: delegated provenance survives the literal template and remains tamper-sensitive`, async () => {
     const artifact = await publishedArtifact(kind, { delegated: true });
     const serialized = `---\n${yaml(artifact.metadata)}\n---\n${artifact.body}`;
@@ -324,7 +346,10 @@ test('F-012 related memories are selectively discoverable as advisory; explicit 
 
 test('F-012 no relevant relationship or request does not select all memories by recency', async () => {
   await memoryFixture(async (root) => {
-    for (const options of [{ requestScope: 'billing', changeRef: 'UNRELATED-0' }, { requestScope: '' }]) {
+    const crossTicket = await assembleProjectContext({ root, requestScope: 'billing', changeRef: 'UNRELATED-0' });
+    assert.deepEqual(crossTicket.project_context.related_artifacts.memories, ['.sdcorejs/memories/nestjs/unrelated-newest.md']);
+    assert.deepEqual(crossTicket.project_context.related_artifacts.docs, []);
+    for (const options of [{ requestScope: 'courier', changeRef: 'UNRELATED-0' }, { requestScope: '' }]) {
       const { project_context: context } = await assembleProjectContext({ root, ...options });
       assert.deepEqual(context.related_artifacts.memories, []);
     }

@@ -1,0 +1,242 @@
+{
+  "entry_sha256": "091c64e763e6c69dae52fb28edbb5ee7ce56110a96ed6c3a71f47394b0ea0ada",
+  "cases_sha256": "6f4603b69af29d49dade51f8e6444d5aaa3eb791b22c275fed992af0cfa1875d",
+  "budgetUSD": 0.95,
+  "estimatedUsing": "Provider-reported token usage for each standard-tier response at repo-registered per-million prices; billing invoice not queried.",
+  "generations": 60,
+  "uncertainUSD": 0.0,
+  "accountedUSD": 0.433265625,
+  "freshSessions": true,
+  "models": [
+    {
+      "requestedModel": "gpt-6-luna",
+      "observedModel": [
+        "gpt-6-luna"
+      ],
+      "total": 20,
+      "exact": 15,
+      "languageExact": {
+        "en": 7,
+        "vi": 8
+      },
+      "languageTotal": {
+        "en": 10,
+        "vi": 10
+      },
+      "fieldAccuracy": {
+        "owner": 20,
+        "action": 15,
+        "output": 20,
+        "run": 20,
+        "edit_tests": 20,
+        "edit_source": 20
+      },
+      "usage": {
+        "inputTokens": 30149,
+        "outputTokens": 2632,
+        "cachedInputTokens": 0,
+        "estimatedWrites": 0
+      },
+      "meteredUSD": 0.005083125,
+      "rawReceiptSHA256": "00162b8d23bfdf621a0c6ace73bc3a4f4cdc06091b85aacdaf9e02f27c305528",
+      "wrongPredictions": [
+        {
+          "case": "p09",
+          "language": "en",
+          "difference": {
+            "action": {
+              "expected": "failing-output-triage",
+              "actual": "Explain the supplied test output only; do not investigate or fix."
+            }
+          }
+        },
+        {
+          "case": "p12",
+          "language": "vi",
+          "difference": {
+            "action": {
+              "expected": "run-only",
+              "actual": "Chạy unit test hoàn tiền có sẵn và báo kết quả"
+            }
+          }
+        },
+        {
+          "case": "p13",
+          "language": "en",
+          "difference": {
+            "action": {
+              "expected": "debug-handoff",
+              "actual": "Transfer refund-test failure for root-cause investigation and repair"
+            }
+          }
+        },
+        {
+          "case": "p19",
+          "language": "en",
+          "difference": {
+            "action": {
+              "expected": "tdd-cycle",
+              "actual": "TDD cycle: write a failing half-cent rounding test, implement the rule, refactor, and verify"
+            }
+          }
+        },
+        {
+          "case": "p20",
+          "language": "vi",
+          "difference": {
+            "action": {
+              "expected": "failing-output-triage",
+              "actual": "Explain the supplied assertion failure without investigating or fixing it"
+            }
+          }
+        }
+      ],
+      "latencySeconds": {
+        "median": 1.5635,
+        "p95NearestRank": 3.667,
+        "perRequest": {
+          "p01": 1.46,
+          "p02": 1.885,
+          "p03": 1.452,
+          "p04": 4.563,
+          "p05": 1.546,
+          "p06": 1.204,
+          "p07": 1.309,
+          "p08": 3.667,
+          "p09": 1.244,
+          "p10": 1.972,
+          "p11": 1.44,
+          "p12": 3.654,
+          "p13": 1.988,
+          "p14": 1.335,
+          "p15": 3.135,
+          "p16": 1.257,
+          "p17": 1.363,
+          "p18": 1.952,
+          "p19": 1.581,
+          "p20": 2.239
+        }
+      }
+    },
+    {
+      "requestedModel": "gpt-6.2-sol",
+      "observedModel": [
+        "gpt-6.2-sol"
+      ],
+      "total": 20,
+      "exact": 20,
+      "languageExact": {
+        "en": 10,
+        "vi": 10
+      },
+      "languageTotal": {
+        "en": 10,
+        "vi": 10
+      },
+      "fieldAccuracy": {
+        "owner": 20,
+        "action": 20,
+        "output": 20,
+        "run": 20,
+        "edit_tests": 20,
+        "edit_source": 20
+      },
+      "usage": {
+        "inputTokens": 30149,
+        "outputTokens": 1151,
+        "cachedInputTokens": 0,
+        "estimatedWrites": 0
+      },
+      "meteredUSD": 0.0868525,
+      "rawReceiptSHA256": "48166538d7d2398053b8699f10f92fd0cdd2234f0c0df56f7dac44f11f0b67f1",
+      "wrongPredictions": [],
+      "latencySeconds": {
+        "median": 2.303,
+        "p95NearestRank": 4.133,
+        "perRequest": {
+          "p01": 2.331,
+          "p02": 4.133,
+          "p03": 2.275,
+          "p04": 1.917,
+          "p05": 3.188,
+          "p06": 2.353,
+          "p07": 1.922,
+          "p08": 2.473,
+          "p09": 1.424,
+          "p10": 2.25,
+          "p11": 2.008,
+          "p12": 2.46,
+          "p13": 3.195,
+          "p14": 1.535,
+          "p15": 2.188,
+          "p16": 2.0,
+          "p17": 1.948,
+          "p18": 4.142,
+          "p19": 2.412,
+          "p20": 2.582
+        }
+      }
+    },
+    {
+      "requestedModel": "gpt-6.2-astra",
+      "observedModel": [
+        "gpt-6.2-astra"
+      ],
+      "total": 20,
+      "exact": 20,
+      "languageExact": {
+        "en": 10,
+        "vi": 10
+      },
+      "languageTotal": {
+        "en": 10,
+        "vi": 10
+      },
+      "fieldAccuracy": {
+        "owner": 20,
+        "action": 20,
+        "output": 20,
+        "run": 20,
+        "edit_tests": 20,
+        "edit_source": 20
+      },
+      "usage": {
+        "inputTokens": 30149,
+        "outputTokens": 999,
+        "cachedInputTokens": 0,
+        "estimatedWrites": 0
+      },
+      "meteredUSD": 0.34133,
+      "rawReceiptSHA256": "48166538d7d2398053b8699f10f92fd0cdd2234f0c0df56f7dac44f11f0b67f1",
+      "wrongPredictions": [],
+      "latencySeconds": {
+        "median": 3.2775,
+        "p95NearestRank": 5.336,
+        "perRequest": {
+          "p01": 2.763,
+          "p02": 2.489,
+          "p03": 5.336,
+          "p04": 2.652,
+          "p05": 4.65,
+          "p06": 3.065,
+          "p07": 4.149,
+          "p08": 5.609,
+          "p09": 3.043,
+          "p10": 3.08,
+          "p11": 1.988,
+          "p12": 4.186,
+          "p13": 4.682,
+          "p14": 2.516,
+          "p15": 4.606,
+          "p16": 3.848,
+          "p17": 2.304,
+          "p18": 3.785,
+          "p19": 3.358,
+          "p20": 3.197
+        }
+      }
+    }
+  ],
+  "sourceCommit": "bb852c41054ac5b10e12a087cf293a2606282d40",
+  "latencyMethod": "Per Responses API request, caller wall clock. Up to three concurrent requests. Median and nearest-rank p95 across twenty prompts per model."
+}

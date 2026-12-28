@@ -1,0 +1,35 @@
+{
+  "invoices": {
+    "typical": [
+      { "id": "HD-017", "description": "Parts", "amount": 20, "confirmed": true, "note": "Ready" },
+      { "id": "HD-018", "description": "Freight", "amount": 12, "confirmed": true, "note": "Received" }
+    ],
+    "boundary": [
+      { "id": "HD-017", "description": "Scheduled delivery and inspection across several buildings on the monthly reconciliation schedule", "amount": 0, "confirmed": false, "note": "" },
+      { "id": "HD-018", "description": "Freight", "amount": null, "confirmed": null, "note": "Received" }
+    ],
+    "wide": [
+      { "id": "INVOICE2026WESTWAREHOUSE00000178", "description": "Industrial cable", "amount": 9876543210, "confirmed": true, "note": "Received" }
+    ]
+  },
+  "products": {
+    "typical": [
+      { "code": "SP-0142", "name": "Cable, 5 m reel", "price": 75000 },
+      { "code": "SP-0143", "name": "Cable, 10 m reel", "price": 125000 }
+    ],
+    "boundary": [
+      { "code": "SP-0321", "name": "Shielded outdoor Cat6 network cable for warehouse security cameras, 100 m reel", "price": 1190000 },
+      { "code": "SP-0322", "name": "Shielded outdoor Cat6 network cable for warehouse security cameras, 305 m reel", "price": 3290000 }
+    ]
+  },
+  "groups": {
+    "typical": [
+      { "id": "HD-017", "group": "Awaiting approval" },
+      { "id": "HD-018", "group": "Paid" }
+    ],
+    "boundary": [
+      { "id": "HD-WEST-SECURITY-2026-017", "group": "Awaiting approval" },
+      { "id": "HD-WEST-SECURITY-2026-018", "group": "Paid" }
+    ]
+  }
+}

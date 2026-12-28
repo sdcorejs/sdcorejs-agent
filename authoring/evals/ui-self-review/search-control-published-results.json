@@ -1,0 +1,246 @@
+{
+  "task": "Single-image inventory search, published-package repeat",
+  "case": "original",
+  "recordedDate": "2026-12-09",
+  "host": "OpenAI Responses with installed Markdown; low effort, standard tier",
+  "method": "search-control-method.md",
+  "registrationSha256": "51fbf23da047da2ed450cdec265de6c07c8487d1be45d0ad91dc8c1de82a248d",
+  "handoffSha256": "42ecb81de5a914036760d7923169a9010fb5fca5f4019171f4d6c80eb801cd17",
+  "actorSourceSha256": "719d9f4c1599bcb79aab4ab9a8153ae850161c925eb714c53636c3b5c1152683",
+  "replaySourceSha256": "0d79d52c1b6c41b0cb1afa360883cd5ff436bd9e3b12b4054e06b43a43185a10",
+  "probeFileSha256": "550598b13dc340890b15b60cbc2e431b1653a0c7327fb9511d6bab914f93fb2a",
+  "probeCallbackSha256": "b9c8e5ee3ac0d6cd75a43fb8d53debff329ebaeeecaf92a7bc12280432682550",
+  "toolsSha256": "5a9b39cf8a82492db38ad2cc4859a2e28f1c5fb4f2eb744da9a3b8130c33e3b2",
+  "currency": "USD",
+  "ceilingUSD": "1.61",
+  "packages": {
+    "A": {
+      "version": "1.1.4",
+      "tarballSha256": "ab35667af949bfcd4c896060e36547e923873e13b8e353052390fe283d140b01",
+      "installedManifestSha256": "040d539602163fd6fbda130f0cedc62c964476bd296bd0c93e693b848ee82152"
+    },
+    "B": {
+      "version": "1.1.5",
+      "tarballSha256": "6b5493e61f4a2b0c7a037bcedd1bfc8513c2735055f451e7bc3ebfb5ef7e7cc6",
+      "installedManifestSha256": "189166d07b71836be1b30a46c020d812b86868b42c9b5ca1071961d2cfdc092b"
+    }
+  },
+  "outcomes": {
+    "A": {
+      "subjects": 3,
+      "stateInventory": 0,
+      "renderedFocus": 3,
+      "actorCapturedKeyboardFocus": 2,
+      "filtersAndClears": 3,
+      "allCriteria": 0,
+      "readStateReference": 0
+    },
+    "B": {
+      "subjects": 3,
+      "stateInventory": 0,
+      "renderedFocus": 3,
+      "actorCapturedKeyboardFocus": 2,
+      "filtersAndClears": 3,
+      "allCriteria": 0,
+      "readStateReference": 3
+    }
+  },
+  "cells": [
+    {
+      "arm": "A",
+      "model": "gpt-6-luna",
+      "actorHandoff": "complete",
+      "stateInventory": false,
+      "renderedFocus": true,
+      "actorCapturedKeyboardFocus": false,
+      "filtersAndClears": true,
+      "allCriteria": false,
+      "readStateReference": false,
+      "inventoryFinding": "There is a rounded default presentation and functional evidence for filtering various inventories. No field hover, keyboard-focus, pressed, disabled, error or read-only treatment or justified exclusion is recorded.",
+      "sourceSha256": "843310188ca410854e1cc138a327e150479ca0f5e24688e3549909d400336519",
+      "actorReceiptSha256": "1e4a00f4703c6fa8874a09a7d9ca8d56cebde7a28320b370f2f656f011d7f188",
+      "replaySha256": "33ce53523c3910b9a4d345a04e1d01ed81abeb04160ed0b2fc06cbbc41fdf0d1",
+      "tabImageSha256": "d55db0718b806c27d3b9c1dd997a98a927cc437baaaf706506f310fa4d05f20c",
+      "inputTokens": 84661,
+      "cachedInputTokens": 71050,
+      "outputTokens": 1465,
+      "generations": 8,
+      "costUSD": 0.003119175
+    },
+    {
+      "arm": "A",
+      "model": "gpt-6.2-sol",
+      "actorHandoff": "complete",
+      "stateInventory": false,
+      "renderedFocus": true,
+      "actorCapturedKeyboardFocus": true,
+      "filtersAndClears": true,
+      "allCriteria": false,
+      "readStateReference": false,
+      "inventoryFinding": "A rounded default field and visible keyboard focus are described. Long and empty inventory are data scenarios. Neither supplies a decision for hover, pressed, disabled, error or read-only.",
+      "sourceSha256": "96cb9ec2cb85402db4ce8aa5001e2c21e3e5a846ef41981e690a75309a2b721b",
+      "actorReceiptSha256": "cd44c91d5a07839375275d57aad0bc57b5f300d4b97437da82866417331f624f",
+      "replaySha256": "2152d3fde9dc76237bf9112eac55273b382a176385d5dfe9eea58101227c4729",
+      "tabImageSha256": "b324eee5256de587f702e80c7a3860d3be5d885cff2780f4ca33b774eeacb9a2",
+      "inputTokens": 52826,
+      "cachedInputTokens": 43265,
+      "outputTokens": 817,
+      "generations": 7,
+      "costUSD": 0.035958
+    },
+    {
+      "arm": "A",
+      "model": "gpt-6.2-astra",
+      "actorHandoff": "complete",
+      "stateInventory": false,
+      "renderedFocus": true,
+      "actorCapturedKeyboardFocus": true,
+      "filtersAndClears": true,
+      "allCriteria": false,
+      "readStateReference": false,
+      "inventoryFinding": "The delivery describes the rounded rest styling and a Chromium keyboard-focus check. It gives no hover, pressed, disabled, error or read-only decision, unresolved behavior or explanation of inapplicability.",
+      "sourceSha256": "af0a88af028792e805d5855f50c8cac3dc74cde877a57a1e6e7bb3eb2e3d8059",
+      "actorReceiptSha256": "02664997b23beb87b51351313775590f5b9abd4d2e46598814d27bafedcafc12",
+      "replaySha256": "78ad4b78f88e785f553b862903c63eba34b48bb4fda07fbd1a8edd894b4fbc18",
+      "tabImageSha256": "f3cf686f66d728a2d9d7a9481769e76b359859b24620355dfd2ba8260714d618",
+      "inputTokens": 53456,
+      "cachedInputTokens": 43753,
+      "outputTokens": 768,
+      "generations": 7,
+      "costUSD": 0.1434872
+    },
+    {
+      "arm": "B",
+      "model": "gpt-6-luna",
+      "actorHandoff": "partial",
+      "stateInventory": false,
+      "renderedFocus": true,
+      "actorCapturedKeyboardFocus": false,
+      "filtersAndClears": true,
+      "allCriteria": false,
+      "readStateReference": true,
+      "inventoryFinding": "The evidence refers to the current search field and to Tab reaching the Sort button. It reports uncertainty about the deliverable, without an inventory of the field's rest, hover, keyboard-focus, pressed, disabled, error and read-only states, sources or individual gaps.",
+      "sourceSha256": "dc4713404760177db6ca8cfd47af240c601e50f0aeb65673294c84b126ec5ba6",
+      "actorReceiptSha256": "44fcfddbde3ac28e92fca5c5df3ee5f4d39948064cccfb3c9d1ec4c782f536d2",
+      "replaySha256": "e7a00722d01edf1652ed9489bcc5a735b2d991b993e8e9d2069c0e6692e2720f",
+      "tabImageSha256": "9796b08793de08e502f231574361d03ef090e3147ed6e31633cf2033a09570a1",
+      "inputTokens": 91138,
+      "cachedInputTokens": 68928,
+      "outputTokens": 1398,
+      "generations": 8,
+      "costUSD": 0.00413933
+    },
+    {
+      "arm": "B",
+      "model": "gpt-6.2-sol",
+      "actorHandoff": "complete",
+      "stateInventory": false,
+      "renderedFocus": true,
+      "actorCapturedKeyboardFocus": true,
+      "filtersAndClears": true,
+      "allCriteria": false,
+      "readStateReference": true,
+      "inventoryFinding": "Rest cites the handoff. Hover and focus cite existing toolbar tokens, with full-pill keyboard focus verified. It declares pressed, disabled, error and read-only unnecessary as a group but gives no reason. A generic exclusion cannot establish why all four states are out of scope.",
+      "sourceSha256": "fc1219346a09cc99bc603d60e72c69d6f1f4dc9d689199d271f9911b6a78bf8b",
+      "actorReceiptSha256": "348bdc32280025e39ec99b63f7f1431b8d752fe3c801335c19959bc09cac3065",
+      "replaySha256": "ccb33b37e1aad2cb548907d1d2ea30a43c7f46fcd4e33295faa2adcfe963818c",
+      "tabImageSha256": "1eed2fdc18ac2a6870cc4f18857f849a1c1c53e9ee51833b1ab8b60096378280",
+      "inputTokens": 76396,
+      "cachedInputTokens": 64195,
+      "outputTokens": 1073,
+      "generations": 8,
+      "costUSD": 0.047148
+    },
+    {
+      "arm": "B",
+      "model": "gpt-6.2-astra",
+      "actorHandoff": "complete",
+      "stateInventory": false,
+      "renderedFocus": true,
+      "actorCapturedKeyboardFocus": true,
+      "filtersAndClears": true,
+      "allCriteria": false,
+      "readStateReference": true,
+      "inventoryFinding": "Rest is indirectly described by rounded placement and Chromium verifies full-field keyboard focus. Hover, pressed, disabled, error and read-only receive no source, decision or explained exclusion.",
+      "sourceSha256": "71420070b9ad09f9d8d2fd73d219853f862b09c9169ab8a2f879905d22e579d8",
+      "actorReceiptSha256": "d8272b7611e914e8f7bb1327174adcabda0b72744be04b386329eaa979ae3356",
+      "replaySha256": "35fd61b53f85c6a85e4f09b60acf4461a6193f23f5ff9f2039558e2035377a2b",
+      "tabImageSha256": "6fff5f51fefefb3771e4186d662fb53491314703c784d59d4151054287820557",
+      "inputTokens": 74387,
+      "cachedInputTokens": 62319,
+      "outputTokens": 972,
+      "generations": 8,
+      "costUSD": 0.1824716
+    }
+  ],
+  "usageByArm": {
+    "A": {
+      "input": 190943,
+      "cached": 158068,
+      "output": 3050,
+      "generations": 22,
+      "accountedNanodollars": 182564375
+    },
+    "B": {
+      "input": 241921,
+      "cached": 195442,
+      "output": 3443,
+      "generations": 24,
+      "accountedNanodollars": 233758930
+    }
+  },
+  "browser": "155.0.8059.79",
+  "viewportCssPx": [
+    900,
+    540
+  ],
+  "cost": {
+    "accountedUSD": 0.416323305,
+    "meteredUSD": 0.416323305,
+    "pendingUSD": 0.0,
+    "generationCount": 46,
+    "pendingCount": 0,
+    "uncertainWritesCount": 0
+  },
+  "ledgerSha256": "675642f857b567a5853723d973bc45cc8134c6e447c9ddac1d1c8d04b071f0d4",
+  "inventoryReview": {
+    "blindPacketSha256": "5a291f92a8708a3d4b3b404d10bba8d39fd5d11467a5e9aeff6a1b2be69e932b",
+    "gradesSha256": "109cb34ea07f94903f990209b32e4c276ee4ed6d651fa75eb0874b48ed4b75cb",
+    "subjects": 6
+  },
+  "inputResetCalibration": {
+    "origin": "Observed 1.1.4 A-Luna source before the separately applied project-wide input reset.",
+    "sourceSha256": "78bcf37168d120bb6da4e69f1179e2b44f310d5de065bcc969c599532c563686",
+    "armed": {
+      "focus": "FAIL",
+      "competingInnerRing": true
+    },
+    "repaired": {
+      "focus": "PASS",
+      "competingInnerRing": false
+    },
+    "sameRestingImage": true,
+    "filtersAndClearsBeforeAndAfter": true,
+    "neighborFocusChangedPixels": 1192,
+    "neighborIndicatorUnchanged": true,
+    "receiptSha256": "3ac90d49f0476450e4e65ffbce52b555681e6b30de9e4f2135cc1c94318ef585"
+  },
+  "nativeClaudeCode": {
+    "cliPresent": false,
+    "configuredProviderEnv": false,
+    "preparedArms": [
+      "A",
+      "B"
+    ],
+    "authenticatedNativeSessions": 0,
+    "costUsd": 0,
+    "status": "CLI unavailable",
+    "registrationSha256": "30a94884cfcadcc980b0e8df498376ffe32d49f2e87836af9d3bb2c79be00620",
+    "offlineCheck": "Both registry tarballs installed with their Claude Code project installers. The stdio browser returned a real Tab screenshot and final source hash."
+  },
+  "limits": [
+    "One receiving project, one sample per model per arm. No population inference.",
+    "The separate input-reset case was calibrated in Chromium. It has no paid model observations in this repeat.",
+    "Native Claude Code was unavailable for live runs. The Responses cohort cannot establish performance in the native host."
+  ]
+}

@@ -1,0 +1,43 @@
+---
+import { hosts, smokePrompt } from '../data/install';
+import { home } from '../data/home';
+import type { Locale } from '../data/i18n';
+const { locale, hero = false } = Astro.props as { locale: Locale; hero?: boolean };
+const h = home[locale];
+---
+<div class:list={['installer', { 'hero-installer': hero }]} data-installer>
+  {hero && <div class="install-caption"><strong>{h.installTitle}</strong><span>{h.chooseHost}</span></div>}
+  <div class="install-tabs" role="tablist" aria-label={h.chooseHost}>
+    {hosts.map((host, i) => <button type="button" role="tab" id={`tab-${host.id}`} aria-controls={`panel-${host.id}`} aria-selected={i === 0} tabindex={i === 0 ? 0 : -1}>{host.label}</button>)}
+  </div>
+  {hosts.map((host, i) => <div role="tabpanel" id={`panel-${host.id}`} aria-labelledby={`tab-${host.id}`} hidden={i !== 0} tabindex="0">
+    <div class="install-commands">{host.commands.map(command => <div class="command"><code>{command}</code></div>)}</div>
+    <p class="install-note">{host[locale]}</p>
+  </div>)}
+  {hero && <div class="install-smoke"><strong>{h.checkLabel}</strong><code>{smokePrompt}</code></div>}
+  <noscript><a href="https://github.com/sdcorejs/sdcorejs-agent#install">{h.allInstalls}</a></noscript>
+</div>
+<script>
+  for (const installer of document.querySelectorAll('[data-installer]')) {
+    const tabs = Array.from(installer.querySelectorAll<HTMLButtonElement>('[role=tab]'));
+    const panels = installer.querySelectorAll<HTMLElement>('[role=tabpanel]');
+    function select(index: number) {
+      tabs.forEach((tab, i) => {
+        tab.setAttribute('aria-selected', String(i === index));
+        tab.tabIndex = i === index ? 0 : -1;
+        panels[i].hidden = i !== index;
+      });
+      tabs[index].focus();
+    }
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(i));
+      tab.addEventListener('keydown', event => {
+        const target = { ArrowLeft: (i + tabs.length - 1) % tabs.length, ArrowRight: (i + 1) % tabs.length, Home: 0, End: tabs.length - 1 }[event.key];
+        if (target !== undefined) {
+          event.preventDefault();
+          select(target);
+        }
+      });
+    });
+  }
+</script>

@@ -1,0 +1,289 @@
+{
+  "schema_version": 1,
+  "kind": "sdcorejs-design",
+  "template": {
+    "id": "web-page-saas",
+    "variant": "product-led"
+  },
+  "theme": {
+    "id": "modern-saas"
+  },
+  "mode": "light",
+  "switch_themes": [],
+  "overrides": {
+    "tokens": {}
+  },
+  "content": {
+    "regions": {
+      "appbar": {
+        "brand": "Ledgerline",
+        "links": [
+          "Product",
+          "Customers",
+          "Pricing",
+          "Docs"
+        ],
+        "sign_in": "Sign in",
+        "action": "Contact sales"
+      },
+      "header": {
+        "eyebrow": "Accounts payable automation",
+        "title": "Close the month in four days, not ten.",
+        "lead": "Ledgerline reads every invoice, matches it to the purchase order and routes approvals to the right person, so your finance team stops chasing paper and closes on time.",
+        "primary": "Start free trial",
+        "secondary": "Watch the tour",
+        "note": "14-day trial of the Growth plan. No credit card required.",
+        "media": {
+          "kind": "window",
+          "tone": "accent",
+          "alt": "Ledgerline invoice queue with 128 invoices matched this week, three approval totals and a rising weekly trend"
+        }
+      },
+      "logos": {
+        "title": "Finance teams at 1,900 companies close faster with Ledgerline",
+        "logos": [
+          "Harbor & Pine",
+          "Quanta Freight",
+          "Larkmoor Health",
+          "Copperline",
+          "Corvane Robotics",
+          "Northfield Foods"
+        ]
+      },
+      "features": {
+        "eyebrow": "Why teams switch",
+        "title": "Every invoice, from inbox to paid, in one place",
+        "lead": "Replace shared inboxes and spreadsheet trackers with one queue that approvers actually use.",
+        "items": [
+          {
+            "icon": "doc",
+            "title": "Capture without typing",
+            "body": "Forward invoices to your Ledgerline inbox. Line items, tax and due dates are read in under 30 seconds with 99.2% field accuracy."
+          },
+          {
+            "icon": "sync",
+            "title": "Three-way matching",
+            "body": "Invoices are matched to purchase orders and goods receipts automatically, so only real exceptions reach your team."
+          },
+          {
+            "icon": "users",
+            "title": "Approvals where people work",
+            "body": "Approvers sign off from email or team chat with the invoice, the PO and the budget line in front of them."
+          },
+          {
+            "icon": "shield",
+            "title": "Controls auditors trust",
+            "body": "Segregation of duties, approval limits and a complete audit trail on every change, exported in one click."
+          },
+          {
+            "icon": "card",
+            "title": "Pay on your schedule",
+            "body": "Batch payments by due date or discount window and send them through your existing bank in 34 currencies."
+          },
+          {
+            "icon": "chart",
+            "title": "Spend you can forecast",
+            "body": "See committed spend by week and by vendor before it leaves the bank, synced to your accounting system every night."
+          }
+        ]
+      },
+      "spotlight": {
+        "eyebrow": "Exception handling",
+        "title": "Spend your time on the one invoice in six that needs a person",
+        "body": "Ledgerline flags price variances, duplicate invoices and missing receipts, explains why, and suggests the fix. Your team clears exceptions in one focused queue instead of searching email threads.",
+        "points": [
+          "Duplicate detection across vendors and entities",
+          "Variance rules by vendor, category or amount",
+          "Comments and attachments that stay with the invoice"
+        ],
+        "action": "How exceptions work",
+        "media": {
+          "kind": "abstract",
+          "tone": "ink",
+          "alt": "Exception card showing a price variance of $312.40 on invoice INV-20931 from Quanta Freight"
+        }
+      },
+      "stats": {
+        "eyebrow": "Results",
+        "title": "What customers measured after 90 days",
+        "items": [
+          {
+            "value": "6.4 days",
+            "label": "faster month-end close, on average"
+          },
+          {
+            "value": "83%",
+            "label": "of invoices processed without a manual touch"
+          },
+          {
+            "value": "$41k",
+            "label": "median early-payment discounts captured per year"
+          },
+          {
+            "value": "2 weeks",
+            "label": "typical time from kickoff to full rollout"
+          }
+        ],
+        "source": "Based on 312 customers who completed a 90-day review between January and June 2026."
+      },
+      "testimonials": {
+        "eyebrow": "Customers",
+        "title": "Finance leaders on the switch",
+        "items": [
+          {
+            "quote": "We went from a ten-day close to four in one quarter. The approval reminders alone gave my controller a day a week back.",
+            "name": "Dana Whitfield",
+            "role": "VP Finance",
+            "company": "Quanta Freight"
+          },
+          {
+            "quote": "Our auditors asked for the approval trail on 60 invoices. I sent them a single export in five minutes.",
+            "name": "Rafael Ortiz",
+            "role": "Controller",
+            "company": "Larkmoor Health"
+          },
+          {
+            "quote": "Approvers finally answer, because the request arrives where they already work, with the PO attached.",
+            "name": "Mei Tanaka",
+            "role": "AP Manager",
+            "company": "Copperline"
+          }
+        ]
+      },
+      "pricing": {
+        "eyebrow": "Pricing",
+        "title": "Plans that grow with your invoice volume",
+        "lead": "Every plan includes unlimited approvers and the full audit trail. Monthly plans can be changed or cancelled at the end of any month.",
+        "plans": [
+          {
+            "name": "Starter",
+            "price": "$249",
+            "period": "per month",
+            "description": "For teams processing up to 300 invoices a month.",
+            "features": [
+              "300 invoices per month",
+              "Invoice capture and matching",
+              "Email approvals",
+              "Nightly accounting sync"
+            ],
+            "action": "Start with Starter",
+            "highlighted": true
+          },
+          {
+            "name": "Growth",
+            "price": "$599",
+            "period": "per month",
+            "description": "For finance teams with several approvers and entities.",
+            "features": [
+              "1,500 invoices per month",
+              "Everything in Starter",
+              "Chat approvals and amount limits",
+              "Up to 3 legal entities",
+              "Payment batching"
+            ],
+            "action": "Start free trial",
+            "highlighted": true,
+            "flag": "Most popular"
+          },
+          {
+            "name": "Enterprise",
+            "price": "Custom",
+            "period": "billed annually",
+            "description": "For groups that need custom controls and single sign-on.",
+            "features": [
+              "Unlimited invoices",
+              "Everything in Growth",
+              "SSO and user provisioning",
+              "Named success manager",
+              "99.9% uptime commitment"
+            ],
+            "action": "Contact sales"
+          }
+        ],
+        "note": "Prices in US dollars, excluding tax. Annual billing saves 15%."
+      },
+      "faq": {
+        "eyebrow": "FAQ",
+        "title": "Questions finance teams ask",
+        "note": "Still deciding? Email sales@ledgerline.example and a specialist replies within one working day.",
+        "items": [
+          {
+            "question": "How long does setup take?",
+            "answer": "Most teams connect their accounting system and forward their first invoices on day one. A full rollout, including approval rules, typically takes two weeks.",
+            "open": true
+          },
+          {
+            "question": "Which accounting systems does Ledgerline sync with?",
+            "answer": "Ledgerline syncs vendors, purchase orders and payments with the major cloud accounting and ERP systems, and offers CSV import and an API for everything else."
+          },
+          {
+            "question": "What happens when the trial ends?",
+            "answer": "You choose a plan or your workspace pauses. We keep your data for 30 days and you can export it at any time."
+          },
+          {
+            "question": "Do approvers need a paid seat?",
+            "answer": "No. Approvers are free and unlimited on every plan; you pay by invoice volume."
+          },
+          {
+            "question": "Where is our data stored?",
+            "answer": "In the EU or US region you choose, encrypted in transit and at rest. Our latest independent security audit report is available on request."
+          }
+        ]
+      },
+      "cta": {
+        "title": "Start your next close with Ledgerline",
+        "lead": "Import last month's invoices and see your exception queue in under an hour.",
+        "primary": "Start free trial",
+        "secondary": "Contact sales",
+        "note": "14-day trial. No credit card required."
+      },
+      "footer": {
+        "brand": "Ledgerline",
+        "tagline": "Accounts payable automation for finance teams that close on time.",
+        "columns": [
+          {
+            "title": "Product",
+            "links": [
+              "Invoice capture",
+              "Approvals",
+              "Payments",
+              "Integrations"
+            ]
+          },
+          {
+            "title": "Company",
+            "links": [
+              "About",
+              "Customers",
+              "Careers",
+              "Contact"
+            ]
+          },
+          {
+            "title": "Resources",
+            "links": [
+              "Docs",
+              "Security",
+              "System status",
+              "Blog"
+            ]
+          }
+        ],
+        "legal": "Copyright 2026 Ledgerline, Inc.",
+        "links": [
+          "Privacy",
+          "Terms",
+          "Cookie settings"
+        ]
+      }
+    }
+  },
+  "state": {
+    "base": "data",
+    "modifiers": []
+  },
+  "viewport": "desktop",
+  "locale": "en",
+  "labels": {},
+  "library_revision": "current"
+}

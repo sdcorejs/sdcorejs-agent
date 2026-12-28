@@ -6,7 +6,7 @@ response in the main conversation is always the source of truth.
 ## Presentation Priority
 
 Resolve current capabilities as `supported`, `unsupported` or `unknown`.
-Before presenting an open choice, apply `_refs/sdlc/visual-offer-policy.md`.
+Before presenting an open choice, apply `_refs/adlc/visual-offer-policy.md`.
 Use separate ladders, shared by `selectInteraction` and
 `resolveVisualCompanionPlan` in `_refs/harness/runtime-policy.mjs`:
 
@@ -43,8 +43,9 @@ companion lifecycle only when preparing a preview or its runtime consent.
 - Accept the number, the full option label, or a clear localized equivalent.
 - When the user delegates the decision, select the stated recommendation and
   record the selection before acting.
-- Do not guess from an ambiguous response. Ask one short follow-up with the
-  same selectors.
+- Do not guess from an ambiguous response. For the post-merge worktree
+  choice between keeping and rechecking, keep the worktree and stop without
+  asking again. Otherwise ask one short follow-up with the same selectors.
 - Approval gates use `1. Approve`, `2. Change`, `3. Cancel`.
 - Yes/no gates use `1. Yes`, `2. No`.
 

@@ -1,0 +1,21 @@
+{
+  "observedUTC": "2026-11-30",
+  "currency": "USD",
+  "unit": "one million tokens",
+  "serviceTier": "default",
+  "region": "global",
+  "rates": {
+    "gpt-6-luna": {"input": "0.10", "cached": "0.01", "write30m": "0.125", "output": "0.50"},
+    "gpt-6.2-sol": {"input": "2.00", "cached": "0.10", "write30m": "2.50", "output": "10.00"},
+    "gpt-6.2-astra": {"input": "8.00", "cached": "0.40", "write30m": "10.00", "output": "40.00"}
+  },
+  "sources": [
+    "https://developers.openai.com/api/docs/models/gpt-6-luna",
+    "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+    "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
+    "https://developers.openai.com/api/docs/pricing",
+    "https://developers.openai.com/api/docs/guides/prompt-caching",
+    "https://developers.openai.com/api/reference/resources/responses/methods/create"
+  ],
+  "billing": "Standard global Responses API requests stay below 272K input tokens. Thirty-minute cache write prices are total write prices. Subtract read and written tokens from total input before applying the ordinary rate. Meter the full output count, which already includes reasoning. If the response omits write counts, charge all non-cached input at the 30-minute write rate in the experiment budget."
+}

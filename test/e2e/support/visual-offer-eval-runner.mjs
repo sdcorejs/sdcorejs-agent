@@ -13,7 +13,7 @@ function relevantMetrics(expected) {
           : expected === 'no-approval' ? ['approval_violation'] : ['false_offer'];
 }
 const ENTRIES = {
-  brainstorming: 'skills/shared/sdlc/01-brainstorming.md',
+  brainstorming: 'skills/shared/adlc/01-brainstorming.md',
   design: 'skills/tracks/design/sdcorejs-design.md',
   executor: 'skills/tracks/angular/sdcorejs-angular.md',
 };

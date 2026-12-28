@@ -15,18 +15,19 @@ approved scope, or mandatory accessibility requirements.
    Q&A answers directly; non-UI/backend tasks do not load this knowledge.
 3. Select the surface and only the affected topics below. A sidebar spacing fix
    needs `spacing`; a modal focus fix needs `focus`. A mobile table design needs
-   `table` and `mobile`. Do not load every reference for every UI change.
+   `table` and `mobile`. A visual polish review needs `craft`. A search field drawn from an image when no component fits needs `form` and `custom-control`.
+   Do not load every reference for every UI change.
 4. Read the selected rule's applicability and exclusions. Record stable rule IDs
    beside decisions/findings when useful. A match is a retrieval result, not a
    verified design, API, conformance claim, or approved project convention.
 
 | Surface | New screen starting topics | Targeted work |
 |---|---|---|
-| `enterprise-portal` | navigation, table, form, state, accessibility | Select affected work region only |
-| `dashboard` | chart, state, hierarchy, accessibility | Start with the business question |
-| `public-website`, `landing-page` | public-web, hierarchy, accessibility | Start with audience/content/action |
-| `mobile-web` | mobile, state, accessibility | Add table/form/chart only when present |
-| `mobile-native` | mobile, state, hierarchy | Use actual platform accessibility docs; web WCAG probes are not native API evidence |
+| `enterprise-portal` | navigation, table, form, state, craft, accessibility | Select affected work region only |
+| `dashboard` | chart, state, hierarchy, craft, accessibility | Start with the business question |
+| `public-website`, `landing-page` | public-web, hierarchy, craft, accessibility | Start with audience/content/action |
+| `mobile-web` | mobile, state, craft, accessibility | Add table/form/chart only when present |
+| `mobile-native` | mobile, state, hierarchy, craft | Use actual platform accessibility docs; web WCAG probes are not native API evidence |
 
 The surface defaults are starting points for unspecified new screens, not a
 requirement to create absent tables, forms, dashboards, or features. Explicit
@@ -38,10 +39,13 @@ topics; missing topics return no match rather than expanding the workflow.
 | navigation, sidebar, breadcrumb, module-switcher | [Navigation](navigation.md) |
 | table, density, filter, selection, row-action, pagination | [Tables](tables.md) |
 | form, detail, validation, drawer, unsaved-changes | [Forms](forms.md) |
-| state, loading, empty, error, retry, disabled | [States](states.md) |
+| state, loading, empty, error, retry, disabled, custom-control, interaction-state, hover, pressed, focus-ring | [States](states.md) |
 | hierarchy, layout, typography, color, icon, spacing, motion | [Visual hierarchy](visual.md) |
+| craft, polish, visual-craft, trope | [Visual craft](craft.md) |
 | chart, metric, dashboard | [Charts](charts.md) |
+| dashboard, kpi, attention, drill-down | [Dashboards](dashboards.md) |
 | public-web, landing, content, conversion | [Public web](public-web.md) |
+| design-review, rubric, review-score | [Design review rubric](../../shared/review-design-rubric.md) |
 | mobile, navigation on mobile web/native, touch, gesture, safe-area, interruption | [Existing mobile guidance](../mobile-design.md) |
 | accessibility, focus, keyboard, accessible-name, contrast, responsive, reflow, reduced-motion | [Shared accessibility baseline](../../shared/review-accessibility.md) |
 
@@ -101,8 +105,8 @@ UI/UX references for backend-only scope.
 For UI/UX findings, use `kind: uiux` with the existing locator/screen, evidence,
 repository identity, impact, severity and `required_fix`. Add `uiux` fields:
 `classification` (`functional`, `accessibility`, `convention`, `aesthetic`),
-`rule_id`, `evidence_kind` (`source`, `rendered`, `interaction`), `verification`
-and `limitation` (required for source-only evidence). Convention findings retain
+`rule_id`, `evidence_kind` (`source`, `design-frame`, `rendered`, `interaction`), `verification`
+and `limitation` (required for a source-only or design-frame observation). Convention findings retain
 their existing consistency finding kind/evidence contract. Validate with
 `evaluateReviewContract`. Aesthetic preferences remain advisory (Minor/Low/Info),
 cannot set a blocking gate, and are never automatic repairs. Cite the exact code
@@ -118,7 +122,7 @@ See [design handoff](../../shared/design-handoff.md#shared-baseline-and-feature-
 for baseline references and feature exceptions inside existing artifacts.
 
 For substantial layout tradeoffs, use the existing Visual Companion when useful,
-available, and explicitly consented under `_refs/sdlc/visual-companion.md`.
+available, and explicitly consented under `_refs/adlc/visual-companion.md`.
 Otherwise compare concise textual/ASCII options. Do not build a new choice UI.
 
 Rule fields distinguish `heuristic` from standards-based checks. Aesthetic

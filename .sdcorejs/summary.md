@@ -1,7 +1,7 @@
 ---
 schema_version: 2
 kind: project-summary
-generated_at: 2026-11-16T11:13:48.798Z
+generated_at: 2026-12-28T06:14:58.582Z
 generator: sdcorejs-explore
 target_root_kind: sdcorejs-agent-authoring-repo
 tracks:
@@ -31,6 +31,7 @@ evidence:
   package_manifests:
     - package.json
     - site/package.json
+    - authoring/evals/detail-page/package.json
   key_entrypoints:
     - AGENTS.md
     - CLAUDE.md
@@ -41,10 +42,10 @@ evidence:
     - .cursor/rules/sdcorejs-agent.mdc
     - site/src/pages/index.astro
 fingerprints:
-  workspace_structure: sha256:906a06a701cde74f2c95fcd722a40f1e16e5b1f58c99713e0be73a15003de2b7
-  dependency_manifests: sha256:2d9b7cf7939fc014097d78fc2773423053a032ceb81530b3b278974f03c62162
+  workspace_structure: sha256:44d9390379118559369560c6f65c59fc20d8bfb8a059a73a888912f301acd753
+  dependency_manifests: sha256:88eead273fd283e50841eba4cb7e95cbc9ceb8221d0e2ecaeb12aae913ca7317
   source_roots: sha256:508baa56dd6505fd53a32eda54b77fa80c253c0d67e29f6b93e939bafa41cad2
-  entrypoint_contract: sha256:3330dc8119e60e0b139cfa106d604450da4cb11f6cd591ab9fcb2c8537965a12
+  entrypoint_contract: sha256:37bb58022d576a0464ca7981e86c4d3d568b863a775e91d10a7fd48fb7212f69
 redaction_applied: true
 artifact_id: project-summary
 artifact_kind: summary
@@ -59,7 +60,7 @@ owner: integration-owner
 
 ## Purpose
 
-The visual library provides 22 task-indexed families, 42 illustrative variants and six themes, with pinned source/license references. Offline HTML, a searchable PNG gallery and native-chat image delivery share content-bound feedback; customized images require matching captures. See `_refs/design/visual-library/README.md` and `thumbnails.md`. These surfaces do not approve final designs or implementation.
+The visual library keeps 22 legacy task-indexed families with 42 variants and adds a token-first catalog: 52 templates with 95 layout variants across ops, dashboard and landing surfaces, 50 blocks, 23 domain content packs and 15 themes, with pinned source/license references. Offline HTML, a searchable PNG gallery and native-chat image delivery share content-bound feedback; customized images require matching captures. See `_refs/design/visual-library/README.md` and `thumbnails.md`. These surfaces do not approve final designs or implementation.
 
 Existing-project onboarding discovers root/ancestor instructions and host-specific rule candidates with current hashes; the active skill resolves applicability and conflicts. Explore checks local runtime identity/readiness and executes scoped authorized startup, with Execute/Test hooks. See `_refs/shared/existing-project-onboarding.md` and `_refs/shared/explore-env-setup-actions.md`.
 
@@ -90,6 +91,7 @@ Project initialization inventories engineering decisions in `.sdcorejs/blueprint
 - `MIRROR_POLICY.md` defines canonical files and generated mirrors.
 - `skills/orchestration/using-skills.md` owns session dispatch.
 - `_refs/shared/project-context.md` owns read-oriented context assembly.
+- `_refs/shared/ui-reuse.md` connects scoped control discovery to source review. The comparison lives in `authoring/evals/ui-reuse/`.
 - `_refs/shared/artifact-lifecycle.md` owns durable artifact classification.
 - `_refs/shared/tasklist.md` keeps execution progress in runtime state.
 - `_refs/harness/capability-contract.json` owns portable actions and adapter
@@ -117,6 +119,7 @@ for routine work.
 Dependency evidence:
 
 - Root tooling: `package.json` and `package-lock.json`.
+- Angular detail-page behavioral fixtures use an isolated npm package and lockfile under `authoring/evals/detail-page/`. Its `route-entry/portal/main.ts` entry exercises shell recovery and shared save events in Chromium.
 - Site tooling: `site/package.json` and `site/package-lock.json`.
 - Site configuration: `site/astro.config.mjs` and `site/tsconfig.json`.
 
@@ -126,13 +129,13 @@ Dependency evidence:
 |---|---|---|---|---|
 | Skill sources | `skills/` | Canonical routing and executor contracts | `skills/orchestration/using-skills.md` | `_refs/` |
 | Reference sources | `_refs/` | Shared procedures, templates, and track packs | `_refs/shared/project-context.md` | source skills |
-| Architecture gate | `skills/shared/sdlc/architecture.md`, `_refs/sdlc/architecture.md` | Conditional architecture significance, ownership, approval lineage, and conformance | `skills/shared/sdlc/architecture.md` | spec and plan gates |
-| AI-agent track | `skills/tracks/ai-agent/`, `_refs/ai-agent/` | Approved engine/capability composition, security contracts, offline fixtures, and executor evidence | `skills/tracks/ai-agent/sdcorejs-ai-agent.md` | SDLC gates, downstream skills |
+| Architecture gate | `skills/shared/adlc/architecture.md`, `_refs/adlc/architecture.md` | Conditional architecture significance, ownership, approval lineage, and conformance | `skills/shared/adlc/architecture.md` | spec and plan gates |
+| AI-agent track | `skills/tracks/ai-agent/`, `_refs/ai-agent/` | Approved engine/capability composition, security contracts, offline fixtures, and executor evidence | `skills/tracks/ai-agent/sdcorejs-ai-agent.md` | ADLC gates, downstream skills |
 | Internal skill authoring | `authoring/` | RED/GREEN/REFACTOR records, deterministic pressure scenarios, distribution-leak checks, and explicit live-evidence boundary | `authoring/skills/sdcorejs-skill-authoring/SKILL.md` | canonical contracts; never the sync pipeline |
 | Release packaging | `scripts/release.mjs`, `.github/workflows/release.yml` | Clean tagged main commits, reused CI, versioned public artifacts and checksums | `docs/RELEASE_PROCESS.md` | generated mirrors and Python 3 |
 | Sync pipeline | `scripts/` | Validate and generate adapter mirrors | `scripts/sync-skills.mjs` | `skills/`, `_refs/` |
 | Harness contracts | `_refs/harness/` | Portable actions, capabilities, role/model policy, and bounded delegation envelopes | `_refs/harness/runtime-policy.mjs` | canonical skills, adapters, sentinels |
-| Static visual companion | `_refs/sdlc/static-visual-composer.mjs` | Validate typed screens and render safe standalone HTML plus Markdown fallback | `_refs/sdlc/visual-screen.schema.json` | interaction protocol |
+| Static visual companion | `_refs/adlc/static-visual-composer.mjs` | Validate typed screens and render safe standalone HTML plus Markdown fallback | `_refs/adlc/visual-screen.schema.json` | interaction protocol |
 | Plugin adapter | `plugin/` | Package skills, refs, hooks, and manifest | `plugin/hooks/session-start` | generated mirrors |
 | Claude adapter | `.claude/` | Generated Claude skills and references | `.claude/skills/` | sync pipeline |
 | Codex adapter | `codex/skills/` | Generated Codex skills and references | `codex/skills/` | sync pipeline |
@@ -211,12 +214,16 @@ canonical source and rerun synchronization.
 - `npm run sync:skills` regenerates all mirrors.
 - `npm run check:skills` checks mirror parity without repository writes.
 - `npm test` runs repository, NestJS contract, and golden-project suites.
-- `npm run test:e2e:repository` runs repository-level contract tests.
+- `npm run test:e2e:repository` runs repository-level contract tests, including
+  the pinned skill consumer and host fallback simulation.
+- `npm run eval:review:offline` checks review routing, single and multi-file
+  input projection, and fixture behavior without a model call.
 - `npm run test:e2e:decision-coverage` validates decision identities and
   goal-backward task/path/evidence completeness.
 - `npm run test:e2e:architecture` validates conditional applicability,
   ownership, approval lineage, module boundaries, and conformance.
 - `npm run test:e2e:validation-map` validates plan-owned acceptance evidence.
+- `npm run test:e2e:ui-self-review` checks installed UI review routing, the early browser and repair protocol, installed Angular API lookup, delivery evidence and recorded OpenAI benchmark results offline. Real Chromium and Angular fixtures run in the UI self-review CI job.
 - `npm run test:e2e:static-analysis` checks that Angular guidance avoids
   self-reported analyzer patterns and that the shared static-analysis
   compatibility reference stays neutral and advisory.
@@ -241,6 +248,9 @@ canonical source and rerun synchronization.
   AI-agent contract, fixture, mutation, and downstream checks.
 - `npm run test:e2e:nestjs` runs NestJS pack contract and generation tests.
 - `npm run test:e2e:nestjs:golden` validates the generated golden project.
+- `npm run test:e2e:design-library` runs the visual-library, token, theme,
+  chart, template, advisor and handoff tests; `npm run test:e2e:design-benchmark`
+  runs the deterministic design-review benchmark offline.
 - `npm run check:text-hygiene` checks encoding and source-language hygiene.
 - `npm run check:nestjs-pack` performs NestJS pack-specific checks.
 - `npm run build:site` builds the Astro documentation site.
@@ -281,7 +291,7 @@ canonical source and rerun synchronization.
 - Static-analysis guidance in `_refs/shared/static-analysis-compatibility.md`
   is tool- and project-neutral and advisory; analyzer configuration, lint/CI
   configuration and dependencies change only with explicit user approval.
-- `_refs/sdlc/visual-offer-policy.md` owns when to invite or present a preview.
+- `_refs/adlc/visual-offer-policy.md` owns when to invite or present a preview.
   Scoped responses and consent pass through runtime context across skills;
   visual feedback never grants implementation approval or runtime permission.
 - Summary freshness uses bounded workspace, dependency, source-root, and
@@ -319,19 +329,19 @@ canonical source and rerun synchronization.
 | Change dispatch behavior | `skills/orchestration/using-skills.md` | adapter entrypoints |
 | Change action/capability mapping | `_refs/harness/capability-contract.json` | generated adapter manifests and behavioral sentinels |
 | Change delegation tiers/roles | `_refs/harness/delegation-policy.json` | task-brief contract and behavioral sentinels |
-| Change static visual behavior | `_refs/sdlc/static-visual-composer.mjs` | screen schema and safety tests |
-| Change visual offers or scoped preferences | `_refs/sdlc/visual-offer-policy.md`, `_refs/harness/runtime-policy.mjs` | `test/e2e/visual-offer-policy.test.mjs`, `authoring/evals/visual-offer/` |
+| Change static visual behavior | `_refs/adlc/static-visual-composer.mjs` | screen schema and safety tests |
+| Change visual offers or scoped preferences | `_refs/adlc/visual-offer-policy.md`, `_refs/harness/runtime-policy.mjs` | `test/e2e/visual-offer-policy.test.mjs`, `authoring/evals/visual-offer/` |
 | Change project context | `_refs/shared/project-context.md` | `_refs/shared/project-context.mjs` |
 | Change artifact closure | `_refs/shared/artifact-lifecycle.md` | `_refs/shared/artifact-lifecycle.mjs` |
-| Change an SDLC gate | `skills/shared/sdlc/` | `_refs/sdlc/` |
-| Change architecture applicability or lineage | `skills/shared/sdlc/architecture.md` | `_refs/sdlc/architecture.md`, `_refs/shared/architecture-contract.mjs` |
+| Change an ADLC gate | `skills/shared/adlc/` | `_refs/adlc/` |
+| Change architecture applicability or lineage | `skills/shared/adlc/architecture.md` | `_refs/adlc/architecture.md`, `_refs/shared/architecture-contract.mjs` |
 | Change decision or plan coverage | `_refs/shared/decision-coverage.md` | `_refs/shared/decision-coverage.mjs`, validation-map contracts |
 | Change convergence or delivery proof | `_refs/shared/convergence-contract.md` | `_refs/shared/convergence-contract.mjs`, ship and Git contracts |
 | Change internal skill authoring | `authoring/skills/sdcorejs-skill-authoring/SKILL.md` | `authoring/evals/`, distribution-boundary tests |
 | Change Angular generation | `skills/tracks/angular/` | `_refs/angular/` |
 | Change NestJS generation | `skills/tracks/nestjs/` | `_refs/nestjs/` |
 | Change Next.js generation | `skills/tracks/nextjs/` | `_refs/nextjs/` |
-| Change AI-agent authoring | `skills/tracks/ai-agent/` | `_refs/ai-agent/`, `_refs/sdlc/ai-agent.md`, dedicated contract tests |
+| Change AI-agent authoring | `skills/tracks/ai-agent/` | `_refs/ai-agent/`, `_refs/adlc/ai-agent.md`, dedicated contract tests |
 | Change product/design/test | `skills/tracks/` | matching track references |
 | Change finish behavior | `_refs/shared/finish-gate.md` | `_refs/orchestration/tail/` |
 | Change mirror generation | `scripts/sync-skills.mjs` | `MIRROR_POLICY.md` |

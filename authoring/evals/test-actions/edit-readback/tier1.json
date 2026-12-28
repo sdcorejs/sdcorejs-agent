@@ -1,0 +1,82 @@
+{
+  "baselinePrevious": {
+    "codex": {
+      "version": "0.9.0",
+      "overall_status": "passed",
+      "publication_status": "incomplete",
+      "total_validators": 12,
+      "total_skipped": 0,
+      "total_advisory_skipped": 0,
+      "incomplete_scans": [],
+      "total_errors": 0,
+      "total_warnings": 14,
+      "severity_counts": {
+        "critical": 0,
+        "high": 0,
+        "medium": 4,
+        "low": 6
+      },
+      "score": 88.5,
+      "json_sha256": "c99c05be3fde9f16dcaaa87dd572ec3dfa5799eb531bb06660ca4fcf84e6e29a"
+    },
+    "plugin": {
+      "version": "0.9.0",
+      "overall_status": "passed",
+      "publication_status": "incomplete",
+      "total_validators": 12,
+      "total_skipped": 0,
+      "total_advisory_skipped": 0,
+      "incomplete_scans": [],
+      "total_errors": 0,
+      "total_warnings": 14,
+      "severity_counts": {
+        "critical": 0,
+        "high": 0,
+        "medium": 4,
+        "low": 6
+      },
+      "score": 88.5,
+      "json_sha256": "9fe372ffccf8b95d070efb3b34d20c24e64094d1fedec3227ae0b3000cb1b8c2"
+    }
+  },
+  "candidate": {
+    "codex": {
+      "version": "0.9.0",
+      "overall_status": "passed",
+      "publication_status": "incomplete",
+      "total_validators": 12,
+      "total_skipped": 0,
+      "total_advisory_skipped": 0,
+      "incomplete_scans": [],
+      "total_errors": 0,
+      "total_warnings": 14,
+      "severity_counts": {
+        "critical": 0,
+        "high": 0,
+        "medium": 4,
+        "low": 6
+      },
+      "score": 88.5,
+      "json_sha256": "673d993b0dac82f361d5dc538ff33fd63f08e7b087b759302bed7622071f62fd"
+    },
+    "plugin": {
+      "version": "0.9.0",
+      "overall_status": "passed",
+      "publication_status": "incomplete",
+      "total_validators": 12,
+      "total_skipped": 0,
+      "total_advisory_skipped": 0,
+      "incomplete_scans": [],
+      "total_errors": 0,
+      "total_warnings": 14,
+      "severity_counts": {
+        "critical": 0,
+        "high": 0,
+        "medium": 4,
+        "low": 6
+      },
+      "score": 88.5,
+      "json_sha256": "b046c167859a5a2b64658ecd338be857508fd5219e2e06e6195ae1667bd898e7"
+    }
+  }
+}

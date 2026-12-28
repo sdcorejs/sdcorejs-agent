@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 import { createHash } from 'node:crypto';
 import { constants as fsConstants } from 'node:fs';
-import { access, cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, cp, mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { rewritePackageRefs } from '../_refs/harness/skill-resource-paths.mjs';
+import { CLAUDE_PLUGIN_DOCUMENTATION } from './release.mjs';
 import {
   CANONICAL_BEHAVIOR_ENTRYPOINTS,
+  nativeToolsForSkill,
   validateCapabilityContract,
   validateProviderNeutralText,
 } from '../_refs/harness/runtime-policy.mjs';
@@ -21,6 +24,8 @@ const canonicalBehaviorEntrypointFiles = CANONICAL_BEHAVIOR_ENTRYPOINTS.map(
   (relativePath) => path.join(repoRoot, ...relativePath.split('/'))
 );
 
+const { author: publisher } = JSON.parse(await readFile(path.join(repoRoot, 'plugin/.claude-plugin/plugin.json'), 'utf8'));
+const publisherContact = JSON.stringify(`${publisher.name} <${publisher.email}>`);
 const claudeSkillRoots = [
   path.join(repoRoot, '.claude', 'skills'),
   path.join(repoRoot, 'plugin', 'skills'),
@@ -32,6 +37,10 @@ const claudeRefRoots = [
 const codexSkillsRoot = path.join(repoRoot, 'codex', 'skills');
 const codexRefsRoot = path.join(codexSkillsRoot, '_refs');
 const cursorRuleFile = path.join(repoRoot, '.cursor', 'rules', 'sdcorejs-agent.mdc');
+const pluginMirrors = {
+  ...CLAUDE_PLUGIN_DOCUMENTATION,
+  'plugin/hooks/session-start.mjs': '_refs/harness/session-start.mjs.tpl',
+};
 const manifestSpecs = [
   { adapter: 'claude-code', relativePath: '.claude/sdcorejs-harness.json' },
   { adapter: 'claude-code', relativePath: 'plugin/sdcorejs-harness.json' },
@@ -68,6 +77,11 @@ async function main() {
     await validateSourcePack(sourceSkills, capabilityContract);
 
     await mirrorRefs(targets);
+    if (mode !== 'check') {
+      for (const [mirror, source] of Object.entries(pluginMirrors)) {
+        await cp(path.join(repoRoot, source), path.join(repoRoot, mirror));
+      }
+    }
 
     for (const skill of sourceSkills) {
       await mirrorClaudeSkill(
@@ -179,11 +193,7 @@ async function mirrorRefs(targets) {
 
 async function mirrorClaudeSkill(skill, roots, adapter) {
   const generated = toClaudeSkill(skill, adapter);
-  for (const root of roots) {
-    const destDir = path.join(root, skill.name);
-    await ensureDir(destDir);
-    await writeFile(path.join(destDir, 'SKILL.md'), generated, 'utf8');
-  }
+  for (const root of roots) await writeSkill(root, skill.name, generated, '../../_refs');
 }
 
 function toClaudeSkill(skill, adapter) {
@@ -192,14 +202,14 @@ function toClaudeSkill(skill, adapter) {
   if (!normalized.startsWith('---') || frontmatterEnd === -1) return withTrailingNewline(normalized);
   const body = normalized.slice(frontmatterEnd + '\n---'.length).replace(/^\r?\n/, '');
   const allowedTools = [...new Set(
-    skill.requiredActions.flatMap((action) => adapter.actions[action]?.native ?? [])
+    skill.requiredActions.flatMap(action => nativeToolsForSkill(adapter.actions[action], skill.name))
   )].sort();
   const toolLine = allowedTools.length > 0 ? `\nallowed-tools: ${allowedTools.join(', ')}` : '';
   return withTrailingNewline(
     `---\nname: ${skill.name}\ndescription: ${skill.description}${toolLine}\n---\n\n` +
     '<!-- claude-adapter: generated from required-actions; do not edit mirror by hand -->\n\n' +
     `${CLAUDE_PATH_RESOLUTION}\n\n` +
-    rewriteClaudeRefs(body)
+    rewritePackageRefs(body, '../../')
   );
 }
 
@@ -209,39 +219,83 @@ function toClaudeSkill(skill, adapter) {
 const CLAUDE_PATH_RESOLUTION =
   '**Path resolution:** Resolve `../../_refs/...` relative to this `SKILL.md`. Resolve another SDCoreJS skill by opening the sibling folder `../<skill-name>/SKILL.md`.';
 
-function rewriteClaudeRefs(text) {
-  return text
-    .replace(/(?:\.\.\/)+_refs\/(?=[A-Za-z0-9<{*])/g, '../../_refs/')
-    .replace(/(^|[^./\w])_refs\/(?=[A-Za-z0-9<{*])/gm, '$1../../_refs/');
+async function mirrorCodexSkill(sourceText, name, root) {
+  await writeSkill(root, name, toCodexSkill(sourceText), '../_refs');
 }
 
-async function mirrorCodexSkill(sourceText, name, root) {
-  const destDir = path.join(root, name);
-  await ensureDir(destDir);
-  await writeFile(path.join(destDir, 'SKILL.md'), toCodexSkill(sourceText), 'utf8');
+async function writeSkill(root, name, text, packRefs) {
+  const dir = path.join(root, name);
+  await ensureDir(dir);
+  if (mode !== 'check' && path.relative(dir, await realpath(dir))) {
+    throw new Error('Refusing redirected mirror directory: ' + relative(dir));
+  }
+  const topic = { 'sdcorejs-simplify': 'refactoring', 'sdcorejs-cleanup': 'cleanup' }[name];
+  const tags = topic ? '\n  tags: ' + topic : '';
+  text = text.replace('\n---\n', () => `\nmetadata:\n  author: ${publisherContact}${tags}\n---\n`);
+  // Installed reference links should open inside the skill. Runtime code,
+  // registry data and other package resources retain their pack-relative paths.
+  const guides = new Set();
+  text = text.replace(/(\]\()(?:\.\.\/)+_refs\/([^#)\s]+\.md)(?=[)#])/gu, (_, open, file) => {
+    guides.add(file);
+    return open + 'references/' + file;
+  });
+  // An empty set removes obsolete generated guides when the last link disappears.
+  await copyLinkedGuides(path.join(dir, 'references'), guides, packRefs);
+  await writeFile(path.join(dir, 'SKILL.md'), text, 'utf8');
+}
+
+// Preserve relative guide links and anchors. Link runtime files and binary
+// assets back to their single installed copy in the shared resource tree.
+async function copyLinkedGuides(destination, files, packRefs) {
+  const guides = new Map();
+  const sourceRoot = await realpath(refsRoot);
+  for (const file of files) {
+    if (!/^[\w.-]+(?:\/[\w.-]+)*\.md$/u.test(file) || file.split('/').some(part => part === '.' || part === '..')) {
+      throw new Error('Outside shared Markdown resources: ' + file);
+    }
+    const source = path.join(sourceRoot, file);
+    if (await realpath(source) !== source) throw new Error('Unexpected linked guide symlink: ' + file);
+    const text = await readFile(source, 'utf8');
+    const folder = path.posix.dirname(file);
+    const contents = text.replace(/\]\((?![a-z]+:)([^)#\s]+)(?=[)#])/gi, (open, link) => {
+      const target = path.posix.join(folder, link);
+      if (path.posix.isAbsolute(link) || target.startsWith('../') || target === '..' || link.includes('\\')) {
+        throw new Error('Outside shared resources: ' + file + ' -> ' + link);
+      }
+      if (target.endsWith('.md')) {
+        files.add(target);
+        return open;
+      }
+      const prefix = '../'.repeat(path.posix.join('references', folder).split('/').length);
+      return '](' + prefix + packRefs + '/' + target;
+    });
+    guides.set(file, contents);
+  }
+  await rm(destination, { recursive: true, force: true });
+  for (const [file, text] of guides) {
+    const output = path.join(destination, file);
+    await ensureDir(path.dirname(output));
+    await writeFile(output, text, 'utf8');
+  }
 }
 
 function toCodexSkill(sourceText) {
   const normalized = sourceText.replace(/^\uFEFF/, '');
   const frontmatterEnd = normalized.indexOf('\n---', 3);
-  if (!normalized.startsWith('---') || frontmatterEnd === -1) return rewriteRefs(normalized);
+  if (!normalized.startsWith('---') || frontmatterEnd === -1) return rewritePackageRefs(normalized, '../');
 
   const frontmatter = normalized.slice(3, frontmatterEnd).trim();
   const body = normalized.slice(frontmatterEnd + '\n---'.length).replace(/^\r?\n/, '');
   const { name, description } = parseFrontmatterBlock(frontmatter);
 
-  return rewriteRefs(`---\nname: ${name}\ndescription: ${description}\n---\n\n<!-- codex-distribution: generated by sync-skills; do not edit mirror by hand -->\n\n**Codex path resolution:** Resolve \`../_refs/...\` relative to this \`SKILL.md\`. Resolve another SDCoreJS skill by opening the sibling folder \`../<skill-name>/SKILL.md\`.\n\n${body}`);
+  return rewritePackageRefs(`---\nname: ${name}\ndescription: ${description}\n---\n\n<!-- codex-distribution: generated by sync-skills; do not edit mirror by hand -->\n\n**Codex path resolution:** Resolve \`../_refs/...\` relative to this \`SKILL.md\`. Resolve another SDCoreJS skill by opening the sibling folder \`../<skill-name>/SKILL.md\`.\n\n${body}`, '../');
 }
 
-function rewriteRefs(text) {
-  return text
-    .replace(/(?:\.\.\/)+_refs\//g, '../_refs/')
-    .replace(/(^|[^./])_refs\//g, '$1../_refs/');
-}
+
 
 async function writeCursorRule(destFile) {
   const agentsText = await readFile(path.join(repoRoot, 'AGENTS.md'), 'utf8');
-  const text = `---\ndescription: SDCoreJS SDLC Agent - Angular, NestJS, and Next.js skill dispatch rules\nalwaysApply: true\n---\n\n<!-- generated by sync-skills from AGENTS.md; do not edit mirror by hand -->\n\n${agentsText}`;
+  const text = `---\ndescription: SDCoreJS ADLC Agent - Angular, NestJS, and Next.js skill dispatch rules\nalwaysApply: true\n---\n\n<!-- generated by sync-skills from AGENTS.md; do not edit mirror by hand -->\n\n${agentsText}`;
   await ensureDir(path.dirname(destFile));
   await writeFile(destFile, text, 'utf8');
 }
@@ -309,6 +363,9 @@ async function checkMirrors(targets, count) {
   }
   drift = (await checkTree(targets.codexSkillsRoot, codexSkillsRoot, `${relative(codexSkillsRoot)}/`, `${count} source files + shared _refs`)) || drift;
   drift = (await checkFile(targets.cursorRuleFile, cursorRuleFile, relative(cursorRuleFile))) || drift;
+  for (const [mirror, source] of Object.entries(pluginMirrors)) {
+    drift = (await checkFile(path.join(repoRoot, source), path.join(repoRoot, mirror), mirror)) || drift;
+  }
   for (const manifest of targets.manifestFiles) {
     drift = (await checkFile(manifest.expected, manifest.actual, manifest.relativePath)) || drift;
   }
@@ -394,6 +451,16 @@ async function validateSourcePack(skills, capabilityContract) {
 
   for (const skill of skills) {
     diagnostics.push(...validateSourceSkill(skill, seenNames, requiredActions));
+  }
+
+  for (const adapter of Object.values(capabilityContract.adapters)) {
+    for (const [action, mapping] of Object.entries(adapter.actions)) {
+      for (const name of Object.keys(mapping.native_by_skill ?? {})) {
+        if (!skills.some(skill => skill.name === name && skill.requiredActions.includes(action))) {
+          diagnostics.push(`native_by_skill references a missing skill or undeclared action: ${name} / ${action}`);
+        }
+      }
+    }
   }
 
   diagnostics.push(...await validateReferencedRefs(skills));

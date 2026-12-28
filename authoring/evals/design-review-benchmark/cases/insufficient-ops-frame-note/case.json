@@ -1,0 +1,17 @@
+{
+  "id": "insufficient-ops-frame-note",
+  "class": "insufficient",
+  "profile": "ops",
+  "input": {
+    "kind": "frame-note",
+    "path": "frame-note.md"
+  },
+  "viewports": [
+    "desktop"
+  ],
+  "states": [
+    "data",
+    "bulk-select"
+  ],
+  "labels": []
+}

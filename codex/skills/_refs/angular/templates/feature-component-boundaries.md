@@ -1,6 +1,6 @@
 # Angular Feature Component Boundary Templates
 
-Literal boundary templates used by `screen-list.md`, `screen-detail.md`, and
+Illustrative responsibility boundaries used by `list.md`, `detail.md`, and
 `init-entity.md` after `_refs/shared/frontend-architecture.md` is complete.
 These are composable examples, not a fixed file tree. Materialize only the units
 present in the approved component tree and adapt names, paths, Core UI imports,
@@ -17,7 +17,7 @@ forms, state APIs, and tests to the detected project convention.
 
 ## Selection Gate
 
-Before copying a template, record its row in the Frontend architecture plan:
+Before extracting a component, record its responsibility in the Frontend architecture plan:
 
 | Candidate | Create when | Do not create when |
 |---|---|---|
@@ -49,62 +49,9 @@ regions. A simple one-table page may keep all rendering in the route component.
 
 ### Route/page orchestration shell
 
-```typescript
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+The list page owns the active query and collection request, or delegates both to the existing facade. A filter change, paging action or confirmed save refreshes the same query through that owner. Ignore obsolete responses. Match the service return type when coordinating cancellation, busy state and errors.
 
-import { [Entity]DTO } from '../../services/[entity].model';
-import { [Entity]Service } from '../../services/[entity].service';
-import { [Entity]FiltersComponent, type [Entity]FilterVM } from '../../components/[entity]-filters/[entity]-filters.component';
-import { [Entity]TableComponent, type [Entity]RowAction } from '../../components/[entity]-table/[entity]-table.component';
-
-@Component({
-  selector: '[entity]-list-page',
-  standalone: true,
-  imports: [[Entity]FiltersComponent, [Entity]TableComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <[entity]-filters
-      [value]="filters()"
-      (valueChange)="filters.set($event)"
-    />
-    <[entity]-table
-      [rows]="rows()"
-      [loading]="loading()"
-      (rowAction)="onRowAction($event)"
-    />
-  `,
-})
-export class [Entity]ListPageComponent {
-  readonly #router = inject(Router);
-  readonly #route = inject(ActivatedRoute);
-  readonly #service = inject([Entity]Service);
-
-  readonly filters = signal<[Entity]FilterVM>({});
-  readonly rows = signal<readonly [Entity]DTO[]>([]);
-  readonly loading = signal(false);
-  readonly hasResults = computed(() => this.rows().length > 0);
-
-  async reload(): Promise<void> {
-    this.loading.set(true);
-    try {
-      this.rows.set(await this.#service.search(this.filters()));
-    }
-    finally {
-      this.loading.set(false);
-    }
-  }
-
-  onRowAction(action: [Entity]RowAction): void {
-    // The route/page owns navigation; the table emits a domain/UI event.
-    void this.#router.navigate([action.kind, action.id], { relativeTo: this.#route });
-  }
-}
-```
-
-If an approved feature facade owns filters, selection, optimistic updates, or
-multiple service calls, inject the facade instead and keep it route/page scoped.
-Do not generate both page-owned and facade-owned copies of the same state.
+The table emits a typed row action and a stable ID. Translate that intent using the owning feature's published commands and route parameter, relative to its mount when appropriate. For example a project might register `:invoiceId/edit` under `billing/invoices`. The word “update” in a table action tells the parent which link to build. The registered route defines the actual segments. See [routes](routes.md) and [service](service.md).
 
 ### Feature-local filter contract
 
@@ -177,30 +124,7 @@ sections receive typed subgroups; they do not create another source of truth.
 
 ### Route/page form owner
 
-```typescript
-@Component({
-  selector: '[entity]-detail-page',
-  standalone: true,
-  imports: [[Entity]GeneralFormComponent, [Entity]LineItemsComponent],
-  providers: [
-    // Add [Entity]Facade only when the approved provider decision is page scope.
-  ],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <[entity]-general-form [form]="form.controls.general" />
-    <[entity]-line-items
-      [items]="form.controls.items"
-      [viewed]="isDetail()"
-      (itemAction)="onItemAction($event)"
-    />
-  `,
-})
-export class [Entity]DetailPageComponent {
-  // Route state, load/save orchestration, and the single overall form live here.
-  readonly form = create[Entity]Form();
-  readonly isDetail = computed(() => this.state() === 'DETAIL');
-}
-```
+On routed detail and update the guard authorizes the action, loads the full record and hands it to the page. A detail page renders read-only values. An update page owns a draft built from the guarded record and enforces field-level write rules. Create initializes its own defaults. A shared container can select these responsibilities from explicit route mode. Extract a form section only when it has a cohesive responsibility.
 
 ### Typed form-section child
 
@@ -296,6 +220,7 @@ import { [Entity]GeneralControls, [Entity]GeneralFormComponent } from '../../com
 import { [Entity]ListPageComponent } from './list-page.component';
 
 describe('[Entity]ListPageComponent orchestration', () => {
+  // This sample project's published detail path is ':invoiceId' under the current mount.
   const route = {} as ActivatedRoute;
   const router = jasmine.createSpyObj<Router>('Router', ['navigate']);
   const service = jasmine.createSpyObj<[Entity]Service>('[Entity]Service', ['search']);
@@ -316,6 +241,7 @@ describe('[Entity]ListPageComponent orchestration', () => {
   it('maps filter changes into one page-owned reload flow', async () => {
     const rows = [{ id: 'id-1' }] as [Entity]DTO[];
     const filters: [Entity]FilterVM = { keyword: 'active' };
+    // This fixture's search returns a Promise. For an Observable API, supply its stream.
     service.search.and.resolveTo(rows);
     const component = TestBed.createComponent([Entity]ListPageComponent).componentInstance;
 
@@ -333,7 +259,7 @@ describe('[Entity]ListPageComponent orchestration', () => {
     component.onRowAction({ kind: 'detail', id: 'id-1' });
 
     expect(router.navigate).toHaveBeenCalledOnceWith(
-      ['detail', 'id-1'],
+      ['id-1'],
       { relativeTo: route },
     );
   });

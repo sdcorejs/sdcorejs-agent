@@ -27,7 +27,7 @@
       "id": "init-admin",
       "path": "_refs/nestjs/write-code/init-admin.md",
       "dependsOn": ["init-project"],
-      "requiredInputs": ["targetRoot", "profile", "authMode"],
+      "requiredInputs": ["targetRoot", "profile"],
       "outputs": ["users", "roles", "permissions", "identity-provider-boundary"],
       "writeBoundary": ["<target-root>/src/admin/**", "<target-root>/src/keycloak/**"]
     },

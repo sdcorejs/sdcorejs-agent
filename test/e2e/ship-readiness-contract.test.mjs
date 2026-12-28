@@ -10,9 +10,11 @@ import {
   evaluateConvergence,
 } from '../../_refs/shared/convergence-contract.mjs';
 import {
+  evaluateGitArtifactDisposition,
   evaluateShipReadiness,
 } from '../../_refs/shared/ship-readiness-contract.mjs';
 import { convergenceFixture } from '../../authoring/evals/run-deterministic.mjs';
+import { editorSelfReview } from './fixtures/ui-self-review-inputs.mjs';
 
 const SHA = 'a'.repeat(40);
 const FINGERPRINT = `sha256:${'b'.repeat(64)}`;
@@ -87,7 +89,7 @@ function artifact() {
       owner_repository_id: PORTAL,
       owner_repository_role: 'portal',
       owner_module_id: 'portal',
-      approval_source: 'explicit-user-approval',
+      approval_source: 'explicit-user-choice',
       approved_at: '2026-07-31T00:00:00.000Z',
       approved_by: 'release-owner',
       repository_relative_path: '.sdcorejs/plans/release.md',
@@ -182,6 +184,34 @@ test('current full evidence can be release-ready without claiming publication', 
   assert.equal(result.stages.release_ready.status, 'READY');
   assert.equal(result.stages.actually_published.status, 'NOT_PUBLISHED');
   assert.deepEqual(result.automatic_actions, []);
+});
+
+test('Ship rejects a clean behavior receipt after a dirty change with no fresh identity', () => {
+  const contract = validContract();
+  contract.source_identity.dirty = true;
+  const stages = evaluateShipReadiness(contract).stages;
+  assert.equal(stages.ready_to_ship.status, 'BLOCKED');
+  assert.equal(stages.commit_ready.status, 'BLOCKED');
+  assert.equal(stages.release_ready.status, 'BLOCKED');
+});
+
+test('UI self-review binds verification and branch readiness to independently current render inputs', () => {
+  const input = convergenceInput();
+  const { current, review } = editorSelfReview({ associated_HEAD_or_diff: input.source.revision });
+  Object.assign(input.source, current, { dirty: false });
+  input.test_evidence = { ui_self_review: [review] };
+  const contract = validContract({
+    convergence_result: evaluateConvergence(input),
+    convergence_receipt: createConvergenceReceiptArtifact(input),
+  });
+  Object.assign(contract.source_identity, structuredClone(current), { dirty: false });
+  const stages = evaluateShipReadiness(contract).stages;
+  assert.equal(stages.ready_to_ship.status, 'READY');
+  assert.equal(stages.commit_ready.status, 'READY');
+  contract.source_identity.environment_fingerprint = `sha256:v1:${'9'.repeat(64)}`;
+  const stale = evaluateShipReadiness(contract).stages;
+  assert.equal(stale.ready_to_ship.status, 'BLOCKED');
+  assert.equal(stale.commit_ready.status, 'BLOCKED');
 });
 
 test('malformed readiness input fails closed instead of throwing', () => {
@@ -295,6 +325,19 @@ test('mutated approved artifact and unresolved Critical or High findings block',
   );
 });
 
+test('ship honors unresolved Important findings and explicit blocking gates', () => {
+  const cases = [
+    { id: 'I1', severity: 'Important', status: 'OPEN' },
+    { id: 'G1', severity: 'Minor', gate: 'BLOCKER', status: 'DEFERRED' },
+    { id: 'G2', severity: 'Low', gate: 'REQUIRED', status: 'OPEN' },
+  ];
+  for (const finding of cases) {
+    const stage = (row) => evaluateShipReadiness(validContract({ findings: [row] })).stages.ready_to_ship;
+    assert.ok(stage(finding).blockers.some((reason) => reason.includes(finding.id)), finding.id);
+    assert.deepEqual(stage({ ...finding, status: 'VERIFIED' }).blockers, []);
+  }
+});
+
 test('required module NOT RUN and fake production auth evidence are rejected', () => {
   const missingModule = validContract();
   missingModule.evidence.find(
@@ -388,4 +431,76 @@ test('published is asserted only when immutable tag and release really exist', (
   result = evaluateShipReadiness(published);
   assert.equal(result.stages.actually_published.status, 'PUBLISHED');
   assert.ok(result.prohibited_automatic_actions.includes('publish'));
+});
+
+function tagInput(action) {
+  const scope = {
+    repository_id: PORTAL,
+    name: 'v1.4.0',
+    kind: 'annotated',
+    target_sha: SHA,
+    remote: action === 'push-tag' ? 'https://example.test/acme/portal.git' : null,
+  };
+  const release = evaluateShipReadiness(validContract());
+  return {
+    action, authorized_actions: [action], current_identity: SHA,
+    hygiene: { status: 'READY', associated_identity: SHA, artifact_closure: 'complete', writes_after_check: false, blockers: [] },
+    acceptance: { status: 'PASS', associated_identity: SHA },
+    tag: scope, tag_approval: { ...scope, action },
+    tag_state: {
+      repository_id: PORTAL, checked_ref: 'refs/tags/v1.4.0', clean_tree: true,
+      release_readiness: { repository_id: PORTAL, source_revision: release.source_identity.source_revision, stages: release.stages },
+      local: action === 'local-tag' ? null : { kind: scope.kind, target_sha: SHA, object_id: 'c'.repeat(40) },
+      remote: action === 'local-tag' ? null : { destination: scope.remote, object_id: null },
+    },
+  };
+}
+
+test('tag creation and publication require exact, separate grants and current release evidence', () => {
+  for (const action of ['local-tag', 'push-tag']) {
+    const input = tagInput(action);
+    const assess = (patch) => evaluateGitArtifactDisposition({ ...input, ...patch }).allowed;
+    assert.equal(assess({}), true, action);
+    for (const field of ['action', 'repository_id', 'name', 'kind', 'target_sha', 'remote']) {
+      assert.equal(assess({ tag_approval: { ...input.tag_approval, [field]: 'different' } }), false, field);
+    }
+    for (const patch of [
+      { authorized_actions: ['push'] }, { tag_approval: null }, { current_identity: 'd'.repeat(40) },
+      { hygiene: { ...input.hygiene, writes_after_check: true } },
+      { tag_state: { ...input.tag_state, checked_ref: 'refs/tags/other' } },
+      { tag_state: { ...input.tag_state, repository_id: 'another-repository' } },
+      { tag_state: { ...input.tag_state, release_readiness: null } },
+      { tag_state: { ...input.tag_state, release_readiness: { ...input.tag_state.release_readiness, source_revision: 'old' } } },
+      { tag_state: { ...input.tag_state, release_readiness: { source_revision: SHA, stages: { release_ready: { status: 'BLOCKED' } } } } },
+    ]) assert.equal(assess(patch), false);
+  }
+});
+
+test('local tag refuses existing or unknown refs and publication requires the exact immutable local tag and absent remote ref', () => {
+  const local = tagInput('local-tag');
+  for (const existing of [{ target_sha: SHA }, undefined]) {
+    assert.equal(evaluateGitArtifactDisposition({ ...local, tag_state: { ...local.tag_state, local: existing } }).allowed, false);
+  }
+  const input = tagInput('push-tag');
+  assert.equal(evaluateGitArtifactDisposition(input).allowed, true);
+  for (const state of [
+    { local: null }, { local: { ...input.tag_state.local, kind: 'lightweight' } },
+    { local: { ...input.tag_state.local, target_sha: 'b'.repeat(40) } },
+    { local: { ...input.tag_state.local, object_id: 'HEAD' } },
+    { remote: null }, { remote: { destination: input.tag.remote } },
+    { remote: { destination: 'elsewhere', object_id: null } },
+    { remote: { destination: input.tag.remote, object_id: input.tag_state.local.object_id } },
+  ]) assert.equal(evaluateGitArtifactDisposition({ ...input, tag_state: { ...input.tag_state, ...state } }).allowed, false);
+  const lightweight = { ...input.tag, kind: 'lightweight' };
+  const lightweightInput = { ...input, tag: lightweight, tag_approval: { ...lightweight, action: input.action } };
+  assert.equal(evaluateGitArtifactDisposition({ ...lightweightInput, tag_state: { ...input.tag_state, local: { kind: 'lightweight', target_sha: SHA, object_id: SHA } } }).allowed, true);
+});
+
+
+test('tag freshness requires a clean target and release evidence from the same repository', () => {
+  const input = tagInput('local-tag');
+  for (const changed of [
+    { clean_tree: false }, { clean_tree: undefined },
+    { release_readiness: { ...input.tag_state.release_readiness, repository_id: MODULE } },
+  ]) assert.equal(evaluateGitArtifactDisposition({ ...input, tag_state: { ...input.tag_state, ...changed } }).allowed, false);
 });

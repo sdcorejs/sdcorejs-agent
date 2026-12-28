@@ -1,0 +1,22 @@
+{
+  "id": "clean-dashboard-finance",
+  "class": "clean",
+  "profile": "dashboard",
+  "input": {
+    "kind": "design-json",
+    "path": "design.json"
+  },
+  "viewports": [
+    "desktop",
+    "tablet",
+    "mobile"
+  ],
+  "states": [
+    "data",
+    "loading",
+    "no-results",
+    "error",
+    "permission-denied"
+  ],
+  "labels": []
+}

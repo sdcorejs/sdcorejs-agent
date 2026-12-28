@@ -1,12 +1,33 @@
 ---
 name: sdcorejs-documentation
-description: Documentation executor/gate for documentation artifacts. Use for code comments/docstrings/JSDoc/TSDoc, user guides/manuals with verified UI evidence, TASKID or requirement records, technical/API docs, doc rewrite/improve/structure/summarize/convert. Do not use for project summary/code maps/env setup/recovery, product PRDs/stories/AC/UAT/traceability, design handoff, code implementation, tests, review, or approved-plan execution. Runtime-localized.
+description: Use for approved documentation tasks, code comments, JSDoc/TSDoc, docstrings, API docs and TASKID records. Rewrite, summarize or convert user guides and manuals with verified UI evidence.
 required-actions: artifact.read, artifact.write, context.pass, verification.run, user.choose, user.approve
 ---
 
 # Documentation
 
+## Worked example
+
+**Request** — “Update the connection guide after a configuration key changed. Preserve the other sections.”
+
+**Expected response** — Compare the supported parser and migration notes. Show the new key, the version boundary and how to verify a connection using a non-secret example. Update the affected paragraph and check the referenced heading and example against that version.
+
+### Related requests
+
+- “Document this client method.” Verify the exported signature, supported inputs and thrown errors before changing its docstring.
+- “Write a tutorial for the new screen.” Follow the real navigation and verify labels. If access is unavailable, request a permitted capture and mark the affected steps as unverified.
+
+### Troubleshooting
+
+- A section link opens the wrong heading. Resolve it against the versioned target, compare generated anchor IDs and recheck the link from the saved document.
+- A snippet fails with an unknown option. Compare the installed CLI help with the documented release. Test the corrected spelling against the supported release or mark the command unverified.
+- An output path is read-only. Preserve existing content and return the proposed paragraph and intended path. Request an authorized writable destination before persisting.
+
+For an approved plan handoff, consume the assigned documentation task, owner, approved paths and plan hash. Return artifact identity and verification to the coordinating executor.
+
 ## Shared Protocols
+
+Load `_refs/shared/output-presentation.md` before rendering requirement records, user guides or technical docs when the project requests presentation v1.
 
 Read `_refs/shared/runtime-protocols.md`; load
 `_refs/shared/documentation-layout.md` only for operations below
@@ -84,7 +105,7 @@ reference Product's snapshot and accepted spec; they do not duplicate authority.
 - Never include real secrets, tokens, passwords, private keys, production
   credentials, or sensitive internal values. Use placeholders such as
   `<API_KEY>`, `<PROJECT_ID>`, `<USER_ID>`, or `example.com`.
-- Mark destructive or irreversible actions clearly.
+- Mark destructive actions clearly. In a user guide, put the permanent consequence immediately above the action that commits an irreversible change. Use a separate, unnumbered **Caution:** paragraph in plain Markdown. Give the action once and its observed result afterward.
 
 ## Mode Selection
 
@@ -209,8 +230,10 @@ actual requested action; a ticket identifier is context, never write authority:
    requirement record; ticket IDs do not change intent. If the request is really project discovery ("summarize this project", "map the repo", "trace this flow", "setup dev"), route to `sdcorejs-explore`.
 3. If the requested action is to record/create/update a requirement (a `TASKID` alone is only context), load `_refs/documentation/write-requirement.md` and write/update the requirement record. Stop there unless the user also explicitly asked for technical docs.
 4. If the request asks for code comments, implementation comments, docstrings, doc comments, JSDoc, TSDoc, documentation comments, or public API documentation comments, load `_refs/documentation/code-documentation.md`, preserve executable behavior, and stop unless the user also explicitly asked for standalone technical docs.
-5. If the target artifact is ambiguous and no existing convention is discoverable, ask for the destination path.
-6. Load `_refs/documentation/write-technical-doc.md`.
+5. For a user guide, select `draft-user-guide` for a reply in chat or `write-user-guide` for a requested artifact. Load `_refs/documentation/write-user-guide.md`. For an irreversible or unresolved procedure, follow its render and final readback before returning or saving the guide.
+6. For a technical document, resolve an ambiguous file destination using existing conventions or ask for its path. Load `_refs/documentation/write-technical-doc.md`.
+For document-operation, pass the requested operation and `delivery: file` only when the request authorizes a file write. Default to chat and retain the operation for the selected reference.
+
 7. Preserve source meaning; do not invent requirements, APIs, constraints, or acceptance criteria.
 
 ## Artifact Output

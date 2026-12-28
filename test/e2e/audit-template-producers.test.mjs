@@ -32,7 +32,7 @@ test('F-006: recipe basic config and golden producer agree, i18n is opt-in', asy
   } finally { await rm(root,{recursive:true,force:true}); }
 });
 test('F-007: literal plan verification block reaches executor and rejects a flat impostor', async () => {
-  const source = await read('_refs/sdlc/plan-template.md');
+  const source = await read('_refs/adlc/plan-template.md');
   const block = source.match(/^  verification_strategy:\n(?:    .*\n)+/m)?.[0];
   assert.ok(block);
   const rendered = block.replace('<npm|pnpm|yarn|bun|unknown>', 'npm')
@@ -40,7 +40,7 @@ test('F-007: literal plan verification block reaches executor and rejects a flat
     .replace('[<candidate and skip reason>]', '[]')
     .replace('<detected scripts plus focused and broad checks>', 'focused');
   const context = parse(rendered);
-  const consumer = await read('skills/shared/sdlc/04-execute-plan.md');
+  const consumer = await read('skills/shared/adlc/04-execute-plan.md');
   const field = consumer.match(/Run every verification command from `plan_context\.([^`]+)`/)?.[1];
   assert.ok(field);
   assert.deepEqual(field.split('.').reduce((value,key) => value?.[key],context), ['node --version']);

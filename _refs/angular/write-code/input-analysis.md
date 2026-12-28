@@ -12,9 +12,8 @@ request includes visual input, PRD/requirements input, user stories,
 acceptance criteria, mock API/API-contract input, or any UI-affecting feature
 description.
 
-This reference keeps image/PRD analysis, Core UI reuse for eligible Core UI
-projects, local project reuse, API/service assumptions, and the
-post-implementation UI check in one place. It is not a dispatchable skill.
+This reference covers image/PRD analysis, Core UI and local project reuse,
+API/service assumptions and Angular-specific implementation checks.
 
 It extends, rather than replaces, the framework-neutral preflight in
 `_refs/shared/frontend-architecture.md`. Complete that shared contract first for
@@ -48,8 +47,8 @@ portal creation. If the project is `plain-angular`, do not fetch Core UI docs
 and do not use this reference through `sdcorejs-angular`; route back to
 `sdcorejs-execute-plan` generic harness instead.
 
-Treat the SDCoreJS Angular docs registry as the source of truth for available
-Core UI components, services, utilities, and examples:
+The installed target package establishes which Core APIs the app can call. For
+published guides, examples and style rules, use the SDCoreJS Angular docs registry:
 
 ```text
 https://sdcorejs.github.io/sdcorejs-angular/docs/versions.json
@@ -193,11 +192,8 @@ UI decomposition:
   - ...
 ```
 
-Treat visual input as an approximate UI specification unless the user explicitly
-asks for pixel-perfect implementation. Extract visible page regions, hierarchy,
-form groups, table columns, actions, responsive assumptions, component states,
-spacing rhythm, alignment, and typography hierarchy. Do not invent hidden
-behavior from an image.
+Apply [implementation fidelity](../../shared/ui-handoff-fidelity.md#implementation-fidelity)
+to resolve source authority and record any agreed visual checks before writing.
 
 For PRD/requirement input, also include:
 
@@ -230,10 +226,9 @@ evidence. If the API artifact is only a mock/specification and no runnable
 backend/configuration is available, plan a mock-first service instead of live API
 integration.
 
-For mixed visual and PRD input, use the PRD as the source of truth for behavior
-and acceptance criteria, the image as the source of truth for visual structure,
-and Core UI/local project conventions as the source of truth for implementation
-primitives. Also include:
+For mixed visual and PRD input, use the shared handoff source-resolution rule
+above. Map the agreed requirements and choose implementation primitives using
+Core UI and local project conventions. Include:
 
 ```text
 Image + PRD mapping:
@@ -253,26 +248,63 @@ Image + PRD mapping:
 
 ## Core-First Implementation Policy
 
-Prefer reuse in this order:
+Before the first edit in a Core app, trace the requested control through its
+handler, wrapper and provider to the state change. Read that owner and its
+nearest callers to see which fields and behavior they depend on.
 
-1. SDCoreJS Angular Core UI component/service/utility that directly fits, but
-   only for `core-ui-angular`, `legacy-core-ui-angular`, approved migration, or
-   new portal creation.
-2. Existing project core/shared/design-system component, service, validator,
-   pipe, directive, guard, resolver, interceptor, state utility, model, or type.
-3. Feature-specific component or service that composes existing primitives into
-   domain behavior.
-4. Custom primitive only when Core UI and local shared assets do not fit, with a
-   clear reason in the summary.
+```sh
+node _refs/angular/core-docs-fetch.mjs --cwd <app> --installed-api <keyword>
+node _refs/angular/core-docs-fetch.mjs --cwd <app> --installed-api <public-subpath> --print
+rg -n -F '<public import>' <affected-feature> <project-shared-source>
+```
 
-For `plain-angular`, skip step 1 entirely: local/shared/design-system assets are
-first, and installed UI libraries may be used only if they are already
+Run the offline lookup in the app declaring Core. Search for one capability,
+then read the matching declaration and any barrel re-export for its actual
+method or inputs. On a miss, use the package's public groups to find a subpath.
+With file tools alone, follow its `package.json` exports to the `types` entry.
+Record a specific gap if the installed API cannot perform the job.
+
+Make the first change in the owner, keeping its public contract, provider and
+the project's working bootstrap syntax. Reuse the existing renderer for fields
+the feature still needs. Exercise the control and observe the service result.
+When a fallback can produce the same screen, verify which implementation
+handled the action. For persistence, reload and read back the value. If the
+route fails to mount, inspect the browser exception and repair it before
+continuing with presentation.
+
+Apply [project UI reuse](../../shared/ui-reuse.md) first. Preserve compatible
+project wrappers around Core. Inspect patterns, public exports and installed
+declarations together. For secondary actions check `SdButton` projected
+`SdButtonItem` and `SdButtonItemDivider` before inventing a menu. For source
+preview verify `SdCodeEditor` language, viewed mode and copy. Check segmented
+controls for modes and the confirmation service for destructive actions.
+Verify each against the selected version and actual handlers.
+Record a concrete gap before adding a custom primitive and apply the
+[new control states](../../design/uiux/states.md#ux-state-interaction---complete-the-states-of-a-new-control).
+
+For `plain-angular`, local/shared/design-system assets are first, and
+installed UI libraries may be used only if they are already
 dependencies. Never add `@sdcorejs/angular`, `@sd-angular/core`, or
 `@angular/material` without explicit approval.
 
 Do not create a new primitive button, input, select, dropdown, table, modal,
 drawer, card, tooltip, badge, loading indicator, empty state, or error state
 when Core UI or a local shared component already satisfies the need.
+
+For eligible Core UI projects, inventory all controls within the requested
+screen scope, including templates and child components. Match
+each control's actual job to the installed version's verified registry. For
+example, choose `sd-select` for choosing a value, `sd-segmented` for a filter
+that switches between options, and `sd-button` for an action when those
+components fit and exist in that version. Recheck the full inventory against
+the implementation. For a custom control or service, record the need, exact
+package/version and API, source locator, and reuse decision. Follow wrappers,
+imports, providers and injection sites through to the call. A domain wrapper
+can delegate confirmation to Core. Check that confirming acts once and
+cancelling leaves the record intact. Flag a duplicate when the installed Core
+API covers the behavior. Keep a justified exception when Core and local shared
+assets lack the required capability. Where the API cannot be established,
+record the missing version, export or usage evidence.
 
 Create feature-specific components only when they are domain-specific,
 compose multiple primitives into a feature flow, improve readability or reuse
@@ -295,31 +327,19 @@ Match project conventions for:
 
 ## Post-Implementation UI Check
 
-For UI-affecting Angular changes, perform a UI check before final response and
-before claiming the work is complete.
+Use [UI self-review](../../shared/ui-self-review.md) for impact, fixtures,
+running observations and rechecking fixes. For an agreed handoff, apply the
+[running UI comparison](../../shared/ui-handoff-fidelity.md#running-ui-comparison).
 
-Prefer a real browser/preview check when the target app can run in the current
-environment. If a browser/preview is unavailable, perform a code-level UI
-review and say so honestly. Do not claim visual/browser verification unless it actually happened.
-
-Check:
-
-- visual consistency: spacing, padding, alignment, typography hierarchy, colors,
-  icons, Core UI control usage, and loading/empty/disabled/error/success states
-- layout behavior: breakpoints, overflow, long text, empty data, form alignment,
-  table/list behavior, modal/drawer/card spacing, and action placement
-- Angular behavior: bindings, validation messages, loading/error/empty states,
-  disabled states, change detection, signal/RxJS state, cleanup, and navigation
-- accessibility basics: labels, keyboard access, accessible button names, focus
-  handling, non-misleading ARIA, and error association when project conventions
-  support it
-- source consistency: no duplicated Core UI or project shared primitive, correct
-  feature folder placement, local styling conventions, reused services/components,
-  no unrelated refactors, and conformance with the approved component tree,
-  state ownership, provider scope, registration, and public API decisions
-
-Fix obvious UI issues before continuing. If the UI check changes code, rerun the
-smallest relevant verification command before final response.
+- Check affected Angular bindings, validation messages, loading/error/empty/
+  disabled/success states, change detection, signal/RxJS cleanup and navigation.
+  Exercise labels, accessible names, keyboard access, focus, ARIA and error
+  association on the rendered control.
+- Compare the affected Core template, including icons, typography, alignment,
+  colors, drawer/table padding, wrapping and overflow at supported breakpoints,
+  with the project's conventions and [styling contract](../styling.md).
+- Verify feature placement, the Core inventory, approved component tree, state
+  ownership, provider scope, registration and public API against source.
 
 ## Final Response Requirements
 
@@ -339,7 +359,7 @@ Core reuse summary:
   - <approved component tree/provider/export decision matched, or documented deviation>
 
 UI check:
-- <browser/preview check result, or code-level UI review reason>
+- <observed screen and state, or reason rendered UI remains unverified>
 - <notable fixes or remaining limitations>
 ```
 

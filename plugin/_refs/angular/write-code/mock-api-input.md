@@ -82,7 +82,7 @@ Mock API contract mapping:
 - Treat custom endpoints such as `approve`, `reject`, `cancel`, `submit`,
   `sync`, `export`, or `import` as actions and route them through
   `_refs/angular/write-code/actions.md`.
-- For parent detail-scoped child collections, follow `screen-detail.md`: child
+- For parent detail-scoped child collections, follow `detail.md`: child
   CRUD runs in modal/drawer inside the parent DETAIL screen, passes the current
   parent id, and preserves the parent route plus active tab/section.
 

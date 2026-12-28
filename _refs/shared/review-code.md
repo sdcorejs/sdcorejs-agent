@@ -76,10 +76,13 @@ library, or routing convention without evidence.
 
 ### Naming And Convention Consistency
 
-- When the resolved consistency scope is not `none`, apply
-  `_refs/shared/review-consistency.md` instead of restating naming rules here.
-- Compare against the project's own accepted conventions loaded through
-  `sdcorejs-explore (conventions-read)`, not against generic taste.
+For a bounded single-owner diff, compare changed names and routes with an actual
+local peer and the accepted rules for that surface. Cite the peer or record a
+gap. Open `_refs/shared/review-consistency.md` for unclear or conflicting
+evidence, cross-boundary or governed work, or an explicit consistency or
+domain review where the comparison affects the requested dimension. Use
+`sdcorejs-explore (conventions-read)` for the relevant registry rules there.
+
 - Report a consistency issue as `consistency`; do not relabel it as code style.
 
 ### Maintainability And Cohesion
@@ -157,7 +160,6 @@ probes_skipped:
 
 ## Behavioral consistency baseline
 
-Apply _refs/shared/review-consistency.md to naming/routes and comparable peers.
 Load _refs/shared/review-data-completeness.md for data consumers, limits and
 hardcoded assumptions; load _refs/shared/review-screen-patterns.md for UI flows.
 Follow values through callers and server contracts. Test assertions must prove
@@ -180,7 +182,8 @@ mark code categories not-applicable with the inspected scope as the reason.
 
 Read _refs/shared/review-data-completeness.md for hardcoded assumptions and
 complete-data claims; read _refs/shared/review-screen-patterns.md for comparable
-list/detail/form/action flows. Read naming/route guidance in review-consistency.
+list/detail/form/action flows. For naming and routes, use the
+[peer comparison above](#naming-and-convention-consistency).
 Do not let exhaustive checklist reporting bury actionable findings.
 
 Risk findings add risk: { category, path, semantic_role, trigger, rule_source, confidence,

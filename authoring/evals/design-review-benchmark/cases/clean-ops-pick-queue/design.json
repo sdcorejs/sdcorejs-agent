@@ -1,0 +1,314 @@
+{
+  "schema_version": 1,
+  "kind": "sdcorejs-design",
+  "template": {
+    "id": "op-work-queue",
+    "variant": "table"
+  },
+  "theme": {
+    "id": "enterprise"
+  },
+  "mode": "light",
+  "switch_themes": [],
+  "overrides": {
+    "tokens": {}
+  },
+  "content": {
+    "regions": {
+      "appbar": {
+        "brand": "Brookfield DC",
+        "workspace": "Warehouse operations",
+        "search_scope": "Search SKUs, orders and locations",
+        "alerts": "4",
+        "user": "Nadia Haddad",
+        "role": "Shift supervisor"
+      },
+      "nav": {
+        "title": "Warehouse operations",
+        "items": [
+          {
+            "label": "Pick queue",
+            "icon": "queue",
+            "count": "46",
+            "active": true
+          },
+          {
+            "label": "Dock schedule",
+            "icon": "calendar"
+          },
+          {
+            "label": "Stock",
+            "icon": "box"
+          },
+          {
+            "label": "Alerts",
+            "icon": "bell",
+            "count": "9"
+          },
+          {
+            "label": "Reports",
+            "icon": "reports"
+          }
+        ],
+        "secondary": [
+          {
+            "label": "Settings",
+            "icon": "settings"
+          }
+        ]
+      },
+      "header": {
+        "breadcrumb": [
+          "Warehouse operations",
+          "Pick queue"
+        ],
+        "title": "Pick queue",
+        "context": "Day shift \u00b7 Carrier cutoff 16:00",
+        "actions": [
+          {
+            "label": "Release next wave",
+            "kind": "primary",
+            "restricted": true
+          }
+        ],
+        "updated": "Last synced 13:32, 8 minutes ago.",
+        "read_only_note": "View only. Outbound team leads assign pickers and release waves."
+      },
+      "filters": {
+        "search": {},
+        "filters": [
+          {
+            "label": "All zones",
+            "active": true
+          },
+          {
+            "label": "Zone A ambient"
+          },
+          {
+            "label": "Zone B cold"
+          },
+          {
+            "label": "Zone C bulk"
+          }
+        ]
+      },
+      "summary": {
+        "title": "Shift summary",
+        "items": [
+          {
+            "label": "Open picks",
+            "value": "46"
+          },
+          {
+            "label": "Units to pick",
+            "value": "1,284",
+            "note": "Across 7 waves"
+          },
+          {
+            "label": "Late for cutoff",
+            "value": "3",
+            "note": "Wave 12",
+            "tone": "danger"
+          },
+          {
+            "label": "Pickers on shift",
+            "value": "9",
+            "note": "2 on break"
+          }
+        ]
+      },
+      "queue": {
+        "title": "Open picks",
+        "summary": "Sorted by cutoff",
+        "table": {
+          "caption": "Open pick tasks",
+          "columns": [
+            {
+              "id": "pick",
+              "label": "Pick",
+              "role": "id"
+            },
+            {
+              "id": "status",
+              "label": "Status",
+              "role": "status"
+            },
+            {
+              "id": "cutoff",
+              "label": "Cutoff",
+              "role": "date"
+            },
+            {
+              "id": "picker",
+              "label": "Picker",
+              "role": "person"
+            },
+            {
+              "id": "order",
+              "label": "Order",
+              "role": "id"
+            },
+            {
+              "id": "zone",
+              "label": "Zone"
+            },
+            {
+              "id": "lines",
+              "label": "Lines",
+              "role": "number"
+            },
+            {
+              "id": "units",
+              "label": "Units",
+              "role": "number"
+            }
+          ],
+          "rows": [
+            [
+              "PCK-55120",
+              {
+                "text": "Late risk",
+                "tone": "danger"
+              },
+              "14:30",
+              "Unassigned",
+              "SO-88341",
+              "A ambient",
+              6,
+              48
+            ],
+            [
+              "PCK-55121",
+              {
+                "text": "Picking",
+                "tone": "info"
+              },
+              "14:30",
+              "Lucia Moreno",
+              "SO-88342",
+              "B cold",
+              3,
+              22
+            ],
+            [
+              "PCK-55124",
+              {
+                "text": "Picking",
+                "tone": "info"
+              },
+              "15:00",
+              "Ben Okafor",
+              "SO-88345",
+              "A ambient",
+              12,
+              140
+            ],
+            [
+              "PCK-55125",
+              {
+                "text": "Waiting",
+                "tone": "neutral"
+              },
+              "15:00",
+              "Unassigned",
+              "SO-88346",
+              "C bulk",
+              2,
+              8
+            ],
+            [
+              "PCK-55127",
+              {
+                "text": "Waiting",
+                "tone": "neutral"
+              },
+              "15:30",
+              "Unassigned",
+              "SO-88349",
+              "A ambient",
+              8,
+              64
+            ],
+            [
+              "PCK-55128",
+              {
+                "text": "Short pick",
+                "tone": "warning"
+              },
+              "15:30",
+              "Arjun Patel",
+              "SO-88350",
+              "B cold",
+              5,
+              30
+            ],
+            [
+              "PCK-55130",
+              {
+                "text": "Waiting",
+                "tone": "neutral"
+              },
+              "16:00",
+              "Unassigned",
+              "SO-88352",
+              "C bulk",
+              1,
+              4
+            ]
+          ],
+          "drill": {
+            "column": "pick",
+            "target": "pick"
+          },
+          "row_actions": [
+            {
+              "label": "Set picker"
+            }
+          ],
+          "sortable": {
+            "columns": [
+              "cutoff",
+              "units"
+            ],
+            "active": "cutoff",
+            "direction": "ascending"
+          },
+          "selectable": {
+            "selected": [
+              0,
+              3
+            ],
+            "bulk_actions": [
+              {
+                "label": "Assign picker",
+                "kind": "primary"
+              },
+              {
+                "label": "Move to next wave"
+              }
+            ]
+          }
+        },
+        "pagination": {
+          "page": 1,
+          "pages": 7,
+          "total": 46
+        }
+      }
+    }
+  },
+  "state": {
+    "base": "data",
+    "modifiers": []
+  },
+  "viewport": "desktop",
+  "locale": "en",
+  "labels": {
+    "state_empty_title": "No open picks",
+    "state_empty": "Released waves add their pick tasks here.",
+    "state_empty_action": "Release next wave",
+    "state_no_results": "No picks match this search and the selected zone.",
+    "state_permission_denied": "The pick queue is limited to outbound staff. Ask the warehouse manager for access."
+  },
+  "library_revision": "current"
+}

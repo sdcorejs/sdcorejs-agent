@@ -15,6 +15,10 @@ action. Report the selected finishing scope and continue authorized work.
 
 ## When to present
 
+Close the loop in `_refs/adlc/lifecycle.md`. Check the user-visible result,
+remaining risks and any eligible team correction before final verification.
+Keep missing or stale evidence visible and pass authorized recovery steps forward.
+
 After the last code-generating step, before the tail. For a bounded fix, apply
 targeted tests and concise review without creating spec/plan artifacts. For
 governed work, carry the approved plan and session choices.
@@ -28,10 +32,11 @@ session instructions or turn optional simplify/docs choices into blockers.
 ## Rules
 
 - UNCONDITIONAL. The gate fires for standalone single-skill triggers too, not
-  only the SDLC flow. A one-line "add entity" still gets the gate.
+  only the ADLC flow. A one-line "add entity" still gets the gate.
 - Tests use the risk-appropriate agreed strategy (TDD or post-hoc). Existing
   focused tests may suffice for low-risk changes; skip reasons remain visible.
   Silence does not authorize an optional effect or waive required verification.
+- For material UI, start with the [working renderer and its visible data](ui-implementation-brief.md). Apply [UI self-review to the first runnable change](ui-self-review.md#first-runnable-change), including when independent Review is skipped. After the last edit, request the [current completion check](ui-self-review.md#direct-completion). Repeat any missing observation on its named record and state. Return partial while a required outcome remains failed or unverified.
 - Code documentation is automatic for Angular/NestJS/Next.js source-code
   changes. It is not optional in this gate and does not require approval.
 - Apply existing documentation authority first. For new unresolved scope read
@@ -42,7 +47,7 @@ session instructions or turn optional simplify/docs choices into blockers.
 - The documentation gate captures `user_guide`, `technical_doc`, and whether a
   missing corresponding doc file may be created. `skip` is valid for user-guide
   and technical-doc, but skipping does not skip automatic code-documentation.
-- Behavior-preserving simplification is a visible opt-in choice. Never silently
+- A separate post-test refactor is optional. Behavior-preserving simplification is a visible opt-in choice. Never silently
   choose or run it. `Analyze` is read-only. `Apply` must invoke
   `sdcorejs-simplify` with current test evidence and the bounded changed-source
   scope.
@@ -61,6 +66,10 @@ session instructions or turn optional simplify/docs choices into blockers.
   signals, honors runtime decline/session-disable suppression across workflows,
   and presents at most one offer after primary work. Never scan the full repo
   on every task or interrupt debugging merely to offer housekeeping.
+- At verified task completion, invoke `sdcorejs-cleanup (lifecycle-assess)` through
+  `_refs/cleanup/resource-lifecycle.md` for
+  known resources. Preserve `pending-merge` until the exact result is merged;
+  completion, offers and existing grants never bypass per-resource safety gates.
 - Do not automatically simplify again after `sdcorejs-repair-loop`. A new pass
   requires a separate invocation.
 - If the user chooses "Skip new user/technical docs" at Finish step 2, do not
@@ -136,8 +145,8 @@ propose candidates and the authorized owner performs durable capture.
 11. `_refs/orchestration/tail/auto-task-tracker.md` only when the sequential
    workflow or integration owner is authorized to reconcile the shared durable
    backlog (and unless deferred). Never use it for live progress.
-12. `sdcorejs-explore (memories-read)` when durable knowledge surfaced;
-    persist only with action-specific memory-write authority.
+12. `sdcorejs-explore (memories-write-approved)` for guarded capture under `_refs/shared/explore-memory-actions.md`.
+    Re-run affected checks after changes and carry the exact paths to Git.
 13. `sdcorejs-explore (conventions-sync-write-approved)` only when convention
     candidates or rule updates exist AND the project capture policy or explicit
     workflow authorization permits persistence. It runs after every other
@@ -156,6 +165,8 @@ propose candidates and the authorized owner performs durable capture.
 16. `sdcorejs-ship (verify-before-done mode)` (unless deferred).
 17. `sdcorejs-ship (branch-ready mode)` (unless deferred) - final read-only
     gate over the final diff.
+18. Show any `memory_notice` after results and warnings, before any commit
+    choice, following `_refs/shared/explore-memory-actions.md`.
 
 Every producer passes its `artifact_context` to the next step. Ship merges the
 same-change closure and forwards it to `sdcorejs-git` when the user requests a

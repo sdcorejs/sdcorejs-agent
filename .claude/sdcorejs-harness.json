@@ -2,8 +2,8 @@
   "schema_version": 1,
   "adapter": "claude-code",
   "source_path": "_refs/harness/capability-contract.json",
-  "source_hash": "sha256:d56e9766ccbbc98360fd42eea6df5aa6578fde5dec29656d74f4141f601c2bcd",
-  "content_hash": "sha256:4b5a49d713f079a2197779d49985ff523de3b90f1dc555ee907e434331ac68be",
+  "source_hash": "sha256:7ba920a805054d3455c9d2ddfd2fd65800f24433fa0dc21205f50732fb28aa6a",
+  "content_hash": "sha256:d5afbb861dafc967f97ca1e4138a2566f9e390dc236ba8c6d1c5938e98466f02",
   "generated_path": ".claude/sdcorejs-harness.json",
   "capabilities": {
     "runtime_context_channel": "unknown",
@@ -176,6 +176,11 @@
         "Write",
         "Edit"
       ],
+      "native_by_skill": {
+        "sdcorejs-review": [
+          "Write"
+        ]
+      },
       "capability": "artifact_write",
       "fallback": "Report the intended patch without claiming that files changed."
     },
@@ -279,7 +284,7 @@
       ]
     },
     "sdcorejs-brainstorming": {
-      "source_path": "skills/shared/sdlc/01-brainstorming.md",
+      "source_path": "skills/shared/adlc/01-brainstorming.md",
       "required_actions": [
         "artifact.read",
         "context.pass",
@@ -294,7 +299,7 @@
       ]
     },
     "sdcorejs-spec": {
-      "source_path": "skills/shared/sdlc/02-spec.md",
+      "source_path": "skills/shared/adlc/02-spec.md",
       "required_actions": [
         "artifact.read",
         "artifact.write",
@@ -304,7 +309,7 @@
       ]
     },
     "sdcorejs-plan": {
-      "source_path": "skills/shared/sdlc/03-plan.md",
+      "source_path": "skills/shared/adlc/03-plan.md",
       "required_actions": [
         "artifact.read",
         "artifact.write",
@@ -314,7 +319,7 @@
       ]
     },
     "sdcorejs-execute-plan": {
-      "source_path": "skills/shared/sdlc/04-execute-plan.md",
+      "source_path": "skills/shared/adlc/04-execute-plan.md",
       "required_actions": [
         "artifact.read",
         "artifact.write",
@@ -328,7 +333,7 @@
       ]
     },
     "sdcorejs-architecture": {
-      "source_path": "skills/shared/sdlc/architecture.md",
+      "source_path": "skills/shared/adlc/architecture.md",
       "required_actions": [
         "artifact.read",
         "artifact.write",

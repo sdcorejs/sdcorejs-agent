@@ -1,22 +1,65 @@
 ---
 name: sdcorejs-simplify
 description: >-
-  Behavior-preserving code simplification utility for recently changed or
-  explicitly scoped executable source code. Use to improve clarity,
-  consistency, and maintainability after a green baseline without changing
-  observable behavior, public contracts, strings, prompts, configuration, or
-  protected framework boundaries. Broad refactors return to planning; bugs,
-  findings, tests, documentation, and performance work retain their dedicated
-  owners. Runtime-localized.
+  Use to simplify, refine or clean up changed code in a scoped refactor.
+  Before editing production code, trace callers and tests. Keep and rerun existing
+  tests. Reuse compatible behavior in the narrowest owner.
 required-actions: artifact.read, artifact.write, context.pass, verification.run, progress.create, progress.update, user.choose
 ---
 
 # Simplify
 
-Read `_refs/shared/session-authority.md` before classification or any approval/finish
-transition. Reuse scoped session authority; preserve unresolved risk decisions.
+## Worked example
+
+**Request** — “Reduce duplication in the edited toolbar while preserving every interaction.”
+
+**Expected response** — Compare the repeated color with the established token in all states. Use the matching semantic token and keep the original actions visible. Moving two shortcuts into a menu adds a click and needs separate approval. Rerun the original focus, click and submission checks.
+
+### Related requests
+
+- “Can these two formatters share one helper?” Compare blank values, locale rules and callers. Keep them separate if one formats editable input and the other a stored amount.
+- “Inspect duplication without edits.” List the closest substitute, concrete behavioral differences and a focused verification step. Leave the diff untouched.
+
+### Troubleshooting
+
+If baseline tests already fail, retain their output and isolate the existing defect. If a new failure follows a refactor, undo only the current owned change when safe, rerun the same test and report any unresolved difference.
+
+## Before writing production code
+
+Before the first edit to authorized production source, including a small fix,
+inspect the entry point, implementations, callers and tests. Compare boundary
+inputs, errors and side effects. Reuse compatible behavior and keep distinct
+contracts with their owners. Add cases alongside existing regression assertions
+and inspect the test diff for removals. Run old and new cases through the public
+caller and read the named passes and exit status before reporting success.
+For a requested read-only runtime check, run the relevant callers and report
+their actual outputs. Answer ordinary questions directly.
+
+Compare alternatives using the [before-code guidance](../../../_refs/simplify/before-writing-code.md).
+A standalone skill directory supports ordinary coding. The scoped refactor
+workflow below uses the full pack's shared protocols and verifier.
+
+## Example decision
+
+A route reads one selected tag. An export needs every selected tag in order.
+Run this example as a Node ES module to see what sharing the route's lookup
+would do to the export.
+
+```js
+import assert from 'node:assert/strict';
+
+const query = new URLSearchParams('tag=red&tag=blue');
+assert.equal(query.get('tag'), 'red');
+assert.deepEqual(query.getAll('tag'), ['red', 'blue']);
+```
+
+Both callers can use the platform parser directly. Each keeps the lookup that
+returns the shape it promises.
 
 ## Shared protocols
+
+Read `_refs/shared/session-authority.md` before classification or any approval/finish
+transition. Reuse scoped session authority; preserve unresolved risk decisions.
 
 1. Read `_refs/shared/runtime-protocols.md`, then
    `_refs/shared/tasklist.md`; keep progress runtime-only.
@@ -27,7 +70,7 @@ transition. Reuse scoped session authority; preserve unresolved risk decisions.
 4. Apply `_refs/shared/artifact-lifecycle.md` only when an explicitly requested
    durable report is necessary. Never create a mutable session/checkpoint.
 5. Read `_refs/shared/user-choice-prompt.md` before any user-facing choice or
-   write-mode override.
+   write-mode selection.
 6. Localize runtime prose. Keep identifiers, commands, paths, and reusable
    source English.
 
@@ -67,6 +110,23 @@ Read
 only for the detected target stack or when AI-agent evidence exists. Do not load
 unrelated stack reference packs.
 
+For UI scope, apply `_refs/shared/ui-reuse.md` to the changed controls and
+peers. Inspect `ui_opportunities` even after green tests. Report missed
+composition, duplicated interactions and styling. Keep regrouping or changed
+click semantics advisory. Apply only proven equivalent changes.
+
+For example, replacing a hard-coded accent with a token requires the same
+semantic role and states, even when values match. Moving rare commands
+behind an extra click changes the interaction. Separate this proposal from
+safe styling edits and wait for explicit scope approval. Keep frequent
+commands visible and evaluate destructive actions separately.
+
+In the result, identify any duplicated literal and its matching token by
+role. A hard-coded value is still a literal even if it equals the token
+today. For each proposed interaction change, explicitly state the approval
+needed before implementation. Skip it when applying a behavior-preserving
+patch.
+
 ## Step 1 - Select exactly one action
 
 Emit one `simplify_action`:
@@ -80,7 +140,10 @@ Emit one `simplify_action`:
 | `planning-handoff` | Return broad, semantic, architectural, public-contract, or unverifiable work to spec/plan. |
 
 For an explicit request to simplify recently changed code, default to
-`apply-current-diff`. For requests to identify opportunities, use the matching
+`apply-current-diff` only for verified equivalents. An extra click, a new
+confirmation or a change in keyboard flow must remain a recommendation
+until approved. Report the applicable edits and the deferred proposals
+separately, including when the only safe result is analysis. For requests to identify opportunities, use the matching
 analyze action. The word "simplify", "refactor", "clean", "clarity", or
 "maintainability" alone never authorizes writes.
 
@@ -136,17 +199,26 @@ simplified.
 
 ## Step 4 - Establish baseline verification
 
-Apply actions require current baseline verification:
+Use the [scoped evidence procedure](../../../_refs/simplify/verification.md#capturing-evidence-for-a-scoped-write) to bind each test run to the code it exercised.
+
+### Prerequisites for a scoped refactor
+
+Start with the authorized source scope, its current revision and a runnable
+check for the behavior that scope must preserve.
 
 1. Use the committed package manager and existing scripts; invent nothing.
-2. Run the narrowest focused tests/typecheck/lint/build that covers the scope.
-3. Record exact command, cwd/scope, exit code, and result.
+2. Exercise the selected caller through a focused test or direct probe.
+3. Record the exact command, cwd/scope, exit code and observed assertion result.
 4. Reuse `test_context` evidence only when it covers the same current diff and
    selected hunks and is not stale.
 
-If no runnable behavior oracle exists, downgrade to analyze-only. Write mode
-requires a separate explicit override after warning and must report
-`behavior_verification: limited`; never call it verified behavior preservation.
+### Troubleshooting
+
+If a test run collects zero tests, check the working directory and filter
+against the project's test script. If a compiler or assertion fails, record
+the failing case and exit status. Compare with the same command on the
+baseline to distinguish an existing failure from a regression in the edit.
+If no runnable behavior oracle exists, stay in analyze-only mode and record the missing verification. Resume apply only after establishing a green baseline and a repeatable behavior check.
 
 ## Step 5 - Apply bounded passes
 
@@ -190,7 +262,7 @@ When invoked from the finish gate:
 4. pass `simplify_context` to review and the remaining tail;
 5. never auto-run a second simplification after repair-loop.
 
-## Hard boundaries
+## Limitations and hard boundaries
 
 - Never change observable behavior to make code shorter.
 - Never change tests, fixtures, snapshots, prompts, docs, config, contracts, or

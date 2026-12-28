@@ -14,6 +14,8 @@ Use this reference after `sdcorejs-explore` selects an action that emits
 
 ## Explore Context
 
+Keep proposed facts, ownership evidence and read-back receipts runtime-only. Use `explore-memory-actions.md` for completion capture.
+
 Every `sdcorejs-explore` action builds this runtime context for its exact
 consumer. Do not render the full block in every user response. Project only
 the requested map/trace/summary outcome, evidence limits, blockers, and next

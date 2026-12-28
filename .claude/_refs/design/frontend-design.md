@@ -38,8 +38,9 @@ Before designing, identify:
 - Source clues: product wording, domain artifacts, existing app conventions,
   target industry, and any known stakeholder preference.
 
-If the brief leaves any of these vague, infer a conservative candidate and mark
-it `inferred - needs confirmation` in the design spec or decision log.
+Mark conservative inferences `inferred - needs confirmation`. Keep exploratory
+observations in the conversation. In a durable handoff, record them in the spec
+or decision log.
 
 Use the subject's real materials, terms, objects, and workflow pressure to shape
 the design. Do not decorate with arbitrary numbers, badges, gradients, or
@@ -153,6 +154,13 @@ If any check fails, revise the design plan and record:
 Do not move to implementation planning until the design direction is coherent
 enough to guide frontend code.
 
+When a browser is available, render each screen, run the craft probe, score it
+with the [visual craft rubric](../shared/review-visual-craft.md) against the
+[craft rules](uiux/craft.md) and fix the weakest dimension. Stop at 14/16; if 2
+rounds do not reach it, record an accepted deviation (dimension, reason,
+accepted by). Only the user or design owner accepts it, never the agent itself.
+Without a browser, record the limitation.
+
 ## Layout Guidance
 
 Structure is information:
@@ -177,6 +185,8 @@ For admin/portal screens:
   the action must be explicit.
 - Show dense but readable data. Do not hide core work behind oversized hero
   sections or marketing copy.
+- Check type, spacing, color, actions and states with
+  [Visual craft](uiux/craft.md) against the project's own scale.
 
 ## Motion And Interaction
 
@@ -188,7 +198,15 @@ Motion should serve the subject:
 - Avoid scattered animation that makes the design feel generated rather than
   intentional.
 - Describe hover, focus, keyboard, loading, disabled, and optimistic/success
-  feedback states in the handoff.
+  feedback states in the handoff. For a control written for this change, use [interaction states](uiux/states.md#ux-state-interaction---complete-the-states-of-a-new-control).
+
+### New Component States
+
+Include this table in the spec only for a control written for the change.
+
+| Component | State | Appearance | Source |
+|---|---|---|---|
+| <new control> | <applicable state> | <indicator and token> | shown in <source> or candidate derived from <project control/token> |
 
 ## Copy Guidance
 
@@ -229,6 +247,21 @@ Every design handoff should tell frontend executors:
   details are authoritative.
 - Which decisions are confirmed, inferred, or still open.
 
+In the resolved decisions document, record the plan, token/style sources,
+justified deviations and critique. Summarize those decisions in the spec with
+the source path and verified story/AC anchors, screen routes, layout, labels,
+keyboard order, errors, states, responsive behavior and open questions.
+
+Map the entry, relevant create/edit/detail and UAT states to real stories and
+criteria. Cover empty, loading, error and permission states where applicable.
+Build stable HTML or SVG frames per important screen/state with realistic
+labels, actions and `data-story`, `data-ac` or equivalent source links. For
+SDCoreJS Angular, verify expected Core UI controls against the installed
+version. Keep an unsupported API mapping `candidate`. For mobile surfaces,
+record platform, navigation, safe area, touch, keyboard, zoom, reduced motion,
+network/interruption/resume states and dependency-free fallbacks in the same
+plan. Name which viewports are in the agreed scope.
+
 Include both maps below in `.sdcorejs/design/specs/<feature>.md`:
 
 ```markdown
@@ -251,6 +284,17 @@ Do not promote every region into shared UI, and do not split trivial markup into
 components. When codebase evidence exists, name the exact reuse candidate/path.
 When it does not, use `candidate` or `unknown`; do not invent a folder, provider,
 service, declaration, route registration, or public export.
+
+When the screen comes from the design library, also emit its editable handoff
+package with `buildHandoffPackage` (see
+[visual-library/README.md](visual-library/README.md#design-templates-themes-and-handoff)):
+`preview.html` beside the other wireframes, plus `design.json`, DTCG
+`tokens.json`, `tokens.css`, `component-map.json` and `states.json` in
+`.sdcorejs/design/packages/<feature>/<screen>/`. The component map lists
+candidates until the installed library confirms them. Pass `packageRefs` as
+`package_refs` to the handoff validator and `buildDesignArtifactContext`,
+alongside the matching editable HTML path. Recheck the actual file hashes
+before implementation.
 
 PNG previews are optional evidence. Editable specs and wireframes remain the
 source of truth.

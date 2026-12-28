@@ -1,7 +1,3 @@
-> **Reference for the `sdcorejs-nextjs` orchestrator.** Loaded on demand when the
-> confirmed plan routes a step here. Not a standalone skill — the orchestrator reads this file via
-> its dispatch table. Sibling reference packs live in the same dir; track-level refs under `_refs/nextjs/build-website/`.
-
 # Build Website — Init Site
 
 ## Contents
@@ -37,44 +33,34 @@ Do NOT invoke if:
 
 ## Workflow
 
-### 1. Run `create-next-app`
-```bash
-npx create-next-app@latest <site-slug> \
-  --typescript \
-  --tailwind \
-  --app \
-  --src-dir \
-  --import-alias "@/*" \
-  --no-eslint
-```
+### 1. Initialize the site
 
-Notes:
-- `--app` → App Router (required)
-- `--src-dir` → `src/` layout (cleaner separation from config files)
-- `--no-eslint` → we install our own (next/core-web-vitals + custom rules) below
-- `--turbopack` is on by default in Next 16; keep it
-
-### 2. Install the baseline and approved feature dependencies
+Use the [shared selection policy](../../../shared/greenfield.md). Run the
+[site renderer](init-site.mjs) in a new directory. Pass constraints via `--pins`.
 
 ```bash
+node _refs/nextjs/build-website/write-code/init-site.mjs --output <site-slug>
 cd <site-slug>
-npm install lucide-react clsx tailwind-merge
-npm install @sdcorejs/utils
-npm install -D @types/node prettier prettier-plugin-tailwindcss eslint eslint-config-next
+npm ci
+npm run build
+npm run lint
 ```
 
-Then add dependencies only for approved features:
+It renders TypeScript, Tailwind, App Router under `src/app`, the `@/*` alias
+and the Next ESLint plugin with Core Web Vitals. Preserve existing routers.
 
-```bash
-# i18n
-npm install next-intl
-# dynamic OG images
-npm install @vercel/og
-# contact using Resend
-npm install resend zod
-```
+After initialization, pass the selected manifest and app to Explore under
+[project decisions](../../../shared/project-blueprint.md). Generate approved
+route entries with the renderer only within the authorized path. Recheck each
+decision through read-only Review after writing.
 
-Why each optional dependency:
+### 2. Install approved feature dependencies
+
+Select approved extensions against the locked stack using the shared stable,
+engine and peer policy. Require exact versions in the manifest, regenerate the
+lock with strict peers and check the diff before a clean install.
+
+Feature catalog
 | Dep | Purpose |
 |---|---|
 | `next-intl` | i18n; `i18n.md` setup |
@@ -86,8 +72,7 @@ Why each optional dependency:
 | `@sdcorejs/utils` | Shared pure helpers, models, constants; see `_refs/shared/sdcorejs-utils.md` |
 | `prettier-plugin-tailwindcss` | Auto-sorts Tailwind classes in formatter |
 
-If user picked Cloudflare hosting during brainstorming → also: `npm install -D @cloudflare/next-on-pages`.
-If user picked GA4 → also: `npm install @next/third-parties`.
+Check deployment adapter support for the selected Next major before adding Cloudflare tooling or GA4 integrations.
 If user picked Plausible → no extra dep (use plain script tag).
 
 ### 3. Folder structure — materialize only approved branches
@@ -192,12 +177,11 @@ const config: NextConfig = {
 export default config;
 ```
 
-Use `renderNextConfig(profile)` from `_refs/nextjs/generator/next-config.mjs`
+Use `renderNextConfig(profile, approvedFeatures)` from `_refs/nextjs/generator/next-config.mjs`
 as the maintained config producer. Golden projects consume this same function;
-the regression checks the literal basic block above against its output. For an
-approved `i18n` profile only, select `renderNextConfig('i18n')`, install the
+the regression checks the literal basic block above against its output. Pass the resolved approved features so caching emits `cacheComponents: true` independently of i18n. For approved i18n, install the
 matching `next-intl` version and create `src/i18n/request.ts` from the i18n
-reference. Basic/contact must not import that plugin or create i18n files. Add
+reference. Single-language profiles omit that plugin and its files. Add
 image/cache configuration only for a verified, required feature and installed
 Next.js version; do not copy experimental flags from another version.
 
@@ -259,11 +243,12 @@ const font = Be_Vietnam_Pro({
 
 export default async function LocaleLayout({
   children,
-  params: { locale },
+  params,
 }: {
   children: React.ReactNode;
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
+  const { locale } = await params;
   const messages = await getMessages();
   return (
     <html lang={locale} className={font.variable}>
@@ -282,7 +267,7 @@ export default async function LocaleLayout({
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint src",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write \"src/**/*.{ts,tsx,json,md}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,json,md}\""
@@ -304,7 +289,7 @@ module.exports = {
 ### 5. Smoke test before handing off
 
 ```bash
-npm install                # install everything (already done above)
+npm ci                     # reproduce the reviewed lock
 npm run typecheck          # expect 0 errors
 npm run dev                # expect dev server on :3000
 ```
@@ -329,9 +314,8 @@ leave summary missing and let later work use targeted reads.
 ## Rules
 
 ### MUST DO
-- Use `--app` flag (App Router only — never Pages Router)
-- Use `--src-dir` for clean layout
-- Pin Next.js to `latest` at install time but record the version in the auto-docs entry
+- Keep the generated App Router tree under src/app
+- Record the exact selected Next.js version and lock in the auto-docs entry
 - Create the baseline folders and only optional branches authorized by
   `approved_features`
 - Write `.env.example` committed; `.env.local` gitignored

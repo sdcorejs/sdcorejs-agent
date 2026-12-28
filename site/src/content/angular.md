@@ -21,8 +21,13 @@ Design mô tả layout, states, copy, responsive rules và component/data map. E
 | admin-screens | Account/role/permission surfaces khi scope có phép |
 | init-module | Module boundary và route registration |
 | init-entity | CRUD contracts, data access, list/detail và focused tests |
-| screen-list | Filters, table, paging, selection và bulk actions đã yêu cầu |
-| screen-detail | Create/update/detail, validation và state coverage |
+| `list.md` | Truy vấn danh sách, bộ lọc, phân trang và thao tác theo quyền |
+| `detail.md` | Hiển thị bản ghi guard đã tải ở chế độ chỉ đọc |
+| `create.md` | Khởi tạo dữ liệu, kiểm tra hợp lệ và gửi yêu cầu tạo |
+| `update.md` | Sửa bản nháp, giữ trường bất biến và gửi yêu cầu cập nhật |
+| `routes.md` | Kiểm tra quyền, tải bản ghi trong guard trước khi mở detail/update và chuyển hướng theo lỗi |
+| `model.md` | Khai báo dữ liệu danh sách, DTO chi tiết và kiểu request |
+| `service.md` | Gọi API, ánh xạ dữ liệu và chuyển tiếp trạng thái lỗi |
 | actions | Workflow/export/custom side effects trong approved contract |
 
 Không mặc định ép mọi scope phải có admin/auth/export. Một route có nhiều trách nhiệm cần feature-local boundaries hợp lý; extraction không nhất thiết thành shared/public component.
@@ -48,4 +53,4 @@ Không suy profile từ vai trò PO/BA, “quick screen” hoặc vì thiếu ba
 
 Focused tests, UI behavior/accessibility checks, review/repair, documentation và traceability chạy theo scope. Ghi checks chưa chạy. Verify/convergence rồi branch-ready là gate cuối read-only; Git actions cần authorization.
 
-Nguồn: [Angular skill](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/skills/tracks/angular/sdcorejs-angular.md), [Core UI docs fetcher](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/_refs/angular/core-docs-fetch.mjs), [UI/UX reference index](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/_refs/design/uiux/index.md).
+Nguồn: [Angular skill](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/skills/tracks/angular/sdcorejs-angular.md), [Core UI docs fetcher](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/_refs/angular/core-docs-fetch.mjs), [UI/UX reference index](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/_refs/design/uiux/index.md).

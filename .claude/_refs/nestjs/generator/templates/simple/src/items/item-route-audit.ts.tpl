@@ -5,7 +5,7 @@ import { PERMISSION, PolicyGuard, PROTECTED_ROUTE } from '../auth/policy';
 import { ItemController } from './item.controller';
 
 export interface RouteAuditRecord {
-  method: 'GET' | 'POST' | 'PUT';
+  method: keyof typeof RequestMethod;
   path: string;
   protected: boolean;
   permission: string;
@@ -22,11 +22,7 @@ export const ITEM_ROUTES: readonly RouteAuditRecord[] = [
 {{/MUTATIONS}}
 ];
 
-const methodNames: Record<number, RouteAuditRecord['method'] | undefined> = {
-  [RequestMethod.GET]: 'GET',
-  [RequestMethod.POST]: 'POST',
-  [RequestMethod.PUT]: 'PUT',
-};
+const readOnlyMethods = new Set<RouteAuditRecord['method']>(['GET', 'HEAD', 'OPTIONS']);
 
 export function auditItemControllerRoutes(): RouteAuditRecord[] {
   const prototype = ItemController.prototype as unknown as Record<string, unknown>;
@@ -34,10 +30,13 @@ export function auditItemControllerRoutes(): RouteAuditRecord[] {
     if (name === 'constructor') return [];
     const handler = prototype[name];
     if (typeof handler !== 'function') return [];
-    const requestMethod = Reflect.getMetadata(METHOD_METADATA, handler) as number | undefined;
-    const method = requestMethod === undefined ? undefined : methodNames[requestMethod];
-    if (!method) return [];
     const routePath = Reflect.getMetadata(PATH_METADATA, handler) as string | undefined;
+    if (routePath === undefined && !Reflect.hasMetadata(METHOD_METADATA, handler)) return [];
+    const requestMethod: unknown = Reflect.getMetadata(METHOD_METADATA, handler);
+    const method = typeof requestMethod === 'number'
+      ? RequestMethod[requestMethod] as keyof typeof RequestMethod | undefined
+      : undefined;
+    if (method === undefined) throw new Error(`Unknown request method on ItemController.${name}: ${String(requestMethod)}`);
     const suffix = !routePath || routePath === '/' ? '' : `/${routePath.replace(/^\/+|\/+$/gu, '')}`;
     const guards = (Reflect.getMetadata(GUARDS_METADATA, handler) ?? []) as unknown[];
     const args = (Reflect.getMetadata(ROUTE_ARGS_METADATA, ItemController, name) ?? {}) as Record<string, { pipes?: unknown[] }>;
@@ -49,7 +48,7 @@ export function auditItemControllerRoutes(): RouteAuditRecord[] {
       permission: Reflect.getMetadata(PERMISSION, handler) ?? '',
       validators: Object.values(args).flatMap((argument) => argument.pipes ?? [])
         .map((pipe) => (pipe as { constructor?: { name?: string } }).constructor?.name ?? 'unknown'),
-      mutation: method !== 'GET',
+      mutation: !readOnlyMethods.has(method),
     }];
   });
 }

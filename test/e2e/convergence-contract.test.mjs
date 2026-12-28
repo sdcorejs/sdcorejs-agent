@@ -15,6 +15,9 @@ import {
   evaluateConvergenceHandoff,
   validateConvergenceInput,
 } from '../../_refs/shared/convergence-contract.mjs';
+import { bindUiCapture, editorSelfReview } from './fixtures/ui-self-review-inputs.mjs';
+import { evaluateImplementationCompletion } from '../../_refs/harness/communication-economy.mjs';
+import { evaluateUiHandoffEvidence } from '../../_refs/shared/validation-map.mjs';
 
 const REVISION_A = 'a'.repeat(40);
 const REVISION_B = 'b'.repeat(40);
@@ -127,6 +130,16 @@ function featureFixture() {
         module_revision_map: { orders: REVISION_B },
       },
     ],
+    behavior_check: {
+      ready: true,
+      evidence_result: 'PASS',
+      behavior_coverage: true,
+      revision: REVISION_A,
+      associated_HEAD_or_diff: REVISION_A,
+      case_ids: ['case-create-order'],
+      input_hash: `sha256:v1:${'e'.repeat(64)}`,
+      blockers: [],
+    },
     architecture: {
       required: true,
       snapshot_status: 'verified',
@@ -351,6 +364,12 @@ function clone(value) {
   return structuredClone(value);
 }
 
+// A behavior check describes the checkout state that the source names.
+function bindBehaviorCheck(input) {
+  input.behavior_check.associated_HEAD_or_diff = input.source.associated_HEAD_or_diff ?? input.source.revision;
+  return input;
+}
+
 test('convergence contract exposes a stable v1 vocabulary with exactly twenty drift guards', () => {
   assert.equal(CONVERGENCE_SCHEMA_VERSION, 1);
   assert.deepEqual(CONVERGENCE_MODES, [
@@ -401,6 +420,71 @@ test('a current full feature chain converges with a compact deterministic result
     'summary',
   ]);
   assert.equal('input' in first, false);
+});
+
+test('a feature cannot converge without a current ADLC behavior check for every mapped case', () => {
+  const codesOf = input => evaluateConvergence(input).blocker_codes;
+  const otherState = `sha256:v1:${'d'.repeat(64)}`;
+  for (const change of [
+    input => { delete input.behavior_check; },
+    input => { input.behavior_check = null; },
+    input => { input.behavior_check.ready = false; },
+    input => { input.behavior_check.revision = REVISION_B; },
+    input => { input.behavior_check.case_ids = []; },
+    input => { input.behavior_check.input_hash = 'unhashed'; },
+    input => { input.source.dirty = true; },
+    input => { input.source.associated_HEAD_or_diff = null; },
+    input => { input.behavior_check.evidence_result = 'FAIL'; },
+    input => { input.behavior_check.case_ids.push('case-unapproved'); },
+    input => { input.behavior_check.case_ids.push('case-create-order'); },
+    input => { input.source.associated_HEAD_or_diff = input.behavior_check.associated_HEAD_or_diff = 'stale'; },
+    input => { Object.assign(input.behavior_check, { ready: false, evidence_result: 'DEFERRED', blockers: ['DEFERRED_EVIDENCE_OUTSTANDING'] }); },
+    input => { Object.assign(input.behavior_check, { ready: false, evidence_result: 'FAIL', blockers: ['MANUAL_ACKNOWLEDGEMENT_REQUIRED'] }); },
+    // A check of an older uncommitted state of the same commit.
+    input => { input.behavior_check.associated_HEAD_or_diff = otherState; },
+    input => { input.source.associated_HEAD_or_diff = otherState; },
+    input => { input.behavior_check.behavior_coverage = false; },
+    input => { input.behavior_check.blockers = ['CHECKOUT_MISMATCH']; },
+    input => { Object.assign(input.behavior_check, { ready: false, blockers: ['CHECKOUT_MISMATCH'] }); },
+  ]) {
+    const input = featureFixture();
+    change(input);
+    const result = evaluateConvergence(input);
+    assert.equal(result.status, 'BLOCKED', change.toString());
+    assert.ok(codesOf(input).includes(CONVERGENCE_BLOCKER_CODES.BEHAVIOR_CHECK_REQUIRED), change.toString());
+  }
+  // A check made for the exact dirty state the source names stays bound.
+  const dirty = featureFixture();
+  dirty.source.associated_HEAD_or_diff = otherState;
+  dirty.behavior_check.associated_HEAD_or_diff = otherState;
+  assert.equal(codesOf(dirty).includes(CONVERGENCE_BLOCKER_CODES.BEHAVIOR_CHECK_REQUIRED), false);
+  const bugfix = modeFixture('bugfix');
+  delete bugfix.behavior_check;
+  assert.equal(codesOf(bugfix).includes(CONVERGENCE_BLOCKER_CODES.BEHAVIOR_CHECK_REQUIRED), false);
+});
+
+test('deferred and manual rows need no automated behavior check and keep a partial deferral DEFERRED', () => {
+  const pending = (row, automation, status) => Object.assign(row, { automation, status,
+    rationale: 'The payment sandbox is unavailable.', owner: 'release-owner', acknowledgement_required: true });
+  // The real check reports the deferred row as outstanding but covers every automated case.
+  const partial = featureFixture();
+  partial.validation_map.push(pending({ ...partial.validation_map[0], case_ids: ['case-later'] }, 'deferred', 'deferred'));
+  partial.evidence[0].case_ids.push('case-later');
+  Object.assign(partial.behavior_check, { ready: false, evidence_result: 'DEFERRED', blockers: ['DEFERRED_EVIDENCE_OUTSTANDING'] });
+  assert.equal(evaluateConvergence(partial).status, 'DEFERRED');
+  assert.deepEqual(evaluateConvergence(partial).blocker_codes, [CONVERGENCE_BLOCKER_CODES.MANUAL_OR_DEFERRED_EVIDENCE]);
+  // The same check still blocks when an automated case lost coverage.
+  partial.behavior_check.behavior_coverage = false;
+  assert.equal(evaluateConvergence(partial).status, 'BLOCKED');
+  // Fully deferred or manual validation needs no check at all.
+  for (const [automation, status] of [['deferred', 'deferred'], ['manual', 'covered']]) {
+    const input = featureFixture();
+    pending(input.validation_map[0], automation, status);
+    delete input.behavior_check;
+    const result = evaluateConvergence(input);
+    assert.equal(result.status, 'DEFERRED', automation);
+    assert.deepEqual(result.blocker_codes, [CONVERGENCE_BLOCKER_CODES.MANUAL_OR_DEFERRED_EVIDENCE], automation);
+  }
 });
 
 test('semantically equivalent revision-map order produces byte-identical results', () => {
@@ -951,6 +1035,260 @@ test('receipt creation atomically evaluates canonical input and rejects syntheti
   );
 });
 
+test('UI self-review at convergence covers actual changed screens and approved targets on legacy and new maps', () => {
+  const input = JSON.parse(JSON.stringify(featureFixture()).replaceAll('src/orders.mjs', 'src/pages/Editor.tsx'));
+  const { target, current, review } = editorSelfReview({ associated_HEAD_or_diff: input.source.fingerprint });
+  assert.equal(input.evidence[0].result, 'PASSED');
+  assert.equal(evaluateConvergence(input).status, 'BLOCKED', 'the visible change requires an impact assessment');
+  const added = clone(input);
+  added.changes[0].status = 'added';
+  added.source.ui_self_review = { impact: 'minor', reason: 'Claimed copy-only', targets: [] };
+  assert.equal(evaluateConvergence(added).status, 'BLOCKED', 'a newly added route requires rendered proof');
+  Object.assign(input.source, current);
+  bindBehaviorCheck(input);
+  assert.equal(evaluateConvergence(input).status, 'BLOCKED', 'passing behavior does not prove the affected screen');
+  const clipped = editorSelfReview(current, '/editor', false);
+  input.test_evidence = { ui_self_review: [clipped.review] };
+  input.source.ui_captures = clipped.current.ui_captures;
+  assert.equal(evaluateConvergence(input).status, 'BLOCKED', 'the two visible labels are indistinguishable');
+  input.source.ui_captures = current.ui_captures;
+  input.test_evidence.ui_self_review = [review];
+  assert.equal(evaluateConvergence(input).status, 'CONVERGED');
+
+  input.validation_map[0].ui_self_review = [{ ...target, id: 'preview', route: '/preview' }];
+  assert.equal(evaluateConvergence(input).status, 'BLOCKED', 'a current supplemental target cannot erase an approved screen');
+  input.source.ui_self_review.targets.push(structuredClone(input.validation_map[0].ui_self_review[0]));
+  const previewFixture = editorSelfReview(current, '/preview');
+  const preview = { ...previewFixture.review, target_id: 'preview', evidence_ref: 'artifact://preview/controls' };
+  input.test_evidence.ui_self_review.push(preview);
+  input.source.ui_captures.push({ ...previewFixture.current.ui_captures[0], target_id: 'preview', evidence_ref: preview.evidence_ref });
+  assert.equal(evaluateConvergence(input).status, 'CONVERGED');
+  for (const field of ['config_fingerprint', 'environment_fingerprint', 'associated_HEAD_or_diff']) {
+    const stale = clone(input);
+    stale.source[field] = field === 'associated_HEAD_or_diff' ? input.source.revision : `sha256:v1:${'f'.repeat(64)}`;
+    assert.equal(evaluateConvergence(stale).status, 'BLOCKED', field);
+  }
+  const foreign = clone(input);
+  foreign.source.associated_HEAD_or_diff = REVISION_B;
+  for (const record of foreign.test_evidence.ui_self_review) record.associated_HEAD_or_diff = REVISION_B;
+  for (const capture of foreign.source.ui_captures) capture.associated_HEAD_or_diff = REVISION_B;
+  assert.equal(evaluateConvergence(foreign).status, 'BLOCKED', 'matching records from another source cannot seal this change');
+  assert.equal(evaluateConvergence(featureFixture()).status, 'CONVERGED', 'legacy backend contract');
+  assert.equal(evaluateConvergence(modeFixture('docs-only')).status, 'CONVERGED', 'docs-only contract');
+});
+
+for (const kind of ['ui_self_review', 'ui_handoff']) {
+  test(`a current repeat that fails ${kind} blocks direct completion and a convergence receipt`, () => {
+    const input = featureFixture();
+    const { target, current, review } = editorSelfReview({ associated_HEAD_or_diff: input.source.fingerprint });
+    const placement = { id: 'placement', observed: 'inline' };
+    target.checkpoints.push({ id: placement.id, expected: placement.observed });
+    current.ui_self_review.targets = [target];
+    review.observations.push(placement);
+    current.ui_captures = [bindUiCapture(current.ui_captures[0], review.observations)];
+    review.evidence_hash = current.ui_captures[0].evidence_hash;
+    Object.assign(input.source, current, { changed_paths: input.changes });
+    bindBehaviorCheck(input);
+    if (kind === 'ui_handoff') {
+      const source_ref = 'design/editor.json';
+      const source_hash = `sha256:v1:${'7'.repeat(64)}`;
+      input.source.ui_handoff_sources = { [source_ref]: source_hash };
+      input.source.ui_self_review = { impact: 'minor', reason: 'Compare the agreed action labels.', targets: [] };
+      input.validation_map[0].ui_handoff = { source_ref, source_hash, targets: [target] };
+      input.test_evidence = { ui_handoff: [{ ...review, source_hash }] };
+    } else {
+      input.validation_map[0].ui_self_review = [target];
+      input.test_evidence = { ui_self_review: [review] };
+    }
+    const direct = () => evaluateImplementationCompletion({ requestedStatus: 'complete', current: input.source,
+      validation_map: input.validation_map, test_evidence: input.test_evidence });
+    const [repeat] = editorSelfReview(current, '/editor', false, 'artifact://editor/reopened').current.ui_captures;
+    input.source.ui_captures = [];
+    assert.equal(direct().ui_status, 'UNVERIFIED');
+    assert.equal(evaluateConvergence(input).status, 'BLOCKED', 'an explicit empty inventory supplies no proof');
+    const unrelated = { id: 'focus', observed: false };
+    for (const capture of [{ ...repeat, associated_HEAD_or_diff: REVISION_B }, { ...repeat, fixture_id: 'another-fixture' },
+      bindUiCapture(repeat, [unrelated])]) {
+      input.source.ui_captures = [...current.ui_captures, capture];
+      assert.equal(direct().status, 'complete');
+      assert.equal(evaluateConvergence(input).status, 'CONVERGED');
+    }
+    const mismatch = kind === 'ui_handoff' ? 'UI_HANDOFF_CHECKPOINT_MISMATCH' : 'UI_REVIEW_CHECKPOINT_MISMATCH';
+    const full = bindUiCapture(repeat, [...repeat.observations, placement]);
+    const extra = bindUiCapture(repeat, [...full.observations, unrelated]);
+    for (const captures of [[...current.ui_captures, full], [full, ...current.ui_captures], [repeat],
+      [...current.ui_captures, repeat], [...current.ui_captures, extra]]) {
+      input.source.ui_captures = captures;
+      assert.equal(direct().ui_status, 'FAIL');
+      if (kind === 'ui_handoff') assert.equal(evaluateUiHandoffEvidence({ handoff: input.validation_map[0].ui_handoff,
+        comparisons: input.test_evidence.ui_handoff, current: input.source }).ready, false);
+      const result = evaluateConvergence(input);
+      assert.ok(result.blocker_codes.includes(mismatch), JSON.stringify(result.blocker_codes));
+      assert.equal(result.status, 'BLOCKED');
+      assert.throws(() => createConvergenceReceiptArtifact(input), /CONVERGED/u);
+    }
+  });
+}
+
+test('current UI evidence and pinned handoffs must be accounted for before sealing a change', () => {
+  const base = featureFixture();
+  const { current, review } = editorSelfReview({ associated_HEAD_or_diff: base.source.fingerprint }, '/editor', false);
+  Object.assign(base.source, current, { ui_captures: [], ui_self_review: { impact: 'minor', reason: 'Local copy change.', targets: [] } });
+  bindBehaviorCheck(base);
+  assert.equal(evaluateConvergence(base).status, 'CONVERGED');
+  const [capture] = current.ui_captures;
+  const stale = structuredClone(base);
+  stale.source.ui_captures.push({ ...capture, associated_HEAD_or_diff: REVISION_B });
+  assert.equal(evaluateConvergence(stale).status, 'CONVERGED');
+  for (const [source, evidence, missing] of [
+    [{ ui_captures: [capture] }, {}, 'UI_REVIEW_SCOPE_REQUIRED'],
+    [{}, { ui_self_review: [review] }, 'UI_REVIEW_SCOPE_REQUIRED'],
+    [{ ui_handoff_sources: { 'design/editor.json': SOURCE_FINGERPRINT } }, {}, 'UI_HANDOFF_DECLARATION_REQUIRED'],
+    [{}, { ui_handoff: [{ ...review, source_hash: SOURCE_FINGERPRINT }] }, 'UI_HANDOFF_DECLARATION_REQUIRED'],
+  ]) {
+    const input = structuredClone(base);
+    Object.assign(input.source, source);
+    input.test_evidence = evidence;
+    assert.ok(evaluateConvergence(input).blocker_codes.includes(missing), missing);
+    assert.throws(() => createConvergenceReceiptArtifact(input), /CONVERGED/u);
+  }
+});
+
+test('branch readiness reopens a previously nonvisual receipt for a new current browser capture', () => {
+  const input = featureFixture();
+  input.source.associated_HEAD_or_diff = input.source.fingerprint;
+  bindBehaviorCheck(input);
+  const result = evaluateConvergence(input);
+  const receipt = createConvergenceReceiptArtifact(input);
+  const { ui_self_review, ui_captures, ...freshness } = editorSelfReview({ associated_HEAD_or_diff: input.source.fingerprint }).current;
+  const live = { ...input.source, ...freshness, change_ref: input.change_ref, mode: input.mode, owner_thread_id: input.thread.owner_thread_id };
+  const check = captures => evaluateConvergenceHandoff({ result, receipt, current: { ...live, ui_captures: captures } });
+  assert.equal(check([]).valid, true);
+  assert.equal(check([{ ...ui_captures[0], associated_HEAD_or_diff: REVISION_B }]).valid, true);
+  assert.equal(check(ui_captures).valid, false);
+  assert.equal(check([{ ...ui_captures[0], redactions_applied: false }]).valid, false);
+});
+
+test('UI self-review receipts cannot persist an unredacted historical observation alongside current proof', () => {
+  const input = featureFixture();
+  const { current, review } = editorSelfReview({ associated_HEAD_or_diff: input.source.fingerprint });
+  Object.assign(input.source, current);
+  input.test_evidence = { ui_self_review: [review, {
+    ...review, associated_HEAD_or_diff: REVISION_B, redactions_applied: false, critique: 'Private historical diagnostic',
+  }] };
+  const result = evaluateConvergence(input);
+  assert.equal(result.status, 'BLOCKED');
+  assert.doesNotMatch(JSON.stringify(result), /Private historical diagnostic/u);
+  assert.throws(() => createConvergenceReceiptArtifact(input), /CONVERGED/u);
+});
+
+test('UI self-review receipts preserve only redacted capture fields, including historical captures', () => {
+  const input = featureFixture();
+  const { current, review } = editorSelfReview({ associated_HEAD_or_diff: input.source.fingerprint });
+  Object.assign(input.source, current);
+  bindBehaviorCheck(input);
+  input.test_evidence = { ui_self_review: [review] };
+  const marker = 'example-private-customer-note';
+  const safe = input.source.ui_captures[0];
+  safe.raw_diagnostic = marker;
+  safe.observations[0].raw_text = marker;
+  const receipt = createConvergenceReceiptArtifact(input);
+  assert.ok(!receipt.body.includes(marker));
+  const persisted = JSON.parse(receipt.body).input.source.ui_captures[0];
+  assert.deepEqual(persisted.observations, [{ id: 'labels', observed: true }]);
+  for (const flag of [false, undefined]) {
+    input.source.ui_captures = [safe, { ...safe, associated_HEAD_or_diff: REVISION_B, redactions_applied: flag,
+      observations: [{ id: 'labels', observed: marker }] }];
+    const result = evaluateConvergence(input);
+    assert.equal(result.status, 'BLOCKED');
+    assert.ok(!JSON.stringify(result).includes(marker));
+    assert.throws(() => createConvergenceReceiptArtifact(input), /CONVERGED/u);
+  }
+});
+
+test('UI self-review accepts bare HEAD only for independently clean source and rejects reuse across two dirty diffs', () => {
+  const input = featureFixture();
+  const { current, review } = editorSelfReview({ associated_HEAD_or_diff: input.source.revision });
+  Object.assign(input.source, current);
+  input.test_evidence = { ui_self_review: [review] };
+  assert.equal(evaluateConvergence(input).status, 'BLOCKED', 'unknown cleanliness needs the exact diff');
+  input.source.dirty = false;
+  assert.equal(evaluateConvergence(input).status, 'CONVERGED', 'clean revision is sufficient');
+  input.source.dirty = true;
+  assert.equal(evaluateConvergence(input).status, 'BLOCKED');
+  const rendered = editorSelfReview({ associated_HEAD_or_diff: input.source.fingerprint });
+  Object.assign(input.source, rendered.current);
+  bindBehaviorCheck(input);
+  input.test_evidence.ui_self_review = [rendered.review];
+  assert.equal(evaluateConvergence(input).status, 'CONVERGED');
+  input.source.fingerprint = `sha256:v1:${'f'.repeat(64)}`;
+  input.evidence[0].source_fingerprint = input.source.fingerprint;
+  assert.equal(evaluateConvergence(input).status, 'BLOCKED', 'same HEAD with a different diff requires a new observation');
+});
+
+test('UI self-review branch-ready rechecks the live scope, code, config, environment and stack after sealing', () => {
+  const input = featureFixture();
+  const { current: ui, review } = editorSelfReview({ associated_HEAD_or_diff: input.source.revision });
+  Object.assign(input.source, ui, { stack_profile: 'nextjs', dirty: false });
+  input.test_evidence = { ui_self_review: [review] };
+  const result = evaluateConvergence(input);
+  const receipt = createConvergenceReceiptArtifact(input);
+  const current = {
+    ...input.source, owner_thread_id: input.thread.owner_thread_id, change_ref: input.change_ref, mode: input.mode,
+  };
+  assert.equal(evaluateConvergenceHandoff({ result, receipt, current }).valid, true);
+  for (const alter of [
+    value => { delete value.ui_self_review; },
+    value => { value.ui_self_review.targets[0].fixtures[0].id = 'new-domain'; },
+    value => { value.ui_self_review.targets.push({ ...value.ui_self_review.targets[0], id: 'drawer', route: '/drawer' }); },
+    value => { value.associated_HEAD_or_diff = value.fingerprint; },
+    value => { value.config_fingerprint = `sha256:v1:${'f'.repeat(64)}`; },
+    value => { value.environment_fingerprint = `sha256:v1:${'f'.repeat(64)}`; },
+    value => { value.stack_profile = 'core-ui-angular'; },
+    value => { value.ui_captures[0].source = 'design-reference'; },
+    value => { delete value.ui_captures; },
+    value => { value.dirty = true; },
+    value => { delete value.dirty; },
+  ]) {
+    const next = clone(current);
+    alter(next);
+    assert.equal(evaluateConvergenceHandoff({ result, receipt, current: next }).valid, false, String(alter));
+  }
+});
+
+test('UI self-review keeps agreed fidelity independently binding at direct convergence and branch readiness', () => {
+  const input = featureFixture();
+  const { current, target } = editorSelfReview({ associated_HEAD_or_diff: input.source.revision });
+  const source_ref = 'design/editor.json';
+  const source_hash = `sha256:v1:${'7'.repeat(64)}`;
+  const { id, screen, route, device, state, content_width_css_px } = target;
+  const sample = { screen, route, device, state, content_width_css_px };
+  input.validation_map[0].ui_handoff = { source_ref, source_hash, targets: [
+    { id, ...sample, checkpoints: [{ id: 'placement', expected: 'above' }] },
+  ] };
+  const freshness = {
+    dirty: false,
+    associated_HEAD_or_diff: current.associated_HEAD_or_diff,
+    config_fingerprint: current.config_fingerprint,
+    environment_fingerprint: current.environment_fingerprint,
+  };
+  Object.assign(input.source, freshness, { ui_handoff_sources: { [source_ref]: source_hash } });
+  assert.equal(evaluateConvergence(input).status, 'BLOCKED');
+  input.test_evidence = { ui_handoff: [{
+    ...sample, ...freshness, target_id: id, source_hash, kind: 'running-app', redactions_applied: true,
+    evidence_ref: 'artifact://editor/placement', observations: [{ id: 'placement', observed: 'below' }],
+  }] };
+  assert.equal(evaluateConvergence(input).status, 'BLOCKED');
+  input.test_evidence.ui_handoff[0].observations[0].observed = 'above';
+  const result = evaluateConvergence(input);
+  assert.equal(result.status, 'CONVERGED');
+  const receipt = createConvergenceReceiptArtifact(input);
+  const live = { ...input.source, change_ref: input.change_ref, mode: input.mode, owner_thread_id: input.thread.owner_thread_id };
+  assert.equal(evaluateConvergenceHandoff({ result, current: live, receipt }).valid, true);
+  live.ui_handoff_sources = { [source_ref]: `sha256:v1:${'8'.repeat(64)}` };
+  assert.equal(evaluateConvergenceHandoff({ result, current: live, receipt }).valid, false);
+});
+
 test('handoff non-vacuity matches the evaluator for every convergence mode', () => {
   for (const mode of CONVERGENCE_MODES) {
     const input = modeFixture(mode);
@@ -985,6 +1323,16 @@ test('compact convergence handoff rejects missing, blocked, deferred, stale, or 
     mode: input.mode,
   };
   assert.equal(evaluateConvergenceHandoff({ result, current, receipt }).valid, true);
+  const afterEdit = { ...current, dirty: true, associated_HEAD_or_diff: SOURCE_FINGERPRINT };
+  assert.equal(evaluateConvergenceHandoff({ result, current: afterEdit, receipt }).valid, false);
+  const dirty = featureFixture();
+  Object.assign(dirty.source, { dirty: true, associated_HEAD_or_diff: SOURCE_FINGERPRINT });
+  bindBehaviorCheck(dirty);
+  const bound = { result: evaluateConvergence(dirty), receipt: createConvergenceReceiptArtifact(dirty) };
+  assert.equal(evaluateConvergenceHandoff({ ...bound, current: afterEdit }).valid, true);
+  assert.equal(evaluateConvergenceHandoff({ ...bound, current }).valid, false);
+  assert.equal(evaluateConvergenceHandoff({ ...bound, current: { ...afterEdit,
+    associated_HEAD_or_diff: `sha256:v1:${'8'.repeat(64)}` } }).valid, false);
   assert.doesNotThrow(() => evaluateConvergenceHandoff(null));
   assert.equal(evaluateConvergenceHandoff(null).valid, false);
 
@@ -1021,7 +1369,7 @@ test('compact convergence handoff rejects missing, blocked, deferred, stale, or 
 
 test('execute, test, review, verify, branch-ready, ship, and Git preserve convergence handoffs', async () => {
   const files = Object.fromEntries(await Promise.all([
-    'skills/shared/sdlc/04-execute-plan.md',
+    'skills/shared/adlc/04-execute-plan.md',
     'skills/tracks/test/sdcorejs-test.md',
     'skills/shared/workflow/review.md',
     '_refs/orchestration/tail/verify-before-done.md',
@@ -1030,13 +1378,13 @@ test('execute, test, review, verify, branch-ready, ship, and Git preserve conver
     'skills/shared/workflow/ship.md',
     'skills/shared/workflow/git.md',
   ].map(async (file) => [file, await readFile(path.resolve(file), 'utf8')])));
-  assert.match(files['skills/shared/sdlc/04-execute-plan.md'], /convergence_trace:[\s\S]*task_id:[\s\S]*changed_path_refs:[\s\S]*changed_symbol_refs:[\s\S]*acceptance_criterion_refs:[\s\S]*invariant_refs:[\s\S]*evidence_refs:/u);
+  assert.match(files['skills/shared/adlc/04-execute-plan.md'], /convergence_trace:[\s\S]*task_id:[\s\S]*changed_path_refs:[\s\S]*changed_symbol_refs:[\s\S]*acceptance_criterion_refs:[\s\S]*invariant_refs:[\s\S]*evidence_refs:/u);
   assert.match(files['skills/tracks/test/sdcorejs-test.md'], /convergence_evidence_refs/iu);
   assert.match(files['skills/shared/workflow/review.md'], /convergence_findings:[\s\S]*architecture[\s\S]*convention/iu);
   assert.match(files['_refs/orchestration/tail/verify-before-done.md'], /evaluateConvergence/iu);
   assert.match(files['_refs/orchestration/tail/branch-ready.md'], /evaluateConvergenceHandoff/iu);
   assert.match(files['_refs/orchestration/tail/ship-context.md'], /convergence_result:/u);
-  assert.match(files['skills/shared/workflow/ship.md'], /convergence-contract\.mjs/iu);
+  assert.match(files['skills/shared/workflow/ship.md'], /convergence-contract\.md/iu);
   assert.match(files['skills/shared/workflow/git.md'], /missing, blocked, deferred, or stale convergence/iu);
 });
 

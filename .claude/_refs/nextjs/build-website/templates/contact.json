@@ -1,0 +1,22 @@
+{
+  "locale": "en",
+  "name": "Name",
+  "email": "Email",
+  "phone": "Phone",
+  "company": "Company",
+  "message": "Message",
+  "submit": "Send message",
+  "submitting": "Sending…",
+  "success": "Your message was sent.",
+  "error": "Your message could not be sent. Contact us at {phone}.",
+  "rateLimited": "Please wait {minutes} minutes before trying again.",
+  "invalid": "Check this field.",
+  "errors": {
+    "name_short": "Enter at least two characters.",
+    "name_long": "Enter at most 100 characters.",
+    "email_invalid": "Enter a valid email address.",
+    "phone_invalid": "Enter a valid phone number.",
+    "message_short": "Enter at least ten characters.",
+    "message_long": "Enter at most 2000 characters."
+  }
+}

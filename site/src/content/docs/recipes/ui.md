@@ -54,4 +54,4 @@ Screenshot hỗ trợ xem layout; nó không chứng minh keyboard hay screen-re
 
 Handoff editable, quyết định/token/component map, changed paths, focused tests, rendered/interaction evidence và findings còn lại. Xem [artifacts](/docs/artifacts/) để phân biệt mockup và real UI capture.
 
-Nguồn: [UI/UX index](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/_refs/design/uiux/index.md), [Accessibility baseline](https://github.com/sdcorejs/sdcorejs-agent/blob/ac820d70bd247a04f977aab9bbb864f6a054acb7/_refs/shared/review-accessibility.md).
+Nguồn: [UI/UX index](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/_refs/design/uiux/index.md), [Accessibility baseline](https://github.com/sdcorejs/sdcorejs-agent/blob/9f84e63e4825b59a3724d8fce7e27af558cc73a1/_refs/shared/review-accessibility.md).

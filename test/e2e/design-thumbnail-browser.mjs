@@ -7,10 +7,10 @@ import { createExampleScreen } from '../../_refs/design/visual-library/compose-p
 import { captureThumbnails } from '../../_refs/design/visual-library/capture-thumbnails.mjs';
 import { resolveThumbnail } from '../../_refs/design/visual-library/thumbnails.mjs';
 import { createPatternPreview, libraryRevision } from '../../_refs/design/visual-library/library.mjs';
-import { renderStaticVisualScreen } from '../../_refs/sdlc/static-visual-composer.mjs';
-import { renderLiveDocument } from '../../_refs/sdlc/visual-companion/live-document.mjs';
+import { renderStaticVisualScreen } from '../../_refs/adlc/static-visual-composer.mjs';
+import { renderLiveDocument } from '../../_refs/adlc/visual-companion/live-document.mjs';
 import { visualScreenDigest } from '../../_refs/design/visual-library/selection.mjs';
-import { DEFAULT_MESSAGES } from '../../_refs/sdlc/visual-companion/renderer.mjs';
+import { DEFAULT_MESSAGES } from '../../_refs/adlc/visual-companion/renderer.mjs';
 
 if(!process.argv[2]||!process.env.SDCOREJS_PLAYWRIGHT_MODULE||!process.env.SDCOREJS_CHROMIUM_PATH)throw new Error('Provide output, existing Playwright module and Chromium paths');
 const output=resolve(process.argv[2]);await mkdir(output,{recursive:true});

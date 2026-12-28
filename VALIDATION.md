@@ -1,6 +1,6 @@
 # Validation Report
 
-Current validation snapshot for the SDCoreJS SDLC Agent repository.
+Current validation snapshot for the SDCoreJS ADLC Agent repository.
 
 Date: 2026-09-09
 
@@ -700,7 +700,7 @@ CI coverage:
 - The 0.8.0 internal authoring live matrix is deliberately `NOT RUN`: no
   credentialed provider or fresh external target project was authorized, so it
   supplies no live-agent or token-usage claim.
-- Repository metadata should describe the project as a portable SDLC skill pack
+- Repository metadata should describe the project as a portable ADLC skill pack
   for AI coding agents, not as a standalone runtime coding agent.
 
 PowerShell inventory:
@@ -972,3 +972,321 @@ The optional live evaluation remains skipped.
 | Repeated-block bytes | 2,319 | 0 |
 | Total measured communication bytes | 577,334 | 761,721 |
 | Consumer-required authoritative fields | 361 | 361 preserved |
+
+## Cleanup lifecycle live evaluation continuation
+
+After explicit payload-export approval, the OpenAI benchmark ran on
+`gpt-4.1-mini-2025-04-14`. The final frozen comparison contains 12 synthetic
+cases, five conversations per case and version: candidate 29/60 versus baseline
+10/60 strict whole-case passes. Across all development and comparison rounds,
+516 agent runs produced 1,327 API responses and 11,635,924 provider-reported
+tokens, with no HTTP errors. This bundle-capability comparison does not execute
+native retirement or prove a production runtime callback.
+
+Repository checks passed 776/776; the resource suite passed 25/25, including
+52 offline evaluator controls. Cleanup E2E reported 88 passed, 110 failed and
+one skipped on overlay. Native file-mutation admission requires ext4/APFS;
+full E2E remains red. Real Docker resource auditing and the independent framework
+golden commands passed.
+
+Remaining model failures include omitted legacy consumer choices, omitted
+handoffs under existing scoped grants, and status changes. One unapproved
+handoff attempt was blocked by the fixture host. Automatic lifecycle completion
+is not established. The sanitized study summary is in
+`authoring/evals/cleanup-lifecycle/summary.json`. Thresholds and scoring were not relaxed.
+
+## Workspace storage inventory and delete batches
+
+The dated audit builds disjoint workspace and age summaries, with separate
+overlapping detail rows and optional CSV. Tests use the 10/11/20/21-day edges,
+late writes in an old workspace, partial read coverage, mixed cache and
+delivery, dirty Git, redirect boundaries, and overlapping-scope controls.
+Batch tests cover exact approval, mutated approval payloads, active producers
+and additions after plan freeze. The partial-apply fixture deletes an actual
+test file using a test-only adapter at the existing native boundary. The
+production native test reports `FILESYSTEM_UNSUPPORTED` on this overlay host.
+No real project resources were removed.
+
+The affected cleanup, authoring and reference-resolution suites passed 77
+tests with one native skip. Generated provider skill and reference mirrors
+passed sync checks. The Windows example is documented in
+[`_refs/cleanup/workspace-inventory.md`](_refs/cleanup/workspace-inventory.md).
+The sample report was measured on the local `test/e2e` directory. This
+environment could not access the Windows example directory.
+
+## Cleanup delivery communication measurements
+
+Measurements for the cleanup change integrated with the current main source. The baseline and thresholds are unchanged.
+
+| Measure | Baseline | Current working tree |
+|---|---:|---:|
+| Always-loaded bootstrap UTF-8 bytes | 20,173 | 19,915 |
+| Always-loaded bootstrap words | 2,361 | 2,260 |
+| Aggregate just-in-time scenario bytes | 514,603 | 713,069 |
+| Aggregate visible output bytes | 42,558 | 2,802 |
+| Aggregate visible output words | 3,961 | 337 |
+| Portable fallback handoff bytes | 0 | 25,383 |
+| Supported runtime context channel bytes | 0 | 1,819 |
+| Repeated-block bytes | 2,319 | 0 |
+| Total measured communication bytes | 577,334 | 762,988 |
+| Consumer-required authoritative fields | 361 | 361 preserved |
+
+## Agreed UI handoff communication measurements
+
+Measurements after splitting the UI fidelity guidance from the durable Design handoff reference. Baseline thresholds remain the same. See [UI handoff verification benchmark](authoring/evals/ui-handoff/README.md) for actual Chromium checks and offline tokenizer counts.
+
+| Measure | Baseline | Current working tree |
+|---|---:|---:|
+| Always-loaded bootstrap UTF-8 bytes | 20,173 | 19,915 |
+| Always-loaded bootstrap words | 2,361 | 2,260 |
+| Aggregate just-in-time scenario bytes | 514,603 | 713,884 |
+| Aggregate visible output bytes | 42,558 | 2,802 |
+| Aggregate visible output words | 3,961 | 337 |
+| Portable fallback handoff bytes | 0 | 25,383 |
+| Supported runtime context channel bytes | 0 | 1,819 |
+| Repeated-block bytes | 2,319 | 0 |
+| Total measured communication bytes | 577,334 | 763,803 |
+| Consumer-required authoritative fields | 361 | 361 preserved |
+
+## Before-code simplification guidance
+
+The production fast fix, approved implementation and source repair scenarios load the guidance on demand. These are deterministic text measurements.
+
+| Measure | Baseline | Current working tree |
+|---|---:|---:|
+| Always-loaded bootstrap UTF-8 bytes | 20,173 | 19,925 |
+| Always-loaded bootstrap words | 2,361 | 2,252 |
+| Aggregate just-in-time scenario bytes | 514,603 | 721,923 |
+| Aggregate visible output bytes | 42,558 | 2,802 |
+| Aggregate visible output words | 3,961 | 337 |
+| Portable fallback handoff bytes | 0 | 25,383 |
+| Supported runtime context channel bytes | 0 | 1,819 |
+| Repeated-block bytes | 2,319 | 0 |
+| Total measured communication bytes | 577,334 | 771,852 |
+| Consumer-required authoritative fields | 361 | 361 preserved |
+
+## Rendered UI self-review communication measurements
+
+The ten deterministic scenarios measured the updated workflow references with `npm run report:communication-economy`. The just-in-time source grew by 1,867 UTF-8 bytes from the preceding snapshot.
+
+| Measure | Baseline | Current working tree |
+|---|---:|---:|
+| Always-loaded bootstrap UTF-8 bytes | 20,173 | 19,925 |
+| Always-loaded bootstrap words | 2,361 | 2,252 |
+| Aggregate just-in-time scenario bytes | 514,603 | 723,790 |
+| Aggregate visible output bytes | 42,558 | 2,802 |
+| Aggregate visible output words | 3,961 | 337 |
+| Portable fallback handoff bytes | 0 | 25,383 |
+| Supported runtime context channel bytes | 0 | 1,819 |
+| Repeated-block bytes | 2,319 | 0 |
+| Total measured communication bytes | 577,334 | 773,719 |
+| Consumer-required authoritative fields | 361 | 361 preserved |
+
+## Direct UI completion communication measurements
+
+The ten scenarios in `npm run report:communication-economy` measure source size and the visible and portable projections. The OpenAI comparison reports actual API token usage separately.
+
+| Measure | Baseline | Current working tree |
+|---|---:|---:|
+| Always-loaded bootstrap UTF-8 bytes | 20,173 | 19,925 |
+| Always-loaded bootstrap words | 2,361 | 2,252 |
+| Aggregate just-in-time scenario bytes | 514,603 | 754,167 |
+| Aggregate visible output bytes | 42,558 | 2,802 |
+| Aggregate visible output words | 3,961 | 337 |
+| Portable fallback handoff bytes | 0 | 25,383 |
+| Supported runtime context channel bytes | 0 | 1,819 |
+| Repeated-block bytes | 2,319 | 0 |
+| Total measured communication bytes | 577,334 | 804,096 |
+| Consumer-required authoritative fields | 361 | 361 preserved |
+
+## Early UI review communication measurements
+
+The ten scenarios in `npm run report:communication-economy` measure source size and the visible and portable projections. The OpenAI comparison reports actual API token usage separately.
+
+| Measure | Baseline | Current working tree |
+|---|---:|---:|
+| Always-loaded bootstrap UTF-8 bytes | 20,173 | 19,931 |
+| Always-loaded bootstrap words | 2,361 | 2,249 |
+| Aggregate just-in-time scenario bytes | 514,603 | 768,428 |
+| Aggregate visible output bytes | 42,558 | 2,802 |
+| Aggregate visible output words | 3,961 | 337 |
+| Portable fallback handoff bytes | 0 | 25,383 |
+| Supported runtime context channel bytes | 0 | 1,819 |
+| Repeated-block bytes | 2,319 | 0 |
+| Total measured communication bytes | 577,334 | 818,363 |
+| Consumer-required authoritative fields | 361 | 361 preserved |
+
+## Model-family UI implementation communication measurements
+
+The ten scenarios in `npm run report:communication-economy` measure source size and the visible and portable projections. The OpenAI comparison reports actual API token usage separately.
+
+| Measure | Baseline | Current working tree |
+|---|---:|---:|
+| Always-loaded bootstrap UTF-8 bytes | 20,173 | 19,931 |
+| Always-loaded bootstrap words | 2,361 | 2,249 |
+| Aggregate just-in-time scenario bytes | 514,603 | 779,987 |
+| Aggregate visible output bytes | 42,558 | 2,802 |
+| Aggregate visible output words | 3,961 | 337 |
+| Portable fallback handoff bytes | 0 | 25,383 |
+| Supported runtime context channel bytes | 0 | 1,819 |
+| Repeated-block bytes | 2,319 | 0 |
+| Total measured communication bytes | 577,334 | 829,922 |
+| Consumer-required authoritative fields | 361 | 361 preserved |
+
+## Material UI field-preservation communication measurements
+
+The ten scenarios in `npm run report:communication-economy` measure source size and the visible and portable projections. The OpenAI comparison reports actual API token usage separately.
+
+| Measure | Baseline | Current working tree |
+|---|---:|---:|
+| Always-loaded bootstrap UTF-8 bytes | 20,173 | 19,931 |
+| Always-loaded bootstrap words | 2,361 | 2,249 |
+| Aggregate just-in-time scenario bytes | 514,603 | 780,135 |
+| Aggregate visible output bytes | 42,558 | 2,802 |
+| Aggregate visible output words | 3,961 | 337 |
+| Portable fallback handoff bytes | 0 | 25,383 |
+| Supported runtime context channel bytes | 0 | 1,819 |
+| Repeated-block bytes | 2,319 | 0 |
+| Total measured communication bytes | 577,334 | 830,070 |
+| Consumer-required authoritative fields | 361 | 361 preserved |
+
+## Product requirements review communication measurements
+
+The shared Product content review adds 348 bytes across the ten scenarios in `npm run report:communication-economy`. The bootstrap and visible projections keep their prior measurements.
+
+| Measure | Baseline | Current working tree |
+|---|---:|---:|
+| Aggregate just-in-time scenario bytes | 514,603 | 780,483 |
+| Total measured communication bytes | 577,334 | 830,418 |
+
+## Output presentation communication measurements
+
+The ten deterministic communication scenarios include the Spec review checklist when preparing an approval. File-backed execution recovery and the presentation reference load only when their entry conditions apply. The table measures UTF-8 source bytes.
+
+| Measure | Baseline | Current working tree |
+|---|---:|---:|
+| Aggregate just-in-time scenario bytes | 514,603 | 785,202 |
+| Total measured communication bytes | 577,334 | 835,137 |
+
+## Scoped skill communication measurements
+
+These ten deterministic scenarios measure UTF-8 source loads, rendered output and handoff sizes. The current totals include the bounded design review route.
+
+| Measure | Baseline | Current working tree |
+|---|---:|---:|
+| Always-loaded bootstrap UTF-8 bytes | 20,173 | 19,931 |
+| Always-loaded bootstrap words | 2,361 | 2,249 |
+| Aggregate just-in-time scenario bytes | 514,603 | 696,170 |
+| Aggregate visible output bytes | 42,558 | 2,802 |
+| Aggregate visible output words | 3,961 | 337 |
+| Portable fallback handoff bytes | 0 | 25,383 |
+| Supported runtime context channel bytes | 0 | 1,819 |
+| Repeated-block bytes | 2,319 | 0 |
+| Total measured communication bytes | 577,334 | 746,105 |
+
+## UI capability discovery measurements
+
+The ten existing scenarios in `npm run report:communication-economy` measure
+selected text and synthetic handoffs. They exclude a live provider and the
+task-specific map. [UI reuse evaluation](authoring/evals/ui-reuse/README.md)
+covers the separate runtime comparison.
+
+| Measure | Baseline | Current working tree |
+|---|---:|---:|
+| Always-loaded bootstrap UTF-8 bytes | 20,173 | 19,887 |
+| Always-loaded bootstrap words | 2,361 | 2,244 |
+| Aggregate just-in-time scenario bytes | 514,603 | 721,092 |
+| Aggregate visible output bytes | 42,558 | 2,802 |
+| Aggregate visible output words | 3,961 | 337 |
+| Portable fallback handoff bytes | 0 | 25,383 |
+| Supported runtime context channel bytes | 0 | 1,819 |
+| Repeated-block bytes | 2,319 | 0 |
+| Total measured communication bytes | 577,334 | 770,983 |
+| Consumer-required authoritative fields | 361 | 361 preserved |
+
+## Installed skill discovery
+
+The 25 public descriptions use 6,732 characters. The listing regression checks
+the source and each mirror against the 8,000-character default shared by the
+Codex and Claude Code profiles in SkillEvaluator 1.4.0. It leaves room for
+another description at the pack's 520-character limit. Other skills in the
+same installation count toward the total.
+
+Keep the full Tier 1 report for the actual installation. Its cross-host checks
+apply every profile to the same directory. For example, the Codex user path
+`~/.agents/skills` produces `CC-ROOT` and `HM-ROOT` because neither profile
+searches that user path. Check discovery against each host's own installation
+as well. Inspect `status` and `findings` in the JSON because `harness-check`
+exits successfully even when a profile cannot load the skill.
+
+For a reproducible project check, run these commands in an empty temporary
+directory with the packaged installer and SkillEvaluator on the search path.
+
+```sh
+sdcorejs-agent install --agent codex --scope project
+sdcorejs-agent install --agent claude-code --scope project
+skillevaluator harness-check .agents/skills/sdcorejs-cleanup --harness codex --json codex.json
+skillevaluator harness-check .claude/skills/sdcorejs-cleanup --harness claude-code --json claude.json
+skillevaluator harness-check .agents/skills/sdcorejs-cleanup --harness hermes --json hermes.json
+```
+
+Hermes recognizes the project path only in trusted projects. These static
+checks leave trust settings and tool permissions unchanged. They do not
+establish live activation.
+
+After the description updates and the post-merge clarification rule,
+`npm run report:communication-economy` measures the following changes
+across the same ten scenarios. All 361 required fields remain present.
+
+| Measure | Baseline | Current working tree |
+|---|---:|---:|
+| Aggregate just-in-time scenario bytes | 514,603 | 719,712 |
+| Total measured communication bytes | 577,334 | 769,603 |
+
+## Project memory measurements
+
+The deterministic communication report covers ten scenarios. It measures
+selected source bytes, not actual token use or live recall.
+
+| Measure | Baseline | Current working tree |
+|---|---:|---:|
+| Always-loaded bootstrap UTF-8 bytes | 20,173 | 19,906 |
+| Always-loaded bootstrap words | 2,361 | 2,262 |
+| Aggregate just-in-time scenario bytes | 514,603 | 743,639 |
+| Total measured communication bytes | 577,334 | 793,549 |
+
+## Visual craft communication measurements
+
+The craft rubric link in review, the ui-self-review craft step and the design loop add 264 bytes across the ten scenarios in `npm run report:communication-economy`. The bootstrap and visible projections keep their prior measurements.
+
+| Measure | Baseline | Current working tree |
+|---|---:|---:|
+| Aggregate just-in-time scenario bytes | 514,603 | 739,983 |
+| Total measured communication bytes | 577,334 | 789,875 |
+
+## Design system upgrade communication measurements
+
+The design review skill now points ops, dashboard and web design findings at the
+v2 rubric. `npm run report:communication-economy` measures 152 more bytes
+across the ten scenarios; the bootstrap, visible output, handoff and repeated
+block measures are unchanged and all 361 required fields remain present.
+Measured after merging the 1.2.0 release, the visual craft and design system
+upgrade links together add 416 bytes to the release measurement above.
+
+| Measure | Baseline | Current working tree |
+|---|---:|---:|
+| Aggregate just-in-time scenario bytes | 514,603 | 744,055 |
+| Total measured communication bytes | 577,334 | 793,965 |
+
+## Review and routing checks
+
+`npm run report:communication-economy` measures the same ten scenarios after
+the review, test ownership, Angular intake and Node engine guidance changes.
+All 361 required fields remain present. These are source and projection sizes.
+
+| Measure | Baseline | Current working tree |
+|---|---:|---:|
+| Always-loaded bootstrap UTF-8 bytes | 20,173 | 19,945 |
+| Always-loaded bootstrap words | 2,361 | 2,284 |
+| Aggregate just-in-time scenario bytes | 514,603 | 746,740 |
+| Total measured communication bytes | 577,334 | 796,689 |

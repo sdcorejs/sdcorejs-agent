@@ -1,0 +1,25 @@
+{
+  "id": "clean-ops-requisition-approvals",
+  "class": "clean",
+  "profile": "ops",
+  "input": {
+    "kind": "design-json",
+    "path": "design.json"
+  },
+  "viewports": [
+    "desktop",
+    "tablet",
+    "mobile"
+  ],
+  "states": [
+    "data",
+    "loading",
+    "empty",
+    "error",
+    "bulk-select",
+    "validation",
+    "saving",
+    "conflict"
+  ],
+  "labels": []
+}

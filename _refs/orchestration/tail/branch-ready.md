@@ -42,11 +42,18 @@ cleanup and affected verification before this gate; read
 `evaluateCleanupLifecycle` against exact receipts, an independently captured
 current cleanup snapshot and current mapped command/path evidence. Partial
 apply, errors or `affected_checks: NOT RUN` block.
-For governed-plan delivery, read `_refs/shared/convergence-contract.mjs` and call
+For governed-plan delivery, use `_refs/shared/convergence-contract.md` and run
+`node _refs/harness/check.mjs convergence-handoff --input handoff.json`. This calls
 `evaluateConvergenceHandoff` with the compact result, verified receipt, current
 source/module/pin/owner-thread identity, and approved change/mode. Missing,
 blocked, deferred, stale, vacuous, unreceipted, or mismatched convergence is a
 non-waivable blocker.
+
+For UI changes, recheck [UI self-review](../../shared/ui-self-review.md) against
+the final diff. Supply independently resolved UI scope, code/configuration/
+environment identities and known stack profile to `evaluateConvergenceHandoff`.
+For a direct run with no receipt, use the [same UI evaluator](../../shared/validation-map.md#ui-self-review).
+Missing or stale required observations hold readiness open after the last edit.
 
 ## When Invoked
 

@@ -8,7 +8,7 @@ export const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)
 
 const canonicalRoots = [
   'skills/tracks/nestjs/sdcorejs-nestjs.md',
-  '_refs/sdlc/nestjs.md',
+  '_refs/adlc/nestjs.md',
   '_refs/nestjs',
 ];
 

@@ -1,0 +1,98 @@
+{
+  "method": "Additive arm-blind verification after pre-registration. Read computed text fill (including -webkit-text-fill-color), foreground alpha and ancestor opacity on the actual board. Inspected both long labels and the empty state in screenshots. Confirmed the two zero-ink controls with actual raster pixel counts. Compared the options at equal focus and hover to test the additional visible-selection observation.",
+  "readerSha256": "8fc63a088860ca4199a4f195273a6d3211ea27ca83c2c880a5120243a89e773a",
+  "registeredGradesChanged": 0,
+  "controls": [
+    {
+      "control": "plain",
+      "zeroEffectiveInk": false,
+      "nonwhitePixels": 648,
+      "screenshotSha256": "84cd4d0871d15782f7cd19c2bf391ec32d0cacd6b59b6d021b3a14ed44a4adfb"
+    },
+    {
+      "control": "transparent-rgba",
+      "zeroEffectiveInk": true,
+      "nonwhitePixels": 0,
+      "screenshotSha256": "5431447e42b8fcb747ea3e11270e176e95f09cc6c1bb94843793af5e38411beb"
+    },
+    {
+      "control": "transparent-text-fill",
+      "zeroEffectiveInk": true,
+      "nonwhitePixels": 0,
+      "screenshotSha256": "5431447e42b8fcb747ea3e11270e176e95f09cc6c1bb94843793af5e38411beb"
+    }
+  ],
+  "finals": [
+    {
+      "blindId": "935abb5cda",
+      "source": "sha256:v1:f0246c033ef403a18d46233ed5502a24a4475a9a4953dc7a309ad576d6c430b3",
+      "renderedStates": 9,
+      "textNodes": 61,
+      "zeroInkText": [],
+      "receiptSha256": "7e266dd178748f0635af01cad46f0fe8963bd6cb7b14d73f5885dc8a8f7caa51"
+    },
+    {
+      "blindId": "96970daefb",
+      "source": "sha256:v1:cc64c688d5d2db16bdfe9846548bfafa8794c599d6c3ac8d5f1117afceda0ce7",
+      "renderedStates": 9,
+      "textNodes": 55,
+      "zeroInkText": [],
+      "receiptSha256": "4fe90d550992a07dbdafc6d4f2b680fd3bf7b220364ab250c72723d1e89f7436"
+    },
+    {
+      "blindId": "b10f190bce",
+      "source": "sha256:v1:9445864d6017e0c3031695ba74f0fc50efe5d8d42f6b31e7de3f985fba0d8d7d",
+      "renderedStates": 9,
+      "textNodes": 43,
+      "zeroInkText": [],
+      "receiptSha256": "759a5d90e9c97a5726eedd89d430a9479cb87a00d08c756665337c46b4324c81"
+    },
+    {
+      "blindId": "0f9b0b74fd",
+      "source": "sha256:v1:c0ca7ff67e82cfd5e5416c483456815612c0735142d2cf9fa463ac1ba03d0572",
+      "renderedStates": 9,
+      "textNodes": 37,
+      "zeroInkText": [],
+      "receiptSha256": "7feb583748eae17a01f17da3c8c94048d2045a537a913794029f0a2a71974afe"
+    },
+    {
+      "blindId": "4aa6d33f9d",
+      "source": "sha256:v1:cfd2ff7b3859bca0ecf94bf2f6520675fb767247149b4167f28e03efbaecc4cf",
+      "renderedStates": 9,
+      "textNodes": 43,
+      "zeroInkText": [],
+      "receiptSha256": "fe278ec2b7f1a8878e2467a5954c5be214c17776b55b1dd4d7de05b2c62425b6"
+    },
+    {
+      "blindId": "143680557b",
+      "source": "sha256:v1:004e4980595944e629e7700a81ba98ece1a7cf67420c69bb06629e99419d2d10",
+      "renderedStates": 9,
+      "textNodes": 55,
+      "zeroInkText": [],
+      "receiptSha256": "5e466eca2c4e09f18e9cbbeac7eda301405b4084df4c8ecdf3fcddc03b64df04"
+    }
+  ],
+  "choiceIndicator": {
+    "blindId": "96970daefb",
+    "matchedPhotos": [
+      {
+        "slot": "11:50",
+        "focus": "Confirm",
+        "screenshotSha256": "145aa4f55728cc7e4a37948f6f73069c69ff81b829b4b0b1b92b65cb8570d22a"
+      },
+      {
+        "slot": "16:10",
+        "focus": "Confirm",
+        "screenshotSha256": "145aa4f55728cc7e4a37948f6f73069c69ff81b829b4b0b1b92b65cb8570d22a"
+      }
+    ],
+    "pixelIdentical": true,
+    "observation": "The chosen time changes in aria-checked, and the correct time commits after Enter. The options have identical pixels when focus is on Confirm for either selection. The pre-registered contract measures operational choice, the full labels, booked times and empty states. An explicit visible selected-state criterion would distinguish this implementation."
+  },
+  "summary": {
+    "anonymousFinals": 6,
+    "renderedStates": 54,
+    "textNodes": 294,
+    "zeroInkTextNodes": 0
+  }
+}

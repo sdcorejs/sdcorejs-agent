@@ -1,3 +1,4 @@
+import { sourceHistorySkip } from './support/host-prerequisites.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
@@ -26,7 +27,8 @@ import { createApprovedArtifact } from '../../_refs/shared/approved-artifact.mjs
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const repositoryState = deriveAuthoringRepositoryState();
-const currentRevision = execFileSync('git', ['rev-parse', 'HEAD'], {
+const checkoutSkip = sourceHistorySkip(root);
+const currentRevision = checkoutSkip ? null : execFileSync('git', ['rev-parse', 'HEAD'], {
   cwd: root,
   encoding: 'utf8',
   windowsHide: true,
@@ -177,7 +179,7 @@ function distinctProposal(overrides = {}) {
   };
 }
 
-test('new-skill decision gate defaults to reuse and enforces inventory approvals', () => {
+test('new-skill decision gate defaults to reuse and enforces inventory approvals', { skip: checkoutSkip }, () => {
   assert.equal(AUTHORING_SCHEMA_VERSION, 1);
   assert.equal(PUBLIC_SKILL_CEILING, 25);
 
@@ -306,13 +308,15 @@ test('new-skill decision gate defaults to reuse and enforces inventory approvals
   }
 });
 
-test('behavioral evidence rejects fabricated telemetry and incomplete lifecycle proof', async () => {
+test('behavioral evidence rejects fabricated telemetry and incomplete lifecycle proof', async t => {
   const recordRoot = path.join(root, 'authoring/evals/records');
   const records = await Promise.all([
     'new-skill-pressure-baseline.json',
     'new-skill-pressure-green.json',
     'new-skill-pressure-refactor-20261105.json',
   ].map(async (file) => JSON.parse(await readFile(path.join(recordRoot, file), 'utf8'))));
+  const skip = sourceHistorySkip(root, records.map(record => record.source_revision));
+  if (skip) return t.skip(skip);
   const [baseline, green] = records;
   const result = validateAuthoringEvidence(baseline);
   assert.equal(result.valid, true, result.errors.join('\n'));
@@ -473,7 +477,10 @@ test('live-agent matrix is structured NOT RUN evidence without fabricated covera
   malformedAuthorized.result = 'PASS';
   malformedAuthorized.scenarios = [null];
   assert.equal(validateLiveAgentMatrix(malformedAuthorized).valid, false);
+});
 
+test('live authorization binds the current source revision', { skip: checkoutSkip }, async () => {
+  const matrix = JSON.parse(await readFile(path.join(root, 'authoring/evals/live-agent-matrix.json'), 'utf8'));
   const transcriptRef = 'test/e2e/fixtures/skill-authoring-live-transcript.json';
   const authorizationRef = 'test/e2e/fixtures/skill-authoring-live-authorization.json';
   const transcriptHash = await hashAuthoringFiles(root, [transcriptRef]);
