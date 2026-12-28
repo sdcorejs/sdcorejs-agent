@@ -397,7 +397,8 @@ test('Tier 3 stages exact guide packs and sufficient labeled cases outside the p
   ], { encoding: 'utf8', stdio: 'pipe' }).trim();
   assert.throws(() => stage(ROOT), /outside the repository/);
   const staging = stage(out);
-  assert.equal(path.dirname(staging), realpathSync(out));
+  // Windows can expose the same temp directory through long and 8.3 names.
+  assert.equal(realpathSync.native(path.dirname(staging)), realpathSync.native(out));
   function snapshot(dir) {
     const files = readdirSync(dir, { recursive: true, withFileTypes: true });
     const records = {};
