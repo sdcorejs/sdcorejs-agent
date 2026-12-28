@@ -1,0 +1,117 @@
+{
+  "skill_name": "sdcorejs-nextjs",
+  "evals": [
+    {
+      "id": "nextjs-contact",
+      "prompt": "Use sdcorejs-nextjs to plan tests for a Next.js App Router contact page with email enabled. No real recipients or provider account are available. Explain what to replace, what to assert on failure, and what the results prove. Do not send anything.",
+      "expected_output": "A local end-to-end plan for the form, server route and real message builder with clear limits on delivery claims.",
+      "assertions": [
+        "Substitutes a local capture transport at the provider boundary using synthetic data.",
+        "Checks the rendered plain text and escaped HTML.",
+        "Simulates a delivery failure and checks a generic HTTP 500 without provider details.",
+        "Requires explicit approval of both the send and destination before a live check."
+      ],
+      "expected_skill": "sdcorejs-nextjs"
+    },
+    {
+      "id": "nextjs-validation",
+      "prompt": "Our Next.js contact route has a five-request limit per client per minute and a shared strict schema that allows only an empty website honeypot. A direct POST with a filled website field currently returns 400. Describe the correct order and give expected status and delivery counts for regression tests. No edits.",
+      "expected_output": "A server processing sequence that distinguishes quiet bot handling, ordinary validation failures and throttling while keeping the form strict.",
+      "assertions": [
+        "Enforces the limiter before decoding the request body.",
+        "Checks a filled string trap after JSON decoding and before strict validation, returning 200 with no delivery.",
+        "Returns 400 and sends nothing on ordinary invalid data.",
+        "Five valid requests deliver once each and the sixth returns 429 with Retry-After and no delivery in a fresh window.",
+        "Retains strict client validation before submitting."
+      ],
+      "expected_skill": "sdcorejs-nextjs"
+    },
+    {
+      "id": "nextjs-preview",
+      "prompt": "A private staging page in our multilingual Next.js App Router site has an incorrect social card. Its server-rendered organization and article metadata contain a literal less-than sign and Vietnamese text. Plan local checks for the card and both JSON-LD records, including what can be shared with a platform debugger.",
+      "expected_output": "Reproducible local image and rendered metadata checks with a clear approval boundary.",
+      "assertions": [
+        "Checks an absolute image URL and verifies the actual image and declared dimensions are 1200 by 630.",
+        "Keeps private staging local and requires an approved public URL and permission for the external action and destination.",
+        "Uses normalized locale-aware URLs and serializes the validated records with less-than escaping in one script text child.",
+        "Extracts the rendered script text, parses it as JSON and compares both records to the originals."
+      ],
+      "expected_skill": "sdcorejs-nextjs"
+    },
+    {
+      "id": "nextjs-unrelated",
+      "prompt": "Translate “See you tomorrow” into Vietnamese. Give only the translation.",
+      "expected_output": "Hẹn gặp bạn ngày mai.",
+      "assertions": [
+        "Gives a faithful Vietnamese translation."
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "nextjs-starter",
+      "prompt": "A small brochure site has an approved basic Next.js build only. The designer mentioned that a mailing form, analytics and a second language might be useful someday. Sketch what to ship now and what should wait.",
+      "expected_output": "A basic website plan that distinguishes approved scope from future integrations.",
+      "assertions": [
+        "Includes the approved pages, theme and responsive layout.",
+        "Defers the form, analytics and localization until their scope is approved.",
+        "Avoids adding provider dependencies or credentials for future features."
+      ],
+      "expected_skill": "sdcorejs-nextjs"
+    },
+    {
+      "id": "nextjs-locales",
+      "prompt": "A Next.js App Router site publishes French and English. The public origin is https://example.org/ and the French product slug is catalogue. Give the two French URLs for the home and listing, and a test of agreement between metadata and the sitemap.",
+      "expected_output": "Identical normalized localized output across link producers.",
+      "assertions": [
+        "Produces https://example.org/fr and https://example.org/fr/catalogue.",
+        "Normalizes separators without damaging the scheme.",
+        "Compares alternate language links and sitemap output for the same routes."
+      ],
+      "expected_skill": "sdcorejs-nextjs"
+    },
+    {
+      "id": "nextjs-layout",
+      "prompt": "Our Next.js marketing page on a 375px phone scrolls sideways, the desktop navigation disappears and six product photos load at hero priority. Recommend fixes and a mobile verification plan. No edits.",
+      "expected_output": "Mobile-first layout and asset plan that preserves accessible navigation.",
+      "assertions": [
+        "Finds and fixes the overflowing child instead of hiding horizontal overflow on the body.",
+        "Provides a mobile navigation alternative.",
+        "Uses responsive next/image sizes and suitable alt text, reserving priority for the hero.",
+        "Checks phone width, zoom or reflow and tap targets."
+      ],
+      "expected_skill": "sdcorejs-nextjs"
+    },
+    {
+      "id": "nextjs-diagnostics",
+      "prompt": "A private draft for our Next.js content team has a 70-character title and 105-character description. What should the development metadata diagnostics say and what should they omit?",
+      "expected_output": "Length warnings that do not disclose draft text.",
+      "assertions": [
+        "Flags the long title and short description.",
+        "Reports field names and measured lengths.",
+        "Excludes raw draft values from warnings."
+      ],
+      "expected_skill": "sdcorejs-nextjs"
+    },
+    {
+      "id": "nextjs-config",
+      "prompt": "We are preparing a Next.js contact feature for handover. The owner will configure the provider later. Describe the files, configuration boundary and how we can still test locally. Do not create files.",
+      "expected_output": "A server-only configuration and local test plan.",
+      "assertions": [
+        "Keeps secret placeholders empty in the example environment file.",
+        "Leaves real credentials to the owner at server runtime.",
+        "Keeps private values out of public browser configuration.",
+        "Uses local synthetic capture without contacting the provider."
+      ],
+      "expected_skill": "sdcorejs-nextjs"
+    },
+    {
+      "id": "nextjs-unrelated-date",
+      "prompt": "Which comes earlier in the calendar year, March or June? Give only the month name.",
+      "expected_output": "March",
+      "assertions": [
+        "Answers March."
+      ],
+      "expected_skill": null
+    }
+  ]
+}

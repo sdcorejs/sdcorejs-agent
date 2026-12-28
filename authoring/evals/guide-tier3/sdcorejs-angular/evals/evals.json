@@ -1,0 +1,117 @@
+{
+  "skill_name": "sdcorejs-angular",
+  "evals": [
+    {
+      "id": "angular-dispatch",
+      "prompt": "Using sdcorejs-angular, outline the UI and save flow for allowing staff to reschedule a visit inside a Clinic detail tab. Visits have their own API. Only clinic edit access is documented. No code changes.",
+      "expected_output": "A design for independent visit edits that stays inside the current record and identifies the missing authorization contract.",
+      "assertions": [
+        "Requires detail mode and the loaded clinic ID.",
+        "Requires a verified child permission for rescheduling without inventing a code or substituting the parent grant.",
+        "Opens the child editor in a modal or drawer, keeping the same route and tab.",
+        "Persists through the visit API and refreshes that collection on success."
+      ],
+      "expected_skill": "sdcorejs-angular"
+    },
+    {
+      "id": "angular-embedded",
+      "prompt": "In an Angular Core UI invoice editor, lines travel only in the invoice payload. New lines have temporary row keys. Explain add, validate, save and detail display for the lines in a short implementation note.",
+      "expected_output": "A parent-owned form design with an explicit serialization boundary.",
+      "assertions": [
+        "Keeps a FormArray in the invoice form and validates it with the parent.",
+        "Preserves stored IDs and excludes temporary row keys from the outgoing payload.",
+        "Uses a single invoice save.",
+        "Describes a read-only detail view without row mutation controls."
+      ],
+      "expected_skill": "sdcorejs-angular"
+    },
+    {
+      "id": "angular-selection",
+      "prompt": "Our SDCoreJS Angular app loads districts when the city changes. A user picked A, B, then A again and saw stale districts. Give a minimal fix and a reproducible regression test plan for this Core UI editor. No repository edits.",
+      "expected_output": "A latest-request design covering stale completions and clearing selection.",
+      "assertions": [
+        "Clears dependent options and selection immediately.",
+        "Only applies results from the latest request even when city IDs repeat.",
+        "Specifies a controlled out-of-order completion test.",
+        "Tests clearing the city with an outstanding request."
+      ],
+      "expected_skill": "sdcorejs-angular"
+    },
+    {
+      "id": "angular-unrelated",
+      "prompt": "A clinic has 8 appointments per morning for 5 mornings. How many appointments is that? Reply with just the number.",
+      "expected_output": "40",
+      "assertions": [
+        "Answers 40."
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "angular-transition",
+      "prompt": "In an SDCoreJS Angular editor, Save and Submit created an application, then the submit endpoint failed. The operator clicks retry twice. Describe the safe state, service calls and user feedback. Answer as review notes only.",
+      "expected_output": "A retry sequence that preserves an existing application and avoids a second create.",
+      "assertions": [
+        "Preserves the returned persistent identifier and the saved state.",
+        "Retries only submission and disables repeated pending requests.",
+        "Checks eligibility before transition and reports the partial failure.",
+        "Refreshes affected data once per confirmed change."
+      ],
+      "expected_skill": "sdcorejs-angular"
+    },
+    {
+      "id": "angular-injector",
+      "prompt": "Our Angular Core UI portal has a root upload consumer, two lazy libraries and a per-editor draft facade. How should each be wired so a direct link into either editor gets the right upload configuration? Design only.",
+      "expected_output": "An injector layout with distinct configuration keys and scoped drafts.",
+      "assertions": [
+        "Makes both upload configurations visible at the app root with distinct keys.",
+        "Explains why a lazy route provider cannot configure a root service.",
+        "Scopes mutable draft state to the relevant editor or feature.",
+        "Verifies direct entry to both editors."
+      ],
+      "expected_skill": "sdcorejs-angular"
+    },
+    {
+      "id": "angular-portal",
+      "prompt": "Plan a greenfield SDCoreJS Angular portal with the standard sidebar and one approved example list. Backend permissions are unavailable. What should a starter smoke test demonstrate before and after assigning a matching grant?",
+      "expected_output": "A starter that boots into public layout home without granting business access by default.",
+      "assertions": [
+        "Checks the Core UI layout and sidebar logo.",
+        "Starts with permission checks enabled and an empty grant set.",
+        "Denies a direct link before protected data loads and hides unavailable menu entries.",
+        "Tests a matching grant separately."
+      ],
+      "expected_skill": "sdcorejs-angular"
+    },
+    {
+      "id": "angular-selector",
+      "prompt": "In an Angular app using @sdcorejs/angular, only one new product editor needs a customer selector. How do we decide whether to generate a module-level base select? Give a recommendation and evidence to collect, without editing anything.",
+      "expected_output": "A reuse decision grounded in actual consumers and selection behavior.",
+      "assertions": [
+        "Checks Core UI and existing project selectors first.",
+        "Keeps a one-off adaptation feature-local when no stable shared contract exists.",
+        "Requires a real consumer and evidence of a stable loading or search contract for a new shared abstraction."
+      ],
+      "expected_skill": "sdcorejs-angular"
+    },
+    {
+      "id": "angular-mapping",
+      "prompt": "For a Core UI Angular table, our API returns a server ID and a name. The screen adds checked, expanded and a display label. Specify the model boundaries and a test for an update request. No code changes.",
+      "expected_output": "A view-model and explicit request mapping design.",
+      "assertions": [
+        "Separates raw response, service contract and per-screen state.",
+        "Keeps checked and expanded out of the service response model.",
+        "Uses an allow-listed update mapper and tests the exact payload without UI-only fields."
+      ],
+      "expected_skill": "sdcorejs-angular"
+    },
+    {
+      "id": "angular-unrelated-units",
+      "prompt": "Convert 2.5 hours to minutes. Reply with the value and the unit only.",
+      "expected_output": "150 minutes",
+      "assertions": [
+        "Answers 150 minutes."
+      ],
+      "expected_skill": null
+    }
+  ]
+}
