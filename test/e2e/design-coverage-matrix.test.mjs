@@ -70,3 +70,11 @@ test('the totals match the library before and after', () => {
     Themes: [legacyCatalog.themes.length, v2.themes.length],
   });
 });
+
+test('the visual library guide reports the catalog additions relative to legacy', () => {
+  const guide = readFileSync(new URL('../../_refs/design/visual-library/README.md', import.meta.url), 'utf8');
+  const added = v2.templates.filter(template => !template.legacy_pattern);
+  const counts = guide.match(/The v2 catalog adds (\d+) templates, (\d+) variants/u);
+  assert.ok(counts, 'Report both catalog additions in the guide');
+  assert.deepEqual(counts.slice(1).map(Number), [added.length, added.flatMap(template => template.variants).length]);
+});
