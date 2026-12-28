@@ -30,7 +30,7 @@ Read `../_refs/shared/runtime-protocols.md`. For a missing or stale project summ
 
 ## Purpose
 
-Product tracks requirements and delivery evidence, never app code. The ledger links Spec behavior, Plan execution, Design handoffs and Test evidence.
+Product maintains requirements, traceability and delivery evidence. It does not write application code. The ledger records relationships. Spec owns approved behavior, Plan execution, Design handoffs and Test verification evidence.
 
 ## When to Use
 
