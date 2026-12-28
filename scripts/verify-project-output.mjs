@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { platform, arch } from 'node:os';
 
-const [profile, root, checkout, pin] = process.argv.slice(2);
+const [profile, root, checkout, pin, coreSha256] = process.argv.slice(2);
 const nest = ['simple', 'enterprise'].includes(profile);
 if (!nest && !['angular', 'nextjs'].includes(profile)) throw Error('Choose an application profile');
 const base = process.cwd();
@@ -20,7 +20,7 @@ const git = cwd => execFileSync('git', ['rev-parse', 'HEAD'], { cwd, encoding: '
 const read = f => JSON.parse(readFileSync(f, 'utf8'));
 const save = (f, data) => writeFileSync(join(evidence, f), JSON.stringify(data, null, 2) + '\n');
 const receipt = {
-  profile, agent: git(base), blueprint: checkout ? git(checkout) : null, pin: pin ?? null,
+  profile, agent: git(base), blueprint: checkout ? git(checkout) : null, pin: profile === 'angular' ? coreSha256 ?? null : pin ?? null,
   os: platform(), arch: arch(), node: process.version, npm: execFileSync(process.execPath, [npm, '-v'], { encoding: 'utf8' }).trim(),
   steps: [],
 };
@@ -48,7 +48,10 @@ function run(name, args, cwd = app) {
 const script = nest ? '_refs/nestjs/generator/generate-project.mjs'
   : profile === 'angular' ? '_refs/angular/generator/init-portal.mjs' : '_refs/nextjs/build-website/write-code/init-site.mjs';
 const args = nest ? ['--profile', profile] : profile === 'angular' ? ['--sample-table'] : [];
-if (pin) args.push('--pins', JSON.stringify({ '@sdcorejs/nestjs': pin }));
+if (profile === 'angular' && (pin || coreSha256)) {
+  if (!pin || !coreSha256) throw Error('Supply both the reviewed archive and its SHA-256');
+  args.push('--core-archive', resolve(pin), '--core-sha256', coreSha256);
+} else if (pin) args.push('--pins', JSON.stringify({ '@sdcorejs/nestjs': pin }));
 run('generate', [script, ...args, '--output', app], base);
 if (!existsSync(join(app, 'package-lock.json'))) run('lock', [npm, 'install', '--package-lock-only', '--strict-peer-deps']);
 for (const file of ['package.json', 'package-lock.json', 'selection.json']) {

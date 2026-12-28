@@ -67,6 +67,7 @@ try {
       assert.equal(await previous.isDisabled(), true);
       await capture('01-direct');
       await next.focus();
+      assert.equal(await next.evaluate(el => el === document.activeElement), true);
       await capture('02-focus');
       await enter(next);
       await row('P-11');
@@ -75,6 +76,13 @@ try {
       await row('P-01');
       await capture('04-previous');
       const search = role('textbox', 'Tìm kiếm');
+      await search.fill('P-37');
+      await search.press('Enter');
+      await row('P-37');
+      assert.equal(await page.getByRole('link', { name: /^P-\d+$/ }).count(), 1);
+      assert.equal(await next.count(), 0, 'a single matching row hides the paginator');
+      assert.equal(await previous.count(), 0);
+      await capture('04b-code');
       await search.fill('Cedar');
       await search.press('Enter');
       await row('P-02');
@@ -109,6 +117,7 @@ try {
       assert.equal(await search.inputValue(), 'Cedar');
       await sorted('descending');
       await page.waitForFunction(() => document.activeElement.textContent.trim() === 'P-28');
+      assert.equal(await first.evaluate(el => el === document.activeElement), true);
       await capture('10-back');
       assert.deepEqual(errors, []);
     } catch (error) {

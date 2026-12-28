@@ -55,6 +55,15 @@ table at `/products`. The empty shell grants no business permissions. Connect
 the approved authentication and permission providers before business routes.
 Use `--pins` for explicit constraints. Substitute `<CORE_UI_PACKAGE_NAME>` and
 `<CORE_VERSION>` from the selected manifest, never the golden fixture.
+For the sample, the generator reads the selected archive's public table
+filter declaration and checks the archive integrity against the npm lock.
+Inspect `selection.json` for the field and declaration digest. An unsupported
+or ambiguous filter stops generation. For an explicitly authorized comparison
+only, use another empty directory with `--sample-table --core-archive <local-tgz>
+--core-sha256 <verified-digest>`. This copies the reviewed archive to
+`core-review.tgz` for a relative, reproducible lock. Do not promote the
+comparison manifest or change a brownfield dependency.
+
 Verify the installed i18n initializer and await catalog loading before creating
 the paginator. Run `npm ci`, `npm run build` and exercise the production output.
 

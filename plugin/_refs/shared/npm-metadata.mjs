@@ -21,14 +21,41 @@ const cli = findCli();
 const fromNpm = createRequire(cli);
 export const semver = fromNpm('semver');
 
-export async function registryReader(target) {
+async function npmOptions(target) {
   const Config = fromNpm('@npmcli/config');
   const { definitions, flatten, shorthands } = fromNpm('@npmcli/config/lib/definitions');
   const config = new Config({ npmPath: dirname(dirname(cli)), definitions, flatten, shorthands,
     cwd: resolve(target), argv: [process.execPath, cli] });
   await config.load();
   if (config.get('offline')) throw Error('Offline registry. Versions unverified. Reconnect and retry.');
-  const options = { ...config.flat, preferOnline: true, preferOffline: false, cache: false, retry: { retries: 1 } };
+  return { ...config.flat, preferOnline: true, preferOffline: false, retry: { retries: 1 } };
+}
+
+export async function registryTarball(target, spec) {
+  try { return await fromNpm('pacote').tarball(spec, await npmOptions(target)); }
+  catch { throw Error('Unable to verify public types for the selected package. Check npm configuration.'); }
+}
+
+// Read only the requested member. Do not unpack or execute package contents.
+export function packageText(bytes, member) {
+  const chunks = [];
+  let matches = 0;
+  const reader = fromNpm('tar').t({ noResume: true });
+  return new Promise((resolve, reject) => {
+    reader.on('entry', entry => {
+      if (entry.path !== 'package/' + member || entry.type !== 'File') return entry.resume();
+      matches++;
+      entry.on('data', chunk => chunks.push(chunk));
+    });
+    reader.on('error', reject);
+    reader.on('end', () => matches === 1 ? resolve(Buffer.concat(chunks).toString('utf8')) :
+      reject(Error('Missing or ambiguous package member: ' + member)));
+    reader.end(bytes);
+  });
+}
+
+export async function registryReader(target) {
+  const options = { ...await npmOptions(target), cache: false };
   const request = fromNpm('npm-registry-fetch');
   return async name => {
     if (name.startsWith('https://')) {

@@ -26,7 +26,7 @@ export class Products {
     })),
     paginate: { pageSize: 10, pages: [10, 20] },
     sort: { enable: true },
-    filter: { quickSearch: { containFields: ['code', 'name'], placeholder: 'Search products' } },
+    filter: { __TABLE_SEARCH_KEY__: { containFields: ['code', 'name'], placeholder: 'Search products' } },
     columns: [
       { field: 'code', title: 'Code', type: 'string', width: '130px', sortable: true },
       { field: 'name', title: 'Name', type: 'string', minWidth: '140px', sortable: true },

@@ -1,14 +1,16 @@
 import { parseArgs } from 'node:util';
 import { resolve, join } from 'node:path';
-import { copyFileSync, readFileSync } from 'node:fs';
-import { resolveStack, writeFiles, writeSelection } from '../../shared/greenfield.mjs';
+import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { selectPortalStack } from './table-contract.mjs';
+import { ensureNewTarget, writeFiles, writeSelection } from '../../shared/greenfield.mjs';
 
-export async function initPortal({ output, pins = {}, sampleTable = false }) {
+export async function initPortal({ output, pins = {}, sampleTable = false, coreArchive, coreSha256 }) {
   const target = resolve(output);
-  const selection = await resolveStack('angular', { target, pins });
+  ensureNewTarget(target);
+  const { selection, archive, integrity } = await selectPortalStack({ target, pins, sampleTable, coreArchive, coreSha256 });
   const template = name => readFileSync(new URL('../templates/portal/' + name + '.tpl', import.meta.url), 'utf8');
   const sample = sampleTable ? {
-    'src/app/products.ts': template('products.ts'),
+    'src/app/products.ts': template('products.ts').replace('__TABLE_SEARCH_KEY__', selection.tableContract.key),
     'src/app/products.html': template('products.html'),
   } : {};
   const render = name => template(name).replace(/\/\/ #sample([\s\S]*?)\/\/ #end/gu, sampleTable ? '$1' : '');
@@ -49,12 +51,15 @@ export async function initPortal({ output, pins = {}, sampleTable = false }) {
     ...sample,
   });
   copyFileSync(new URL('../assets/logo.png', import.meta.url), join(target, 'public/logo.png'));
-  writeSelection(target, selection);
+  if (archive) writeFileSync(join(target, 'core-review.tgz'), archive, { flag: 'wx' });
+  writeSelection(target, selection, integrity);
   return selection;
 }
 
 if (import.meta.main) {
-  const { values } = parseArgs({ options: { output: { type: 'string' }, pins: { type: 'string' }, 'sample-table': { type: 'boolean' } } });
-  const selection = await initPortal({ output: values.output, pins: JSON.parse(values.pins ?? '{}'), sampleTable: values['sample-table'] });
+  const { values } = parseArgs({ options: { output: { type: 'string' }, pins: { type: 'string' }, 'sample-table': { type: 'boolean' },
+    'core-archive': { type: 'string' }, 'core-sha256': { type: 'string' } } });
+  const selection = await initPortal({ output: values.output, pins: JSON.parse(values.pins ?? '{}'), sampleTable: values['sample-table'],
+    coreArchive: values['core-archive'], coreSha256: values['core-sha256'] });
   console.log(JSON.stringify(selection.versions));
 }
