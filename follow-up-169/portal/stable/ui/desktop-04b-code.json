@@ -1,0 +1,15 @@
+{
+  "browser": "161.0.8219.4",
+  "device": "desktop",
+  "width": 1280,
+  "height": 720,
+  "state": "04b-code",
+  "errors": [],
+  "path": "/products",
+  "dom": "- link \"Trang chủ\":\n  - /url: /layout/home\n- text: Products\n- button \"Home\"\n- button \"Products\"\n- tree\n- button \"Guest\"\n- button \"Thu gọn hoặc mở rộng thanh điều hướng\" [expanded]\n- banner:\n  - heading \"Products\" [level=1]\n- status\n- search \"Tìm kiếm\":\n  - textbox \"Tìm kiếm\":\n    - /placeholder: Search products\n    - text: P-37\n  - button \"Xóa từ khóa tìm kiếm\"\n- table:\n  - rowgroup:\n    - row \"Code Name\":\n      - columnheader \"Code\":\n        - button \"Code\"\n        - textbox\n      - columnheader \"Name\":\n        - button \"Name\"\n        - textbox\n  - rowgroup:\n    - row \"P-37 Oak 37\":\n      - cell \"P-37\":\n        - link \"P-37\":\n          - /url: /products/P-37\n      - cell \"Oak 37\"\n    - row:\n      - cell\n- text: \"Đang hiển thị: 1-1/1\"\n- status\n- alert",
+  "focus": [
+    "INPUT",
+    "Tìm kiếm",
+    ""
+  ]
+}

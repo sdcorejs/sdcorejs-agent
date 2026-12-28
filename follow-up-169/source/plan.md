@@ -1,0 +1,5 @@
+The session delegates ordinary specification, architecture and plan decisions for all open issues to one integrator. The follow-up stack covers the three new tickets since inventory and a regression identified during branch review. No external write is authorized by the new code. The host supplies current session authority.
+1. Bind two-stage review to host-owned runtime observations and the exact result (#168). Preserve distinct modes when explicitly allowed. Resolve the reviewed convention tie without accepting conflicts.
+2. Extend completion with an optional ticket-specific, sanitized evidence handoff (#166). Keep current UI and functional gates. Observe real UI only under provided permission.
+3. Keep Product delivery separate from acceptance. Reuse canonical ticket identity and require local evidence checks, explicit host authority, preflight, idempotent additive delivery and readback (#167). Exercise a simulated tracker.
+4. Verify the changed surfaces, regenerated distributions and full stack, including Windows and Linux CI, generated projects, full E2E and independent authoring review. Preserve the base branch and evidence.

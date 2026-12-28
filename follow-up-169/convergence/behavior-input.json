@@ -1,0 +1,1100 @@
+{
+  "decision_coverage": {
+    "schema_version": 1,
+    "revision": 1,
+    "records": [
+      {
+        "id": "R-166",
+        "type": "requirement",
+        "statement": "Retain current ticket observations at completion",
+        "source": "explicit-user",
+        "status": "active",
+        "owner_repository_id": "github.com/sdcorejs/sdcorejs-agent",
+        "owner_module_id": null,
+        "task_refs": [
+          "TASK-166"
+        ]
+      },
+      {
+        "id": "R-167",
+        "type": "requirement",
+        "statement": "Reconcile append-only ticket evidence with a trusted target",
+        "source": "explicit-user",
+        "status": "active",
+        "owner_repository_id": "github.com/sdcorejs/sdcorejs-agent",
+        "owner_module_id": null,
+        "task_refs": [
+          "TASK-167"
+        ]
+      },
+      {
+        "id": "R-168",
+        "type": "requirement",
+        "statement": "Distinguish review modes using current session identities",
+        "source": "explicit-user",
+        "status": "active",
+        "owner_repository_id": "github.com/sdcorejs/sdcorejs-agent",
+        "owner_module_id": null,
+        "task_refs": [
+          "TASK-168"
+        ]
+      },
+      {
+        "id": "AC-166",
+        "type": "acceptance-criterion",
+        "statement": "Missing screens and interruptions remain visible, stale and design images stay out",
+        "behavior": "Complete directly or hand off a partial result using only scoped observations",
+        "expected_result": "Missing screens and interruptions remain visible, stale and design images stay out",
+        "verification_kind": "automated",
+        "blocking": true,
+        "requirement_refs": [
+          "R-166"
+        ],
+        "task_refs": [
+          "TASK-166"
+        ]
+      },
+      {
+        "id": "AC-167",
+        "type": "acceptance-criterion",
+        "statement": "No writes without a scoped grant, no duplicates on retry, removed attachments stay pending",
+        "behavior": "Deliver to the in-memory connector with missing grants, interrupted replies and concurrent edits",
+        "expected_result": "No writes without a scoped grant, no duplicates on retry, removed attachments stay pending",
+        "verification_kind": "automated",
+        "blocking": true,
+        "requirement_refs": [
+          "R-167"
+        ],
+        "task_refs": [
+          "TASK-167"
+        ]
+      },
+      {
+        "id": "AC-168",
+        "type": "acceptance-criterion",
+        "statement": "Empty, stale and self-attested work stays blocked, distinct sessions can integrate",
+        "behavior": "Integrate single or empty work with trusted or conflicting runtime identities",
+        "expected_result": "Empty, stale and self-attested work stays blocked, distinct sessions can integrate",
+        "verification_kind": "automated",
+        "blocking": true,
+        "requirement_refs": [
+          "R-168"
+        ],
+        "task_refs": [
+          "TASK-168"
+        ]
+      },
+      {
+        "id": "D-166",
+        "type": "decision",
+        "statement": "Retain current ticket observations at completion",
+        "question": "What does the host enforce for issue 166?",
+        "selected_value": "Missing screens and interruptions remain visible, stale and design images stay out",
+        "source": "approved-spec",
+        "status": "approved",
+        "blocking": true,
+        "scope": "repository",
+        "owner_repository_id": "github.com/sdcorejs/sdcorejs-agent",
+        "rationale": "Only the host can bind an operation to current revision and session authority.",
+        "supersedes": null,
+        "revisit_condition": null,
+        "convention_impact": {
+          "candidate": false,
+          "category": null
+        },
+        "downstream_refs": [
+          "R-166",
+          "AC-166",
+          "INV-166"
+        ],
+        "task_refs": [
+          "TASK-166"
+        ],
+        "validation_boundary": {
+          "kind": "authorization",
+          "source_refs": [
+            "R-166",
+            "AC-166",
+            "INV-166"
+          ]
+        }
+      },
+      {
+        "id": "D-167",
+        "type": "decision",
+        "statement": "Reconcile append-only ticket evidence with a trusted target",
+        "question": "What does the host enforce for issue 167?",
+        "selected_value": "No writes without a scoped grant, no duplicates on retry, removed attachments stay pending",
+        "source": "approved-spec",
+        "status": "approved",
+        "blocking": true,
+        "scope": "repository",
+        "owner_repository_id": "github.com/sdcorejs/sdcorejs-agent",
+        "rationale": "Only the host can bind an operation to current revision and session authority.",
+        "supersedes": null,
+        "revisit_condition": null,
+        "convention_impact": {
+          "candidate": false,
+          "category": null
+        },
+        "downstream_refs": [
+          "R-167",
+          "AC-167",
+          "INV-167"
+        ],
+        "task_refs": [
+          "TASK-167"
+        ],
+        "validation_boundary": {
+          "kind": "authorization",
+          "source_refs": [
+            "R-167",
+            "AC-167",
+            "INV-167"
+          ]
+        }
+      },
+      {
+        "id": "D-168",
+        "type": "decision",
+        "statement": "Distinguish review modes using current session identities",
+        "question": "What does the host enforce for issue 168?",
+        "selected_value": "Empty, stale and self-attested work stays blocked, distinct sessions can integrate",
+        "source": "approved-spec",
+        "status": "approved",
+        "blocking": true,
+        "scope": "repository",
+        "owner_repository_id": "github.com/sdcorejs/sdcorejs-agent",
+        "rationale": "Only the host can bind an operation to current revision and session authority.",
+        "supersedes": null,
+        "revisit_condition": null,
+        "convention_impact": {
+          "candidate": false,
+          "category": null
+        },
+        "downstream_refs": [
+          "R-168",
+          "AC-168",
+          "INV-168"
+        ],
+        "task_refs": [
+          "TASK-168"
+        ],
+        "validation_boundary": {
+          "kind": "authorization",
+          "source_refs": [
+            "R-168",
+            "AC-168",
+            "INV-168"
+          ]
+        }
+      },
+      {
+        "id": "INV-166",
+        "type": "invariant",
+        "statement": "Runtime authority cannot come from the submitted payload.",
+        "protected_refs": [
+          "R-166",
+          "AC-166"
+        ],
+        "task_refs": [
+          "TASK-166"
+        ],
+        "evidence_refs": [
+          "EVIDENCE-166"
+        ]
+      },
+      {
+        "id": "INV-167",
+        "type": "invariant",
+        "statement": "Runtime authority cannot come from the submitted payload.",
+        "protected_refs": [
+          "R-167",
+          "AC-167"
+        ],
+        "task_refs": [
+          "TASK-167"
+        ],
+        "evidence_refs": [
+          "EVIDENCE-167"
+        ]
+      },
+      {
+        "id": "INV-168",
+        "type": "invariant",
+        "statement": "Runtime authority cannot come from the submitted payload.",
+        "protected_refs": [
+          "R-168",
+          "AC-168"
+        ],
+        "task_refs": [
+          "TASK-168"
+        ],
+        "evidence_refs": [
+          "EVIDENCE-168"
+        ]
+      }
+    ],
+    "history": [
+      {
+        "revision": 1,
+        "active": [
+          {
+            "id": "R-166",
+            "type": "requirement"
+          },
+          {
+            "id": "R-167",
+            "type": "requirement"
+          },
+          {
+            "id": "R-168",
+            "type": "requirement"
+          },
+          {
+            "id": "AC-166",
+            "type": "acceptance-criterion"
+          },
+          {
+            "id": "AC-167",
+            "type": "acceptance-criterion"
+          },
+          {
+            "id": "AC-168",
+            "type": "acceptance-criterion"
+          },
+          {
+            "id": "D-166",
+            "type": "decision"
+          },
+          {
+            "id": "D-167",
+            "type": "decision"
+          },
+          {
+            "id": "D-168",
+            "type": "decision"
+          },
+          {
+            "id": "INV-166",
+            "type": "invariant"
+          },
+          {
+            "id": "INV-167",
+            "type": "invariant"
+          },
+          {
+            "id": "INV-168",
+            "type": "invariant"
+          }
+        ],
+        "tombstones": []
+      }
+    ],
+    "approved_artifact": {
+      "metadata": {
+        "allowed_paths": [
+          "**"
+        ],
+        "approval_source": "user-approved-decision-coverage",
+        "approved_at": "2026-08-09T00:00:00.000Z",
+        "approved_by": "decision-coverage-owner",
+        "artifact_id": "decision-coverage-r1",
+        "artifact_kind": "plan",
+        "change_ref": "agent-handoff-169-feature",
+        "contract_id": "decision-coverage:v1",
+        "owner_module_id": null,
+        "owner_repository_id": "github.com/sdcorejs/sdcorejs-agent",
+        "owner_repository_role": "standalone",
+        "parent_references": [],
+        "parent_repository_id": null,
+        "prohibited_paths": [],
+        "repository_relative_path": ".sdcorejs/plans/decision-coverage.md",
+        "requirement_id": "decision-coverage",
+        "schema_version": 1,
+        "source_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "stack_profile": "markdown-skill-pack",
+        "supersedes": null,
+        "track": "workflow",
+        "approval_hash": "sha256:v1:e0ebf371bd44af86b269f05067364b8caad24f90f0a759b745ac6426b670d97f"
+      },
+      "body": "{\"history\":[{\"active\":[{\"id\":\"R-166\",\"type\":\"requirement\"},{\"id\":\"R-167\",\"type\":\"requirement\"},{\"id\":\"R-168\",\"type\":\"requirement\"},{\"id\":\"AC-166\",\"type\":\"acceptance-criterion\"},{\"id\":\"AC-167\",\"type\":\"acceptance-criterion\"},{\"id\":\"AC-168\",\"type\":\"acceptance-criterion\"},{\"id\":\"D-166\",\"type\":\"decision\"},{\"id\":\"D-167\",\"type\":\"decision\"},{\"id\":\"D-168\",\"type\":\"decision\"},{\"id\":\"INV-166\",\"type\":\"invariant\"},{\"id\":\"INV-167\",\"type\":\"invariant\"},{\"id\":\"INV-168\",\"type\":\"invariant\"}],\"revision\":1,\"tombstones\":[]}],\"records\":[{\"id\":\"R-166\",\"owner_module_id\":null,\"owner_repository_id\":\"github.com/sdcorejs/sdcorejs-agent\",\"source\":\"explicit-user\",\"statement\":\"Retain current ticket observations at completion\",\"status\":\"active\",\"task_refs\":[\"TASK-166\"],\"type\":\"requirement\"},{\"id\":\"R-167\",\"owner_module_id\":null,\"owner_repository_id\":\"github.com/sdcorejs/sdcorejs-agent\",\"source\":\"explicit-user\",\"statement\":\"Reconcile append-only ticket evidence with a trusted target\",\"status\":\"active\",\"task_refs\":[\"TASK-167\"],\"type\":\"requirement\"},{\"id\":\"R-168\",\"owner_module_id\":null,\"owner_repository_id\":\"github.com/sdcorejs/sdcorejs-agent\",\"source\":\"explicit-user\",\"statement\":\"Distinguish review modes using current session identities\",\"status\":\"active\",\"task_refs\":[\"TASK-168\"],\"type\":\"requirement\"},{\"behavior\":\"Complete directly or hand off a partial result using only scoped observations\",\"blocking\":true,\"expected_result\":\"Missing screens and interruptions remain visible, stale and design images stay out\",\"id\":\"AC-166\",\"requirement_refs\":[\"R-166\"],\"statement\":\"Missing screens and interruptions remain visible, stale and design images stay out\",\"task_refs\":[\"TASK-166\"],\"type\":\"acceptance-criterion\",\"verification_kind\":\"automated\"},{\"behavior\":\"Deliver to the in-memory connector with missing grants, interrupted replies and concurrent edits\",\"blocking\":true,\"expected_result\":\"No writes without a scoped grant, no duplicates on retry, removed attachments stay pending\",\"id\":\"AC-167\",\"requirement_refs\":[\"R-167\"],\"statement\":\"No writes without a scoped grant, no duplicates on retry, removed attachments stay pending\",\"task_refs\":[\"TASK-167\"],\"type\":\"acceptance-criterion\",\"verification_kind\":\"automated\"},{\"behavior\":\"Integrate single or empty work with trusted or conflicting runtime identities\",\"blocking\":true,\"expected_result\":\"Empty, stale and self-attested work stays blocked, distinct sessions can integrate\",\"id\":\"AC-168\",\"requirement_refs\":[\"R-168\"],\"statement\":\"Empty, stale and self-attested work stays blocked, distinct sessions can integrate\",\"task_refs\":[\"TASK-168\"],\"type\":\"acceptance-criterion\",\"verification_kind\":\"automated\"},{\"blocking\":true,\"convention_impact\":{\"candidate\":false,\"category\":null},\"downstream_refs\":[\"R-166\",\"AC-166\",\"INV-166\"],\"id\":\"D-166\",\"owner_repository_id\":\"github.com/sdcorejs/sdcorejs-agent\",\"question\":\"What does the host enforce for issue 166?\",\"rationale\":\"Only the host can bind an operation to current revision and session authority.\",\"revisit_condition\":null,\"scope\":\"repository\",\"selected_value\":\"Missing screens and interruptions remain visible, stale and design images stay out\",\"source\":\"approved-spec\",\"statement\":\"Retain current ticket observations at completion\",\"status\":\"approved\",\"supersedes\":null,\"task_refs\":[\"TASK-166\"],\"type\":\"decision\",\"validation_boundary\":{\"kind\":\"authorization\",\"source_refs\":[\"R-166\",\"AC-166\",\"INV-166\"]}},{\"blocking\":true,\"convention_impact\":{\"candidate\":false,\"category\":null},\"downstream_refs\":[\"R-167\",\"AC-167\",\"INV-167\"],\"id\":\"D-167\",\"owner_repository_id\":\"github.com/sdcorejs/sdcorejs-agent\",\"question\":\"What does the host enforce for issue 167?\",\"rationale\":\"Only the host can bind an operation to current revision and session authority.\",\"revisit_condition\":null,\"scope\":\"repository\",\"selected_value\":\"No writes without a scoped grant, no duplicates on retry, removed attachments stay pending\",\"source\":\"approved-spec\",\"statement\":\"Reconcile append-only ticket evidence with a trusted target\",\"status\":\"approved\",\"supersedes\":null,\"task_refs\":[\"TASK-167\"],\"type\":\"decision\",\"validation_boundary\":{\"kind\":\"authorization\",\"source_refs\":[\"R-167\",\"AC-167\",\"INV-167\"]}},{\"blocking\":true,\"convention_impact\":{\"candidate\":false,\"category\":null},\"downstream_refs\":[\"R-168\",\"AC-168\",\"INV-168\"],\"id\":\"D-168\",\"owner_repository_id\":\"github.com/sdcorejs/sdcorejs-agent\",\"question\":\"What does the host enforce for issue 168?\",\"rationale\":\"Only the host can bind an operation to current revision and session authority.\",\"revisit_condition\":null,\"scope\":\"repository\",\"selected_value\":\"Empty, stale and self-attested work stays blocked, distinct sessions can integrate\",\"source\":\"approved-spec\",\"statement\":\"Distinguish review modes using current session identities\",\"status\":\"approved\",\"supersedes\":null,\"task_refs\":[\"TASK-168\"],\"type\":\"decision\",\"validation_boundary\":{\"kind\":\"authorization\",\"source_refs\":[\"R-168\",\"AC-168\",\"INV-168\"]}},{\"evidence_refs\":[\"EVIDENCE-166\"],\"id\":\"INV-166\",\"protected_refs\":[\"R-166\",\"AC-166\"],\"statement\":\"Runtime authority cannot come from the submitted payload.\",\"task_refs\":[\"TASK-166\"],\"type\":\"invariant\"},{\"evidence_refs\":[\"EVIDENCE-167\"],\"id\":\"INV-167\",\"protected_refs\":[\"R-167\",\"AC-167\"],\"statement\":\"Runtime authority cannot come from the submitted payload.\",\"task_refs\":[\"TASK-167\"],\"type\":\"invariant\"},{\"evidence_refs\":[\"EVIDENCE-168\"],\"id\":\"INV-168\",\"protected_refs\":[\"R-168\",\"AC-168\"],\"statement\":\"Runtime authority cannot come from the submitted payload.\",\"task_refs\":[\"TASK-168\"],\"type\":\"invariant\"}],\"revision\":1,\"schema_version\":1}\n"
+    }
+  },
+  "current": {
+    "revision": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+    "associated_HEAD_or_diff": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+    "config_fingerprint": "sha256:v1:2c8fb5fc0e197f4e1eaf5ee5795886a66c010bb6f6c7ae9f78398bf7e46b1b9c",
+    "environment_fingerprint": "sha256:v1:bc0cc01fd04a68f375b75eb449be15a573207616b66f5465b4672a24509f4e5d"
+  },
+  "validation_map": [
+    {
+      "requirement_id": "R-166",
+      "acceptance_criterion_id": "AC-166",
+      "invariant_refs": [
+        "INV-166"
+      ],
+      "risk": "RISK-166",
+      "boundary": {
+        "kind": "authorization",
+        "approval_ref": "D-166",
+        "source_refs": [
+          "R-166",
+          "AC-166",
+          "INV-166"
+        ]
+      },
+      "authorization_boundary": true,
+      "levels": [
+        "unit",
+        "integration",
+        "api-e2e"
+      ],
+      "case_ids": [
+        "case-166-1",
+        "case-166-2",
+        "case-166-3",
+        "case-166-4",
+        "case-166-5"
+      ],
+      "planned_command": "node --test --test-reporter=tap test/e2e/communication-economy.test.mjs",
+      "command_source": "project-doc",
+      "cwd": ".",
+      "evidence_class": "UNIT",
+      "automation": "automated",
+      "expected_proof": "Missing screens and interruptions remain visible, stale and design images stay out",
+      "status": "covered",
+      "evidence_refs": [
+        "EVIDENCE-166"
+      ],
+      "rationale": null,
+      "owner": null,
+      "acknowledgement_required": false,
+      "module_e2e": false,
+      "module_id": null,
+      "owner_repository_id": null
+    },
+    {
+      "requirement_id": "R-167",
+      "acceptance_criterion_id": "AC-167",
+      "invariant_refs": [
+        "INV-167"
+      ],
+      "risk": "RISK-167",
+      "boundary": {
+        "kind": "authorization",
+        "approval_ref": "D-167",
+        "source_refs": [
+          "R-167",
+          "AC-167",
+          "INV-167"
+        ]
+      },
+      "authorization_boundary": true,
+      "levels": [
+        "unit",
+        "integration",
+        "api-e2e"
+      ],
+      "case_ids": [
+        "case-167-1",
+        "case-167-2",
+        "case-167-3",
+        "case-167-4",
+        "case-167-5",
+        "case-167-6"
+      ],
+      "planned_command": "node --test --test-reporter=tap test/e2e/ticket-intake-contract.test.mjs",
+      "command_source": "project-doc",
+      "cwd": ".",
+      "evidence_class": "UNIT",
+      "automation": "automated",
+      "expected_proof": "No writes without a scoped grant, no duplicates on retry, removed attachments stay pending",
+      "status": "covered",
+      "evidence_refs": [
+        "EVIDENCE-167"
+      ],
+      "rationale": null,
+      "owner": null,
+      "acknowledgement_required": false,
+      "module_e2e": false,
+      "module_id": null,
+      "owner_repository_id": null
+    },
+    {
+      "requirement_id": "R-168",
+      "acceptance_criterion_id": "AC-168",
+      "invariant_refs": [
+        "INV-168"
+      ],
+      "risk": "RISK-168",
+      "boundary": {
+        "kind": "authorization",
+        "approval_ref": "D-168",
+        "source_refs": [
+          "R-168",
+          "AC-168",
+          "INV-168"
+        ]
+      },
+      "authorization_boundary": true,
+      "levels": [
+        "unit",
+        "integration",
+        "api-e2e"
+      ],
+      "case_ids": [
+        "case-168-1",
+        "case-168-2",
+        "case-168-3",
+        "case-168-4"
+      ],
+      "planned_command": "node --test --test-reporter=tap test/e2e/parallel-dispatch-protocol.test.mjs",
+      "command_source": "project-doc",
+      "cwd": ".",
+      "evidence_class": "UNIT",
+      "automation": "automated",
+      "expected_proof": "Empty, stale and self-attested work stays blocked, distinct sessions can integrate",
+      "status": "covered",
+      "evidence_refs": [
+        "EVIDENCE-168"
+      ],
+      "rationale": null,
+      "owner": null,
+      "acknowledgement_required": false,
+      "module_e2e": false,
+      "module_id": null,
+      "owner_repository_id": null
+    }
+  ],
+  "coverage_matrix": [
+    {
+      "requirement_id": "R-166",
+      "acceptance_criterion_id": "AC-166",
+      "invariant_refs": [
+        "INV-166"
+      ],
+      "risk": "RISK-166",
+      "boundary": {
+        "kind": "authorization",
+        "approval_ref": "D-166",
+        "source_refs": [
+          "R-166",
+          "AC-166",
+          "INV-166"
+        ]
+      },
+      "authorization_boundary": true,
+      "levels": [
+        "unit",
+        "integration",
+        "api-e2e"
+      ],
+      "case_ids": [
+        "case-166-1",
+        "case-166-2",
+        "case-166-3",
+        "case-166-4",
+        "case-166-5"
+      ],
+      "planned_command": "node --test --test-reporter=tap test/e2e/communication-economy.test.mjs",
+      "command_source": "project-doc",
+      "cwd": ".",
+      "evidence_class": "UNIT",
+      "automation": "automated",
+      "expected_proof": "Missing screens and interruptions remain visible, stale and design images stay out",
+      "status": "covered",
+      "evidence_refs": [
+        "EVIDENCE-166"
+      ],
+      "rationale": null,
+      "owner": null,
+      "acknowledgement_required": false,
+      "module_e2e": false,
+      "module_id": null,
+      "owner_repository_id": null
+    },
+    {
+      "requirement_id": "R-167",
+      "acceptance_criterion_id": "AC-167",
+      "invariant_refs": [
+        "INV-167"
+      ],
+      "risk": "RISK-167",
+      "boundary": {
+        "kind": "authorization",
+        "approval_ref": "D-167",
+        "source_refs": [
+          "R-167",
+          "AC-167",
+          "INV-167"
+        ]
+      },
+      "authorization_boundary": true,
+      "levels": [
+        "unit",
+        "integration",
+        "api-e2e"
+      ],
+      "case_ids": [
+        "case-167-1",
+        "case-167-2",
+        "case-167-3",
+        "case-167-4",
+        "case-167-5",
+        "case-167-6"
+      ],
+      "planned_command": "node --test --test-reporter=tap test/e2e/ticket-intake-contract.test.mjs",
+      "command_source": "project-doc",
+      "cwd": ".",
+      "evidence_class": "UNIT",
+      "automation": "automated",
+      "expected_proof": "No writes without a scoped grant, no duplicates on retry, removed attachments stay pending",
+      "status": "covered",
+      "evidence_refs": [
+        "EVIDENCE-167"
+      ],
+      "rationale": null,
+      "owner": null,
+      "acknowledgement_required": false,
+      "module_e2e": false,
+      "module_id": null,
+      "owner_repository_id": null
+    },
+    {
+      "requirement_id": "R-168",
+      "acceptance_criterion_id": "AC-168",
+      "invariant_refs": [
+        "INV-168"
+      ],
+      "risk": "RISK-168",
+      "boundary": {
+        "kind": "authorization",
+        "approval_ref": "D-168",
+        "source_refs": [
+          "R-168",
+          "AC-168",
+          "INV-168"
+        ]
+      },
+      "authorization_boundary": true,
+      "levels": [
+        "unit",
+        "integration",
+        "api-e2e"
+      ],
+      "case_ids": [
+        "case-168-1",
+        "case-168-2",
+        "case-168-3",
+        "case-168-4"
+      ],
+      "planned_command": "node --test --test-reporter=tap test/e2e/parallel-dispatch-protocol.test.mjs",
+      "command_source": "project-doc",
+      "cwd": ".",
+      "evidence_class": "UNIT",
+      "automation": "automated",
+      "expected_proof": "Empty, stale and self-attested work stays blocked, distinct sessions can integrate",
+      "status": "covered",
+      "evidence_refs": [
+        "EVIDENCE-168"
+      ],
+      "rationale": null,
+      "owner": null,
+      "acknowledgement_required": false,
+      "module_e2e": false,
+      "module_id": null,
+      "owner_repository_id": null
+    }
+  ],
+  "test_evidence": {
+    "schema_version": 2,
+    "source": "sdcorejs-test",
+    "change_ref": "agent-handoff-169-feature",
+    "associated_HEAD_or_diff": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+    "status": {
+      "planning": "planned",
+      "authoring": "updated",
+      "executability": "ready",
+      "execution": "executed",
+      "result": "pass",
+      "evidence": "current",
+      "documentation": "verified"
+    },
+    "runs": [
+      {
+        "run_id": "run-166",
+        "command": "node --test --test-reporter=tap test/e2e/communication-economy.test.mjs",
+        "command_source": "project-doc",
+        "cwd": ".",
+        "runner": "node:test",
+        "package_manager": "npm",
+        "environment_id": "local-node-v24.22.1",
+        "environment_class": "local",
+        "evidence_class": "UNIT",
+        "associated_HEAD_or_diff": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+        "config_fingerprint": "sha256:v1:2c8fb5fc0e197f4e1eaf5ee5795886a66c010bb6f6c7ae9f78398bf7e46b1b9c",
+        "environment_fingerprint": "sha256:v1:bc0cc01fd04a68f375b75eb449be15a573207616b66f5465b4672a24509f4e5d",
+        "repository_id": "github.com/sdcorejs/sdcorejs-agent",
+        "source_fingerprint": "86e0fae92e73d605653bfbd6ed6ec266bc0210b94bf370e056c8a4f3fb9e0562",
+        "portal_revision": null,
+        "module_revision": null,
+        "portal_pinned_module_revision": null,
+        "actual_command": null,
+        "artifact_hashes": {},
+        "persona_ids": [],
+        "started_at": "2026-12-28T09:34:58.759Z",
+        "finished_at": "2026-12-28T09:35:20.523Z",
+        "duration": "PT21.764S",
+        "exit_code": 0,
+        "passed": 55,
+        "failed": 0,
+        "skipped": 0,
+        "interrupted": false,
+        "failed_specs": [],
+        "first_useful_error": null,
+        "output_digest": "sha256:v1:2748bfa05e614a39d90fd2d7b51ed0b48f199b0ca940b1855c840c184b56432f",
+        "artifacts_created": [],
+        "redactions_applied": true,
+        "stale": false
+      },
+      {
+        "run_id": "run-167",
+        "command": "node --test --test-reporter=tap test/e2e/ticket-intake-contract.test.mjs",
+        "command_source": "project-doc",
+        "cwd": ".",
+        "runner": "node:test",
+        "package_manager": "npm",
+        "environment_id": "local-node-v24.22.1",
+        "environment_class": "local",
+        "evidence_class": "UNIT",
+        "associated_HEAD_or_diff": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+        "config_fingerprint": "sha256:v1:2c8fb5fc0e197f4e1eaf5ee5795886a66c010bb6f6c7ae9f78398bf7e46b1b9c",
+        "environment_fingerprint": "sha256:v1:bc0cc01fd04a68f375b75eb449be15a573207616b66f5465b4672a24509f4e5d",
+        "repository_id": "github.com/sdcorejs/sdcorejs-agent",
+        "source_fingerprint": "476aa5ab3bc203ca7cd279b4410588cda6bc5182c6a60a342e0ee0eb201e559f",
+        "portal_revision": null,
+        "module_revision": null,
+        "portal_pinned_module_revision": null,
+        "actual_command": null,
+        "artifact_hashes": {},
+        "persona_ids": [],
+        "started_at": "2026-12-28T09:35:20.525Z",
+        "finished_at": "2026-12-28T09:35:28.251Z",
+        "duration": "PT7.726S",
+        "exit_code": 0,
+        "passed": 66,
+        "failed": 0,
+        "skipped": 0,
+        "interrupted": false,
+        "failed_specs": [],
+        "first_useful_error": null,
+        "output_digest": "sha256:v1:2fc44b169a370ff18849606031c54f5de6ce994d590ac8b5ac4056c7a2b622c6",
+        "artifacts_created": [],
+        "redactions_applied": true,
+        "stale": false
+      },
+      {
+        "run_id": "run-168",
+        "command": "node --test --test-reporter=tap test/e2e/parallel-dispatch-protocol.test.mjs",
+        "command_source": "project-doc",
+        "cwd": ".",
+        "runner": "node:test",
+        "package_manager": "npm",
+        "environment_id": "local-node-v24.22.1",
+        "environment_class": "local",
+        "evidence_class": "UNIT",
+        "associated_HEAD_or_diff": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+        "config_fingerprint": "sha256:v1:2c8fb5fc0e197f4e1eaf5ee5795886a66c010bb6f6c7ae9f78398bf7e46b1b9c",
+        "environment_fingerprint": "sha256:v1:bc0cc01fd04a68f375b75eb449be15a573207616b66f5465b4672a24509f4e5d",
+        "repository_id": "github.com/sdcorejs/sdcorejs-agent",
+        "source_fingerprint": "466abd243a3644d2acd15286633c03636de49c96cfe7913acbc0116aac25ff75",
+        "portal_revision": null,
+        "module_revision": null,
+        "portal_pinned_module_revision": null,
+        "actual_command": null,
+        "artifact_hashes": {},
+        "persona_ids": [],
+        "started_at": "2026-12-28T09:35:28.253Z",
+        "finished_at": "2026-12-28T09:35:30.696Z",
+        "duration": "PT2.443S",
+        "exit_code": 0,
+        "passed": 37,
+        "failed": 0,
+        "skipped": 0,
+        "interrupted": false,
+        "failed_specs": [],
+        "first_useful_error": null,
+        "output_digest": "sha256:v1:3acb5c62f7da0bacf0ccdb11ac71cc38e08aa76a6a7c96ca67ed96f46bad72d7",
+        "artifacts_created": [],
+        "redactions_applied": true,
+        "stale": false
+      }
+    ],
+    "cases": [
+      {
+        "case_id": "case-166-1",
+        "requirement_refs": [
+          "R-166",
+          "AC-166"
+        ],
+        "invariant_refs": [
+          "INV-166"
+        ],
+        "test_ref": "test/e2e/communication-economy.test.mjs#ticket evidence survives partial delivery independently of tracker state and direct or planned completion",
+        "persona_id": null,
+        "result": "pass",
+        "evidence_run_id": "run-166",
+        "blocker_or_error": null
+      },
+      {
+        "case_id": "case-166-2",
+        "requirement_refs": [
+          "R-166",
+          "AC-166"
+        ],
+        "invariant_refs": [
+          "INV-166"
+        ],
+        "test_ref": "test/e2e/communication-economy.test.mjs#ticket collection captures only authorized missing surfaces and keeps design and stale images out",
+        "persona_id": null,
+        "result": "pass",
+        "evidence_run_id": "run-166",
+        "blocker_or_error": null
+      },
+      {
+        "case_id": "case-166-3",
+        "requirement_refs": [
+          "R-166",
+          "AC-166"
+        ],
+        "invariant_refs": [
+          "INV-166"
+        ],
+        "test_ref": "test/e2e/communication-economy.test.mjs#current test results can be transferred without a UI capture or raw commands",
+        "persona_id": null,
+        "result": "pass",
+        "evidence_run_id": "run-166",
+        "blocker_or_error": null
+      },
+      {
+        "case_id": "case-166-4",
+        "requirement_refs": [
+          "R-166",
+          "AC-166"
+        ],
+        "invariant_refs": [
+          "INV-166"
+        ],
+        "test_ref": "test/e2e/communication-economy.test.mjs#an authorized fresh observation can fill a missing view without writing to the original evidence",
+        "persona_id": null,
+        "result": "pass",
+        "evidence_run_id": "run-166",
+        "blocker_or_error": null
+      },
+      {
+        "case_id": "case-166-5",
+        "requirement_refs": [
+          "R-166",
+          "AC-166"
+        ],
+        "invariant_refs": [
+          "INV-166"
+        ],
+        "test_ref": "test/e2e/communication-economy.test.mjs#partial or interrupted run facts and unresolved targets never confer ticket verification",
+        "persona_id": null,
+        "result": "pass",
+        "evidence_run_id": "run-166",
+        "blocker_or_error": null
+      },
+      {
+        "case_id": "case-167-1",
+        "requirement_refs": [
+          "R-167",
+          "AC-167"
+        ],
+        "invariant_refs": [
+          "INV-167"
+        ],
+        "test_ref": "test/e2e/ticket-intake-contract.test.mjs#evidence delivery re-reads interrupted uploads and resumes only missing files",
+        "persona_id": null,
+        "result": "pass",
+        "evidence_run_id": "run-167",
+        "blocker_or_error": null
+      },
+      {
+        "case_id": "case-167-2",
+        "requirement_refs": [
+          "R-167",
+          "AC-167"
+        ],
+        "invariant_refs": [
+          "INV-167"
+        ],
+        "test_ref": "test/e2e/ticket-intake-contract.test.mjs#comment-only evidence is additive and safe even when the connector loses its reply",
+        "persona_id": null,
+        "result": "pass",
+        "evidence_run_id": "run-167",
+        "blocker_or_error": null
+      },
+      {
+        "case_id": "case-167-3",
+        "requirement_refs": [
+          "R-167",
+          "AC-167"
+        ],
+        "invariant_refs": [
+          "INV-167"
+        ],
+        "test_ref": "test/e2e/ticket-intake-contract.test.mjs#only a current trusted target can receive safe evidence and only verified bytes may leave",
+        "persona_id": null,
+        "result": "pass",
+        "evidence_run_id": "run-167",
+        "blocker_or_error": null
+      },
+      {
+        "case_id": "case-167-4",
+        "requirement_refs": [
+          "R-167",
+          "AC-167"
+        ],
+        "invariant_refs": [
+          "INV-167"
+        ],
+        "test_ref": "test/e2e/ticket-intake-contract.test.mjs#no readback or changed code never yields a confirmed receipt",
+        "persona_id": null,
+        "result": "pass",
+        "evidence_run_id": "run-167",
+        "blocker_or_error": null
+      },
+      {
+        "case_id": "case-167-5",
+        "requirement_refs": [
+          "R-167",
+          "AC-167"
+        ],
+        "invariant_refs": [
+          "INV-167"
+        ],
+        "test_ref": "test/e2e/ticket-intake-contract.test.mjs#final ticket reconciliation discards removed receipts and restores only missing attachments",
+        "persona_id": null,
+        "result": "pass",
+        "evidence_run_id": "run-167",
+        "blocker_or_error": null
+      },
+      {
+        "case_id": "case-167-6",
+        "requirement_refs": [
+          "R-167",
+          "AC-167"
+        ],
+        "invariant_refs": [
+          "INV-167"
+        ],
+        "test_ref": "test/e2e/ticket-intake-contract.test.mjs#unresolved ticket can retain a redacted local summary without any connector writes",
+        "persona_id": null,
+        "result": "pass",
+        "evidence_run_id": "run-167",
+        "blocker_or_error": null
+      },
+      {
+        "case_id": "case-168-1",
+        "requirement_refs": [
+          "R-168",
+          "AC-168"
+        ],
+        "invariant_refs": [
+          "INV-168"
+        ],
+        "test_ref": "test/e2e/parallel-dispatch-protocol.test.mjs#single-unit review requires parent-observed distinct runtime sessions at both stages",
+        "persona_id": null,
+        "result": "pass",
+        "evidence_run_id": "run-168",
+        "blocker_or_error": null
+      },
+      {
+        "case_id": "case-168-2",
+        "requirement_refs": [
+          "R-168",
+          "AC-168"
+        ],
+        "invariant_refs": [
+          "INV-168"
+        ],
+        "test_ref": "test/e2e/parallel-dispatch-protocol.test.mjs#self-declared passes, stale observations, open blockers and edits cannot certify independence",
+        "persona_id": null,
+        "result": "pass",
+        "evidence_run_id": "run-168",
+        "blocker_or_error": null
+      },
+      {
+        "case_id": "case-168-3",
+        "requirement_refs": [
+          "R-168",
+          "AC-168"
+        ],
+        "invariant_refs": [
+          "INV-168"
+        ],
+        "test_ref": "test/e2e/parallel-dispatch-protocol.test.mjs#explicit parent policy distinguishes self and read-only review without claiming independence",
+        "persona_id": null,
+        "result": "pass",
+        "evidence_run_id": "run-168",
+        "blocker_or_error": null
+      },
+      {
+        "case_id": "case-168-4",
+        "requirement_refs": [
+          "R-168",
+          "AC-168"
+        ],
+        "invariant_refs": [
+          "INV-168"
+        ],
+        "test_ref": "test/e2e/parallel-dispatch-protocol.test.mjs#empty dispatch cannot claim independent review or run global verification",
+        "persona_id": null,
+        "result": "pass",
+        "evidence_run_id": "run-168",
+        "blocker_or_error": null
+      }
+    ],
+    "acknowledgements": [],
+    "convergence_evidence_refs": [
+      "EVIDENCE-166",
+      "EVIDENCE-167",
+      "EVIDENCE-168"
+    ],
+    "data_lifecycle": {
+      "setup_status": "not-applicable",
+      "cleanup_status": "not-applicable",
+      "residual_data_risk": "none"
+    },
+    "captures": [],
+    "commands_skipped": [],
+    "blockers": [],
+    "residual_risks": [],
+    "redactions_applied": true
+  },
+  "behaviors": [
+    {
+      "case_id": "case-166-1",
+      "entry": "Retain current ticket observations at completion",
+      "action": "Complete directly or hand off a partial result using only scoped observations",
+      "observable": "Missing screens and interruptions remain visible, stale and design images stay out",
+      "observed": "ticket evidence survives partial delivery independently of tracker state and direct or planned completion",
+      "false_positive": "An empty list is reported as proof of its detail workflow"
+    },
+    {
+      "case_id": "case-166-2",
+      "entry": "Retain current ticket observations at completion",
+      "action": "Complete directly or hand off a partial result using only scoped observations",
+      "observable": "Missing screens and interruptions remain visible, stale and design images stay out",
+      "observed": "ticket collection captures only authorized missing surfaces and keeps design and stale images out",
+      "false_positive": "An empty list is reported as proof of its detail workflow"
+    },
+    {
+      "case_id": "case-166-3",
+      "entry": "Retain current ticket observations at completion",
+      "action": "Complete directly or hand off a partial result using only scoped observations",
+      "observable": "Missing screens and interruptions remain visible, stale and design images stay out",
+      "observed": "current test results can be transferred without a UI capture or raw commands",
+      "false_positive": "An empty list is reported as proof of its detail workflow"
+    },
+    {
+      "case_id": "case-166-4",
+      "entry": "Retain current ticket observations at completion",
+      "action": "Complete directly or hand off a partial result using only scoped observations",
+      "observable": "Missing screens and interruptions remain visible, stale and design images stay out",
+      "observed": "an authorized fresh observation can fill a missing view without writing to the original evidence",
+      "false_positive": "An empty list is reported as proof of its detail workflow"
+    },
+    {
+      "case_id": "case-166-5",
+      "entry": "Retain current ticket observations at completion",
+      "action": "Complete directly or hand off a partial result using only scoped observations",
+      "observable": "Missing screens and interruptions remain visible, stale and design images stay out",
+      "observed": "partial or interrupted run facts and unresolved targets never confer ticket verification",
+      "false_positive": "An empty list is reported as proof of its detail workflow"
+    },
+    {
+      "case_id": "case-167-1",
+      "entry": "Reconcile append-only ticket evidence with a trusted target",
+      "action": "Deliver to the in-memory connector with missing grants, interrupted replies and concurrent edits",
+      "observable": "No writes without a scoped grant, no duplicates on retry, removed attachments stay pending",
+      "observed": "evidence delivery re-reads interrupted uploads and resumes only missing files",
+      "false_positive": "A write response without current matching readback is treated as delivered"
+    },
+    {
+      "case_id": "case-167-2",
+      "entry": "Reconcile append-only ticket evidence with a trusted target",
+      "action": "Deliver to the in-memory connector with missing grants, interrupted replies and concurrent edits",
+      "observable": "No writes without a scoped grant, no duplicates on retry, removed attachments stay pending",
+      "observed": "comment-only evidence is additive and safe even when the connector loses its reply",
+      "false_positive": "A write response without current matching readback is treated as delivered"
+    },
+    {
+      "case_id": "case-167-3",
+      "entry": "Reconcile append-only ticket evidence with a trusted target",
+      "action": "Deliver to the in-memory connector with missing grants, interrupted replies and concurrent edits",
+      "observable": "No writes without a scoped grant, no duplicates on retry, removed attachments stay pending",
+      "observed": "only a current trusted target can receive safe evidence and only verified bytes may leave",
+      "false_positive": "A write response without current matching readback is treated as delivered"
+    },
+    {
+      "case_id": "case-167-4",
+      "entry": "Reconcile append-only ticket evidence with a trusted target",
+      "action": "Deliver to the in-memory connector with missing grants, interrupted replies and concurrent edits",
+      "observable": "No writes without a scoped grant, no duplicates on retry, removed attachments stay pending",
+      "observed": "no readback or changed code never yields a confirmed receipt",
+      "false_positive": "A write response without current matching readback is treated as delivered"
+    },
+    {
+      "case_id": "case-167-5",
+      "entry": "Reconcile append-only ticket evidence with a trusted target",
+      "action": "Deliver to the in-memory connector with missing grants, interrupted replies and concurrent edits",
+      "observable": "No writes without a scoped grant, no duplicates on retry, removed attachments stay pending",
+      "observed": "final ticket reconciliation discards removed receipts and restores only missing attachments",
+      "false_positive": "A write response without current matching readback is treated as delivered"
+    },
+    {
+      "case_id": "case-167-6",
+      "entry": "Reconcile append-only ticket evidence with a trusted target",
+      "action": "Deliver to the in-memory connector with missing grants, interrupted replies and concurrent edits",
+      "observable": "No writes without a scoped grant, no duplicates on retry, removed attachments stay pending",
+      "observed": "unresolved ticket can retain a redacted local summary without any connector writes",
+      "false_positive": "A write response without current matching readback is treated as delivered"
+    },
+    {
+      "case_id": "case-168-1",
+      "entry": "Distinguish review modes using current session identities",
+      "action": "Integrate single or empty work with trusted or conflicting runtime identities",
+      "observable": "Empty, stale and self-attested work stays blocked, distinct sessions can integrate",
+      "observed": "single-unit review requires parent-observed distinct runtime sessions at both stages",
+      "false_positive": "Two callback labels are accepted as authoritative proof of two reviewers"
+    },
+    {
+      "case_id": "case-168-2",
+      "entry": "Distinguish review modes using current session identities",
+      "action": "Integrate single or empty work with trusted or conflicting runtime identities",
+      "observable": "Empty, stale and self-attested work stays blocked, distinct sessions can integrate",
+      "observed": "self-declared passes, stale observations, open blockers and edits cannot certify independence",
+      "false_positive": "Two callback labels are accepted as authoritative proof of two reviewers"
+    },
+    {
+      "case_id": "case-168-3",
+      "entry": "Distinguish review modes using current session identities",
+      "action": "Integrate single or empty work with trusted or conflicting runtime identities",
+      "observable": "Empty, stale and self-attested work stays blocked, distinct sessions can integrate",
+      "observed": "explicit parent policy distinguishes self and read-only review without claiming independence",
+      "false_positive": "Two callback labels are accepted as authoritative proof of two reviewers"
+    },
+    {
+      "case_id": "case-168-4",
+      "entry": "Distinguish review modes using current session identities",
+      "action": "Integrate single or empty work with trusted or conflicting runtime identities",
+      "observable": "Empty, stale and self-attested work stays blocked, distinct sessions can integrate",
+      "observed": "empty dispatch cannot claim independent review or run global verification",
+      "false_positive": "Two callback labels are accepted as authoritative proof of two reviewers"
+    }
+  ]
+}

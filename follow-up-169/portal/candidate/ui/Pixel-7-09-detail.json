@@ -1,0 +1,15 @@
+{
+  "browser": "161.0.8219.4",
+  "device": "Pixel 7",
+  "width": 412,
+  "height": 839,
+  "state": "09-detail",
+  "errors": [],
+  "path": "/products/P-28",
+  "dom": "- img \"logo\"\n- text: Products\n- button\n- banner:\n  - heading \"Product\" [level=1]\n- heading \"P-28\" [level=1]\n- link \"Back to products\":\n  - /url: /products\n- button\n- img \"logo\"\n- text: Products\n- button\n- text: Guest\n- button \"Đăng xuất\"\n- button \"Home\"\n- button \"Products\"\n- status\n- alert",
+  "focus": [
+    "BODY",
+    null,
+    "Products menu Products search "
+  ]
+}

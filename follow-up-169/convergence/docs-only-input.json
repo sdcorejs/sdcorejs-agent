@@ -1,0 +1,553 @@
+{
+  "schema_version": 1,
+  "mode": "docs-only",
+  "change_ref": "agent-handoff-169-docs-only",
+  "thread": {
+    "thread_id": "agent-handoff-169",
+    "owner_thread_id": "agent-handoff-169"
+  },
+  "source": {
+    "repository_id": "github.com/sdcorejs/sdcorejs-agent",
+    "revision": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+    "fingerprint": "sha256:v1:18931c60d05abf07bd4d5ebe696eb7724be15d000193603b9674d3f70c6a2af8",
+    "portal_revision": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+    "module_revision_map": {},
+    "pinned_module_revision_map": {}
+  },
+  "artifacts": {
+    "intent_status": "approved",
+    "requirement_set_status": "current",
+    "decision_set_status": "current",
+    "assumption_set_status": "current",
+    "graph_status": "verified",
+    "hash_status": "verified",
+    "spec": {
+      "required": true,
+      "status": "verified"
+    },
+    "architecture": {
+      "required": true,
+      "status": "verified"
+    },
+    "plan": {
+      "required": true,
+      "status": "verified"
+    }
+  },
+  "approved_scope": {
+    "paths": [
+      ".claude/_refs/adlc/lifecycle.md",
+      ".claude/_refs/angular/write-code/form-sections.md",
+      ".claude/skills/sdcorejs-angular/SKILL.md",
+      ".claude/skills/sdcorejs-angular/references/adlc/lifecycle.md",
+      ".claude/skills/sdcorejs-angular/references/angular/write-code/form-sections.md",
+      ".claude/skills/sdcorejs-design/references/adlc/lifecycle.md",
+      ".claude/skills/sdcorejs-nextjs/references/adlc/lifecycle.md",
+      ".claude/skills/sdcorejs-simplify/references/adlc/lifecycle.md",
+      "VALIDATION.md",
+      "_refs/adlc/lifecycle.md",
+      "_refs/angular/write-code/form-sections.md",
+      "codex/skills/_refs/adlc/lifecycle.md",
+      "codex/skills/_refs/angular/write-code/form-sections.md",
+      "codex/skills/sdcorejs-angular/SKILL.md",
+      "codex/skills/sdcorejs-angular/references/adlc/lifecycle.md",
+      "codex/skills/sdcorejs-angular/references/angular/write-code/form-sections.md",
+      "codex/skills/sdcorejs-design/references/adlc/lifecycle.md",
+      "codex/skills/sdcorejs-nextjs/references/adlc/lifecycle.md",
+      "codex/skills/sdcorejs-simplify/references/adlc/lifecycle.md",
+      "plugin/_refs/adlc/lifecycle.md",
+      "plugin/_refs/angular/write-code/form-sections.md",
+      "plugin/skills/sdcorejs-angular/SKILL.md",
+      "plugin/skills/sdcorejs-angular/references/adlc/lifecycle.md",
+      "plugin/skills/sdcorejs-angular/references/angular/write-code/form-sections.md",
+      "plugin/skills/sdcorejs-design/references/adlc/lifecycle.md",
+      "plugin/skills/sdcorejs-nextjs/references/adlc/lifecycle.md",
+      "plugin/skills/sdcorejs-simplify/references/adlc/lifecycle.md",
+      "skills/tracks/angular/sdcorejs-angular.md"
+    ],
+    "symbols": []
+  },
+  "requirements": [],
+  "acceptance_criteria": [],
+  "invariants": [],
+  "risks": [],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "status": "executed",
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": [],
+      "risk_refs": [],
+      "planned_paths": [
+        ".claude/_refs/adlc/lifecycle.md",
+        ".claude/_refs/angular/write-code/form-sections.md",
+        ".claude/skills/sdcorejs-angular/SKILL.md",
+        ".claude/skills/sdcorejs-angular/references/adlc/lifecycle.md",
+        ".claude/skills/sdcorejs-angular/references/angular/write-code/form-sections.md",
+        ".claude/skills/sdcorejs-design/references/adlc/lifecycle.md",
+        ".claude/skills/sdcorejs-nextjs/references/adlc/lifecycle.md",
+        ".claude/skills/sdcorejs-simplify/references/adlc/lifecycle.md",
+        "VALIDATION.md",
+        "_refs/adlc/lifecycle.md",
+        "_refs/angular/write-code/form-sections.md",
+        "codex/skills/_refs/adlc/lifecycle.md",
+        "codex/skills/_refs/angular/write-code/form-sections.md",
+        "codex/skills/sdcorejs-angular/SKILL.md",
+        "codex/skills/sdcorejs-angular/references/adlc/lifecycle.md",
+        "codex/skills/sdcorejs-angular/references/angular/write-code/form-sections.md",
+        "codex/skills/sdcorejs-design/references/adlc/lifecycle.md",
+        "codex/skills/sdcorejs-nextjs/references/adlc/lifecycle.md",
+        "codex/skills/sdcorejs-simplify/references/adlc/lifecycle.md",
+        "plugin/_refs/adlc/lifecycle.md",
+        "plugin/_refs/angular/write-code/form-sections.md",
+        "plugin/skills/sdcorejs-angular/SKILL.md",
+        "plugin/skills/sdcorejs-angular/references/adlc/lifecycle.md",
+        "plugin/skills/sdcorejs-angular/references/angular/write-code/form-sections.md",
+        "plugin/skills/sdcorejs-design/references/adlc/lifecycle.md",
+        "plugin/skills/sdcorejs-nextjs/references/adlc/lifecycle.md",
+        "plugin/skills/sdcorejs-simplify/references/adlc/lifecycle.md",
+        "skills/tracks/angular/sdcorejs-angular.md"
+      ],
+      "changed_path_refs": [
+        ".claude/_refs/adlc/lifecycle.md",
+        ".claude/_refs/angular/write-code/form-sections.md",
+        ".claude/skills/sdcorejs-angular/SKILL.md",
+        ".claude/skills/sdcorejs-angular/references/adlc/lifecycle.md",
+        ".claude/skills/sdcorejs-angular/references/angular/write-code/form-sections.md",
+        ".claude/skills/sdcorejs-design/references/adlc/lifecycle.md",
+        ".claude/skills/sdcorejs-nextjs/references/adlc/lifecycle.md",
+        ".claude/skills/sdcorejs-simplify/references/adlc/lifecycle.md",
+        "VALIDATION.md",
+        "_refs/adlc/lifecycle.md",
+        "_refs/angular/write-code/form-sections.md",
+        "codex/skills/_refs/adlc/lifecycle.md",
+        "codex/skills/_refs/angular/write-code/form-sections.md",
+        "codex/skills/sdcorejs-angular/SKILL.md",
+        "codex/skills/sdcorejs-angular/references/adlc/lifecycle.md",
+        "codex/skills/sdcorejs-angular/references/angular/write-code/form-sections.md",
+        "codex/skills/sdcorejs-design/references/adlc/lifecycle.md",
+        "codex/skills/sdcorejs-nextjs/references/adlc/lifecycle.md",
+        "codex/skills/sdcorejs-simplify/references/adlc/lifecycle.md",
+        "plugin/_refs/adlc/lifecycle.md",
+        "plugin/_refs/angular/write-code/form-sections.md",
+        "plugin/skills/sdcorejs-angular/SKILL.md",
+        "plugin/skills/sdcorejs-angular/references/adlc/lifecycle.md",
+        "plugin/skills/sdcorejs-angular/references/angular/write-code/form-sections.md",
+        "plugin/skills/sdcorejs-design/references/adlc/lifecycle.md",
+        "plugin/skills/sdcorejs-nextjs/references/adlc/lifecycle.md",
+        "plugin/skills/sdcorejs-simplify/references/adlc/lifecycle.md",
+        "skills/tracks/angular/sdcorejs-angular.md"
+      ],
+      "changed_symbol_refs": [],
+      "evidence_refs": [
+        "EVIDENCE-001"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "path": ".claude/_refs/adlc/lifecycle.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/_refs/angular/write-code/form-sections.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/skills/sdcorejs-angular/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/skills/sdcorejs-angular/references/adlc/lifecycle.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/skills/sdcorejs-angular/references/angular/write-code/form-sections.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/skills/sdcorejs-design/references/adlc/lifecycle.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/skills/sdcorejs-nextjs/references/adlc/lifecycle.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/skills/sdcorejs-simplify/references/adlc/lifecycle.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "VALIDATION.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "_refs/adlc/lifecycle.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "_refs/angular/write-code/form-sections.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/_refs/adlc/lifecycle.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/_refs/angular/write-code/form-sections.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/sdcorejs-angular/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/sdcorejs-angular/references/adlc/lifecycle.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/sdcorejs-angular/references/angular/write-code/form-sections.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/sdcorejs-design/references/adlc/lifecycle.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/sdcorejs-nextjs/references/adlc/lifecycle.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/sdcorejs-simplify/references/adlc/lifecycle.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/_refs/adlc/lifecycle.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/_refs/angular/write-code/form-sections.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/skills/sdcorejs-angular/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/skills/sdcorejs-angular/references/adlc/lifecycle.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/skills/sdcorejs-angular/references/angular/write-code/form-sections.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/skills/sdcorejs-design/references/adlc/lifecycle.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/skills/sdcorejs-nextjs/references/adlc/lifecycle.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/skills/sdcorejs-simplify/references/adlc/lifecycle.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "skills/tracks/angular/sdcorejs-angular.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    }
+  ],
+  "validation_map": [],
+  "evidence": [
+    {
+      "id": "EVIDENCE-001",
+      "result": "PASSED",
+      "freshness": "current",
+      "task_refs": [
+        "TASK-001"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": [],
+      "path_refs": [
+        ".claude/_refs/adlc/lifecycle.md",
+        ".claude/_refs/angular/write-code/form-sections.md",
+        ".claude/skills/sdcorejs-angular/SKILL.md",
+        ".claude/skills/sdcorejs-angular/references/adlc/lifecycle.md",
+        ".claude/skills/sdcorejs-angular/references/angular/write-code/form-sections.md",
+        ".claude/skills/sdcorejs-design/references/adlc/lifecycle.md",
+        ".claude/skills/sdcorejs-nextjs/references/adlc/lifecycle.md",
+        ".claude/skills/sdcorejs-simplify/references/adlc/lifecycle.md",
+        "VALIDATION.md",
+        "_refs/adlc/lifecycle.md",
+        "_refs/angular/write-code/form-sections.md",
+        "codex/skills/_refs/adlc/lifecycle.md",
+        "codex/skills/_refs/angular/write-code/form-sections.md",
+        "codex/skills/sdcorejs-angular/SKILL.md",
+        "codex/skills/sdcorejs-angular/references/adlc/lifecycle.md",
+        "codex/skills/sdcorejs-angular/references/angular/write-code/form-sections.md",
+        "codex/skills/sdcorejs-design/references/adlc/lifecycle.md",
+        "codex/skills/sdcorejs-nextjs/references/adlc/lifecycle.md",
+        "codex/skills/sdcorejs-simplify/references/adlc/lifecycle.md",
+        "plugin/_refs/adlc/lifecycle.md",
+        "plugin/_refs/angular/write-code/form-sections.md",
+        "plugin/skills/sdcorejs-angular/SKILL.md",
+        "plugin/skills/sdcorejs-angular/references/adlc/lifecycle.md",
+        "plugin/skills/sdcorejs-angular/references/angular/write-code/form-sections.md",
+        "plugin/skills/sdcorejs-design/references/adlc/lifecycle.md",
+        "plugin/skills/sdcorejs-nextjs/references/adlc/lifecycle.md",
+        "plugin/skills/sdcorejs-simplify/references/adlc/lifecycle.md",
+        "skills/tracks/angular/sdcorejs-angular.md"
+      ],
+      "symbol_refs": [],
+      "case_ids": [],
+      "source_revision": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+      "source_fingerprint": "sha256:v1:18931c60d05abf07bd4d5ebe696eb7724be15d000193603b9674d3f70c6a2af8",
+      "portal_revision": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+      "module_revision_map": {}
+    }
+  ],
+  "architecture": {
+    "required": true,
+    "snapshot_status": "verified",
+    "conformance_status": "conformant",
+    "evidence_status": "current",
+    "conflicted": false,
+    "violated_invariant_refs": []
+  },
+  "conventions": {
+    "evidence_status": "current",
+    "conflicted": false,
+    "accepted_violations": [],
+    "observed_findings": []
+  },
+  "public_contract": {
+    "changed": false,
+    "migration_decision_status": "not-applicable"
+  },
+  "generated_mirrors": {
+    "required": true,
+    "status": "current"
+  },
+  "summary": {
+    "required": true,
+    "status": "current",
+    "dependency_fingerprint_status": "current"
+  },
+  "toolchain": {
+    "dependency_fingerprint_status": "current",
+    "manifest_status": "current",
+    "lockfile_status": "current",
+    "runtime_engine_status": "compatible"
+  },
+  "ledgers": {
+    "design": {
+      "required": false,
+      "status": "not-applicable"
+    },
+    "product": {
+      "required": true,
+      "status": "current"
+    },
+    "documentation": {
+      "required": true,
+      "status": "current"
+    }
+  },
+  "lifecycle": {
+    "verification_revision": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+    "branch_ready_revision": null,
+    "writes_after_verification": [],
+    "writes_after_branch_ready": [],
+    "artifact_closure_status": "complete",
+    "artifact_thread_id": "agent-handoff-169"
+  },
+  "debug": {
+    "status": "not-applicable",
+    "reproduction_status": "not-applicable",
+    "evidence_refs": []
+  },
+  "docs_hygiene": {
+    "status": "passed",
+    "changed_scope_status": "documentation-only",
+    "evidence_refs": [
+      "EVIDENCE-001"
+    ]
+  },
+  "dependency_regression": {
+    "status": "not-applicable",
+    "changed_scope_status": "not-applicable",
+    "manifest_paths": [],
+    "evidence_refs": []
+  }
+}

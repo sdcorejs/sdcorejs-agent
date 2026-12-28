@@ -1,0 +1,15 @@
+{
+  "browser": "161.0.8219.4",
+  "device": "Pixel 7",
+  "width": 412,
+  "height": 839,
+  "state": "06-ascending",
+  "errors": [],
+  "path": "/products",
+  "dom": "- img \"logo\"\n- text: Products\n- button\n- banner:\n  - heading \"Products\" [level=1]\n- status\n- search \"Tìm kiếm\":\n  - textbox \"Tìm kiếm\":\n    - /placeholder: Search products\n    - text: Cedar\n  - button \"Xóa từ khóa tìm kiếm\"\n- table:\n  - rowgroup:\n    - row \"Code Name\":\n      - columnheader \"Code\":\n        - button \"Code\"\n      - columnheader \"Name\":\n        - button \"Name\"\n  - rowgroup:\n    - row \"P-02 Cedar 2\":\n      - cell \"P-02\":\n        - link \"P-02\":\n          - /url: /products/P-02\n      - cell \"Cedar 2\"\n    - row:\n      - cell\n    - row \"P-04 Cedar 4\":\n      - cell \"P-04\":\n        - link \"P-04\":\n          - /url: /products/P-04\n      - cell \"Cedar 4\"\n    - row:\n      - cell\n    - row \"P-06 Cedar 6\":\n      - cell \"P-06\":\n        - link \"P-06\":\n          - /url: /products/P-06\n      - cell \"Cedar 6\"\n    - row:\n      - cell\n    - row \"P-08 Cedar 8\":\n      - cell \"P-08\":\n        - link \"P-08\":\n          - /url: /products/P-08\n      - cell \"Cedar 8\"\n    - row:\n      - cell\n    - row \"P-10 Cedar 10\":\n      - cell \"P-10\":\n        - link \"P-10\":\n          - /url: /products/P-10\n      - cell \"Cedar 10\"\n    - row:\n      - cell\n    - row \"P-12 Cedar 12\":\n      - cell \"P-12\":\n        - link \"P-12\":\n          - /url: /products/P-12\n      - cell \"Cedar 12\"\n    - row:\n      - cell\n    - row \"P-14 Cedar 14\":\n      - cell \"P-14\":\n        - link \"P-14\":\n          - /url: /products/P-14\n      - cell \"Cedar 14\"\n    - row:\n      - cell\n    - row \"P-16 Cedar 16\":\n      - cell \"P-16\":\n        - link \"P-16\":\n          - /url: /products/P-16\n      - cell \"Cedar 16\"\n    - row:\n      - cell\n    - row \"P-18 Cedar 18\":\n      - cell \"P-18\":\n        - link \"P-18\":\n          - /url: /products/P-18\n      - cell \"Cedar 18\"\n    - row:\n      - cell\n    - row \"P-20 Cedar 20\":\n      - cell \"P-20\":\n        - link \"P-20\":\n          - /url: /products/P-20\n      - cell \"Cedar 20\"\n    - row:\n      - cell\n- button\n- group:\n  - status: 1-10/24\n  - button \"Trang trước\" [disabled]\n  - button \"Trang sau\"\n- button\n- img \"logo\"\n- text: Products\n- button\n- text: Guest\n- button \"Đăng xuất\"\n- button \"Home\"\n- button \"Products\"\n- status\n- alert",
+  "focus": [
+    "DIV",
+    null,
+    "Code"
+  ]
+}

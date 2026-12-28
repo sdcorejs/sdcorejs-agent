@@ -1,0 +1,109 @@
+{
+  "scope": "Completed provider records from the eight integration evaluations, including repeated cases and supplements. Counts are observations, not unique tasks or an invoice.",
+  "rounds": [
+    {
+      "commit": "d01156f7e386598155c532c80890009acc060626",
+      "model": "gpt-5.4-2026-03-05",
+      "usage": {
+        "requests": 108,
+        "input_tokens": 543295,
+        "output_tokens": 78261,
+        "total_tokens": 621556,
+        "cached": 324736,
+        "cases": 71
+      }
+    },
+    {
+      "commit": "c9f723874037ca5ab77634dc7585499b84956f1c",
+      "model": "gpt-5.4-2026-03-05",
+      "usage": {
+        "requests": 108,
+        "input_tokens": 543388,
+        "output_tokens": 69828,
+        "total_tokens": 613216,
+        "cached": 348928,
+        "cases": 71
+      }
+    },
+    {
+      "commit": "80e5189d210dd8afbb4164434118d4f4f9b0194e",
+      "model": "gpt-5.4-2026-03-05",
+      "usage": {
+        "requests": 108,
+        "input_tokens": 548537,
+        "output_tokens": 71537,
+        "total_tokens": 620074,
+        "cached": 348544,
+        "cases": 71
+      }
+    },
+    {
+      "commit": "305cd5295c834397c012d35ebaaeb8681075b4ac",
+      "model": "gpt-5.4-2026-03-05",
+      "usage": {
+        "requests": 109,
+        "input_tokens": 557538,
+        "output_tokens": 68871,
+        "total_tokens": 626409,
+        "cached": 384256,
+        "cases": 71
+      }
+    },
+    {
+      "commit": "5fabd6aa90903418bc285af425d9ce235fb73dd5",
+      "model": "gpt-5.4-2026-03-05",
+      "usage": {
+        "requests": 107,
+        "input_tokens": 529646,
+        "output_tokens": 70065,
+        "total_tokens": 599711,
+        "cached": 343296,
+        "cases": 71
+      }
+    },
+    {
+      "commit": "7808372dfe584333c950c49544afd121baecf270",
+      "model": "gpt-5.4-2026-03-05",
+      "usage": {
+        "requests": 120,
+        "input_tokens": 629961,
+        "output_tokens": 79123,
+        "total_tokens": 709084,
+        "cached": 438016,
+        "cases": 78
+      }
+    },
+    {
+      "commit": "7dab8adad53eb77eebde2b672194111033f3690e",
+      "model": "gpt-5.4-2026-03-05",
+      "usage": {
+        "requests": 120,
+        "input_tokens": 627987,
+        "output_tokens": 85477,
+        "total_tokens": 713464,
+        "cached": 424320,
+        "cases": 78
+      }
+    },
+    {
+      "commit": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+      "model": "gpt-5.4-2026-03-05",
+      "usage": {
+        "requests": 121,
+        "input_tokens": 634053,
+        "output_tokens": 83323,
+        "total_tokens": 717376,
+        "cached": 419584,
+        "cases": 78
+      }
+    }
+  ],
+  "totals": {
+    "requests": 901,
+    "input_tokens": 4614405,
+    "output_tokens": 606485,
+    "total_tokens": 5220890,
+    "cached": 3031680,
+    "cases": 589
+  }
+}

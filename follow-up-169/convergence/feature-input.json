@@ -1,0 +1,1842 @@
+{
+  "schema_version": 1,
+  "mode": "feature",
+  "change_ref": "agent-handoff-169-feature",
+  "thread": {
+    "thread_id": "agent-handoff-169",
+    "owner_thread_id": "agent-handoff-169"
+  },
+  "source": {
+    "repository_id": "github.com/sdcorejs/sdcorejs-agent",
+    "revision": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+    "fingerprint": "sha256:v1:18931c60d05abf07bd4d5ebe696eb7724be15d000193603b9674d3f70c6a2af8",
+    "portal_revision": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+    "module_revision_map": {},
+    "pinned_module_revision_map": {}
+  },
+  "artifacts": {
+    "intent_status": "approved",
+    "requirement_set_status": "current",
+    "decision_set_status": "current",
+    "assumption_set_status": "current",
+    "graph_status": "verified",
+    "hash_status": "verified",
+    "spec": {
+      "required": true,
+      "status": "verified"
+    },
+    "architecture": {
+      "required": true,
+      "status": "verified"
+    },
+    "plan": {
+      "required": true,
+      "status": "verified"
+    }
+  },
+  "approved_scope": {
+    "paths": [
+      ".claude/_refs/harness/communication-economy.mjs",
+      ".claude/_refs/shared/finish-gate.md",
+      ".claude/_refs/shared/ticket-evidence.mjs",
+      ".claude/skills/sdcorejs-nextjs/references/shared/finish-gate.md",
+      ".claude/skills/sdcorejs-test/SKILL.md",
+      "_refs/harness/communication-economy.mjs",
+      "_refs/shared/finish-gate.md",
+      "_refs/shared/ticket-evidence.mjs",
+      "codex/skills/_refs/harness/communication-economy.mjs",
+      "codex/skills/_refs/shared/finish-gate.md",
+      "codex/skills/_refs/shared/ticket-evidence.mjs",
+      "codex/skills/sdcorejs-nextjs/references/shared/finish-gate.md",
+      "codex/skills/sdcorejs-test/SKILL.md",
+      "plugin/_refs/harness/communication-economy.mjs",
+      "plugin/_refs/shared/finish-gate.md",
+      "plugin/_refs/shared/ticket-evidence.mjs",
+      "plugin/skills/sdcorejs-nextjs/references/shared/finish-gate.md",
+      "plugin/skills/sdcorejs-test/SKILL.md",
+      "skills/tracks/test/sdcorejs-test.md",
+      "test/e2e/communication-economy.test.mjs",
+      ".claude/_refs/product/ticket-delivery.md",
+      ".claude/_refs/product/ticket-evidence.mjs",
+      ".claude/_refs/shared/governed-delivery.md",
+      ".claude/skills/sdcorejs-angular/references/product/ticket-delivery.md",
+      ".claude/skills/sdcorejs-design/references/product/ticket-delivery.md",
+      ".claude/skills/sdcorejs-nextjs/references/product/ticket-delivery.md",
+      ".claude/skills/sdcorejs-product/SKILL.md",
+      ".claude/skills/sdcorejs-simplify/references/product/ticket-delivery.md",
+      "_refs/product/ticket-delivery.md",
+      "_refs/product/ticket-evidence.mjs",
+      "_refs/shared/governed-delivery.md",
+      "codex/skills/_refs/product/ticket-delivery.md",
+      "codex/skills/_refs/product/ticket-evidence.mjs",
+      "codex/skills/_refs/shared/governed-delivery.md",
+      "codex/skills/sdcorejs-angular/references/product/ticket-delivery.md",
+      "codex/skills/sdcorejs-design/references/product/ticket-delivery.md",
+      "codex/skills/sdcorejs-nextjs/references/product/ticket-delivery.md",
+      "codex/skills/sdcorejs-product/SKILL.md",
+      "codex/skills/sdcorejs-simplify/references/product/ticket-delivery.md",
+      "plugin/_refs/product/ticket-delivery.md",
+      "plugin/_refs/product/ticket-evidence.mjs",
+      "plugin/_refs/shared/governed-delivery.md",
+      "plugin/skills/sdcorejs-angular/references/product/ticket-delivery.md",
+      "plugin/skills/sdcorejs-design/references/product/ticket-delivery.md",
+      "plugin/skills/sdcorejs-nextjs/references/product/ticket-delivery.md",
+      "plugin/skills/sdcorejs-product/SKILL.md",
+      "plugin/skills/sdcorejs-simplify/references/product/ticket-delivery.md",
+      "skills/tracks/product/sdcorejs-product.md",
+      "test/e2e/product-mode-guides.test.mjs",
+      "test/e2e/ticket-intake-contract.test.mjs",
+      ".claude/_refs/orchestration/parallel-protocol.md",
+      ".claude/_refs/orchestration/parallel-protocol.mjs",
+      "_refs/orchestration/parallel-protocol.md",
+      "_refs/orchestration/parallel-protocol.mjs",
+      "codex/skills/_refs/orchestration/parallel-protocol.md",
+      "codex/skills/_refs/orchestration/parallel-protocol.mjs",
+      "plugin/_refs/orchestration/parallel-protocol.md",
+      "plugin/_refs/orchestration/parallel-protocol.mjs",
+      "test/e2e/parallel-dispatch-protocol.test.mjs"
+    ],
+    "symbols": [
+      ".claude/_refs/harness/communication-economy.mjs#completeTicketWork",
+      ".claude/_refs/harness/communication-economy.mjs#evaluateImplementationCompletion",
+      ".claude/_refs/harness/communication-economy.mjs#projectRuntimeContext",
+      ".claude/_refs/shared/ticket-evidence.mjs#safeEvidenceText",
+      ".claude/_refs/shared/ticket-evidence.mjs#observeTicketSurfaces",
+      ".claude/_refs/shared/ticket-evidence.mjs#ticketEvidence",
+      "_refs/harness/communication-economy.mjs#completeTicketWork",
+      "_refs/harness/communication-economy.mjs#evaluateImplementationCompletion",
+      "_refs/harness/communication-economy.mjs#projectRuntimeContext",
+      "_refs/shared/ticket-evidence.mjs#safeEvidenceText",
+      "_refs/shared/ticket-evidence.mjs#observeTicketSurfaces",
+      "_refs/shared/ticket-evidence.mjs#ticketEvidence",
+      "codex/skills/_refs/harness/communication-economy.mjs#completeTicketWork",
+      "codex/skills/_refs/harness/communication-economy.mjs#evaluateImplementationCompletion",
+      "codex/skills/_refs/harness/communication-economy.mjs#projectRuntimeContext",
+      "codex/skills/_refs/shared/ticket-evidence.mjs#safeEvidenceText",
+      "codex/skills/_refs/shared/ticket-evidence.mjs#observeTicketSurfaces",
+      "codex/skills/_refs/shared/ticket-evidence.mjs#ticketEvidence",
+      "plugin/_refs/harness/communication-economy.mjs#completeTicketWork",
+      "plugin/_refs/harness/communication-economy.mjs#evaluateImplementationCompletion",
+      "plugin/_refs/harness/communication-economy.mjs#projectRuntimeContext",
+      "plugin/_refs/shared/ticket-evidence.mjs#safeEvidenceText",
+      "plugin/_refs/shared/ticket-evidence.mjs#observeTicketSurfaces",
+      "plugin/_refs/shared/ticket-evidence.mjs#ticketEvidence",
+      ".claude/_refs/product/ticket-evidence.mjs#deliverTicketEvidence",
+      ".claude/_refs/product/ticket-evidence.mjs#finishTicketHandoff",
+      "_refs/product/ticket-evidence.mjs#deliverTicketEvidence",
+      "_refs/product/ticket-evidence.mjs#finishTicketHandoff",
+      "codex/skills/_refs/product/ticket-evidence.mjs#deliverTicketEvidence",
+      "codex/skills/_refs/product/ticket-evidence.mjs#finishTicketHandoff",
+      "plugin/_refs/product/ticket-evidence.mjs#deliverTicketEvidence",
+      "plugin/_refs/product/ticket-evidence.mjs#finishTicketHandoff",
+      ".claude/_refs/orchestration/parallel-protocol.mjs#attestReview",
+      ".claude/_refs/orchestration/parallel-protocol.mjs#integrateResults",
+      "_refs/orchestration/parallel-protocol.mjs#attestReview",
+      "_refs/orchestration/parallel-protocol.mjs#integrateResults",
+      "codex/skills/_refs/orchestration/parallel-protocol.mjs#attestReview",
+      "codex/skills/_refs/orchestration/parallel-protocol.mjs#integrateResults",
+      "plugin/_refs/orchestration/parallel-protocol.mjs#attestReview",
+      "plugin/_refs/orchestration/parallel-protocol.mjs#integrateResults"
+    ]
+  },
+  "requirements": [
+    {
+      "id": "R-166",
+      "acceptance_criterion_refs": [
+        "AC-166"
+      ],
+      "task_refs": [
+        "TASK-166"
+      ],
+      "evidence_refs": [
+        "EVIDENCE-166"
+      ]
+    },
+    {
+      "id": "R-167",
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "evidence_refs": [
+        "EVIDENCE-167"
+      ]
+    },
+    {
+      "id": "R-168",
+      "acceptance_criterion_refs": [
+        "AC-168"
+      ],
+      "task_refs": [
+        "TASK-168"
+      ],
+      "evidence_refs": [
+        "EVIDENCE-168"
+      ]
+    }
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-166",
+      "requirement_refs": [
+        "R-166"
+      ],
+      "task_refs": [
+        "TASK-166"
+      ],
+      "evidence_refs": [
+        "EVIDENCE-166"
+      ]
+    },
+    {
+      "id": "AC-167",
+      "requirement_refs": [
+        "R-167"
+      ],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "evidence_refs": [
+        "EVIDENCE-167"
+      ]
+    },
+    {
+      "id": "AC-168",
+      "requirement_refs": [
+        "R-168"
+      ],
+      "task_refs": [
+        "TASK-168"
+      ],
+      "evidence_refs": [
+        "EVIDENCE-168"
+      ]
+    }
+  ],
+  "invariants": [
+    {
+      "id": "INV-166"
+    },
+    {
+      "id": "INV-167"
+    },
+    {
+      "id": "INV-168"
+    }
+  ],
+  "risks": [
+    {
+      "id": "RISK-166"
+    },
+    {
+      "id": "RISK-167"
+    },
+    {
+      "id": "RISK-168"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-166",
+      "status": "executed",
+      "requirement_refs": [
+        "R-166"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-166"
+      ],
+      "invariant_refs": [
+        "INV-166"
+      ],
+      "risk_refs": [
+        "RISK-166"
+      ],
+      "planned_paths": [
+        ".claude/_refs/harness/communication-economy.mjs",
+        ".claude/_refs/shared/finish-gate.md",
+        ".claude/_refs/shared/ticket-evidence.mjs",
+        ".claude/skills/sdcorejs-nextjs/references/shared/finish-gate.md",
+        ".claude/skills/sdcorejs-test/SKILL.md",
+        "_refs/harness/communication-economy.mjs",
+        "_refs/shared/finish-gate.md",
+        "_refs/shared/ticket-evidence.mjs",
+        "codex/skills/_refs/harness/communication-economy.mjs",
+        "codex/skills/_refs/shared/finish-gate.md",
+        "codex/skills/_refs/shared/ticket-evidence.mjs",
+        "codex/skills/sdcorejs-nextjs/references/shared/finish-gate.md",
+        "codex/skills/sdcorejs-test/SKILL.md",
+        "plugin/_refs/harness/communication-economy.mjs",
+        "plugin/_refs/shared/finish-gate.md",
+        "plugin/_refs/shared/ticket-evidence.mjs",
+        "plugin/skills/sdcorejs-nextjs/references/shared/finish-gate.md",
+        "plugin/skills/sdcorejs-test/SKILL.md",
+        "skills/tracks/test/sdcorejs-test.md",
+        "test/e2e/communication-economy.test.mjs"
+      ],
+      "changed_path_refs": [
+        ".claude/_refs/harness/communication-economy.mjs",
+        ".claude/_refs/shared/finish-gate.md",
+        ".claude/_refs/shared/ticket-evidence.mjs",
+        ".claude/skills/sdcorejs-nextjs/references/shared/finish-gate.md",
+        ".claude/skills/sdcorejs-test/SKILL.md",
+        "_refs/harness/communication-economy.mjs",
+        "_refs/shared/finish-gate.md",
+        "_refs/shared/ticket-evidence.mjs",
+        "codex/skills/_refs/harness/communication-economy.mjs",
+        "codex/skills/_refs/shared/finish-gate.md",
+        "codex/skills/_refs/shared/ticket-evidence.mjs",
+        "codex/skills/sdcorejs-nextjs/references/shared/finish-gate.md",
+        "codex/skills/sdcorejs-test/SKILL.md",
+        "plugin/_refs/harness/communication-economy.mjs",
+        "plugin/_refs/shared/finish-gate.md",
+        "plugin/_refs/shared/ticket-evidence.mjs",
+        "plugin/skills/sdcorejs-nextjs/references/shared/finish-gate.md",
+        "plugin/skills/sdcorejs-test/SKILL.md",
+        "skills/tracks/test/sdcorejs-test.md",
+        "test/e2e/communication-economy.test.mjs"
+      ],
+      "changed_symbol_refs": [
+        ".claude/_refs/harness/communication-economy.mjs#completeTicketWork",
+        ".claude/_refs/harness/communication-economy.mjs#evaluateImplementationCompletion",
+        ".claude/_refs/harness/communication-economy.mjs#projectRuntimeContext",
+        ".claude/_refs/shared/ticket-evidence.mjs#safeEvidenceText",
+        ".claude/_refs/shared/ticket-evidence.mjs#observeTicketSurfaces",
+        ".claude/_refs/shared/ticket-evidence.mjs#ticketEvidence",
+        "_refs/harness/communication-economy.mjs#completeTicketWork",
+        "_refs/harness/communication-economy.mjs#evaluateImplementationCompletion",
+        "_refs/harness/communication-economy.mjs#projectRuntimeContext",
+        "_refs/shared/ticket-evidence.mjs#safeEvidenceText",
+        "_refs/shared/ticket-evidence.mjs#observeTicketSurfaces",
+        "_refs/shared/ticket-evidence.mjs#ticketEvidence",
+        "codex/skills/_refs/harness/communication-economy.mjs#completeTicketWork",
+        "codex/skills/_refs/harness/communication-economy.mjs#evaluateImplementationCompletion",
+        "codex/skills/_refs/harness/communication-economy.mjs#projectRuntimeContext",
+        "codex/skills/_refs/shared/ticket-evidence.mjs#safeEvidenceText",
+        "codex/skills/_refs/shared/ticket-evidence.mjs#observeTicketSurfaces",
+        "codex/skills/_refs/shared/ticket-evidence.mjs#ticketEvidence",
+        "plugin/_refs/harness/communication-economy.mjs#completeTicketWork",
+        "plugin/_refs/harness/communication-economy.mjs#evaluateImplementationCompletion",
+        "plugin/_refs/harness/communication-economy.mjs#projectRuntimeContext",
+        "plugin/_refs/shared/ticket-evidence.mjs#safeEvidenceText",
+        "plugin/_refs/shared/ticket-evidence.mjs#observeTicketSurfaces",
+        "plugin/_refs/shared/ticket-evidence.mjs#ticketEvidence"
+      ],
+      "evidence_refs": [
+        "EVIDENCE-166"
+      ]
+    },
+    {
+      "id": "TASK-167",
+      "status": "executed",
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ],
+      "risk_refs": [
+        "RISK-167"
+      ],
+      "planned_paths": [
+        ".claude/_refs/product/ticket-delivery.md",
+        ".claude/_refs/product/ticket-evidence.mjs",
+        ".claude/_refs/shared/governed-delivery.md",
+        ".claude/skills/sdcorejs-angular/references/product/ticket-delivery.md",
+        ".claude/skills/sdcorejs-design/references/product/ticket-delivery.md",
+        ".claude/skills/sdcorejs-nextjs/references/product/ticket-delivery.md",
+        ".claude/skills/sdcorejs-product/SKILL.md",
+        ".claude/skills/sdcorejs-simplify/references/product/ticket-delivery.md",
+        "_refs/product/ticket-delivery.md",
+        "_refs/product/ticket-evidence.mjs",
+        "_refs/shared/governed-delivery.md",
+        "codex/skills/_refs/product/ticket-delivery.md",
+        "codex/skills/_refs/product/ticket-evidence.mjs",
+        "codex/skills/_refs/shared/governed-delivery.md",
+        "codex/skills/sdcorejs-angular/references/product/ticket-delivery.md",
+        "codex/skills/sdcorejs-design/references/product/ticket-delivery.md",
+        "codex/skills/sdcorejs-nextjs/references/product/ticket-delivery.md",
+        "codex/skills/sdcorejs-product/SKILL.md",
+        "codex/skills/sdcorejs-simplify/references/product/ticket-delivery.md",
+        "plugin/_refs/product/ticket-delivery.md",
+        "plugin/_refs/product/ticket-evidence.mjs",
+        "plugin/_refs/shared/governed-delivery.md",
+        "plugin/skills/sdcorejs-angular/references/product/ticket-delivery.md",
+        "plugin/skills/sdcorejs-design/references/product/ticket-delivery.md",
+        "plugin/skills/sdcorejs-nextjs/references/product/ticket-delivery.md",
+        "plugin/skills/sdcorejs-product/SKILL.md",
+        "plugin/skills/sdcorejs-simplify/references/product/ticket-delivery.md",
+        "skills/tracks/product/sdcorejs-product.md",
+        "test/e2e/product-mode-guides.test.mjs",
+        "test/e2e/ticket-intake-contract.test.mjs"
+      ],
+      "changed_path_refs": [
+        ".claude/_refs/product/ticket-delivery.md",
+        ".claude/_refs/product/ticket-evidence.mjs",
+        ".claude/_refs/shared/governed-delivery.md",
+        ".claude/skills/sdcorejs-angular/references/product/ticket-delivery.md",
+        ".claude/skills/sdcorejs-design/references/product/ticket-delivery.md",
+        ".claude/skills/sdcorejs-nextjs/references/product/ticket-delivery.md",
+        ".claude/skills/sdcorejs-product/SKILL.md",
+        ".claude/skills/sdcorejs-simplify/references/product/ticket-delivery.md",
+        "_refs/product/ticket-delivery.md",
+        "_refs/product/ticket-evidence.mjs",
+        "_refs/shared/governed-delivery.md",
+        "codex/skills/_refs/product/ticket-delivery.md",
+        "codex/skills/_refs/product/ticket-evidence.mjs",
+        "codex/skills/_refs/shared/governed-delivery.md",
+        "codex/skills/sdcorejs-angular/references/product/ticket-delivery.md",
+        "codex/skills/sdcorejs-design/references/product/ticket-delivery.md",
+        "codex/skills/sdcorejs-nextjs/references/product/ticket-delivery.md",
+        "codex/skills/sdcorejs-product/SKILL.md",
+        "codex/skills/sdcorejs-simplify/references/product/ticket-delivery.md",
+        "plugin/_refs/product/ticket-delivery.md",
+        "plugin/_refs/product/ticket-evidence.mjs",
+        "plugin/_refs/shared/governed-delivery.md",
+        "plugin/skills/sdcorejs-angular/references/product/ticket-delivery.md",
+        "plugin/skills/sdcorejs-design/references/product/ticket-delivery.md",
+        "plugin/skills/sdcorejs-nextjs/references/product/ticket-delivery.md",
+        "plugin/skills/sdcorejs-product/SKILL.md",
+        "plugin/skills/sdcorejs-simplify/references/product/ticket-delivery.md",
+        "skills/tracks/product/sdcorejs-product.md",
+        "test/e2e/product-mode-guides.test.mjs",
+        "test/e2e/ticket-intake-contract.test.mjs"
+      ],
+      "changed_symbol_refs": [
+        ".claude/_refs/product/ticket-evidence.mjs#deliverTicketEvidence",
+        ".claude/_refs/product/ticket-evidence.mjs#finishTicketHandoff",
+        "_refs/product/ticket-evidence.mjs#deliverTicketEvidence",
+        "_refs/product/ticket-evidence.mjs#finishTicketHandoff",
+        "codex/skills/_refs/product/ticket-evidence.mjs#deliverTicketEvidence",
+        "codex/skills/_refs/product/ticket-evidence.mjs#finishTicketHandoff",
+        "plugin/_refs/product/ticket-evidence.mjs#deliverTicketEvidence",
+        "plugin/_refs/product/ticket-evidence.mjs#finishTicketHandoff"
+      ],
+      "evidence_refs": [
+        "EVIDENCE-167"
+      ]
+    },
+    {
+      "id": "TASK-168",
+      "status": "executed",
+      "requirement_refs": [
+        "R-168"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-168"
+      ],
+      "invariant_refs": [
+        "INV-168"
+      ],
+      "risk_refs": [
+        "RISK-168"
+      ],
+      "planned_paths": [
+        ".claude/_refs/orchestration/parallel-protocol.md",
+        ".claude/_refs/orchestration/parallel-protocol.mjs",
+        "_refs/orchestration/parallel-protocol.md",
+        "_refs/orchestration/parallel-protocol.mjs",
+        "codex/skills/_refs/orchestration/parallel-protocol.md",
+        "codex/skills/_refs/orchestration/parallel-protocol.mjs",
+        "plugin/_refs/orchestration/parallel-protocol.md",
+        "plugin/_refs/orchestration/parallel-protocol.mjs",
+        "test/e2e/parallel-dispatch-protocol.test.mjs"
+      ],
+      "changed_path_refs": [
+        ".claude/_refs/orchestration/parallel-protocol.md",
+        ".claude/_refs/orchestration/parallel-protocol.mjs",
+        "_refs/orchestration/parallel-protocol.md",
+        "_refs/orchestration/parallel-protocol.mjs",
+        "codex/skills/_refs/orchestration/parallel-protocol.md",
+        "codex/skills/_refs/orchestration/parallel-protocol.mjs",
+        "plugin/_refs/orchestration/parallel-protocol.md",
+        "plugin/_refs/orchestration/parallel-protocol.mjs",
+        "test/e2e/parallel-dispatch-protocol.test.mjs"
+      ],
+      "changed_symbol_refs": [
+        ".claude/_refs/orchestration/parallel-protocol.mjs#attestReview",
+        ".claude/_refs/orchestration/parallel-protocol.mjs#integrateResults",
+        "_refs/orchestration/parallel-protocol.mjs#attestReview",
+        "_refs/orchestration/parallel-protocol.mjs#integrateResults",
+        "codex/skills/_refs/orchestration/parallel-protocol.mjs#attestReview",
+        "codex/skills/_refs/orchestration/parallel-protocol.mjs#integrateResults",
+        "plugin/_refs/orchestration/parallel-protocol.mjs#attestReview",
+        "plugin/_refs/orchestration/parallel-protocol.mjs#integrateResults"
+      ],
+      "evidence_refs": [
+        "EVIDENCE-168"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "path": ".claude/_refs/harness/communication-economy.mjs",
+      "symbols": [
+        ".claude/_refs/harness/communication-economy.mjs#completeTicketWork",
+        ".claude/_refs/harness/communication-economy.mjs#evaluateImplementationCompletion",
+        ".claude/_refs/harness/communication-economy.mjs#projectRuntimeContext"
+      ],
+      "task_refs": [
+        "TASK-166"
+      ],
+      "requirement_refs": [
+        "R-166"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-166"
+      ],
+      "invariant_refs": [
+        "INV-166"
+      ]
+    },
+    {
+      "path": ".claude/_refs/shared/finish-gate.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-166"
+      ],
+      "requirement_refs": [
+        "R-166"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-166"
+      ],
+      "invariant_refs": [
+        "INV-166"
+      ]
+    },
+    {
+      "path": ".claude/_refs/shared/ticket-evidence.mjs",
+      "symbols": [
+        ".claude/_refs/shared/ticket-evidence.mjs#safeEvidenceText",
+        ".claude/_refs/shared/ticket-evidence.mjs#observeTicketSurfaces",
+        ".claude/_refs/shared/ticket-evidence.mjs#ticketEvidence"
+      ],
+      "task_refs": [
+        "TASK-166"
+      ],
+      "requirement_refs": [
+        "R-166"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-166"
+      ],
+      "invariant_refs": [
+        "INV-166"
+      ]
+    },
+    {
+      "path": ".claude/skills/sdcorejs-nextjs/references/shared/finish-gate.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-166"
+      ],
+      "requirement_refs": [
+        "R-166"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-166"
+      ],
+      "invariant_refs": [
+        "INV-166"
+      ]
+    },
+    {
+      "path": ".claude/skills/sdcorejs-test/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-166"
+      ],
+      "requirement_refs": [
+        "R-166"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-166"
+      ],
+      "invariant_refs": [
+        "INV-166"
+      ]
+    },
+    {
+      "path": "_refs/harness/communication-economy.mjs",
+      "symbols": [
+        "_refs/harness/communication-economy.mjs#completeTicketWork",
+        "_refs/harness/communication-economy.mjs#evaluateImplementationCompletion",
+        "_refs/harness/communication-economy.mjs#projectRuntimeContext"
+      ],
+      "task_refs": [
+        "TASK-166"
+      ],
+      "requirement_refs": [
+        "R-166"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-166"
+      ],
+      "invariant_refs": [
+        "INV-166"
+      ]
+    },
+    {
+      "path": "_refs/shared/finish-gate.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-166"
+      ],
+      "requirement_refs": [
+        "R-166"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-166"
+      ],
+      "invariant_refs": [
+        "INV-166"
+      ]
+    },
+    {
+      "path": "_refs/shared/ticket-evidence.mjs",
+      "symbols": [
+        "_refs/shared/ticket-evidence.mjs#safeEvidenceText",
+        "_refs/shared/ticket-evidence.mjs#observeTicketSurfaces",
+        "_refs/shared/ticket-evidence.mjs#ticketEvidence"
+      ],
+      "task_refs": [
+        "TASK-166"
+      ],
+      "requirement_refs": [
+        "R-166"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-166"
+      ],
+      "invariant_refs": [
+        "INV-166"
+      ]
+    },
+    {
+      "path": "codex/skills/_refs/harness/communication-economy.mjs",
+      "symbols": [
+        "codex/skills/_refs/harness/communication-economy.mjs#completeTicketWork",
+        "codex/skills/_refs/harness/communication-economy.mjs#evaluateImplementationCompletion",
+        "codex/skills/_refs/harness/communication-economy.mjs#projectRuntimeContext"
+      ],
+      "task_refs": [
+        "TASK-166"
+      ],
+      "requirement_refs": [
+        "R-166"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-166"
+      ],
+      "invariant_refs": [
+        "INV-166"
+      ]
+    },
+    {
+      "path": "codex/skills/_refs/shared/finish-gate.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-166"
+      ],
+      "requirement_refs": [
+        "R-166"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-166"
+      ],
+      "invariant_refs": [
+        "INV-166"
+      ]
+    },
+    {
+      "path": "codex/skills/_refs/shared/ticket-evidence.mjs",
+      "symbols": [
+        "codex/skills/_refs/shared/ticket-evidence.mjs#safeEvidenceText",
+        "codex/skills/_refs/shared/ticket-evidence.mjs#observeTicketSurfaces",
+        "codex/skills/_refs/shared/ticket-evidence.mjs#ticketEvidence"
+      ],
+      "task_refs": [
+        "TASK-166"
+      ],
+      "requirement_refs": [
+        "R-166"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-166"
+      ],
+      "invariant_refs": [
+        "INV-166"
+      ]
+    },
+    {
+      "path": "codex/skills/sdcorejs-nextjs/references/shared/finish-gate.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-166"
+      ],
+      "requirement_refs": [
+        "R-166"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-166"
+      ],
+      "invariant_refs": [
+        "INV-166"
+      ]
+    },
+    {
+      "path": "codex/skills/sdcorejs-test/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-166"
+      ],
+      "requirement_refs": [
+        "R-166"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-166"
+      ],
+      "invariant_refs": [
+        "INV-166"
+      ]
+    },
+    {
+      "path": "plugin/_refs/harness/communication-economy.mjs",
+      "symbols": [
+        "plugin/_refs/harness/communication-economy.mjs#completeTicketWork",
+        "plugin/_refs/harness/communication-economy.mjs#evaluateImplementationCompletion",
+        "plugin/_refs/harness/communication-economy.mjs#projectRuntimeContext"
+      ],
+      "task_refs": [
+        "TASK-166"
+      ],
+      "requirement_refs": [
+        "R-166"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-166"
+      ],
+      "invariant_refs": [
+        "INV-166"
+      ]
+    },
+    {
+      "path": "plugin/_refs/shared/finish-gate.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-166"
+      ],
+      "requirement_refs": [
+        "R-166"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-166"
+      ],
+      "invariant_refs": [
+        "INV-166"
+      ]
+    },
+    {
+      "path": "plugin/_refs/shared/ticket-evidence.mjs",
+      "symbols": [
+        "plugin/_refs/shared/ticket-evidence.mjs#safeEvidenceText",
+        "plugin/_refs/shared/ticket-evidence.mjs#observeTicketSurfaces",
+        "plugin/_refs/shared/ticket-evidence.mjs#ticketEvidence"
+      ],
+      "task_refs": [
+        "TASK-166"
+      ],
+      "requirement_refs": [
+        "R-166"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-166"
+      ],
+      "invariant_refs": [
+        "INV-166"
+      ]
+    },
+    {
+      "path": "plugin/skills/sdcorejs-nextjs/references/shared/finish-gate.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-166"
+      ],
+      "requirement_refs": [
+        "R-166"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-166"
+      ],
+      "invariant_refs": [
+        "INV-166"
+      ]
+    },
+    {
+      "path": "plugin/skills/sdcorejs-test/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-166"
+      ],
+      "requirement_refs": [
+        "R-166"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-166"
+      ],
+      "invariant_refs": [
+        "INV-166"
+      ]
+    },
+    {
+      "path": "skills/tracks/test/sdcorejs-test.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-166"
+      ],
+      "requirement_refs": [
+        "R-166"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-166"
+      ],
+      "invariant_refs": [
+        "INV-166"
+      ]
+    },
+    {
+      "path": "test/e2e/communication-economy.test.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-166"
+      ],
+      "requirement_refs": [
+        "R-166"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-166"
+      ],
+      "invariant_refs": [
+        "INV-166"
+      ]
+    },
+    {
+      "path": ".claude/_refs/product/ticket-delivery.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ]
+    },
+    {
+      "path": ".claude/_refs/product/ticket-evidence.mjs",
+      "symbols": [
+        ".claude/_refs/product/ticket-evidence.mjs#deliverTicketEvidence",
+        ".claude/_refs/product/ticket-evidence.mjs#finishTicketHandoff"
+      ],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ]
+    },
+    {
+      "path": ".claude/_refs/shared/governed-delivery.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ]
+    },
+    {
+      "path": ".claude/skills/sdcorejs-angular/references/product/ticket-delivery.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ]
+    },
+    {
+      "path": ".claude/skills/sdcorejs-design/references/product/ticket-delivery.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ]
+    },
+    {
+      "path": ".claude/skills/sdcorejs-nextjs/references/product/ticket-delivery.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ]
+    },
+    {
+      "path": ".claude/skills/sdcorejs-product/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ]
+    },
+    {
+      "path": ".claude/skills/sdcorejs-simplify/references/product/ticket-delivery.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ]
+    },
+    {
+      "path": "_refs/product/ticket-delivery.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ]
+    },
+    {
+      "path": "_refs/product/ticket-evidence.mjs",
+      "symbols": [
+        "_refs/product/ticket-evidence.mjs#deliverTicketEvidence",
+        "_refs/product/ticket-evidence.mjs#finishTicketHandoff"
+      ],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ]
+    },
+    {
+      "path": "_refs/shared/governed-delivery.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ]
+    },
+    {
+      "path": "codex/skills/_refs/product/ticket-delivery.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ]
+    },
+    {
+      "path": "codex/skills/_refs/product/ticket-evidence.mjs",
+      "symbols": [
+        "codex/skills/_refs/product/ticket-evidence.mjs#deliverTicketEvidence",
+        "codex/skills/_refs/product/ticket-evidence.mjs#finishTicketHandoff"
+      ],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ]
+    },
+    {
+      "path": "codex/skills/_refs/shared/governed-delivery.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ]
+    },
+    {
+      "path": "codex/skills/sdcorejs-angular/references/product/ticket-delivery.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ]
+    },
+    {
+      "path": "codex/skills/sdcorejs-design/references/product/ticket-delivery.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ]
+    },
+    {
+      "path": "codex/skills/sdcorejs-nextjs/references/product/ticket-delivery.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ]
+    },
+    {
+      "path": "codex/skills/sdcorejs-product/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ]
+    },
+    {
+      "path": "codex/skills/sdcorejs-simplify/references/product/ticket-delivery.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ]
+    },
+    {
+      "path": "plugin/_refs/product/ticket-delivery.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ]
+    },
+    {
+      "path": "plugin/_refs/product/ticket-evidence.mjs",
+      "symbols": [
+        "plugin/_refs/product/ticket-evidence.mjs#deliverTicketEvidence",
+        "plugin/_refs/product/ticket-evidence.mjs#finishTicketHandoff"
+      ],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ]
+    },
+    {
+      "path": "plugin/_refs/shared/governed-delivery.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ]
+    },
+    {
+      "path": "plugin/skills/sdcorejs-angular/references/product/ticket-delivery.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ]
+    },
+    {
+      "path": "plugin/skills/sdcorejs-design/references/product/ticket-delivery.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ]
+    },
+    {
+      "path": "plugin/skills/sdcorejs-nextjs/references/product/ticket-delivery.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ]
+    },
+    {
+      "path": "plugin/skills/sdcorejs-product/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ]
+    },
+    {
+      "path": "plugin/skills/sdcorejs-simplify/references/product/ticket-delivery.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ]
+    },
+    {
+      "path": "skills/tracks/product/sdcorejs-product.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ]
+    },
+    {
+      "path": "test/e2e/product-mode-guides.test.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ]
+    },
+    {
+      "path": "test/e2e/ticket-intake-contract.test.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-167"
+      ],
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ]
+    },
+    {
+      "path": ".claude/_refs/orchestration/parallel-protocol.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-168"
+      ],
+      "requirement_refs": [
+        "R-168"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-168"
+      ],
+      "invariant_refs": [
+        "INV-168"
+      ]
+    },
+    {
+      "path": ".claude/_refs/orchestration/parallel-protocol.mjs",
+      "symbols": [
+        ".claude/_refs/orchestration/parallel-protocol.mjs#attestReview",
+        ".claude/_refs/orchestration/parallel-protocol.mjs#integrateResults"
+      ],
+      "task_refs": [
+        "TASK-168"
+      ],
+      "requirement_refs": [
+        "R-168"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-168"
+      ],
+      "invariant_refs": [
+        "INV-168"
+      ]
+    },
+    {
+      "path": "_refs/orchestration/parallel-protocol.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-168"
+      ],
+      "requirement_refs": [
+        "R-168"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-168"
+      ],
+      "invariant_refs": [
+        "INV-168"
+      ]
+    },
+    {
+      "path": "_refs/orchestration/parallel-protocol.mjs",
+      "symbols": [
+        "_refs/orchestration/parallel-protocol.mjs#attestReview",
+        "_refs/orchestration/parallel-protocol.mjs#integrateResults"
+      ],
+      "task_refs": [
+        "TASK-168"
+      ],
+      "requirement_refs": [
+        "R-168"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-168"
+      ],
+      "invariant_refs": [
+        "INV-168"
+      ]
+    },
+    {
+      "path": "codex/skills/_refs/orchestration/parallel-protocol.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-168"
+      ],
+      "requirement_refs": [
+        "R-168"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-168"
+      ],
+      "invariant_refs": [
+        "INV-168"
+      ]
+    },
+    {
+      "path": "codex/skills/_refs/orchestration/parallel-protocol.mjs",
+      "symbols": [
+        "codex/skills/_refs/orchestration/parallel-protocol.mjs#attestReview",
+        "codex/skills/_refs/orchestration/parallel-protocol.mjs#integrateResults"
+      ],
+      "task_refs": [
+        "TASK-168"
+      ],
+      "requirement_refs": [
+        "R-168"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-168"
+      ],
+      "invariant_refs": [
+        "INV-168"
+      ]
+    },
+    {
+      "path": "plugin/_refs/orchestration/parallel-protocol.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-168"
+      ],
+      "requirement_refs": [
+        "R-168"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-168"
+      ],
+      "invariant_refs": [
+        "INV-168"
+      ]
+    },
+    {
+      "path": "plugin/_refs/orchestration/parallel-protocol.mjs",
+      "symbols": [
+        "plugin/_refs/orchestration/parallel-protocol.mjs#attestReview",
+        "plugin/_refs/orchestration/parallel-protocol.mjs#integrateResults"
+      ],
+      "task_refs": [
+        "TASK-168"
+      ],
+      "requirement_refs": [
+        "R-168"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-168"
+      ],
+      "invariant_refs": [
+        "INV-168"
+      ]
+    },
+    {
+      "path": "test/e2e/parallel-dispatch-protocol.test.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-168"
+      ],
+      "requirement_refs": [
+        "R-168"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-168"
+      ],
+      "invariant_refs": [
+        "INV-168"
+      ]
+    }
+  ],
+  "validation_map": [
+    {
+      "requirement_id": "R-166",
+      "acceptance_criterion_id": "AC-166",
+      "invariant_refs": [
+        "INV-166"
+      ],
+      "risk": "RISK-166",
+      "case_ids": [
+        "case-166-1",
+        "case-166-2",
+        "case-166-3",
+        "case-166-4",
+        "case-166-5"
+      ],
+      "automation": "automated",
+      "status": "covered",
+      "evidence_refs": [
+        "EVIDENCE-166"
+      ],
+      "rationale": null,
+      "owner": null,
+      "acknowledgement_required": false
+    },
+    {
+      "requirement_id": "R-167",
+      "acceptance_criterion_id": "AC-167",
+      "invariant_refs": [
+        "INV-167"
+      ],
+      "risk": "RISK-167",
+      "case_ids": [
+        "case-167-1",
+        "case-167-2",
+        "case-167-3",
+        "case-167-4",
+        "case-167-5",
+        "case-167-6"
+      ],
+      "automation": "automated",
+      "status": "covered",
+      "evidence_refs": [
+        "EVIDENCE-167"
+      ],
+      "rationale": null,
+      "owner": null,
+      "acknowledgement_required": false
+    },
+    {
+      "requirement_id": "R-168",
+      "acceptance_criterion_id": "AC-168",
+      "invariant_refs": [
+        "INV-168"
+      ],
+      "risk": "RISK-168",
+      "case_ids": [
+        "case-168-1",
+        "case-168-2",
+        "case-168-3",
+        "case-168-4"
+      ],
+      "automation": "automated",
+      "status": "covered",
+      "evidence_refs": [
+        "EVIDENCE-168"
+      ],
+      "rationale": null,
+      "owner": null,
+      "acknowledgement_required": false
+    }
+  ],
+  "evidence": [
+    {
+      "id": "EVIDENCE-166",
+      "result": "PASSED",
+      "freshness": "current",
+      "task_refs": [
+        "TASK-166"
+      ],
+      "requirement_refs": [
+        "R-166"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-166"
+      ],
+      "invariant_refs": [
+        "INV-166"
+      ],
+      "path_refs": [
+        ".claude/_refs/harness/communication-economy.mjs",
+        ".claude/_refs/shared/finish-gate.md",
+        ".claude/_refs/shared/ticket-evidence.mjs",
+        ".claude/skills/sdcorejs-nextjs/references/shared/finish-gate.md",
+        ".claude/skills/sdcorejs-test/SKILL.md",
+        "_refs/harness/communication-economy.mjs",
+        "_refs/shared/finish-gate.md",
+        "_refs/shared/ticket-evidence.mjs",
+        "codex/skills/_refs/harness/communication-economy.mjs",
+        "codex/skills/_refs/shared/finish-gate.md",
+        "codex/skills/_refs/shared/ticket-evidence.mjs",
+        "codex/skills/sdcorejs-nextjs/references/shared/finish-gate.md",
+        "codex/skills/sdcorejs-test/SKILL.md",
+        "plugin/_refs/harness/communication-economy.mjs",
+        "plugin/_refs/shared/finish-gate.md",
+        "plugin/_refs/shared/ticket-evidence.mjs",
+        "plugin/skills/sdcorejs-nextjs/references/shared/finish-gate.md",
+        "plugin/skills/sdcorejs-test/SKILL.md",
+        "skills/tracks/test/sdcorejs-test.md",
+        "test/e2e/communication-economy.test.mjs"
+      ],
+      "symbol_refs": [
+        ".claude/_refs/harness/communication-economy.mjs#completeTicketWork",
+        ".claude/_refs/harness/communication-economy.mjs#evaluateImplementationCompletion",
+        ".claude/_refs/harness/communication-economy.mjs#projectRuntimeContext",
+        ".claude/_refs/shared/ticket-evidence.mjs#safeEvidenceText",
+        ".claude/_refs/shared/ticket-evidence.mjs#observeTicketSurfaces",
+        ".claude/_refs/shared/ticket-evidence.mjs#ticketEvidence",
+        "_refs/harness/communication-economy.mjs#completeTicketWork",
+        "_refs/harness/communication-economy.mjs#evaluateImplementationCompletion",
+        "_refs/harness/communication-economy.mjs#projectRuntimeContext",
+        "_refs/shared/ticket-evidence.mjs#safeEvidenceText",
+        "_refs/shared/ticket-evidence.mjs#observeTicketSurfaces",
+        "_refs/shared/ticket-evidence.mjs#ticketEvidence",
+        "codex/skills/_refs/harness/communication-economy.mjs#completeTicketWork",
+        "codex/skills/_refs/harness/communication-economy.mjs#evaluateImplementationCompletion",
+        "codex/skills/_refs/harness/communication-economy.mjs#projectRuntimeContext",
+        "codex/skills/_refs/shared/ticket-evidence.mjs#safeEvidenceText",
+        "codex/skills/_refs/shared/ticket-evidence.mjs#observeTicketSurfaces",
+        "codex/skills/_refs/shared/ticket-evidence.mjs#ticketEvidence",
+        "plugin/_refs/harness/communication-economy.mjs#completeTicketWork",
+        "plugin/_refs/harness/communication-economy.mjs#evaluateImplementationCompletion",
+        "plugin/_refs/harness/communication-economy.mjs#projectRuntimeContext",
+        "plugin/_refs/shared/ticket-evidence.mjs#safeEvidenceText",
+        "plugin/_refs/shared/ticket-evidence.mjs#observeTicketSurfaces",
+        "plugin/_refs/shared/ticket-evidence.mjs#ticketEvidence"
+      ],
+      "case_ids": [
+        "case-166-1",
+        "case-166-2",
+        "case-166-3",
+        "case-166-4",
+        "case-166-5"
+      ],
+      "source_revision": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+      "source_fingerprint": "sha256:v1:18931c60d05abf07bd4d5ebe696eb7724be15d000193603b9674d3f70c6a2af8",
+      "portal_revision": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+      "module_revision_map": {}
+    },
+    {
+      "id": "EVIDENCE-167",
+      "result": "PASSED",
+      "freshness": "current",
+      "task_refs": [
+        "TASK-167"
+      ],
+      "requirement_refs": [
+        "R-167"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-167"
+      ],
+      "invariant_refs": [
+        "INV-167"
+      ],
+      "path_refs": [
+        ".claude/_refs/product/ticket-delivery.md",
+        ".claude/_refs/product/ticket-evidence.mjs",
+        ".claude/_refs/shared/governed-delivery.md",
+        ".claude/skills/sdcorejs-angular/references/product/ticket-delivery.md",
+        ".claude/skills/sdcorejs-design/references/product/ticket-delivery.md",
+        ".claude/skills/sdcorejs-nextjs/references/product/ticket-delivery.md",
+        ".claude/skills/sdcorejs-product/SKILL.md",
+        ".claude/skills/sdcorejs-simplify/references/product/ticket-delivery.md",
+        "_refs/product/ticket-delivery.md",
+        "_refs/product/ticket-evidence.mjs",
+        "_refs/shared/governed-delivery.md",
+        "codex/skills/_refs/product/ticket-delivery.md",
+        "codex/skills/_refs/product/ticket-evidence.mjs",
+        "codex/skills/_refs/shared/governed-delivery.md",
+        "codex/skills/sdcorejs-angular/references/product/ticket-delivery.md",
+        "codex/skills/sdcorejs-design/references/product/ticket-delivery.md",
+        "codex/skills/sdcorejs-nextjs/references/product/ticket-delivery.md",
+        "codex/skills/sdcorejs-product/SKILL.md",
+        "codex/skills/sdcorejs-simplify/references/product/ticket-delivery.md",
+        "plugin/_refs/product/ticket-delivery.md",
+        "plugin/_refs/product/ticket-evidence.mjs",
+        "plugin/_refs/shared/governed-delivery.md",
+        "plugin/skills/sdcorejs-angular/references/product/ticket-delivery.md",
+        "plugin/skills/sdcorejs-design/references/product/ticket-delivery.md",
+        "plugin/skills/sdcorejs-nextjs/references/product/ticket-delivery.md",
+        "plugin/skills/sdcorejs-product/SKILL.md",
+        "plugin/skills/sdcorejs-simplify/references/product/ticket-delivery.md",
+        "skills/tracks/product/sdcorejs-product.md",
+        "test/e2e/product-mode-guides.test.mjs",
+        "test/e2e/ticket-intake-contract.test.mjs"
+      ],
+      "symbol_refs": [
+        ".claude/_refs/product/ticket-evidence.mjs#deliverTicketEvidence",
+        ".claude/_refs/product/ticket-evidence.mjs#finishTicketHandoff",
+        "_refs/product/ticket-evidence.mjs#deliverTicketEvidence",
+        "_refs/product/ticket-evidence.mjs#finishTicketHandoff",
+        "codex/skills/_refs/product/ticket-evidence.mjs#deliverTicketEvidence",
+        "codex/skills/_refs/product/ticket-evidence.mjs#finishTicketHandoff",
+        "plugin/_refs/product/ticket-evidence.mjs#deliverTicketEvidence",
+        "plugin/_refs/product/ticket-evidence.mjs#finishTicketHandoff"
+      ],
+      "case_ids": [
+        "case-167-1",
+        "case-167-2",
+        "case-167-3",
+        "case-167-4",
+        "case-167-5",
+        "case-167-6"
+      ],
+      "source_revision": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+      "source_fingerprint": "sha256:v1:18931c60d05abf07bd4d5ebe696eb7724be15d000193603b9674d3f70c6a2af8",
+      "portal_revision": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+      "module_revision_map": {}
+    },
+    {
+      "id": "EVIDENCE-168",
+      "result": "PASSED",
+      "freshness": "current",
+      "task_refs": [
+        "TASK-168"
+      ],
+      "requirement_refs": [
+        "R-168"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-168"
+      ],
+      "invariant_refs": [
+        "INV-168"
+      ],
+      "path_refs": [
+        ".claude/_refs/orchestration/parallel-protocol.md",
+        ".claude/_refs/orchestration/parallel-protocol.mjs",
+        "_refs/orchestration/parallel-protocol.md",
+        "_refs/orchestration/parallel-protocol.mjs",
+        "codex/skills/_refs/orchestration/parallel-protocol.md",
+        "codex/skills/_refs/orchestration/parallel-protocol.mjs",
+        "plugin/_refs/orchestration/parallel-protocol.md",
+        "plugin/_refs/orchestration/parallel-protocol.mjs",
+        "test/e2e/parallel-dispatch-protocol.test.mjs"
+      ],
+      "symbol_refs": [
+        ".claude/_refs/orchestration/parallel-protocol.mjs#attestReview",
+        ".claude/_refs/orchestration/parallel-protocol.mjs#integrateResults",
+        "_refs/orchestration/parallel-protocol.mjs#attestReview",
+        "_refs/orchestration/parallel-protocol.mjs#integrateResults",
+        "codex/skills/_refs/orchestration/parallel-protocol.mjs#attestReview",
+        "codex/skills/_refs/orchestration/parallel-protocol.mjs#integrateResults",
+        "plugin/_refs/orchestration/parallel-protocol.mjs#attestReview",
+        "plugin/_refs/orchestration/parallel-protocol.mjs#integrateResults"
+      ],
+      "case_ids": [
+        "case-168-1",
+        "case-168-2",
+        "case-168-3",
+        "case-168-4"
+      ],
+      "source_revision": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+      "source_fingerprint": "sha256:v1:18931c60d05abf07bd4d5ebe696eb7724be15d000193603b9674d3f70c6a2af8",
+      "portal_revision": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+      "module_revision_map": {}
+    }
+  ],
+  "architecture": {
+    "required": true,
+    "snapshot_status": "verified",
+    "conformance_status": "conformant",
+    "evidence_status": "current",
+    "conflicted": false,
+    "violated_invariant_refs": []
+  },
+  "conventions": {
+    "evidence_status": "current",
+    "conflicted": false,
+    "accepted_violations": [],
+    "observed_findings": []
+  },
+  "public_contract": {
+    "changed": false,
+    "migration_decision_status": "not-applicable"
+  },
+  "generated_mirrors": {
+    "required": true,
+    "status": "current"
+  },
+  "summary": {
+    "required": true,
+    "status": "current",
+    "dependency_fingerprint_status": "current"
+  },
+  "toolchain": {
+    "dependency_fingerprint_status": "current",
+    "manifest_status": "current",
+    "lockfile_status": "current",
+    "runtime_engine_status": "compatible"
+  },
+  "ledgers": {
+    "design": {
+      "required": false,
+      "status": "not-applicable"
+    },
+    "product": {
+      "required": true,
+      "status": "current"
+    },
+    "documentation": {
+      "required": true,
+      "status": "current"
+    }
+  },
+  "lifecycle": {
+    "verification_revision": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+    "branch_ready_revision": null,
+    "writes_after_verification": [],
+    "writes_after_branch_ready": [],
+    "artifact_closure_status": "complete",
+    "artifact_thread_id": "agent-handoff-169"
+  },
+  "debug": {
+    "status": "not-applicable",
+    "reproduction_status": "not-applicable",
+    "evidence_refs": []
+  },
+  "docs_hygiene": {
+    "status": "not-applicable",
+    "changed_scope_status": "not-applicable",
+    "evidence_refs": []
+  },
+  "dependency_regression": {
+    "status": "not-applicable",
+    "changed_scope_status": "not-applicable",
+    "manifest_paths": [],
+    "evidence_refs": []
+  },
+  "behavior_check": {
+    "ready": true,
+    "behavior_coverage": true,
+    "evidence_result": "PASS",
+    "case_ids": [
+      "case-166-1",
+      "case-166-2",
+      "case-166-3",
+      "case-166-4",
+      "case-166-5",
+      "case-167-1",
+      "case-167-2",
+      "case-167-3",
+      "case-167-4",
+      "case-167-5",
+      "case-167-6",
+      "case-168-1",
+      "case-168-2",
+      "case-168-3",
+      "case-168-4"
+    ],
+    "input_hash": "sha256:v1:3510f83b046c483ac190ecf20e7fbe633f04c07c393708021c940981734db21d",
+    "blockers": [],
+    "revision": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+    "associated_HEAD_or_diff": "79faedf3308b2831e54ec68ea12665741a95ac4c"
+  }
+}

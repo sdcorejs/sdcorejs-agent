@@ -1,0 +1,16 @@
+node --test --test-reporter=tap test/e2e/ticket-intake-contract.test.mjs
+79faedf3308b2831e54ec68ea12665741a95ac4c
+ok 61 - evidence delivery re-reads interrupted uploads and resumes only missing files
+ok 62 - comment-only evidence is additive and safe even when the connector loses its reply
+ok 63 - only a current trusted target can receive safe evidence and only verified bytes may leave
+ok 64 - no readback or changed code never yields a confirmed receipt
+ok 65 - final ticket reconciliation discards removed receipts and restores only missing attachments
+ok 66 - unresolved ticket can retain a redacted local summary without any connector writes
+# tests 66
+# pass 66
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7536.941021
+sha256:v1:2fc44b169a370ff18849606031c54f5de6ce994d590ac8b5ac4056c7a2b622c6

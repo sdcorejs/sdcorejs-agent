@@ -1,0 +1,602 @@
+{
+  "schema_version": 1,
+  "mode": "bugfix",
+  "change_ref": "agent-handoff-169-bugfix",
+  "thread": {
+    "thread_id": "agent-handoff-169",
+    "owner_thread_id": "agent-handoff-169"
+  },
+  "source": {
+    "repository_id": "github.com/sdcorejs/sdcorejs-agent",
+    "revision": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+    "fingerprint": "sha256:v1:18931c60d05abf07bd4d5ebe696eb7724be15d000193603b9674d3f70c6a2af8",
+    "portal_revision": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+    "module_revision_map": {},
+    "pinned_module_revision_map": {}
+  },
+  "artifacts": {
+    "intent_status": "approved",
+    "requirement_set_status": "current",
+    "decision_set_status": "current",
+    "assumption_set_status": "current",
+    "graph_status": "verified",
+    "hash_status": "verified",
+    "spec": {
+      "required": true,
+      "status": "verified"
+    },
+    "architecture": {
+      "required": true,
+      "status": "verified"
+    },
+    "plan": {
+      "required": true,
+      "status": "verified"
+    }
+  },
+  "approved_scope": {
+    "paths": [
+      ".claude/_refs/shared/convention-contract.mjs",
+      ".claude/skills/sdcorejs-review/SKILL.md",
+      "_refs/shared/convention-contract.mjs",
+      "codex/skills/_refs/shared/convention-contract.mjs",
+      "codex/skills/sdcorejs-review/SKILL.md",
+      "plugin/_refs/shared/convention-contract.mjs",
+      "plugin/skills/sdcorejs-review/SKILL.md",
+      "skills/shared/workflow/review.md",
+      "test/e2e/convention-review.test.mjs",
+      "test/e2e/review-behavior-fixtures.test.mjs",
+      ".claude/_refs/angular/write-code/admin-enterprise.md",
+      ".claude/_refs/angular/write-code/admin-screens.md",
+      ".claude/skills/sdcorejs-angular/references/angular/write-code/admin-enterprise.md",
+      ".claude/skills/sdcorejs-angular/references/angular/write-code/admin-screens.md",
+      "_refs/angular/write-code/admin-enterprise.md",
+      "_refs/angular/write-code/admin-screens.md",
+      "codex/skills/_refs/angular/write-code/admin-enterprise.md",
+      "codex/skills/_refs/angular/write-code/admin-screens.md",
+      "codex/skills/sdcorejs-angular/references/angular/write-code/admin-enterprise.md",
+      "codex/skills/sdcorejs-angular/references/angular/write-code/admin-screens.md",
+      "plugin/_refs/angular/write-code/admin-enterprise.md",
+      "plugin/_refs/angular/write-code/admin-screens.md",
+      "plugin/skills/sdcorejs-angular/references/angular/write-code/admin-enterprise.md",
+      "plugin/skills/sdcorejs-angular/references/angular/write-code/admin-screens.md",
+      "test/e2e/angular-production-contract.test.mjs"
+    ],
+    "symbols": [
+      ".claude/_refs/shared/convention-contract.mjs#evaluateConventionContext",
+      ".claude/_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+      ".claude/_refs/shared/convention-contract.mjs#hasApplicableRule",
+      "_refs/shared/convention-contract.mjs#evaluateConventionContext",
+      "_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+      "_refs/shared/convention-contract.mjs#hasApplicableRule",
+      "codex/skills/_refs/shared/convention-contract.mjs#evaluateConventionContext",
+      "codex/skills/_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+      "codex/skills/_refs/shared/convention-contract.mjs#hasApplicableRule",
+      "plugin/_refs/shared/convention-contract.mjs#evaluateConventionContext",
+      "plugin/_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+      "plugin/_refs/shared/convention-contract.mjs#hasApplicableRule"
+    ]
+  },
+  "requirements": [],
+  "acceptance_criteria": [],
+  "invariants": [],
+  "risks": [],
+  "tasks": [
+    {
+      "id": "TASK-002",
+      "status": "executed",
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": [],
+      "risk_refs": [],
+      "planned_paths": [
+        ".claude/_refs/shared/convention-contract.mjs",
+        ".claude/skills/sdcorejs-review/SKILL.md",
+        "_refs/shared/convention-contract.mjs",
+        "codex/skills/_refs/shared/convention-contract.mjs",
+        "codex/skills/sdcorejs-review/SKILL.md",
+        "plugin/_refs/shared/convention-contract.mjs",
+        "plugin/skills/sdcorejs-review/SKILL.md",
+        "skills/shared/workflow/review.md",
+        "test/e2e/convention-review.test.mjs",
+        "test/e2e/review-behavior-fixtures.test.mjs"
+      ],
+      "changed_path_refs": [
+        ".claude/_refs/shared/convention-contract.mjs",
+        ".claude/skills/sdcorejs-review/SKILL.md",
+        "_refs/shared/convention-contract.mjs",
+        "codex/skills/_refs/shared/convention-contract.mjs",
+        "codex/skills/sdcorejs-review/SKILL.md",
+        "plugin/_refs/shared/convention-contract.mjs",
+        "plugin/skills/sdcorejs-review/SKILL.md",
+        "skills/shared/workflow/review.md",
+        "test/e2e/convention-review.test.mjs",
+        "test/e2e/review-behavior-fixtures.test.mjs"
+      ],
+      "changed_symbol_refs": [
+        ".claude/_refs/shared/convention-contract.mjs#evaluateConventionContext",
+        ".claude/_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+        ".claude/_refs/shared/convention-contract.mjs#hasApplicableRule",
+        "_refs/shared/convention-contract.mjs#evaluateConventionContext",
+        "_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+        "_refs/shared/convention-contract.mjs#hasApplicableRule",
+        "codex/skills/_refs/shared/convention-contract.mjs#evaluateConventionContext",
+        "codex/skills/_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+        "codex/skills/_refs/shared/convention-contract.mjs#hasApplicableRule",
+        "plugin/_refs/shared/convention-contract.mjs#evaluateConventionContext",
+        "plugin/_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+        "plugin/_refs/shared/convention-contract.mjs#hasApplicableRule"
+      ],
+      "evidence_refs": [
+        "EVIDENCE-002"
+      ]
+    },
+    {
+      "id": "TASK-003",
+      "status": "executed",
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": [],
+      "risk_refs": [],
+      "planned_paths": [
+        ".claude/_refs/angular/write-code/admin-enterprise.md",
+        ".claude/_refs/angular/write-code/admin-screens.md",
+        ".claude/skills/sdcorejs-angular/references/angular/write-code/admin-enterprise.md",
+        ".claude/skills/sdcorejs-angular/references/angular/write-code/admin-screens.md",
+        "_refs/angular/write-code/admin-enterprise.md",
+        "_refs/angular/write-code/admin-screens.md",
+        "codex/skills/_refs/angular/write-code/admin-enterprise.md",
+        "codex/skills/_refs/angular/write-code/admin-screens.md",
+        "codex/skills/sdcorejs-angular/references/angular/write-code/admin-enterprise.md",
+        "codex/skills/sdcorejs-angular/references/angular/write-code/admin-screens.md",
+        "plugin/_refs/angular/write-code/admin-enterprise.md",
+        "plugin/_refs/angular/write-code/admin-screens.md",
+        "plugin/skills/sdcorejs-angular/references/angular/write-code/admin-enterprise.md",
+        "plugin/skills/sdcorejs-angular/references/angular/write-code/admin-screens.md",
+        "test/e2e/angular-production-contract.test.mjs"
+      ],
+      "changed_path_refs": [
+        ".claude/_refs/angular/write-code/admin-enterprise.md",
+        ".claude/_refs/angular/write-code/admin-screens.md",
+        ".claude/skills/sdcorejs-angular/references/angular/write-code/admin-enterprise.md",
+        ".claude/skills/sdcorejs-angular/references/angular/write-code/admin-screens.md",
+        "_refs/angular/write-code/admin-enterprise.md",
+        "_refs/angular/write-code/admin-screens.md",
+        "codex/skills/_refs/angular/write-code/admin-enterprise.md",
+        "codex/skills/_refs/angular/write-code/admin-screens.md",
+        "codex/skills/sdcorejs-angular/references/angular/write-code/admin-enterprise.md",
+        "codex/skills/sdcorejs-angular/references/angular/write-code/admin-screens.md",
+        "plugin/_refs/angular/write-code/admin-enterprise.md",
+        "plugin/_refs/angular/write-code/admin-screens.md",
+        "plugin/skills/sdcorejs-angular/references/angular/write-code/admin-enterprise.md",
+        "plugin/skills/sdcorejs-angular/references/angular/write-code/admin-screens.md",
+        "test/e2e/angular-production-contract.test.mjs"
+      ],
+      "changed_symbol_refs": [],
+      "evidence_refs": [
+        "EVIDENCE-003"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "path": ".claude/_refs/shared/convention-contract.mjs",
+      "symbols": [
+        ".claude/_refs/shared/convention-contract.mjs#evaluateConventionContext",
+        ".claude/_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+        ".claude/_refs/shared/convention-contract.mjs#hasApplicableRule"
+      ],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/skills/sdcorejs-review/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "_refs/shared/convention-contract.mjs",
+      "symbols": [
+        "_refs/shared/convention-contract.mjs#evaluateConventionContext",
+        "_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+        "_refs/shared/convention-contract.mjs#hasApplicableRule"
+      ],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/_refs/shared/convention-contract.mjs",
+      "symbols": [
+        "codex/skills/_refs/shared/convention-contract.mjs#evaluateConventionContext",
+        "codex/skills/_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+        "codex/skills/_refs/shared/convention-contract.mjs#hasApplicableRule"
+      ],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/sdcorejs-review/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/_refs/shared/convention-contract.mjs",
+      "symbols": [
+        "plugin/_refs/shared/convention-contract.mjs#evaluateConventionContext",
+        "plugin/_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+        "plugin/_refs/shared/convention-contract.mjs#hasApplicableRule"
+      ],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/skills/sdcorejs-review/SKILL.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "skills/shared/workflow/review.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "test/e2e/convention-review.test.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "test/e2e/review-behavior-fixtures.test.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/_refs/angular/write-code/admin-enterprise.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/_refs/angular/write-code/admin-screens.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/skills/sdcorejs-angular/references/angular/write-code/admin-enterprise.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": ".claude/skills/sdcorejs-angular/references/angular/write-code/admin-screens.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "_refs/angular/write-code/admin-enterprise.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "_refs/angular/write-code/admin-screens.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/_refs/angular/write-code/admin-enterprise.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/_refs/angular/write-code/admin-screens.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/sdcorejs-angular/references/angular/write-code/admin-enterprise.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "codex/skills/sdcorejs-angular/references/angular/write-code/admin-screens.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/_refs/angular/write-code/admin-enterprise.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/_refs/angular/write-code/admin-screens.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/skills/sdcorejs-angular/references/angular/write-code/admin-enterprise.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "plugin/skills/sdcorejs-angular/references/angular/write-code/admin-screens.md",
+      "symbols": [],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    },
+    {
+      "path": "test/e2e/angular-production-contract.test.mjs",
+      "symbols": [],
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": []
+    }
+  ],
+  "validation_map": [],
+  "evidence": [
+    {
+      "id": "EVIDENCE-002",
+      "result": "PASSED",
+      "freshness": "current",
+      "task_refs": [
+        "TASK-002"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": [],
+      "path_refs": [
+        ".claude/_refs/shared/convention-contract.mjs",
+        ".claude/skills/sdcorejs-review/SKILL.md",
+        "_refs/shared/convention-contract.mjs",
+        "codex/skills/_refs/shared/convention-contract.mjs",
+        "codex/skills/sdcorejs-review/SKILL.md",
+        "plugin/_refs/shared/convention-contract.mjs",
+        "plugin/skills/sdcorejs-review/SKILL.md",
+        "skills/shared/workflow/review.md",
+        "test/e2e/convention-review.test.mjs",
+        "test/e2e/review-behavior-fixtures.test.mjs"
+      ],
+      "symbol_refs": [
+        ".claude/_refs/shared/convention-contract.mjs#evaluateConventionContext",
+        ".claude/_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+        ".claude/_refs/shared/convention-contract.mjs#hasApplicableRule",
+        "_refs/shared/convention-contract.mjs#evaluateConventionContext",
+        "_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+        "_refs/shared/convention-contract.mjs#hasApplicableRule",
+        "codex/skills/_refs/shared/convention-contract.mjs#evaluateConventionContext",
+        "codex/skills/_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+        "codex/skills/_refs/shared/convention-contract.mjs#hasApplicableRule",
+        "plugin/_refs/shared/convention-contract.mjs#evaluateConventionContext",
+        "plugin/_refs/shared/convention-contract.mjs#validateConsistencyFinding",
+        "plugin/_refs/shared/convention-contract.mjs#hasApplicableRule"
+      ],
+      "case_ids": [],
+      "source_revision": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+      "source_fingerprint": "sha256:v1:18931c60d05abf07bd4d5ebe696eb7724be15d000193603b9674d3f70c6a2af8",
+      "portal_revision": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+      "module_revision_map": {}
+    },
+    {
+      "id": "EVIDENCE-003",
+      "result": "PASSED",
+      "freshness": "current",
+      "task_refs": [
+        "TASK-003"
+      ],
+      "requirement_refs": [],
+      "acceptance_criterion_refs": [],
+      "invariant_refs": [],
+      "path_refs": [
+        ".claude/_refs/angular/write-code/admin-enterprise.md",
+        ".claude/_refs/angular/write-code/admin-screens.md",
+        ".claude/skills/sdcorejs-angular/references/angular/write-code/admin-enterprise.md",
+        ".claude/skills/sdcorejs-angular/references/angular/write-code/admin-screens.md",
+        "_refs/angular/write-code/admin-enterprise.md",
+        "_refs/angular/write-code/admin-screens.md",
+        "codex/skills/_refs/angular/write-code/admin-enterprise.md",
+        "codex/skills/_refs/angular/write-code/admin-screens.md",
+        "codex/skills/sdcorejs-angular/references/angular/write-code/admin-enterprise.md",
+        "codex/skills/sdcorejs-angular/references/angular/write-code/admin-screens.md",
+        "plugin/_refs/angular/write-code/admin-enterprise.md",
+        "plugin/_refs/angular/write-code/admin-screens.md",
+        "plugin/skills/sdcorejs-angular/references/angular/write-code/admin-enterprise.md",
+        "plugin/skills/sdcorejs-angular/references/angular/write-code/admin-screens.md",
+        "test/e2e/angular-production-contract.test.mjs"
+      ],
+      "symbol_refs": [],
+      "case_ids": [],
+      "source_revision": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+      "source_fingerprint": "sha256:v1:18931c60d05abf07bd4d5ebe696eb7724be15d000193603b9674d3f70c6a2af8",
+      "portal_revision": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+      "module_revision_map": {}
+    }
+  ],
+  "architecture": {
+    "required": true,
+    "snapshot_status": "verified",
+    "conformance_status": "conformant",
+    "evidence_status": "current",
+    "conflicted": false,
+    "violated_invariant_refs": []
+  },
+  "conventions": {
+    "evidence_status": "current",
+    "conflicted": false,
+    "accepted_violations": [],
+    "observed_findings": []
+  },
+  "public_contract": {
+    "changed": false,
+    "migration_decision_status": "not-applicable"
+  },
+  "generated_mirrors": {
+    "required": true,
+    "status": "current"
+  },
+  "summary": {
+    "required": true,
+    "status": "current",
+    "dependency_fingerprint_status": "current"
+  },
+  "toolchain": {
+    "dependency_fingerprint_status": "current",
+    "manifest_status": "current",
+    "lockfile_status": "current",
+    "runtime_engine_status": "compatible"
+  },
+  "ledgers": {
+    "design": {
+      "required": false,
+      "status": "not-applicable"
+    },
+    "product": {
+      "required": true,
+      "status": "current"
+    },
+    "documentation": {
+      "required": true,
+      "status": "current"
+    }
+  },
+  "lifecycle": {
+    "verification_revision": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+    "branch_ready_revision": null,
+    "writes_after_verification": [],
+    "writes_after_branch_ready": [],
+    "artifact_closure_status": "complete",
+    "artifact_thread_id": "agent-handoff-169"
+  },
+  "debug": {
+    "status": "ready",
+    "reproduction_status": "reproduced",
+    "evidence_refs": [
+      "EVIDENCE-002",
+      "EVIDENCE-003"
+    ]
+  },
+  "docs_hygiene": {
+    "status": "not-applicable",
+    "changed_scope_status": "not-applicable",
+    "evidence_refs": []
+  },
+  "dependency_regression": {
+    "status": "not-applicable",
+    "changed_scope_status": "not-applicable",
+    "manifest_paths": [],
+    "evidence_refs": []
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "docs-only": {
+    "TASK-001": {
+      "description": "Explicit retention guidance, field descriptions and measurements",
+      "evidence": "EVIDENCE-001",
+      "files": 28
+    }
+  },
+  "bugfix": {
+    "TASK-002": {
+      "description": "Limit runtime claims from metadata and accept equivalent effective rules in both orders",
+      "evidence": "EVIDENCE-002",
+      "files": 10
+    },
+    "TASK-003": {
+      "description": "Recover safe tenant handling in isolated enterprise administration examples",
+      "evidence": "EVIDENCE-003",
+      "files": 15
+    }
+  },
+  "feature": {
+    "TASK-166": {
+      "description": "166 Collect scoped safe evidence on direct and planned completion",
+      "evidence": "EVIDENCE-166",
+      "files": 20
+    },
+    "TASK-167": {
+      "description": "167 Reconcile append-only evidence on the trusted current ticket",
+      "evidence": "EVIDENCE-167",
+      "files": 30
+    },
+    "TASK-168": {
+      "description": "168 Require observed independent review sessions for the current integration",
+      "evidence": "EVIDENCE-168",
+      "files": 9
+    }
+  }
+}

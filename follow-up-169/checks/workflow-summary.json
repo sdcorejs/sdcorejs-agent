@@ -1,0 +1,125 @@
+{
+  "scope": "Node test summaries across jobs including repeated test runs and platform checks. Build-only steps carry no test counts. Hosted artifacts expire.",
+  "workflows": [
+    {
+      "sha": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+      "workflow": "CI",
+      "attempt": 1,
+      "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52267198765",
+      "status": "success",
+      "finished": "2026-12-28T09:42:08Z",
+      "counts": {
+        "tests": 2947,
+        "pass": 2939,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 8,
+        "todo": 0
+      },
+      "jobs": 9,
+      "artifacts": [
+        {
+          "name": "sdcorejs-agent-1.0.0-preview",
+          "id": 18038991066,
+          "size_in_bytes": 21116102,
+          "digest": "sha256:4cf6a2a4bf2b162c6c494b7f2df69ecb95f2c62ea67d69b9ccd0e3b9fa02204b",
+          "expires_at": "2027-03-28T09:34:09Z",
+          "expired": false
+        },
+        {
+          "name": "installation-examples",
+          "id": 18037068294,
+          "size_in_bytes": 4578025,
+          "digest": "sha256:f0226a6e69203f45249d3acb3321a008c4062cf0b8af562492e95ce8469ce28d",
+          "expires_at": "2027-03-28T09:34:09Z",
+          "expired": false
+        },
+        {
+          "name": "ui-self-review-evidence",
+          "id": 18036869650,
+          "size_in_bytes": 3786684,
+          "digest": "sha256:6ff31d76b8d4a3d5fa275261df1185c636e24685ba4fa6e6c2ebd6a14ab2f293",
+          "expires_at": "2027-03-28T09:34:09Z",
+          "expired": false
+        }
+      ]
+    },
+    {
+      "sha": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+      "workflow": "Full E2E",
+      "attempt": 1,
+      "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52267191020",
+      "status": "success",
+      "finished": "2026-12-28T09:35:43Z",
+      "counts": {
+        "tests": 11,
+        "pass": 11,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "jobs": 1,
+      "artifacts": []
+    },
+    {
+      "sha": "79faedf3308b2831e54ec68ea12665741a95ac4c",
+      "workflow": "Generated project contracts",
+      "attempt": 1,
+      "url": "https://github.com/sdcorejs/sdcorejs-agent/actions/runs/52267198697",
+      "status": "success",
+      "finished": "2026-12-28T09:36:12Z",
+      "counts": {
+        "tests": 225,
+        "pass": 225,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "jobs": 4,
+      "artifacts": [
+        {
+          "name": "generated-angular-79faedf3308b2831e54ec68ea12665741a95ac4c",
+          "id": 18039570361,
+          "size_in_bytes": 609214,
+          "digest": "sha256:d26d88c71e38280d391428b143f44e3846fed1c38cadf65a1be00b731bce518b",
+          "expires_at": "2027-03-28T09:34:09Z",
+          "expired": false
+        },
+        {
+          "name": "generated-nextjs-79faedf3308b2831e54ec68ea12665741a95ac4c",
+          "id": 18038956283,
+          "size_in_bytes": 47129,
+          "digest": "sha256:42b50a915a4c82ad1d979a7b22a31376cd8d586f4c76df22bffff82788acf107",
+          "expires_at": "2027-03-28T09:34:09Z",
+          "expired": false
+        },
+        {
+          "name": "generated-simple-79faedf3308b2831e54ec68ea12665741a95ac4c",
+          "id": 18037869508,
+          "size_in_bytes": 35446,
+          "digest": "sha256:ff240b734f1bba0f90cbb7eeec4a8f1b352118dddc26cdcac5b83879c8d6260a",
+          "expires_at": "2027-03-28T09:34:09Z",
+          "expired": false
+        },
+        {
+          "name": "generated-enterprise-79faedf3308b2831e54ec68ea12665741a95ac4c",
+          "id": 18036574459,
+          "size_in_bytes": 35476,
+          "digest": "sha256:03cb4869b47d2799b1677144a3c831768cdc4fe853b296b86323742f9e0d3a71",
+          "expires_at": "2027-03-28T09:34:09Z",
+          "expired": false
+        }
+      ]
+    }
+  ],
+  "total_node_test_runs": {
+    "tests": 3183,
+    "pass": 3175,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 8,
+    "todo": 0
+  }
+}

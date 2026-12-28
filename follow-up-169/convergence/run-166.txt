@@ -1,0 +1,15 @@
+node --test --test-reporter=tap test/e2e/communication-economy.test.mjs
+79faedf3308b2831e54ec68ea12665741a95ac4c
+ok 43 - ticket evidence survives partial delivery independently of tracker state and direct or planned completion
+ok 44 - ticket collection captures only authorized missing surfaces and keeps design and stale images out
+ok 45 - current test results can be transferred without a UI capture or raw commands
+ok 46 - an authorized fresh observation can fill a missing view without writing to the original evidence
+ok 47 - partial or interrupted run facts and unresolved targets never confer ticket verification
+# tests 55
+# pass 55
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21597.403057
+sha256:v1:2748bfa05e614a39d90fd2d7b51ed0b48f199b0ca940b1855c840c184b56432f
