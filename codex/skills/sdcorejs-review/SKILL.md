@@ -32,7 +32,8 @@ Check valid inputs first, even for excerpts.
   Respect previews, navigable pages and proven domain bounds.
   Require cursor or invalid-input handling only if a caller or requirement
   establishes that contract. An optional source mode alone is insufficient.
-- **Permissions.** For metadata alone, report “The declared permissions differ.
+- **Permissions.** For matching or single declarations infer no mismatch.
+  When permission metadata differs, report “The declared permissions differ.
   Actual visibility and server behavior are unverified.” State a possible
   effect only as a conditional, e.g. “If the renderer and handler enforce
   those settings, a user might see an action they cannot complete.”

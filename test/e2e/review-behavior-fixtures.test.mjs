@@ -126,3 +126,10 @@ test('metadata reviews distinguish observed declarations from possible effects a
   assert.match(guide, /permission hierarchy[\s\S]{0,80}evidence/i);
   assert.match(guide.slice(guide.indexOf('## Direct report permission')), /excerpt[\s\S]{0,65}no menu/i);
 });
+
+test('the conditional permission example only applies to differing declarations', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const guide = await readFile(new URL('../../skills/shared/workflow/review.md', import.meta.url), 'utf8');
+  assert.match(guide, /when permission metadata differs/i);
+  assert.match(guide, /matching or single declarations[\s\S]{0,48}no mismatch/i);
+});

@@ -61,7 +61,7 @@ Require a final read confirming all files and the comment together.
 
 ## Task-breakdown mode
 
-Follow G0..G8. Carry the confirmed project and pinned sources across handoffs. For an unresolved project, the first operation is a project-metadata lookup or one question about the project. A sprint number, role list or urgent sizing request still starts at G0. Defer backlog, roster, availability and estimation questions until after project confirmation. The first reply in this mode covers G0 only and then stops for the user. The pack root is the nearest ancestor that contains the `_refs` directory. Keep proposal, local write and tracker write permissions separate.
+Follow G0..G8. Carry the confirmed project and pinned sources across handoffs. For an unresolved project, the first operation is a project-metadata lookup or one question about the project. A sprint number, role list or urgent sizing request still starts at G0. Defer backlog, roster, availability and estimation questions until after project confirmation. The first reply in this mode covers G0 only and then stops for the user. The pack root is the nearest ancestor directory of the skill file that contains the `_refs` directory. Keep proposal, local write and tracker write permissions separate.
 
 ### Prerequisites for checking `project.md`
 
