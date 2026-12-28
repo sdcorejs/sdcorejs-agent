@@ -164,3 +164,21 @@ for (const format of ['npm', 'pnpm']) {
     assert.deepEqual(snapshot(), before);
   });
 }
+
+test('a hoisted package cannot replace missing npm workspace declarations', t => {
+  const { app, put, packages, snapshot } = fixture(t);
+  const dependencies = { [legacy]: '^19', '@angular/core': '^19' };
+  packages[''] = { workspaces: ['apps/*'] };
+  packages['apps/b'] = { dependencies };
+  for (const missing of ['dependency', 'importer', null]) {
+    packages['apps/a'] = { dependencies: { ...dependencies } };
+    if (missing === 'dependency') delete packages['apps/a'].dependencies[legacy];
+    if (missing === 'importer') delete packages['apps/a'];
+    put('package-lock.json', { lockfileVersion: 3, packages });
+    const before = snapshot();
+    const result = docs.inspectCoreWorkspace(app);
+    assert.equal(result.generationVersion, missing ? null : versions[legacy], missing);
+    if (missing) assert.throws(() => docs.detectInstalledPackage(app, { exact: true }), /importer/i);
+    assert.deepEqual(snapshot(), before);
+  }
+});

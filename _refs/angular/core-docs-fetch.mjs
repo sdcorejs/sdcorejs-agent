@@ -271,7 +271,12 @@ export function inspectCoreWorkspace(dir) {
     const importerEntry = lock?.packages?.[importer === '.' ? '' : importer];
     const selector = { ...importerEntry?.dependencies, ...importerEntry?.devDependencies,
       ...importerEntry?.peerDependencies, ...importerEntry?.optionalDependencies }[name];
-    if (selector !== undefined && selector !== dependencies[name]) {
+    // A hoisted resolution alone cannot prove membership in a workspace.
+    // Older npm locks without an importer map use the resolution checks below.
+    const hasImporterMap = importerEntry !== undefined || (lock?.lockfileVersion >= 2 && lock.packages);
+    if (hasImporterMap && dependencies[name] !== undefined && selector === undefined) {
+      conflicts.push('npm importer is missing the manifest declaration for ' + name);
+    } else if (selector !== undefined && selector !== dependencies[name]) {
       conflicts.push('npm importer specifier disagrees with the manifest for ' + name);
     }
     for (const [file, contents] of textLocks) {
