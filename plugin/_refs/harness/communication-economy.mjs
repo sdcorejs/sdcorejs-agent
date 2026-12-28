@@ -1,5 +1,6 @@
 import { validUiCapabilities, validUiReuseHandoff } from '../shared/ui-reuse-policy.mjs';
 import { isDeepStrictEqual } from 'node:util';
+import { evaluateConventionContext } from '../shared/convention-contract.mjs';
 import { evaluateRiskAssessment } from '../shared/review-risk-contract.mjs';
 import { checkViewCases } from '../adlc/views.mjs';
 import { isCoreUiProfile, isUiFingerprint, isUiText, preservesUiReviewScope, reconcilesUiReuse, projectUiCaptureManifest } from '../shared/ui-self-review.mjs';
@@ -25,7 +26,7 @@ function optionalRuntimeFields(contextType) {
   if (contextType === 'review_context') return {
     ...OPTIONAL_SHARED_RUNTIME_FIELDS, review_baseline_version: 'number', reviewed_complete: 'boolean',
     owner_repository_id: 'string', current_revision_map: 'object', current_diff_hash: 'string',
-    risk_assessment: 'object', reported_findings: 'array',
+    risk_assessment: 'object', reported_findings: 'array', risk_coverage: 'string', convention_context: 'nullable-object',
   };
   if (contextType === 'simplify_context') return {
     ...OPTIONAL_SHARED_RUNTIME_FIELDS, source_revision: 'string', final_diff_scope_hash: 'string',
@@ -1317,7 +1318,11 @@ export function validateRequiredHandoffFields({ contextType, consumer, context, 
       errors.push(`${contextType} invalid required field for ${consumer}: ${field} ${valueError}`);
     }
   }
-  if (contextType === 'review_context' && (normalizedContext.reported_findings === undefined || Array.isArray(normalizedContext.reported_findings))) {
+  if (contextType === 'review_context') {
+    if (normalizedContext.convention_context != null) {
+      const review = evaluateConventionContext(normalizedContext.convention_context);
+      errors.push(...review.blockers.map(message => 'review_context convention_context ' + message));
+    }
     errors.push(...evaluateRiskAssessment(normalizedContext).errors);
     if (normalizedContext.risk_assessment && currentHeadOrDiff &&
       ![normalizedContext.current_diff_hash, normalizedContext.current_revision_map?.[normalizedContext.owner_repository_id]].includes(currentHeadOrDiff)) {
