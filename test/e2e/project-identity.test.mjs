@@ -205,6 +205,9 @@ test('the target importer cannot silently add a second Core identity or lose ins
   put('package-lock.json', { lockfileVersion: 3, packages });
   put('node_modules/' + legacy + '/package.json', { version: versions[legacy] });
   check();
+  assert.match(docs.inspectCoreWorkspace(app).gaps.join(' '), /package name/);
+  assert.equal(docs.detectInstalledPackage(app, { exact: true }).version, versions[legacy]);
+  assert.throws(() => docs.detectInstalledPackage(app, { localFiles: true }), /identity/);
   put('node_modules/' + legacy + '/package.json', { name: legacy, version: versions[legacy] });
   assert.equal(docs.inspectCoreWorkspace(app).generationVersion, versions[legacy]);
   delete packages['apps/a/node_modules/@angular/core'];

@@ -282,7 +282,13 @@ export function inspectCoreWorkspace(dir) {
       const path = join(root, 'node_modules', name);
       if (!installed && existsSync(join(path, 'package.json'))) {
         const metadata = readJson(join(path, 'package.json'));
-        if (!metadata?.version || metadata.name !== name) conflicts.push('Invalid installed package metadata for ' + name);
+        if (!metadata?.version || (metadata.name !== undefined && metadata.name !== name)) {
+          conflicts.push('Invalid installed package metadata for ' + name);
+        } else if (metadata.name === undefined) {
+          // An exact version can identify reference documentation. It cannot
+          // establish the installed identity needed for generation.
+          gaps.push('Missing installed package name for ' + name);
+        }
         installed = { root: path, metadata };
       }
       if (!locked && lock) {
