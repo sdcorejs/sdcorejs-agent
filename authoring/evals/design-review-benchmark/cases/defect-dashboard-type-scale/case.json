@@ -1,0 +1,23 @@
+{
+  "id": "defect-dashboard-type-scale",
+  "class": "defect",
+  "profile": "dashboard",
+  "input": {
+    "kind": "html",
+    "path": "page.html"
+  },
+  "viewports": [
+    "desktop"
+  ],
+  "states": [
+    "data"
+  ],
+  "labels": [
+    {
+      "rubric_dimension": "hierarchy",
+      "rule_id": "UX-CRAFT-02",
+      "target": "selector:main > section:nth-of-type(1) > p:nth-of-type(2)",
+      "detectable": "deterministic"
+    }
+  ]
+}

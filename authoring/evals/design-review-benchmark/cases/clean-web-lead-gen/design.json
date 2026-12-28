@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "kind": "sdcorejs-design",
+  "template": {
+    "id": "web-page-lead-gen",
+    "variant": "form-first"
+  },
+  "theme": {
+    "id": "modern-saas"
+  },
+  "mode": "light",
+  "switch_themes": [],
+  "overrides": {
+    "tokens": {}
+  },
+  "content": {
+    "regions": {
+      "appbar": {
+        "brand": "Kestrel Cloud Advisors",
+        "action": "Call (415) 555-0136",
+        "action_href": "tel:+14155550136"
+      },
+      "header": {
+        "eyebrow": "Free cloud cost review",
+        "title": "See how much of your cloud bill you can cut in 10 working days.",
+        "lead": "Our engineers analyse 90 days of your cloud usage and hand you a prioritised savings plan. Clients save 31% on average, and the report is yours to keep whether or not you hire us.",
+        "primary": "Get my free review",
+        "secondary": "See how it works",
+        "note": "Takes two minutes. Read-only access, revoked when the review ends."
+      },
+      "logos": {
+        "title": "Engineering teams we have reviewed this year",
+        "logos": [
+          "Crateloop",
+          "Brightwave Media",
+          "Tessellate",
+          "Quillon Health",
+          "Fernhill Games"
+        ]
+      },
+      "steps": {
+        "eyebrow": "How it works",
+        "title": "From billing access to savings plan in 10 working days",
+        "steps": [
+          {
+            "title": "Share read-only access",
+            "body": "Grant read-only billing and usage access with our two-minute guide. We never see your data, only your usage.",
+            "meta": "Day 1"
+          },
+          {
+            "title": "We analyse your usage",
+            "body": "Two senior engineers review 90 days of compute, storage and data transfer against your actual traffic.",
+            "meta": "Days 2 to 8"
+          },
+          {
+            "title": "Walk through the plan",
+            "body": "A 45-minute call covering every saving, its effort and its risk, ranked so you can act on the top five first.",
+            "meta": "Day 10"
+          }
+        ]
+      },
+      "stats": {
+        "eyebrow": "Results",
+        "title": "What the reviews found",
+        "items": [
+          {
+            "value": "31%",
+            "label": "average reduction in monthly cloud spend"
+          },
+          {
+            "value": "$2.7M",
+            "label": "in annual savings identified in 2026"
+          },
+          {
+            "value": "146",
+            "label": "reviews completed since 2023"
+          }
+        ],
+        "source": "Averages across reviews completed between January and November 2026 where clients shared post-review billing."
+      },
+      "contact": {
+        "eyebrow": "Request your review",
+        "title": "Get your free cloud cost review",
+        "lead": "Tell us a little about your setup. A senior engineer replies within one working day to schedule your review.",
+        "details": [
+          {
+            "icon": "clock",
+            "label": "Response time",
+            "value": "Within one working day"
+          },
+          {
+            "icon": "lock",
+            "label": "Access we ask for",
+            "value": "Read-only billing and usage, revoked after the review"
+          },
+          {
+            "icon": "doc",
+            "label": "What you receive",
+            "value": "A prioritised savings plan and a 45-minute walkthrough"
+          }
+        ],
+        "form": {
+          "fields": [
+            {
+              "id": "name",
+              "label": "Full name",
+              "type": "text",
+              "required": true,
+              "autocomplete": "name",
+              "width": "half",
+              "error": "Enter your name so our engineer knows who to contact."
+            },
+            {
+              "id": "email",
+              "label": "Work email",
+              "type": "email",
+              "required": true,
+              "autocomplete": "email",
+              "width": "half",
+              "error": "Enter your work email so we can send the report."
+            },
+            {
+              "id": "company",
+              "label": "Company",
+              "type": "text",
+              "required": true,
+              "autocomplete": "organization",
+              "width": "half",
+              "error": "Enter your company name so we can prepare the review."
+            },
+            {
+              "id": "spend",
+              "label": "Monthly cloud spend",
+              "type": "select",
+              "required": true,
+              "width": "half",
+              "options": [
+                "Under $10k",
+                "$10k to $50k",
+                "$50k to $200k",
+                "More than $200k"
+              ],
+              "error": "Choose your approximate monthly spend."
+            },
+            {
+              "id": "focus",
+              "label": "What should we look at first?",
+              "type": "textarea",
+              "help": "Optional. For example a service that grew quickly or a bill you do not understand."
+            },
+            {
+              "id": "updates",
+              "label": "Send me occasional cost-saving notes",
+              "type": "checkbox",
+              "help": "Unsubscribe with one click at any time."
+            }
+          ],
+          "submit": "Get my free review",
+          "saving": "Sending your request",
+          "privacy": "We delete your usage data 30 days after the review and never share it with cloud vendors.",
+          "primary_cta": true
+        }
+      },
+      "testimonials": {
+        "eyebrow": "Clients",
+        "title": "Teams that took the review",
+        "items": [
+          {
+            "quote": "The review paid for a year of our platform team's tooling in the first month. Half the fixes took an afternoon.",
+            "name": "Grace Liu",
+            "role": "VP Engineering",
+            "company": "Crateloop"
+          },
+          {
+            "quote": "They found $9,000 a month in idle databases we had forgotten about. No sales pressure afterwards either.",
+            "name": "Ben Adeyemi",
+            "role": "CTO",
+            "company": "Tessellate"
+          }
+        ]
+      },
+      "faq": {
+        "eyebrow": "FAQ",
+        "title": "Before you request a review",
+        "items": [
+          {
+            "question": "Is the review really free?",
+            "answer": "Yes. We review around three accounts a month because a share of clients later hire us to implement the savings. There is no obligation.",
+            "open": true
+          },
+          {
+            "question": "What access do you need?",
+            "answer": "Read-only access to billing and usage metrics. We cannot change resources or read application data, and we revoke access the day the review ends."
+          },
+          {
+            "question": "Which clouds do you review?",
+            "answer": "The three major public clouds and the common managed database and CDN providers. Ask us about anything else."
+          },
+          {
+            "question": "What if our spend is under $10k a month?",
+            "answer": "We still review it, but savings are usually smaller. We will tell you on the first call if a review is worth your time."
+          }
+        ]
+      },
+      "footer": {
+        "brand": "Kestrel Cloud Advisors",
+        "tagline": "Independent cloud cost engineering for growing software teams.",
+        "legal": "Copyright 2026 Kestrel Cloud Advisors LLC, San Francisco, California.",
+        "links": [
+          "Privacy",
+          "Terms",
+          "Security"
+        ]
+      }
+    }
+  },
+  "state": {
+    "base": "data",
+    "modifiers": []
+  },
+  "viewport": "desktop",
+  "locale": "en",
+  "labels": {},
+  "library_revision": "current"
+}

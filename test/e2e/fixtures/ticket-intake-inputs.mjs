@@ -63,7 +63,15 @@ export function validation() {
   return { decision_coverage, current, validation_map, coverage_matrix: structuredClone(validation_map), test_evidence };
 }
 
-export function twoCriteriaValidation() {
+// Build invalid authenticated URLs only in memory for rejection tests.
+export function credentialedFixtureUrl(address) {
+  const value = new URL(address);
+  value.username = 'example';
+  value.password = 'fixture';
+  return value.href;
+}
+
+export function twoCriteriaValidation({ separateCommands = false } = {}) {
   const evidence = validation();
   const coverage = evidence.decision_coverage;
   coverage.records.splice(2, 0, { ...coverage.records.find(({ id }) => id === 'AC-001'), id: 'AC-002', statement: 'The second behavior is verified.' });
@@ -76,6 +84,12 @@ export function twoCriteriaValidation() {
   evidence.validation_map.push({ ...structuredClone(evidence.validation_map[0]), acceptance_criterion_id: 'AC-002', case_ids: ['case-second'] });
   evidence.test_evidence.runs.push({ ...structuredClone(evidence.test_evidence.runs[0]), run_id: 'run-second' });
   evidence.test_evidence.cases.push({ ...structuredClone(evidence.test_evidence.cases[0]), case_id: 'case-second', requirement_refs: ['R-001', 'AC-002'], evidence_run_id: 'run-second' });
+  if (separateCommands) {
+    const command = 'node --test refunds.test.mjs';
+    evidence.validation_map[1].planned_command = command;
+    evidence.test_evidence.runs[1].command = command;
+    evidence.test_evidence.cases[1].test_ref = 'refunds.test.mjs#refund';
+  }
   evidence.coverage_matrix = structuredClone(evidence.validation_map);
   return evidence;
 }

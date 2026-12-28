@@ -100,6 +100,41 @@ test('the installed verifier reads a large valid observer request from a pipe', 
   assert.equal(JSON.parse(result.stdout).status, 'complete');
 });
 
+test('installed completion automatically verifies selective views even for non-UI changes without an explicit command', async t => {
+  const directory = await mkdtemp(resolve(tmpdir(), 'sdcorejs-views-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const observer = resolve(directory, 'observer.json');
+  const revision = 'a'.repeat(40);
+  const current = { revision, dirty: false, associated_HEAD_or_diff: revision, changed_paths: ['backend/export.mjs'] };
+  const expected_views = { download: { open: { owner: 'private-row', guest: 'denied' } } };
+  const leaked = { download: { open: { owner: 'private-row', guest: 'private-row' } } };
+  const verify = async (fields, match, request = {}) => {
+    await writeFile(observer, JSON.stringify({ ...current, ...fields }));
+    const result = spawnSync(process.execPath, [resolve(root, '_refs/harness/verify-ui.mjs'), '--current', observer],
+      { input: JSON.stringify({ requestedStatus: 'complete', ...request }), encoding: 'utf8' });
+    assert.equal(result.status, match === false ? 1 : 0, result.stderr + result.stdout);
+    const receipt = JSON.parse(result.stdout);
+    assert.equal(receipt.status, match === false ? 'partial' : 'complete');
+    assert.equal(receipt.views_match, match);
+    assert.equal(receipt.blockers.some(b => b.code === 'BEHAVIOR_VIEWS'), match === false);
+    assert.doesNotMatch(result.stdout + result.stderr, /private-row|denied/u);
+  };
+  await verify({}, undefined);
+  await verify({ visibility_required: true }, false);
+  await verify({ expected_views }, false);
+  await verify({ observed_views: expected_views }, false);
+  await verify({ expected_views, observed_views: expected_views }, true);
+  await verify({ validation_map: [{ case_ids: ['download', 'list'] }], expected_views, observed_views: expected_views }, true);
+  await verify({ validation_map: [{ case_ids: ['unrelated'] }], expected_views, observed_views: expected_views }, false);
+  await verify({ visibility_required: false, expected_views, observed_views: leaked }, false);
+  await verify({ expected_views }, false, { test_evidence: { observed_views: expected_views, views_match: true } });
+  await verify({}, false, { expected_views, observed_views: expected_views });
+  await verify({ expected_views: {}, observed_views: {} }, false);
+  await verify({ expected_views: leaked, observed_views: leaked }, false);
+  await verify({ expected_views, observed_views: { ...expected_views, extra: expected_views.download } }, false);
+  await verify({ expected_views, observed_views: { download: { open: { guest: 'denied' } } } }, false);
+});
+
 test('installed review requires an app observation independent of approved handoff inputs', async t => {
   const revision = 'a'.repeat(40);
   const original = 'design/approved.png';

@@ -1,0 +1,543 @@
+{
+  "status": "passed",
+  "assertions": 3788,
+  "library_revision": "sha256:ef28720cb20326406db6047fda83e1d7026cef188dc929bb1c2cbaa2c9944bd8",
+  "browser": "160.0.8195.19",
+  "node": "v26.12.0",
+  "remote_requests": [],
+  "script_errors": [],
+  "scores": [
+    {
+      "commit": "42794411",
+      "design": false,
+      "craft": false,
+      "verified_labels": 0,
+      "clean_checked": 0,
+      "clean_correct": 0,
+      "insufficient_correct": 6,
+      "fixture_errors": []
+    },
+    {
+      "commit": "931472b2",
+      "design": false,
+      "craft": false,
+      "verified_labels": 0,
+      "clean_checked": 0,
+      "clean_correct": 0,
+      "insufficient_correct": 6,
+      "fixture_errors": []
+    },
+    {
+      "commit": "35917d36",
+      "design": false,
+      "craft": true,
+      "verified_labels": 5,
+      "clean_checked": 0,
+      "clean_correct": 0,
+      "insufficient_correct": 4,
+      "fixture_errors": []
+    },
+    {
+      "commit": "candidate",
+      "design": true,
+      "craft": true,
+      "verified_labels": 18,
+      "clean_checked": 9,
+      "clean_correct": 9,
+      "insufficient_correct": 6,
+      "fixture_errors": []
+    }
+  ],
+  "files": [
+    {
+      "name": "r3-partial",
+      "width": 1440,
+      "content_width_css_px": 1200,
+      "file": "r3-partial-1440.jpg",
+      "sha256": "d52f22cf5ec7abc95398ac3bdd4d3fc84efbd624b5905625e4a8aa3b3171ca45"
+    },
+    {
+      "name": "r3-partial",
+      "width": 1024,
+      "content_width_css_px": 784,
+      "file": "r3-partial-1024.jpg",
+      "sha256": "fc26a630df1709fa60b6249d2055cbae7ee83d956aa906c7a8a463823fe15fcc"
+    },
+    {
+      "name": "r3-partial",
+      "width": 768,
+      "content_width_css_px": 696,
+      "file": "r3-partial-768.jpg",
+      "sha256": "595c0412455a40c09c88ca671943b8fd9228f181507811e788527ee2e30960a3"
+    },
+    {
+      "name": "r3-partial",
+      "width": 390,
+      "content_width_css_px": 390,
+      "file": "r3-partial-390.jpg",
+      "sha256": "231581c33ab67c025bb8b861f276f71f97972e375bcfd1fdc95478c12711c5f8"
+    },
+    {
+      "name": "r3-partial",
+      "width": 320,
+      "content_width_css_px": 320,
+      "file": "r3-partial-320.jpg",
+      "sha256": "27b087401cdccfabc10dde76f37d7fd731ac91a28ff8e08eb79815ee62ab207b"
+    },
+    {
+      "name": "r3-localized",
+      "width": 1440,
+      "content_width_css_px": 1200,
+      "file": "r3-localized-1440.jpg",
+      "sha256": "90e979e954fbf78c8c44d5fda1860c5ea7a40f464cb06a91dfe10c52cd1de4a7"
+    },
+    {
+      "name": "r3-localized",
+      "width": 1024,
+      "content_width_css_px": 784,
+      "file": "r3-localized-1024.jpg",
+      "sha256": "6b3a2b02411a9b0ef4c2af424fa1fc3978c032f646124e4a5e88dc87d60dafc9"
+    },
+    {
+      "name": "r3-localized",
+      "width": 768,
+      "content_width_css_px": 696,
+      "file": "r3-localized-768.jpg",
+      "sha256": "92394cb29386e3f8aa45e52ae6e92f08aba46c81c893db7ac162ca263b8a7c91"
+    },
+    {
+      "name": "r3-localized",
+      "width": 390,
+      "content_width_css_px": 390,
+      "file": "r3-localized-390.jpg",
+      "sha256": "73a88005b4fdee6c2ecbe65b6d9c668037648741245bf39c94ba79e482aeaeb8"
+    },
+    {
+      "name": "r3-localized",
+      "width": 320,
+      "content_width_css_px": 320,
+      "file": "r3-localized-320.jpg",
+      "sha256": "41c7810a4582357cc1ec54d993ce4552a3b6b8ce3ebec889b4acbcee860fefb0"
+    },
+    {
+      "name": "r3-confirm",
+      "width": 1440,
+      "content_width_css_px": 1136,
+      "file": "r3-confirm-1440.jpg",
+      "sha256": "d6229e374e15710a609c1314db1cfa7c9652a15bfb59b530a67844ca5913f381"
+    },
+    {
+      "name": "r3-confirm",
+      "width": 1024,
+      "content_width_css_px": 720,
+      "file": "r3-confirm-1024.jpg",
+      "sha256": "d7824c41863b1d178668ca380820a97d97fd594bc43136c5232f10d03369c1ad"
+    },
+    {
+      "name": "r3-confirm",
+      "width": 768,
+      "content_width_css_px": 664,
+      "file": "r3-confirm-768.jpg",
+      "sha256": "33e1787dd5acfd8f43c436bde1e569d3fd7233575bb4c2c2167494a12b044473"
+    },
+    {
+      "name": "r3-confirm",
+      "width": 390,
+      "content_width_css_px": 366,
+      "file": "r3-confirm-390.jpg",
+      "sha256": "6dd20d6a343782fac24b0d672c7eac0dca28c1f6a6399f83e3eb390fec28f32f"
+    },
+    {
+      "name": "r3-confirm",
+      "width": 320,
+      "content_width_css_px": 296,
+      "file": "r3-confirm-320.jpg",
+      "sha256": "b4794e3ad8c016d646550781c7a7b3ec61316c87f29efa0f44ddbd90d1fa20a5"
+    },
+    {
+      "name": "r3-undo",
+      "width": 1440,
+      "content_width_css_px": 1136,
+      "file": "r3-undo-1440.jpg",
+      "sha256": "469bfa64aaf60981d04811a2e09aca6902cc615a9b4de31f33b1d131ef39c69e"
+    },
+    {
+      "name": "r3-undo",
+      "width": 1024,
+      "content_width_css_px": 720,
+      "file": "r3-undo-1024.jpg",
+      "sha256": "b0d496aedff2da41c765bdc6bf5c45f31bd16f700a7f94825b575082484272cd"
+    },
+    {
+      "name": "r3-undo",
+      "width": 768,
+      "content_width_css_px": 664,
+      "file": "r3-undo-768.jpg",
+      "sha256": "2c5c7d7c0efafd4924c5b8cb92542ae3599a7d059aa9953b4426400bbf775dbf"
+    },
+    {
+      "name": "r3-undo",
+      "width": 390,
+      "content_width_css_px": 366,
+      "file": "r3-undo-390.jpg",
+      "sha256": "902caa1448c7ff5d6ed5e270d926197b25dc876fc92b02401e0fd30048cf585d"
+    },
+    {
+      "name": "r3-undo",
+      "width": 320,
+      "content_width_css_px": 296,
+      "file": "r3-undo-320.jpg",
+      "sha256": "dc29991bb600393c98ea79104095480f57bb7ac3661b5ba31285ed6986bfdb2f"
+    },
+    {
+      "name": "r3-scale-6",
+      "width": 1440,
+      "content_width_css_px": 1440,
+      "file": "r3-scale-6-1440.jpg",
+      "sha256": "89db4d9b9df779e3c28daf7180dcf4c4475eb0faa59c4675e64c1ff515b580dd"
+    },
+    {
+      "name": "r3-scale-6",
+      "width": 1024,
+      "content_width_css_px": 1024,
+      "file": "r3-scale-6-1024.jpg",
+      "sha256": "45dd8116b758c67af10347787528a35698e50fda3938c1cf3cd594a3fc048aab"
+    },
+    {
+      "name": "r3-scale-6",
+      "width": 768,
+      "content_width_css_px": 768,
+      "file": "r3-scale-6-768.jpg",
+      "sha256": "c8355e254a11f7e635f704e2aac09a36dbb6832c62a53c4da21f41541879e4c5"
+    },
+    {
+      "name": "r3-scale-6",
+      "width": 390,
+      "content_width_css_px": 390,
+      "file": "r3-scale-6-390.jpg",
+      "sha256": "c0b5390b5fb73eb7a3df31c9a67718fe39edd3afe6d639cab45b1f170f8a9e2e"
+    },
+    {
+      "name": "r3-scale-6",
+      "width": 320,
+      "content_width_css_px": 320,
+      "file": "r3-scale-6-320.jpg",
+      "sha256": "21076e1e027bf2ea1eac59ad8321b719da0987022834b81f9b663f2666552a5a"
+    },
+    {
+      "name": "r3-scale-7",
+      "width": 1440,
+      "content_width_css_px": 1440,
+      "file": "r3-scale-7-1440.jpg",
+      "sha256": "7928db3dadc8495d1f17872b11531d7bf065fa02f04263cdd6d21fd47af8a90e"
+    },
+    {
+      "name": "r3-scale-7",
+      "width": 1024,
+      "content_width_css_px": 1024,
+      "file": "r3-scale-7-1024.jpg",
+      "sha256": "5081a773ae65ef32f9e1ca72319dd37f7e13ffe80d414b1ef621c23f3a244b21"
+    },
+    {
+      "name": "r3-scale-7",
+      "width": 768,
+      "content_width_css_px": 768,
+      "file": "r3-scale-7-768.jpg",
+      "sha256": "b9c3b8f33bf5910c0af66899f785696db610034a7d081a211994de81adf68067"
+    },
+    {
+      "name": "r3-scale-7",
+      "width": 390,
+      "content_width_css_px": 390,
+      "file": "r3-scale-7-390.jpg",
+      "sha256": "933c27e33bd9fd71163332c1b867051824dc4f6bf1672f79c534dacf44c58a10"
+    },
+    {
+      "name": "r3-scale-7",
+      "width": 320,
+      "content_width_css_px": 320,
+      "file": "r3-scale-7-320.jpg",
+      "sha256": "cc5de0691aa1e8033c7052b980fa56a8616fa99f70d85a9d4131a058663a8c6d"
+    },
+    {
+      "name": "r3-scale-8",
+      "width": 1440,
+      "content_width_css_px": 1440,
+      "file": "r3-scale-8-1440.jpg",
+      "sha256": "5f9a66025e6d799b36b286afb12a67ce35a3e6ba21a79af9696b695eefc7f105"
+    },
+    {
+      "name": "r3-scale-8",
+      "width": 1024,
+      "content_width_css_px": 1024,
+      "file": "r3-scale-8-1024.jpg",
+      "sha256": "5193a23852a2c9b512d4480f5943d2400d12ea97f7e2708e81324dc3479b947f"
+    },
+    {
+      "name": "r3-scale-8",
+      "width": 768,
+      "content_width_css_px": 768,
+      "file": "r3-scale-8-768.jpg",
+      "sha256": "e4fceb0078baad2385487b5aabcf1278a10881919707fb54772388e49df4714a"
+    },
+    {
+      "name": "r3-scale-8",
+      "width": 390,
+      "content_width_css_px": 390,
+      "file": "r3-scale-8-390.jpg",
+      "sha256": "ad964d4b6ec96fdec165c2c39c7eeffdbe803644b7fc9876c3b7496beb908e7f"
+    },
+    {
+      "name": "r3-scale-8",
+      "width": 320,
+      "content_width_css_px": 320,
+      "file": "r3-scale-8-320.jpg",
+      "sha256": "5a21412c5191e5e9920712b09e0eb05fb9a9cac8bb73eaee656627787a54a68e"
+    },
+    {
+      "name": "r3-funnel",
+      "width": 1440,
+      "content_width_css_px": 438,
+      "file": "r3-funnel-1440.jpg",
+      "sha256": "914c9b50af371178726c8679c90fc66f474000dbaeb2ce7761a6a94daf6f6b5d"
+    },
+    {
+      "name": "r3-funnel",
+      "width": 1024,
+      "content_width_css_px": 299,
+      "file": "r3-funnel-1024.jpg",
+      "sha256": "d9c970bc46d3d0a53ffac93f42cbea88f271a76f5e881e4a035db6e8e6511059"
+    },
+    {
+      "name": "r3-funnel",
+      "width": 768,
+      "content_width_css_px": 338,
+      "file": "r3-funnel-768.jpg",
+      "sha256": "cd3c973f13e5511c11eff29fcfe8a70e19e84e2ac55c333ceccc5e0def7a3786"
+    },
+    {
+      "name": "r3-funnel",
+      "width": 390,
+      "content_width_css_px": 340,
+      "file": "r3-funnel-390.jpg",
+      "sha256": "ffb73e7c4b70c33463fd6885a455a3b1e131af59d9e3279da37f8063b5888a84"
+    },
+    {
+      "name": "r3-funnel",
+      "width": 320,
+      "content_width_css_px": 270,
+      "file": "r3-funnel-320.jpg",
+      "sha256": "5eaf47ecea060b8c72a1691eb93e4510e780f41cf712561f68bc7827cee51361"
+    },
+    {
+      "name": "site-home-en",
+      "width": 1440,
+      "content_width_css_px": 1440,
+      "file": "site-home-en-1440.jpg",
+      "sha256": "368eede52e05d94155420ac511a0e137f5a06bc61940fc709a48e9395ffa6141"
+    },
+    {
+      "name": "site-home-en",
+      "width": 1024,
+      "content_width_css_px": 1024,
+      "file": "site-home-en-1024.jpg",
+      "sha256": "f9ea8077e51198c9d1be630c4d7035ce6447c75a4e6da8a33a9162f7f00ba5a1"
+    },
+    {
+      "name": "site-home-en",
+      "width": 768,
+      "content_width_css_px": 768,
+      "file": "site-home-en-768.jpg",
+      "sha256": "384c200dd84fa2542589a9bc49efe12cf48b182d16e900450ab40003ca8fbd1a"
+    },
+    {
+      "name": "site-home-en",
+      "width": 390,
+      "content_width_css_px": 390,
+      "file": "site-home-en-390.jpg",
+      "sha256": "98a10e2385797b0a1989981b3fe95872023eb7624b0208dd4a15663cd643f13b"
+    },
+    {
+      "name": "site-home-en",
+      "width": 320,
+      "content_width_css_px": 320,
+      "file": "site-home-en-320.jpg",
+      "sha256": "c017c7d6099a621f0ac724a417045116692da208eb0a4fc3e7de61bb1c66a5dd"
+    },
+    {
+      "name": "site-design-en",
+      "width": 1440,
+      "content_width_css_px": 1000,
+      "file": "site-design-en-1440.jpg",
+      "sha256": "e25af94b428385d8d094d6bd1c1760a5a610a63695f937431dcb67abd89f2b65"
+    },
+    {
+      "name": "site-design-en",
+      "width": 1024,
+      "content_width_css_px": 810,
+      "file": "site-design-en-1024.jpg",
+      "sha256": "a9686bcbeaa21074315a28478f21f67ee2d79f9c92e704735a801f5d06e97f3e"
+    },
+    {
+      "name": "site-design-en",
+      "width": 768,
+      "content_width_css_px": 768,
+      "file": "site-design-en-768.jpg",
+      "sha256": "098eb1269aa4fe7559271a63582cee2183e8e942bcc452b6e1a331d64310b9a4"
+    },
+    {
+      "name": "site-design-en",
+      "width": 390,
+      "content_width_css_px": 390,
+      "file": "site-design-en-390.jpg",
+      "sha256": "000613bc881c1f4ae3e142e5d2a736c69e74544aa9d397b65ff4bc43a3c97870"
+    },
+    {
+      "name": "site-design-en",
+      "width": 320,
+      "content_width_css_px": 320,
+      "file": "site-design-en-320.jpg",
+      "sha256": "3c6ad89a00013df0549dc64b812df68e369e94300265c429300cc33da3635adf"
+    },
+    {
+      "name": "site-versions-en",
+      "width": 1440,
+      "content_width_css_px": 1000,
+      "file": "site-versions-en-1440.jpg",
+      "sha256": "86592d18cfc599c25c9a08e553eb495c95b86122d3ba582b1ebcf3e297320755"
+    },
+    {
+      "name": "site-versions-en",
+      "width": 1024,
+      "content_width_css_px": 810,
+      "file": "site-versions-en-1024.jpg",
+      "sha256": "d37b3e9342cede082e16798bbaba37de8c555b30da0dae71938d3849e1d89859"
+    },
+    {
+      "name": "site-versions-en",
+      "width": 768,
+      "content_width_css_px": 768,
+      "file": "site-versions-en-768.jpg",
+      "sha256": "c47fe6eefd3c223de7dba18ccd30743a9c1656aa8874a530a87cf184d30039fb"
+    },
+    {
+      "name": "site-versions-en",
+      "width": 390,
+      "content_width_css_px": 390,
+      "file": "site-versions-en-390.jpg",
+      "sha256": "ccdab1219d96a9a66b065b2352769187b3d8fb77b5d25402b647221656099b0a"
+    },
+    {
+      "name": "site-versions-en",
+      "width": 320,
+      "content_width_css_px": 320,
+      "file": "site-versions-en-320.jpg",
+      "sha256": "73aa1345218bebb441faeb181781616ebf18aa345afdf506395ba81c3d6e9d65"
+    },
+    {
+      "name": "site-home-vi",
+      "width": 1440,
+      "content_width_css_px": 1440,
+      "file": "site-home-vi-1440.jpg",
+      "sha256": "739d908d80e31aaaf2248dbd12a72e9e1cef8cb56f6d2b05c3678cbb19c4f6c7"
+    },
+    {
+      "name": "site-home-vi",
+      "width": 1024,
+      "content_width_css_px": 1024,
+      "file": "site-home-vi-1024.jpg",
+      "sha256": "d78b3a82e5b9df97e2cf80dd8a5624bcc1524432193779fd18f8c3ddb8d76cf0"
+    },
+    {
+      "name": "site-home-vi",
+      "width": 768,
+      "content_width_css_px": 768,
+      "file": "site-home-vi-768.jpg",
+      "sha256": "a0ad16f4f9039477f3b5699037a6b9eac0de9588c2ea8a512a603fbaea1d3864"
+    },
+    {
+      "name": "site-home-vi",
+      "width": 390,
+      "content_width_css_px": 390,
+      "file": "site-home-vi-390.jpg",
+      "sha256": "e22c3b81e4c5e706825fb4beef03736256a949698b379c520f56f47439600977"
+    },
+    {
+      "name": "site-home-vi",
+      "width": 320,
+      "content_width_css_px": 320,
+      "file": "site-home-vi-320.jpg",
+      "sha256": "aefd77d5edfd0ad27a0e5b80b7fe3a7a01e846a54653721faf7a743a112ae71e"
+    },
+    {
+      "name": "site-design-vi",
+      "width": 1440,
+      "content_width_css_px": 1000,
+      "file": "site-design-vi-1440.jpg",
+      "sha256": "1dac30427aa76c20928acdca50332ae2c7a9f6285da6e37e2b60a136c77d9982"
+    },
+    {
+      "name": "site-design-vi",
+      "width": 1024,
+      "content_width_css_px": 810,
+      "file": "site-design-vi-1024.jpg",
+      "sha256": "9f3cf5b504f12138854b29d7729e9087a554b08cd3657cac856090fb137716ca"
+    },
+    {
+      "name": "site-design-vi",
+      "width": 768,
+      "content_width_css_px": 768,
+      "file": "site-design-vi-768.jpg",
+      "sha256": "b85d4565add483ab07721196a977bc86468f2d10f57db42abbf091071bd17513"
+    },
+    {
+      "name": "site-design-vi",
+      "width": 390,
+      "content_width_css_px": 390,
+      "file": "site-design-vi-390.jpg",
+      "sha256": "fd56ea0cfb624ed9d94578b9c7fe204d4a2066835ce19f329635e9ff008db4b2"
+    },
+    {
+      "name": "site-design-vi",
+      "width": 320,
+      "content_width_css_px": 320,
+      "file": "site-design-vi-320.jpg",
+      "sha256": "54dc800eadda8f4dce96941d18d6ad5b37a5116be0a0a6f6c967e736a12058b4"
+    },
+    {
+      "name": "site-versions-vi",
+      "width": 1440,
+      "content_width_css_px": 1000,
+      "file": "site-versions-vi-1440.jpg",
+      "sha256": "9455df8b272deff2bf866bc0e00f9b93ffa9d16d2ad9b2829820b9260dffaacc"
+    },
+    {
+      "name": "site-versions-vi",
+      "width": 1024,
+      "content_width_css_px": 810,
+      "file": "site-versions-vi-1024.jpg",
+      "sha256": "251a25029cdfcbb28706bedd74121eb6c61ebdc02dbbe7007b6842afe2fb617d"
+    },
+    {
+      "name": "site-versions-vi",
+      "width": 768,
+      "content_width_css_px": 768,
+      "file": "site-versions-vi-768.jpg",
+      "sha256": "05717f0e51aac3a55eb852d60ac568d857c177a3c8ee70042586d0765906723b"
+    },
+    {
+      "name": "site-versions-vi",
+      "width": 390,
+      "content_width_css_px": 390,
+      "file": "site-versions-vi-390.jpg",
+      "sha256": "cda3e77efe36813f4206a0dea98d68a3e1565f13e911f50cb6301bde25838f95"
+    },
+    {
+      "name": "site-versions-vi",
+      "width": 320,
+      "content_width_css_px": 320,
+      "file": "site-versions-vi-320.jpg",
+      "sha256": "cd86e0c8575468653f862e0f1bdffab0d84f3d2bdfeebaf20b3bed53d3207168"
+    }
+  ]
+}

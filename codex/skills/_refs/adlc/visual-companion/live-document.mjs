@@ -19,6 +19,7 @@ import {
   renderMarkdownFallback,
   renderOption,
   resolveRuntime,
+  screenDesignStyles,
 } from './renderer.mjs';
 
 const STYLES = `
@@ -77,12 +78,12 @@ function messageAttributes(messages) {
     .join('');
 }
 
-function documentShell({ locale, title, body }) {
+function documentShell({ locale, title, body, styles = '' }) {
   return (
     `<!doctype html><html lang="${escapeHtml(locale)}"><head><meta charset="utf-8">` +
     '<meta name="viewport" content="width=device-width, initial-scale=1">' +
     `<meta http-equiv="Content-Security-Policy" content="${escapeHtml(contentSecurityPolicy(CLIENT_SCRIPT_HASH))}">` +
-    `<title>${escapeHtml(title)}</title><style>${STYLES}${PATTERN_STYLES}</style></head><body>${body}` +
+    `<title>${escapeHtml(title)}</title><style>${STYLES}${PATTERN_STYLES}${styles}</style></head><body>${body}` +
     `<script>${CLIENT_SCRIPT}</script></body></html>`
   );
 }
@@ -123,7 +124,7 @@ export function renderLiveDocument(screen, { locale, messages, sessionId, screen
     `<section aria-label="${escapeHtml(text.markdown_fallback)}"><h2>${escapeHtml(text.markdown_fallback)}</h2>` +
     `<pre>${escapeHtml(renderMarkdownFallback(screen, { locale, messages }))}</pre></section></main>`;
 
-  return documentShell({ locale: runtime.locale, title: screen.question, body });
+  return documentShell({ locale: runtime.locale, title: screen.question, body, styles: screenDesignStyles(screen) });
 }
 
 /**

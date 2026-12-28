@@ -1,0 +1,34 @@
+{
+  "id": "defect-dashboard-theme-contrast",
+  "class": "defect",
+  "profile": "dashboard",
+  "input": {
+    "kind": "design-json",
+    "path": "design.json"
+  },
+  "viewports": [
+    "desktop",
+    "tablet",
+    "mobile"
+  ],
+  "states": [
+    "data",
+    "loading",
+    "empty",
+    "error"
+  ],
+  "labels": [
+    {
+      "rubric_dimension": "accessibility",
+      "rule_id": "UX-A11Y-CONTRAST",
+      "target": "selector:.pp-frame",
+      "detectable": "deterministic"
+    },
+    {
+      "rubric_dimension": "dataviz-ia",
+      "rule_id": "UX-CHART-INTEGRITY",
+      "target": "region:compare",
+      "detectable": "judgement"
+    }
+  ]
+}

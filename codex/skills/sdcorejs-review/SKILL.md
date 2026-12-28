@@ -14,15 +14,12 @@ metadata:
 
 ## First choose the evidence and scope
 
-Identify the requested dimension and the evidence the user permits before
-investigating. A detail in the input does not expand the request. For a
-single-dimension review, keep a finding only if its consequence affects
-that dimension. Apply the same filter to progress updates and checks.
+Identify the requested dimension and permitted evidence first. Limit
+findings, checks and progress to consequences within that scope.
 
-Separate what ships from what someone could substitute. For each proposed
-blocker, identify the current code, required behavior and observed loss in
-that code. Reject the finding if the limitation belongs only to an unused
-alternative. If the supplied evidence supports no defect, say so directly.
+For each blocker, cite the current code, required behavior and observed
+loss. Exclude limitations of unused alternatives. Say when the evidence
+supports no defect.
 
 Check valid inputs first, within scope even for excerpts.
 
@@ -76,7 +73,7 @@ track enum in this skill.
 
 ## Design artifact review
 
-When the user supplies a frame or prototype and asks for design findings, start with the artifact and `../_refs/shared/review-design.md`. This bounded route can answer from the brief and supplied frame alone. Load a UI/UX topic when the finding needs an applicable external rule. Open the governed workflow for a change gate, formal score or durable report, and the running-app review when implementation fidelity is in scope.
+When the user supplies a frame or prototype and asks for design findings, start with the artifact and `../_refs/shared/review-design.md`; score ops, dashboard and web surfaces with `../_refs/shared/review-design-rubric.md`. This bounded route can answer from the brief and supplied frame alone. Load a UI/UX topic when the finding needs an applicable external rule. Open the governed workflow for a change gate, formal score or durable report, and the running-app review when implementation fidelity is in scope.
 
 ## Bounded code review
 
@@ -88,7 +85,7 @@ Keep full risk rows with their evidence, revision and limitations in the authori
 
 ## Select scope
 
-For running UI implementation scope, reopen the rendered screen against `../_refs/shared/ui-self-review.md`.
+For running UI implementation scope, reopen the rendered screen against `../_refs/shared/ui-self-review.md` and score its craft with the visual craft rubric in `../_refs/shared/review-visual-craft.md` (separate from scored review mode).
 
 Honor explicit file and dimension limits. Use the registry's durable review profile; distinguish installed Core UI from plain frameworks. Preserve `resolveConsistencyScope` for the requested dimensions. For a governed or expanded review, run the project and convention preflights in the workflow reference, inspect the current contract, and preserve `decision_coverage`, `goal_backward_review`, `architecture_context`, `architecture_gate`, `validation_map` and applicable `convergence_findings`. Run `assessReadOnlyOpportunity` where substantial independent scopes and host permissions allow it.
 

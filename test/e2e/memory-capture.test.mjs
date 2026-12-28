@@ -34,6 +34,7 @@ test('only bounded project facts can authorize the exact memory action', () => {
   for (const worker_role of [undefined, null, 'parallel-worker', 'unknown']) assert.equal(authorize({ worker_role }), false);
   for (const change of [{ task_type: undefined }, { task_type: 'review' }, { task_type: 'answer' },
     { target_root_kind: 'unknown' }, { target_root_kind: 'skill-pack-authoring-repo' }, { deferred: true },
+    { memory_write_allowed: false }, { memory_write_allowed: null }, { memory_write_allowed: 'true' },
     { deferred: undefined }, { worker_role: undefined }, { worker_role: 'parallel-worker' }, { repository_id: 'other' }]) {
     assert.equal(outcome({ context: { ...context, ...change } }), 'blocked');
   }

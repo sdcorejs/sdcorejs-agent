@@ -1,0 +1,23 @@
+{
+  "id": "clean-ops-pick-queue",
+  "class": "clean",
+  "profile": "ops",
+  "input": {
+    "kind": "design-json",
+    "path": "design.json"
+  },
+  "viewports": [
+    "desktop",
+    "tablet",
+    "mobile"
+  ],
+  "states": [
+    "data",
+    "empty",
+    "no-results",
+    "error",
+    "bulk-select",
+    "saving"
+  ],
+  "labels": []
+}

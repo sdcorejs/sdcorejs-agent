@@ -1,0 +1,23 @@
+{
+  "id": "defect-ops-off-scale-spacing",
+  "class": "defect",
+  "profile": "ops",
+  "input": {
+    "kind": "html",
+    "path": "page.html"
+  },
+  "viewports": [
+    "desktop"
+  ],
+  "states": [
+    "data"
+  ],
+  "labels": [
+    {
+      "rubric_dimension": "consistency",
+      "rule_id": "UX-CRAFT-04",
+      "target": "selector:main > section:nth-of-type(1)",
+      "detectable": "deterministic"
+    }
+  ]
+}

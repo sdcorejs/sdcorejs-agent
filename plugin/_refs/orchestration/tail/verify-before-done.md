@@ -36,8 +36,13 @@ Read `_refs/shared/validation-map.md`. For plan-backed acceptance, call
 approved map, exact coverage projection, actual evidence, and current state.
 For a governed feature, also require current `checkBehaviorEvidence` from
 `_refs/adlc/workflow.mjs` per `_refs/adlc/lifecycle.md`, including direct
-handoffs. Reuse matching test evidence or check the same inputs plus the
-behavior map. A missing case or a false positive blocks readiness.
+handoffs. Run its `check` command in the target Git root so the result binds
+the checkout and test references, then record the exact output as
+`ship_context.behavior_check` and pass it to convergence. Reuse matching test
+evidence or check the same inputs plus the behavior map. Use the same
+`identity` output as the convergence `source.associated_HEAD_or_diff`. A
+missing case, a false positive, a skipped or superseded cited case or a
+different checkout blocks readiness.
 Read `_refs/shared/convergence-contract.md` and use its executable evaluator;
 verification is not complete until delivery convergence is current.
 

@@ -1,17 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { crc32 } from 'node:zlib';
-import { catalog, loadPattern, createPatternPreview, libraryRevision } from '../../_refs/design/visual-library/library.mjs';
+import { catalog, loadPattern, createPatternPreview, libraryRevision, loadCatalogV2, validateDesign, DEFAULT_THEME_BY_PROFILE } from '../../_refs/design/visual-library/library.mjs';
 import { renderPatternDocument } from '../../_refs/design/visual-library/render-pattern.mjs';
 import { createExampleScreen } from '../../_refs/design/visual-library/compose-preview.mjs';
 import { renderStaticVisualScreen } from '../../_refs/adlc/static-visual-composer.mjs';
-import { resolveThumbnail } from '../../_refs/design/visual-library/thumbnails.mjs';
+import { resolveThumbnail, resolveDesignThumbnail, resolveScreenThumbnails, THUMBNAIL_V2_INDEX, THUMBNAIL_V2_FOLDER } from '../../_refs/design/visual-library/thumbnails.mjs';
+import { catalogDesigns, renderDesignDocument } from '../../_refs/design/visual-library/render-template.mjs';
+import { renderDesignGallery, GALLERY_THEME_COMPARISON } from '../../_refs/design/visual-library/gallery.mjs';
+import { recommendDesignOptions, toComparisonScreen } from '../../_refs/design/visual-library/advisor.mjs';
 
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=','base64');
@@ -101,6 +104,18 @@ test('every shipped default variant has a current verified PNG; theme changes ca
   }
 });
 
+test('every catalog v2 template and variant has a current verified PNG at the library revision (AC-013)',()=>{
+  const entries=catalogDesigns();
+  assert.ok(entries.length>=53);
+  for(const {template,variant,design} of entries){
+    const image=resolveDesignThumbnail(design);
+    assert.equal(image.status,'available',template.id+'/'+variant.id);
+  }
+  const index=JSON.parse(readFileSync(new URL('../../_refs/design/visual-library/thumbnails/'+THUMBNAIL_V2_INDEX,import.meta.url),'utf8'));
+  assert.equal(index.library_revision,libraryRevision(),'the v2 index matches the current library revision');
+  assert.equal(index.entries.length,entries.length,'no stale v2 entries');
+});
+
 test('chat asset lookup rejects malformed screen identities before returning images',()=>{
   const directory=mkdtempSync(join(tmpdir(),'sdcorejs-thumbnail-cli-'));
   const cli=fileURLToPath(new URL('../../_refs/design/visual-library/compose-preview.mjs',import.meta.url));
@@ -147,4 +162,118 @@ test('standalone rendering imports with the Node 18 zlib export subset', () => {
 
 test('standalone rendering resolves a loader under a path with spaces and URL fragments', () => {
   assertStandaloneRendering('sdcorejs thumbnail #\u03bb-');
+});
+
+// Thumbnails v2 (PC-013) and the design gallery (TASK-013).
+function fixtureV2(designs){
+  const directory=mkdtempSync(join(tmpdir(),'sdcorejs-thumbnails-v2-'));
+  mkdirSync(join(directory,THUMBNAIL_V2_FOLDER));
+  const entries=designs.map((design,i)=>{const file=`fixture-${i}.png`;writeFileSync(join(directory,THUMBNAIL_V2_FOLDER,file),png);
+    return {template_id:design.template.id,variant:design.template.variant,theme_id:design.theme.id??null,html_sha256:hash(renderDesignDocument(design)),png_sha256:hash(png),bytes:png.length,width:1,height:1,file};});
+  const manifest={schema_version:2,kind:'rendered-design-thumbnails',library_revision:libraryRevision(),capture:{browser:'test fixture',viewport_width:1360,device_scale_factor:0.5,region:'.pp-frame'},entries};
+  const save=()=>writeFileSync(join(directory,THUMBNAIL_V2_INDEX),JSON.stringify(manifest));
+  save();
+  return {directory,manifest,save,close(){rmSync(directory,{recursive:true,force:true});}};
+}
+
+test('catalog designs list every non-legacy template variant exactly once',()=>{
+  const designs=catalogDesigns();
+  const v2=loadCatalogV2();
+  const expected=v2.templates.filter(t=>!t.legacy_pattern).flatMap(t=>t.variants.map(v=>`${t.id}/${v.id}`)).sort();
+  const actual=designs.map(({design})=>`${design.template.id}/${design.template.variant}`).sort();
+  assert.deepEqual(actual,expected);
+  assert.equal(new Set(actual).size,actual.length);
+  for(const {template,design} of designs){
+    assert.deepEqual(validateDesign(design,{catalog:v2}),[],`${template.id} design validates`);
+    assert.equal(design.theme.id,DEFAULT_THEME_BY_PROFILE[template.profile],`${template.id} uses its profile default theme`);
+  }
+});
+
+test('a design thumbnail binds the exact rendered design, its theme and the current revision',()=>{
+  const designs=catalogDesigns();
+  const [first,second]=designs.map(d=>d.design),f=fixtureV2([first]);
+  try{
+    const result=resolveDesignThumbnail(first,{directory:f.directory});
+    assert.equal(result.status,'available');assert.match(result.data_url,/^data:image\/png;base64,/);
+    assert.equal(result.html_sha256,hash(renderDesignDocument(first)));
+    const switcher={...first,switch_themes:['dark']};
+    assert.equal(resolveDesignThumbnail(switcher,{directory:f.directory}).png_sha256,result.png_sha256);
+    assert.equal(resolveDesignThumbnail({...switcher,labels:{state_empty_title:'Different copy'}},{directory:f.directory}).status,'unavailable');
+    assert.equal(resolveDesignThumbnail({...first,switch_themes:['no-such-theme']},{directory:f.directory}).status,'invalid');
+    assert.equal(resolveDesignThumbnail(second,{directory:f.directory}).status,'unavailable');
+    assert.equal(resolveDesignThumbnail({...first,theme:{id:'dark'},mode:'dark'},{directory:f.directory}).status,'unavailable','another theme is another capture');
+    f.manifest.entries[0].theme_id='dark';f.save();
+    assert.equal(resolveDesignThumbnail(first,{directory:f.directory}).status,'invalid','theme identity must match');
+    f.manifest.entries[0].theme_id=first.theme.id;f.manifest.entries[0].file='../outside.png';f.save();
+    assert.equal(resolveDesignThumbnail(first,{directory:f.directory}).status,'invalid','no traversal');
+    f.manifest.entries[0].file='fixture-0.png';f.manifest.entries.push({...f.manifest.entries[0]});f.save();
+    assert.equal(resolveDesignThumbnail(first,{directory:f.directory}).status,'invalid','ambiguous identity');
+    f.manifest.entries.pop();f.manifest.entries[0].png_sha256='0'.repeat(64);f.save();
+    assert.equal(resolveDesignThumbnail(first,{directory:f.directory}).status,'invalid','bytes must match the manifest');
+    f.manifest.entries[0].png_sha256=hash(png);f.manifest.library_revision='sha256:'+'0'.repeat(64);f.save();
+    assert.equal(resolveDesignThumbnail(first,{directory:f.directory}).status,'stale');
+    assert.equal(resolveDesignThumbnail(first,{directory:join(f.directory,'missing')}).status,'unavailable');
+  }finally{f.close();}
+});
+
+test('a comparison screen with design previews falls back per option',()=>{
+  const screen=toComparisonScreen(recommendDesignOptions({profile:'dashboard',jobs:['monitor-kpis'],domain:'sales'}));
+  const [first]=screen.options.map(o=>o.preview.design),f=fixtureV2([first]);
+  try{
+    assert.equal(resolveScreenThumbnails(screen,{thumbnail_directory:f.directory}),null,'full view by default');
+    const images=resolveScreenThumbnails(screen,{pattern_view:'thumbnails',thumbnail_directory:f.directory});
+    assert.equal(images.length,screen.options.length);
+    assert.equal(images[0].status,'available');
+    assert.ok(images.slice(1).every(image=>image===null),'options without a capture keep their live preview');
+    f.manifest.entries=[{...f.manifest.entries[0],html_sha256:'0'.repeat(64)}];f.save();
+    assert.equal(resolveScreenThumbnails(screen,{pattern_view:'thumbnails',thumbnail_directory:f.directory}),null);
+  }finally{f.close();}
+});
+
+test('the design gallery shows every catalog design, current thumbnails and a same-layout theme comparison',()=>{
+  const designs=catalogDesigns();
+  const f=fixtureV2([designs[0].design]);
+  try{
+    const html=renderDesignGallery({thumbnail_directory:f.directory});
+    assert.equal(html.match(/data-gallery-card /g).length,designs.length);
+    for(const {design} of designs)assert.ok(html.includes(`data-template="${design.template.id}" data-variant="${design.template.variant}"`),`${design.template.id}/${design.template.variant} has a card`);
+    assert.equal(html.match(/<img class="vg-thumb" src="data:image\/png;base64,/g).length,1);
+    assert.equal(html.match(/Thumbnail unavailable/g).length,designs.length-1);
+    const compared={};let row=null;
+    for(const m of html.matchAll(/data-compare-profile="([a-z]+)"|data-compare-theme="([a-z0-9-]+)"/g)){if(m[1]){row=m[1];compared[row]=[];}else compared[row].push(m[2]);}
+    assert.deepEqual(compared,Object.fromEntries(Object.entries(GALLERY_THEME_COMPARISON).map(([profile,{themes}])=>[profile,themes])),'each profile compares its themes on one layout');
+    const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+    assert.equal(scripts.length,1);
+    assert.ok(html.includes(`script-src 'sha256-${createHash('sha256').update(scripts[0]).digest('base64')}'`),'CSP pins the inline script');
+    assert.doesNotMatch(html,/(?:src|href|action)="(?:https?:)?\/\//,'no remote resources');
+    const scopes=[...html.matchAll(/ data-vc-option="([^"]+)"/g)].map(m=>m[1]);
+    assert.equal(new Set(scopes).size,scopes.length,'scopes are unique');
+    assert.match(html,/choosing here approves nothing/);
+    // Comparison previews are pictures: inert, so their landmarks and headings stay out of the gallery outline.
+    const frames=[...html.matchAll(/<div class="vg-frame" data-vc-option="[^"]+" tabindex="0" role="group" aria-label="[^"]+ preview, not interactive"><div inert>/g)];
+    assert.equal(frames.length,Object.values(GALLERY_THEME_COMPARISON).reduce((n,{themes})=>n+themes.length,0),'every comparison preview is inert inside a scrollable frame');
+    // The theme filter restyles the cards only; the comparison rows keep one theme per column.
+    const swaps=[...html.matchAll(/\[data-design-gallery\]\[data-gallery-theme="[a-z0-9-]+"\]([^{,]*)\{/g)].map(m=>m[1].trim());
+    assert.ok(swaps.length>0&&swaps.every(sel=>sel.startsWith('[data-gallery-card] .pp-frame')),`theme swap selectors stay inside cards: ${[...new Set(swaps)].join(' | ')}`);
+  }finally{f.close();}
+});
+
+test('the CLI writes the design gallery and keeps one gallery mode per call', () => {
+  const cli = fileURLToPath(new URL('../../_refs/design/visual-library/compose-preview.mjs', import.meta.url));
+  const result = spawnSync(process.execPath, [cli, '--design-gallery'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, renderDesignGallery({}));
+  assert.equal((result.stdout.match(/<li class="vg-card"/g) ?? []).length, catalogDesigns().length);
+  for (const extra of [['--gallery'], ['--example', 'queue-context'], ['--thumbnail-assets']]) {
+    const refused = spawnSync(process.execPath, [cli, '--design-gallery', ...extra], { encoding: 'utf8' });
+    assert.equal(refused.status, 1, extra.join(' '));
+    assert.equal(refused.stdout, '');
+  }
+});
+
+test('the design gallery keeps one main landmark; each embedded preview content area is a named region', () => {
+  const html = renderDesignGallery({});
+  assert.equal((html.match(/<main[\s>]/g) || []).length, 1, 're-review VIS-22: an open preview adds no second main');
+  const regions = html.match(/<div class="pp-content" role="region" aria-label="[^"]+ preview content">/g) || [];
+  assert.ok(regions.length >= 53, 'every live and comparison preview keeps its content area as a named region');
 });

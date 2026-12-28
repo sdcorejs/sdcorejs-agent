@@ -1,0 +1,99 @@
+{
+  "id": "pack-web-campaign",
+  "kind": "content-pack",
+  "domain": "generic",
+  "screens": [
+    {
+      "id": "campaign-event",
+      "template": "web-page-campaign",
+      "variant": "event",
+      "content": {
+        "regions": {
+          "appbar": {
+            "brand": "Ops Forward 2027",
+            "links": ["Agenda", "Speakers", "Venue", "Tickets"]
+          },
+          "header": {
+            "eyebrow": "18 March 2027 in Amsterdam and online",
+            "title": "One day on running operations that scale.",
+            "lead": "Join 900 operations leaders at Kanaalhuis Amsterdam for 14 talks and 6 hands-on workshops on planning, automation and the teams behind them.",
+            "primary": "Reserve your pass",
+            "secondary": "View the agenda",
+            "note": "Early-bird pricing ends 31 January 2027.",
+            "media": { "kind": "abstract", "tone": "accent", "alt": "Ops Forward 2027 artwork with a large circle, a schedule card and a flowing line" }
+          },
+          "stats": {
+            "eyebrow": "The day",
+            "title": "Built for people who run the work",
+            "items": [
+              { "value": "900", "label": "operations leaders in the room" },
+              { "value": "14", "label": "talks from operators, not vendors" },
+              { "value": "6", "label": "hands-on workshops, each run four times for 40 people" },
+              { "value": "3,200", "label": "expected on the free livestream" }
+            ],
+            "source": "Ops Forward 2026 sold out six weeks early with 840 attendees and 2,900 livestream viewers."
+          },
+          "features": {
+            "eyebrow": "Programme",
+            "title": "Four tracks, one practical day",
+            "lead": "Every session ends with a template or checklist you can use the following Monday.",
+            "items": [
+              { "icon": "clock", "title": "Planning under uncertainty", "body": "How three retailers rebuilt weekly planning around ranges instead of single forecasts." },
+              { "icon": "bolt", "title": "Automation that sticks", "body": "What to automate first, how to measure it and how to keep the people doing the work involved." },
+              { "icon": "chart", "title": "Measuring what matters", "body": "Choosing five operational metrics your board, managers and front line all understand." },
+              { "icon": "users", "title": "Building ops teams", "body": "Hiring, career paths and on-call rotations that do not burn out your best people." }
+            ]
+          },
+          "testimonials": {
+            "eyebrow": "Last year",
+            "title": "What 2026 attendees took home",
+            "items": [
+              { "quote": "I came back with a planning template we still use every Monday. Best day of learning I had all year.", "name": "Sanne de Vries", "role": "Head of Operations", "company": "Pakket" },
+              { "quote": "No sales pitches, just operators showing their actual spreadsheets and dashboards. Refreshingly honest.", "name": "Lukas Brandt", "role": "COO", "company": "Ferngrove Foods" },
+              { "quote": "The automation workshop paid for the whole team's tickets within a month.", "name": "Aisha Karim", "role": "Operations Manager", "company": "Harbourside Clinics" }
+            ]
+          },
+          "pricing": {
+            "eyebrow": "Tickets",
+            "title": "Choose your pass",
+            "lead": "All passes include recordings of every talk, available the week after the event.",
+            "plans": [
+              { "name": "Online", "price": "Free", "period": "livestream", "description": "Watch every talk live and join the online Q&A.", "features": ["All 14 talks streamed live", "Live Q&A in the event app", "Recordings for 12 months"], "action": "Join the stream" },
+              { "name": "In person", "price": "EUR 390", "period": "per person", "description": "The full day at Kanaalhuis Amsterdam.", "features": ["All talks and one workshop", "Lunch, coffee and evening drinks", "Recordings for 12 months", "Attendee directory"], "action": "Reserve your pass", "highlighted": true, "flag": "Early bird" },
+              { "name": "Team of five", "price": "EUR 1,650", "period": "for 5 people", "description": "Bring your team and save EUR 300.", "features": ["Five in-person passes", "Reserved workshop seats", "Team dinner booking help", "Single invoice"], "action": "Book team passes" }
+            ],
+            "note": "Prices include Dutch VAT. Early-bird pricing ends 31 January 2027; the in-person pass is EUR 490 after that."
+          },
+          "faq": {
+            "eyebrow": "FAQ",
+            "title": "Good to know",
+            "note": "Questions about tickets or access? Email team@opsforward.example.",
+            "items": [
+              { "question": "Can I transfer my ticket?", "answer": "Yes. Transfer it to a colleague from your confirmation email until 11 March 2027 at no cost.", "open": true },
+              { "question": "Is the venue accessible?", "answer": "Kanaalhuis has step-free access, a hearing loop in the main hall and a quiet room. Tell us what you need when you book." },
+              { "question": "Can I get a refund?", "answer": "Full refunds until 18 February 2027. After that you can transfer your ticket or switch to an online pass." },
+              { "question": "Will talks be recorded?", "answer": "Every main-stage talk is recorded and shared with all pass holders the week after the event. Workshops are not recorded." }
+            ]
+          },
+          "cta": {
+            "title": "Join 900 operations leaders on 18 March",
+            "lead": "In-person passes sold out six weeks early last year.",
+            "primary": "Reserve your pass",
+            "secondary": "View the agenda",
+            "note": "Early-bird pricing ends 31 January 2027."
+          },
+          "footer": {
+            "brand": "Ops Forward 2027",
+            "tagline": "An independent, operator-led conference organised by the Ops Forward community.",
+            "columns": [
+              { "title": "Event", "links": ["Agenda", "Speakers", "Venue", "Tickets"] },
+              { "title": "Community", "links": ["Code of conduct", "Volunteer", "Sponsor", "2026 recordings"] }
+            ],
+            "legal": "Copyright 2026 Ops Forward Stichting, Amsterdam.",
+            "links": ["Privacy", "Terms of sale"]
+          }
+        }
+      }
+    }
+  ]
+}

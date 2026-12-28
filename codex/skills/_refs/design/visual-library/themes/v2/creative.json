@@ -1,0 +1,136 @@
+{
+  "schema_version": 2,
+  "id": "creative",
+  "name": "Creative",
+  "direction": "creative",
+  "source_refs": [
+    "sdcorejs-agent-in-house"
+  ],
+  "description": "Expressive brand theme for landing pages: electric violet with hot-pink and tangerine accents, gradients and a centred hero allowed, heavy display type and generous rounded shapes.",
+  "expressiveness": {
+    "gradient": true,
+    "multi_accent": true,
+    "centered_hero": true
+  },
+  "color": {
+    "light": {
+      "bg": "#fbf9ff",
+      "surface": "#ffffff",
+      "surface_alt": "#f4f0fd",
+      "text": "#1b1035",
+      "muted": "#5b5175",
+      "border": "#9186ae",
+      "accent": "#6c2bd9",
+      "accent_text": "#ffffff",
+      "soft": "#f0e8ff",
+      "focus": "#6c2bd9",
+      "status": {
+        "neutral": {
+          "fg": "#463d5e",
+          "bg": "#f1eef8"
+        },
+        "info": {
+          "fg": "#2546b0",
+          "bg": "#ecf0ff"
+        },
+        "success": {
+          "fg": "#0f6e4a",
+          "bg": "#e5f7ef"
+        },
+        "warning": {
+          "fg": "#9a4b00",
+          "bg": "#fff2e0"
+        },
+        "danger": {
+          "fg": "#bf1d48",
+          "bg": "#ffedf2"
+        }
+      }
+    }
+  },
+  "typography": {
+    "family": {
+      "body": "system-ui,-apple-system,\"Segoe UI\",Roboto,\"Helvetica Neue\",sans-serif",
+      "heading": "\"Segoe UI Black\",\"Arial Black\",\"Helvetica Neue\",system-ui,sans-serif",
+      "mono": "ui-monospace,\"Cascadia Code\",Menlo,Consolas,monospace"
+    },
+    "scale": [
+      12,
+      14,
+      16,
+      20,
+      24,
+      32,
+      44,
+      60,
+      80,
+      96
+    ],
+    "weight": {
+      "regular": 400,
+      "medium": 500,
+      "semibold": 700,
+      "bold": 800
+    },
+    "line_height": {
+      "tight": 1.1,
+      "normal": 1.5,
+      "relaxed": 1.7
+    },
+    "tracking": {
+      "heading": -0.03,
+      "body": 0
+    }
+  },
+  "spacing": {
+    "unit": 4,
+    "scale": [
+      4,
+      8,
+      12,
+      20,
+      32,
+      48,
+      64,
+      88
+    ]
+  },
+  "density": "comfortable",
+  "radius": {
+    "sm": 8,
+    "md": 14,
+    "lg": 24,
+    "pill": 999
+  },
+  "elevation": {
+    "flat": "none",
+    "raised": "0 1px 2px rgba(27,16,53,0.06), 0 10px 28px rgba(108,43,217,0.12)",
+    "overlay": "0 24px 64px rgba(108,43,217,0.24)",
+    "border_width": 1
+  },
+  "chart": {
+    "categorical": [
+      "#6c2bd9",
+      "#e0407b",
+      "#d9650b",
+      "#0f9f8f",
+      "#2f7de1",
+      "#b8860b",
+      "#5b5175"
+    ],
+    "sequential": [
+      "#ece3fd",
+      "#c9b1f7",
+      "#a17aee",
+      "#7c45e0",
+      "#4f1fa3"
+    ],
+    "diverging": [
+      "#e0407b",
+      "#f2a9c3",
+      "#f3f0fa",
+      "#b49ef0",
+      "#6c2bd9"
+    ]
+  }
+}

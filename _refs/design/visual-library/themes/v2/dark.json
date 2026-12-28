@@ -1,0 +1,169 @@
+{
+  "schema_version": 2,
+  "id": "dark",
+  "name": "Dark",
+  "direction": "dark",
+  "source_refs": [
+    "sdcorejs-agent-in-house"
+  ],
+  "description": "Dark-first theme: near-black graphite surfaces, luminous cyan accent and deep status badges. Render it with mode dark; the light mode is a matching daylight companion.",
+  "expressiveness": {
+    "gradient": false,
+    "multi_accent": false,
+    "centered_hero": false
+  },
+  "color": {
+    "light": {
+      "bg": "#f5f6f8",
+      "surface": "#ffffff",
+      "surface_alt": "#eef0f3",
+      "text": "#0f1115",
+      "muted": "#4c525d",
+      "border": "#868c97",
+      "accent": "#0b6e8c",
+      "accent_text": "#ffffff",
+      "soft": "#e2f2f6",
+      "focus": "#0b6e8c",
+      "status": {
+        "neutral": {
+          "fg": "#3e434c",
+          "bg": "#eff1f4"
+        },
+        "info": {
+          "fg": "#1c4fa1",
+          "bg": "#e9f0fc"
+        },
+        "success": {
+          "fg": "#0d6b44",
+          "bg": "#e5f5ed"
+        },
+        "warning": {
+          "fg": "#93500a",
+          "bg": "#fcf1e1"
+        },
+        "danger": {
+          "fg": "#b3291e",
+          "bg": "#fdedeb"
+        }
+      }
+    },
+    "dark": {
+      "bg": "#0a0c10",
+      "surface": "#111419",
+      "surface_alt": "#181c23",
+      "text": "#eceef2",
+      "muted": "#9aa1ad",
+      "border": "#5c6575",
+      "accent": "#45c7e8",
+      "accent_text": "#061218",
+      "soft": "#0f2830",
+      "focus": "#6fd6ef",
+      "status": {
+        "neutral": {
+          "fg": "#d2d6dd",
+          "bg": "#1e232b"
+        },
+        "info": {
+          "fg": "#8ec5ff",
+          "bg": "#0f2440"
+        },
+        "success": {
+          "fg": "#6fdba6",
+          "bg": "#0b2b1e"
+        },
+        "warning": {
+          "fg": "#f6c46a",
+          "bg": "#33230a"
+        },
+        "danger": {
+          "fg": "#ff9b8f",
+          "bg": "#3d1714"
+        }
+      }
+    }
+  },
+  "typography": {
+    "family": {
+      "body": "\"Segoe UI Variable Text\",\"Segoe UI\",system-ui,-apple-system,Roboto,sans-serif",
+      "heading": "\"Segoe UI Variable Display\",\"Segoe UI\",system-ui,-apple-system,Roboto,sans-serif",
+      "mono": "\"Cascadia Mono\",\"SF Mono\",ui-monospace,Consolas,monospace"
+    },
+    "scale": [
+      12,
+      13,
+      14,
+      16,
+      19,
+      24,
+      30,
+      38,
+      48
+    ],
+    "weight": {
+      "regular": 400,
+      "medium": 500,
+      "semibold": 600,
+      "bold": 700
+    },
+    "line_height": {
+      "tight": 1.25,
+      "normal": 1.5,
+      "relaxed": 1.65
+    },
+    "tracking": {
+      "heading": -0.015,
+      "body": 0
+    }
+  },
+  "spacing": {
+    "unit": 4,
+    "scale": [
+      4,
+      8,
+      12,
+      16,
+      20,
+      28,
+      40,
+      56
+    ]
+  },
+  "density": "comfortable",
+  "radius": {
+    "sm": 4,
+    "md": 8,
+    "lg": 12,
+    "pill": 999
+  },
+  "elevation": {
+    "flat": "none",
+    "raised": "0 1px 2px rgba(0,0,0,0.2), 0 0 0 1px rgba(255,255,255,0.04)",
+    "overlay": "0 16px 48px rgba(0,0,0,0.48)",
+    "border_width": 1
+  },
+  "chart": {
+    "categorical": [
+      "#1a93b5",
+      "#d9713a",
+      "#8a6cf0",
+      "#3ba367",
+      "#d4519a",
+      "#a98f27",
+      "#7d8796"
+    ],
+    "sequential": [
+      "#d7f0f7",
+      "#9fd8ea",
+      "#5cb8d6",
+      "#1f8fb3",
+      "#0b5f7a"
+    ],
+    "diverging": [
+      "#d9713a",
+      "#ebb592",
+      "#e3e6ea",
+      "#8fcde0",
+      "#1a93b5"
+    ]
+  }
+}

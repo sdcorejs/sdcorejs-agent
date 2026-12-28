@@ -4,7 +4,7 @@ import { createPatternPreview } from './library.mjs';
 import { renderPatternDocument } from './render-pattern.mjs';
 import { renderStaticVisualScreen } from '../../adlc/static-visual-composer.mjs';
 import { resolveThumbnail } from './thumbnails.mjs';
-import { renderThumbnailGallery } from './gallery.mjs';
+import { renderThumbnailGallery, renderDesignGallery } from './gallery.mjs';
 import { assertValidScreen } from '../../adlc/visual-companion/screen.mjs';
 
 export const EXAMPLES = Object.freeze(['record-context','queue-context','form-flow','record-groups','hierarchy-presentation','product-direction','dashboard-direction','settings-layout','file-presentation','review-layout','docs-structure','catalog-presentation']);
@@ -25,15 +25,16 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
     const args=process.argv.slice(2),flags={};
     for(let i=0;i<args.length;i++){
       const key=args[i];if(Object.hasOwn(flags,key))throw new TypeError('Duplicate argument');
-      if(['--gallery','--thumbnails','--thumbnail-assets'].includes(key))flags[key]=true;
+      if(['--gallery','--design-gallery','--thumbnails','--thumbnail-assets'].includes(key))flags[key]=true;
       else if(['--example','--input','--thumbnail-dir'].includes(key)&&args[i+1]&&!args[i+1].startsWith('--'))flags[key]=args[++i];
       else throw new TypeError('Unknown or incomplete argument');
     }
-    if(['--gallery','--example','--input'].filter(key=>flags[key]).length!==1)throw new TypeError('Choose --gallery, --example <id>, or --input <json>');
+    if(['--gallery','--design-gallery','--example','--input'].filter(key=>flags[key]).length!==1)throw new TypeError('Choose --gallery, --design-gallery, --example <id>, or --input <json>');
     const runtime={pattern_view:flags['--thumbnails']?'thumbnails':'full',thumbnail_directory:flags['--thumbnail-dir']};
-    if(flags['--gallery']){
+    if(flags['--gallery']||flags['--design-gallery']){
       if(flags['--thumbnail-assets'])throw new TypeError('Asset lookup needs --example or --input');
-      process.stdout.write(renderThumbnailGallery(runtime));
+      // The design gallery covers v2 templates, variants and themes; --gallery keeps the legacy pattern cards.
+      process.stdout.write(flags['--design-gallery']?renderDesignGallery({thumbnail_directory:runtime.thumbnail_directory}):renderThumbnailGallery(runtime));
     }else{
       const input=flags['--example']?createExampleScreen(flags['--example']):JSON.parse(readFileSync(flags['--input'],'utf8'));
       if(input && Object.hasOwn(input,'options'))assertValidScreen(input);

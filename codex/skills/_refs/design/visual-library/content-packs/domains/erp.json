@@ -1,0 +1,1705 @@
+{
+  "id": "pack-erp",
+  "kind": "content-pack",
+  "domain": "erp",
+  "screens": [
+    {
+      "id": "erp-requisition-approvals",
+      "template": "op-approval-inbox",
+      "variant": "split",
+      "content": {
+        "regions": {
+          "appbar": {
+            "brand": "Halvorsen",
+            "workspace": "Finance operations",
+            "search_scope": "Search requisitions, orders and vendors",
+            "alerts": "3",
+            "user": "Priya Raman",
+            "role": "Finance controller"
+          },
+          "nav": {
+            "title": "Finance operations",
+            "items": [
+              {
+                "label": "Approvals",
+                "icon": "inbox",
+                "count": "4",
+                "active": true
+              },
+              {
+                "label": "Purchase orders",
+                "icon": "files"
+              },
+              {
+                "label": "Month-end close",
+                "icon": "board"
+              },
+              {
+                "label": "Vendors",
+                "icon": "people"
+              },
+              {
+                "label": "Audit history",
+                "icon": "history"
+              },
+              {
+                "label": "Roles and access",
+                "icon": "shield"
+              }
+            ],
+            "secondary": [
+              {
+                "label": "Settings",
+                "icon": "settings"
+              }
+            ]
+          },
+          "header": {
+            "breadcrumb": [
+              "Finance operations",
+              "Approvals"
+            ],
+            "title": "Requisition approvals",
+            "context": "4 waiting for you · 1 due today",
+            "actions": [
+              {
+                "label": "Delegate approvals",
+                "kind": "secondary",
+                "restricted": true
+              }
+            ],
+            "updated": "Last synced 09:40, 22 minutes ago."
+          },
+          "filters": {
+            "search": {},
+            "filters": [
+              {
+                "label": "Waiting for me",
+                "active": true
+              },
+              {
+                "label": "Approved by me"
+              },
+              {
+                "label": "All requisitions"
+              }
+            ]
+          },
+          "queue": {
+            "title": "Waiting for you",
+            "summary": "4 requisitions · 36,915.40 USD",
+            "target": "request",
+            "bulk_actions": [
+              {
+                "label": "Approve selected",
+                "kind": "primary"
+              },
+              {
+                "label": "Reject selected",
+                "kind": "danger",
+                "confirm": {
+                  "text": "Rejects PR-2294 and PR-2297, 10,115.40 USD in total. Each requester gets your comment and can submit again.",
+                  "action": "Reject 2 requisitions",
+                  "cancel": "Keep them"
+                }
+              }
+            ],
+            "bulk_total": "Total 10,115.40 USD",
+            "bulk_comment": {
+              "label": "Comment to requesters",
+              "hint": "Required to reject. Sent to each requester with the decision."
+            },
+            "items": [
+              {
+                "code": "PR-2291",
+                "title": "Replacement spindle motors for Line 3",
+                "value": "12,480.00 USD",
+                "meta": [
+                  "Tomas Iglesias",
+                  "Maintenance",
+                  "Submitted 17 Dec"
+                ],
+                "badges": [
+                  {
+                    "text": "Due today",
+                    "tone": "warning"
+                  }
+                ],
+                "selected": true
+              },
+              {
+                "code": "PR-2302",
+                "title": "Laptop refresh for the planning team",
+                "value": "14,320.00 USD",
+                "meta": [
+                  "Ana Lucia Vega",
+                  "IT",
+                  "Submitted 18 Dec"
+                ],
+                "badges": [
+                  {
+                    "text": "Over budget",
+                    "tone": "danger"
+                  }
+                ]
+              },
+              {
+                "code": "PR-2294",
+                "title": "Safety gloves and eyewear for Q1",
+                "value": "3,215.40 USD",
+                "meta": [
+                  "Ingrid Solberg",
+                  "Facilities",
+                  "Submitted 18 Dec"
+                ],
+                "badges": [
+                  {
+                    "text": "Due 21 Dec",
+                    "tone": "neutral"
+                  }
+                ],
+                "checked": true
+              },
+              {
+                "code": "PR-2297",
+                "title": "Calibration service for torque testers",
+                "value": "6,900.00 USD",
+                "meta": [
+                  "Kwame Mensah",
+                  "Quality",
+                  "Submitted 18 Dec"
+                ],
+                "badges": [
+                  {
+                    "text": "Due 21 Dec",
+                    "tone": "neutral"
+                  }
+                ],
+                "checked": true
+              }
+            ]
+          },
+          "request": {
+            "record": {
+              "code": "PR-2291",
+              "title": "Replacement spindle motors for Line 3",
+              "status": {
+                "text": "Pending approval",
+                "tone": "warning"
+              },
+              "meta": [
+                "Tomas Iglesias",
+                "Maintenance",
+                "Submitted 17 Dec 2026"
+              ],
+              "value": "12,480.00 USD",
+              "value_label": "Total",
+              "fields": [
+                {
+                  "label": "Vendor",
+                  "value": "Arden Industrial Supply"
+                },
+                {
+                  "label": "Vendor ID",
+                  "value": "VEN-0412",
+                  "role": "id"
+                },
+                {
+                  "label": "Cost center",
+                  "value": "CC-310 Line maintenance"
+                },
+                {
+                  "label": "Budget remaining",
+                  "value": "41,200.00 USD",
+                  "role": "number"
+                },
+                {
+                  "label": "Needed by",
+                  "value": "8 Jan 2027",
+                  "role": "date"
+                }
+              ]
+            },
+            "body_title": "Justification",
+            "body": "Spindle motors on CNC cells 3 and 4 failed vibration checks on 15 Dec. Running them to failure risks two days of downtime on Line 3, about 18,000 USD of lost output per day. The quote is valid until 31 Dec.",
+            "lines": {
+              "caption": "Line items",
+              "columns": [
+                {
+                  "id": "item",
+                  "label": "Item",
+                  "role": "id"
+                },
+                {
+                  "id": "description",
+                  "label": "Description"
+                },
+                {
+                  "id": "qty",
+                  "label": "Qty",
+                  "role": "number"
+                },
+                {
+                  "id": "price",
+                  "label": "Unit price (USD)",
+                  "role": "number"
+                },
+                {
+                  "id": "amount",
+                  "label": "Amount (USD)",
+                  "role": "number"
+                }
+              ],
+              "rows": [
+                [
+                  "SM-450",
+                  "Spindle motor, 4.5 kW",
+                  "2",
+                  "5,640.00",
+                  "11,280.00"
+                ],
+                [
+                  "MK-45",
+                  "Mounting kit",
+                  "1",
+                  "720.00",
+                  "720.00"
+                ],
+                [
+                  "FRT-01",
+                  "Expedited freight",
+                  "1",
+                  "480.00",
+                  "480.00"
+                ]
+              ]
+            },
+            "attachments": [
+              {
+                "name": "Arden quote Q-88213.pdf",
+                "meta": "184 KB"
+              },
+              {
+                "name": "Vibration report 15 Dec.pdf",
+                "meta": "1.2 MB"
+              }
+            ],
+            "chain": [
+              {
+                "name": "Tomas Iglesias",
+                "role": "Requester",
+                "status": {
+                  "text": "Submitted",
+                  "tone": "neutral"
+                },
+                "date": "17 Dec"
+              },
+              {
+                "name": "Lena Fischer",
+                "role": "Maintenance manager",
+                "status": {
+                  "text": "Approved",
+                  "tone": "success"
+                },
+                "date": "17 Dec"
+              },
+              {
+                "name": "Priya Raman",
+                "role": "Finance controller",
+                "status": {
+                  "text": "Waiting for you",
+                  "tone": "warning"
+                }
+              },
+              {
+                "name": "Martin Kowalski",
+                "role": "Plant director, over 10,000 USD",
+                "status": {
+                  "text": "Not started",
+                  "tone": "neutral"
+                }
+              }
+            ]
+          },
+          "decision": {
+            "title": "Your decision",
+            "form": {
+              "fields": [
+                {
+                  "id": "decision",
+                  "label": "Decision",
+                  "type": "radio",
+                  "required": true,
+                  "submitted": "Approve",
+                  "options": [
+                    {
+                      "label": "Approve"
+                    },
+                    {
+                      "label": "Request changes"
+                    },
+                    {
+                      "label": "Reject"
+                    }
+                  ]
+                },
+                {
+                  "id": "comment",
+                  "label": "Comment to requester",
+                  "type": "textarea",
+                  "hint": "Required when you request changes or reject.",
+                  "error": "Add a comment so Tomas knows what to change."
+                }
+              ]
+            },
+            "actions": [
+              {
+                "label": "Submit decision",
+                "kind": "primary"
+              }
+            ],
+            "saving": "Submitting decision…",
+            "policy": "Requisitions over 10,000 USD also need the plant director after you.",
+            "read_only_note": "View only. Cost center owners approve requisitions at this step.",
+            "conflict": {
+              "message": "Tomas Iglesias edited the requisition at 09:58, after you opened it.",
+              "fields": [
+                {
+                  "label": "Quantity of SM-450",
+                  "yours": "2",
+                  "current": "3"
+                },
+                {
+                  "label": "Total",
+                  "yours": "12,480.00 USD",
+                  "current": "18,120.00 USD"
+                }
+              ],
+              "actions": [
+                {
+                  "label": "Review the new version",
+                  "kind": "primary"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "labels": {
+        "state_empty_title": "No requisitions waiting for you",
+        "state_empty": "Requisitions that need your approval appear here as soon as they are submitted.",
+        "state_permission_denied": "Requisition approval is limited to approver roles. Ask a security administrator to add you to an approver role."
+      }
+    },
+    {
+      "id": "erp-po-workflow",
+      "template": "op-workflow",
+      "variant": "stages",
+      "content": {
+        "regions": {
+          "appbar": {
+            "brand": "Halvorsen",
+            "workspace": "Finance operations",
+            "search_scope": "Search requisitions, orders and vendors",
+            "alerts": "3",
+            "user": "Priya Raman",
+            "role": "Finance controller"
+          },
+          "nav": {
+            "title": "Finance operations",
+            "items": [
+              {
+                "label": "Approvals",
+                "icon": "inbox",
+                "count": "4"
+              },
+              {
+                "label": "Purchase orders",
+                "icon": "files",
+                "active": true
+              },
+              {
+                "label": "Month-end close",
+                "icon": "board"
+              },
+              {
+                "label": "Vendors",
+                "icon": "people"
+              },
+              {
+                "label": "Audit history",
+                "icon": "history"
+              },
+              {
+                "label": "Roles and access",
+                "icon": "shield"
+              }
+            ],
+            "secondary": [
+              {
+                "label": "Settings",
+                "icon": "settings"
+              }
+            ]
+          },
+          "header": {
+            "breadcrumb": [
+              "Finance operations",
+              "Purchase orders",
+              "PO-7776"
+            ],
+            "title": "PO-7776 Hydraulic hoses for press line 2",
+            "status": {
+              "text": "Awaiting supplier",
+              "tone": "warning"
+            },
+            "context": "Nordvik Hydraulics · 9,860.00 USD · Buyer Elena Petrova",
+            "actions": [
+              {
+                "label": "Download PO",
+                "kind": "secondary",
+                "needs_data": true
+              }
+            ],
+            "updated": "Last synced 09:40, 22 minutes ago."
+          },
+          "stages": {
+            "title": "Progress",
+            "progress": "Step 3 of 6",
+            "stages": [
+              {
+                "name": "Requisition approved",
+                "status": "done",
+                "owner": "Lena Fischer",
+                "date": "11 Dec"
+              },
+              {
+                "name": "Purchase order issued",
+                "status": "done",
+                "owner": "Elena Petrova",
+                "date": "14 Dec"
+              },
+              {
+                "name": "Supplier confirmation",
+                "status": "current",
+                "owner": "Nordvik Hydraulics",
+                "date": "Due 18 Dec",
+                "note": "Reminder sent 17 Dec."
+              },
+              {
+                "name": "Goods receipt",
+                "status": "upcoming",
+                "owner": "Warehouse B",
+                "date": "Expected 6 Jan"
+              },
+              {
+                "name": "Invoice match",
+                "status": "upcoming",
+                "owner": "Accounts payable"
+              },
+              {
+                "name": "Payment",
+                "status": "upcoming",
+                "owner": "Net 45"
+              }
+            ],
+            "sla": "Supplier confirmation is due today. It escalates to the purchasing manager after 2 working days.",
+            "actions": [
+              {
+                "label": "Send reminder",
+                "kind": "secondary"
+              },
+              {
+                "label": "Record confirmation",
+                "kind": "primary"
+              }
+            ]
+          },
+          "summary": {
+            "record": {
+              "code": "PO-7776",
+              "title": "Hydraulic hoses for press line 2",
+              "value": "9,860.00 USD",
+              "value_label": "Order total",
+              "fields": [
+                {
+                  "label": "Vendor",
+                  "value": "Nordvik Hydraulics"
+                },
+                {
+                  "label": "Requisition",
+                  "value": "PR-2284",
+                  "role": "id"
+                },
+                {
+                  "label": "Payment terms",
+                  "value": "Net 45"
+                },
+                {
+                  "label": "Ship to",
+                  "value": "Warehouse B, dock 2"
+                },
+                {
+                  "label": "Buyer",
+                  "value": "Elena Petrova"
+                },
+                {
+                  "label": "Issued",
+                  "value": "14 Dec 2026",
+                  "role": "date"
+                }
+              ]
+            },
+            "lines": {
+              "caption": "Order lines",
+              "columns": [
+                {
+                  "id": "item",
+                  "label": "Item",
+                  "role": "id"
+                },
+                {
+                  "id": "description",
+                  "label": "Description"
+                },
+                {
+                  "id": "qty",
+                  "label": "Qty",
+                  "role": "number"
+                },
+                {
+                  "id": "price",
+                  "label": "Unit price (USD)",
+                  "role": "number"
+                },
+                {
+                  "id": "amount",
+                  "label": "Amount (USD)",
+                  "role": "number"
+                }
+              ],
+              "rows": [
+                [
+                  "HH-12",
+                  "Hydraulic hose, 12 mm, 2 m",
+                  "40",
+                  "118.00",
+                  "4,720.00"
+                ],
+                [
+                  "HH-19",
+                  "Hydraulic hose, 19 mm, 3 m",
+                  "24",
+                  "185.00",
+                  "4,440.00"
+                ],
+                [
+                  "FT-08",
+                  "Crimp fitting set",
+                  "10",
+                  "70.00",
+                  "700.00"
+                ]
+              ]
+            }
+          },
+          "activity": {
+            "title": "Activity",
+            "events": [
+              {
+                "time": "2026-12-17T15:10",
+                "time_text": "17 Dec, 15:10",
+                "title": "Reminder sent to supplier",
+                "actor": "Elena Petrova",
+                "body": "Asked Nordvik Hydraulics to confirm delivery by 6 Jan.",
+                "tone": "info"
+              },
+              {
+                "time": "2026-12-14T11:42",
+                "time_text": "14 Dec, 11:42",
+                "title": "Purchase order issued",
+                "actor": "Elena Petrova",
+                "body": "Sent to the supplier order desk by email.",
+                "tone": "success"
+              },
+              {
+                "time": "2026-12-11T16:05",
+                "time_text": "11 Dec, 16:05",
+                "title": "Requisition PR-2284 approved",
+                "actor": "Lena Fischer",
+                "tone": "success"
+              },
+              {
+                "time": "2026-12-10T09:20",
+                "time_text": "10 Dec, 09:20",
+                "title": "Requisition PR-2284 submitted",
+                "actor": "Oskar Brandt",
+                "body": "Press line 2 hoses show wear at the clamp points."
+              }
+            ]
+          }
+        }
+      },
+      "labels": {
+        "state_permission_denied": "Purchase order tracking is limited to purchasing staff. Ask your purchasing lead for access."
+      }
+    },
+    {
+      "id": "erp-month-end-close",
+      "template": "op-kanban",
+      "variant": "swimlanes",
+      "content": {
+        "regions": {
+          "appbar": {
+            "brand": "Halvorsen",
+            "workspace": "Finance operations",
+            "search_scope": "Search requisitions, orders and vendors",
+            "alerts": "3",
+            "user": "Priya Raman",
+            "role": "Finance controller"
+          },
+          "nav": {
+            "title": "Finance operations",
+            "items": [
+              {
+                "label": "Approvals",
+                "icon": "inbox",
+                "count": "4"
+              },
+              {
+                "label": "Purchase orders",
+                "icon": "files"
+              },
+              {
+                "label": "Month-end close",
+                "icon": "board",
+                "active": true
+              },
+              {
+                "label": "Vendors",
+                "icon": "people"
+              },
+              {
+                "label": "Audit history",
+                "icon": "history"
+              },
+              {
+                "label": "Roles and access",
+                "icon": "shield"
+              }
+            ],
+            "secondary": [
+              {
+                "label": "Settings",
+                "icon": "settings"
+              }
+            ]
+          },
+          "header": {
+            "breadcrumb": [
+              "Finance operations",
+              "Month-end close"
+            ],
+            "title": "December close",
+            "context": "Pre-close checklist · Books lock on 5 Jan 2027",
+            "actions": [
+              {
+                "label": "Add task",
+                "kind": "primary",
+                "restricted": true
+              }
+            ],
+            "updated": "Last synced 09:40, 22 minutes ago."
+          },
+          "filters": {
+            "search": {},
+            "filters": [
+              {
+                "label": "All teams",
+                "active": true
+              },
+              {
+                "label": "Accounts payable"
+              },
+              {
+                "label": "Accounts receivable"
+              },
+              {
+                "label": "General ledger"
+              }
+            ]
+          },
+          "board": {
+            "title": "Close tasks by team",
+            "summary": "14 tasks · 5 done",
+            "columns": [
+              "To do",
+              "In progress",
+              "In review",
+              "Done"
+            ],
+            "lanes": [
+              {
+                "title": "Accounts payable",
+                "meta": "Jonas Weber · 5 tasks",
+                "cells": [
+                  [
+                    {
+                      "code": "CL-104",
+                      "title": "Accrue December freight invoices",
+                      "assignee": "Jonas Weber",
+                      "due": "5 Jan"
+                    }
+                  ],
+                  [
+                    {
+                      "code": "CL-102",
+                      "title": "Match open POs to receipts",
+                      "assignee": "Mei Tanaka",
+                      "due": "4 Jan",
+                      "badges": [
+                        {
+                          "text": "38 open",
+                          "tone": "neutral"
+                        }
+                      ]
+                    }
+                  ],
+                  [
+                    {
+                      "code": "CL-101",
+                      "title": "Review vendor bank detail changes",
+                      "assignee": "Jonas Weber",
+                      "due": "21 Dec",
+                      "badges": [
+                        {
+                          "text": "Needs second reviewer",
+                          "tone": "warning"
+                        }
+                      ],
+                      "meta": [
+                        "AUD-90412 · Arden Industrial Supply"
+                      ]
+                    }
+                  ],
+                  [
+                    {
+                      "code": "CL-100",
+                      "title": "Close November AP subledger",
+                      "assignee": "Jonas Weber",
+                      "due": "4 Dec"
+                    },
+                    {
+                      "code": "CL-099",
+                      "title": "Pay November expense reports",
+                      "assignee": "Mei Tanaka",
+                      "due": "15 Dec"
+                    }
+                  ]
+                ]
+              },
+              {
+                "title": "Accounts receivable",
+                "meta": "Sofia Navarro · 4 tasks",
+                "cells": [
+                  [
+                    {
+                      "code": "CL-112",
+                      "title": "Send year-end statements",
+                      "assignee": "Sofia Navarro",
+                      "due": "4 Jan"
+                    }
+                  ],
+                  [
+                    {
+                      "code": "CL-110",
+                      "title": "Chase invoices over 60 days",
+                      "assignee": "Sofia Navarro",
+                      "due": "22 Dec",
+                      "value": "84,300 USD"
+                    }
+                  ],
+                  [],
+                  [
+                    {
+                      "code": "CL-108",
+                      "title": "Apply December customer receipts",
+                      "assignee": "Ravi Menon",
+                      "due": "17 Dec"
+                    },
+                    {
+                      "code": "CL-109",
+                      "title": "Update credit holds",
+                      "assignee": "Ravi Menon",
+                      "due": "16 Dec"
+                    }
+                  ]
+                ]
+              },
+              {
+                "title": "General ledger",
+                "meta": "Priya Raman · 5 tasks",
+                "cells": [
+                  [
+                    {
+                      "code": "CL-121",
+                      "title": "Revalue foreign currency balances",
+                      "assignee": "Priya Raman",
+                      "due": "5 Jan"
+                    },
+                    {
+                      "code": "CL-122",
+                      "title": "Book the depreciation run",
+                      "assignee": "Aiden Clarke",
+                      "due": "5 Jan"
+                    }
+                  ],
+                  [
+                    {
+                      "code": "CL-119",
+                      "title": "Reconcile intercompany balances",
+                      "assignee": "Aiden Clarke",
+                      "due": "23 Dec",
+                      "badges": [
+                        {
+                          "text": "Waiting on CL-102",
+                          "tone": "warning"
+                        }
+                      ]
+                    }
+                  ],
+                  [
+                    {
+                      "code": "CL-118",
+                      "title": "Update the prepaid expenses schedule",
+                      "assignee": "Aiden Clarke",
+                      "due": "18 Dec"
+                    }
+                  ],
+                  [
+                    {
+                      "code": "CL-117",
+                      "title": "Reconcile the operating bank account",
+                      "assignee": "Priya Raman",
+                      "due": "15 Dec"
+                    }
+                  ]
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "labels": {
+        "state_empty_title": "No close tasks for this period",
+        "state_empty": "Add the close checklist tasks for December to start tracking them.",
+        "state_empty_action": "Add task",
+        "state_no_results": "No close tasks match this search and the selected filters.",
+        "state_permission_denied": "The close board is limited to the finance team. Ask the chief financial officer for access."
+      }
+    },
+    {
+      "id": "erp-vendor-audit",
+      "template": "op-audit-log",
+      "variant": "table",
+      "content": {
+        "regions": {
+          "appbar": {
+            "brand": "Halvorsen",
+            "workspace": "Finance operations",
+            "search_scope": "Search requisitions, orders and vendors",
+            "alerts": "3",
+            "user": "Priya Raman",
+            "role": "Finance controller"
+          },
+          "nav": {
+            "title": "Finance operations",
+            "items": [
+              {
+                "label": "Approvals",
+                "icon": "inbox",
+                "count": "4"
+              },
+              {
+                "label": "Purchase orders",
+                "icon": "files"
+              },
+              {
+                "label": "Month-end close",
+                "icon": "board"
+              },
+              {
+                "label": "Vendors",
+                "icon": "people"
+              },
+              {
+                "label": "Audit history",
+                "icon": "history",
+                "active": true
+              },
+              {
+                "label": "Roles and access",
+                "icon": "shield"
+              }
+            ],
+            "secondary": [
+              {
+                "label": "Settings",
+                "icon": "settings"
+              }
+            ]
+          },
+          "header": {
+            "breadcrumb": [
+              "Finance operations",
+              "Audit history",
+              "Vendors"
+            ],
+            "title": "Vendor change history",
+            "context": "Vendor master changes in the last 30 days",
+            "actions": [
+              {
+                "label": "Export CSV",
+                "kind": "secondary",
+                "needs_data": true
+              }
+            ],
+            "updated": "Last synced 09:40, 22 minutes ago."
+          },
+          "filters": {
+            "search": {},
+            "filters": [
+              {
+                "label": "All changes",
+                "active": true
+              },
+              {
+                "label": "Bank details"
+              },
+              {
+                "label": "Payment terms"
+              },
+              {
+                "label": "New vendors"
+              }
+            ],
+            "summary": "9 events"
+          },
+          "events": {
+            "title": "Events",
+            "table": {
+              "caption": "Vendor change events",
+              "columns": [
+                {
+                  "id": "event",
+                  "label": "Event",
+                  "role": "id"
+                },
+                {
+                  "id": "time",
+                  "label": "Time",
+                  "role": "date"
+                },
+                {
+                  "id": "actor",
+                  "label": "Changed by",
+                  "role": "person"
+                },
+                {
+                  "id": "change",
+                  "label": "Change"
+                },
+                {
+                  "id": "vendor",
+                  "label": "Vendor"
+                },
+                {
+                  "id": "review",
+                  "label": "Review",
+                  "role": "status"
+                }
+              ],
+              "rows": [
+                [
+                  "AUD-90412",
+                  "18 Dec, 08:47",
+                  "Elena Petrova",
+                  "Bank account changed",
+                  "Arden Industrial Supply",
+                  {
+                    "text": "Second review",
+                    "tone": "warning"
+                  }
+                ],
+                [
+                  "AUD-90398",
+                  "16 Dec, 16:45",
+                  "Elena Petrova",
+                  "Vendor created",
+                  "Calder Packaging",
+                  {
+                    "text": "Approved",
+                    "tone": "success"
+                  }
+                ],
+                [
+                  "AUD-90391",
+                  "15 Dec, 09:12",
+                  "Mei Tanaka",
+                  "Remit-to address changed",
+                  "Arden Industrial Supply",
+                  {
+                    "text": "Approved",
+                    "tone": "success"
+                  }
+                ],
+                [
+                  "AUD-90377",
+                  "11 Dec, 13:30",
+                  "Jonas Weber",
+                  "Tax ID updated",
+                  "Brandt Fasteners",
+                  {
+                    "text": "Approved",
+                    "tone": "success"
+                  }
+                ],
+                [
+                  "AUD-90370",
+                  "9 Dec, 10:08",
+                  "Jonas Weber",
+                  "Payment terms changed",
+                  "Nordvik Hydraulics",
+                  {
+                    "text": "Approved",
+                    "tone": "success"
+                  }
+                ],
+                [
+                  "AUD-90360",
+                  "8 Dec, 08:55",
+                  "Vendor sync",
+                  "Vendor deactivated",
+                  "Oakridge Office Supply",
+                  {
+                    "text": "Automatic",
+                    "tone": "neutral"
+                  }
+                ]
+              ],
+              "drill": {
+                "column": "event",
+                "target": "change"
+              }
+            },
+            "pagination": {
+              "page": 1,
+              "pages": 2,
+              "total": 9
+            }
+          },
+          "change": {
+            "record": {
+              "code": "AUD-90412",
+              "title": "Bank account changed for Arden Industrial Supply",
+              "status": {
+                "text": "Second review",
+                "tone": "warning"
+              },
+              "meta": [
+                "Elena Petrova",
+                "18 Dec 2026, 08:47"
+              ],
+              "fields": [
+                {
+                  "label": "Vendor",
+                  "value": "Arden Industrial Supply"
+                },
+                {
+                  "label": "Vendor ID",
+                  "value": "VEN-0412",
+                  "role": "id"
+                },
+                {
+                  "label": "Source",
+                  "value": "Vendor portal request VR-5518"
+                },
+                {
+                  "label": "Next payment run",
+                  "value": "21 Dec 2026",
+                  "role": "date"
+                }
+              ]
+            },
+            "changes": [
+              {
+                "field": "Bank name",
+                "before": "First Harbor Bank",
+                "after": "Meridian Trust"
+              },
+              {
+                "field": "Account number",
+                "before": "**** 4471",
+                "after": "**** 9302"
+              },
+              {
+                "field": "Routing number",
+                "before": "**** 0215",
+                "after": "**** 7764"
+              }
+            ],
+            "note": "Payments to this vendor stay on hold until a second reviewer confirms the change by calling a known contact."
+          }
+        }
+      },
+      "labels": {
+        "state_empty_title": "No vendor changes recorded",
+        "state_empty": "Changes to vendor records appear here with who made them and when.",
+        "state_permission_denied": "Vendor audit history is limited to finance and audit roles. Ask a security administrator for access."
+      }
+    },
+    {
+      "id": "erp-approver-role",
+      "template": "op-permissions",
+      "variant": "role",
+      "content": {
+        "regions": {
+          "appbar": {
+            "brand": "Halvorsen",
+            "workspace": "Finance operations",
+            "search_scope": "Search requisitions, orders and vendors",
+            "alerts": "3",
+            "user": "Priya Raman",
+            "role": "Finance controller"
+          },
+          "nav": {
+            "title": "Finance operations",
+            "items": [
+              {
+                "label": "Approvals",
+                "icon": "inbox",
+                "count": "4"
+              },
+              {
+                "label": "Purchase orders",
+                "icon": "files"
+              },
+              {
+                "label": "Month-end close",
+                "icon": "board"
+              },
+              {
+                "label": "Vendors",
+                "icon": "people"
+              },
+              {
+                "label": "Audit history",
+                "icon": "history"
+              },
+              {
+                "label": "Roles and access",
+                "icon": "shield",
+                "active": true
+              }
+            ],
+            "secondary": [
+              {
+                "label": "Settings",
+                "icon": "settings"
+              }
+            ]
+          },
+          "header": {
+            "breadcrumb": [
+              "Finance operations",
+              "Roles and access",
+              "Finance approver"
+            ],
+            "title": "Finance approver",
+            "status": {
+              "text": "Active",
+              "tone": "success"
+            },
+            "context": "2 members · Last changed 2 Dec 2026 by Priya Raman",
+            "actions": [
+              {
+                "label": "Duplicate role",
+                "kind": "secondary",
+                "restricted": true,
+                "needs_data": true
+              }
+            ],
+            "updated": "Last synced 09:40, 22 minutes ago."
+          },
+          "role": {
+            "title": "Role details",
+            "form": {
+              "fields": [
+                {
+                  "id": "name",
+                  "label": "Role name",
+                  "type": "text",
+                  "value": "Finance approver",
+                  "required": true
+                },
+                {
+                  "id": "limit",
+                  "label": "Approval limit",
+                  "type": "number",
+                  "value": "10,000",
+                  "unit": "USD",
+                  "required": true,
+                  "hint": "Requisitions above this limit also need the plant director."
+                },
+                {
+                  "id": "description",
+                  "label": "Description",
+                  "type": "textarea",
+                  "value": "Approves purchase requisitions and second-reviews vendor bank detail changes."
+                },
+                {
+                  "id": "purchasing",
+                  "label": "Purchasing",
+                  "type": "checkbox-group",
+                  "options": [
+                    {
+                      "label": "View requisitions",
+                      "checked": true
+                    },
+                    {
+                      "label": "Approve requisitions",
+                      "checked": true,
+                      "hint": "Up to the approval limit"
+                    },
+                    {
+                      "label": "Edit requisitions"
+                    }
+                  ]
+                },
+                {
+                  "id": "vendors",
+                  "label": "Vendors",
+                  "type": "checkbox-group",
+                  "options": [
+                    {
+                      "label": "View vendors",
+                      "checked": true
+                    },
+                    {
+                      "label": "Review bank detail changes",
+                      "checked": true,
+                      "hint": "Second reviewer only"
+                    },
+                    {
+                      "label": "Create vendors"
+                    }
+                  ]
+                },
+                {
+                  "id": "payments",
+                  "label": "Payments",
+                  "type": "checkbox-group",
+                  "options": [
+                    {
+                      "label": "View payment runs",
+                      "checked": true
+                    },
+                    {
+                      "label": "Release payments",
+                      "hint": "Treasury roles only"
+                    }
+                  ]
+                },
+                {
+                  "id": "reason",
+                  "label": "Reason for change",
+                  "type": "textarea",
+                  "required": true,
+                  "submitted": "Adds the bank detail review agreed with internal audit on 1 Dec.",
+                  "hint": "Saved to the audit history with your name.",
+                  "error": "Add a reason. Every access change is audited."
+                }
+              ]
+            },
+            "actions": [
+              {
+                "label": "Save changes",
+                "kind": "primary"
+              }
+            ],
+            "saving": "Saving role…",
+            "policy": "Changes apply the next time each member signs in.",
+            "read_only_note": "View only. Security administrators change roles.",
+            "conflict": {
+              "message": "Jonas Weber changed this role at 09:51 while you were editing.",
+              "fields": [
+                {
+                  "label": "Approval limit",
+                  "yours": "10,000 USD",
+                  "current": "7,500 USD"
+                },
+                {
+                  "label": "Release payments",
+                  "yours": "Not granted",
+                  "current": "Granted"
+                }
+              ],
+              "actions": [
+                {
+                  "label": "Review their changes",
+                  "kind": "primary"
+                },
+                {
+                  "label": "Discard my changes",
+                  "kind": "danger",
+                  "confirm": {
+                    "text": "Your approval limit of 10,000 USD is lost. The role reloads with Jonas Weber's version.",
+                    "action": "Discard my changes",
+                    "cancel": "Keep my changes"
+                  }
+                }
+              ]
+            }
+          },
+          "members": {
+            "title": "Members",
+            "summary": "2 people",
+            "consequence": "Removing a member ends their Finance approver rights at their next sign-in. Each removal asks you to confirm and is saved to the audit history.",
+            "actions": [
+              {
+                "label": "Add members",
+                "kind": "secondary"
+              }
+            ],
+            "table": {
+              "caption": "Role members",
+              "columns": [
+                {
+                  "id": "name",
+                  "label": "Name",
+                  "role": "person"
+                },
+                {
+                  "id": "team",
+                  "label": "Team"
+                },
+                {
+                  "id": "since",
+                  "label": "Member since",
+                  "role": "date"
+                }
+              ],
+              "rows": [
+                [
+                  "Priya Raman",
+                  "Finance",
+                  "Mar 2024"
+                ],
+                [
+                  "Jonas Weber",
+                  "Accounts payable",
+                  "Jun 2025"
+                ]
+              ],
+              "row_actions": [
+                {
+                  "label": "Remove",
+                  "kind": "danger"
+                }
+              ],
+              "selectable": {
+                "selected": [
+                  1
+                ],
+                "bulk_actions": [
+                  {
+                    "label": "Remove from role",
+                    "kind": "danger"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "labels": {
+        "state_permission_denied": "Roles and access are managed by security administrators. Ask a security administrator for access."
+      }
+    },
+    {
+      "id": "erp-requisition-form",
+      "template": "op-record-form",
+      "variant": "sections",
+      "content": {
+        "regions": {
+          "appbar": {
+            "brand": "Halvorsen",
+            "workspace": "Finance operations",
+            "search_scope": "Search requisitions, orders and vendors",
+            "alerts": "3",
+            "user": "Priya Raman",
+            "role": "Finance controller"
+          },
+          "nav": {
+            "title": "Finance operations",
+            "items": [
+              {
+                "label": "Approvals",
+                "icon": "inbox",
+                "count": "4"
+              },
+              {
+                "label": "Purchase orders",
+                "icon": "files",
+                "active": true
+              },
+              {
+                "label": "Month-end close",
+                "icon": "board"
+              },
+              {
+                "label": "Vendors",
+                "icon": "people"
+              },
+              {
+                "label": "Audit history",
+                "icon": "history"
+              },
+              {
+                "label": "Roles and access",
+                "icon": "shield"
+              }
+            ],
+            "secondary": [
+              {
+                "label": "Settings",
+                "icon": "settings"
+              }
+            ]
+          },
+          "header": {
+            "breadcrumb": [
+              "Finance operations",
+              "Purchase orders",
+              "Requisitions",
+              "PR-2308"
+            ],
+            "title": "PR-2308 Forklift battery replacement",
+            "status": {
+              "text": "Draft",
+              "tone": "neutral"
+            },
+            "context": "Warehouse B · Requested by Oskar Brandt · Estimated 7,450.00 USD",
+            "actions": [
+              {
+                "label": "Discard draft",
+                "kind": "danger",
+                "restricted": true,
+                "needs_data": true,
+                "confirm": {
+                  "text": "Deletes draft PR-2308 and its 2 lines. This cannot be undone.",
+                  "action": "Discard PR-2308",
+                  "cancel": "Keep draft"
+                }
+              }
+            ],
+            "updated": "Last synced 09:40, 22 minutes ago."
+          },
+          "form": {
+            "title": "Request details",
+            "subtitle": "Fields marked * are required.",
+            "form": {
+              "fields": [
+                {
+                  "id": "title",
+                  "label": "Title",
+                  "type": "text",
+                  "value": "Forklift battery replacement",
+                  "required": true
+                },
+                {
+                  "id": "cost-center",
+                  "label": "Cost center",
+                  "type": "select",
+                  "value": "CC-420 Warehouse",
+                  "required": true,
+                  "hint": "Warehouse operations, owned by Mei Tanaka.",
+                  "options": [
+                    "CC-410 Inbound",
+                    "CC-420 Warehouse",
+                    "CC-430 Fleet"
+                  ]
+                },
+                {
+                  "id": "supplier",
+                  "label": "Supplier",
+                  "type": "select",
+                  "value": "Voltline Industrial Power",
+                  "required": true,
+                  "options": [
+                    "Voltline Industrial Power",
+                    "Ostmark Batteries",
+                    "Nordvik Hydraulics"
+                  ]
+                },
+                {
+                  "id": "second-quote",
+                  "label": "Second quote",
+                  "type": "text",
+                  "required": true,
+                  "submitted": "Ostmark Batteries, 7,390.00 USD",
+                  "hint": "Quotes over 5,000 USD need two suppliers. Name the second supplier and its amount.",
+                  "error": "Add the second quote. This request is over 5,000 USD."
+                },
+                {
+                  "id": "needed-by",
+                  "label": "Needed by",
+                  "type": "date",
+                  "value": "15 Jan 2027",
+                  "required": true
+                },
+                {
+                  "id": "justification",
+                  "label": "Justification",
+                  "type": "textarea",
+                  "value": "The battery on forklift FL-07 no longer holds a full shift charge.",
+                  "required": true
+                }
+              ]
+            },
+            "actions": [
+              {
+                "label": "Submit for approval",
+                "kind": "primary"
+              },
+              {
+                "label": "Save draft",
+                "kind": "secondary"
+              }
+            ],
+            "saving": "Submitting requisition…",
+            "policy": "Submitting sends the requisition to the cost center owner, then to a finance approver because the total is over 5,000 USD.",
+            "read_only_note": "View only. Oskar Brandt and purchasing staff can change this draft.",
+            "conflict": {
+              "message": "Mei Tanaka changed this draft at 10:05 while you were editing.",
+              "fields": [
+                {
+                  "label": "Needed by",
+                  "yours": "15 Jan 2027",
+                  "current": "8 Jan 2027"
+                }
+              ],
+              "actions": [
+                {
+                  "label": "Review their changes",
+                  "kind": "primary"
+                },
+                {
+                  "label": "Discard my changes",
+                  "kind": "danger",
+                  "confirm": {
+                    "text": "Your Needed by date of 15 Jan 2027 is lost. The draft reloads with Mei Tanaka's version.",
+                    "action": "Discard my changes",
+                    "cancel": "Keep my changes"
+                  }
+                }
+              ]
+            }
+          },
+          "lines": {
+            "title": "Lines",
+            "summary": "Estimated total 7,450.00 USD",
+            "actions": [
+              {
+                "label": "Add line",
+                "kind": "secondary"
+              }
+            ],
+            "table": {
+              "caption": "Requisition lines",
+              "columns": [
+                {
+                  "id": "item",
+                  "label": "Item",
+                  "role": "id"
+                },
+                {
+                  "id": "description",
+                  "label": "Description"
+                },
+                {
+                  "id": "qty",
+                  "label": "Qty",
+                  "role": "number"
+                },
+                {
+                  "id": "price",
+                  "label": "Unit price (USD)",
+                  "role": "number"
+                },
+                {
+                  "id": "amount",
+                  "label": "Amount (USD)",
+                  "role": "number"
+                }
+              ],
+              "rows": [
+                [
+                  "BAT-480",
+                  "Traction battery, 48 V 625 Ah, for forklift FL-07",
+                  "1",
+                  "6,980.00",
+                  "6,980.00"
+                ],
+                [
+                  "CHG-220",
+                  "Charger cable set, 2 m",
+                  "2",
+                  "235.00",
+                  "470.00"
+                ]
+              ],
+              "row_actions": [
+                {
+                  "label": "Edit"
+                }
+              ]
+            }
+          },
+          "route": {
+            "title": "Approval route",
+            "progress": "Step 1 of 4",
+            "stages": [
+              {
+                "name": "Draft",
+                "status": "current",
+                "owner": "Oskar Brandt",
+                "note": "Submit once the second quote is added."
+              },
+              {
+                "name": "Cost center owner",
+                "status": "upcoming",
+                "owner": "Mei Tanaka"
+              },
+              {
+                "name": "Finance approver",
+                "status": "upcoming",
+                "owner": "Priya Raman or Jonas Weber",
+                "note": "Needed above 5,000 USD."
+              },
+              {
+                "name": "Purchase order",
+                "status": "upcoming",
+                "owner": "Elena Petrova"
+              }
+            ],
+            "sla": "Each approver has 2 working days before the request escalates."
+          }
+        }
+      },
+      "labels": {
+        "state_permission_denied": "Requisitions are limited to requesters and purchasing staff. Ask your purchasing lead for access."
+      }
+    }
+  ]
+}

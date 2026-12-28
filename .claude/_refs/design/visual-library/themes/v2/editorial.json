@@ -1,0 +1,134 @@
+{
+  "schema_version": 2,
+  "id": "editorial",
+  "name": "Editorial",
+  "direction": "editorial",
+  "source_refs": [
+    "sdcorejs-agent-in-house"
+  ],
+  "description": "Publication theme: serif headlines over a grotesque body, a strong type scale, square corners and rules instead of shadows, paper neutrals with a berry-claret accent kept clear of the vermilion danger tone.",
+  "expressiveness": {
+    "gradient": false,
+    "multi_accent": false,
+    "centered_hero": false
+  },
+  "color": {
+    "light": {
+      "bg": "#fbf8f3",
+      "surface": "#ffffff",
+      "surface_alt": "#f5f1ea",
+      "text": "#141414",
+      "muted": "#57524b",
+      "border": "#8f897f",
+      "accent": "#8c1d4f",
+      "accent_text": "#ffffff",
+      "soft": "#f7e8ef",
+      "focus": "#8c1d4f",
+      "status": {
+        "neutral": {
+          "fg": "#45413b",
+          "bg": "#f1eee8"
+        },
+        "info": {
+          "fg": "#1d4a7a",
+          "bg": "#eaf1f8"
+        },
+        "success": {
+          "fg": "#245f37",
+          "bg": "#e8f3eb"
+        },
+        "warning": {
+          "fg": "#86500a",
+          "bg": "#faf0dc"
+        },
+        "danger": {
+          "fg": "#b2390f",
+          "bg": "#fbebe6"
+        }
+      }
+    }
+  },
+  "typography": {
+    "family": {
+      "body": "\"Franklin Gothic Book\",\"Arial Nova\",Arial,\"Helvetica Neue\",system-ui,sans-serif",
+      "heading": "Charter,\"Bitstream Charter\",\"Sitka Heading\",Cambria,Georgia,serif",
+      "mono": "Consolas,\"SF Mono\",Menlo,ui-monospace,monospace"
+    },
+    "scale": [
+      12,
+      14,
+      16,
+      20,
+      26,
+      34,
+      44,
+      58,
+      76
+    ],
+    "weight": {
+      "regular": 400,
+      "medium": 500,
+      "semibold": 600,
+      "bold": 700
+    },
+    "line_height": {
+      "tight": 1.15,
+      "normal": 1.55,
+      "relaxed": 1.75
+    },
+    "tracking": {
+      "heading": -0.015,
+      "body": 0
+    }
+  },
+  "spacing": {
+    "unit": 4,
+    "scale": [
+      4,
+      8,
+      12,
+      20,
+      28,
+      40,
+      56,
+      72
+    ]
+  },
+  "density": "comfortable",
+  "radius": {
+    "sm": 0,
+    "md": 0,
+    "lg": 2,
+    "pill": 2
+  },
+  "elevation": {
+    "flat": "none",
+    "raised": "none",
+    "overlay": "0 10px 30px rgba(20,20,20,0.14)",
+    "border_width": 1
+  },
+  "chart": {
+    "categorical": [
+      "#8c1d4f",
+      "#1d4a7a",
+      "#b07812",
+      "#4c7a5c",
+      "#6b4f8a",
+      "#7d7468"
+    ],
+    "sequential": [
+      "#f6e4ec",
+      "#e2a8c1",
+      "#c76a92",
+      "#a3346a",
+      "#6c133c"
+    ],
+    "diverging": [
+      "#8c1d4f",
+      "#d79ab5",
+      "#f1eee8",
+      "#93aed0",
+      "#1d4a7a"
+    ]
+  }
+}

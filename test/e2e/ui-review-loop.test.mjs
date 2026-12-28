@@ -25,6 +25,51 @@ function observation(source, readable, tested = true) {
 const entered = () => ({ ...observation(first, false).current, ui_captures: [] });
 const stop = () => assert.fail('unexpected host call');
 
+test('browser recapture preserves the visibility contract and requires fresh views after repair', async () => {
+  const expected_views = { edit: { rename: { author: 'draft-value', peer: 'saved-value' } } };
+  const contract = { visibility_required: true, expected_views };
+  const matched = { ...contract, observed_views: expected_views };
+  const swapped = { edit: { rename: { author: 'saved-value', peer: 'draft-value' } } };
+  const run = (fields, fix, prior = {}) => runUiReviewLoop({
+    current: { ...entered(), ...contract, ...prior }, repairAllowed: fix,
+    observe: ({ round, source }) => {
+      const o = observation(source, !fix || round > 0);
+      Object.assign(o.current, fix && !round ? matched : fields);
+      return o;
+    },
+    repair: () => ({ source: second }), verify: ({ source }) => focused(source),
+  });
+  for (const fix of [false, true]) {
+    for (const fields of [{}, contract, { ...matched, visibility_required: false },
+      { ...matched, expected_views: swapped, observed_views: swapped }, { ...matched, observed_views: swapped }]) {
+      const result = await run(fields, fix);
+      assert.equal(result.status, 'partial');
+      assert.doesNotMatch(JSON.stringify(result), /draft-value|saved-value/u);
+    }
+    const success = await run(matched, fix);
+    assert.deepEqual([success.status, success.views_match, success.repairs], ['complete', true, Number(fix)]);
+  }
+  const contradiction = await run(matched, false, { observed_views: swapped });
+  assert.deepEqual([contradiction.status, contradiction.views_match], ['partial', false]);
+  for (const views of [undefined, swapped]) {
+    let calls = 0;
+    const retried = await runUiReviewLoop({ current: { ...entered(), ...contract }, observe: () => {
+      const o = observation(first, true);
+      Object.assign(o.current, matched);
+      if (!calls++) {
+        o.retryable = true;
+        o.current.ui_captures = [];
+        o.current.observed_views = views;
+      }
+      return o;
+    } });
+    assert.equal(calls, 2);
+    assert.deepEqual([retried.status, retried.views_match], views ? ['partial', false] : ['complete', true]);
+  }
+  const repaired = await run(matched, true, { observed_views: swapped });
+  assert.deepEqual([repaired.status, repaired.views_match, repaired.repairs], ['complete', true, 1]);
+});
+
 test('first observed layout regression reaches a bounded repair and focused test before the same route reopens', async () => {
   const calls = [];
   const result = await runUiReviewLoop({

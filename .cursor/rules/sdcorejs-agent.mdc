@@ -33,7 +33,7 @@ Use `_refs/shared/system-registry.json` for routing, artifact kinds and evidence
 Separate track, stack profile, capability profile, artifact owner, repository
 role and execution host. Never infer ownership from the working directory.
 
-Resolve overlapping intents in order.
+Dispatch in order.
 
 1. User-named skill.
 2. Approved spec → architecture if required. Approved plan → `sdcorejs-execute-plan`

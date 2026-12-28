@@ -5,9 +5,26 @@ import {
 } from './convention-contract.mjs';
 import { systemRegistry } from './system-registry.mjs';
 import { evaluateRiskAssessment } from './review-risk-contract.mjs';
+import {
+  DESIGN_REVIEW_CAPTURE_SHA256,
+  DESIGN_REVIEW_DIMENSIONS,
+  DESIGN_REVIEW_FINDING_STATUSES,
+  DESIGN_REVIEW_STATES,
+  DESIGN_REVIEW_TEXT_LIMITS,
+  DESIGN_REVIEW_VIEWPORTS,
+  isDesignReviewText,
+  parseDesignReviewTarget,
+} from './design-review.mjs';
 
 const SEVERITIES = new Set(['Critical', 'High', 'Important', 'Medium', 'Minor', 'Low', 'Info']);
 const UIUX_DIMENSIONS = Object.freeze({ functional: 'code', accessibility: 'accessibility', convention: 'consistency', aesthetic: 'code' });
+const V2_EVIDENCE_KEYS = Object.freeze(['ref', 'viewport', 'state', 'capture_sha256']);
+const V2_VIEWPORT_KEYS = Object.freeze(['name', 'width_px']);
+const V2_STATE_KEYS = Object.freeze(['base', 'modifiers']);
+const V2_SUBJECT_KEYS = Object.freeze({ repository: ['kind', 'repository_id'], external: ['kind', 'external_ref'] });
+const V2_REPOSITORY_LOCATOR = /^[^\s#]+#\S+$/;
+const listWithOr = (items) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} or ${items.at(-1)}`);
+const V2_VIEWPORT_TEXT = listWithOr(Object.entries(DESIGN_REVIEW_VIEWPORTS).map(([name, width]) => `${name} ${width}`));
 
 const REVIEW_DIMENSIONS = new Map(
   systemRegistry.review_dimensions.map((dimension) => [dimension.id, dimension]),
@@ -53,6 +70,140 @@ export function resolveConsistencyScope(dimensions = []) {
     scope: 'dimension-affecting-only',
     reason: 'narrow dimension reports consistency only where it affects that dimension',
   };
+}
+
+/**
+ * Finding contract v2 (architecture PC-008): checks the fields a design review
+ * finding adds to a complete v1 UI/UX finding. `evaluateReviewContract` runs
+ * this first for any finding that carries `finding_version`, then the durable
+ * check (an external subject replaces `repository_id` with `external_ref`),
+ * then the unchanged UI/UX and consistency paths. Findings without
+ * `finding_version` keep the v1 path.
+ *
+ * Fields: `finding_version: 2`, `kind: 'uiux'`, `id`, `rubric_dimension`,
+ * `target` (`block:<id>`, `region:<id>`, `selector:<css>` or
+ * `frame:<id>@<x>,<y>,<w>,<h>`), `evidence` `{ref, viewport: {name, width_px},
+ * state: {base, modifiers[]}, capture_sha256?}`, `verification_status`
+ * (`verified`, `unverified` or `not-run`) and `subject`: either
+ * `{kind: 'repository', repository_id}` with a matching top-level
+ * `repository_id` and a `path#anchor` locator, or `{kind: 'external',
+ * external_ref}` with `repairable: false`, no `repository_id` and the locator
+ * `<external_ref>#<target>`.
+ *
+ * Enum fields accept strings only. `id`, `subject.repository_id` and
+ * `subject.external_ref` hold at most DESIGN_REVIEW_TEXT_LIMITS.identifier
+ * characters, `evidence.ref` and `locator` at most `.reference`, all without
+ * control characters. An `accessibility` rubric dimension cannot carry the
+ * `aesthetic` classification. Duplicate ids are checked by
+ * `evaluateReviewContract`, which sees every reported finding.
+ *
+ * @param {unknown} item finding candidate
+ * @returns {{ok: boolean, errors: string[]}}
+ */
+export function validateFindingV2(item) {
+  const mapping = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+  // Enum lookups take strings only: an array such as ['mobile'] would otherwise
+  // pass `Object.hasOwn` and property access through string coercion.
+  const oneOf = (value, allowed) => typeof value === 'string' && allowed.includes(value);
+  const { identifier, reference } = DESIGN_REVIEW_TEXT_LIMITS;
+  if (!mapping(item)) return { ok: false, errors: ['finding must be an object'] };
+  const errors = [];
+  const unknownFields = (value, allowed, where) => {
+    for (const key of Object.keys(value)) {
+      if (!allowed.includes(key)) errors.push(`${where} has unknown field ${key}`);
+    }
+  };
+  if (item.finding_version !== 2) errors.push('finding_version must be 2');
+  if (item.kind !== 'uiux') errors.push('kind must be uiux');
+  if (!isDesignReviewText(item.id, identifier)) {
+    errors.push(`id must be a non-empty single-line string of at most ${identifier} characters`);
+  }
+  if (!oneOf(item.rubric_dimension, DESIGN_REVIEW_DIMENSIONS)) {
+    errors.push(`rubric_dimension must be one of ${DESIGN_REVIEW_DIMENSIONS.join(', ')}`);
+  } else if (item.rubric_dimension === 'accessibility' && mapping(item.uiux) && item.uiux.classification === 'aesthetic') {
+    errors.push('an accessibility rubric_dimension cannot carry the aesthetic classification');
+  }
+  if (parseDesignReviewTarget(item.target) === null) {
+    errors.push('target must use block:<id>, region:<id>, selector:<css> or frame:<id>@<x>,<y>,<w>,<h>');
+  }
+
+  const evidence = item.evidence;
+  if (!mapping(evidence)) {
+    errors.push('evidence must be an object with ref, viewport and state');
+  } else {
+    unknownFields(evidence, V2_EVIDENCE_KEYS, 'evidence');
+    if (!isDesignReviewText(evidence.ref, reference)) {
+      errors.push(`evidence.ref must be a non-empty single-line string of at most ${reference} characters`);
+    }
+    const viewport = evidence.viewport;
+    if (mapping(viewport)) unknownFields(viewport, V2_VIEWPORT_KEYS, 'evidence.viewport');
+    if (!mapping(viewport) || !oneOf(viewport.name, Object.keys(DESIGN_REVIEW_VIEWPORTS)) ||
+      DESIGN_REVIEW_VIEWPORTS[viewport.name] !== viewport.width_px) {
+      errors.push(`evidence.viewport must be {name, width_px}: ${V2_VIEWPORT_TEXT}`);
+    }
+    const state = evidence.state;
+    if (!mapping(state)) {
+      errors.push('evidence.state must be {base, modifiers}');
+    } else {
+      unknownFields(state, V2_STATE_KEYS, 'evidence.state');
+      if (!oneOf(state.base, DESIGN_REVIEW_STATES.base)) {
+        errors.push(`evidence.state.base must be one of ${DESIGN_REVIEW_STATES.base.join(', ')}`);
+      }
+      const modifiers = state.modifiers;
+      if (!Array.isArray(modifiers) || !modifiers.every((modifier) => oneOf(modifier, DESIGN_REVIEW_STATES.modifiers)) ||
+        new Set(modifiers).size !== modifiers.length) {
+        errors.push(`evidence.state.modifiers must list unique modifier states (${DESIGN_REVIEW_STATES.modifiers.join(', ')})`);
+      } else if (modifiers.length > 0 && state.base !== 'data') {
+        errors.push('evidence.state modifiers apply only to the data base state');
+      }
+    }
+    if (evidence.capture_sha256 !== undefined &&
+      (typeof evidence.capture_sha256 !== 'string' || !DESIGN_REVIEW_CAPTURE_SHA256.test(evidence.capture_sha256))) {
+      errors.push('evidence.capture_sha256 must be 64 lowercase hex characters');
+    }
+  }
+
+  if (!oneOf(item.verification_status, DESIGN_REVIEW_FINDING_STATUSES)) {
+    errors.push(`verification_status must be one of ${DESIGN_REVIEW_FINDING_STATUSES.join(', ')}`);
+  }
+
+  const subject = item.subject;
+  if (!mapping(subject) || !oneOf(subject.kind, Object.keys(V2_SUBJECT_KEYS))) {
+    errors.push("subject must be a repository subject {kind: 'repository', repository_id} " +
+      "or an external subject {kind: 'external', external_ref}");
+  } else {
+    unknownFields(subject, V2_SUBJECT_KEYS[subject.kind], 'subject');
+    if (typeof item.locator === 'string' && !isDesignReviewText(item.locator, reference)) {
+      errors.push(`locator must be a single-line string of at most ${reference} characters without control characters`);
+    }
+    if (subject.kind === 'repository') {
+      if (!isDesignReviewText(subject.repository_id, identifier)) {
+        errors.push(`subject.repository_id must be a non-empty single-line string of at most ${identifier} characters`);
+      } else if (item.repository_id !== subject.repository_id) {
+        errors.push('repository_id must equal subject.repository_id');
+      }
+      if (typeof item.locator !== 'string' || !V2_REPOSITORY_LOCATOR.test(item.locator)) {
+        errors.push('locator must be path#anchor for a repository subject');
+      }
+      if (item.repairable !== undefined && typeof item.repairable !== 'boolean') {
+        errors.push('repairable must be a boolean when present');
+      }
+    } else {
+      const ref = subject.external_ref;
+      const refValid = isDesignReviewText(ref, identifier) && !/[\s#]/.test(ref);
+      if (!refValid) {
+        errors.push(`subject.external_ref must be a non-empty string of at most ${identifier} characters without whitespace or #`);
+      }
+      if (item.repairable !== false) errors.push('external subject is not repairable: repairable must be false');
+      if (item.repository_id !== undefined && item.repository_id !== null) {
+        errors.push('external subject must not carry repository_id');
+      }
+      if (refValid && item.locator !== `${ref}#${item.target}`) {
+        errors.push('locator must be <external_ref>#<target> for an external subject');
+      }
+    }
+  }
+  return { ok: errors.length === 0, errors };
 }
 
 function finding(id, severity, kind, observation, requiredFix) {
@@ -103,12 +254,33 @@ export function evaluateReviewContract(context) {
   if (capabilities !== undefined && !validUiCapabilities(capabilities)) blockers.push('invalid UI capability scope');
   const findings = [];
   let sequence = 1;
+  // A v2 finding id must be unique among every reported finding; v1 findings
+  // keep their unchanged rules. Counting first keeps the check order-free.
+  const idCounts = new Map();
   for (const item of context?.reported_findings ?? []) {
+    if (typeof item?.id === 'string') idCounts.set(item.id, (idCounts.get(item.id) ?? 0) + 1);
+  }
+  for (const item of context?.reported_findings ?? []) {
+    // Finding contract v2 (PC-008): v2 fields first, then the durable check with
+    // an external-subject exception, then the unchanged UI/UX and consistency
+    // paths. A finding without `finding_version` keeps the v1 path.
+    const versioned = item.finding_version !== undefined;
+    if (versioned) {
+      const v2 = validateFindingV2(item);
+      if (idCounts.get(item.id) > 1) {
+        v2.errors.push(`id ${item.id} is used by more than one reported finding`);
+      }
+      if (v2.errors.length > 0) {
+        blockers.push(`finding ${item.id ?? sequence} does not satisfy finding contract v2: ${v2.errors.join('; ')}`);
+        continue;
+      }
+    }
+    const owner = versioned && item.subject.kind === 'external' ? item.subject.external_ref : item.repository_id;
     if (
       !SEVERITIES.has(item.severity) ||
       !item.evidence ||
       !item.locator ||
-      !item.repository_id ||
+      !owner ||
       !item.impact ||
       !item.required_fix
     ) {

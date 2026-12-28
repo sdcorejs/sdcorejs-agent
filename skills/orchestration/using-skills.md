@@ -11,24 +11,22 @@ transition. Reuse scoped session authority; preserve unresolved risk decisions.
 
 ## Agentic Development Life Cycle (ADLC)
 
-Before any authorized fix or implementation, including fast fixes, resolve
-`_refs/adlc/workflow.mjs` from this skill. Set `workflow` to that absolute path.
-In the target root run `node "$workflow" start "feature words"` with the actual
-topic before edits or tests.
-Recheck relevant advice against source per `_refs/adlc/lifecycle.md`.
+For every authorized fix or implementation, including fast fixes, set
+`workflow` to this pack's absolute `_refs/adlc/workflow.mjs` path.
+1. Before edits or tests run `node "$workflow" start "feature words"` in the target root.
+2. For private drafts, permissions or other selective visibility, **also run**
+   `node --input-type=module - | node "$workflow" check-views` before finishing. Write inline
+   probes per `_refs/adlc/lifecycle.md`. Require `views_match:true` even if tests pass.
 
-For a direct user correction to a shared prerequisite, set `check` to
-a stable tracked test or config path from the task. Include
-`--file="$check"` on start or repeat it with this option. Verify the rule
-and its reason. For a durable team fact, fill only the nulls in
-`correction_template`. Set `source` to `user` only for a direct correction of
-an earlier approach. A fix request or green test alone never qualifies.
-**Copy its recheck unchanged. Never invent a hash.**
-Before final checks, pipe the JSON to `_refs/shared/memory-session.mjs` via
-Node with `--markdown` per `_refs/shared/explore-memory-actions.md`.
-Keep line one private and show the full localized notice after every save.
-For edit, drop or add replies use the same helper and retained receipts.
-Never edit note files directly. Exclude tickets and patch summaries.
+Skip notes outside file limits. Set `memory_write_allowed` true only in scope.
+For a direct user correction to a team prerequisite, verify the rule and reason.
+A request or passing test alone never qualifies. Rerun start with `--file="$check"`
+for a stable tracked check. Fill only nulls in `correction_template` for durable
+facts. Reserve `source: user` for direct corrections. Keep the exact recheck. Never invent a hash.
+Before final checks, pipe JSON to `_refs/shared/memory-session.mjs` via Node
+with `--markdown` per `_refs/shared/explore-memory-actions.md`. Hide line one. Show every full
+localized save notice. Reuse the helper and receipts for replies.
+Exclude tickets and patch summaries. Never edit notes directly.
 
 ## Examples
 
@@ -73,9 +71,8 @@ Choose one path:
 
 - Pure Q&A without write authority: answer directly.
 - UI only: `_refs/design/uiux/index.md`. Apply `_refs/shared/ui-reuse.md` even on fast fixes. Apply `_refs/shared/ui-self-review.md` at the first runnable material change.
-- Small explicit low-risk fix: bound behavior, acceptance criteria, ownership
-  and verification first. Use targeted reads, minimal edits, focused checks
-  and concise review.
+- Small explicit low-risk fix: bound behavior, acceptance, owner and checks.
+  Use targeted reads, minimal edits, focused tests and concise review.
 - Ambiguous, architectural, cross-cutting, security-sensitive, destructive,
   concurrency-sensitive, or public-contract change: full workflow.
 

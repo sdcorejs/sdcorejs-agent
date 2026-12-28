@@ -327,6 +327,16 @@ export function convergenceFixture() {
       portal_revision: REVISION_A,
       module_revision_map: { orders: REVISION_B },
     }],
+    behavior_check: {
+      ready: true,
+      evidence_result: 'PASS',
+      behavior_coverage: true,
+      revision: REVISION_A,
+      associated_HEAD_or_diff: REVISION_A,
+      case_ids: ['case-create-order'],
+      input_hash: CONFIG_FINGERPRINT,
+      blockers: [],
+    },
     architecture: {
       required: true,
       snapshot_status: 'verified',

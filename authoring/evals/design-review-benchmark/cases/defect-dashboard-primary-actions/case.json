@@ -1,0 +1,23 @@
+{
+  "id": "defect-dashboard-primary-actions",
+  "class": "defect",
+  "profile": "dashboard",
+  "input": {
+    "kind": "html",
+    "path": "page.html"
+  },
+  "viewports": [
+    "desktop"
+  ],
+  "states": [
+    "data"
+  ],
+  "labels": [
+    {
+      "rubric_dimension": "hierarchy",
+      "rule_id": "UX-CRAFT-07",
+      "target": "selector:main > header:nth-of-type(1)",
+      "detectable": "deterministic"
+    }
+  ]
+}

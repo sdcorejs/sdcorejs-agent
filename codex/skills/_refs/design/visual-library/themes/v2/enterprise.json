@@ -1,0 +1,168 @@
+{
+  "schema_version": 2,
+  "id": "enterprise",
+  "name": "Enterprise",
+  "direction": "enterprise",
+  "source_refs": [
+    "sdcorejs-agent-in-house"
+  ],
+  "description": "Calm blue operations theme for portals and back-office work: comfortable density, medium radius, flat surfaces with a light raised card shadow. Default for the ops profile.",
+  "expressiveness": {
+    "gradient": false,
+    "multi_accent": false,
+    "centered_hero": false
+  },
+  "color": {
+    "light": {
+      "bg": "#f3f5f8",
+      "surface": "#ffffff",
+      "surface_alt": "#eef2f6",
+      "text": "#15202e",
+      "muted": "#4a5869",
+      "border": "#8794a5",
+      "accent": "#1f5fbf",
+      "accent_text": "#ffffff",
+      "soft": "#e7eefa",
+      "focus": "#1f5fbf",
+      "status": {
+        "neutral": {
+          "fg": "#3b4859",
+          "bg": "#eef1f5"
+        },
+        "info": {
+          "fg": "#1a4f9c",
+          "bg": "#e8f0fc"
+        },
+        "success": {
+          "fg": "#11683e",
+          "bg": "#e6f4ec"
+        },
+        "warning": {
+          "fg": "#8f4a00",
+          "bg": "#fdf1df"
+        },
+        "danger": {
+          "fg": "#b1261c",
+          "bg": "#fdecea"
+        }
+      }
+    },
+    "dark": {
+      "bg": "#0e1621",
+      "surface": "#152030",
+      "surface_alt": "#1b283b",
+      "text": "#e4e9f0",
+      "muted": "#a2afc0",
+      "border": "#62718a",
+      "accent": "#7eaaf2",
+      "accent_text": "#0b1422",
+      "soft": "#1b2b45",
+      "focus": "#8fb5f4",
+      "status": {
+        "neutral": {
+          "fg": "#cfd6e0",
+          "bg": "#222f40"
+        },
+        "info": {
+          "fg": "#9cc2ff",
+          "bg": "#12294d"
+        },
+        "success": {
+          "fg": "#7fd8a4",
+          "bg": "#0f3322"
+        },
+        "warning": {
+          "fg": "#f3c26b",
+          "bg": "#3d2808"
+        },
+        "danger": {
+          "fg": "#ff9e94",
+          "bg": "#4a1a16"
+        }
+      }
+    }
+  },
+  "typography": {
+    "family": {
+      "body": "\"Segoe UI\",system-ui,-apple-system,Roboto,\"Helvetica Neue\",Arial,sans-serif",
+      "heading": "\"Segoe UI\",system-ui,-apple-system,Roboto,\"Helvetica Neue\",Arial,sans-serif",
+      "mono": "ui-monospace,\"SF Mono\",\"Cascadia Mono\",Consolas,\"Liberation Mono\",monospace"
+    },
+    "scale": [
+      12,
+      13,
+      14,
+      16,
+      20,
+      24,
+      32,
+      40
+    ],
+    "weight": {
+      "regular": 400,
+      "medium": 500,
+      "semibold": 600,
+      "bold": 700
+    },
+    "line_height": {
+      "tight": 1.25,
+      "normal": 1.5,
+      "relaxed": 1.7
+    },
+    "tracking": {
+      "heading": -0.01,
+      "body": 0
+    }
+  },
+  "spacing": {
+    "unit": 4,
+    "scale": [
+      4,
+      8,
+      12,
+      16,
+      24,
+      32,
+      40,
+      48
+    ]
+  },
+  "density": "comfortable",
+  "radius": {
+    "sm": 4,
+    "md": 6,
+    "lg": 8,
+    "pill": 999
+  },
+  "elevation": {
+    "flat": "none",
+    "raised": "0 1px 2px rgba(16,24,40,0.06), 0 1px 3px rgba(16,24,40,0.08)",
+    "overlay": "0 12px 32px rgba(16,24,40,0.16)",
+    "border_width": 1
+  },
+  "chart": {
+    "categorical": [
+      "#2f6fd0",
+      "#d0731f",
+      "#13906b",
+      "#7b5bd6",
+      "#c7487a",
+      "#6b7a1f",
+      "#597087"
+    ],
+    "sequential": [
+      "#dce7f8",
+      "#aac6ef",
+      "#75a1e2",
+      "#3f78cf",
+      "#1d4f9e"
+    ],
+    "diverging": [
+      "#b1452c",
+      "#e5a38f",
+      "#eceef1",
+      "#93b4e8",
+      "#2a5fb8"
+    ]
+  }
+}

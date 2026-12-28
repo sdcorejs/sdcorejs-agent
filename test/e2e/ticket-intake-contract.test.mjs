@@ -14,7 +14,7 @@ import {
 } from '../../_refs/product/ticket-intake.mjs';
 import * as ticketContracts from '../../_refs/product/ticket-intake.mjs';
 
-import { hash, identity, now, png, imageAttachment, intake, validation, twoCriteriaValidation, setFullE2E, e2ePolicy, delivery, authority, ticketScope } from './fixtures/ticket-intake-inputs.mjs';
+import { credentialedFixtureUrl, hash, identity, now, png, imageAttachment, intake, validation, twoCriteriaValidation, setFullE2E, e2ePolicy, delivery, authority, ticketScope } from './fixtures/ticket-intake-inputs.mjs';
 import { bindUiCapture, editorSelfReview } from './fixtures/ui-self-review-inputs.mjs';
 import { stableJson } from '../../_refs/product/task-breakdown/safety.mjs';
 
@@ -435,7 +435,7 @@ test('ticket identity separates provider, instance, project/repository and exact
 });
 
 test('snapshot bundles redact original text and text assets but preserve reviewed image bytes', () => {
-  const secret = 'ghp_abcdefghijklmnopqrstuvwxyz1234567890';
+  const secret = 'ghp_' + 'X'.repeat(36);
   const input = intake({ description: `Use token=${secret} for example.`, attachments: [
     imageAttachment(), { id: 'notes', filename: 'notes.txt', media_type: 'text/plain', role: 'reference', bytes: Buffer.from(`password=supersecret123\nDetails`) },
   ] });
@@ -501,7 +501,7 @@ test('image references cannot become real UI evidence without capture provenance
 
 test('unsafe paths, URLs, asset formats, dangling provenance and malformed values fail closed', () => {
   for (const value of [null, [], '42']) assert.throws(() => ticketIdentity(value), TypeError);
-  for (const url of ['file:///etc/passwd', 'https://user:password@github.com', 'https://localhost/x', 'https://127.0.0.1/x', 'https://github.com/%2e%2e/private']) {
+  for (const url of ['file:///etc/passwd', credentialedFixtureUrl('https://github.com'), 'https://localhost/x', 'https://127.0.0.1/x', 'https://github.com/%2e%2e/private']) {
     assert.throws(() => createTicketSnapshot(intake({ url })), /URL/u);
   }
   for (const filename of ['../secret.png', '/tmp/secret.png', 'a\\b.png', '%2e%2e.png']) assert.throws(() => createTicketSnapshot(intake({ attachments: [imageAttachment({ filename })] })), /filename/u);
@@ -1327,7 +1327,7 @@ test('installed Product readers open old and scoped plan and receipt bytes from 
 
 test('QC can hand off a genuinely failed or untested mapped case and must reject stale or contradictory evidence', () => {
   for (const outcome of ['failed', 'missing']) {
-    const evidence = twoCriteriaValidation();
+    const evidence = twoCriteriaValidation({ separateCommands: true });
     if (outcome === 'failed') {
       evidence.test_evidence.status.result = 'fail';
       evidence.test_evidence.cases[1].result = 'fail';

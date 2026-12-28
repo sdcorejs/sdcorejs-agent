@@ -19,13 +19,17 @@ const selectionCases = [
   ['sidebar', 'enterprise-portal', 'improve', ['navigation'], ['navigation']],
   ['mobile-table', 'mobile-web', 'design-new', ['table', 'mobile'], ['tables', 'mobile']],
   ['portal-crud', 'enterprise-portal', 'implement', ['table', 'form', 'state'], ['tables', 'forms', 'states']],
-  ['landing', 'landing-page', 'design-new', [], ['public-web', 'visual', 'accessibility']],
+  ['landing', 'landing-page', 'design-new', [], ['public-web', 'visual', 'craft', 'accessibility']],
   ['review', 'dashboard', 'review', ['chart', 'accessibility'], ['charts', 'accessibility']],
+  ['dashboard build', 'dashboard', 'design-new', ['dashboard', 'kpi'], ['charts', 'dashboards']],
   ['focus-fix', 'enterprise-portal', 'fix', ['focus'], ['accessibility']],
   ['spacing-fix', 'enterprise-portal', 'fix', ['spacing'], ['visual']],
   ['new search control', 'enterprise-portal', 'implement', ['form', 'custom-control'], ['forms', 'states']],
   ['new website control', 'public-website', 'implement', ['custom-control'], ['states']],
   ['ordinary existing form', 'enterprise-portal', 'implement', ['form'], ['forms']],
+  ['craft review', 'dashboard', 'review', ['craft'], ['craft']],
+  ['portal polish', 'enterprise-portal', 'improve', ['polish'], ['craft']],
+  ['native craft review', 'mobile-native', 'review', ['craft'], ['craft']],
 ];
 
 for (const [id, surface, task, topics, expected] of selectionCases) {
@@ -80,6 +84,128 @@ test('the catalog has resolvable rule locations and no hidden eager file loading
   }
   const code = await readFile(new URL('_refs/design/uiux/select-references.mjs', root), 'utf8');
   assert.doesNotMatch(code, /fetch\(|https:|child_process|process\.env|writeFile|mkdir/);
+});
+
+const craftRuleIds = Array.from({ length: 10 }, (_, index) => `UX-CRAFT-${String(index + 1).padStart(2, '0')}`);
+const readSource = async (relative) => (await readFile(new URL(relative, root), 'utf8')).replace(/\r\n?/g, '\n');
+const flatten = (text) => text.replace(/\s+/g, ' ');
+const craftRuleText = {
+  'UX-CRAFT-01': 'One accent. Color marks action or state, never decoration.',
+  'UX-CRAFT-02': 'Rank by weight and ink tone before size; at most two sizes inside one component.',
+  'UX-CRAFT-03': 'Align to shared edges. Numbers right-aligned with tabular figures; IDs in mono.',
+  'UX-CRAFT-04': 'Spacing only from the scale; the gap grows with each grouping level.',
+  'UX-CRAFT-05': 'Status is tone + label + dot, never color alone and never muted plain text.',
+  'UX-CRAFT-06': 'Content is real and contextual: unit, period, delta, owner. No lorem, no filler subtitles.',
+  'UX-CRAFT-07': 'One primary action per region; secondary is outline or ghost; destructive sits apart.',
+  'UX-CRAFT-08': 'Flat by default; never a card inside a card.',
+  'UX-CRAFT-09': 'One stroke icon family at one size and weight; icon-only buttons carry a name.',
+  'UX-CRAFT-10': 'Every collection draws empty, no-results and error with a next action.',
+};
+
+test('craft selection stays narrow: new-screen defaults and explicit craft topics only', async () => {
+  const catalog = JSON.parse(await readSource('_refs/design/uiux/catalog.json'));
+  const entry = catalog.references.find(({ id }) => id === 'craft');
+  assert.equal(entry.path, '_refs/design/uiux/craft.md');
+  assert.deepEqual(entry.rule_ids, craftRuleIds);
+  assert.deepEqual(entry.surfaces, ['*']);
+  for (const surface of Object.keys(catalog.surfaces)) {
+    const design = selectUiuxReferences({ surface, task: 'design-new', topics: [] });
+    assert.ok(design.references.some(({ id }) => id === 'craft'), `${surface} design-new defaults load craft`);
+    const review = selectUiuxReferences({ surface, task: 'review', topics: ['craft'] });
+    assert.equal(review.status, 'matched', surface);
+    assert.deepEqual(review.references.map(({ id }) => id), ['craft']);
+    assert.deepEqual(review.references[0].rule_ids, craftRuleIds);
+  }
+  for (const topics of [['spacing'], ['focus'], ['table']]) {
+    const fix = selectUiuxReferences({ surface: 'enterprise-portal', task: 'fix', topics });
+    assert.ok(!fix.references.some(({ id }) => id === 'craft'), topics.join());
+  }
+});
+
+test('craft rules use the shared rule format and measure against the project scale first', async () => {
+  const craft = await readSource('_refs/design/uiux/craft.md');
+  const headings = craft.split('\n').filter((line) => line.startsWith('### '));
+  assert.deepEqual(headings.map((line) => line.split(' ')[1]), craftRuleIds);
+  for (const id of craftRuleIds) {
+    const rule = craft.split(`### ${id} `)[1].split('\n## ')[0].split('\n### ')[0];
+    for (const field of ['Rule', 'Applies', 'Excludes', 'Do', 'Avoid', 'Verify']) {
+      assert.match(rule, new RegExp(`^- ${field}: \\S`, 'm'), `${id} ${field}`);
+    }
+    assert.equal(rule.split('\n').find((line) => line.startsWith('- Rule: ')).slice('- Rule: '.length), craftRuleText[id], `${id} accepted rule text`);
+  }
+  const flat = flatten(craft);
+  for (const term of ['Screen', 'Region', 'Task region', 'Component', 'Work surface']) {
+    assert.match(craft, new RegExp(`^- ${term}: \\S`, 'm'), `term ${term}`);
+  }
+  assert.match(flat, /landing-page marketing sections are not work surfaces/i);
+  assert.match(flat, /measure consistency with the project's own accepted tokens and scale/i);
+  assert.match(flat, /fallback scale applies only when the project has no tokens/i);
+  assert.match(flat, /every number and variant in it yields to accepted tokens or conventions/i);
+  assert.match(flat, /not a universal pixel rule/i);
+  assert.match(flat, /stylistic preferences, such as a specific radius, a specific hue[^.]*stay advisory/i);
+  assert.match(flat, /not a palette-size quota/i);
+  for (const [file, statements] of [
+    ['_refs/design/uiux/visual.md', ['a preferred font, radius, density or animation is not a WCAG rule', 'Avoid: arbitrary pixel rules']],
+    ['_refs/design/frontend-design.md', ['do not enforce a universal radius limit', 'no color-count quota applies']],
+    ['_refs/shared/ui-self-review.md', ['A purely stylistic color or radius preference stays advisory.']],
+  ]) {
+    const text = flatten(await readSource(file));
+    for (const statement of statements) assert.ok(text.includes(statement), `${file} keeps: ${statement}`);
+  }
+  for (const [file, link] of [['_refs/design/uiux/visual.md', 'craft.md'], ['_refs/design/frontend-design.md', 'uiux/craft.md'],
+    ['_refs/design/uiux/index.md', 'craft.md']]) {
+    assert.ok((await readSource(file)).includes(`](${link})`), `${file} links to craft rules`);
+  }
+});
+
+test('craft constants are embedded once and agree with the fallback scale and trope list', async () => {
+  const craft = await readSource('_refs/design/uiux/craft.md');
+  assert.equal(craft.match(/^```json craft-constants$/gm)?.length, 1);
+  const constants = JSON.parse(craft.match(/^```json craft-constants\n([\s\S]*?)\n```$/m)[1]);
+  assert.deepEqual(Object.keys(constants), ['CRAFT_SCALE_FALLBACK', 'CRAFT_TROPES']);
+  const { CRAFT_SCALE_FALLBACK: scale, CRAFT_TROPES: tropes } = constants;
+  const flat = flatten(craft);
+  for (const values of [scale.font_sizes_px, scale.display_sizes_px, scale.radii_px]) {
+    assert.ok(flat.includes(`${values.join(', ')}px`), values.join());
+  }
+  for (const phrase of [
+    `Root size ${scale.root_px}px`,
+    `at most ${scale.max_font_sizes} sizes and ${scale.max_font_weights} weights per task region`,
+    `at most ${scale.max_display_sizes_per_screen} display size per screen, not counted toward the ${scale.max_font_sizes} sizes`,
+    `Content text at least ${scale.min_content_font_px}px; data cells at least ${scale.min_data_font_px}px`,
+    `${scale.spacing_step_px}px step for at least ${Math.round(scale.min_spacing_on_step_ratio * 100)}%`,
+    `At most ${scale.max_accent_hues} accent hue per screen`,
+    `Five status tones: ${scale.status_tones.join(', ')}`,
+  ]) assert.ok(flat.includes(phrase), phrase);
+  const rejectSection = flatten(craft.split('\n## Reject on sight\n')[1].split('\n## ')[0]);
+  assert.equal(tropes.length, 8);
+  for (const { id, statement } of tropes) {
+    const prefix = `\`${id}\`: ${statement} (`;
+    const start = rejectSection.indexOf(prefix);
+    assert.ok(start >= 0, `${id} lists its statement and broken rules`);
+    const cited = rejectSection.slice(start + prefix.length).split(')')[0].split(', ');
+    for (const ruleId of cited) assert.ok(craftRuleIds.includes(ruleId), `${id}: ${ruleId}`);
+  }
+});
+
+test('craft source is ASCII and its links resolve to bundled files and headings', async () => {
+  const relative = '_refs/design/uiux/craft.md';
+  const craft = await readSource(relative);
+  assert.match(craft, /^[\x00-\x7F]*$/, 'craft.md is ASCII');
+  const slug = (heading) => heading.trim().toLowerCase().replace(/[^a-z0-9 _-]/g, '').replaceAll(' ', '-');
+  const from = new URL(relative, root);
+  // The standalone Simplify bundle copies craft.md through visual.md and follows its links;
+  // linking only already-bundled files keeps that bundle from growing.
+  const bundled = new Set(['visual.md', 'states.md', 'forms.md', '../../shared/review-accessibility.md']);
+  const links = [...craft.matchAll(/\]\((?![a-z]+:)([^)#\s]+)(?:#([^)\s]*))?\)/gi)];
+  assert.ok(links.length > 0);
+  for (const [, link, fragment] of links) {
+    assert.ok(bundled.has(link), `link target ${link} is already bundled`);
+    const target = (await readFile(new URL(link, from), 'utf8')).replace(/\r\n?/g, '\n');
+    if (fragment === undefined) continue;
+    const slugs = target.split('\n').filter((line) => /^#{1,6} /.test(line)).map((line) => slug(line.replace(/^#+ /, '')));
+    assert.ok(slugs.includes(fragment), `${link}#${fragment} resolves to a heading`);
+  }
 });
 
 test('the installed control topics resolve to one rule, without broadening keyboard-only work', async () => {

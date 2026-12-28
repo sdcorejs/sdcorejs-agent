@@ -1095,3 +1095,23 @@ test('event summary: one typed comment is reported once even though it rides eve
     'orders-columns',
   ]);
 });
+
+test('rejecting an undrawable design preserves the published comparison', async () => {
+  const { recommendDesignOptions, toComparisonScreen } = await import('../../_refs/design/visual-library/advisor.mjs');
+  const comparison = toComparisonScreen(recommendDesignOptions({ profile: 'ops', jobs: ['approve-requests'], domain: 'erp' }));
+  await withSession(async (context) => {
+    context.session.publishScreen(comparison);
+    const snapshot = async () => {
+      const response = await fetch(context.url('/'));
+      assert.equal(response.status, 200);
+      return response.text();
+    };
+    const before = await snapshot();
+    const edited = structuredClone(comparison);
+    const { design } = edited.options[0].preview;
+    delete design.content.regions.decision.actions;
+    design.state.modifiers = ['saving'];
+    assert.throws(() => context.session.publishScreen(edited), /modifier saving/i);
+    assert.equal(await snapshot(), before);
+  });
+});

@@ -12,6 +12,7 @@
  * screen fragment cannot introduce script, navigation, or a network call.
  */
 
+import { validateDesignForPreview } from '../../design/visual-library/render-template.mjs';
 import { validatePatternPreview } from '../../design/visual-library/library.mjs';
 
 const isObject = (value) =>
@@ -20,7 +21,7 @@ const isText = (value) => typeof value === 'string' && value.length > 0;
 const onlyKeys = (value, keys) => Object.keys(value).every((key) => keys.has(key));
 
 export const SCREEN_TYPES = Object.freeze(['single_select', 'multi_select', 'comparison', 'wireframe']);
-export const PREVIEW_KINDS = Object.freeze(['wireframe', 'svg', 'image', 'flow', 'table', 'pattern']);
+export const PREVIEW_KINDS = Object.freeze(['wireframe', 'svg', 'image', 'flow', 'table', 'pattern', 'design']);
 export const WIREFRAME_AREAS = Object.freeze(['header', 'nav', 'sidebar', 'main', 'aside', 'footer']);
 
 export const ID = /^[A-Za-z0-9][A-Za-z0-9_-]*$/u;
@@ -46,6 +47,9 @@ export const OPTION_KEYS = new Set([
   'tradeoff',
   'preview_asset',
   'preview',
+  'pros',
+  'cons',
+  'distinctness',
 ]);
 
 export const MIN_OPTIONS = 2;
@@ -113,6 +117,12 @@ function validatePreview(preview, label, errors) {
   }
   if (preview.kind === 'pattern') {
     errors.push(...validatePatternPreview(preview).map(message => `${label}: ${message}`));
+    return;
+  }
+  if (preview.kind === 'design') {
+    if (!onlyKeys(preview, new Set(['kind', 'design', 'caption']))) errors.push(`${label} has unknown properties`);
+    if (preview.caption !== undefined && !isText(preview.caption)) errors.push(`${label}.caption must be non-empty text`);
+    errors.push(...validateDesignForPreview(preview.design).map(message => `${label}: ${message}`));
     return;
   }
   const allowed = {
@@ -256,7 +266,16 @@ export function validateVisualScreen(screen) {
     if (!ID.test(option.id ?? '')) errors.push(`${label}.id is invalid`);
     if (ids.has(option.id)) errors.push(`${label}.id is duplicated`);
     ids.add(option.id);
-    if (option.preview?.kind === 'pattern' && screen.schema_version !== 2) errors.push(`${label}: pattern requires screen v2`);
+    if (['pattern', 'design'].includes(option.preview?.kind) && screen.schema_version !== 2) errors.push(`${label}: ${option.preview.kind} requires screen v2`);
+    for (const key of ['pros', 'cons']) {
+      if (option[key] !== undefined && (!Array.isArray(option[key]) || option[key].length < 1 || option[key].length > 6 || !option[key].every(isText))) {
+        errors.push(`${label}.${key} must list 1 to 6 short texts`);
+      }
+    }
+    if (option.distinctness !== undefined && !isText(option.distinctness)) errors.push(`${label}.distinctness must be text`);
+    if ((option.pros !== undefined || option.cons !== undefined || option.distinctness !== undefined) && screen.schema_version !== 2) {
+      errors.push(`${label}: pros, cons and distinctness require screen v2`);
+    }
     if (option.preview !== undefined) validatePreview(option.preview, `${label}.preview`, errors);
   });
   if (!ids.has(screen.recommendation)) errors.push('screen.recommendation must reference an option id');

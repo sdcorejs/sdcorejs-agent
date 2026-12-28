@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Pattern preview",
-  "description": "Executable validation additionally resolves catalog IDs and variants, checks row widths, total size and current library revision.",
+  "description": "Executable validation additionally resolves catalog IDs and variants, checks row widths, annotation lengths, total size and current library revision.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -79,6 +79,26 @@
             "serif",
             "mono"
           ]
+        },
+        "success": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$",
+          "description": "Optional status role color; replaces the text and dot color of that status tone. Keep at least 4.5:1 against the tone background."
+        },
+        "warning": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$",
+          "description": "Optional status role color; replaces the text and dot color of that status tone. Keep at least 4.5:1 against the tone background."
+        },
+        "danger": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$",
+          "description": "Optional status role color; replaces the text and dot color of that status tone. Keep at least 4.5:1 against the tone background."
+        },
+        "info": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$",
+          "description": "Optional status role color; replaces the text and dot color of that status tone. Keep at least 4.5:1 against the tone background."
         }
       }
     },
@@ -202,8 +222,7 @@
             "type": "object",
             "additionalProperties": false,
             "required": [
-              "title",
-              "body"
+              "title"
             ],
             "properties": {
               "title": {
@@ -214,7 +233,8 @@
               "body": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 1000
+                "maxLength": 1000,
+                "description": "Optional. Without a body the section renders its heading alone, with no empty paragraph."
               }
             }
           }
@@ -240,7 +260,30 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 1000
+              },
+              "delta": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "delta_tone": {
+                "enum": [
+                  "positive",
+                  "negative",
+                  "neutral"
+                ],
+                "description": "Declared valence of the delta; never inferred from its sign."
+              },
+              "period": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
               }
+            },
+            "dependentRequired": {
+              "delta_tone": [
+                "delta"
+              ]
             }
           }
         },
@@ -394,6 +437,60 @@
               "minimum": 0,
               "maximum": 7
             }
+          }
+        },
+        "column_roles": {
+          "type": "array",
+          "description": "Optional semantic role per column; executable validation requires the same length as columns.",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "enum": [
+              "id",
+              "text",
+              "number",
+              "date",
+              "status",
+              "person"
+            ]
+          }
+        },
+        "status_tones": {
+          "type": "object",
+          "description": "Optional exact status label to tone map; unmapped labels in a status column render neutral.",
+          "maxProperties": 12,
+          "propertyNames": {
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "additionalProperties": {
+            "enum": [
+              "neutral",
+              "info",
+              "success",
+              "warning",
+              "danger"
+            ]
+          }
+        },
+        "navigation_icons": {
+          "type": "array",
+          "description": "Optional stroke icon per navigation item; executable validation requires the same length as navigation.",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "enum": [
+              "inbox",
+              "overview",
+              "people",
+              "reports",
+              "settings",
+              "files",
+              "messages",
+              "calendar",
+              "catalog",
+              "docs"
+            ]
           }
         }
       }
@@ -637,6 +734,24 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 1000
+        },
+        "cancel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "Optional; when absent the renderer omits the dependent element."
+        },
+        "previous": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "Optional; when absent the renderer omits the dependent element."
+        },
+        "results": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "Optional; when absent the renderer omits the dependent element."
         }
       }
     },

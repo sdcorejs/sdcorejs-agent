@@ -9,6 +9,19 @@ Before claiming a direct implementation complete, pass the issuer's final checko
 
 When the browser observer and implementer produce separate records, run `sdcorejs-agent verify-ui --current observer.json < review.json`. The observer file supplies the `current` object itself, including `changed_paths`, `ui_captures` and any approved `validation_map`. For an agreed handoff, include its original targets and expected checkpoint values as well as its source hash. The implementer supplies the requested status and `test_evidence`. A competing checkout, path list or changed plan in the review makes the command fail. A trusted host may assemble both records into a single input.
 
+For private drafts, permissions and other selective visibility, the issuer sets
+`current.visibility_required` to true and pins `current.expected_views` by case ID
+before editing. The observer supplies `current.observed_views` from the actual
+final checkout with the same case, checkpoint and actor keys. Use active
+case IDs from the approved validation map when declared. Preserve the
+requirements across repairs and collect fresh observations each time. Follow
+[`check-views`](../adlc/lifecycle.md) for probe construction. Completion automatically
+runs the same comparison for these fields, even for backend changes and native
+or portable execution handoffs. Missing, misplaced or mismatched evidence keeps
+the result partial. Never supply a `views_match` claim or store raw private data.
+Only the observer can determine scope and collect evidence. Without a declaration
+or either view map, ordinary changes skip the comparison.
+
 The following input describes a verified clean checkout of a backend change. Replace the example identity with the actual revision or diff fingerprint.
 
 ```json
