@@ -5,7 +5,10 @@
 
 ## Existing applications
 
-Run `node _refs/angular/core-docs-fetch.mjs --cwd <app> --inspect` first. Read the
+Run `node _refs/angular/core-docs-fetch.mjs --cwd <app> --inspect` first.
+Use only this local probe for identity. Skip `--list` until the manifest,
+importer and installation agree and documentation discovery is in scope.
+Read the
 nearest app manifest, source imports, scoped registry configuration, Angular
 major, resolved lock and installed metadata. Verify any user-level registry
 overrides with the active package manager. Never print authentication settings.

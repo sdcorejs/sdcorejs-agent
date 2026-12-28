@@ -206,6 +206,9 @@ Profile rules:
   `legacy-core-ui-angular` only when `@sd-angular/core` is installed/imported or
   used. Use `plain-angular` when Angular is present without either Core UI
   package. Do not classify Angular as Core UI from `angular.json` alone.
+  For version questions, run `node ../../_refs/angular/core-docs-fetch.mjs --cwd <app> --inspect`
+  locally. If the importer and installation disagree, report both and stop.
+  Skip `--list` during review. Discovery requires reconciled local evidence.
 - NestJS: detect from `nest-cli.json`, `@nestjs/*` dependencies, controllers,
   modules, providers, or Nest tests. Use `sdcorejs-nestjs` only when
   `@sdcorejs/nestjs` or strong SDCoreJS Nest conventions are detected. Use

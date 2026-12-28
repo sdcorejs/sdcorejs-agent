@@ -182,3 +182,10 @@ test('a hoisted package cannot replace missing npm workspace declarations', t =>
     assert.deepEqual(snapshot(), before);
   }
 });
+
+test('the Explore route keeps Core identity inspection local before documentation discovery', () => {
+  for (const file of ['skills/shared/workflow/explore.md', '_refs/angular/core-version.md']) {
+    const source = readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
+    assert.match(source, /--inspect[\s\S]{0,260}--list[\s\S]{0,120}(?:agree|reconcil|match)/i, file);
+  }
+});
