@@ -649,3 +649,21 @@ test('mandatory findings must cite the effective rule after precedence and confl
     assert.equal(evaluateReviewContract(reviewContext({ convention_context: context, reported_findings: [claim] })).status, status);
   }
 });
+
+test('an equivalent coequal rule remains citeable in either catalog order', () => {
+  const claim = finding();
+  const entry = id => ({
+    rule: { id, status: 'accepted', enforcement: 'required', canonical: { value: 'plural' },
+      category: claim.category, concept_id: claim.concept_id, semantic_role: claim.semantic_role },
+    repository: { repository_id: REPOSITORY }, scope: { kind: 'repository', boundary: claim.source_boundary },
+    source: { kind: 'approved-specification' }, freshness: { status: 'current' },
+  });
+  const pair = [entry(claim.rule_id), entry('api.collection')];
+  for (const accepted of [pair, pair.toReversed()]) {
+    const context = conventionContext();
+    context.loaded_rules.accepted = accepted;
+    context.findings.direct_violations = [claim];
+    assert.equal(evaluateConventionContext(context).status, 'reviewed');
+    assert.equal(evaluateReviewContract(reviewContext({ convention_context: context, reported_findings: [claim] })).status, 'reviewed');
+  }
+});
