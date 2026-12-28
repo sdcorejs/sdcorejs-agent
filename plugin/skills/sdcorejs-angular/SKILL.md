@@ -19,7 +19,9 @@ or placement. Use brainstorming when the user still needs to choose an
 approach. Intake grants no write approval. Plain Angular implementation
 stays on the generic harness.
 
-For existing apps, match imports, the app's lock importer and local metadata.
+For existing apps, first run `core-docs-fetch.mjs --cwd <app> --inspect`
+locally. Match imports, the app's lock importer and local metadata.
+Defer `--list` and network discovery until the installed identity agrees.
 On disagreement, recommend no version, even for a proposed next install.
 Report both observations and stop generation. Reconcile the intended state
 with the owner, then recheck. Preserve the manifest, lock and dependencies.

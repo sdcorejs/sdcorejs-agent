@@ -107,5 +107,7 @@ test('review distinguishes explicit refusal and independent counts from silent p
   const { readFile } = await import('node:fs/promises');
   const guide = await readFile(new URL('../../skills/shared/workflow/review.md', import.meta.url), 'utf8');
   assert.match(guide, /budget[\s\S]{0,160}partial/i);
+  assert.match(guide, /cursor[\s\S]{0,80}contract/i);
+  assert.match(guide, /excerpt[\s\S]{0,80}menu/i);
   assert.match(guide, /aggregate[\s\S]{0,100}page total/i);
 });

@@ -61,7 +61,8 @@ Resolve `profile` exactly once from the approved plan or fresh project summary.
 Default to `simple` only without a declared profile or tenant isolation.
 Tenant isolation requires `enterprise` with `--tenant-required`, trusted
 tenant context and tenant-scoped queries. If an explicit `simple` conflicts,
-stop before writing and resolve the scope with the user. Validate the resolved profile
+stop before writing. Preserve the isolation requirement and ask the owner
+to approve the enterprise profile. Validate the resolved profile
 against `profile-contract.json`, store it in the run context, and pass the same
 resolved profile unchanged to every dispatched pack. A pack must not infer,
 override, or downgrade the profile.

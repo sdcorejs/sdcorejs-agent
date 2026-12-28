@@ -31,6 +31,7 @@ Check valid inputs first, even for excerpts.
   valid unless a larger workload is required. An independent aggregate
   count needs no traversal. Stale page totals concern the paged source only.
   Respect previews, navigable pages and proven domain bounds.
+  Require cursor or malformed-input handling only under an applicable contract.
 - **Protected writes.** UI visibility cannot prove server enforcement.
   Even a denial can hide a write. Always report all three checks below for
   each unverified permission, including access-only reviews. A denied
@@ -48,8 +49,8 @@ in the answer, naming the actual actor and resource.
 2. Re-read the stored record after denial. Expect no change from before the call.
 3. Repeat with permission. Expect the intended change exactly once.
 
-Omit unrelated advice. Stop here. This route cannot certify a governed
-gate or produce a formal score.
+End excerpt reviews here without a menu. This route cannot certify a
+governed gate or produce a formal score.
 
 Apply `../../_refs/shared/project-context.md#selective-memory-retrieval` once for in-scope evidence only, without writing.
 

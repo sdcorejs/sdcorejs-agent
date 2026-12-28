@@ -137,6 +137,7 @@ test('a pnpm importer conflict blocks version advice as well as immediate genera
   assert.equal(inspection.generationVersion, null);
   assert.equal(inspection.installedVersion, '2.6.0');
   const skill = readFileSync(new URL('../../skills/tracks/angular/sdcorejs-angular.md', import.meta.url), 'utf8');
+  assert.match(skill, /--inspect[\s\S]{0,240}--list/i);
   assert.match(skill, /recommend no version[\s\S]{0,180}reconcil/i);
   assert.deepEqual(snapshot(), before);
 });

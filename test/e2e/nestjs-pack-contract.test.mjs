@@ -14,6 +14,8 @@ import {
 } from './support/nestjs-pack-validator.mjs';
 
 test('new NestJS installations require separate runtime and Blueprint checks in both acceptance checklists', async () => {
+  const skill = await readRepoFile('skills/tracks/nestjs/sdcorejs-nestjs.md');
+  assert.match(skill, /preserve (?:the )?(?:tenant )?isolation requirement/i);
   const verifier = await readRepoFile('scripts/verify-project-output.mjs');
   const runtime = '_refs/nestjs/generator/verify-installed.mjs';
   const preflight = 'validation/nestjs-consumer/preflight.mjs';
