@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import { createHash } from 'node:crypto';
 import { access, lstat, realpath } from 'node:fs/promises';
 import path from 'node:path';
@@ -771,7 +772,23 @@ export async function validatePathBoundary({ repoRoot, unit, actualChanges = [],
   return { errors: [...new Set(errors)], changed_paths: [...new Set(normalized)].sort() };
 }
 
-export async function integrateResults({ units = [], integration = {}, failurePolicy = {}, validate, review, apply = async () => {}, probe = async () => {}, rollback, globalVerify }) {
+// This capability belongs to the parent runtime. Never reconstruct it from
+// roles, worker payloads, or identifiers supplied on a review verdict.
+async function attestReview(authority, stage, unit, verdict, before, prior) {
+  if (typeof authority?.observe !== 'function' || typeof authority.current !== 'function') return null;
+  const observed = await authority.observe(stage, unit, verdict);
+  const nonempty = value => typeof value === 'string' && value.trim() !== '' && value === value.trim();
+  if (!observed || observed.unit_id !== before.id || observed.stage !== stage ||
+      observed.associated_head_or_diff !== before.result.associated_head_or_diff ||
+      observed.output_digest !== before.result.output_digest ||
+      !nonempty(observed.author_session) || !nonempty(observed.reviewer_session) ||
+      observed.reviewer_session === observed.author_session ||
+      (prior && (observed.author_session !== prior.author || observed.reviewer_session === prior.reviewer)) ||
+      await authority.current(unit) !== before.result.associated_head_or_diff) return null;
+  return { author: observed.author_session, reviewer: observed.reviewer_session };
+}
+
+export async function integrateResults({ units = [], integration = {}, failurePolicy = {}, reviewAuthority, validate, review, apply = async () => {}, probe = async () => {}, rollback, globalVerify }) {
   const byId = new Map(units.map((unit) => [unit.id, unit]));
   const order = integration.merge_order ?? [];
   if (order.length !== units.length || new Set(order).size !== order.length) return { status: 'INTEGRATION_BLOCKED', reason: 'merge order must name each unit exactly once' };
@@ -780,6 +797,11 @@ export async function integrateResults({ units = [], integration = {}, failurePo
   if (typeof validate !== 'function' || typeof review !== 'function') return { status: 'INTEGRATION_BLOCKED', reason: 'parent path/Stage A validator and Stage B reviewer are required' };
   if (integration.atomicity === 'all-or-nothing' && typeof rollback !== 'function') return { status: 'INTEGRATION_BLOCKED', reason: 'all-or-nothing requires an executable rollback' };
   if (typeof globalVerify !== 'function') return { status: 'INTEGRATION_BLOCKED', reason: 'global verification callback is required' };
+  const mode = reviewAuthority?.mode ?? 'independent';
+  if (!['self', 'read-only', 'independent'].includes(mode) ||
+      (integration.require_independent_review === true && mode !== 'independent')) {
+    return { status: 'INTEGRATION_BLOCKED', reason: 'required review policy is unavailable' };
+  }
   const seenPaths = new Set();
   const integrated = [];
   for (const id of order) {
@@ -791,17 +813,22 @@ export async function integrateResults({ units = [], integration = {}, failurePo
       if (seenPaths.has(normalized)) return failIntegration(`duplicate shared artifact: ${normalized}`, integrated, integration, rollback);
       seenPaths.add(normalized);
     }
-    let validationResult;
-    try {
-      validationResult = await validate(unit);
-    } catch (error) {
-      return failIntegration(`unit validation failed: ${id}: ${error.message}`, integrated, integration, rollback);
+    const before = structuredClone(unit);
+    let prior;
+    for (const [stage, callback, kind] of [['A', validate, 'path'], ['B', review, 'review']]) {
+      const pending = reason => failIntegration(`unit ${id} review ${stage} pending: ${reason}`, integrated, integration, rollback);
+      try {
+        const verdict = await callback(unit);
+        if (!isParentValidationPass(verdict, before, kind)) return pending('missing, blocked or stale verdict');
+        if (mode === 'independent') {
+          prior = await attestReview(reviewAuthority, stage, unit, verdict, before, prior);
+          if (!prior) return pending('current distinct runtime session evidence required');
+        }
+        if (!isDeepStrictEqual(unit, before)) return pending('reviewed result changed');
+      } catch {
+        return pending('review or trusted observation unavailable');
+      }
     }
-    if (!isParentValidationPass(validationResult, unit, 'path')) return failIntegration(`unit validation failed: ${id}`, integrated, integration, rollback);
-    let reviewResult;
-    try { reviewResult = await review(unit); }
-    catch (error) { return failIntegration(`unit review failed: ${id}: ${error.message}`, integrated, integration, rollback); }
-    if (!isParentValidationPass(reviewResult, unit, 'review')) return failIntegration(`unit review failed: ${id}`, integrated, integration, rollback);
     let attempt = 0;
     const maxAttempts = Math.min(
       MAX_ATTEMPTS,
@@ -809,7 +836,14 @@ export async function integrateResults({ units = [], integration = {}, failurePo
     );
     while (true) {
       attempt += 1;
-      try { await apply(unit); break; }
+      try {
+        if (mode === 'independent' && await reviewAuthority.current(unit) !== before.result.associated_head_or_diff ||
+            !isDeepStrictEqual(unit, before)) {
+          return failIntegration('reviewed result changed before apply', integrated, integration, rollback, 'INTEGRATION_BLOCKED', attempt > 1);
+        }
+        await apply(unit);
+        break;
+      }
       catch (error) {
         const retry = error.transient === true && failurePolicy.retry_transient_failures === true && attempt < maxAttempts;
         if (retry) continue;
@@ -824,7 +858,7 @@ export async function integrateResults({ units = [], integration = {}, failurePo
   try { verified = await globalVerify(); }
   catch (error) { return failIntegration(`global verification failed: ${error.message}`, integrated, integration, rollback, 'GLOBAL_VERIFICATION_FAILED'); }
   if (verified?.status !== 'PASS' || !verified.associated_head_or_diff || !verified.output_digest) return failIntegration('global verification failed', integrated, integration, rollback, 'GLOBAL_VERIFICATION_FAILED');
-  return { status: 'GLOBAL_VERIFIED', integrated, rollbackRequired: false };
+  return { status: 'GLOBAL_VERIFIED', integrated, rollbackRequired: false, review_mode: mode };
 }
 
 export function assignRepair({ finding, unit, ownershipTransfer }) {
@@ -1142,6 +1176,7 @@ function isParentValidationPass(verdict, unit, kind) {
   if (verdict?.status !== 'PASS') return false;
   if (verdict.associated_head_or_diff !== unit.result.associated_head_or_diff) return false;
   if (kind === 'path') {
+    if (verdict.blockers !== undefined && (!Array.isArray(verdict.blockers) || verdict.blockers.length)) return false;
     const actual = [...new Set(verdict.changed_paths ?? [])].sort();
     const result = [...new Set(unit.result.changed_paths ?? [])].sort();
     return JSON.stringify(actual) === JSON.stringify(result);

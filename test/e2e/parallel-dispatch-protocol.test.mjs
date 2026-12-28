@@ -704,48 +704,48 @@ test('deterministic fan-in honors order, probes, blockers, conflicts, atomicity,
     { id: 'b', status: 'PASSED', result: { type: 'commit', ref: 'b', base_head: 'base', associated_head_or_diff: 'b', output_digest: 'db', exit_code: 0, changed_paths: ['b.ts'], validation: { path_boundary: true, stage_a: true, stage_b: true } } },
     { id: 'a', status: 'PASSED', result: { type: 'commit', ref: 'a', base_head: 'base', associated_head_or_diff: 'a', output_digest: 'da', exit_code: 0, changed_paths: ['a.ts'], validation: { path_boundary: true, stage_a: true, stage_b: true } } }
   ];
-  const ok = await integrateResults({ units, integration: { base_head: 'base', merge_order: ['a', 'b'], atomicity: 'all-or-nothing' }, validate: parentPathPass, review: parentReviewPass, apply: async (u) => calls.push(`apply:${u.id}`), probe: async (u) => calls.push(`probe:${u.id}`), rollback: async () => {}, globalVerify: globalPass });
+  const ok = await integrateResults({ reviewAuthority: trustedReviews(), units, integration: { base_head: 'base', merge_order: ['a', 'b'], atomicity: 'all-or-nothing' }, validate: parentPathPass, review: parentReviewPass, apply: async (u) => calls.push(`apply:${u.id}`), probe: async (u) => calls.push(`probe:${u.id}`), rollback: async () => {}, globalVerify: globalPass });
   assert.deepEqual(calls, ['apply:a', 'probe:a', 'apply:b', 'probe:b']);
   assert.equal(ok.status, 'GLOBAL_VERIFIED');
-  const blocked = await integrateResults({ units: [{ ...units[0], status: 'BLOCKED' }], integration: { base_head: 'base', merge_order: ['b'], atomicity: 'all-or-nothing' } });
+  const blocked = await integrateResults({ reviewAuthority: trustedReviews(), units: [{ ...units[0], status: 'BLOCKED' }], integration: { base_head: 'base', merge_order: ['b'], atomicity: 'all-or-nothing' } });
   assert.equal(blocked.status, 'INTEGRATION_BLOCKED');
   const rolledBack = [];
-  const failed = await integrateResults({ units, integration: { base_head: 'base', merge_order: ['a', 'b'], atomicity: 'all-or-nothing' }, validate: parentPathPass, review: parentReviewPass, apply: async (u) => { if (u.id === 'b') throw new Error('conflict'); }, rollback: async (ids) => rolledBack.push(...ids), globalVerify: async () => ({ status: 'FAIL' }) });
+  const failed = await integrateResults({ reviewAuthority: trustedReviews(), units, integration: { base_head: 'base', merge_order: ['a', 'b'], atomicity: 'all-or-nothing' }, validate: parentPathPass, review: parentReviewPass, apply: async (u) => { if (u.id === 'b') throw new Error('conflict'); }, rollback: async (ids) => rolledBack.push(...ids), globalVerify: async () => ({ status: 'FAIL' }) });
   assert.equal(failed.rollbackRequired, true);
   assert.deepEqual(rolledBack, ['a']);
-  const partial = await integrateResults({ units, integration: { base_head: 'base', merge_order: ['a', 'b'], atomicity: 'independent-successes' }, validate: parentPathPass, review: parentReviewPass, apply: async (u) => { if (u.id === 'b') throw new Error('conflict'); }, globalVerify: globalPass });
+  const partial = await integrateResults({ reviewAuthority: trustedReviews(), units, integration: { base_head: 'base', merge_order: ['a', 'b'], atomicity: 'independent-successes' }, validate: parentPathPass, review: parentReviewPass, apply: async (u) => { if (u.id === 'b') throw new Error('conflict'); }, globalVerify: globalPass });
   assert.deepEqual(partial.integrated, ['a']);
   assert.equal(partial.rollbackRequired, false);
 
-  const pending = await integrateResults({ units: [{ ...units[0], status: 'PENDING' }], integration: { base_head: 'base', merge_order: ['b'], atomicity: 'all-or-nothing' } });
+  const pending = await integrateResults({ reviewAuthority: trustedReviews(), units: [{ ...units[0], status: 'PENDING' }], integration: { base_head: 'base', merge_order: ['b'], atomicity: 'all-or-nothing' } });
   assert.equal(pending.status, 'INTEGRATION_BLOCKED');
-  const staleAncestry = await integrateResults({ units: [{ ...units[0], result: { ...units[0].result, descends_from_base: false } }], integration: { base_head: 'base', merge_order: ['b'], atomicity: 'all-or-nothing' } });
+  const staleAncestry = await integrateResults({ reviewAuthority: trustedReviews(), units: [{ ...units[0], result: { ...units[0].result, descends_from_base: false } }], integration: { base_head: 'base', merge_order: ['b'], atomicity: 'all-or-nothing' } });
   assert.equal(staleAncestry.status, 'INTEGRATION_BLOCKED');
   const callbacks = [];
-  await integrateResults({ units: [units[0]], integration: { base_head: 'base', merge_order: ['b'], atomicity: 'all-or-nothing' }, validate: (unit) => { callbacks.push('validate'); return parentPathPass(unit); }, review: (unit) => { callbacks.push('review'); return parentReviewPass(unit); }, apply: async () => callbacks.push('apply'), rollback: async () => {}, globalVerify: globalPass });
+  await integrateResults({ reviewAuthority: trustedReviews(), units: [units[0]], integration: { base_head: 'base', merge_order: ['b'], atomicity: 'all-or-nothing' }, validate: (unit) => { callbacks.push('validate'); return parentPathPass(unit); }, review: (unit) => { callbacks.push('review'); return parentReviewPass(unit); }, apply: async () => callbacks.push('apply'), rollback: async () => {}, globalVerify: globalPass });
   assert.deepEqual(callbacks, ['validate', 'review', 'apply']);
-  const decision = await integrateResults({ units: [units[0]], integration: { base_head: 'base', merge_order: ['b'], atomicity: 'user-decision' } });
+  const decision = await integrateResults({ reviewAuthority: trustedReviews(), units: [units[0]], integration: { base_head: 'base', merge_order: ['b'], atomicity: 'user-decision' } });
   assert.equal(decision.status, 'USER_DECISION_REQUIRED');
-  const noParentValidation = await integrateResults({ units: [units[0]], integration: { base_head: 'base', merge_order: ['b'], atomicity: 'all-or-nothing' } });
+  const noParentValidation = await integrateResults({ reviewAuthority: trustedReviews(), units: [units[0]], integration: { base_head: 'base', merge_order: ['b'], atomicity: 'all-or-nothing' } });
   assert.equal(noParentValidation.status, 'INTEGRATION_BLOCKED');
-  const undefinedVerdict = await integrateResults({ units: [units[0]], integration: { base_head: 'base', merge_order: ['b'], atomicity: 'all-or-nothing' }, validate: async () => undefined, review: parentReviewPass, rollback: async () => {}, globalVerify: globalPass });
+  const undefinedVerdict = await integrateResults({ reviewAuthority: trustedReviews(), units: [units[0]], integration: { base_head: 'base', merge_order: ['b'], atomicity: 'all-or-nothing' }, validate: async () => undefined, review: parentReviewPass, rollback: async () => {}, globalVerify: globalPass });
   assert.equal(undefinedVerdict.status, 'INTEGRATION_BLOCKED');
 
   let partialMutation = false; let firstRollback = false;
-  const firstApplyFailure = await integrateResults({ units: [units[0]], integration: { base_head: 'base', merge_order: ['b'], atomicity: 'all-or-nothing' }, validate: parentPathPass, review: parentReviewPass, apply: async () => { partialMutation = true; throw new Error('partial apply'); }, rollback: async () => { partialMutation = false; firstRollback = true; }, globalVerify: globalPass });
+  const firstApplyFailure = await integrateResults({ reviewAuthority: trustedReviews(), units: [units[0]], integration: { base_head: 'base', merge_order: ['b'], atomicity: 'all-or-nothing' }, validate: parentPathPass, review: parentReviewPass, apply: async () => { partialMutation = true; throw new Error('partial apply'); }, rollback: async () => { partialMutation = false; firstRollback = true; }, globalVerify: globalPass });
   assert.equal(firstApplyFailure.status, 'INTEGRATION_BLOCKED');
   assert.equal(partialMutation, false);
   assert.equal(firstRollback, true);
 
   let verifyRollback = false;
-  const verifyThrow = await integrateResults({ units: [units[0]], integration: { base_head: 'base', merge_order: ['b'], atomicity: 'all-or-nothing' }, validate: parentPathPass, review: parentReviewPass, apply: async () => {}, rollback: async () => { verifyRollback = true; }, globalVerify: async () => { throw new Error('verify crash'); } });
+  const verifyThrow = await integrateResults({ reviewAuthority: trustedReviews(), units: [units[0]], integration: { base_head: 'base', merge_order: ['b'], atomicity: 'all-or-nothing' }, validate: parentPathPass, review: parentReviewPass, apply: async () => {}, rollback: async () => { verifyRollback = true; }, globalVerify: async () => { throw new Error('verify crash'); } });
   assert.equal(verifyThrow.status, 'GLOBAL_VERIFICATION_FAILED');
   assert.equal(verifyRollback, true);
 });
 
 test('failure policy retries transient failures but not deterministic violations', async () => {
   let attempts = 0;
-  const result = await integrateResults({ units: [{ id: 'u', status: 'PASSED', result: { type: 'patch', ref: 'p', base_head: 'base', associated_head_or_diff: 'p', output_digest: 'd', exit_code: 0, changed_paths: ['a'], validation: { path_boundary: true, stage_a: true, stage_b: true } } }], integration: { base_head: 'base', merge_order: ['u'], atomicity: 'independent-successes' }, failurePolicy: { max_attempts: 2, retry_transient_failures: true }, validate: parentPathPass, review: parentReviewPass, apply: async () => { attempts += 1; if (attempts === 1) { const error = new Error('busy'); error.transient = true; throw error; } }, globalVerify: globalPass });
+  const result = await integrateResults({ reviewAuthority: trustedReviews(), units: [{ id: 'u', status: 'PASSED', result: { type: 'patch', ref: 'p', base_head: 'base', associated_head_or_diff: 'p', output_digest: 'd', exit_code: 0, changed_paths: ['a'], validation: { path_boundary: true, stage_a: true, stage_b: true } } }], integration: { base_head: 'base', merge_order: ['u'], atomicity: 'independent-successes' }, failurePolicy: { max_attempts: 2, retry_transient_failures: true }, validate: parentPathPass, review: parentReviewPass, apply: async () => { attempts += 1; if (attempts === 1) { const error = new Error('busy'); error.transient = true; throw error; } }, globalVerify: globalPass });
   assert.equal(result.status, 'GLOBAL_VERIFIED');
   assert.equal(attempts, 2);
   let deterministicAttempts = 0;
@@ -907,7 +907,7 @@ test('temporary Git fan-in exposes deterministic cherry-pick conflicts', async (
       id: index === 0 ? 'a' : 'b', status: 'PASSED',
       result: { type: 'commit', ref, base_head: base, associated_head_or_diff: ref, output_digest: ref, exit_code: 0, changed_paths: [`unit-${index}.txt`], validation: { path_boundary: true, stage_a: true, stage_b: true } }
     }));
-    const result = await integrateResults({
+    const result = await integrateResults({ reviewAuthority: trustedReviews(),
       units,
       integration: { base_head: base, merge_order: ['a', 'b'], atomicity: 'all-or-nothing' },
       validate: parentPathPass,
@@ -924,5 +924,75 @@ test('temporary Git fan-in exposes deterministic cherry-pick conflicts', async (
     assert.equal((await readFile(path.join(root, 'shared.txt'), 'utf8')).trim(), 'base');
   } finally {
     for (const p of [wtA, wtB, root]) await rm(p, { recursive: true, force: true });
+  }
+});
+
+function trustedReviews(sessions = {}, current = unit => unit.result.associated_head_or_diff) {
+  return {
+    observe(stage, unit, verdict) {
+      return {
+        stage, unit_id: unit.id, author_session: 'writer',
+        reviewer_session: Object.hasOwn(sessions, stage) ? sessions[stage] : 'review-' + stage,
+        associated_head_or_diff: verdict.associated_head_or_diff, output_digest: unit.result.output_digest,
+      };
+    },
+    current,
+  };
+}
+
+test('single-unit review requires parent-observed distinct runtime sessions at both stages', async () => {
+  for (const [a, b, valid] of [[null, 'b', false], ['a', null, false], ['writer', 'b', false],
+    ['a', 'writer', false], ['same', 'same', false], ['a', 'b', true]]) {
+    const calls = [];
+    const input = reviewRequest();
+    input.reviewAuthority = trustedReviews({ A: a, B: b });
+    input.validate = u => { calls.push('A'); return { ...parentPathPass(u), reviewer_id: 'claimed-a' }; };
+    input.review = u => { calls.push('B'); return { ...parentReviewPass(u), reviewer_id: 'claimed-b' }; };
+    const result = await integrateResults(input);
+    assert.equal(result.status, valid ? 'GLOBAL_VERIFIED' : 'INTEGRATION_BLOCKED');
+    assert.deepEqual(calls, !a || a === 'writer' ? ['A'] : ['A', 'B']);
+    if (valid) assert.equal(result.review_mode, 'independent');
+    else assert.match(result.reason, /review/i);
+  }
+});
+
+function reviewRequest() {
+  return { units: [{ id: 'u', worker_id: 'claimed-writer', status: 'PASSED', result: {
+    type: 'patch', ref: 'fixture', base_head: 'base', associated_head_or_diff: 'rev1',
+    output_digest: 'digest', exit_code: 0, changed_paths: ['sample.ts'] } }],
+    integration: { merge_order: ['u'], base_head: 'base', atomicity: 'independent-successes' },
+    validate: parentPathPass, review: parentReviewPass, globalVerify: globalPass };
+}
+
+test('self-declared passes, stale observations, open blockers and edits cannot certify independence', async () => {
+  for (const patch of [
+    input => { delete input.reviewAuthority; }, input => { delete input.review; },
+    input => { input.reviewAuthority.current = () => 'rev2'; },
+    input => { input.validate = u => ({ ...parentPathPass(u), blockers: ['open'] }); },
+    input => { input.review = u => ({ ...parentReviewPass(u), blockers: ['open'] }); },
+    input => { input.review = u => ({ ...parentReviewPass(u), associated_head_or_diff: 'rev0' }); },
+    input => { input.review = u => { u.result.output_digest = 'changed'; return parentReviewPass(u); }; },
+    input => { input.validate = u => { u.result.associated_head_or_diff = 'rev2'; return parentPathPass(u); }; },
+    input => { input.reviewAuthority.observe = () => ({ reviewer_session: 'self-declared' }); },
+  ]) {
+    const input = reviewRequest();
+    input.reviewAuthority = trustedReviews();
+    let applied = false;
+    input.apply = () => { applied = true; };
+    patch(input);
+    assert.equal((await integrateResults(input)).status, 'INTEGRATION_BLOCKED', String(patch));
+    assert.equal(applied, false);
+  }
+});
+
+test('explicit parent policy distinguishes self and read-only review without claiming independence', async () => {
+  for (const mode of ['self', 'read-only']) {
+    const input = reviewRequest();
+    input.reviewAuthority = { mode };
+    const result = await integrateResults(input);
+    assert.equal(result.status, 'GLOBAL_VERIFIED');
+    assert.equal(result.review_mode, mode);
+    input.integration.require_independent_review = true;
+    assert.equal((await integrateResults(input)).status, 'INTEGRATION_BLOCKED');
   }
 });
