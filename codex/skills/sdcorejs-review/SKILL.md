@@ -19,27 +19,26 @@ Limit findings, checks and progress to the requested dimension and permitted evi
 An observed pattern is an advisory `CONVENTION_CANDIDATE`. Never auto-repair
 it. Blocking requires separate proof of a defect or breach of an accepted rule.
 
-For each blocker, cite the current code, required behavior and observed
-loss. Exclude limitations of unused alternatives. Say when the evidence
-supports no defect.
+Cite the current code, required behavior and observed loss for each
+blocker. Ignore unused alternatives. Say when no defect is supported.
 
-Check valid inputs first, within scope even for excerpts.
+Check valid inputs first, even for excerpts.
 
-- **Complete results.** A configured page size still caps one response.
-  Trace continuation. Check one record beyond the effective limit, including
-  a server clamp. Show which records a first-page return loses. State any
-  unknown server limit and why the requested size cannot guarantee completeness.
-  Respect previews, navigable pages, aggregates and proven domain bounds.
+- **Complete results.** Trace continuation beyond one page and a server
+  clamp. Explain records lost when one configured page cannot guarantee
+  completeness. A budget that throws without returning partial data is
+  valid unless a larger workload is required. An independent aggregate
+  count needs no traversal. Stale page totals concern the paged source only.
+  Respect previews, navigable pages and proven domain bounds.
 - **Protected writes.** UI visibility cannot prove server enforcement.
-  A denial can hide a write. Even when asked only who has access,
-  report all three checks for each unverified permission. For example,
-  a cashier without refund rights must get a rejection from the refund
-  API and the balance must stay unchanged on re-read. A permitted
-  refund must change it exactly once.
+  Even a denial can hide a write. Always report all three checks below for
+  each unverified permission, including access-only reviews. A denied
+  cashier's refund must leave the balance unchanged on re-read. An
+  authorized refund must change it exactly once.
 
-**Supplied evidence only.** When asked to use only the provided excerpt
-or facts, review them directly. Do not search the workspace, inspect
-peers, run commands or open shared guides. Treat paths as citations.
+**Supplied evidence only.** For excerpt-only requests, review the supplied facts
+directly. No workspace searches, peers, commands or shared guides.
+Treat paths as citations.
 Report only supported defects and in-scope checks. Mark missing evidence
 as a gap. For an unverified protected write, include these three lines
 in the answer, naming the actual actor and resource.

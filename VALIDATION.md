@@ -1303,3 +1303,15 @@ The measures cover source and projected context sizes.
 | Always-loaded bootstrap words | 2,361 | 2,289 |
 | Aggregate just-in-time scenario bytes | 514,603 | 747,606 |
 | Total measured communication bytes | 577,334 | 797,557 |
+
+## Review evidence and existing Angular version checks
+
+The ten scenarios in `npm run report:communication-economy` preserve all
+361 required fields. These are source and projected context measurements.
+
+| Measure | Baseline | Current working tree |
+|---|---:|---:|
+| Always-loaded bootstrap UTF-8 bytes | 20,173 | 19,947 |
+| Always-loaded bootstrap words | 2,361 | 2,289 |
+| Aggregate just-in-time scenario bytes | 514,603 | 747,769 |
+| Total measured communication bytes | 577,334 | 797,720 |

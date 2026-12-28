@@ -96,3 +96,16 @@ test('row counts survive a DTO rename even when the displayed name disappears', 
   assert.deepEqual(labels(directory), ['']);
   assert.deepEqual(labels(team), ['Ari']);
 });
+
+test('review distinguishes explicit refusal and independent counts from silent page loss', async () => {
+  const source = createPageSource(3, { clamp: 1, total: 1 });
+  assert.equal((await collectCustomers(source, { maxPages: 3 })).length, 3);
+  await assert.rejects(collectCustomers(source, { maxPages: 2 }), /budget/);
+  let calls = 0;
+  assert.equal(await customerCount(async () => { calls++; return { count: 3 }; }), 3);
+  assert.equal(calls, 1);
+  const { readFile } = await import('node:fs/promises');
+  const guide = await readFile(new URL('../../skills/shared/workflow/review.md', import.meta.url), 'utf8');
+  assert.match(guide, /budget[\s\S]{0,160}partial/i);
+  assert.match(guide, /aggregate[\s\S]{0,100}page total/i);
+});

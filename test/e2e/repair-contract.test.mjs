@@ -1260,3 +1260,8 @@ test('canonical repair workflow exposes external feedback mode without a new pub
   assert.match(reference, /correct.*VALID.*stale.*STALE.*not-applicable.*MIS-SCOPED.*unclear.*UNCLEAR.*conflicting.*CONFLICTING/is);
   assert.match(reference, /public API rename.*migration.*compatibility/is);
 });
+
+test('external technical pushback has a single classification when current evidence disproves a claim', async () => {
+  const guide = await readFile(new URL('../../skills/orchestration/repair-loop.md', import.meta.url), 'utf8');
+  assert.match(guide, /disprove[\s\S]{0,130}`incorrect`[\s\S]{0,40}`REDUNDANT`/iu);
+});

@@ -74,6 +74,11 @@ Run `node ../_refs/harness/check.mjs repair-contract --input repair-contract.jso
    `repair-review-assessment:v1` artifact. Caller
    relabeling or decision substitution invalidates write eligibility. An
    incorrect claim receives cited technical pushback and no write.
+   When current code and tests disprove an external claim, give one verdict
+   `incorrect` and one repair status `REDUNDANT`. Cite both. Do not list
+   alternative classifications. Staleness needs an earlier applicable
+   revision, mis-scoping needs a different target, and a conflict needs
+   incompatible requirements.
 6. Categorize valid findings into `auto`, `confirm`, or `user-decision` tiers.
    A review finding must also be explicitly selected for repair and carry
    matching artifact-backed write authority; `confirm` and `user-decision`
