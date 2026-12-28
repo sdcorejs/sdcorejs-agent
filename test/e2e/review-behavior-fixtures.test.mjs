@@ -111,3 +111,25 @@ test('review distinguishes explicit refusal and independent counts from silent p
   assert.match(guide, /excerpt[\s\S]{0,80}menu/i);
   assert.match(guide, /aggregate[\s\S]{0,100}page total/i);
 });
+
+test('excerpt reviews keep renderer and handler effects conditional and require evidence of a caller contract', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const guide = await readFile(new URL('../../skills/shared/workflow/review.md', import.meta.url), 'utf8');
+  assert.match(guide, /metadata[\s\S]{0,125}visibility[\s\S]{0,80}server[\s\S]{0,65}unverified/i);
+  assert.match(guide, /cursor[\s\S]{0,75}(caller|requirement)[\s\S]{0,70}contract/i);
+});
+
+test('metadata reviews distinguish observed declarations from possible effects and end without follow-up menus', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const guide = await readFile(new URL('../../skills/shared/workflow/review.md', import.meta.url), 'utf8');
+  assert.match(guide, /declared permissions differ[\s\S]{0,150}if[\s\S]{0,80}renderer/i);
+  assert.match(guide, /permission hierarchy[\s\S]{0,80}evidence/i);
+  assert.match(guide.slice(guide.indexOf('## Direct report permission')), /excerpt[\s\S]{0,65}no menu/i);
+});
+
+test('the conditional permission example only applies to differing declarations', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const guide = await readFile(new URL('../../skills/shared/workflow/review.md', import.meta.url), 'utf8');
+  assert.match(guide, /when permission metadata differs/i);
+  assert.match(guide, /matching or single declarations[\s\S]{0,48}no mismatch/i);
+});

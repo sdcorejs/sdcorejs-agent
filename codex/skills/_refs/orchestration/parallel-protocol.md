@@ -467,6 +467,23 @@ Path/Stage A and Stage B verdicts are parent-owned structured evidence bound to
 the unit result identity. Missing callbacks, `undefined`, stale identities, or
 unit-authored boolean claims are not pass verdicts.
 
+The integrating host supplies `reviewAuthority` separately from worker data,
+even for one unit or sequential review. Independent review is the default.
+Set `integration.require_independent_review` for mandatory independent work.
+Only an explicitly permissive host policy may select `mode` of `self` or
+`read-only`. Report `review_mode` unchanged. Neither alternative certifies
+independence.
+
+For each completed stage, `observe(stage, unit, verdict)` looks up that exact
+verdict in the parent's dispatch records. Return `unit_id`, `stage` (A or B),
+`associated_head_or_diff`, `output_digest`, and the runtime's canonical
+`author_session` and `reviewer_session`. Resolve aliases to the same session.
+Never copy IDs or authority from the unit or its verdict. Return no evidence
+if the runtime cannot attest the invocation. The authorship and two reviewer
+sessions must be distinct. Start B only after A passes. The host must also
+supply `current(unit)` from a fresh observation of the reviewed change.
+An edit or unavailable identity leaves the review pending before application.
+
 Atomicity:
 
 - `all-or-nothing`: preserve the pre-fan-in base and roll back only results

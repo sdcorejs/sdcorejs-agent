@@ -2,6 +2,30 @@
 
 Use the current snapshot and validation evidence. See [ticket intake](ticket-intake.md) for capture or refresh. For `presentation: 2`, read [QC handoff and final acceptance](ticket-delivery-qc.md).
 
+## Evidence at completion
+
+For ticket-bound work call `finishTicketHandoff({ identity, input }, host)`
+from `ticket-evidence.mjs` on both direct and planned completion. Product
+can also call `deliverTicketEvidence` with the same local completion result.
+Do this even when the ticket stays open or uses a custom status. A partial
+observation can support a handoff. It never closes an AC or grants a write.
+
+The trusted host supplies the canonical ticket, `current()` code revision,
+and an explicit user or delegated session grant for that exact ticket hash,
+revision and evidence action. Read the complete ticket, attachments and
+comments (including all pages). Map the stable key from each file name or
+comment marker. Require conditional append and idempotency support. Pass
+only reviewed redacted PNG bytes by digest to `attach`. When only comments
+are available, use the filtered summary. Never publish local paths, raw
+logs, user-provided URLs or reference images.
+
+Reconcile each operation against a fresh read, including after interruptions.
+Retry only missing items. Keep edits by others intact. Retain the safe draft,
+confirmed IDs and blockers separately from implementation and verification.
+An unavailable connector, missing authority or failed readback cannot count
+as a confirmed delivery. Status, description and related tickets are outside
+this grant. Use the stricter acceptance flow below for final delivery.
+
 ## Behavior-based verification and delivery
 
 Load `_refs/shared/output-presentation.md` before building a delivery comment with `presentation: 1`.
@@ -93,18 +117,19 @@ outside the managed comment.
 Immediately before executing, call `verifyTicketUpdatePreconditions` with:
 
 ```js
-{
+const authorization = {
+  source: 'session-delegation', // or explicit-user
+  reference: scopedAuthorityReference,
+  plan_hash: plan.plan_hash,
+  payload_hash: plan.payload_hash,
+};
+verifyTicketUpdatePreconditions({
   plan,
   latest_snapshot: refreshedSnapshot,
   validation_evidence: currentCanonicalEvidence,
   existing_updates: allCurrentTicketComments,
-  authorization: {
-    source: 'session-delegation', // or explicit-user
-    reference: scopedAuthorityReference,
-    plan_hash: plan.plan_hash,
-    payload_hash: plan.payload_hash,
-  },
-}
+  authorization,
+});
 ```
 
 The host supplies real session authority and complete comment enumeration; a

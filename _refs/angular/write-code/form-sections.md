@@ -201,14 +201,14 @@ For a Core UI form whose controls self-register, the usual progression is:
 
 1. **First pass:** `new FormGroup({})` + template attributes (`required`, `maxlength`, `min`, `max`). Validate at save boundary via `form.invalid` + `form.markAllAsTouched()`.
 2. **Second pass (when business rules stabilize):** add typed validators per field via `FormBuilder.group({...})`; surface per-field error messages.
-3. **Workflow-enabled screens:** route `<localized text>`, `<localized text>`, etc. through ONE validation gate. Keep approve/reject independent from field validation (they operate on existing data).
+3. **Workflow-enabled screens:** route Save and Save and continue through one validation gate. Keep approve/reject independent from field validation (they operate on existing data).
 
 ### Signal-first UI state
 
 The `FormGroup` itself stays imperative. Use signals for UI state, and keep editable entity/form models as plain objects/ViewModels when using Core UI `[model]` / `[(model)]` binding:
 
 - `state`, `loading`, `saving` -> `signal()`
-- `<localized text>` -> plain object/ViewModel
+- `entity` -> plain object/ViewModel
 - `isDetail`, `canSubmit`, `pageTitle`, `pageTabColor` → `computed()`
 - `effect()` only for side effects (route param sync, reload), never as a replacement for `computed()`
 - The component decorator must include `changeDetection: ChangeDetectionStrategy.OnPush`; import `ChangeDetectionStrategy` from `@angular/core`.
@@ -218,9 +218,9 @@ The `FormGroup` itself stays imperative. Use signals for UI state, and keep edit
 ```typescript
 readonly state = signal<'CREATE' | 'UPDATE' | 'DETAIL'>('CREATE');
 entity: Partial<ProductSaveReq & { id?: string }> = {};
-readonly pageTitle = computed(() =>
-  this.state() === 'CREATE' ? '<localized text>' : '<localized text>'
-);
+// Supply a localized label for each mode from the project translation service.
+readonly titles = input.required<Record<'CREATE' | 'UPDATE' | 'DETAIL', string>>();
+readonly pageTitle = computed(() => this.titles()[this.state()]);
 ```
 
 ### Signal template-invocation rule

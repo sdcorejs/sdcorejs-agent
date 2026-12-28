@@ -2825,3 +2825,108 @@ test('a bounded display-name fix remains a local unit and needs a passing rerun'
   assert.deepEqual(test_context.coverage_matrix, []);
   assert.match(run(), /# pass 1/u);
 });
+
+function ticketWork() {
+  const revision = 'b'.repeat(40);
+  const current = { revision, dirty: false, associated_HEAD_or_diff: revision, changed_paths: ['src/list.ts'],
+    ticket: { identity_hash: 'a'.repeat(64), environment: 'Synthetic browser', surfaces: [
+      { screen: 'Orders', state: 'empty' }, { screen: 'Order details', state: 'loaded', limitation: 'No record available' },
+    ] },
+    ui_captures: [{ source: 'real-browser', screen: 'Orders', state: 'empty', redactions_applied: true,
+      evidence_hash: 'sha256:v1:' + 'd'.repeat(64), associated_HEAD_or_diff: revision,
+      observations: [{ id: 'Invoice column', observed: 'visible' }] }] };
+  return { current, requestedStatus: 'partial' };
+}
+
+test('ticket evidence survives partial delivery independently of tracker state and direct or planned completion', async () => {
+  const policy = await import('../../_refs/harness/communication-economy.mjs');
+  const work = ticketWork();
+  const result = policy.evaluateImplementationCompletion(work);
+  assert.equal(result.status, 'partial');
+  const bundle = result.ticket_evidence;
+  assert.equal(bundle.verification, 'partial');
+  assert.equal(bundle.items.length, 1);
+  assert.match(bundle.items[0].summary, /Invoice column.*visible/);
+  assert.match(bundle.gaps.join(' '), /Order details.*No record/);
+  for (const status of ['Awaiting test', 'Closed internally', undefined]) {
+    const input = ticketWork();
+    input.current.ticket.status = status;
+    assert.deepEqual(policy.evaluateImplementationCompletion(input).ticket_evidence, bundle);
+    const context = { ...contextFor('execution_context', 'sdcorejs-test'),
+      files_changed: input.current.changed_paths, validation_map: [] };
+    context.working_tree_preflight.current_HEAD = input.current.revision;
+    const projected = policy.projectRuntimeContext({ contextType: 'execution_context', context,
+      completion: input, consumer: 'sdcorejs-test', capabilityStatus: 'unsupported',
+      stateDelta: { status: 'partial' }, currentHeadOrDiff: input.current.revision });
+    assert.deepEqual(projected.portable_handoff.authoritative.implementation_completion.ticket_evidence, bundle);
+  }
+});
+
+test('ticket collection captures only authorized missing surfaces and keeps design and stale images out', async () => {
+  const { completeTicketWork } = await import('../../_refs/harness/communication-economy.mjs');
+  const input = ticketWork();
+  const calls = [];
+  const observe = async target => { calls.push(target.screen); return null; };
+  await completeTicketWork(input, { capture: observe });
+  assert.deepEqual(calls, []);
+  const result = await completeTicketWork(input, { capture: observe, can_capture: true });
+  assert.deepEqual(calls, ['Order details']);
+  assert.equal(result.ticket_evidence.verification, 'partial');
+  const capture = input.current.ui_captures[0];
+  for (const patch of [{ source: 'design' }, { associated_HEAD_or_diff: 'stale' }, { redactions_applied: false }]) {
+    input.current.ui_captures = [{ ...capture, ...patch }];
+    assert.equal((await completeTicketWork(input)).ticket_evidence.items.length, 0);
+  }
+  delete input.current.ticket;
+  const noTicket = await completeTicketWork(input, { capture: observe, can_capture: true });
+  assert.equal(noTicket.ticket_evidence, undefined);
+  assert.deepEqual(calls, ['Order details']);
+});
+
+test('current test results can be transferred without a UI capture or raw commands', async () => {
+  const { evaluateImplementationCompletion } = await import('../../_refs/harness/communication-economy.mjs');
+  const input = ticketWork();
+  input.current.ticket.surfaces = [];
+  input.test_evidence = { associated_HEAD_or_diff: input.current.revision, runs: [
+    { run_id: 'api-list', output_digest: 'e'.repeat(64), exit_code: 0, redactions_applied: true, stale: false, command: 'private-command' },
+    { run_id: 'stale', output_digest: 'a'.repeat(64), exit_code: 0, redactions_applied: true, stale: true },
+  ] };
+  const result = evaluateImplementationCompletion(input).ticket_evidence;
+  assert.equal(result.items.length, 1);
+  assert.match(result.items[0].summary, /api-list/);
+  assert.doesNotMatch(JSON.stringify(result), /private-command/);
+});
+
+test('an authorized fresh observation can fill a missing view without writing to the original evidence', async () => {
+  const { completeTicketWork } = await import('../../_refs/harness/communication-economy.mjs');
+  const input = ticketWork();
+  const result = await completeTicketWork(input, { can_capture: true, capture: async target => ({
+    ...input.current.ui_captures[0], screen: target.screen, state: target.state,
+    evidence_hash: 'sha256:v1:' + 'c'.repeat(64), observations: [{ id: 'Invoice code', observed: 'visible' }],
+  }) });
+  assert.equal(result.ticket_evidence.items.length, 2);
+  assert.equal(input.current.ui_captures.length, 1);
+  assert.equal(result.status, 'partial');
+});
+
+test('partial or interrupted run facts and unresolved targets never confer ticket verification', async () => {
+  const { ticketEvidence } = await import('../../_refs/shared/ticket-evidence.mjs');
+  const { current } = ticketWork();
+  current.ticket.surfaces = [];
+  const run = { run_id: 'smoke', redactions_applied: true, output_digest: 'f'.repeat(64),
+    stale: false, interrupted: false, passed: 1, failed: 0, skipped: 0, failed_specs: [], exit_code: 0 };
+  const evidence = { associated_HEAD_or_diff: current.revision,
+    status: { execution: 'executed', result: 'pass', evidence: 'current' }, runs: [run] };
+  assert.equal(ticketEvidence(current, evidence, 'complete').verification, 'verified');
+  for (const patch of [{ interrupted: true }, { interrupted: undefined }, { passed: 0 }, { failed: 1 }, { skipped: 1 }]) {
+    const result = ticketEvidence(current, { ...evidence, runs: [{ ...run, ...patch }] }, 'complete');
+    assert.equal(result.verification, 'partial');
+    assert.ok(result.gaps.length);
+  }
+  delete evidence.status;
+  assert.equal(ticketEvidence(current, evidence, 'complete').verification, 'partial');
+  delete current.ticket.identity_hash;
+  const draft = ticketEvidence(current, evidence, 'complete');
+  assert.match(draft.items[0].summary, /smoke/);
+  assert.equal(draft.identity_hash, undefined);
+});

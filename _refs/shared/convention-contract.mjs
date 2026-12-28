@@ -991,8 +991,14 @@ function hasApplicableRule(finding, context) {
   candidates.sort((a, b) => precedenceRank(a, target) - precedenceRank(b, target) ||
     scopeSpecificity(a) - scopeSpecificity(b));
   const effective = resolveEffectiveRules(candidates, target);
-  return effective.ok && effective.enforced.some(({ rule: entry }) =>
-    entry.rule.id === finding.rule_id && entry.rule.category === finding.category);
+  if (!effective.ok) return false;
+  // Equivalent rules can have different IDs. The resolver retains one
+  // representative, so compare authority and meaning before accepting a citation.
+  const cited = candidates.find(entry => entry.rule.id === finding.rule_id && entry.rule.category === finding.category);
+  return Boolean(cited && effective.enforced.some(({ rule: winner }) =>
+    precedenceRank(winner, target) === precedenceRank(cited, target) &&
+    scopeSpecificity(winner) === scopeSpecificity(cited) &&
+    JSON.stringify(canonicalize(winner.rule.canonical)) === JSON.stringify(canonicalize(cited.rule.canonical))));
 }
 
 /**

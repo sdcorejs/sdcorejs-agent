@@ -197,3 +197,21 @@ automatically require new tests. A small diff does not make
 permission, tenant or complete-data behavior low risk. Complete authorized
 Explore convention/bootstrap sync before affected verification and the final
 read-only branch-ready check; never write AGENTS from review.
+
+## Evidence for ticket readers
+
+Whenever a host has bound a ticket, complete direct and planned work with
+`completeTicketWork(input, host)` from the communication harness. Supply
+`current.ticket.identity_hash` from Product's `ticketIdentity`, an explicit
+environment such as a synthetic test or an authorized deployment and the
+in-scope `surfaces` with screen, state and any limitation. No ticket state
+or transition triggers this step. Keep the same scope when work remains open.
+
+Reconcile current test runs and redacted browser observations first. For a
+missing view, the host may supply `can_capture` and a read-only `capture`
+callback for that authorized environment. Never seed data, send messages or
+make a transaction to get a picture. An empty list proves only what is visible.
+Keep missing details and actions unverified. Design frames are references.
+For API, CLI and background tasks use the relevant run and its digest.
+Pass `implementation_completion.ticket_evidence` to Product immediately,
+including partial evidence and gaps. No ticket means no tracker action.

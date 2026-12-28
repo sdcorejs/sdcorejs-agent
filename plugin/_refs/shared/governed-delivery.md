@@ -5,6 +5,10 @@ for the current phase. Local helpers validate and plan; the host performs scoped
 filesystem writes and connector I/O. Never claim a connector call happened from
 a passing fixture or a generated update plan.
 
+At direct or planned ticket completion, invoke the Product
+[evidence handoff](../product/ticket-delivery.md#evidence-at-completion)
+before reporting sync. Keep partial observations separate from final acceptance.
+
 ## Ownership and authority
 
 | Artifact | Owner | Meaning |

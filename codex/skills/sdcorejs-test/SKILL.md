@@ -64,6 +64,13 @@ Choose the requested output and respect any limit on running commands or editing
 `ui-evidence-capture` is a direct/internal evidence action for documentation,
 ship, or an explicit capture request. It is not a general routing target.
 
+At direct or planned completion for a ticket, use `completeTicketWork`
+from `../_refs/harness/communication-economy.mjs`. Reuse verified, current
+browser captures or observe missing states when authorized. Pass sanitized
+test results, environment, screen, state and gaps to Product regardless of
+ticket status. A design reference or empty screen cannot prove a completed
+business action. Do not change data or request broader access for a capture.
+
 Requests to debug, fix, repair, investigate, or root-cause a failing test select
 `debug-handoff`. Pass the smallest reproduction plus current `test_context`,
 `test_status`, and `test_evidence`.
