@@ -190,4 +190,5 @@ observation if the file changed. Omit the write if required context is missing.
 The existing memory session handles policy, reviewable notices and replies.
 
 On the next task, compare the advice against current evidence. Surface a
-contradiction for review. Do not silently rewrite, consolidate or delete history.
+contradiction for review. Preserve the original history intact. Rewriting,
+consolidation and removal each require separate explicit approval and an audit trail.

@@ -270,3 +270,21 @@ test('worked entity examples preserve ID entry, sparse rows and confirmed-write 
     assert.doesNotMatch(source, /@Component\(|console\.log\(payload\)|isDetail\s*=\s*computed\(\(\) => false/u);
   }
 });
+
+test('admin deletion examples bind every route to permission, confirmation and an isolated denial check', async () => {
+  const guide = file => readFile(path.join(repoRoot, '_refs/angular/write-code', file), 'utf8');
+  const primary = await guide('admin-screens.md');
+  assert.match(primary, /Cancellation sends no request/);
+  assert.match(primary, /server-side authorization[\s\S]*re-read[\s\S]*unchanged/);
+  assert.match(primary, /disposable records in an isolated/);
+  assert.match(primary, /approved enterprise[\s\S]*\(admin-enterprise\.md\)/);
+  const enterprise = await guide('admin-enterprise.md');
+  for (const [source, names] of [[primary, ['user', 'role']], [enterprise, ['tenant', 'department']]]) {
+    for (const name of names) {
+      assert.ok(source.includes('| `DELETE` | `/api/admin/' + name + '/:id` |'));
+      assert.ok(source.includes('admin_' + name + ':delete'));
+    }
+    assert.match(source, /confirm/i);
+  }
+  assert.doesNotMatch(primary, /admin_(tenant|department):delete/);
+});

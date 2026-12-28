@@ -59,8 +59,9 @@ affected writes read-only; continue independent discovery needed to resolve it.
 A fixture, lab or disposable repository does not bypass the risk/authority gate.
 
 For unresolved visual decisions, apply `../_refs/adlc/visual-offer-policy.md`;
-forward `requirement_context.visual_companion` through `context.pass`
-(portable `state_delta.visual_companion`) to the owning workflow.
+the owning workflow receives the visual decision in
+`requirement_context.visual_companion` via the context handoff action
+`context.pass` (portable field `state_delta.visual_companion`).
 
 ## Shared Protocols
 
@@ -93,7 +94,7 @@ target project using the same vocabulary as `sdcorejs-execute-plan`:
 | Approved `migration-request` | Continue only when the approved spec/plan explicitly includes installing or migrating to SDCoreJS Core UI. |
 | `plain-angular` | Stop and return to `sdcorejs-execute-plan` generic harness. Do not fetch Core UI docs, import Core UI APIs, emit Core UI summaries, force admin screens, or assume `src/libs/**/features/**`. |
 
-Plain Angular includes existing Angular apps that have `angular.json`,
+Plain Angular includes existing Angular apps with an Angular CLI workspace manifest,
 `@angular/core`, components, routes, Angular Material, Bootstrap, PrimeNG,
 Tailwind, or local/shared components, but do not depend on either
 `@sdcorejs/angular` or `@sd-angular/core`. For those projects, reuse existing
