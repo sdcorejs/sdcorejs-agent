@@ -220,8 +220,8 @@ async function partialDeleteFixture(t, { adapter = false, quarantine = false } =
   if (adapter) {
     const request = path.join(f.home, 'workspace-apply-fixture.json');
     await writeFile(request, JSON.stringify(input));
-    const script = fileURLToPath(new URL('./fixtures/cleanup-workspace-native-adapter.mjs', import.meta.url));
-    const { stdout } = await exec(process.execPath, ['--experimental-test-module-mocks', script, f.root, request, ...(quarantine ? ['preserve-both'] : [])]);
+    const script = fileURLToPath(new URL('./fixtures/cleanup-workspace-fixture.mjs', import.meta.url));
+    const { stdout } = await exec(process.execPath, [script, f.root, request, ...(quarantine ? ['preserve-both'] : [])]);
     receipt = JSON.parse(stdout);
   } else {
     receipt = await f.invoke('workspace-apply', input);
