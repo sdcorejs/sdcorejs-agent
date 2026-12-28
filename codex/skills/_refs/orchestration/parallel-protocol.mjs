@@ -789,9 +789,13 @@ async function attestReview(authority, stage, unit, verdict, before, prior) {
 }
 
 export async function integrateResults({ units = [], integration = {}, failurePolicy = {}, reviewAuthority, validate, review, apply = async () => {}, probe = async () => {}, rollback, globalVerify }) {
+  if (!Array.isArray(units) || !units.length || units.some(unit => !unit?.id)) {
+    return { status: 'INTEGRATION_BLOCKED', reason: 'at least one identified unit is required for review' };
+  }
   const byId = new Map(units.map((unit) => [unit.id, unit]));
   const order = integration.merge_order ?? [];
-  if (order.length !== units.length || new Set(order).size !== order.length) return { status: 'INTEGRATION_BLOCKED', reason: 'merge order must name each unit exactly once' };
+  if (!Array.isArray(order) || order.length !== units.length || new Set(order).size !== order.length ||
+      order.some(id => !byId.has(id))) return { status: 'INTEGRATION_BLOCKED', reason: 'merge order must name each unit exactly once' };
   if (integration.atomicity === 'user-decision' && !integration.user_decision) return { status: 'USER_DECISION_REQUIRED', reason: 'atomicity policy requires user decision before fan-in' };
   if (units.some((unit) => unit.status !== 'PASSED')) return { status: 'INTEGRATION_BLOCKED', reason: 'only PASSED units may fan in' };
   if (typeof validate !== 'function' || typeof review !== 'function') return { status: 'INTEGRATION_BLOCKED', reason: 'parent path/Stage A validator and Stage B reviewer are required' };

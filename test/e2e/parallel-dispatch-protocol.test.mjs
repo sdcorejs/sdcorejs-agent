@@ -996,3 +996,13 @@ test('explicit parent policy distinguishes self and read-only review without cla
     assert.equal((await integrateResults(input)).status, 'INTEGRATION_BLOCKED');
   }
 });
+
+test('empty dispatch cannot claim independent review or run global verification', async () => {
+  let verified = false;
+  const result = await integrateResults({ units: [], integration: { merge_order: [], atomicity: 'independent-successes',
+    require_independent_review: true }, validate: parentPathPass, review: parentReviewPass,
+    globalVerify: () => { verified = true; return globalPass(); } });
+  assert.equal(result.status, 'INTEGRATION_BLOCKED');
+  assert.equal(verified, false);
+  assert.equal(result.review_mode, undefined);
+});
