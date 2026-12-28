@@ -576,8 +576,10 @@ test('an attached convention rule is enforceable only for its owner and current 
   ]) {
     const context = conventionContext();
     context.loaded_rules[status].push({
-      rule: { id: item.rule_id, status, enforcement: status === 'accepted' ? 'required' : 'advisory' },
-      scope: { kind: 'repository', repository_id }, source: { kind: 'approved-specification' },
+      rule: { id: item.rule_id, status, enforcement: status === 'accepted' ? 'required' : 'advisory',
+        category: item.category, concept_id: item.concept_id, semantic_role: item.semantic_role },
+      scope: { kind: 'repository', repository_id, boundary: item.source_boundary },
+      source: { kind: 'approved-specification' }, freshness: { status: 'current' },
     });
     const result = evaluateReviewContract(reviewContext({ reported_findings: [item], convention_context: context }));
     assert.equal(result.status, allowed ? 'reviewed' : 'blocked', status + repository_id);
@@ -593,5 +595,33 @@ test('a malformed persistence declaration cannot establish a read-only handoff',
     const result = evaluateReviewContract(reviewContext({ convention_context: context }));
     assert.equal(result.status, 'blocked');
     assert.equal(result.convention_context_read_only, false);
+  }
+});
+
+test('bound violations use current rules with matching semantics and screened evidence', () => {
+  const item = finding();
+  for (const mutate of [
+    (r, c) => { c.loaded_rules.accepted = []; },
+    r => { r.rule.id = 'other'; }, r => { r.rule.semantic_role = 'other'; }, r => { r.rule.concept_id = 'other'; },
+    r => { r.scope.boundary = 'database'; }, r => { r.freshness.status = 'stale'; },
+    r => { r.source.kind = 'framework-recommendation'; }, r => { delete r.source; },
+    r => { r.source.kind = 'existing-code-observation'; r.accepted_by = false; },
+    (r, c) => { c.scope.repositories = ['other']; },
+    r => { r.evidence = [{ observed: 'example' + '@example.invalid' }]; },
+  ]) {
+    const context = conventionContext();
+    const rule = {
+      rule: { id: item.rule_id, status: 'accepted', enforcement: 'required', category: item.category,
+        concept_id: item.concept_id, semantic_role: item.semantic_role },
+      repository: { repository_id: REPOSITORY }, scope: { kind: 'repository', boundary: item.source_boundary },
+      source: { kind: 'approved-specification' }, freshness: { status: 'current' },
+    };
+    context.loaded_rules.accepted.push(rule);
+    const review = () => evaluateReviewContract(reviewContext({ convention_context: context, reported_findings: [item] }));
+    assert.equal(review().status, 'reviewed');
+    mutate(rule, context);
+    assert.equal(review().status, 'blocked', String(mutate));
+    context.findings.direct_violations.push(item);
+    assert.equal(evaluateConventionContext(context).status, 'blocked');
   }
 });

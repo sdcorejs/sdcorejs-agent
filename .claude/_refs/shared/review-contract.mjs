@@ -359,7 +359,7 @@ export function evaluateReviewContract(context) {
         );
         continue;
       }
-      const consistencyValidation = validateConsistencyFinding(item, context.convention_context?.loaded_rules);
+      const consistencyValidation = validateConsistencyFinding(item, context.convention_context);
       if (!consistencyValidation.ok) {
         blockers.push(
           `finding ${item.id ?? sequence} is not a valid consistency finding: ${consistencyValidation.errors.join('; ')}`,

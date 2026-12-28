@@ -232,6 +232,12 @@ function requireText(value, field, errors) {
   return true;
 }
 
+function hasAcceptedSource(entry) {
+  const kind = entry?.source?.kind;
+  return Object.hasOwn(AUTO_ACCEPTABLE_SOURCE_KINDS, kind) ||
+    (INFERRED_SOURCE_KINDS.has(kind) && typeof entry.accepted_by === 'string' && entry.accepted_by.trim().length > 0);
+}
+
 export function validateConventionRule(document, { path: candidatePath = null } = {}) {
   const errors = [];
   if (document == null || typeof document !== 'object' || Array.isArray(document)) {
@@ -307,7 +313,7 @@ export function validateConventionRule(document, { path: candidatePath = null } 
   if (!SOURCE_KINDS.has(source.kind)) {
     errors.push(`source.kind must be one of ${[...SOURCE_KINDS].join(', ')}`);
   }
-  if (rule.status === 'accepted' && INFERRED_SOURCE_KINDS.has(source.kind) && document.accepted_by == null) {
+  if (rule.status === 'accepted' && INFERRED_SOURCE_KINDS.has(source.kind) && !hasAcceptedSource(document)) {
     errors.push(
       'an accepted rule inferred from code observation requires an explicit accepted_by decision',
     );
@@ -851,6 +857,13 @@ export function evaluateConventionContext(context) {
   for (const bucket of LOADED_RULE_BUCKETS) {
     if (!Array.isArray(loaded[bucket])) {
       blockers.push(`loaded_rules.${bucket} must be an array`);
+      continue;
+    }
+    for (const entry of loaded[bucket]) {
+      if (entry?.evidence !== undefined && (!Array.isArray(entry.evidence) ||
+        entry.evidence.some(row => !row || typeof row !== 'object') || !validateEvidenceRedaction(entry.evidence).ok)) {
+        blockers.push(`loaded_rules.${bucket} has malformed or unredacted evidence`);
+      }
     }
   }
   for (const rule of Array.isArray(loaded.accepted) ? loaded.accepted : []) {
@@ -874,7 +887,7 @@ export function evaluateConventionContext(context) {
           `findings.${bucket} expects ${expectedKind} but received ${finding?.finding_kind ?? 'nothing'}`,
         );
       }
-      blockers.push(...validateConsistencyFinding(finding, loaded).errors);
+      blockers.push(...validateConsistencyFinding(finding, context).errors);
     }
   }
 
@@ -956,13 +969,33 @@ export function isConventionCandidate(finding) {
   return finding?.finding_kind === 'CONVENTION_CANDIDATE';
 }
 
+function hasApplicableRule(finding, context) {
+  const accepted = context.loaded_rules?.accepted;
+  const scope = context.scope;
+  const inScope = (values, value) => values === undefined ||
+    (Array.isArray(values) && (values.length === 0 || values.includes(value)));
+  if (!Array.isArray(accepted) || !inScope(scope?.repositories, finding.repository_id) ||
+      !inScope(scope?.boundaries, finding.source_boundary) ||
+      (finding.module_id && !inScope(scope?.modules, finding.module_id))) return false;
+  return accepted.some(entry => {
+    const rule = entry?.rule;
+    if (!rule || rule.id !== finding.rule_id || rule.status !== 'accepted' || rule.enforcement !== 'required' ||
+        entry.freshness?.status !== 'current' || !hasAcceptedSource(entry)) return false;
+    const owners = [entry.repository?.repository_id, entry.scope?.repository_id].filter(id => id != null);
+    return owners.length > 0 && owners.every(id => id === finding.repository_id) &&
+      SCOPE_KINDS.has(entry.scope?.kind) && entry.scope.boundary === finding.source_boundary &&
+      (entry.scope.kind !== 'module' || Boolean(entry.scope.module_id && entry.scope.module_id === finding.module_id)) &&
+      ['category', 'concept_id', 'semantic_role'].every(field => rule[field] === finding[field]);
+  });
+}
+
 /**
  * Findings that require compatibility work are never marked auto-repairable.
  * A public route, persisted column, permission code, event name, queue name, or
  * environment variable rename is a migration with external consequences, and a
  * repair loop must not perform one because a rule said the name was wrong.
  */
-export function validateConsistencyFinding(finding = {}, loadedRules) {
+export function validateConsistencyFinding(finding = {}, context) {
   const errors = [];
   if (!finding || typeof finding !== 'object' || Array.isArray(finding)) {
     return { ok: false, errors: ['consistency finding must be a mapping'] };
@@ -974,20 +1007,10 @@ export function validateConsistencyFinding(finding = {}, loadedRules) {
   }
   if (finding.finding_kind === 'CONVENTION_VIOLATION') {
     requireText(finding.rule_id, 'rule_id', errors);
-    // Legacy producers may omit a catalog. Where a rule is supplied, its
-    // actual status and owner take precedence over labels on the finding.
-    const matches = LOADED_RULE_BUCKETS.flatMap(bucket => {
-      const rules = loadedRules?.[bucket];
-      return Array.isArray(rules) ? rules.filter(entry => entry?.rule?.id === finding.rule_id)
-        .map(entry => ({ bucket, entry })) : [];
-    });
-    if (matches.length && !matches.some(({ bucket, entry }) =>
-      bucket === 'accepted' && entry.rule.status === 'accepted' &&
-      (entry.rule.enforcement === undefined || entry.rule.enforcement === 'required') &&
-      [entry.repository?.repository_id, entry.scope?.repository_id].every(id => !id || id === finding.repository_id) &&
-      (entry.scope?.kind !== 'module' || (entry.scope.module_id && entry.scope.module_id === finding.module_id)) &&
-      (!INFERRED_SOURCE_KINDS.has(entry.source?.kind) || entry.accepted_by != null)
-    )) errors.push('loaded rule is not enforceable for the reported repository and module');
+    // Legacy producers can omit the context. A supplied catalog binds the claim.
+    if (context != null && !hasApplicableRule(finding, context)) {
+      errors.push('no current accepted rule matches the reported owner, scope and meaning');
+    }
     if ((finding.rule_status !== undefined && finding.rule_status !== 'accepted') ||
         (finding.source_authority !== undefined && !ENFORCEABLE_SOURCES.has(finding.source_authority))) {
       errors.push('a convention violation requires an accepted rule or authoritative contract');

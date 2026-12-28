@@ -2609,6 +2609,10 @@ test('a Review baseline reaches Repair and Ship with the same checked risks and 
       for (const patch of [{ mode: 'write' }, { policy: {} }, { redaction: {} }, { persistence: { performed: true } }]) {
         assert.throws(() => project({ ...context, convention_context: { ...context.convention_context, ...patch } }), /convention_context/u);
       }
+      for (const field of ['findings', 'reported_findings']) {
+        const claim = { finding_kind: 'CONVENTION_VIOLATION', rule_id: 'stale.rule', severity: 'High' };
+        assert.throws(() => project({ ...context, [field]: [claim] }), /convention_context/u);
+      }
       assert.throws(() => project({ ...context, risk_coverage: 'unknown' }), /risk_coverage/u);
       const historical = project(contextFor('review_context', consumer));
       assert.equal(evaluateRiskAssessment(historical.portable_handoff?.authoritative ?? historical.authoritative_context).coverage, 'unknown');
