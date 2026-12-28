@@ -37,9 +37,11 @@ jobs:
           npm install --prefix "$deps" --ignore-scripts --no-audit --no-fund
           npm install --prefix "$driver" --no-audit --no-fund playwright-core@1.56.1
           warehouse="$RUNNER_TEMP/ui-warehouse"
-          npm install --prefix "$warehouse" --ignore-scripts --legacy-peer-deps --no-audit --no-fund \
+          npm install --prefix "$warehouse" --ignore-scripts --strict-peer-deps --no-audit --no-fund \
             @sdcorejs/angular@22.3.7 @angular/core@22.3.0 @angular/common@22.3.0 @angular/compiler@22.3.0 \
-            @angular/platform-browser@22.3.0 @angular/forms@22.3.0 @angular/cdk@22.2.1 @angular/material@22.2.1 rxjs@7.8.2 esbuild@0.27.2
+            @angular/platform-browser@22.3.0 @angular/forms@22.3.0 @angular/animations@22.3.0 @angular/router@22.3.0 \
+            @angular/cdk@22.2.1 @angular/material@22.2.1 @angular/material-date-fns-adapter@22.2.1 \
+            date-fns@4.1.0 rxjs@7.8.2 esbuild@0.27.2
           cp authoring/evals/ui-self-review/agent-fixtures/vendor.mjs "$warehouse/vendor-entry.mjs"
           "$warehouse/node_modules/.bin/esbuild" "$warehouse/vendor-entry.mjs" --bundle --format=esm \
             --platform=browser --minify --outfile="$warehouse/vendor.mjs"

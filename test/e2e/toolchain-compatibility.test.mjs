@@ -457,3 +457,17 @@ test('history checks isolate nested archives and skip only absent history in a s
 test('symlink setup reports fixture mistakes instead of skipping a check', async t => {
   await assert.rejects(createFixtureSymlink(t, null, 'link', 'dir'), { code: 'ERR_INVALID_ARG_TYPE' });
 });
+
+test('the UI self-review vendor build installs a complete peer set with strict resolution', async () => {
+  const ci = parseWorkflow(await readText('.github/workflows/ci.yml'), 'ci.yml');
+  const step = ci.jobs['ui-self-review'].steps.find(s => s.run?.includes('ui-warehouse'));
+  assert.ok(step);
+  assert.doesNotMatch(step.run, /--(?:legacy-peer-deps|force)\b/u);
+  const pins = new Map([...step.run.matchAll(/@angular\/([\w-]+)@(\d+\.\d+\.\d+)/gu)].map(([, name, version]) => [name, version]));
+  assert.ok(pins.get('core') && pins.get('material'));
+  for (const name of ['animations', 'common', 'compiler', 'forms', 'platform-browser', 'router']) {
+    assert.equal(pins.get(name), pins.get('core'), name);
+  }
+  assert.equal(pins.get('material-date-fns-adapter'), pins.get('material'));
+  assert.match(step.run, /--strict-peer-deps/u);
+});
