@@ -625,3 +625,27 @@ test('bound violations use current rules with matching semantics and screened ev
     assert.equal(evaluateConventionContext(context).status, 'blocked');
   }
 });
+
+test('mandatory findings must cite the effective rule after precedence and conflict resolution', () => {
+  const item = finding();
+  const first = {
+    rule: { id: item.rule_id, status: 'accepted', enforcement: 'required', canonical: { value: 'plural' },
+      category: item.category, concept_id: item.concept_id, semantic_role: item.semantic_role },
+    repository: { repository_id: REPOSITORY }, scope: { kind: 'repository', boundary: item.source_boundary },
+    source: { kind: 'approved-specification' }, freshness: { status: 'current' },
+  };
+  const second = { ...first, rule: { ...first.rule, id: 'api.singular', canonical: { value: 'singular' } } };
+  const override = { ...second, source: { kind: 'explicit-user-decision' } };
+  for (const [accepted, claim, status] of [
+    [[first], { ...item, source_authority: 'authoritative' }, 'reviewed'],
+    [[first, second], item, 'blocked'], [[second, first], item, 'blocked'],
+    [[first, override], item, 'blocked'], [[override, first], item, 'blocked'],
+    [[first, override], { ...item, rule_id: override.rule.id }, 'reviewed'],
+  ]) {
+    const context = conventionContext();
+    context.loaded_rules.accepted = accepted;
+    context.findings.direct_violations = [claim];
+    assert.equal(evaluateConventionContext(context).status, status);
+    assert.equal(evaluateReviewContract(reviewContext({ convention_context: context, reported_findings: [claim] })).status, status);
+  }
+});

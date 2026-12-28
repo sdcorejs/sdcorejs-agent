@@ -962,7 +962,7 @@ export function hasFindingEvidence(finding) {
 const ENFORCEABLE_SOURCES = new Set([
   ...CONVENTION_PRECEDENCE.slice(0, CONVENTION_PRECEDENCE.indexOf('observed-project-pattern')),
   ...Object.keys(SOURCE_PRECEDENCE_LABEL),
-  'accepted',
+  'accepted', 'authoritative',
 ]);
 
 export function isConventionCandidate(finding) {
@@ -977,16 +977,22 @@ function hasApplicableRule(finding, context) {
   if (!Array.isArray(accepted) || !inScope(scope?.repositories, finding.repository_id) ||
       !inScope(scope?.boundaries, finding.source_boundary) ||
       (finding.module_id && !inScope(scope?.modules, finding.module_id))) return false;
-  return accepted.some(entry => {
+  const candidates = accepted.filter(entry => {
     const rule = entry?.rule;
-    if (!rule || rule.id !== finding.rule_id || rule.status !== 'accepted' || rule.enforcement !== 'required' ||
+    if (!rule || rule.status !== 'accepted' || rule.enforcement !== 'required' ||
         entry.freshness?.status !== 'current' || !hasAcceptedSource(entry)) return false;
     const owners = [entry.repository?.repository_id, entry.scope?.repository_id].filter(id => id != null);
     return owners.length > 0 && owners.every(id => id === finding.repository_id) &&
       SCOPE_KINDS.has(entry.scope?.kind) && entry.scope.boundary === finding.source_boundary &&
       (entry.scope.kind !== 'module' || Boolean(entry.scope.module_id && entry.scope.module_id === finding.module_id)) &&
-      ['category', 'concept_id', 'semantic_role'].every(field => rule[field] === finding[field]);
+      rule.concept_id === finding.concept_id && rule.semantic_role === finding.semantic_role;
   });
+  const target = { module_id: finding.module_id ?? null };
+  candidates.sort((a, b) => precedenceRank(a, target) - precedenceRank(b, target) ||
+    scopeSpecificity(a) - scopeSpecificity(b));
+  const effective = resolveEffectiveRules(candidates, target);
+  return effective.ok && effective.enforced.some(({ rule: entry }) =>
+    entry.rule.id === finding.rule_id && entry.rule.category === finding.category);
 }
 
 /**
