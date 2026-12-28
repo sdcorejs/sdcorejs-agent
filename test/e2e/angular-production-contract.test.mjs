@@ -288,3 +288,48 @@ test('admin deletion examples bind every route to permission, confirmation and a
   }
   assert.doesNotMatch(primary, /admin_(tenant|department):delete/);
 });
+
+test('enterprise selectors immediately clear the department and ignore late responses for an earlier tenant', async () => {
+  const guide = await readFile(path.join(repoRoot, '_refs/angular/write-code/admin-enterprise.md'), 'utf8');
+  const fragment = guide.split('#### Account create/edit drawer')[1].split('```typescript')[1].split('```')[0];
+  const { outputText } = ts.transpileModule('export class Drawer {' + fragment + '\n}', {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
+  });
+  const api = {};
+  const signal = initial => {
+    let value = initial;
+    return Object.assign(() => value, { set: next => { value = next; } });
+  };
+  Function('exports', 'signal', 'firstValueFrom', outputText)(api, signal, value => value);
+  const drawer = new api.Drawer();
+  const pending = [];
+  drawer.deptApi = { paging: ({ tenantCode }) => new Promise((resolve, reject) => pending.push({ tenantCode, resolve, reject })) };
+  const model = { departmentCode: 'old' };
+  drawer.form = { patchValue: patch => Object.assign(model, patch) };
+  const errors = [];
+  drawer.notify = { error: message => errors.push(message) };
+  drawer.departments.set(['old']);
+  const first = drawer.onTenantChange('a');
+  assert.equal(model.departmentCode, null);
+  assert.deepEqual(drawer.departments(), []);
+  const second = drawer.onTenantChange('b');
+  assert.deepEqual(pending.map(item => item.tenantCode), ['a', 'b']);
+  pending[1].resolve({ data: ['b1'] });
+  await second;
+  model.departmentCode = 'b1';
+  pending[0].resolve({ data: ['a1'] });
+  await first;
+  assert.deepEqual(drawer.departments(), ['b1']);
+  assert.equal(model.departmentCode, 'b1');
+  const late = drawer.onTenantChange('a');
+  await drawer.onTenantChange(null);
+  pending[2].resolve({ data: ['a1'] });
+  await late;
+  assert.deepEqual(drawer.departments(), []);
+  assert.equal(model.departmentCode, null);
+  const failed = drawer.onTenantChange('b');
+  pending[3].reject(Error('unavailable'));
+  await failed;
+  assert.equal(errors.length, 1);
+  assert.deepEqual(drawer.departments(), []);
+});

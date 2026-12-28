@@ -219,6 +219,11 @@ These controls are bound to the `@Scoped` fields added to `user` and `role` in t
 
 #### Account create/edit drawer — additional controls
 
+Use this handler for user changes. Hydrate an existing record separately and
+validate the selected department against the current tenant before saving.
+These example requests load only the first page. Supply server-side search
+or further navigation whenever a selector can have more results.
+
 ```typescript
 // detail.component.ts — [enterprise] additions to the reactive form
 // Load tenant list once on init; department list is filtered reactively on tenantCode change.
@@ -239,12 +244,19 @@ private async loadTenants(): Promise<void> {
   this.tenants.set(tenantList.data);
 }
 
-/** Re-load departments when tenant selector changes. */
-async onTenantChange(tenantCode: string | null) {
-  if (!tenantCode) { this.departments.set([]); return; }
-  const res = await firstValueFrom(this.deptApi.paging({ tenantCode, page: 1, size: 500 }));
-  this.departments.set(res.data);
-  this.form.patchValue({ departmentCode: null });   // reset stale selection
+private departmentRequest = 0;
+
+async onTenantChange(tenantCode: string | null): Promise<void> {
+  const request = ++this.departmentRequest;
+  this.form.patchValue({ departmentCode: null });
+  this.departments.set([]);
+  if (!tenantCode) return;
+  try {
+    const res = await firstValueFrom(this.deptApi.paging({ tenantCode, page: 1, size: 500 }));
+    if (request === this.departmentRequest) this.departments.set(res.data);
+  } catch {
+    if (request === this.departmentRequest) this.notify.error('<localized text>');
+  }
 }
 ```
 
