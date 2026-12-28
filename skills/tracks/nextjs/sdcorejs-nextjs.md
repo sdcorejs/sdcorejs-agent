@@ -17,13 +17,6 @@ required-actions: artifact.read, artifact.write, context.pass, verification.run,
 - “Add French metadata to the product route.” Resolve the current locale and canonical route in the server metadata path. Test alternates for both locales.
 - “Why does a client import break the build?” Send the concrete failure to Debug with the import trace. Keep the server-only dependency out of the browser bundle.
 
-Include the relevant verification step even in a short answer.
-
-- Contact tests keep the real adapter, capture synthetic mail at the SDK boundary and require explicit approval for both destination and send before any live delivery.
-- For contact outcomes explain the order. Limit before decoding JSON, acknowledge a filled string honeypot before strict server validation, then deliver valid mail. The strict client rejects the trap before POST.
-- For JSON-LD, verify the server-rendered script by parsing its text and comparing every record with its original input.
-- For social cards, compare the absolute image URL and declared dimensions with the actual 1200×630 asset locally. Never share a private preview. External checks require a public URL and approval for the action and destination.
-
 ### Troubleshooting
 
 For a hydration mismatch, compare server markup and the initial client render before changing the boundary. If a menu API is missing, verify the installed exports and inspect a peer before choosing a fallback. Avoid a second state machine.
@@ -305,3 +298,13 @@ its separate action authority; backlog reconciliation requires owner authority.
 - Tail-call chain: see CLAUDE.md workflow chart
 - Parallel execution: `sdcorejs-parallel-dispatch`
 - Shared frontend architecture gate: `_refs/shared/frontend-architecture.md`
+
+## Read-only answers
+
+Lead with the applicable check below, even for a short technical question.
+Describe the expected result and distinguish it from anything actually run.
+
+- **Contact test plan.** State the isolation and live boundary together. Keep the real adapter with synthetic data and replace only the provider SDK with local capture. Disable webhooks. Real delivery needs explicit approval for the destination and the send. Include the message and failure assertions.
+- **Contact outcomes.** Explain the server order before listing statuses and delivery counts. Limit before decoding JSON. Acknowledge a filled string honeypot before strict validation. Only valid messages reach delivery. The strict client rejects the trap before POST.
+- **JSON-LD implementation.** Include the round-trip test in the answer. Parse the rendered script text and deep-compare every record with the original. Show the escaped single text child and use consistent locale URLs for all page links.
+- **Social preview.** Verify the absolute image URL and compare actual and declared 1200×630 dimensions locally. Keep private previews local. External checks require a public URL and approval of the action and destination.

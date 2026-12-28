@@ -9,6 +9,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 test('Next.js preserves the real contact adapter and explains the validation order', async () => {
+  const entry = await readFile(path.join(repoRoot, 'skills/tracks/nextjs/sdcorejs-nextjs.md'), 'utf8');
+  const answer = entry.split('## Read-only answers')[1];
+  assert.match(answer, /synthetic.*SDK.*approval.*destination.*send/i);
+  assert.match(answer, /JSON-LD.*parse.*rendered.*compare/i);
+  assert.match(answer, /1200×630.*private/i);
   const guide = name => readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code', name + '.md'), 'utf8');
   const email = await guide('contact-email');
   assert.match(email, /real (?:email )?adapter.*only the (?:provider )?SDK/is);

@@ -35,7 +35,6 @@ with the owner, then recheck. Preserve the manifest, lock and dependencies.
 
 - “Build a plain Angular page.” Check dependencies and a nearby page first. A plain Angular project without Core UI stays on its existing library. Describe any feature gap before introducing a package.
 - “Fix one misaligned label.” Inspect the local field layout and theme spacing. A small styling request does not authorize rebuilding the form.
-- For an independently saved child, include the verified child permission for each operation even in a short answer. Leave unknown codes unnamed and actions unavailable. Require DETAIL with a loaded parent ID and explain how the editor preserves the route and tab.
 
 ### Troubleshooting
 
@@ -222,3 +221,15 @@ API contracts or tests that only mirror declarations. Preserve tenant/auth,
 complete-data, list/detail state and meaningful assertion coverage. Use the
 agreed TDD/post-hoc strategy, then mandatory finish assessment; carry existing
 session choices without reconfirmation.
+
+## Read-only answers
+
+For a child collection, identify the save owner first. If the child has its
+own API, consult the [child CRUD guide](references/angular/write-code/form-sections.md#parent-detail-scoped-child-crud).
+Start the answer with both conditions for each independent child action, even when the question concerns only the UI flow. Require the child's own verified grant for that operation and a loaded record ID from parent DETAIL. A route value alone proves neither.
+
+When the request supplies no permission registry, use operation names only.
+Say the codes are unknown and keep unmapped actions unavailable. Never
+invent example codes, extrapolate admin grants, or equate a custom action
+with update or delete. Then explain mode restrictions, editor placement,
+and which collection refreshes while the route and tab stay in place.
