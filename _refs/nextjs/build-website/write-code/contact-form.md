@@ -135,10 +135,14 @@ For a single language, localize `src/content/contact.json` including its locale,
 
 ### Step 7 — Verify end-to-end
 
-Start the test server with a local capture transport in place of the email
-provider SDK. Keep the real form, route, validation, templates and limiter in
-the test. Use synthetic data, disable webhooks and block outbound delivery.
+Start the test server with the [local capture transport](contact-email.md).
+Keep the real form, route, validation, adapter, templates and limiter in the test.
 Never log message contents, provider responses or secrets.
+
+Explain outcomes in execution order. Apply the limiter before decoding JSON.
+After decoding, acknowledge a filled string honeypot before strict validation.
+Only validated requests reach delivery. The shared schema stays strict, so the
+client rejects a filled honeypot before POST.
 
 Run each case with a fresh rate-limit store and an empty outbox.
 

@@ -235,7 +235,7 @@ Angular/NestJS code-review table mode with `#`, `Severity`, `Group`,
 - Do not write custom SCSS for simple rules already covered by utilities, such as margin/padding/gap, flex alignment, text alignment, tokenized font size/weight, or simple dimensions.
 - Do not overuse utility classes when the template becomes hard to read. If the class list is too long or styling logic is complex, consider a child component or scoped SCSS.
 - Custom SCSS should be component-scoped, avoid duplicating utilities, use design tokens/variables instead of hardcoded values when available, and avoid selectors deeply coupled to DOM structure.
-- Flag custom SCSS that only replicates existing utility classes.
+- Rate small local duplication Low. Use Medium for repeated duplication with a demonstrated maintenance cost. Cite the equivalent utility, such as `d-flex` or `gap-16`. For an exception, look for a scoped token such as `var(--sd-*)` and a `// why:` comment.
 
 #### Component-scoped styling and overrides
 - Component-specific UI styles should live in the component style file.
@@ -390,7 +390,7 @@ Core UI components accept an `autoId` input, emitted as `data-autoId` / `data-au
 ### Detail page
 - Each supported route implements the matching create, update or detail behavior, whether the feature uses a shared page or separate pages.
 - For routed DETAIL and UPDATE, verify the guard authorizes and loads once before activation. Check typed handoff, status-specific feature/global redirects and canceled navigation against the [routes guide](templates/routes.md).
-- Verify DETAIL has no editable controls or save action, including child collections.
+- Keep the DETAIL parent and its embedded rows read-only. For independent child operations, check the loaded parent ID, a verified child grant per operation and preservation of the current tab and route.
 - File uploads happen BEFORE save call
 
 ### Tests
@@ -400,14 +400,9 @@ Core UI components accept an `autoId` input, emitted as `data-autoId` / `data-au
 - Spec coverage is `standard` by default (or the level the user explicitly chose); specs written RED-first
 - `npm run test -- --watch=false --include=src/libs/<module>/**/*.spec.ts` exit code 0
 
-### Styling (utility-first)
-- Layout / spacing / color / typography use Core UI utility classes (or the consumer's Tailwind), not bespoke CSS — see `_refs/angular/styling.md`
-- 🟡 flag a component `.scss` that hand-rolls `display:flex` / `gap` / `padding` / color a utility class already provides (`d-flex`, `gap-16`, `p-16`, `text-primary`) — the "too many unnecessary CSS classes" smell
-- Spacing/sizing utilities are px-based 0–200, multiples of 4 (`mb-16` not `mb-3`); flag off-scale or out-of-range values
-- No Bootstrap class names (`btn`, `card`, `form-control`, `modal`) and no Tailwind syntax when the consumer has no Tailwind
-- Any custom `.scss` is component-scoped, token-based (`var(--sd-*)`), and carries a `// why:` when it cannot be expressed with existing utilities.
-- Do not put one-component/screen styles in global stylesheets such as `styles.scss`, `theme.scss`, or `global.scss`; global styles need an app-wide purpose or a scoped third-party/Core UI override reason.
-- Avoid `::ng-deep`, `ViewEncapsulation.None`, and global selectors for component internals unless the override is tightly scoped and documented.
+### Core UI spacing and class names
+
+Apply the [utility and override checks](#utility-first-styling) to the classes actually loaded by the host. Use [the styling guide](styling.md) for Core UI names. Flag Bootstrap names such as `btn` and `form-control` and Tailwind syntax without Tailwind. Check the 0–200px scale in multiples of four (`mb-16` is valid, `mb-3` is off scale).
 
 ### Bilingual
 - Vietnamese portal: labels, button titles, notify messages use VI with full diacritics

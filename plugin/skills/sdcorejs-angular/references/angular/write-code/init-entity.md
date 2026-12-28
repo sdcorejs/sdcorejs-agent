@@ -14,7 +14,7 @@
 - [Example Input](#5-example-input)
 - [Functional Test Templates](#5-spec-templates-functional-testing)
 - [Example Output](#6-example-output)
-- [Implementation Checklist](#implementation-checklist)
+- [Handoff evidence](#handoff-evidence)
 
 ## 1. Reference Name
 **Entity CRUD Module Generation**
@@ -247,13 +247,7 @@ Before writing formatter, validator, mapper, pipe helper, mock-data helper, pagi
 - Replace them with `computed()` values, prebuilt maps (`fieldErrors()`), pure pipes, or table/view-model fields.
 - If table/tree/form UI needs fields such as `checked`, `selected`, `disabled`, `expanded`, `children`, `label`, `displayName`, `color`, or `icon`, generate a local ViewModel mapper (`DTO -> VM`) unless the Service DTO explicitly derives and guarantees those fields.
 - Ensure interactive elements exposed to users have accessible text: use `title` or `aria-label` on buttons/actions so screen readers can describe them; use semantic HTML where possible (`<nav>`, `<main>`, `role="toolbar"`)
-- Generate a companion `*.spec.ts` skeleton alongside every new list and detail component; use Arrange-Act-Assert pattern; the skeleton must at minimum assert the component creates successfully:
-- Generate companion `*.spec.ts` files alongside service/routes/list/detail with runnable tests; use Arrange-Act-Assert pattern; specs must include at minimum component/service/route creation and one behavior assertion each:
-  ```typescript
-  describe('ListComponent', () => {
-    it('should create', () => { expect(component).toBeTruthy(); });
-  });
-  ```
+- Write runnable Arrange-Act-Assert specs beside service, routes, list and detail. Include creation checks and, at standard or full coverage, at least one behavior per unit.
 - **Generate spec files at `standard` coverage by DEFAULT — do NOT block on a question.** Tests are mandatory; never skip them and never ask "<localized text>" before writing. Write the spec RED-first (before its production file) per the orchestrator TDD gate. Coverage levels (use the matching template set from Section 5):
   - `standard` (DEFAULT): `should create` + permission validation + data visibility + sort/navigation + detail save-flow/state tests — emit this unless the user explicitly overrode it
   - `minimal`: only `should create` test (fastest) — only on explicit user request
@@ -264,6 +258,7 @@ Before writing formatter, validator, mapper, pipe helper, mock-data helper, pagi
   - Ensure `fixture.detectChanges()` runs without DI/template errors
 - Generate functional test cases (not only `should create`) for standard/full coverage level:
   - **Route permission coverage**: exercise effective grants and denials for each protected action, including direct links and inherited guards
+  - **Permission directive coverage**: hold the route grant constant, toggle the child grant and check the rendered button is available only with the required grant. Use the actual template for this assertion.
   - **Data visibility coverage** (list): when the API requires a parent filter, verify missing and valid filter behavior
   - **Data ordering coverage** (list): verify domain sort behavior (if defined) is applied correctly
   - **Action flow coverage** (detail): verify invalid form blocks save, create path calls `create`, update path calls `update`, and navigation is correct
@@ -323,30 +318,14 @@ Before writing formatter, validator, mapper, pipe helper, mock-data helper, pagi
    - [ ] Confirm NO duplicate permission checks inside components if route guard is defined
    - [ ] Verify module guard reads `data.permission` automatically (no manual implementation needed)
 
-9. **Spec File Generation**
-   - [ ] Verify specs were generated at `standard` coverage by default (minimal/full only on explicit request) — never skipped, never blocked on a coverage-level question
-   - [ ] Check generated spec files are NOT placeholders; each test is fully defined and runnable
-   - [ ] Confirm mocks are provided for all `inject()` dependencies (Router, ActivatedRoute, services, SdNotifyService, SdLoadingService)
-   - [ ] Verify TestBed.overrideComponent isolates templates to avoid heavy UI library dependency errors
-   - [ ] Check [entity].routes.spec.ts exists and validates permission codes on all routes
-   - [ ] Ensure list.component.spec.ts includes external filter and sort tests (if standard/full coverage chosen)
-   - [ ] Ensure detail.component.spec.ts includes state transition and save-flow tests (if standard/full coverage chosen)
-   - [ ] Run post-generation test command to verify all specs pass immediately
+9. **Behavior evidence**
+   - [ ] Inspect the executed spec list for service, routes, list and detail. In standard and full runs, confirm the permission, filter, sort, state and save scenarios above ran against the generated code.
+   - [ ] Include child input/output contracts and page orchestration. For approved features exercise file upload and server-side pagination. Report any missing test environment or failed assertion.
 
 10. **Build Verification**
    - [ ] Run `npm run build` or equivalent; confirm **no TypeScript errors** (warnings are acceptable for unused code)
    - [ ] If `ChangeDetectionStrategy.OnPush` + async state updates, verify no change detection race conditions in browser console
    - [ ] Test component creation in browser DevTools to confirm signal state initializes correctly
-
-10. **Testing Skeletons**
-    - [ ] Verify `*.spec.ts` file exists alongside component
-    - [ ] Check AAA pattern is used (Arrange-Act-Assert)
-  - [ ] Confirm at minimum `should create` test passes: `expect(component).toBeTruthy()`
-  - [ ] Verify spec contains required mocks for `inject()` dependencies so test runs without NullInjector errors
-  - [ ] Verify route permission tests exist (`data.permission` presence + naming format)
-  - [ ] Verify list data tests exist (required filter behavior + sorted output/asserted data order)
-  - [ ] Verify detail save-flow tests exist (invalid/create/update paths)
-  - [ ] Run target test command after generation and attach result (pass/fail + error summary if fail)
 
 ### MUST NOT ❌
 - Guess the module silently when module ownership is ambiguous
@@ -459,34 +438,6 @@ routed page containers, and approved architecture-derived feature components)
 lives at `_refs/angular/templates/example-product.md`. Treat it as a sanity
 reference, not a paste source.
 
-## Implementation Checklist
+## Handoff evidence
 
-- [ ] Read `./reuse-existing-entities.md` and complete the reuse preflight
-- [ ] Complete `_refs/shared/frontend-architecture.md` with detected conventions,
-      reuse decisions, component tree, state/service ownership, provider scope,
-      registration, public exports, tests, and decomposition rationale
-- [ ] Identify primary and related entities
-- [ ] Scan existing model/interface/type/dto files and symbols
-- [ ] Scan existing service/api/repository/store files and symbols
-- [ ] Record reuse/extend/create-new decision for each entity
-- [ ] Reuse imported related entity types/services or minimally extend existing files before creating new contracts
-- [ ] If mock API/API-contract input exists, complete `./mock-api-input.md` contract mapping before creating models/services/screens
-- [ ] Create model file with SaveReq interface and DTO type
-- [ ] Classify every ambiguous field as raw API, Service input/output, Component ViewModel, or UI state before adding it to a type
-- [ ] Create `services/[entity].mock-data.ts` only for approved `seed-data`,
-      with the approved count and domain-realistic values
-- [ ] Use mock-first CRUD only for an approved technical-prototype
-      `mock-service`; otherwise follow the approved runnable backend contract
-- [ ] Add mapper/internal API types when raw backend shape differs from the Service contract
-- [ ] Create the list container with the host’s supported tab integration and only the approved feature-local children
-- [ ] Implement the approved modes in separate or shared pages, with their form/workflow/collection children
-- [ ] Define route configuration with lazy loading
-- [ ] Register standalone imports or NgModule declarations/imports/exports and providers according to detected project style
-- [ ] Keep route pages and feature-local children private; export only symbols with verified external consumers
-- [ ] State every service/collaborator provider scope and lifecycle reason; do not default mutable feature state to root
-- [ ] Test route/page orchestration and each meaningful child input/output/state contract
-- [ ] Test CREATE/UPDATE/DETAIL flows
-- [ ] Validate form before save
-- [ ] Test file upload functionality
-- [ ] Test permission directives
-- [ ] Test server-side pagination
+Attach the pre-code reuse and architecture decisions to the implementation summary. For each public export name its consumer. For each provider state the injector, lifetime and reason. Trace one representative field from the API through the service mapper and view model into an allowed save payload. Include the build and test results from the developer checklist.

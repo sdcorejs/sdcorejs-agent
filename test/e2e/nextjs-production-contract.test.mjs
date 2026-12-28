@@ -8,6 +8,29 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
+test('Next.js preserves the real contact adapter and explains the validation order', async () => {
+  const guide = name => readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code', name + '.md'), 'utf8');
+  const email = await guide('contact-email');
+  assert.match(email, /real (?:email )?adapter.*only the (?:provider )?SDK/is);
+  assert.match(email, /synthetic.*approval.*destination.*send/is);
+  const form = await guide('contact-form');
+  assert.match(form, /limit.*before decoding.*filled string.*before strict.*deliver/is);
+  assert.match(form, /client.*before (?:a )?POST/is);
+});
+
+test('Next.js checks the actual SSR data and preview asset before any sharing', async () => {
+  const guide = name => readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code', name + '.md'), 'utf8');
+  assert.match(await guide('seo'), /textContent.*JSON\.parse.*deep.*both.*original/is);
+  const preview = await guide('og-preview');
+  const verify = preview.split('### Step 5')[1].split('#### A.')[0];
+  assert.match(verify, /absolute.*1200×630.*private.*approval.*action and destination/is);
+  assert.doesNotMatch(preview, /Always verify on each target platform|Verify on at least Facebook|Ship without testing on Zalo|Test the top 2 minimum/i);
+  const layout = await guide('responsive');
+  assert.match(layout, /next\/image.*sizes.*alt/is);
+  assert.match(layout, /UX-A11Y-TARGET/);
+  assert.doesNotMatch(layout, /### MUST DO[\s\S]*### MUST NOT/);
+});
+
 async function importRepoModule(relativePath) {
   return import(pathToFileURL(path.join(repoRoot, relativePath)).href);
 }
@@ -267,11 +290,49 @@ test('SEO metadata and sitemap use the same localized URLs for root and nested r
     for (const [locale, language] of [['vi', 'vi-VN'], ['en', 'en-US']]) {
       const url = 'https://example.com/' + locale + (route === '/' ? '' : route);
       assert.equal(languages[language], url);
+      const metadata = buildMetadata({ locale, path: route });
+      assert.equal(metadata.alternates.canonical, url);
+      assert.equal(metadata.openGraph.url, url);
+      assert.equal(metadata.openGraph.images[0].url, 'https://example.com/og-default.png');
       const entry = sitemap.find(item => item.url === url);
       assert.equal(entry?.alternates.languages[locale], url);
     }
   }
   assert.deepEqual(buildMetadata({ path: 'san-pham' }).alternates, buildMetadata({ path: '/san-pham' }).alternates);
+});
+
+test('Localized sitemap resolves per-language slugs without adding a trailing slash to locale roots', async () => {
+  const guide = name => readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code', name + '.md'), 'utf8');
+  const modules = new Map([['./company', { company: { name: 'Store' } }]]);
+  const env = { NEXT_PUBLIC_SITE_URL: 'https://example.com/' };
+  modules.set('@/config/seo', loadRecipeModule(await guide('seo'), 'export function absoluteUrl(', modules, env));
+  const routing = { locales: ['vi', 'en'], pathnames: { '/': '/', '/san-pham': { vi: '/san-pham', en: '/products' } } };
+  modules.set('@/i18n/routing', { routing });
+  const sitemap = loadRecipeModule(await guide('i18n'), 'export default function sitemap(', modules, env).default();
+  const languages = { vi: 'https://example.com/vi/san-pham', en: 'https://example.com/en/products' };
+  assert.deepEqual(sitemap.map(row => row.url), ['https://example.com/vi', 'https://example.com/en', ...Object.values(languages)]);
+  assert.deepEqual(sitemap[2].alternates.languages, languages);
+  assert.deepEqual(sitemap[3].alternates.languages, languages);
+});
+
+test('JSON-LD builders round-trip two records and never invent business hours', async () => {
+  const source = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/seo.md'), 'utf8');
+  const company = {
+    name: 'Đà Nẵng < 3 & Co.', tagline: 'Site', address: '1 Example St',
+    social: {}, phone: '123', email: 'contact@example.com', openingHours: '',
+  };
+  const modules = new Map([['./company', { company }], ['@/config/company', { company }]]);
+  const load = marker => loadRecipeModule(source, marker, modules, { NEXT_PUBLIC_SITE_URL: 'https://example.com/' });
+  modules.set('@/config/seo', load('export function absoluteUrl('));
+  const { organizationJsonLd, localBusinessJsonLd } = load('export function organizationJsonLd(');
+  for (const hours of ['', 'Mo-Fr 09:30-16:00']) {
+    company.openingHours = hours;
+    const pair = [organizationJsonLd(), localBusinessJsonLd()];
+    assert.deepEqual(JSON.parse(JSON.stringify(pair)), pair);
+    assert.equal(Object.hasOwn(pair[1], 'openingHours'), Boolean(hours));
+    if (hours) assert.equal(pair[1].openingHours, hours);
+    assert.equal(Object.hasOwn(pair[1], 'openingHoursSpecification'), false);
+  }
 });
 
 test('Next 16 route recipes await dynamic params before reading locale or slug', async () => {

@@ -3,8 +3,9 @@
 <!-- executable-reference-default: copy-ready -->
 
 Use the validated request from the [contact form workflow](contact-form.md).
-Configure credentials only at runtime on the server. For tests substitute a
-local capture transport for the SDK and disable all notifications.
+Keep the real email adapter and its message builder in the test. Replace only the provider SDK with local capture. Use synthetic contacts and disable outbound mail, webhooks and other notifications. Inspect the reply address, plain text and escaped HTML. Make the transport fail once and check for a generic 500 response without provider details.
+
+Capture verifies the message, never inbox delivery. Live checks need explicit approval for the destination and the send, with credentials supplied only at runtime on the server.
 
 ### Step 3 — Email helper
 

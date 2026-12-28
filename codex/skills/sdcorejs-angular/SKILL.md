@@ -35,6 +35,7 @@ with the owner, then recheck. Preserve the manifest, lock and dependencies.
 
 - “Build a plain Angular page.” Check dependencies and a nearby page first. A plain Angular project without Core UI stays on its existing library. Describe any feature gap before introducing a package.
 - “Fix one misaligned label.” Inspect the local field layout and theme spacing. A small styling request does not authorize rebuilding the form.
+- For an independently saved child, include the verified child permission for each operation even in a short answer. Leave unknown codes unnamed and actions unavailable. Require DETAIL with a loaded parent ID and explain how the editor preserves the route and tab.
 
 ### Troubleshooting
 

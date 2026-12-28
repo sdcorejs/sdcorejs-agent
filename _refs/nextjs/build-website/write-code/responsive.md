@@ -241,26 +241,12 @@ Run for every new page / major section:
 
 ## Rules
 
-### MUST DO
-- Mobile-first: base classes target phone, `md:`/`lg:`/`xl:` enhance up
-- Use `next/image` for every raster image — never `<img>`
-- Provide `sizes` prop on responsive images
-- Provide `alt` on every image (empty `alt=""` only for decorative)
-- Verify target size/spacing against UX-A11Y-TARGET, including applicable exceptions
-- Verify readable text, zoom and reflow using the project's typography tokens
-- `priority` ONLY on the page's hero image (1 per page)
-- Use `max-w-container` + `mx-auto` + `px-4 md:px-6 lg:px-8` for section wrappers
-- Test on iPhone SE width (375px) — narrowest common device
-
-### MUST NOT
-- Use `<img>` instead of `next/image`
-- Skip `alt` on images (a11y + SEO penalty)
-- Hardcode pixel widths > 320 (will cause horizontal scroll on phone)
-- Shrink body text merely to conceal overflow or missing responsive layout
-- Use breakpoint prefixes inversely (`lg:grid-cols-1 grid-cols-3`) — fights mobile-first
-- Animate layout on resize (causes jank)
-- Use `priority` on multiple images (defeats the purpose)
-- Ship a page without testing on at least one phone width
+| Concern | Acceptance check |
+| --- | --- |
+| Layout | Start with phone styles. Enhance at `md:`, `lg:` and `xl:`. Use `max-w-container mx-auto px-4 md:px-6 lg:px-8` for section wrappers. Avoid fixed widths over 320px and animations on resize. |
+| Images | Render raster assets with `next/image`. Supply responsive `sizes` and meaningful `alt`, using `alt=""` for decoration. Reserve `priority` for the single hero. |
+| Interaction | Verify target size and spacing against UX-A11Y-TARGET, including applicable exceptions. |
+| Reading | Check the layout at 375px (iPhone SE), zoom and reflow. Keep typography tokens and repair the offending layout instead of shrinking body text. |
 
 ## Anti-patterns
 - **Pixel-perfect Figma copy** that breaks at any width other than 1440 — Figma is reference, code is mobile-first

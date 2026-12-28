@@ -117,7 +117,8 @@ Use this pattern when any of these are true:
 
 ### Permission and success behavior
 
-- Gate each child action with child-entity permissions, not parent permissions. Example: creating an Order inside Customer Detail uses `ORDER_CREATE`, not `CUSTOMER_UPDATE`.
+- Require the verified child grant for each action, including view. The loaded parent ID supplies the relationship only. Neither the route parameter nor permission to edit the parent authorizes a child operation.
+- A missing grant mapping leaves the action unavailable. Report the missing contract without guessing a code from the entity name or substituting a generic update or delete grant for a custom operation.
 - On child create/update/delete success: close the modal/drawer, refresh the child collection by parent id, keep the current parent DETAIL route, and restore the same active tab/section.
 - Show success/error notifications for the child operation; do not show parent save notifications for child CRUD.
 - Delete should follow the target project's confirmation pattern before calling the child delete endpoint.

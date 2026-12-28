@@ -159,12 +159,15 @@ If override needed:
 
 ### Step 5 — Verify the preview
 
-Check the metadata and image response locally first. Only submit approved
-public URLs externally. Sharing a URL, sending a message or refreshing an
-external cache requires explicit approval for the action and destination.
-Record any platform checks that could not run.
+Inspect the rendered metadata locally. Check that `og:image` is an absolute
+HTTPS URL. Fetch the corresponding local asset and verify a successful image
+response. Decode it and compare its actual 1200×630 pixels with the declared
+width and height. Check the title, description and crop for each locale.
 
-OG images frequently fail in production due to absolute-URL mistakes, cache lag, or platform-specific quirks. Always verify on each target platform after deploy.
+Keep private previews local, including their source and screenshots. Use the
+platform steps below only with an approved public URL and explicit approval
+for the action and destination, including chat messages and cache refreshes.
+Record each platform as verified, failed or untested.
 
 #### A. Facebook & Messenger
 Use [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/):
@@ -220,7 +223,7 @@ If too slow on cold: simplify the OG JSX (fewer gradients, no remote image fetch
 - Use absolute URLs in `og:image` (`absoluteUrl()` helper from `seo.md`)
 - Set `og:image:width` (1200) and `og:image:height` (630) explicitly (Next.js metadata does this when you pass `width`/`height`)
 - For dynamic OG content with extended Latin diacritics: load a diacritic-capable font
-- Verify on at least Facebook + Zalo before claiming done
+- State the evidence for each target platform, including Facebook and Zalo when in scope
 - Cache OG images appropriately (Vercel + 30-min ISR handles this automatically)
 
 ### MUST NOT
@@ -230,7 +233,7 @@ If too slow on cold: simplify the OG JSX (fewer gradients, no remote image fetch
 - Generate OG images per user / per request without caching — kills perf
 - Make OG image > 5 MB — platforms reject or truncate
 - Use `runtime: 'edge'` and then deploy to a host that doesn't support edge
-- Ship without testing on Zalo specifically (most common Vietnam preview channel)
+- Claim a platform rendered the card from a local check alone
 
 ## Anti-patterns
 - Stretching a square logo to 1200×630 — looks broken; design a proper OG layout
@@ -249,7 +252,7 @@ For a localized landing site, prioritize the preview platforms most used by that
 4. **LinkedIn** (B2B sites only)
 5. **WhatsApp / Telegram** (international audience)
 
-Test the top 2 minimum before marking done.
+Use this order to plan checks within the [approved scope](#step-5--verify-the-preview). List any unapproved destinations as untested.
 
 ## Cross-references
 - Metadata factory: `seo.md` (provides `buildMetadata` with OG defaults)

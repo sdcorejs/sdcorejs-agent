@@ -8,6 +8,46 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
+test('Angular distinguishes record identity from the grant for each child operation', async () => {
+  const guide = await readFile(path.join(repoRoot, '_refs/angular/write-code/form-sections.md'), 'utf8');
+  const crud = guide.split('## Parent detail-scoped child CRUD')[1].split(/\n## /)[0];
+  assert.match(crud, /loaded parent detail record/i);
+  assert.match(crud, /verified child (permission|grant) for each action/i);
+  assert.match(crud, /missing grant.*unavailable/i);
+  assert.doesNotMatch(crud, /`ORDER_CREATE`/);
+  assert.match(crud, /refresh the child collection by parent id/);
+});
+
+test('Angular scaffolding has one set of rules and observable checks for mutations and routing', async () => {
+  const guide = name => readFile(path.join(repoRoot, '_refs/angular/write-code', name + '.md'), 'utf8');
+  const actions = await guide('actions');
+  assert.match(actions, /list-wide.*without a selection.*toolbar/i);
+  assert.match(actions, /cancel.*zero (?:service calls|writes)/i);
+  assert.match(actions, /stale.*status/i);
+  const header = actions.split('```html')[1].split('```')[0];
+  assert.equal((header.match(/<sd-button\b/g) ?? []).length, (header.match(/<\/sd-button>/g) ?? []).length);
+  for (const binding of ['saveGrant', 'submitGrant', 'approveGrant', 'rejectGrant', 'editGrant']) {
+    assert.match(header, new RegExp(`\\*sdPermission="${binding}; key: '<module>'"`));
+  }
+  assert.match(await guide('init-module'), /root.*cannot.*feature.route/i);
+  const portal = await guide('init-portal');
+  assert.match(portal, /without grants.*deny access before loading data/is);
+  assert.doesNotMatch(portal, /## Validation Checklist/);
+  const entity = await guide('init-entity');
+  assert.match(entity, /route grant.*child grant.*rendered button/i);
+  assert.doesNotMatch(entity, /Testing Skeletons|## Implementation Checklist/);
+  assert.match(entity, /invalid form blocks save/);
+});
+
+test('Angular review keeps embedded rows read-only and checks independently authorized child actions', async () => {
+  const review = await readFile(path.join(repoRoot, '_refs/angular/review-code.md'), 'utf8');
+  assert.match(review, /DETAIL.*embedded.*read-only/i);
+  assert.match(review, /independent.*child.*grant/i);
+  assert.match(review, /\]\(#utility-first-styling\)/);
+  assert.match(review, /small local.*Low.*Medium/i);
+  assert.match(review, /mb-16.*mb-3/);
+});
+
 async function importRepoModule(relativePath) {
   return import(pathToFileURL(path.join(repoRoot, relativePath)).href);
 }

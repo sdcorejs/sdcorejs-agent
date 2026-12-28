@@ -59,6 +59,12 @@ export function localizedUrl(locale: string, path: string): string {
 
 ### Step 2 — `src/lib/seo.ts` (generateMetadata factory)
 
+This example uses approved locale-prefixed routes with a common slug. Pass
+the route without its locale. Use the same localized page URL for canonical,
+Open Graph, alternate links and the sitemap. Keep shared asset URLs at the
+site root. For an unprefixed single-language site use `absoluteUrl(path)`
+for pages and omit language alternates and the sitemap locale loop.
+
 ```typescript
 import { Metadata } from 'next';
 import { seo, absoluteUrl, localizedUrl } from '@/config/seo';
@@ -88,7 +94,7 @@ export function buildMetadata(input: PageMetaInput = {}): Metadata {
   } = input;
 
   const fullTitle = title ? seo.titleTemplate.replace('%s', title) : seo.defaultTitle;
-  const url = absoluteUrl(path);
+  const url = localizedUrl(locale, path);
   const ogImage = image ?? absoluteUrl('/og-default.png');
 
   return {
@@ -174,9 +180,8 @@ export function localBusinessJsonLd() {
     },
     telephone: company.phone,
     email: company.email,
-    openingHoursSpecification: company.openingHours
-      ? [{ '@type': 'OpeningHoursSpecification', opens: '08:00', closes: '17:00' /* parse from string */ }]
-      : undefined,
+    // Use validated Schema.org hours text only when supplied by the owner.
+    ...(company.openingHours ? { openingHours: company.openingHours } : {}),
   };
 }
 
@@ -209,7 +214,11 @@ export function productJsonLd(p: { name: string; description: string; image: str
 In a Next.js 16 server component, pass the serialized JSON as the script's
 single text child (React 19). Escape every less-than sign so a field cannot
 close the script element, even when the value comes from an editorial feed.
-Verify that the rendered script parses as JSON and preserves both records.
+Test the server-rendered page with literal less-than signs, ampersands and
+Unicode in validated fields. Find exactly one script for this pair. Read its
+`textContent`, run `JSON.parse` and deep-compare both records to the original
+objects. Check the rendered text has no literal less-than sign. A successful
+parse alone would miss a changed value or a missing record.
 ```typescript
 // src/app/[locale]/page.tsx
 import { organizationJsonLd, localBusinessJsonLd } from '@/lib/structured-data';
@@ -330,7 +339,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function ProductsPage() { /* … */ }
 ```
 
-For per-locale URL slugs (`/san-pham` (VI) vs `/products` (EN)): see `i18n.md` `pathnames` config. The `path` arg to `buildMetadata` should match the localized path.
+When slugs differ by locale, resolve each target's own slug from the `pathnames` map in `i18n.md` before building each link. Check canonical, Open Graph, alternates and sitemap entries against the selected route for each locale.
 
 ### Step 8 — Verify
 

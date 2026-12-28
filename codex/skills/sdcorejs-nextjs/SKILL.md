@@ -23,6 +23,13 @@ metadata:
 - “Add French metadata to the product route.” Resolve the current locale and canonical route in the server metadata path. Test alternates for both locales.
 - “Why does a client import break the build?” Send the concrete failure to Debug with the import trace. Keep the server-only dependency out of the browser bundle.
 
+Include the relevant verification step even in a short answer.
+
+- Contact tests keep the real adapter, capture synthetic mail at the SDK boundary and require explicit approval for both destination and send before any live delivery.
+- For contact outcomes explain the order. Limit before decoding JSON, acknowledge a filled string honeypot before strict server validation, then deliver valid mail. The strict client rejects the trap before POST.
+- For JSON-LD, verify the server-rendered script by parsing its text and comparing every record with its original input.
+- For social cards, compare the absolute image URL and declared dimensions with the actual 1200×630 asset locally. Never share a private preview. External checks require a public URL and approval for the action and destination.
+
 ### Troubleshooting
 
 For a hydration mismatch, compare server markup and the initial client render before changing the boundary. If a menu API is missing, verify the installed exports and inspect a peer before choosing a fallback. Avoid a second state machine.
