@@ -184,7 +184,7 @@ inline and does not justify promotion into the shared section library.
 
 ### Phase grouping
 Each phase below maps to a write-code reference pack the `sdcorejs-nextjs` orchestrator dispatches (under `_refs/nextjs/build-website/write-code/`).
-1. **Init** (only if new site): `init-site` pack (create-next-app + standard deps + folder scaffold)
+1. **Init** (only if new site): `init-site` pack (shared stable resolver + standard deps + folder scaffold)
 2. **Theme**: `theme` pack (palette + typography + tokens)
 3. **i18n**: `i18n` pack (next-intl middleware, message JSON, language switcher, localized pathnames)
 4. **Pages & blocks**: `pages-and-blocks` pack (implement the approved route/page, feature-local, shared-section, design-system, and client-island tree; externalize content)

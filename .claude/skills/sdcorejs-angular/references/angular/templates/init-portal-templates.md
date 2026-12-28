@@ -24,7 +24,7 @@ request. Seed records require separate `seed-data` approval.
 
 ## package.json
 
-Start from the workspace manifest and lockfile, or generate a new workspace with the selected Angular CLI. Select matching framework, CLI, builder and compiler versions. Verify TypeScript and RxJS against the compiler and Core UI peer ranges. Define build targets and scripts for the environments this project actually uses. Check the resulting dependency graph and run a production build.
+For new projects use the [portal renderer](../../../../../_refs/angular/generator/init-portal.mjs) and the adjacent `portal/*.tpl` files. These own the current public Core shell. Keep existing manifests and locks unchanged. Select matching framework, CLI, builder and compiler versions. Verify TypeScript and RxJS against the compiler and Core UI peer ranges. Define build targets and scripts for the environments this project actually uses. Check the resulting dependency graph and run a production build.
 
 ## app.routes.ts
 
@@ -81,7 +81,7 @@ export const routes: Routes = [
 
 ## main.ts
 
-Register the router, authentication, layout, permission source and Core API client at the owning app root. In the pinned starter example below, SdApiModule provides the HTTP client with its DI interceptors. Inspect the installed module and the host bootstrap to determine who supplies the client. Compose any project-specific authentication interceptors in the same chain. A separate default client can replace that chain. Register each multi-provider once, including those contributed by a root-imported feature module.
+The executable starter waits for the installed I18nService.initialize() in provideAppInitializer before rendering Core tables. For a protected host, register the router, authentication, layout, permission source and Core API client at the owning app root. In the pinned starter example below, SdApiModule provides the HTTP client with its DI interceptors. Inspect the installed module and the host bootstrap to determine who supplies the client. Compose any project-specific authentication interceptors in the same chain. A separate default client can replace that chain. Register each multi-provider once, including those contributed by a root-imported feature module.
 
 ```typescript
 import { importProvidersFrom } from '@angular/core';

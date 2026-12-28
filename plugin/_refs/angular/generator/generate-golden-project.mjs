@@ -393,7 +393,7 @@ export async function generateAngularGoldenProject({ output, outputRoot, force =
     throw new Error('force overwrite is intentionally unsupported for the golden generator');
   }
   const [coreVersion, activationSource, importSource] = await Promise.all([
-    readFile(new URL('../core-version.md', import.meta.url), 'utf8'),
+    readFile(new URL('./fixtures/core-version.md', import.meta.url), 'utf8'),
     readFile(new URL('./fixtures/list-activation-cell.html', import.meta.url), 'utf8'),
     readFile(new URL('./fixtures/list-activation-imports.ts.tpl', import.meta.url), 'utf8'),
   ]);

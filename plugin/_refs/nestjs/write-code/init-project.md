@@ -16,9 +16,16 @@ or incompatible Node/NestJS/core-package range before writing.
 
 ## Package and compiler baseline
 
-Generate Node `>=18.18`, NestJS 11-compatible dependencies,
-`@sdcorejs/nestjs@^1.0.0`, and strict TypeScript. The generated lockfile is the
-build identity. Do not rely on transitive application dependencies.
+Use the [shared resolver](../../shared/greenfield.md) via
+`node _refs/nestjs/generator/generate-project.mjs --profile <profile> --output <empty-directory>`.
+Pass `--pins` for approved version constraints. Pass `--tenant-required` for
+isolated data even for a simple CRUD feature. This requires enterprise scope.
+Never replace an existing project with this generator. The exact Core and its
+backport peer archives come from current metadata. Run npm ci, build, tests and
+`node _refs/nestjs/generator/verify-installed.mjs <output>` before independent
+preflight. The explicit `--golden` fixture is for deterministic repository tests
+only and does not resolve or certify current releases.
+
 
 ## Typed startup configuration
 

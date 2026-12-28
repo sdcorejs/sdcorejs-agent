@@ -15,24 +15,40 @@ metadata:
 
 ## First choose the evidence and scope
 
-Identify the requested dimension and the evidence the user permits before
-investigating. A detail in the input does not expand the request. For a
-single-dimension review, keep a finding only if its consequence affects
-that dimension. Apply the same filter to progress updates and checks.
+Identify the requested dimension and permitted evidence first. Limit
+findings, checks and progress to consequences within that scope.
 
-Separate what ships from what someone could substitute. For each proposed
-blocker, identify the current code, required behavior and observed loss in
-that code. Reject the finding if the limitation belongs only to an unused
-alternative. If the supplied evidence supports no defect, say so directly.
+For each blocker, cite the current code, required behavior and observed
+loss. Exclude limitations of unused alternatives. Say when the evidence
+supports no defect.
+
+Check valid inputs first, within scope even for excerpts.
+
+- **Complete results.** A configured page size still caps one response.
+  Trace continuation. Check one record beyond the effective limit, including
+  a server clamp. Show which records a first-page return loses. State any
+  unknown server limit and why the requested size cannot guarantee completeness.
+  Respect previews, navigable pages, aggregates and proven domain bounds.
+- **Protected writes.** UI visibility cannot prove server enforcement.
+  A denial can hide a write. Even when asked only who has access,
+  report all three checks for each unverified permission. For example,
+  a cashier without refund rights must get a rejection from the refund
+  API and the balance must stay unchanged on re-read. A permitted
+  refund must change it exactly once.
 
 **Supplied evidence only.** When asked to use only the provided excerpt
 or facts, review them directly. Do not search the workspace, inspect
 peers, run commands or open shared guides. Treat paths as citations.
 Report only supported defects and in-scope checks. Mark missing evidence
-as a gap. Check every sentence
-against the requested dimension and remove unrelated observations, even
-as advice. Stop here. This route cannot certify a governed gate or
-produce a formal score.
+as a gap. For an unverified protected write, include these three lines
+in the answer, naming the actual actor and resource.
+
+1. Call the API directly without permission. Expect rejection.
+2. Re-read the stored record after denial. Expect no change from before the call.
+3. Repeat with permission. Expect the intended change exactly once.
+
+Omit unrelated advice. Stop here. This route cannot certify a governed
+gate or produce a formal score.
 
 Apply `../../_refs/shared/project-context.md#selective-memory-retrieval` once for in-scope evidence only, without writing.
 

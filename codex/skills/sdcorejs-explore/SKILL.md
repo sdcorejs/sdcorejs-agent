@@ -128,7 +128,7 @@ For initialization or engineering baseline changes, load
 existing baseline; use `project-blueprint-write-approved` only after the shared
 write-authority resolver permits the scoped owner. Approved initialization may
 include this write; read-only exploration never does. Validate the concrete
-areas, decisions, commands and unresolved choices before persistence.
+areas, decisions, commands and unresolved choices before persistence. For an external Markdown checkout, project the app-scoped binding through `assembleProjectContext` as described in the project blueprint reference. Detection is a proposal only.
 
 For verified fixes and recurring pitfalls, load `../_refs/shared/learning-loop.md`.
 Inspect matching lesson metadata first, then use `selectRelevantLessons` with the

@@ -74,6 +74,7 @@ const ADAPTER_ENTRYPOINT_PATTERN =
   /^(?:AGENTS\.md|CLAUDE\.md|skills\/orchestration\/using-skills\.md|scripts\/sync-skills\.mjs|\.claude-plugin\/plugin\.json|plugin\/hooks\/(?:hooks\.json|session-start(?:\.mjs)?)|\.github\/copilot-instructions\.md|\.github\/chatmodes\/[^/]+\.md|\.cursor\/rules\/[^/]+\.mdc)$/i;
 
 export async function assembleProjectContext({
+  blueprint,
   root,
   requestScope = '',
   memoryEvidence = {},
@@ -132,8 +133,12 @@ export async function assembleProjectContext({
 
   const uiCapabilities = await discoverUiCapabilities({ ...ui, root: targetRoot,
     targets: explicitFiles.map(normalizeRelativePath), instructions: instructions.sources, conventions: conventions.loaded_paths });
+  const adoption = blueprint && (await import('./blueprint-adoption.mjs')).reviewBlueprint({
+    ...blueprint, root: targetRoot, explicitFiles,
+  });
   return {
     project_context: {
+      ...(adoption && { blueprint_adoption: adoption }),
       ...(uiCapabilities && { ui_capabilities: uiCapabilities }),
       target_root: targetRoot,
       target_root_kind: targetRootKind,
