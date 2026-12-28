@@ -1,0 +1,59 @@
+name: Generated project contracts
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [angular, nextjs, simple, enterprise]
+    env:
+      PROFILE: ${{ matrix.profile }}
+      BP_REVISION: b78ae149071b4f0581f4323bc76bc20dd791fa2c
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.19.0
+      - run: |
+          npm install --global npm@10.9.2
+          echo "npm_execpath=$(npm root -g)/npm/bin/npm-cli.js" >> "$GITHUB_ENV"
+          npm ci --ignore-scripts
+      - uses: actions/checkout@v7
+        with:
+          repository: sdcorejs/sdcorejs-blueprint
+          ref: ${{ env.BP_REVISION }}
+          path: upstream
+          persist-credentials: false
+      - name: Install independent pinned checker
+        if: matrix.profile == 'simple' || matrix.profile == 'enterprise'
+        run: npm --prefix "$GITHUB_WORKSPACE/upstream/validation/nestjs-consumer" ci --ignore-scripts --include=optional
+      - name: Prepare Chromium
+        if: matrix.profile == 'angular' || matrix.profile == 'nextjs'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" playwright@1.66.1 --ignore-scripts
+          "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install --with-deps chromium --only-shell
+          echo "SDCOREJS_PLAYWRIGHT_MODULE=$RUNNER_TEMP/browser/node_modules/playwright/index.mjs" >> "$GITHUB_ENV"
+      - name: Test identity, stable selection and source mutations
+        run: node --test test/e2e/project-identity.test.mjs test/e2e/greenfield-resolution.test.mjs test/e2e/nestjs-source-contract.test.mjs test/e2e/blueprint-adoption.test.mjs
+      - name: Generate and check a new workspace
+        run: |
+          test "$(git -C upstream rev-parse HEAD)" = "$BP_REVISION"
+          node scripts/verify-project-output.mjs "$PROFILE" "$RUNNER_TEMP/generated" "$GITHUB_WORKSPACE/upstream"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: generated-${{ matrix.profile }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/generated/${{ matrix.profile }}/evidence/
+          if-no-files-found: error
+          retention-days: 90

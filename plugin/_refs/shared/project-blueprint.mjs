@@ -148,3 +148,26 @@ export function evaluateBlueprintTesting({ behaviors, evidence = [], current_sou
   }
   return { ...selection, ok: errors.length === 0, errors, validation_map_required: true };
 }
+
+/** Project-owned approval bytes anchor one scoped rule, leaving all other areas open. */
+export function projectRuleInventory({ decision, authority, bytes }) {
+  const { id, area, level, binding } = decision;
+  if (!isText(id) || !BLUEPRINT_AREAS.includes(area) || !['MUST', 'SHOULD', 'MAY'].includes(level)) throw Error('Invalid decision');
+  const areas = Object.fromEntries(BLUEPRINT_AREAS.map(key => [key, {
+    status: 'gap', reason: 'No decision supplied', next_action: 'Check with the responsible project owner',
+  }]));
+  areas[area] = { status: 'confirmed', decision: id, evidence: [
+    { kind: 'explicit-user-decision', path: authority.path, sha256: authority.sha256 },
+  ] };
+  const document = {
+    schema_version: 1, artifact_kind: 'project-blueprint', artifact_id: id,
+    owner: 'sdcorejs-explore', owner_repository_id: authority.owner,
+    source_revision: binding.source.commit, project_state: decision.project_state ?? 'existing',
+    migration_policy: 'no-automatic-migration', redaction_applied: true, areas,
+  };
+  const path = '.sdcorejs/blueprints/project.json';
+  const inventory = validateProjectBlueprint(document, { path });
+  const confirmed = selectConfirmedBlueprintDecision(document, { area, path, owner_repository_id: authority.owner,
+    evidence_bytes: new Map([[authority.path, bytes]]) });
+  return { document, inventory, confirmed };
+}
