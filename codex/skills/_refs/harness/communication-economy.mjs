@@ -1,6 +1,6 @@
 import { validUiCapabilities, validUiReuseHandoff } from '../shared/ui-reuse-policy.mjs';
 import { isDeepStrictEqual } from 'node:util';
-import { evaluateConventionContext } from '../shared/convention-contract.mjs';
+import { evaluateConventionContext, validateConsistencyFinding } from '../shared/convention-contract.mjs';
 import { evaluateRiskAssessment } from '../shared/review-risk-contract.mjs';
 import { checkViewCases } from '../adlc/views.mjs';
 import { isCoreUiProfile, isUiFingerprint, isUiText, preservesUiReviewScope, reconcilesUiReuse, projectUiCaptureManifest } from '../shared/ui-self-review.mjs';
@@ -1322,6 +1322,12 @@ export function validateRequiredHandoffFields({ contextType, consumer, context, 
     if (normalizedContext.convention_context != null) {
       const review = evaluateConventionContext(normalizedContext.convention_context);
       errors.push(...review.blockers.map(message => 'review_context convention_context ' + message));
+      const findings = normalizedContext.reported_findings;
+      for (const item of Array.isArray(findings) ? findings : []) {
+        if (item?.finding_kind !== 'CONVENTION_VIOLATION') continue;
+        const checked = validateConsistencyFinding(item, normalizedContext.convention_context.loaded_rules);
+        errors.push(...checked.errors.map(message => 'review_context convention_context ' + message));
+      }
     }
     errors.push(...evaluateRiskAssessment(normalizedContext).errors);
     if (normalizedContext.risk_assessment && currentHeadOrDiff &&

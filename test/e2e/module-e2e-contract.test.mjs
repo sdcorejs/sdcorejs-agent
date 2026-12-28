@@ -366,3 +366,16 @@ test('a mislabeled module or a portal alias cannot authorize module E2E edits', 
     assert.equal(owner.copy_tests_to_portal, false);
   }
 });
+
+test('a conflicting portal identity cannot redirect a module write to the topology portal', () => {
+  for (const repository_id of ['example/portal', 'example/other', 'example/shipping']) {
+    const result = resolveE2EAuthoringOwner({
+      behavior_scope: 'module', requested_module: 'shipping', execution_host_repository_id: 'example/portal',
+      portal: { repository_id: 'example/other' },
+      topology: { portal: { repository_id: 'example/portal' },
+        modules: [{ module_id: 'shipping', role: 'module', repository_id, available: true, writable: true }] },
+    });
+    assert.equal(result.status, 'blocked', repository_id);
+    assert.equal(result.write_target, null);
+  }
+});

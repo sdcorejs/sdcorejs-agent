@@ -567,3 +567,31 @@ test('Review validates the full attached convention context before passing it on
     assert.equal(evaluateConventionContext(context).status, 'blocked');
   }
 });
+
+test('an attached convention rule is enforceable only for its owner and current accepted scope', () => {
+  const item = finding({ severity: 'High', gate: 'REQUIRED' });
+  for (const [status, repository_id, allowed] of [
+    ['observed', REPOSITORY, false], ['stale', REPOSITORY, false], ['conflicted', REPOSITORY, false],
+    ['accepted', 'another/repo', false], ['accepted', REPOSITORY, true],
+  ]) {
+    const context = conventionContext();
+    context.loaded_rules[status].push({
+      rule: { id: item.rule_id, status, enforcement: status === 'accepted' ? 'required' : 'advisory' },
+      scope: { kind: 'repository', repository_id }, source: { kind: 'approved-specification' },
+    });
+    const result = evaluateReviewContract(reviewContext({ reported_findings: [item], convention_context: context }));
+    assert.equal(result.status, allowed ? 'reviewed' : 'blocked', status + repository_id);
+    assert.equal(result.findings.length, allowed ? 1 : 0);
+    context.findings.direct_violations.push(item);
+    assert.equal(evaluateConventionContext(context).status, allowed ? 'reviewed' : 'blocked');
+  }
+});
+
+test('a malformed persistence declaration cannot establish a read-only handoff', () => {
+  for (const performed of ['true', 'false', null, 1]) {
+    const context = conventionContext({ persistence: { performed } });
+    const result = evaluateReviewContract(reviewContext({ convention_context: context }));
+    assert.equal(result.status, 'blocked');
+    assert.equal(result.convention_context_read_only, false);
+  }
+});

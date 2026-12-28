@@ -874,7 +874,7 @@ export function evaluateConventionContext(context) {
           `findings.${bucket} expects ${expectedKind} but received ${finding?.finding_kind ?? 'nothing'}`,
         );
       }
-      blockers.push(...validateConsistencyFinding(finding).errors);
+      blockers.push(...validateConsistencyFinding(finding, loaded).errors);
     }
   }
 
@@ -882,6 +882,9 @@ export function evaluateConventionContext(context) {
   // Authorization is irrelevant here. A read-only context that reports a
   // completed write is either lying or was produced by something that had no
   // business writing, and both are blockers.
+  const validPersistence = typeof persistence === 'object' && !Array.isArray(persistence) &&
+    (persistence.performed === undefined || typeof persistence.performed === 'boolean');
+  if (!validPersistence) blockers.push('persistence.performed must be a boolean');
   if (context?.mode === 'read-only' && persistence.performed === true) {
     blockers.push('review must not perform convention persistence');
   }
@@ -905,7 +908,7 @@ export function evaluateConventionContext(context) {
     schema_version: CONVENTION_SCHEMA_VERSION,
     registry_version: systemRegistry.registry_version,
     status: blockers.length === 0 ? 'reviewed' : 'blocked',
-    read_only_proven: context?.mode === 'read-only' && persistence.performed !== true &&
+    read_only_proven: context?.mode === 'read-only' && validPersistence && persistence.performed !== true &&
       (context.write_actions === undefined || (Array.isArray(context.write_actions) && context.write_actions.length === 0)),
     capture_mode: policyBlock.capture_mode ?? 'disabled',
     sync_required:
@@ -959,7 +962,7 @@ export function isConventionCandidate(finding) {
  * environment variable rename is a migration with external consequences, and a
  * repair loop must not perform one because a rule said the name was wrong.
  */
-export function validateConsistencyFinding(finding = {}) {
+export function validateConsistencyFinding(finding = {}, loadedRules) {
   const errors = [];
   if (!finding || typeof finding !== 'object' || Array.isArray(finding)) {
     return { ok: false, errors: ['consistency finding must be a mapping'] };
@@ -971,6 +974,20 @@ export function validateConsistencyFinding(finding = {}) {
   }
   if (finding.finding_kind === 'CONVENTION_VIOLATION') {
     requireText(finding.rule_id, 'rule_id', errors);
+    // Legacy producers may omit a catalog. Where a rule is supplied, its
+    // actual status and owner take precedence over labels on the finding.
+    const matches = LOADED_RULE_BUCKETS.flatMap(bucket => {
+      const rules = loadedRules?.[bucket];
+      return Array.isArray(rules) ? rules.filter(entry => entry?.rule?.id === finding.rule_id)
+        .map(entry => ({ bucket, entry })) : [];
+    });
+    if (matches.length && !matches.some(({ bucket, entry }) =>
+      bucket === 'accepted' && entry.rule.status === 'accepted' &&
+      (entry.rule.enforcement === undefined || entry.rule.enforcement === 'required') &&
+      [entry.repository?.repository_id, entry.scope?.repository_id].every(id => !id || id === finding.repository_id) &&
+      (entry.scope?.kind !== 'module' || (entry.scope.module_id && entry.scope.module_id === finding.module_id)) &&
+      (!INFERRED_SOURCE_KINDS.has(entry.source?.kind) || entry.accepted_by != null)
+    )) errors.push('loaded rule is not enforceable for the reported repository and module');
     if ((finding.rule_status !== undefined && finding.rule_status !== 'accepted') ||
         (finding.source_authority !== undefined && !ENFORCEABLE_SOURCES.has(finding.source_authority))) {
       errors.push('a convention violation requires an accepted rule or authoritative contract');
