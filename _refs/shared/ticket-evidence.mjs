@@ -1,6 +1,7 @@
 // Only the host can identify a ticket, obtain a capture, or look up bytes by digest.
 // Nothing in a report or tracker description can grant those capabilities.
 import { projectUiCaptureManifest, isUiFingerprint } from './ui-self-review.mjs';
+import { runCountsSupportPass } from './validation-map.mjs';
 import { scanSecrets } from './secret-screening.mjs';
 import { screenConventionEvidence } from './convention-contract.mjs';
 
@@ -31,8 +32,10 @@ export function ticketEvidence(current, evidence, status) {
   if (!ticket) return undefined;
   const items = [], gaps = [];
   const revision = current.associated_HEAD_or_diff;
-  const validTarget = /^[a-f0-9]{64}$/u.test(ticket.identity_hash) && safeEvidenceText(ticket.environment);
-  if (!validTarget) return { verification: 'unverified', items, gaps: ['Ticket identity or environment unresolved'] };
+  const identity = typeof ticket.identity_hash === 'string' && /^[a-f0-9]{64}$/u.test(ticket.identity_hash)
+    ? ticket.identity_hash : undefined;
+  if (!identity) gaps.push('Ticket identity unresolved');
+  if (!safeEvidenceText(ticket.environment)) return { verification: 'unverified', items, gaps: ['Environment unresolved'] };
   const surfaces = Array.isArray(ticket.surfaces) ? ticket.surfaces : [];
   if (ticket.surfaces !== undefined && !Array.isArray(ticket.surfaces)) gaps.push('Screen scope unresolved');
   for (const target of surfaces) {
@@ -50,17 +53,24 @@ export function ticketEvidence(current, evidence, status) {
     }
   }
   if (evidence?.associated_HEAD_or_diff === revision && evidence.redactions_applied !== false && Array.isArray(evidence.runs)) {
+    const aggregate = evidence.status;
+    if (evidence.runs.length && (aggregate?.execution !== 'executed' || aggregate.result !== 'pass' ||
+        aggregate.evidence !== 'current')) gaps.push('Aggregate test result unverified');
     for (const run of evidence.runs) {
       if (run?.redactions_applied !== true || run.stale !== false || !Number.isInteger(run.exit_code) ||
           (run.associated_HEAD_or_diff !== undefined && run.associated_HEAD_or_diff !== revision) ||
           !safeEvidenceText(run.run_id) || !/^(?:sha256:(?:v1:)?)?[a-f0-9]{64}$/u.test(run.output_digest)) continue;
-      items.push({ kind: 'test', digest: run.output_digest.slice(-64), summary: run.run_id + ' · exit ' + run.exit_code });
+      const note = run.interrupted === true ? ' · interrupted' : '';
+      items.push({ kind: 'test', digest: run.output_digest.slice(-64), summary: run.run_id + ' · exit ' + run.exit_code + note });
+      if (run.interrupted !== false || !runCountsSupportPass(run) || run.skipped !== 0) {
+        gaps.push('Test completion or coverage unverified');
+      }
       if (run.exit_code !== 0) gaps.push('A test failed');
     }
   }
   if (!items.length) gaps.push('No safe current evidence');
   if (status !== 'complete') gaps.push('Implementation verification is incomplete');
-  return { identity_hash: ticket.identity_hash, environment: ticket.environment, revision,
+  return { identity_hash: identity, environment: ticket.environment, revision,
     verification: !items.length ? 'unverified' : gaps.length ? 'partial' : 'verified', items, gaps };
 }
 

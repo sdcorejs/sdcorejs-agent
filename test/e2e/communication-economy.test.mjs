@@ -2908,3 +2908,25 @@ test('an authorized fresh observation can fill a missing view without writing to
   assert.equal(input.current.ui_captures.length, 1);
   assert.equal(result.status, 'partial');
 });
+
+test('partial or interrupted run facts and unresolved targets never confer ticket verification', async () => {
+  const { ticketEvidence } = await import('../../_refs/shared/ticket-evidence.mjs');
+  const { current } = ticketWork();
+  current.ticket.surfaces = [];
+  const run = { run_id: 'smoke', redactions_applied: true, output_digest: 'f'.repeat(64),
+    stale: false, interrupted: false, passed: 1, failed: 0, skipped: 0, failed_specs: [], exit_code: 0 };
+  const evidence = { associated_HEAD_or_diff: current.revision,
+    status: { execution: 'executed', result: 'pass', evidence: 'current' }, runs: [run] };
+  assert.equal(ticketEvidence(current, evidence, 'complete').verification, 'verified');
+  for (const patch of [{ interrupted: true }, { interrupted: undefined }, { passed: 0 }, { failed: 1 }, { skipped: 1 }]) {
+    const result = ticketEvidence(current, { ...evidence, runs: [{ ...run, ...patch }] }, 'complete');
+    assert.equal(result.verification, 'partial');
+    assert.ok(result.gaps.length);
+  }
+  delete evidence.status;
+  assert.equal(ticketEvidence(current, evidence, 'complete').verification, 'partial');
+  delete current.ticket.identity_hash;
+  const draft = ticketEvidence(current, evidence, 'complete');
+  assert.match(draft.items[0].summary, /smoke/);
+  assert.equal(draft.identity_hash, undefined);
+});
