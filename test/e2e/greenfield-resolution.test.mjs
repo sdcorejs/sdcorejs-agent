@@ -121,3 +121,12 @@ test('an explicit Core comparison requires verified bytes and cannot enlist an e
   assert.deepEqual(readdirSync(root), ['different.tgz']);
   await assert.rejects(initPortal({ ...request, output: root, coreSha256: 'b'.repeat(64) }), /existing/i);
 });
+
+test('readonly, quoted and same-line aliases cannot hide a second search contract', async () => {
+  const { tableSearchKey } = await import('../../_refs/angular/generator/table-contract.mjs');
+  for (const field of ['readonly search', '"search"', "'search'", 'search']) {
+    const body = 'quickSearch?: SdTableOptionQuickSearch; ' + field + '?: SdTableOptionSearch;';
+    assert.throws(() => tableSearchKey('interface SdTableOptionFilter {\n  ' + body + '\n}'), /table filter/i);
+    assert.throws(() => tableSearchKey('interface SdTableOptionFilter {\n  ' + body.replace('; ', ';\n  ') + '\n}'), /table filter/i);
+  }
+});

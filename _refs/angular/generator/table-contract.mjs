@@ -15,9 +15,11 @@ export function tableSearchKey(source) {
   let body = filters[0][1];
   while (/\{[^{}]*\}/u.test(body)) body = body.replace(/\{[^{}]*\}/gu, ' ');
   if (/[{}]/u.test(body)) throw Error('Unrecognized table filter declaration');
-  const members = body.split('\n');
-  const keys = members.filter(line => /^\s*(quickSearch|search)\??\s*:/u.test(line));
-  const match = keys[0]?.match(/^\s*(quickSearch|search)\?\s*:\s*SdTableOption(QuickSearch|Search)\s*;\s*$/u);
+  const keys = body.split(/[;\n]/u).flatMap(line => {
+    const member = line.trim().replace(/^readonly\s+/u, '').replace(/^(["'])(quickSearch|search)\1/u, '$2');
+    return /^(quickSearch|search)\b/u.test(member) ? [member] : [];
+  });
+  const match = keys[0]?.match(/^(quickSearch|search)\?\s*:\s*SdTableOption(QuickSearch|Search)$/u);
   if (keys.length !== 1 || !match || match[1].toLowerCase() !== match[2].toLowerCase()) {
     throw Error('Unsupported or ambiguous table filter. Verify the selected Core declarations.');
   }
