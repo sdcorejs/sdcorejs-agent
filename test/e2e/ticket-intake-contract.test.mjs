@@ -1432,3 +1432,115 @@ test('placeholder permission owners cannot produce final acceptance, and QC read
     assert.equal(read.acceptance_status, 'pending');
   }
 });
+
+function evidenceTracker() {
+  const target = ticketIdentity(identity).hash;
+  const revision = 'ab'.repeat(20);
+  const another = Buffer.concat([png, Buffer.from('two')]);
+  const files = new Map([[hash(png), png], [hash(another), another]]);
+  const evidence = { revision, identity_hash: target, environment: 'Local browser fixture', verification: 'partial',
+    items: [{ kind: 'test', digest: hash('ok'), summary: 'health · exit 0' },
+      ...Array.from(files.keys(), (digest, i) => ({ kind: 'image', digest, summary: 'Orders · empty ' + i }))],
+    gaps: ['Order detail unavailable'] };
+  const request = { identity, completion: { status: 'complete', ticket_evidence: evidence } };
+  const remote = { identity, revision: 'v1', comments: [], attachments: [], complete: true };
+  const writes = [];
+  function add(kind, row) {
+    assert.deepEqual(row.identity, identity);
+    assert.equal(row.expected_revision, remote.revision);
+    assert.equal('status' in row || 'description' in row || 'parent' in row, false);
+    writes.push(kind);
+    remote[kind].push({ ...row, id: 'result-' + writes.length });
+    remote.revision = 'v' + (writes.length + 1);
+  }
+  const authorization = { source: 'explicit-user', identity_hash: target, revision, can_publish_evidence: true };
+  const host = {
+    authorization,
+    current: () => revision, read: async () => structuredClone(remote),
+    resolveFile: digest => ({ bytes: files.get(digest), redacted: true }),
+    attach: row => add('attachments', row), comment: row => add('comments', row),
+  };
+  return { host, request, remote, evidence, writes };
+}
+
+test('evidence delivery re-reads interrupted uploads and resumes only missing files', async () => {
+  const { deliverTicketEvidence } = await import('../../_refs/product/ticket-evidence.mjs');
+  const { host, request, remote, writes } = evidenceTracker();
+  const attach = host.attach;
+  host.attach = row => {
+    if (remote.attachments.length === 1) throw Error('interrupted');
+    attach(row);
+    throw Error('lost receipt');
+  };
+  const pending = await deliverTicketEvidence(request, host);
+  assert.equal(pending.remote_sync_status, 'pending');
+  assert.equal(remote.attachments.length, 1);
+  host.attach = attach;
+  for (let i = 0; i < 2; i++) {
+    const done = await deliverTicketEvidence(request, host);
+    assert.equal(done.remote_sync_status, 'confirmed');
+    assert.equal(done.verification, 'partial');
+    assert.equal(done.implementation_status, 'complete');
+    assert.equal(done.receipt.length, 3);
+  }
+  assert.equal(remote.comments.length, 1);
+  assert.equal(remote.attachments.length, 2);
+  assert.equal(writes.length, 3);
+  assert.match(remote.comments[0].body, /Local browser fixture[\s\S]*health[\s\S]*Orders[\s\S]*Order detail unavailable/);
+});
+
+test('comment-only evidence is additive and safe even when the connector loses its reply', async () => {
+  const { deliverTicketEvidence } = await import('../../_refs/product/ticket-evidence.mjs');
+  const { host, request, remote, evidence, writes } = evidenceTracker();
+  delete host.attach;
+  evidence.items[0].url = credentialedFixtureUrl('https://tracker.example.com/example');
+  const comment = host.comment;
+  host.comment = row => { comment(row); throw Error('lost reply'); };
+  assert.equal((await deliverTicketEvidence(request, host)).remote_sync_status, 'confirmed');
+  assert.doesNotMatch(remote.comments[0].body, /https?:|private-value/);
+  remote.comments[0].body = 'edited by another person';
+  assert.equal((await deliverTicketEvidence(request, host)).remote_sync_status, 'pending');
+  assert.equal(writes.length, 1);
+});
+
+test('only a current trusted target can receive safe evidence and only verified bytes may leave', async () => {
+  const { deliverTicketEvidence } = await import('../../_refs/product/ticket-evidence.mjs');
+  for (const alter of [
+    f => { delete f.host.authorization; }, f => { f.host.authorization.source = 'ticket'; },
+    f => { f.request.identity = undefined; }, f => { f.host.current = () => 'stale'; },
+    f => { f.remote.identity = { ...identity, id: '421' }; }, f => { f.remote.complete = false; },
+    f => { f.evidence.gaps = [credentialedFixtureUrl('https://tracker.example.com/example')]; }, f => { f.evidence.items[0].summary = '/personal/path'; },
+    f => { f.evidence.items = []; }, f => { f.evidence.identity_hash = hash('other'); },
+    f => { f.host.attach = f.host.comment = undefined; },
+  ]) {
+    const f = evidenceTracker();
+    alter(f);
+    const result = await deliverTicketEvidence(f.request, f.host);
+    assert.equal(result.remote_sync_status, 'draft');
+    assert.ok(result.blockers.length);
+    assert.doesNotMatch(JSON.stringify(result), /personal|private-value/);
+    assert.deepEqual(f.writes, []);
+  }
+  const f = evidenceTracker();
+  f.host.resolveFile = () => ({ redacted: true, bytes: Buffer.from('wrong') });
+  const result = await deliverTicketEvidence(f.request, f.host);
+  assert.equal(result.remote_sync_status, 'pending');
+  assert.deepEqual(f.writes, ['comments']);
+});
+
+test('no readback or changed code never yields a confirmed receipt', async () => {
+  const { deliverTicketEvidence } = await import('../../_refs/product/ticket-evidence.mjs');
+  for (const fail of ['read', 'scope']) {
+    const { host, request, writes, remote } = evidenceTracker();
+    const read = host.read;
+    host.read = async () => {
+      if (writes.length && fail === 'read') throw Error('unavailable');
+      if (writes.length) remote.identity = { ...identity, id: '900' };
+      return read();
+    };
+    const result = await deliverTicketEvidence(request, host);
+    assert.equal(result.remote_sync_status, 'pending');
+    assert.equal(writes.length, 1);
+    assert.equal(result.receipt.length, 0);
+  }
+});
