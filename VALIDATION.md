@@ -1313,5 +1313,5 @@ The ten scenarios in `npm run report:communication-economy` preserve all
 |---|---:|---:|
 | Always-loaded bootstrap UTF-8 bytes | 20,173 | 19,947 |
 | Always-loaded bootstrap words | 2,361 | 2,289 |
-| Aggregate just-in-time scenario bytes | 514,603 | 751,388 |
-| Total measured communication bytes | 577,334 | 801,339 |
+| Aggregate just-in-time scenario bytes | 514,603 | 751,834 |
+| Total measured communication bytes | 577,334 | 801,785 |

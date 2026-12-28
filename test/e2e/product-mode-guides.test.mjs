@@ -100,3 +100,14 @@ test('only the opt-in QC or final report opens the v2 example and connection pol
     }
   }
 });
+
+test('ticket completion routes from Test to Product and reconciles both file and comment receipts', () => {
+  for (const base of ['', '.claude/skills/', 'codex/skills/', 'plugin/skills/']) {
+    const testing = read(base ? base + 'sdcorejs-test/SKILL.md' : 'skills/tracks/test/sdcorejs-test.md');
+    const delivery = read(base ? base + 'sdcorejs-product/SKILL.md' : product);
+    assert.match(testing, /completeTicketWork[\s\S]{0,440}Product/);
+    assert.match(delivery, /finishTicketHandoff[\s\S]{0,640}each attachment[\s\S]{0,140}digest/i);
+    assert.match(delivery, /edited comment[\s\S]{0,180}only missing/i);
+    assert.match(delivery, /final read[\s\S]{0,140}all files and the comment/i);
+  }
+});
