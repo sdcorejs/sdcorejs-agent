@@ -1544,3 +1544,33 @@ test('no readback or changed code never yields a confirmed receipt', async () =>
     assert.equal(result.receipt.length, 0);
   }
 });
+
+test('final ticket reconciliation discards removed receipts and restores only missing attachments', async () => {
+  const { deliverTicketEvidence } = await import('../../_refs/product/ticket-evidence.mjs');
+  const { host, request, remote, writes } = evidenceTracker();
+  const comment = host.comment;
+  host.comment = row => { comment(row); remote.attachments.shift(); remote.revision = 'concurrent'; };
+  const first = await deliverTicketEvidence(request, host);
+  assert.equal(first.remote_sync_status, 'pending');
+  assert.deepEqual(first.receipt.map(item => item.id), ['result-2', 'result-3']);
+  const after = await deliverTicketEvidence(request, host);
+  assert.equal(after.remote_sync_status, 'confirmed');
+  assert.equal(after.receipt.length, 3);
+  assert.equal(writes.filter(kind => kind === 'comments').length, 1);
+  assert.equal(remote.attachments.length, 2);
+});
+
+test('unresolved ticket can retain a redacted local summary without any connector writes', async () => {
+  const { finishTicketHandoff } = await import('../../_refs/product/ticket-evidence.mjs');
+  const { host, writes } = evidenceTracker();
+  const revision = host.current();
+  const input = { current: { revision, associated_HEAD_or_diff: revision, dirty: false, changed_paths: ['server/api.ts'],
+    ticket: { environment: 'Local API' } }, requestedStatus: 'partial',
+    test_evidence: { associated_HEAD_or_diff: revision, runs: [{ run_id: 'health', exit_code: 0,
+      redactions_applied: true, stale: false, output_digest: hash('health') }] } };
+  const { delivery } = await finishTicketHandoff({ input }, host);
+  assert.equal(delivery.remote_sync_status, 'draft');
+  assert.match(delivery.draft, /health/);
+  assert.deepEqual(delivery.blockers, ['TARGET_UNRESOLVED']);
+  assert.deepEqual(writes, []);
+});

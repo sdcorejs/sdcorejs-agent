@@ -32,6 +32,7 @@ export async function deliverTicketEvidence({ identity, completion }, host = {})
   try { bundle = structuredClone(completion?.ticket_evidence); } catch { /* Malformed input is withheld. */ }
   const draft = render(bundle);
   const receipt = [];
+  const expected = new Map();
   let attempted = false;
   const result = reason => ({
     implementation_status: ['complete', 'partial'].includes(completion?.status) ? completion.status : 'unknown',
@@ -40,6 +41,7 @@ export async function deliverTicketEvidence({ identity, completion }, host = {})
     blockers: reason ? [reason] : [],
   });
   if (!draft) return result('NO_SAFE_EVIDENCE');
+  if (!validHash(bundle.identity_hash)) return result('TARGET_UNRESOLVED');
   let target;
   try { target = ticketIdentity(identity); } catch { return result('TARGET_UNRESOLVED'); }
   if (target.hash !== bundle.identity_hash) return result('TARGET_MISMATCH');
@@ -76,6 +78,7 @@ export async function deliverTicketEvidence({ identity, completion }, host = {})
     }
     if (!found.length) return 'UNAVAILABLE';
     if (found.length !== 1 || !matches(found[0]) || !safeEvidenceText(found[0].id)) return 'REMOTE_CONFLICT';
+    expected.set(key, matches);
     receipt.push({ kind, key, id: found[0].id });
     return null;
   }
@@ -104,7 +107,20 @@ export async function deliverTicketEvidence({ identity, completion }, host = {})
     const body = draft + '\n\n<!-- ' + key + ' -->';
     const error = await append('comments', key, row => row.body === body,
       typeof host.comment === 'function' ? args => host.comment({ ...args, body }) : null);
-    return result(error || (missing ? 'ATTACHMENT_PENDING' : null));
+    if (error) return result(error);
+    // Require the complete set on one ticket snapshot, even when each append was observed earlier.
+    const final = await refresh();
+    if (!final) return result('READBACK_UNAVAILABLE');
+    const present = receipt.filter(({ kind, key, id }) => {
+      const matches = expected.get(key);
+      const rows = final[kind].filter(row => row.key === key || matches(row));
+      return rows.length === 1 && rows[0].id === id && matches(rows[0]);
+    });
+    if (present.length !== receipt.length) {
+      receipt.splice(0, receipt.length, ...present);
+      return result('REMOTE_CONFLICT');
+    }
+    return result(missing ? 'ATTACHMENT_PENDING' : null);
   } catch {
     return result('READBACK_UNAVAILABLE');
   }
