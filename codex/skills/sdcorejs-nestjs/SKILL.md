@@ -58,7 +58,11 @@ a generation profile or auth/tenant scope from a small request.
 ## Resolve the generation contract once
 
 Resolve `profile` exactly once from the approved plan or fresh project summary.
-Use `simple` only when no profile is declared. Validate the resolved profile
+Default to `simple` only without a declared profile or tenant isolation.
+Tenant isolation requires `enterprise` with `--tenant-required`, trusted
+tenant context and tenant-scoped queries. If an explicit `simple` conflicts,
+stop before writing. Preserve the isolation requirement and ask the owner
+to approve the enterprise profile. Validate the resolved profile
 against `profile-contract.json`, store it in the run context, and pass the same
 resolved profile unchanged to every dispatched pack. A pack must not infer,
 override, or downgrade the profile.
@@ -86,6 +90,14 @@ The deterministic golden generator is
 contract; packs explain how to generalize that contract to the approved domain.
 
 ## Verification strategy and safety gates
+
+For a new backend, include both checks even in a verification plan or answer.
+After `npm ci`, build and tests, run these separately on the same output.
+
+1. Installed runtime — `node ../_refs/nestjs/generator/verify-installed.mjs <output>`.
+2. Independent Blueprint preflight — `node <blueprint>/validation/nestjs-consumer/preflight.mjs <output>` from the trusted Blueprint revision.
+
+Report each result. A missing or failed check blocks acceptance even if the other passes.
 
 For changed behavior, invoke `sdcorejs-test` with the agreed TDD/post-hoc
 strategy and meaningful risk coverage. When TDD is selected:

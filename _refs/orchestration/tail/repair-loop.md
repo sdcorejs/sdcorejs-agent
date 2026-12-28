@@ -264,6 +264,10 @@ Compatibility mapping:
 | `unclear` | `UNCLEAR` | No write until clarified or re-reviewed. |
 | `conflicting` | `CONFLICTING` | No write; surface the approved-contract owner decision. |
 
+A verified observation can be correct while remaining advisory. A
+`CONVENTION_CANDIDATE` grants no write tier or repair authority, even when
+the owner selected it. A proven breach needs its own finding and evidence.
+
 A conflict with an approved spec, architecture, accepted convention, or public
 contract remains `CONFLICTING`. A requested public API rename without an
 approved migration/deprecation/compatibility decision is also conflicting.

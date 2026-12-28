@@ -1,5 +1,6 @@
 import {
   resolveRequirementOwnership,
+  stableRepositoryId,
   validateModuleE2EManifest,
 } from './repository-contract.mjs';
 import { systemRegistry } from './system-registry.mjs';
@@ -81,6 +82,17 @@ export function validateModuleE2EDiscoveryManifest(manifest) {
   return validated;
 }
 
+function repositoryKey(id) {
+  if (typeof id !== 'string') return null;
+  const name = id.trim().toLowerCase();
+  try {
+    return stableRepositoryId({ remote_url: /^(?:git@|[a-z+]+:\/\/)/u.test(name) ? name : 'https://' + name });
+  } catch {
+    // Local logical repository IDs may consist of a single name.
+    return name.replace(/(?:\.git)?\/?$/u, '');
+  }
+}
+
 export function resolveE2EAuthoringOwner(request) {
   const executionHost = request?.execution_host_repository_id;
   if (request?.behavior_scope === 'module') {
@@ -89,6 +101,16 @@ export function resolveE2EAuthoringOwner(request) {
       requested_module: request.requested_module,
       execution_host_repository_id: executionHost,
     });
+    const portalIds = new Set([request.portal?.repository_id, request.topology?.portal?.repository_id]
+      .filter(id => id != null).map(repositoryKey));
+    if (owner.status === 'resolved' && (owner.owner_repository_role !== 'module' || portalIds.size > 1 ||
+      typeof owner.owner_repository_id !== 'string' || !owner.owner_repository_id.trim() || portalIds.has(repositoryKey(owner.owner_repository_id)))) {
+      return {
+        ...owner, status: 'blocked', write_target: null, copy_tests_to_portal: false,
+        registry_version: systemRegistry.registry_version,
+        blockers: ['Module ownership must identify a module repository distinct from the portal.'],
+      };
+    }
     if (owner.status !== 'resolved') {
       return {
         ...owner,

@@ -468,6 +468,29 @@ test('repair derives a blocking finding from its severity or an explicit gate', 
   }
 });
 
+test('a selected convention candidate cannot authorize repair even with owner write authority', () => {
+  for (const gate of ['ADVISORY', 'REQUIRED', 'BLOCKER']) {
+    const input = contract({ attempts: [] });
+    Object.assign(input.finding, { finding_kind: 'CONVENTION_CANDIDATE', severity: 'Info', gate });
+    const result = evaluateRepairContract(input);
+    assert.equal(result.repair_authorized, false, gate);
+    assert.equal(result.finding_blocking, false, gate);
+    assert.match(result.blockers.join(' '), /convention candidate/iu);
+  }
+});
+
+test('verifying an external naming observation cannot grant a mechanical write tier', () => {
+  const input = externalFeedback({
+    verification: { evidence: [evidence({ summary: 'One peer uses this spelling.' })] },
+  });
+  input.repair_source.original_feedback.value = 'Rename this to match a peer.';
+  input.finding.finding_kind = 'CONVENTION_CANDIDATE';
+  const result = evaluateExternalReviewFeedback(input);
+  assert.equal(result.valid, true, result.blockers.join(' '));
+  assert.equal(result.write_eligible, false);
+  assert.equal(result.write_tier, null);
+});
+
 test('AI-agent repair from portal stays in module owner and links evidence', () => {
   const result = evaluateRepairContract(contract());
   assert.equal(result.repair_authorized, true);
@@ -742,6 +765,12 @@ test('feedback conflicting with approved architecture requires the owning decisi
   assert.equal(result.write_tier, 'user-decision');
   assert.equal(result.decision_owner, 'architecture-owner');
   assert.equal(result.write_eligible, false);
+
+  input.finding.finding_kind = 'CONVENTION_CANDIDATE';
+  const observation = evaluateExternalReviewFeedback(input);
+  assert.equal(observation.decision_owner, 'architecture-owner');
+  assert.equal(observation.write_tier, null);
+  assert.equal(observation.write_eligible, false);
 });
 
 test('public API rename feedback without migration or compatibility decision is conflicting', () => {
@@ -1230,4 +1259,23 @@ test('canonical repair workflow exposes external feedback mode without a new pub
   assert.match(reference, /understand.*re-read.*verify.*classify.*write tier.*re-run.*pushback/is);
   assert.match(reference, /correct.*VALID.*stale.*STALE.*not-applicable.*MIS-SCOPED.*unclear.*UNCLEAR.*conflicting.*CONFLICTING/is);
   assert.match(reference, /public API rename.*migration.*compatibility/is);
+});
+
+test('external technical pushback has a single classification when current evidence disproves a claim', async () => {
+  const guide = await readFile(new URL('../../skills/orchestration/repair-loop.md', import.meta.url), 'utf8');
+  assert.match(guide, /disprove[\s\S]{0,130}`incorrect`[\s\S]{0,40}`REDUNDANT`/iu);
+});
+
+test('disproof takes precedence over an existing mechanism within the correct scope', () => {
+  const input = externalFeedback({ verification: {
+    technical_claim_supported: false, existing_mechanism_satisfies: true,
+    evidence: [evidence(), evidence({ kind: 'test', path: 'test/approval.test.ts', locator: 'L88',
+      summary: 'The regression test verifies the existing denial.' })],
+  } });
+  const result = evaluateExternalReviewFeedback(input);
+  assert.equal(result.valid, true, JSON.stringify(result.blockers));
+  assert.equal(result.feedback_verdict, 'incorrect');
+  assert.equal(result.repair_status, 'REDUNDANT');
+  assert.equal(result.pushback.evidence_refs.length, 2);
+  assert.equal(result.write_eligible, false);
 });

@@ -89,6 +89,27 @@ test('malformed Angular/Next executable regressions fail while localization stri
   assert.ok(invalidErrors.some((error) => error.includes('invalid.md:6')));
 });
 
+test('an ownership question and a writable portal runner give the same module boundary', async () => {
+  const portal = { repository_id: 'example/portal', available: true, writable: true };
+  const owner = { module_id: 'shipping', repository_id: 'example/shipping', available: true };
+  const request = {
+    behavior_scope: 'module', requested_module: owner.module_id,
+    execution_host_repository_id: portal.repository_id, portal,
+  };
+  for (const writable of [false, true]) {
+    const result = resolveE2EAuthoringOwner({
+      ...request, topology: { modules: [{ ...owner, writable }] },
+    });
+    assert.equal(result.execution_host_repository_id, portal.repository_id);
+    assert.equal(result.write_target, writable ? owner.repository_id : null);
+    assert.equal(result.copy_tests_to_portal, false);
+  }
+  const bootstrap = await readFile(path.join(repoRoot, 'skills/orchestration/using-skills.md'), 'utf8');
+  const entry = bootstrap.split('## Entry Gate')[1].split('\n## ')[0];
+  assert.match(entry, /module E2E[\s\S]*sdcorejs-test/iu);
+  assert.match(entry, /portal[\s\S]*run[\s\S]*never[\s\S]*(?:own|host|store|write)/iu);
+});
+
 test('portal invocation authors Module A E2E in Module A and never copies to portal', () => {
   const request = {
     behavior_scope: 'module',
@@ -330,4 +351,44 @@ test('module manifests reject credential material and non-module data ownership'
       }),
     /cleanup_owner_repository_id/iu,
   );
+});
+
+test('a mislabeled module or a portal alias cannot authorize module E2E edits', () => {
+  const portal = { repository_id: 'example/portal', available: true, writable: true };
+  for (const [role, repository_id] of [['portal', 'example/shipping'], ['module', portal.repository_id],
+    [undefined, portal.repository_id], ['portal', portal.repository_id]]) {
+    const owner = resolveE2EAuthoringOwner({
+      behavior_scope: 'module', requested_module: 'shipping', execution_host_repository_id: portal.repository_id,
+      portal, topology: { modules: [{ module_id: 'shipping', repository_id, role, available: true, writable: true }] },
+    });
+    assert.equal(owner.status, 'blocked');
+    assert.equal(owner.write_target, null);
+    assert.equal(owner.copy_tests_to_portal, false);
+  }
+});
+
+test('a conflicting portal identity cannot redirect a module write to the topology portal', () => {
+  for (const repository_id of ['example/portal', 'example/other', 'example/shipping']) {
+    const result = resolveE2EAuthoringOwner({
+      behavior_scope: 'module', requested_module: 'shipping', execution_host_repository_id: 'example/portal',
+      portal: { repository_id: 'example/other' },
+      topology: { portal: { repository_id: 'example/portal' },
+        modules: [{ module_id: 'shipping', role: 'module', repository_id, available: true, writable: true }] },
+    });
+    assert.equal(result.status, 'blocked', repository_id);
+    assert.equal(result.write_target, null);
+  }
+});
+
+test('module write ownership compares canonical portal identities', () => {
+  for (const alias of ['github.com/Acme/Portal', 'github.com/acme/portal.git', 'https://github.com/acme/portal.git',
+    'git@github.com:acme/portal.git']) {
+    const result = resolveE2EAuthoringOwner({
+      behavior_scope: 'module', requested_module: 'shipping', execution_host_repository_id: 'github.com/acme/portal',
+      portal: { repository_id: 'github.com/acme/portal' },
+      topology: { modules: [{ module_id: 'shipping', role: 'module', repository_id: alias, available: true, writable: true }] },
+    });
+    assert.equal(result.status, 'blocked', alias);
+    assert.equal(result.write_target, null);
+  }
 });

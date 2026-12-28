@@ -1,5 +1,6 @@
 import { systemRegistry } from '../shared/system-registry.mjs';
 import { blockingReviewReason } from '../shared/review-contract.mjs';
+import { isConventionCandidate } from '../shared/convention-contract.mjs';
 import { verifyApprovedArtifact } from '../shared/approved-artifact.mjs';
 
 const MAX_ATTEMPTS = 3;
@@ -473,21 +474,24 @@ export function evaluateExternalReviewFeedback(input = {}) {
   } else if (verification?.scope_applies === false) {
     feedbackVerdict = 'not-applicable';
     repairStatus = 'MIS-SCOPED';
-  } else if (verification?.existing_mechanism_satisfies === true) {
-    feedbackVerdict = 'not-applicable';
-    repairStatus = 'REDUNDANT';
   } else if (verification?.technical_claim_supported === false) {
     feedbackVerdict = 'incorrect';
+    repairStatus = 'REDUNDANT';
+  } else if (verification?.existing_mechanism_satisfies === true) {
+    feedbackVerdict = 'not-applicable';
     repairStatus = 'REDUNDANT';
   } else if (verification?.technical_claim_supported === true) {
     feedbackVerdict = 'correct';
     repairStatus = 'VALID';
   }
 
+  // A verifier can confirm an observation without establishing a rule.
+  const candidate = isConventionCandidate(finding);
+  const actionable = feedbackVerdict === 'correct' && !candidate;
   let writeTier = null;
-  if (feedbackVerdict === 'conflicting') {
+  if (feedbackVerdict === 'conflicting' && !candidate) {
     writeTier = 'user-decision';
-  } else if (feedbackVerdict === 'correct') {
+  } else if (actionable) {
     writeTier = proposedChange?.kind === 'mechanical'
       ? 'auto'
       : proposedChange?.kind === 'semantic'
@@ -501,7 +505,7 @@ export function evaluateExternalReviewFeedback(input = {}) {
     feedback_verdict: feedbackVerdict,
     repair_status: repairStatus,
     write_tier: writeTier,
-    write_eligible: blockers.length === 0 && feedbackVerdict === 'correct',
+    write_eligible: blockers.length === 0 && actionable,
     decision_owner: decisionOwner,
     migration_decision_ref: migrationDecisionRef,
     reverify_command: singleLine(verification?.reverify_command) ? verification.reverify_command : null,
@@ -699,6 +703,7 @@ export function evaluateRepairContract(contract = {}) {
   if (!REVISION.test(currentRevision ?? '')) blockers.push('repair current_revision must be a 40-character revision');
   if (!track || track.repair_supported !== true) blockers.push(`track is not repair-supported by the central registry: ${contract?.subject_track}`);
   if (!STABLE_ID.test(finding.id ?? '') || finding.status !== 'VALID') blockers.push('repair requires one validated finding identity');
+  if (isConventionCandidate(finding)) blockers.push('a convention candidate is advisory and cannot authorize repair');
   if (!uniqueSafePaths(finding.repair_scope_paths)) blockers.push('repair finding requires unique safe repair_scope_paths');
   if (!identity.owner_repository_id || !identity.execution_host_repository_id) blockers.push('repair artifact owner and execution host are required');
   if (finding.owner_repository_id !== identity.owner_repository_id) blockers.push('finding evidence belongs to a different repository owner');

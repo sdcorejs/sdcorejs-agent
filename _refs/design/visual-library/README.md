@@ -249,7 +249,7 @@ file previews never read or upload files, and conversation previews never send.
 ## Coverage and boundaries
 
 The legacy pattern set has 22 families, 42 spatial variants, six optional
-themes and 12 paired comparisons. The v2 catalog adds 27 templates, 47 variants,
+themes and 12 paired comparisons. The v2 catalog adds 30 templates, 53 variants,
 50 blocks, 23 content packs and nine v2 themes. Themes and recommendation
 records are not additional templates.
 

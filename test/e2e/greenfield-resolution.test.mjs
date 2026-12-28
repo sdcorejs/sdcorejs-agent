@@ -88,3 +88,45 @@ test('evidence omits registry contact notices without changing the actual lock o
   assert.deepEqual(copy.packages['node_modules/demo'], { ...node, deprecated: true });
   assert.throws(() => evidenceCopy({ registry: 'https://user@example.invalid/' }), /unsafe/i);
 });
+
+test('the portal sample reads only one supported property on the public table filter', async () => {
+  const { tableSearchKey } = await import('../../_refs/angular/generator/table-contract.mjs');
+  const source = body => [
+    'interface Other { search: boolean; }',
+    'interface SdTableOptionFilter<T = unknown> {',
+    '    /** search?: SdTableOptionSearch; */',
+    '    nested?: { search?: SdTableOptionSearch; };',
+    body,
+    '}',
+  ].join('\n');
+  const oldField = '    quickSearch?: SdTableOptionQuickSearch;';
+  const newField = '    search?: SdTableOptionSearch;';
+  assert.equal(tableSearchKey(source(oldField)), 'quickSearch');
+  assert.equal(tableSearchKey(source(newField)), 'search');
+  assert.throws(() => tableSearchKey(source('    nested?: {\n        search?: SdTableOptionSearch;\n    };')), /table filter/i);
+  for (const invalid of [source(''), source(oldField + '\n' + newField), source('    search?: boolean;'),
+    source(oldField) + '\n' + source(newField)]) assert.throws(() => tableSearchKey(invalid), /table filter/i);
+});
+
+test('an explicit Core comparison requires verified bytes and cannot enlist an existing workspace', async t => {
+  const { initPortal } = await import('../../_refs/angular/generator/init-portal.mjs');
+  const root = mkdtempSync(join(tmpdir(), 'portal-contract-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const coreArchive = join(root, 'different.tgz');
+  writeFileSync(coreArchive, 'not the reviewed bytes');
+  const request = { coreArchive, output: join(root, 'new'), sampleTable: true };
+  for (const coreSha256 of [undefined, 'a'.repeat(64)]) {
+    await assert.rejects(initPortal({ ...request, coreSha256 }), /SHA-256/);
+  }
+  assert.deepEqual(readdirSync(root), ['different.tgz']);
+  await assert.rejects(initPortal({ ...request, output: root, coreSha256: 'b'.repeat(64) }), /existing/i);
+});
+
+test('readonly, quoted and same-line aliases cannot hide a second search contract', async () => {
+  const { tableSearchKey } = await import('../../_refs/angular/generator/table-contract.mjs');
+  for (const field of ['readonly search', '"search"', "'search'", 'search']) {
+    const body = 'quickSearch?: SdTableOptionQuickSearch; ' + field + '?: SdTableOptionSearch;';
+    assert.throws(() => tableSearchKey('interface SdTableOptionFilter {\n  ' + body + '\n}'), /table filter/i);
+    assert.throws(() => tableSearchKey('interface SdTableOptionFilter {\n  ' + body.replace('; ', ';\n  ') + '\n}'), /table filter/i);
+  }
+});

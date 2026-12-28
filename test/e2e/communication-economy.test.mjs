@@ -2573,11 +2573,22 @@ test('a Review baseline reaches Repair and Ship with the same checked risks and 
     const revision = 'c'.repeat(40), diff = 'diff-123';
     Object.assign(context, {
       dimensions: ['code'], owner_repository_id: 'project', current_revision_map: { project: revision },
-      current_diff_hash: diff, review_baseline_version: 1, reviewed_complete: true,
+      current_diff_hash: diff, review_baseline_version: 1, reviewed_complete: true, risk_coverage: 'complete',
+      convention_context: {
+        schema_version: 1, mode: 'read-only', write_actions: [], policy: { status: 'missing' },
+        loaded_rules: { accepted: [], observed: [], conflicted: [], deprecated: [], stale: [], invalid: [] },
+        redaction: { applied: true },
+      },
       reported_findings: [], risk_assessment: {
         schema_version: 1, repository_id: 'project', revision, diff_hash: diff, dimensions: ['code'],
         categories: requiredRiskCategories(['code']).map(category => ({
           category, status: 'checked', rule_source: 'existing tests', confidence: 'high', finding_refs: [],
+          note: {
+            naming: 'Count matches the public DTO.', routing: 'The handler serves the existing URL.',
+            protection: 'The tenant predicate runs before counting.', 'screen-patterns': 'The badge consumes a total.',
+            'hardcoded-assumptions': 'The query has no fixed limit.', 'data-completeness': 'The server counts all matches.',
+            'test-adequacy': 'The suite covers empty results and two pages.',
+          }[category],
           evidence: [{ path: 'src/count.mjs', line: 6, revision, diff_hash: diff }],
         })),
       },
@@ -2590,11 +2601,19 @@ test('a Review baseline reaches Repair and Ship with the same checked risks and 
       const received = result.portable_handoff?.authoritative ?? result.authoritative_context;
       assert.equal(evaluateRiskAssessment(received).coverage, 'complete');
       for (const key of ['risk_assessment', 'owner_repository_id', 'current_revision_map', 'current_diff_hash',
-        'review_baseline_version', 'reviewed_complete', 'reported_findings']) assert.deepEqual(received[key], context[key], key);
+        'review_baseline_version', 'reviewed_complete', 'reported_findings', 'risk_coverage', 'convention_context']) assert.deepEqual(received[key], context[key], key);
       assert.deepEqual(result.user_projection, {});
       assert.throws(() => project({ ...context, current_revision_map: { project: 'superseded' } }), /stale/iu);
       assert.throws(() => project(context, 'another-diff'), /stale|freshness/iu);
       assert.throws(() => project({ ...context, risk_assessment: undefined }), /risk_assessment/u);
+      for (const patch of [{ mode: 'write' }, { policy: {} }, { redaction: {} }, { persistence: { performed: true } }]) {
+        assert.throws(() => project({ ...context, convention_context: { ...context.convention_context, ...patch } }), /convention_context/u);
+      }
+      for (const field of ['findings', 'reported_findings']) {
+        const claim = { finding_kind: 'CONVENTION_VIOLATION', rule_id: 'stale.rule', severity: 'High' };
+        assert.throws(() => project({ ...context, [field]: [claim] }), /convention_context/u);
+      }
+      assert.throws(() => project({ ...context, risk_coverage: 'unknown' }), /risk_coverage/u);
       const historical = project(contextFor('review_context', consumer));
       assert.equal(evaluateRiskAssessment(historical.portable_handoff?.authoritative ?? historical.authoritative_context).coverage, 'unknown');
     }

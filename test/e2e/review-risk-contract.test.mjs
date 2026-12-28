@@ -5,7 +5,7 @@ import { evaluateReviewContract } from '../../_refs/shared/review-contract.mjs';
 const revision = 'a'.repeat(40);
 export function riskContext() {
   return { schema_version: 1, subject_track: 'general', review_profile: 'general', mode: 'read-only', write_actions: [], owner_repository_id: 'repo', dimensions: ['security'], current_revision_map: { repo: revision }, current_diff_hash: 'diff-1', reported_findings: [], review_baseline_version: 1,
-    risk_assessment: { schema_version: 1, repository_id: 'repo', revision, diff_hash: 'diff-1', dimensions: ['security'], categories: ['protection', 'test-adequacy'].map(category => ({ category, status: 'checked', evidence: [{ path: 'src/customers.ts', line: 12, revision, diff_hash: 'diff-1' }], rule_source: 'server authorization contract', confidence: 'high', finding_refs: [], limitation: 'source review; no rendered UI claim' })) } };
+    risk_assessment: { schema_version: 1, repository_id: 'repo', revision, diff_hash: 'diff-1', dimensions: ['security'], categories: ['protection', 'test-adequacy'].map(category => ({ category, status: 'checked', note: category === 'protection' ? 'The query filters by tenant.' : 'The denial test covers missing scope.', evidence: [{ path: 'src/customers.ts', line: 12, revision, diff_hash: 'diff-1' }], rule_source: 'server authorization contract', confidence: 'high', finding_refs: [], limitation: 'source review; no rendered UI claim' })) } };
 }
 test('legacy coverage remains unknown and new producers cannot claim an absent baseline', () => {
   const legacy = riskContext(); delete legacy.risk_assessment; delete legacy.review_baseline_version;
@@ -66,4 +66,32 @@ test('risk findings cannot borrow another repository or unchecked-category evide
     assert.equal(result.status, 'blocked');
     assert.equal(result.risk_coverage, 'incomplete');
   }
+});
+
+test('identical locator sets need a separate observation or linked finding per category', () => {
+  for (const note of [() => undefined, () => 'Checked the query.', c => 'Checked ' + c.toUpperCase().replaceAll('-', ' ')]) {
+    const context = riskContext();
+    const [a, b] = context.risk_assessment.categories;
+    a.note = note(a.category);
+    b.note = note(b.category);
+    a.evidence.push({ ...a.evidence[0], line: 13 });
+    b.evidence = [...a.evidence].reverse().concat(a.evidence[0]);
+    const result = evaluateReviewContract(context);
+    assert.equal(result.risk_coverage, 'incomplete');
+    assert.equal(result.risk_gaps.length, 2);
+    assert.equal(evaluateReviewContract({ ...context, reviewed_complete: true }).status, 'blocked');
+    b.evidence[0] = { ...b.evidence[0], line: 20 };
+    assert.equal(evaluateReviewContract(context).risk_coverage, 'complete');
+  }
+});
+
+test('a producer cannot contradict computed risk coverage or send malformed collections', async () => {
+  const { evaluateRiskAssessment } = await import('../../_refs/shared/review-risk-contract.mjs');
+  assert.equal(evaluateRiskAssessment({ risk_coverage: 'complete' }).valid, false);
+  assert.equal(evaluateRiskAssessment({ risk_coverage: 'unknown' }).valid, true);
+  assert.equal(evaluateRiskAssessment({ ...riskContext(), reported_findings: {} }).valid, false);
+  const context = riskContext();
+  context.risk_assessment.dimensions = context.dimensions = [];
+  context.risk_assessment.categories = {};
+  assert.equal(evaluateRiskAssessment(context).valid, false);
 });

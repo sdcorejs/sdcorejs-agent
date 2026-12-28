@@ -13,6 +13,23 @@ import {
   typescriptFenceSyntaxErrors,
 } from './support/nestjs-pack-validator.mjs';
 
+test('new NestJS installations require separate runtime and Blueprint checks in both acceptance checklists', async () => {
+  const skill = await readRepoFile('skills/tracks/nestjs/sdcorejs-nestjs.md');
+  assert.match(skill, /preserve (?:the )?(?:tenant )?isolation requirement/i);
+  const verifier = await readRepoFile('scripts/verify-project-output.mjs');
+  const runtime = '_refs/nestjs/generator/verify-installed.mjs';
+  const preflight = 'validation/nestjs-consumer/preflight.mjs';
+  assert.ok(verifier.includes(runtime) && verifier.indexOf(preflight) > verifier.indexOf(runtime));
+  for (const file of ['skills/tracks/nestjs/sdcorejs-nestjs.md', '_refs/nestjs/write-code/init-project.md']) {
+    const source = await readRepoFile(file);
+    const checks = source.split('## Verification')[1]?.split('\n## ')[0] ?? '';
+    assert.ok(checks.includes(runtime), file);
+    assert.ok(checks.indexOf(preflight) > checks.indexOf(runtime), file);
+    assert.match(checks, /independent[\s\S]*preflight/iu, file);
+    assert.match(checks, /missing|unavailable/iu, file);
+  }
+});
+
 test('canonical NestJS pack exposes a manifest and profile contract', async () => {
   assert.equal(await exists('_refs/nestjs/pack-manifest.json'), true, 'missing pack-manifest.json');
   assert.equal(await exists('_refs/nestjs/profile-contract.json'), true, 'missing profile-contract.json');

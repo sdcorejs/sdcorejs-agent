@@ -176,8 +176,12 @@ exact dimensions, and one row per required category. Rows contain category,
 status (checked | not-applicable | no-evidence | gap), finding_refs, and either
 fresh evidence (repository-relative path, one-based line, revision, diff_hash),
 rule_source and confidence, or a concrete reason. Record source-only limitations.
-Derive applicability from changed surfaces and bounded semantic neighbors;
-never skip the baseline because the diff is small. Document-only scopes can
+When multiple categories cite the same set of source locations, record a
+distinct observation in note, verification or reason for each category or
+link its own verified finding. Keep risk_coverage consistent with the
+assessment and carry the read-only convention_context into Repair and Ship.
+Derive applicability from changed surfaces and bounded semantic neighbors.
+Never skip the baseline because the diff is small. Document-only scopes can
 mark code categories not-applicable with the inspected scope as the reason.
 
 Read _refs/shared/review-data-completeness.md for hardcoded assumptions and

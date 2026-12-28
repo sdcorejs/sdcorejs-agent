@@ -212,11 +212,12 @@ export async function resolveStack(track, { target, pins = {}, load, node = proc
   throw Error('No compatible stable set. Check pins, Node and peer ranges. ' + JSON.stringify(failures.slice(0, 2)));
 }
 
-export function writeSelection(output, selection) {
+export function writeSelection(output, selection, integrity = {}) {
   checkParents(output);
   const lock = lockProject(output);
   for (const [name, version] of Object.entries(selection.versions)) {
     const row = lock.packages['node_modules/' + name];
+    if (integrity[name] && row?.integrity !== integrity[name]) throw Error('Lock integrity mismatch for ' + name);
     if (row?.version !== version || (selection.sources[name] && row.resolved !== selection.sources[name])) {
       throw Error('Lock mismatch for ' + name);
     }
