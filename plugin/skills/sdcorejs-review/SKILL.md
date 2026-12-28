@@ -32,11 +32,14 @@ Check valid inputs first, even for excerpts.
   count needs no traversal. Stale page totals concern the paged source only.
   Respect previews, navigable pages and proven domain bounds.
   Require cursor or invalid-input handling only if a caller or requirement
-  establishes that contract.
-- **Protected writes.** Permission metadata can prove a mismatch.
-  Without a renderer or handler, visibility and server behavior remain
-  unverified. Even a denial can hide a write. Give all three checks below
-  per unverified write, including access-only reviews.
+  establishes that contract. An optional source mode alone is insufficient.
+- **Permissions.** For metadata alone, report “The declared permissions differ.
+  Actual visibility and server behavior are unverified.” State a possible
+  effect only as a conditional, e.g. “If the renderer and handler enforce
+  those settings, a user might see an action they cannot complete.”
+  Never infer a permission hierarchy, rendering or denial without evidence.
+  Even a denial can hide a write. Include all three checks below for each
+  unverified write, including access-only reviews and static responses.
 
 **Supplied evidence only.** For excerpt-only requests, review the supplied facts
 directly. No workspace searches, peers, commands or shared guides.
@@ -58,16 +61,13 @@ Apply `../../_refs/shared/project-context.md#selective-memory-retrieval` once fo
 within the user's evidence and dimension limits.
 
 ## Purpose
-One read-only review skill for code, architecture, security, performance, and
-accessibility. It classifies both `track` and `track_profile` before loading
-track-specific references so plain Angular, NestJS, Next.js, and general
-projects are not reviewed against SDCoreJS framework conventions they do not
-use.
+Classify `track` and `track_profile` first. Use only the applicable
+framework conventions. Plain Angular and other generic projects keep
+their own contracts.
 
-`sdcorejs-review` must not edit source code. Direct user-requested review is
-strict read-only by default and must not silently write `.sdcorejs` artifacts or
-auto-run `sdcorejs-repair-loop`. Repair belongs to `sdcorejs-repair-loop` after
-an explicit user or finish-gate choice.
+`sdcorejs-review` must not edit source code. Direct review is strict
+read-only by default. Never silently write `.sdcorejs` artifacts or auto-run
+`sdcorejs-repair-loop`. Repair requires a user or finish-gate choice.
 
 Resolve `track` and its durable `review_profile` from
 `../../_refs/shared/system-registry.json`, then validate context/findings with
@@ -143,11 +143,9 @@ Read the selected files, inspect the nearest callers, and cite a path, line, obs
 
 ### When verification fails
 
-- A required shared guide will not open. Resolve its path relative to
-  this skill file and check for the matching pack version. If the guide
-  is absent, request the complete installation. Continue only with
-  findings supported by the supplied material. Leave governed checks
-  that depend on the guide unverified.
+- A shared guide will not open. Check its relative path and pack version.
+  Request the complete installation if absent. Report only supported
+  findings and leave dependent governed checks unverified.
 - A test command exits before running the selected test. Record the
   command, sanitized error and untested behavior. Check the package's
   test script and working directory, then retry the correct targeted
@@ -160,13 +158,10 @@ Read the selected files, inspect the nearest callers, and cite a path, line, obs
 
 ## Direct report permission
 
-When `sdcorejs-review` is invoked directly by the user:
-
-1. Stay strict read-only by default.
-2. Do not edit source code.
-3. Do not write `.sdcorejs` docs, tasks, memories, or summaries by default.
-4. Do not auto-run `sdcorejs-repair-loop`.
-5. Offer explicit next steps when useful:
+For excerpts, stop after findings and checks. No menu or next steps.
+For direct repository reviews, stay strict read-only. Do not edit code.
+Do not write `.sdcorejs` docs, tasks, memories or summaries by default.
+Do not auto-run `sdcorejs-repair-loop`. When useful, offer this menu.
 
 ```text
 Next step:
