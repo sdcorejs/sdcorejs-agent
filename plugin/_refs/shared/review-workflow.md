@@ -4,6 +4,13 @@ Open this reference for a governed, cross-module, framework-specific or expanded
 
 ## Step 0 - Context and Scope Preflight
 
+For external Blueprint guidance, follow [project decisions](project-blueprint.md)
+and inspect `project_context.blueprint_adoption` for each applicable rule.
+Re-read the bound bytes and trusted approval at Review time. Only a current
+MUST violation can block on Blueprint grounds. Report proposals and gaps
+separately. Preserve existing URLs, router, contracts, permissions, exceptions,
+layout and dependencies. Do not bootstrap, generate or edit during Review.
+
 Use `_refs/adlc/lifecycle.md` for changed behaviors. Explain what the patch
 does from current evidence before reading the author's conclusion. Challenge
 one assumption per material risk and reproduce the most consequential case.

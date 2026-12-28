@@ -42,25 +42,21 @@ list/detail/form framework before this baseline exists.
 
 ## Source of truth — Core UI package
 
-This reference uses two placeholders wherever the Core UI package appears:
+Read [Core identity](../core-version.md) and the [shared selection policy](../../shared/greenfield.md).
+The executable template renderer is the first step for a new npm workspace:
 
-| Placeholder | Resolved from `_refs/angular/core-version.md` field |
-|---|---|
-| `<CORE_UI_PACKAGE_NAME>` | `packageName` |
-| `<CORE_VERSION>` | `currentVersion` |
+```bash
+node _refs/angular/generator/init-portal.mjs --output <empty-directory>
+```
 
-> The actual values live ONLY in [`_refs/angular/core-version.md`](../core-version.md). Do not duplicate them here — the drift-check hook will block any literal version or any import statement that hardcodes the Core UI package name in this file.
-
-**BEFORE generating any file**, the agent MUST:
-
-1. Read [`_refs/angular/core-version.md`](../core-version.md) and extract `packageName` + `currentVersion`
-2. Substitute every `<CORE_UI_PACKAGE_NAME>` / `<CORE_VERSION>` token in this reference's output with those values
-3. Apply the same substitution to import statements, resolving `<CORE_UI_PACKAGE_NAME>` from `core-version.md` (default `@sdcorejs/angular`).
-4. NEVER hardcode a literal version string in generated `package.json` / commit message / verification text
-
-Single-file bump: change `_refs/angular/core-version.md` and every future portal picks it up. Do NOT find-replace placeholders inside this reference file itself — they are intentional.
-
-If `_refs/angular/core-version.md` is missing or malformed, STOP and ask the user — never guess the version or package name.
+Use `--sample-table` only with explicit approval for synthetic records and the
+public Products example. It renders the Core shell and mounts a local paginated
+table at `/products`. The empty shell grants no business permissions. Connect
+the approved authentication and permission providers before business routes.
+Use `--pins` for explicit constraints. Substitute `<CORE_UI_PACKAGE_NAME>` and
+`<CORE_VERSION>` from the selected manifest, never the golden fixture.
+Verify the installed i18n initializer and await catalog loading before creating
+the paginator. Run `npm ci`, `npm run build` and exercise the production output.
 
 ---
 
@@ -241,7 +237,7 @@ Report pass/fail summary and failing spec names. If E2E missing, report blocker.
 ```text
 Required before applying this reference:
 - `_refs/angular/templates/init-portal-templates.md` is present (file-content templates)
-- `_refs/angular/core-version.md` is present (packageName + currentVersion)
+- `_refs/angular/core-version.md` is present (package identity and shared version policy)
 - `_refs/angular/assets/logo.png` is present (default brand logo)
 - developer confirmed project name
 - developer confirmed environment names
