@@ -531,3 +531,39 @@ test('risk categories keep security review narrow rather than imposing naming ru
   assert.deepEqual(requiredRiskCategories(['security']), ['protection', 'test-adequacy']);
   assert.equal(requiredRiskCategories(['code']).includes('naming'), true);
 });
+
+test('a rule violation needs evidence and cannot promote a weak signal into a mandate', () => {
+  for (const patch of [
+    { evidence: [] }, { evidence: {} }, { evidence: '  ' }, { evidence: { ref: '  ' } },
+    { rule_id: null }, { rule_id: ' ' }, { source_authority: 'observed' },
+    { source_authority: 'framework-recommendation' }, { rule_status: 'observed' }, { rule_status: 'stale' },
+  ]) {
+    const item = finding({ severity: 'High', gate: 'REQUIRED', ...patch });
+    assert.equal(validateConsistencyFinding(item).ok, false, JSON.stringify(patch));
+    assert.equal(evaluateReviewContract(reviewContext({ reported_findings: [item] })).status, 'blocked');
+  }
+  for (const patch of [{}, { rule_status: 'accepted', source_authority: 'accepted-module-convention' },
+    { source_authority: 'public-external-contract' }]) {
+    assert.equal(validateConsistencyFinding(finding(patch)).ok, true);
+  }
+});
+
+test('malformed review collections block review without throwing or claiming read-only proof', () => {
+  for (const patch of [{ dimensions: {} }, { write_actions: {} }, { reported_findings: {} },
+    { reported_findings: [null] }, { reported_findings: [finding({ dimension: 'code', finding_kind: undefined, evidence: [] })] },
+    { test_evidence: [null] }, { artifacts: {} }, { provider_evidence: [null] }]) {
+    const result = evaluateReviewContract(reviewContext(patch));
+    assert.equal(result.status, 'blocked', JSON.stringify(patch));
+    if (patch.write_actions) assert.equal(result.read_only_proven, false);
+  }
+});
+
+test('Review validates the full attached convention context before passing it on', () => {
+  for (const patch of [{ redaction: {} }, { policy: {} }, { write_actions: {} },
+    { loaded_rules: { accepted: {} } }, { findings: { direct_violations: [null] } },
+    { persistence: { target_paths: {} } }, { ownership: { unresolved_owners: {} } }]) {
+    const context = conventionContext(patch);
+    assert.equal(evaluateReviewContract(reviewContext({ convention_context: context })).status, 'blocked', JSON.stringify(patch));
+    assert.equal(evaluateConventionContext(context).status, 'blocked');
+  }
+});

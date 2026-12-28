@@ -807,7 +807,13 @@ export function evaluateConventionContext(context) {
     blockers.push(`convention_context schema_version must be ${CONVENTION_SCHEMA_VERSION}`);
   }
   if (context?.mode !== 'read-only') blockers.push('convention_context mode must be read-only');
-  if ((context?.write_actions ?? []).length > 0) {
+  const entries = (value, field) => {
+    if (value === undefined) return [];
+    if (Array.isArray(value)) return value;
+    blockers.push(`${field} must be an array`);
+    return [];
+  };
+  if (entries(context?.write_actions, 'write_actions').length > 0) {
     blockers.push('read-only convention review cannot contain write actions');
   }
 
@@ -847,13 +853,13 @@ export function evaluateConventionContext(context) {
       blockers.push(`loaded_rules.${bucket} must be an array`);
     }
   }
-  for (const rule of loaded.accepted ?? []) {
+  for (const rule of Array.isArray(loaded.accepted) ? loaded.accepted : []) {
     if (rule?.rule?.status !== 'accepted') {
       blockers.push(`loaded_rules.accepted contains a ${rule?.rule?.status ?? 'unknown'} rule`);
     }
   }
   for (const bucket of ['conflicted', 'stale', 'invalid']) {
-    for (const rule of loaded[bucket] ?? []) {
+    for (const rule of Array.isArray(loaded[bucket]) ? loaded[bucket] : []) {
       if (precedenceRank(rule, {}) != null && bucket !== 'invalid') {
         blockers.push(`loaded_rules.${bucket} must not be enforceable`);
       }
@@ -862,7 +868,7 @@ export function evaluateConventionContext(context) {
 
   const findings = context?.findings ?? {};
   for (const [bucket, expectedKind] of Object.entries(FINDING_BUCKETS)) {
-    for (const finding of findings[bucket] ?? []) {
+    for (const finding of entries(findings[bucket], `findings.${bucket}`)) {
       if (finding?.finding_kind !== expectedKind) {
         blockers.push(
           `findings.${bucket} expects ${expectedKind} but received ${finding?.finding_kind ?? 'nothing'}`,
@@ -879,7 +885,7 @@ export function evaluateConventionContext(context) {
   if (context?.mode === 'read-only' && persistence.performed === true) {
     blockers.push('review must not perform convention persistence');
   }
-  for (const target of persistence.target_paths ?? []) {
+  for (const target of entries(persistence.target_paths, 'persistence.target_paths')) {
     if (!classifyConventionPath(target).ok) {
       blockers.push(`persistence target is not a valid convention path: ${target}`);
     }
@@ -889,7 +895,7 @@ export function evaluateConventionContext(context) {
   }
 
   const ownership = context?.ownership ?? {};
-  for (const unresolvedOwner of ownership.unresolved_owners ?? []) {
+  for (const unresolvedOwner of entries(ownership.unresolved_owners, 'ownership.unresolved_owners')) {
     if (!unresolvedOwner?.reason) {
       blockers.push('unresolved owner entries must record a reason');
     }
@@ -899,7 +905,8 @@ export function evaluateConventionContext(context) {
     schema_version: CONVENTION_SCHEMA_VERSION,
     registry_version: systemRegistry.registry_version,
     status: blockers.length === 0 ? 'reviewed' : 'blocked',
-    read_only_proven: context?.mode === 'read-only' && (context?.write_actions ?? []).length === 0,
+    read_only_proven: context?.mode === 'read-only' && persistence.performed !== true &&
+      (context.write_actions === undefined || (Array.isArray(context.write_actions) && context.write_actions.length === 0)),
     capture_mode: policyBlock.capture_mode ?? 'disabled',
     sync_required:
       blockers.length === 0 &&
@@ -931,6 +938,17 @@ const REQUIRED_FINDING_FIELDS = [
 const SEVERITIES = new Set(['Critical', 'High', 'Important', 'Medium', 'Minor', 'Low', 'Info']);
 const REPAIR_TIERS = new Set(['auto', 'confirm', 'user-decision']);
 
+export function hasFindingEvidence(finding) {
+  const value = finding?.finding_version === 2 ? finding.evidence?.ref : finding?.evidence;
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+const ENFORCEABLE_SOURCES = new Set([
+  ...CONVENTION_PRECEDENCE.slice(0, CONVENTION_PRECEDENCE.indexOf('observed-project-pattern')),
+  ...Object.keys(SOURCE_PRECEDENCE_LABEL),
+  'accepted',
+]);
+
 export function isConventionCandidate(finding) {
   return finding?.finding_kind === 'CONVENTION_CANDIDATE';
 }
@@ -943,9 +961,20 @@ export function isConventionCandidate(finding) {
  */
 export function validateConsistencyFinding(finding = {}) {
   const errors = [];
+  if (!finding || typeof finding !== 'object' || Array.isArray(finding)) {
+    return { ok: false, errors: ['consistency finding must be a mapping'] };
+  }
   for (const field of REQUIRED_FINDING_FIELDS) {
     const value = finding[field];
-    if (value == null || value === '') errors.push(`consistency finding is missing ${field}`);
+    const valid = field === 'evidence' ? hasFindingEvidence(finding) : typeof value === 'string' && value.trim();
+    if (!valid) errors.push(`consistency finding is missing ${field}`);
+  }
+  if (finding.finding_kind === 'CONVENTION_VIOLATION') {
+    requireText(finding.rule_id, 'rule_id', errors);
+    if ((finding.rule_status !== undefined && finding.rule_status !== 'accepted') ||
+        (finding.source_authority !== undefined && !ENFORCEABLE_SOURCES.has(finding.source_authority))) {
+      errors.push('a convention violation requires an accepted rule or authoritative contract');
+    }
   }
   if (finding.finding_kind && !FINDING_KINDS.has(finding.finding_kind)) {
     errors.push(`unknown consistency finding kind: ${finding.finding_kind}`);

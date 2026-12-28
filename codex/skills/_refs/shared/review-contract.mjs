@@ -1,6 +1,8 @@
 import { uiOpportunities, validUiCapabilities } from './ui-reuse-policy.mjs';
 import {
   CONSISTENCY_FINDING_KINDS,
+  evaluateConventionContext,
+  hasFindingEvidence,
   isConventionCandidate,
   validateConsistencyFinding,
 } from './convention-contract.mjs';
@@ -224,6 +226,18 @@ function finding(id, severity, kind, observation, requiredFix) {
 
 export function evaluateReviewContract(context) {
   const blockers = [];
+  const noWrites = context?.write_actions === undefined ||
+    (Array.isArray(context.write_actions) && context.write_actions.length === 0);
+  context = { ...context };
+  for (const field of ['dimensions', 'reported_findings', 'artifacts', 'test_evidence', 'provider_evidence']) {
+    const items = context[field];
+    if (items === undefined) continue;
+    if (!Array.isArray(items) || items.some(item => field === 'dimensions'
+      ? typeof item !== 'string' : !item || typeof item !== 'object' || Array.isArray(item))) {
+      blockers.push(`review ${field} has an invalid collection or entry`);
+      context[field] = [];
+    }
+  }
   const riskAssessment = evaluateRiskAssessment(context);
   blockers.push(...riskAssessment.errors);
   const track = systemRegistry.tracks.find(({ id }) => id === context?.subject_track);
@@ -236,7 +250,7 @@ export function evaluateReviewContract(context) {
     );
   }
   if (context?.mode !== 'read-only') blockers.push('review mode must be read-only');
-  if ((context?.write_actions ?? []).length > 0) {
+  if (!noWrites) {
     blockers.push('read-only review cannot contain write actions');
   }
 
@@ -280,7 +294,7 @@ export function evaluateReviewContract(context) {
     const owner = versioned && item.subject.kind === 'external' ? item.subject.external_ref : item.repository_id;
     if (
       !SEVERITIES.has(item.severity) ||
-      !item.evidence ||
+      !hasFindingEvidence(item) ||
       !item.locator ||
       !owner ||
       !item.impact ||
@@ -358,17 +372,8 @@ export function evaluateReviewContract(context) {
   }
 
   const conventionContext = context?.convention_context ?? null;
-  if (conventionContext) {
-    if (conventionContext.mode !== 'read-only') {
-      blockers.push('convention_context carried by review must stay read-only');
-    }
-    if ((conventionContext.write_actions ?? []).length > 0) {
-      blockers.push('convention_context carried by review cannot contain write actions');
-    }
-    if (conventionContext.persistence?.performed === true) {
-      blockers.push('review must not perform convention persistence');
-    }
-  }
+  const conventionReview = conventionContext == null ? null : evaluateConventionContext(conventionContext);
+  if (conventionReview) blockers.push(...conventionReview.blockers);
 
   const artifacts = context?.artifacts ?? [];
   for (const artifact of artifacts) {
@@ -481,7 +486,7 @@ export function evaluateReviewContract(context) {
     schema_version: 1,
     registry_version: systemRegistry.registry_version,
     status: blockers.length === 0 ? 'reviewed' : 'blocked',
-    read_only_proven: context?.mode === 'read-only' && (context?.write_actions ?? []).length === 0,
+    read_only_proven: context?.mode === 'read-only' && noWrites,
     subject_track: context?.subject_track ?? null,
     review_profile: context?.review_profile ?? null,
     owner_repository_id: context?.owner_repository_id ?? null,
@@ -492,11 +497,7 @@ export function evaluateReviewContract(context) {
     ...(capabilities && { ui_opportunities: uiOpportunities(capabilities) }),
     risk_coverage: riskAssessment.coverage,
     risk_gaps: riskAssessment.gaps,
-    convention_context_read_only:
-      conventionContext == null
-        ? null
-        : conventionContext.mode === 'read-only' &&
-          (conventionContext.write_actions ?? []).length === 0,
+    convention_context_read_only: conventionReview?.read_only_proven ?? null,
     findings: findings.map((item) => ({ ...item, blocking: blockingReviewReason(item) !== null })),
     blockers,
   };
