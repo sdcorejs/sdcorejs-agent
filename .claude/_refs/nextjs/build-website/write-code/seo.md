@@ -46,9 +46,10 @@ export const seo = {
 } as const;
 
 export function absoluteUrl(path: string = ''): string {
-  const base = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+  const site = new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000');
+  const base = site.origin + site.pathname.replace(/\/+$/u, '');
   const suffix = path && !path.startsWith('/') ? '/' + path : path;
-  return base.replace(/\/+$/u, '') + suffix;
+  return base + suffix;
 }
 
 export function localizedUrl(locale: string, path: string): string {
@@ -58,6 +59,11 @@ export function localizedUrl(locale: string, path: string): string {
 ```
 
 ### Step 2 — `src/lib/seo.ts` (generateMetadata factory)
+
+Use the configured origin and optional base path. Drop the site's query
+and fragment before joining routes. For example, `https://example.org/docs/?`
+and locale `es` yield `https://example.org/docs/es` for home and
+`https://example.org/docs/es/catalogo` for `catalogo`.
 
 This example uses approved locale-prefixed routes with a common slug. Pass
 the route without its locale. Use the same localized page URL for canonical,
@@ -101,7 +107,7 @@ export function buildMetadata(input: PageMetaInput = {}): Metadata {
     title: fullTitle,
     description,
     keywords,
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
+    metadataBase: new URL(absoluteUrl('/')),
     alternates: {
       canonical: url,
       languages: {

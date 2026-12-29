@@ -332,6 +332,33 @@ test('a fresh contact window allows five deliveries and returns remaining second
   assert.deepEqual({ attempts, parses, deliveries }, { attempts: 6, parses: 5, deliveries: 5 });
 });
 
+test('SEO helpers keep the site prefix and append routes outside any query or fragment', async () => {
+  const source = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/seo.md'), 'utf8');
+  for (const [site, base] of [
+    ['https://example.org/?', 'https://example.org'],
+    ['https://example.org:8443/docs/?campaign=test#section', 'https://example.org:8443/docs'],
+    ['https://example.org/a%20b///', 'https://example.org/a%20b'],
+    [undefined, 'http://localhost:3000'],
+  ]) {
+    const company = { name: 'Product', tagline: 'Example' };
+    const modules = new Map([['./company', { company }], ['@/config/company', { company }]]);
+    const load = marker => loadRecipeModule(source, marker, modules, { NEXT_PUBLIC_SITE_URL: site });
+    const helpers = load('export function absoluteUrl(');
+    modules.set('@/config/seo', helpers);
+    assert.equal(helpers.absoluteUrl(), base);
+    assert.equal(helpers.localizedUrl('es', '/'), base + '/es');
+    assert.equal(helpers.localizedUrl('es', 'catalogo'), base + '/es/catalogo');
+    assert.equal(helpers.absoluteUrl('/share.png?v=3'), base + '/share.png?v=3');
+    const { buildMetadata } = load('export function buildMetadata(');
+    const meta = buildMetadata({ locale: 'en', path: 'san-pham' });
+    assert.equal(meta.metadataBase.href, base + '/');
+    assert.equal(meta.alternates.canonical, base + '/en/san-pham');
+    assert.equal(meta.alternates.languages['en-US'], meta.alternates.canonical);
+    const pages = load('export default function sitemap(').default();
+    assert.ok(pages.some(page => page.url === meta.alternates.canonical));
+  }
+});
+
 test('SEO metadata and sitemap use the same localized URLs for root and nested routes', async () => {
   const source = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/seo.md'), 'utf8');
   const env = { NEXT_PUBLIC_SITE_URL: 'https://example.com/' };
