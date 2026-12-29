@@ -40,6 +40,15 @@ test('Next.js contact advice checks the real message and a sanitized delivery fa
   assert.match(advice, /approval.*destination.*send/is);
 });
 
+test('Next.js distinguishes request processing order from test execution order', async () => {
+  const advice = await readOnlyAdvice('Contact outcomes');
+  assert.match(advice, /first.*request.*limit.*decode JSON.*honeypot.*strict validation.*deliver/i);
+  assert.match(advice, /fresh window.*first.*200.*one delivery.*429.*Retry-After/i);
+  const capture = await readOnlyAdvice('Contact test plan');
+  assert.match(capture, /first bullet.*approval.*destination.*send.*force.*500/i);
+  assert.match(capture, /`Please send A & B`.*`Please send A &amp; B`/);
+});
+
 test('Next.js handover advice covers both an empty example and an offline test', async () => {
   const advice = await readOnlyAdvice('Contact handover');
   assert.match(advice, /\.env\.example.*`RESEND_API_KEY=`/is);
