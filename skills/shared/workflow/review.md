@@ -18,11 +18,12 @@ blocker. Ignore unused alternatives. Say when no defect is supported.
 
 Check valid inputs first, even for excerpts.
 
-- **Dependent selectors.** Start race reviews with both paths. A user change
-  clears the value and options immediately. Clearing invalidates pending
-  requests. Edit hydration must preserve a valid saved selection. Mark absent
-  paths unverified. Test out-of-order replies, clearing mid-load and reopening
-  a record. Only the latest request may update data or errors.
+- **Dependent selectors.** State both expectations even for excerpts.
+  A user change clears the value and options immediately and invalidates
+  pending requests. Edit hydration must preserve valid values. Reopen a
+  record and assert the saved option remains selected after loading. Mark
+  missing paths unverified. Test reordered replies and clearing mid-load.
+  Only the latest request may update data or errors.
 - **Complete results.** Trace continuation beyond one page and a server
   clamp. Explain records lost when one configured page cannot guarantee
   completeness. A budget that throws without returning partial data is

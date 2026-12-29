@@ -8,13 +8,12 @@
 
 ## Contents
 
-- [Reference and Description](#1-reference-name)
-- [Rules](#3-rules)
-- [Templates and Code Samples](#4-templates-and-code-samples)
-- [Example Input](#5-example-input)
-- [Functional Test Templates](#5-spec-templates-functional-testing)
-- [Example Output](#6-example-output)
-- [Handoff evidence](#handoff-evidence)
+- [Entity CRUD scope](#1-reference-name) and [required inputs](#2-description)
+- [Page rules and developer checks](#3-rules)
+- [Models, services, routes and screens](#4-templates-and-code-samples)
+- [Entity prompt and drawer options](#5-example-input)
+- [Functional tests for CRUD actions](#5-spec-templates-functional-testing)
+- [Generated files](#6-example-output) and [handoff evidence](#handoff-evidence)
 
 ## 1. Reference Name
 **Entity CRUD Module Generation**

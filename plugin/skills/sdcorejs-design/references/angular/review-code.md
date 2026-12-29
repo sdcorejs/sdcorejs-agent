@@ -179,7 +179,7 @@ Angular/NestJS code-review table mode with `#`, `Severity`, `Group`,
 #### Service contract vs raw API vs ViewModel boundary
 - Treat Service input/output models as the public contract between Service and Component. Do not require `SaveReq`, `CreateReq`, `UpdateReq`, `DTO`, `ListRes`, or `DetailRes` to match the raw backend API 1:1 when a Service/mapper intentionally transforms the payload.
 - Check every public Service model field has a real owner: accepted/processed by a Service method, returned by the Service, guaranteed by a mapper, or explicitly documented as derived.
-- If the raw backend response/request differs from the Service contract, expect internal raw API types near the Service/mapper and a typed mapper into the public DTO/Req shape.
+- If the raw backend response/request differs from the Service contract, expect internal raw API types near the Service/mapper and a typed mapper into the public DTO/Req shape. Components consume that contract or local ViewModels.
 - Flag public Service model fields that are never accepted, returned, mapped, derived, or tested. These create false contracts for Components and stale UI assumptions.
 - Components must not mutate or extend Service DTOs with UI-only fields such as `label`, `displayName`, `checked`, `selected`, `disabled`, `expanded`, `children`, `color`, or `icon`.
 - If UI needs additional fields, require either a Service-owned derived DTO field with mapper/tests, or a component-local ViewModel (`RowVM`, `TreeNodeVM`, `DetailVM`) created from the DTO.
@@ -328,11 +328,6 @@ Angular/NestJS code-review table mode with `#`, `Severity`, `Group`,
 - Register each configuration where its consumer resolves it. Root-scoped clients must see feature HTTP, upload and permission registrations exactly once.
 - Compare each protected action with the project's actual grant. For a keyed permission domain, the menu and route must match the registered key. The default domain can omit the key. Grouping routes need a separate grant only when the access policy requires it.
 - Follow the established standalone or NgModule bootstrap. Verify any application interceptors participate in the installed HTTP client chain and preserve errors for the feature's route policy.
-
-### API/service model boundary
-- Service `Req`/`Res`/`DTO`/`Model` types describe the Service contract consumed by components, not necessarily the raw backend API contract.
-- Raw API-only fields should be isolated in internal types/mappers. Component code should consume Service DTOs or local ViewModels, not raw API payloads.
-- UI state fields (`checked`, `selected`, `expanded`, `children`, `disabled`, etc.) should not be added to Service DTOs unless the Service derives and guarantees them.
 
 ### Core UI usage
 Apply this section only to `core-ui-angular` and `legacy-core-ui-angular`.

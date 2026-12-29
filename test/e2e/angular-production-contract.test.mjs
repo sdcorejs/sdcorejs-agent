@@ -8,6 +8,28 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
+test('Angular references separate prototype approval from shared fixture checks', async () => {
+  const ref = (file) => readFile(path.join(repoRoot, '_refs/angular', file), 'utf8');
+  const prototype = await ref('write-code/po-ba-prototype.md');
+  const mock = await ref('write-code/mock-api-input.md');
+  const seeds = prototype.split('## Mock data rules')[1].split('\n## ')[0];
+  assert.match(seeds, /approved row count.*if absent, stop/is);
+  assert.match(seeds, /\(mock-api-input\.md#shared-fixture-quality\)/);
+  assert.doesNotMatch(seeds, /20-40/);
+  const quality = mock.split('### Shared fixture quality')[1].split('\n## ')[0];
+  assert.match(quality, /secrets.*important state.*orphaned foreign keys.*edge cases/is);
+  assert.doesNotMatch(quality, /20-40/);
+  assert.match(mock, /20-40 row/);
+  const review = await ref('review-code.md');
+  assert.doesNotMatch(review, /^### API\/service model boundary$/m);
+  assert.match(review, /Service contract vs raw API vs ViewModel boundary.*raw API types.*UI-only fields.*mapper\/tests/is);
+  for (const [file, focus] of [['init-entity', /CRUD.*functional/i], ['init-module', /providers.*integration/i]]) {
+    const guide = await ref('write-code/' + file + '.md');
+    const contents = guide.split('## Contents')[1].split('\n## ')[0];
+    assert.match(contents.replaceAll('\n', ' '), focus);
+  }
+});
+
 test('a dependent selector review separates record hydration from user changes', async () => {
   const review = await readFile(path.join(repoRoot, 'skills/shared/workflow/review.md'), 'utf8');
   const check = review.split('**Dependent selectors.**')[1]?.split('\n- **')[0];
@@ -15,6 +37,7 @@ test('a dependent selector review separates record hydration from user changes',
   assert.match(check, /user change.*clear.*pending/is);
   assert.match(check, /hydration.*preserve.*valid/is);
   assert.match(check, /unverified/i);
+  assert.match(check, /reopen.*saved.*remains selected/is);
   const angular = await readFile(path.join(repoRoot, 'skills/tracks/angular/sdcorejs-angular.md'), 'utf8');
   const answer = angular.split('## Read-only answers')[1];
   assert.match(answer, /retry.*eligibility.*refresh/i);

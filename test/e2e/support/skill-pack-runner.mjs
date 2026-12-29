@@ -758,10 +758,13 @@ function hasNextJsGuidanceIntent(prompt, tokens) {
   if (!/\bnext\.?js\b/.test(prompt)) return false;
   // Preserve workflow owners when the user asks for action, even on a site.
   if (hasAny(tokens, ['angular', 'nestjs', 'compare', 'choose', 'decide', 'unsure', 'review', 'audit', 'debug', 'broken',
-    'wireframe', 'mockup', 'design', 'explore', 'repo', 'codebase', 'resume', 'continue', 'execute'])) return false;
+    'wireframe', 'mockup', 'design', 'explore', 'repo', 'codebase', 'resume', 'execute'])) return false;
+  if (/\bshould (?:we|i) (?:use|pick|adopt|select|switch)\b/.test(prompt)) return false;
   const actions = positiveActionText(prompt).replace(/\b(?:do not|don't|never) create\b/g, '');
   if (/\b(?:fix|repair|apply|write|add|create|generate|run|implement|implementation plan)\b/.test(actions)) return false;
-  if (hasRepairLoopIntent(prompt, tokens) || hasGitArtifactIntent(prompt, tokens) || hasDocumentationIntent(prompt, tokens) ||
+  if (/\bcontinue\b.*\b(?:plan|snapshot)\b/.test(actions)) return false;
+  if (/(?:^|[.!?]\s+|\b(?:and|then|please|you)\s+)resolve\b/.test(actions) && hasRepairLoopIntent(prompt, tokens)) return false;
+  if (hasGitArtifactIntent(prompt, tokens) || hasDocumentationIntent(prompt, tokens) ||
       hasArchitectureDesignIntent(prompt, tokens) || hasProductIntent(prompt, tokens) ||
       hasDiagnosticRequest(prompt) || hasFailingOutputTriageIntent(prompt, tokens)) return false;
   // "Expected response for tests" specifies the result, not a test suite.

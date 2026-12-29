@@ -6,13 +6,12 @@
 
 ## Contents
 
-- [Reference Name](#1-reference-name)
-- [Description](#2-description)
-- [Rules](#3-rules)
-- [Templates](#4-templates)
-- [Example Input](#5-example-input)
-- [Integration Points](#integration-points)
-- [Post-init Summary](#post-init--refresh-the-project-summary)
+- [Feature module](#1-reference-name) and [configuration choices](#2-description)
+- [Providers and injection scope](#3-rules)
+- [Module configuration templates](#4-templates)
+- [New portal example](#5-example-input)
+- [Application integration](#integration-points)
+- [Refresh the project summary](#post-init--refresh-the-project-summary)
 
 ## 1. Reference Name
 **Feature Module Configuration Setup**

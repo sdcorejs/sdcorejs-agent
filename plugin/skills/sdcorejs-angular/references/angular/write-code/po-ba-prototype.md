@@ -122,19 +122,10 @@ seed data, admin, auth, or extra screens merely as defaults.
 - Generate seed data only when `seed-data` is an approved optional feature.
 - Use the approved row count; if absent, stop and add a row-count assumption for
   approval instead of silently choosing one.
-- Seed realistic domain data. Never use generic placeholders such as `Name 1`,
-  `Code 01`, repeated identical descriptions, or meaningless lorem text.
-- Include status distribution with at least one record per important status.
-- Include approved valid edge cases that help stakeholder review behavior:
-  - nullable optional fields,
-  - long descriptions,
-  - inactive, overdue, expired, rejected, cancelled, or draft records when
-    meaningful,
-  - empty child collections when the workflow can have none,
-  - boundary amounts/dates that remain realistic.
-- Do not include real secrets, tokens, credentials, private customer data, or
-  real personal information.
-- Keep relations and lookup ids consistent across files.
+- Apply [shared fixture quality](mock-api-input.md#shared-fixture-quality)
+  within the approved count. Map each stakeholder scenario to a synthetic
+  record. If the count cannot cover the approved states, request a revised
+  count before generating rows.
 - If approved seed data needs related lookups, seed those lookup rows too or
   reuse existing lookup data.
 

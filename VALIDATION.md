@@ -1326,5 +1326,5 @@ across ten scenarios. The counts measure projected context and source text.
 |---|---:|---:|
 | Always-loaded bootstrap UTF-8 bytes | 20,173 | 19,947 |
 | Always-loaded bootstrap words | 2,361 | 2,289 |
-| Aggregate just-in-time scenario bytes | 514,603 | 751,762 |
-| Total measured communication bytes | 577,334 | 801,713 |
+| Aggregate just-in-time scenario bytes | 514,603 | 751,854 |
+| Total measured communication bytes | 577,334 | 801,805 |
