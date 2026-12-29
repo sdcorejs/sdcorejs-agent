@@ -220,11 +220,9 @@ export function productJsonLd(p: { name: string; description: string; image: str
 In a Next.js 16 server component, pass the serialized JSON as the script's
 single text child (React 19). Escape every less-than sign so a field cannot
 close the script element, even when the value comes from an editorial feed.
-Test the server-rendered page with literal less-than signs, ampersands and
-Unicode in validated fields. Find exactly one script for this pair. Read its
-`textContent`, run `JSON.parse` and deep-compare both records to the original
-objects. Check the rendered text has no literal less-than sign. A successful
-parse alone would miss a changed value or a missing record.
+Always pair the rendering example with the [round-trip check](#verify-rendered-json-ld),
+including when explaining locale URLs and structured data together.
+
 ```typescript
 // src/app/[locale]/page.tsx
 import { organizationJsonLd, localBusinessJsonLd } from '@/lib/structured-data';
@@ -237,6 +235,26 @@ export default async function HomePage() {
       <main>{/* page sections */}</main>
     </>
   );
+}
+```
+
+#### Verify rendered JSON-LD
+
+Test the server-rendered page with literal less-than signs, ampersands and
+Unicode. Read the `textContent` of the page's `script[type="application/ld+json"]`
+elements from the initial HTML. For the single script above, use `JSON.parse`
+and deep-compare both records to the original validated objects. A successful
+parse alone misses a changed value or a dropped record.
+
+```typescript
+// Node test helper for the two-record page above
+import { doesNotMatch, equal, deepStrictEqual } from 'node:assert/strict';
+
+export function assertRenderedJsonLd(scripts: readonly string[], originals: readonly unknown[]) {
+  equal(scripts.length, 1);
+  const [text = ''] = scripts;
+  doesNotMatch(text, /</);
+  deepStrictEqual(JSON.parse(text), originals);
 }
 ```
 

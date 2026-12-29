@@ -1,8 +1,6 @@
-> **Reference for the `sdcorejs-angular` orchestrator.** Loaded on demand when the
-> confirmed plan includes creating a new feature module. Not a standalone skill — the
-> orchestrator reads this file when its dispatch table routes a step here.
-
 # Init Module — Feature Module Configuration
+
+For a new feature module, identify its bootstrap and permission domain before choosing providers and guards.
 
 ## Contents
 

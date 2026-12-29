@@ -1,7 +1,3 @@
-> **Reference for the `sdcorejs-angular` orchestrator.** Loaded on demand only
-> after an explicit opt-in to the registry `technical-prototype` profile and
-> approval of its scope/assumptions. Not a standalone skill.
-
 # Technical Prototype Mode
 
 This profile is demo-only and **not production**. Its output cannot establish
@@ -10,7 +6,7 @@ requirements. Never infer it from a user's role or from missing input.
 
 ## When to use
 
-Use this reference only when all of these are true:
+Verify explicit opt-in and scope before generating a prototype. Require all four conditions.
 
 - the approved artifact or current user request names `technical-prototype`;
 - `explicit_profile_approval` is recorded;
@@ -45,25 +41,10 @@ Use this order when deriving screens and data:
 
 ## Template-first invariant
 
-Technical prototypes must be built on an approved Core UI application baseline,
-not as a freeform new app design.
-
-- New portal: run `init-portal.md` first, apply the Core UI starter’s shell, branding and access contracts,
-  keep its app shell/layout/sidebar/permission bootstrap, and then add only the
-  approved module, entity, list, detail, create/update, and action changes inside
-  that baseline.
-- Existing portal: modify the existing Core UI portal shell, routes, menu, and
-  component conventions in place. Do not create a second shell or detached demo
-  app beside it.
-- Domain UI is customized through the normal `init-module`, `init-entity`,
-  [list](../templates/list.md), [detail](../templates/detail.md), and [actions](actions.md) references. Change fields, data,
-  validators, routes, labels, and workflow behavior; do not replace the Core UI
-  starter template with a new layout system.
-- Do not design a custom portal shell, bespoke sidebar/header/menu, standalone
-  dashboard, raw list/table, or hand-built create/update/detail form when the
-  Core UI starter template and screen refs already provide the pattern.
-- If the target is not an SDCoreJS/Core UI portal yet, treat that as a new
-  portal init or ask which existing Core UI portal should receive the module.
+- For a new portal, run `init-portal.md` first. Apply its [starter template and permission bootstrap](init-portal.md#template-first-portal-baseline) before adding approved screens.
+- Extend an existing Core UI portal shell in place using its routes, menu and components. Do not design a custom portal shell or a second demo app.
+- For a project without Core UI, confirm which portal to extend or get approval to initialize one.
+- Keep changes inside the approved module and entity. Adapt the [list](../templates/list.md), [detail and forms](../templates/detail.md) and [actions](actions.md) to the approved fields, validation, data and workflow.
 
 ## Required planning output
 

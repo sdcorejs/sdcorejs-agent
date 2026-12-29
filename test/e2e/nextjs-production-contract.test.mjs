@@ -473,6 +473,22 @@ test('JSON-LD builders round-trip two records and never invent business hours', 
   }
 });
 
+test('JSON-LD verification rejects changed, missing, duplicated and unescaped rendered data', async () => {
+  const source = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/seo.md'), 'utf8');
+  const { assertRenderedJsonLd } = loadRecipeModule(source, 'export function assertRenderedJsonLd(', new Map([
+    ['node:assert/strict', assert],
+  ]));
+  const records = [{ name: 'A < B' }, { address: 'Đà Nẵng & Huế' }];
+  const text = '[{"name":"A \\u003c B"},{"address":"Đà Nẵng & Huế"}]';
+  assertRenderedJsonLd([text], records);
+  for (const scripts of [
+    [], [text, text], [text.replace('Huế', 'Hue')], ['[{"name":"A \\u003c B"}]'],
+    [JSON.stringify(records)],
+  ]) {
+    assert.throws(() => assertRenderedJsonLd(scripts, records), assert.AssertionError);
+  }
+});
+
 test('Next 16 route recipes await dynamic params before reading locale or slug', async () => {
   for (const name of ['architecture-principles', ...['i18n', 'seo', 'init-site', 'pages-and-blocks', 'og-preview'].map(n => 'write-code/' + n)]) {
     const source = await readFile(path.join(repoRoot, '_refs/nextjs/build-website', name + '.md'), 'utf8');

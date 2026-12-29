@@ -32,25 +32,29 @@ greenfield Core UI fallbacks only.
 
 Read the installed table API and field roles before choosing columns. Match text, date, numeric, relation and boolean cells to the feature's display conventions. Render an inline toggle only when the endpoint accepts the change and the user has permission. On failure restore or refetch the affected row. Keep action and audit columns consistent with comparable lists.
 
-## Generation rules
+## Table configuration
 
-- Server-side paging is the default (`type: 'server'`). Switch to `'client'` only when the user explicitly asks for an in-memory list AND the dataset is small/static.
+- Set an explicit type and width for each column. Match the installed table API and comparable responsive screens.
+- Server-side paging is the default (`type: 'server'`). Keep server paging for a paginated API. Use `'client'` only for an explicitly requested, small, static in-memory collection.
 - In explicit technical-prototype mode, generate only approved
   search/filter/sort/paging behavior. Render seed data from a mock service only
   when both `mock-service` and `seed-data` are approved.
-- If the installed table owns external filters, use its supported configuration such as `tableOption.filter.externalFilters` (see [entity setup](../write-code/init-entity.md) §external-filters).
+- For table-owned external filters use `tableOption.filter.externalFilters` when supported. Mark blocking filters `required: true` and use the table's validation. Supply `externalFilters[].option.items` as a function for filter-only options.
 - When the approved architecture extracts a filter component, it emits a typed
   filter change to the page; the page maps it into the project's table/query
   contract. Do not let the child call the API directly.
-- Show the audit fields the collection supplies and the screen needs. Follow local placement and formatting.
-- Show only actions the feature supports and the user may perform. Link Edit and Detail to the registered feature routes. Use the existing confirmation and reload flow for approved row or bulk deletion.
-- Bind the Create button with `*sdPermission`; do not duplicate the route-level permission guard inside the component.
 - Use `@SdTabComponent` so the list opens as a named tab when the host shell uses the tab router pattern.
 - When an editor and list stay open in separate in-app tabs, subscribe once to the [domain service's save event](service.md#sharing-state-and-save-events) or existing invalidation stream. On a matching save, reload the current filters, sort and page. A suspended list can mark itself stale and refresh once when reactivated. Tear down the subscription on destruction (for example with `takeUntilDestroyed`) and keep one refresh path when navigation or the tab shell also refreshes the list.
+
+## Generation rules
+
+- Inspect the actual collection DTO before choosing audit columns. Include only fields present in the response and needed on the screen. Follow local placement, sizing and formatting.
+- Show only actions the feature supports and the user may perform. Link Edit and Detail to the registered feature routes. Use the existing confirmation and reload flow for approved row or bulk deletion.
+- Bind the Create button with `*sdPermission`; do not duplicate the route-level permission guard inside the component.
 - When a column/filter/select references another entity, read [entity reuse](../write-code/reuse-existing-entities.md), reuse the existing related model/summary type and service, and avoid creating duplicate API logic for that related entity.
 - Before adding local formatting, filtering, search, paging, query-param, or copy/download helper code, read `_refs/shared/sdcorejs-utils.md` and reuse `@sdcorejs/utils` (`DateUtilities`, `NumberUtilities`, `ArrayUtilities`, `FilterUtilities`, `Utilities`, `BrowserUtilities`) when applicable.
 - Use the project’s change-detection strategy. Follow the installed Angular version and comparable list pages when declaring OnPush.
-- Keep table option, loading flags, selected rows, and other mutable UI state in `signal()` where practical; use `computed()` for derived title, visibility, disabled state, counts, and class/color values.
+- Apply the [component state and binding rules](../write-code/init-entity.md#component-state-and-bindings) to the table options, fetching state and selections. Derive counts and row affordances from that state.
 - Assign each state value one owner. Do not mirror filter/query/selection state
   in the route page, child component, and facade simultaneously.
 - Select provider scope explicitly. A stateless API service may use the existing
@@ -60,7 +64,7 @@ Read the installed table API and field roles before choosing columns. Match text
 - Register standalone child imports in the page or follow the detected NgModule
   declarations/imports/exports convention. Keep feature-local list children out
   of public barrels.
-- Do not call component methods/getters from interpolation, property/class bindings, or `@if`/`@for` conditions to compute displayed/derived values. Use table column callbacks, `computed()`/signals, pure pipes, or row/view-model fields. Event handlers such as `(click)="onCreate()"` remain valid.
+- For custom cell display, use a supported table column callback or a prepared row field. Keep the click handler responsible for the action.
 
 ## Verify
 

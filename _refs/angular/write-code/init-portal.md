@@ -1,8 +1,6 @@
-> **Reference for the `sdcorejs-angular` orchestrator.** Loaded on demand when the
-> confirmed plan includes initializing a brand-new portal repo. Not a standalone skill — the
-> orchestrator reads this file when its dispatch table routes a step here.
-
 # Init Portal — Angular Portal Project Initialization
+
+Start here for an approved new portal. For an existing portal, preserve its shell and follow the approved feature scope.
 
 ## Contents
 
@@ -32,11 +30,10 @@ The default output is a portal shell with dev tools ready for `npm start`. Sampl
 ## Template-first portal baseline
 
 This reference is the only portal-shell creation path for explicitly approved
-Angular technical prototypes. Render the Core UI starter template first, then
-modify only the approved configuration, routes, modules, entities, and optional
-mock data inside that generated structure. Do not design a custom portal shell,
-bespoke navigation/sidebar/header, standalone dashboard, or alternative
-list/detail/form framework before this baseline exists.
+Angular technical prototypes. Render the Core UI starter template first. Preserve
+its layout, branding, sidebar, header and permission bootstrap. Add approved
+routes, modules, entities and optional mock data inside that structure. Reuse
+the supplied navigation and screen patterns wherever they apply.
 
 ---
 
