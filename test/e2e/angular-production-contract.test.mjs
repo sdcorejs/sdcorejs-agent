@@ -98,6 +98,33 @@ test('Angular distinguishes record identity from the grant for each child operat
   assert.match(crud, /refresh the child collection by parent id/);
 });
 
+test('an independent child editor needs both a loaded detail record and its own action grant', async () => {
+  const guide = await readFile(path.join(repoRoot, '_refs/angular/write-code/form-sections.md'), 'utf8');
+  const crud = starterSnippet(guide, 'Parent detail-scoped child CRUD');
+  const { outputText } = ts.transpileModule(crud, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
+  });
+  const api = {};
+  Function('exports', outputText)(api);
+  const { canOpenChildEditor } = api;
+  for (const action of ['create', 'update']) {
+    const access = { [action]: true };
+    for (const mode of ['CREATE', 'UPDATE']) {
+      assert.equal(canOpenChildEditor(mode, 'loaded', action, access), false);
+    }
+    for (const id of [undefined, null, '']) {
+      assert.equal(canOpenChildEditor('DETAIL', id, action, access), false);
+    }
+    assert.equal(canOpenChildEditor('DETAIL', 'loaded', action, {}), false);
+    assert.equal(canOpenChildEditor('DETAIL', 'loaded', action, { [action]: false }), false);
+    assert.equal(canOpenChildEditor('DETAIL', 'loaded', action, access), true);
+    const other = action === 'create' ? 'update' : 'create';
+    assert.equal(canOpenChildEditor('DETAIL', 'loaded', other, access), false);
+  }
+  const detail = guide.split('\n').find(line => line.startsWith('| `DETAIL`'));
+  assert.match(detail, /loaded.*child grant.*modal.*child API.*refresh.*tab/i);
+});
+
 test('Angular scaffolding has one set of rules and observable checks for mutations and routing', async () => {
   const guide = name => readFile(path.join(repoRoot, '_refs/angular/write-code', name + '.md'), 'utf8');
   const actions = await guide('actions');

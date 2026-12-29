@@ -44,16 +44,16 @@ clear. Only the latest generation may set data, loading state or errors.
   after another choice (A₁ → B → A₂). Complete the newest request first, then
   the older two. Only A₂ may populate the choices, even when A₁ fails late.
 
-**Independent children.** For each child action require a verified child grant
-for that operation and a loaded ID from parent DETAIL. A parent grant or a route
-parameter alone is insufficient. Keep the same route and tab. Open a modal or
-drawer, save via the child API, then refresh that collection by parent ID on
-success. See the [child CRUD guide](references/angular/write-code/form-sections.md#parent-detail-scoped-child-crud).
+**Independent children.** Use the [mode table](references/angular/write-code/form-sections.md#parent-detail-scoped-child-crud)
+for tab and drawer questions. Name both the permission and the API in the DETAIL
+row, even if the caller already mentioned one.
+- Parent CREATE or UPDATE — hide independent child actions.
+- With a loaded parent ID in DETAIL, check each action's own child grant. Parent edit access alone is insufficient. Open a modal or drawer, save through the child API and refresh that collection by parent ID on success. Stay on the same route and tab.
 
 Without a permission registry, lead with **Codes unknown, actions unavailable until mapped**.
 Use operation names only. For create, view, update and delete, give the required
 child grant in plain language. Give no example identifiers or placeholders.
-Confirm custom actions separately. Hide independent edits in CREATE and UPDATE.
+Confirm custom actions separately.
 
 | Situation | What to verify |
 |---|---|
@@ -204,7 +204,8 @@ for focused topics and exact-version Core UI evidence within scope.
 | Entity/model/service reuse preflight before generating or extending entity contracts | [`../_refs/angular/write-code/reuse-existing-entities.md`](references/angular/write-code/reuse-existing-entities.md) |
 | List and collection query | [`../_refs/angular/templates/list.md`](references/angular/templates/list.md) |
 | Create a new record | [`../_refs/angular/templates/create.md`](references/angular/templates/create.md) |
-| Read-only record view and parent detail-scoped child CRUD | [`../_refs/angular/templates/detail.md`](references/angular/templates/detail.md) |
+| Read-only record layout | [`../_refs/angular/templates/detail.md`](references/angular/templates/detail.md) |
+| Independent child actions, permissions and saves on a detail tab | [`form-sections.md`](references/angular/write-code/form-sections.md#parent-detail-scoped-child-crud) |
 | Update an existing record | [`../_refs/angular/templates/update.md`](references/angular/templates/update.md) |
 | Route declarations, permissions, record guards and status redirects | [`../_refs/angular/templates/routes.md`](references/angular/templates/routes.md) |
 | Entity models, DTOs and request types | [`../_refs/angular/templates/model.md`](references/angular/templates/model.md) |

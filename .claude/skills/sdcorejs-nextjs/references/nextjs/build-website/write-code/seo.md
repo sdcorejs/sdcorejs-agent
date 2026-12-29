@@ -220,8 +220,9 @@ export function productJsonLd(p: { name: string; description: string; image: str
 In a Next.js 16 server component, pass the serialized JSON as the script's
 single text child (React 19). Escape every less-than sign so a field cannot
 close the script element, even when the value comes from an editorial feed.
-Always pair the rendering example with the [round-trip check](#verify-rendered-json-ld),
-including when explaining locale URLs and structured data together.
+Show the script and its [round-trip check](#verify-rendered-json-ld) together.
+The escaped string is the wire format. The rendered script must recover both
+original records, including the literal less-than sign.
 
 ```typescript
 // src/app/[locale]/page.tsx
@@ -229,6 +230,7 @@ import { organizationJsonLd, localBusinessJsonLd } from '@/lib/structured-data';
 
 export default async function HomePage() {
   const jsonLd = JSON.stringify([organizationJsonLd(), localBusinessJsonLd()]).replace(/</g, '\\u003c');
+  // SSR test on the rendered script: deepStrictEqual(JSON.parse(script.textContent), originals)
   return (
     <>
       <script type="application/ld+json">{jsonLd}</script>
@@ -255,6 +257,12 @@ export function assertRenderedJsonLd(scripts: readonly string[], originals: read
   const [text = ''] = scripts;
   doesNotMatch(text, /</);
   deepStrictEqual(JSON.parse(text), originals);
+}
+
+// Pass a document parsed from the server response, before hydration.
+export function assertPageJsonLd(page: Document, originals: readonly unknown[]) {
+  const scripts = page.querySelectorAll('script[type="application/ld+json"]');
+  assertRenderedJsonLd(Array.from(scripts, script => script.textContent ?? ''), originals);
 }
 ```
 
@@ -375,11 +383,11 @@ npm run build
 # - /sitemap.xml      → XML with all routes × locales
 # - /robots.txt       → contains sitemap URL
 # - /manifest.webmanifest → JSON with icons
-# - View source of any page → <script type="application/ld+json"> present
+# - Read back the JSON-LD from the initial HTML and compare with the input records.
 # - View source → <meta property="og:image"> with absolute URL
 ```
 
-Parse JSON-LD locally first. Only submit an approved public URL to [Google Rich Results Test](https://search.google.com/test/rich-results) with permission. Keep private page source local. All declared schemas should validate without errors.
+Run `assertPageJsonLd(page, originals)` locally first. Only submit an approved public URL to [Google Rich Results Test](https://search.google.com/test/rich-results) with permission. Keep private page source local. All declared schemas should validate without errors.
 
 ## Rules
 

@@ -90,7 +90,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // Parse + validate
+  // Decode first. The trap needs the raw string before strict validation.
   let body;
   try {
     body = await req.json();
@@ -98,8 +98,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, code: 'invalid_body' }, { status: 400 });
   }
 
-  // The shared schema requires an empty honeypot. Count this request above,
-  // then acknowledge a filled string without sending it to the provider.
+  // Direct POST exits here with 200 and zero deliveries. The browser's
+  // strict check rejects this same value before it sends a request.
   if (typeof body?.website === 'string' && body.website.length > 0) {
     return NextResponse.json({ ok: true });
   }
@@ -156,10 +156,12 @@ Run each case with a fresh rate-limit store and an empty outbox.
    The body reports minutes, so its value is not the header value.
 3. Enter an invalid email. Verify client feedback, then submit the same invalid
    body directly to the route and expect HTTP 400 with no email.
-4. POST a non-empty honeypot string directly to the route. Always give the
-   result and its cause together. Expect HTTP 200 with no email because
-   the route checks the decoded trap before strict validation. The browser
-   form rejects it before POST, so there is no route response in that path.
+4. POST a non-empty honeypot string directly to the route. Include an invalid
+   email in the same request to prove which check wins. Report these together.
+   - Direct POST → HTTP 200 with no email. The server exits on the filled
+     string before strict validation, so even the invalid email cannot cause 400.
+   - Browser → no HTTP response. Strict client validation rejects the filled
+     field before POST. A non-string trap sent directly still reaches the schema.
 5. Simulate a provider failure. Expect HTTP 500, `send_failed` and localized
    feedback without provider details.
 

@@ -80,22 +80,35 @@ contract below.
 
 ## Parent detail-scoped child CRUD
 
-Use this pattern when a parent DETAIL screen owns a child collection/tab/table and the child entity has independent persistence, permissions, or lifecycle. Example: `Customer Detail` contains an `Orders` tab, and Orders can be created, edited, viewed, or deleted without saving the Customer payload.
+Use this flow for records saved independently of the parent, such as payments
+on an invoice. A tab alone does not establish independent persistence.
+Describe the permission, editor and save together for each parent mode.
 
-### Detection triggers
+| Parent mode | Add or edit a child |
+|---|---|
+| `CREATE` | Hide actions until the parent exists. |
+| `UPDATE` | Hide actions even with an ID. Protect the unsaved parent draft. |
+| `DETAIL` | Require the loaded parent ID and the verified child grant for each action. Open a modal or drawer. Save through the child API. On success close the editor and refresh the collection by parent ID on the same route and tab. |
 
-Use this pattern when any of these are true:
+Map the project's verified grants to operation flags. An absent mapping denies
+that operation. Use this check for both the button and the open handler.
+The child API must still enforce authorization.
 
-- A detail page contains a child collection with its own entity/service/API, such as `Customer Detail -> Orders`, `Project Detail -> Tasks`, or `Invoice Detail -> Payments`.
-- The child record has its own methods for creating, updating, viewing or deleting records or permission codes.
-- The requested child action should not be submitted as part of the parent form payload.
-- The child collection appears in a tab, section, table, or empty-state inside the parent detail page.
+```typescript
+export function canOpenChildEditor(
+  mode: 'CREATE' | 'UPDATE' | 'DETAIL',
+  loadedParentId: string | number | null | undefined,
+  action: 'create' | 'update',
+  childAccess: Partial<Record<'create' | 'update', boolean>>,
+) {
+  return mode === 'DETAIL' && loadedParentId != null && loadedParentId !== ''
+    && childAccess[action] === true;
+}
+```
 
 ### State and routing contract
 
-- Child create/edit/view/delete actions are available only when the parent screen is in `DETAIL` and the parent id is loaded.
-- Hide child CRUD actions in parent `CREATE`; the parent id does not exist yet.
-- Hide child CRUD actions in parent `UPDATE`; the parent form may contain unsaved dirty state.
+- Apply the same mode, ID and operation-specific permission checks to view, delete and custom actions.
 - Do not navigate to child routes such as `/orders/create`, `/orders/:id/edit`, or `/orders/:id` from a parent detail collection.
 - Open child create/edit/view flows in a modal or side-drawer within the current parent DETAIL screen. If the target project has no modal/drawer pattern and Core UI docs cannot provide one, stop and report the UI component gap instead of falling back to child routes.
 - Preserve the parent DETAIL route and the active tab/section for the whole child CRUD flow.
@@ -117,9 +130,9 @@ Use this pattern when any of these are true:
 
 ### Permission and success behavior
 
-- Require the verified child grant for each action, including view. The loaded parent ID supplies the relationship only. Neither the route parameter nor permission to edit the parent authorizes a child operation.
+- The loaded parent ID supplies the relationship only. Neither the route parameter nor permission to edit the parent authorizes a child operation.
 - A missing grant mapping leaves the action unavailable. When no registry is provided, report the operation, grant and availability in words. For example, “Edit requires the child's verified update grant. Code unknown. Edit unavailable.” Keep the same rule for custom actions. Never construct a permission identifier from an entity name or substitute a generic grant.
-- On child create/update/delete success: close the modal/drawer, refresh the child collection by parent id, keep the current parent DETAIL route, and restore the same active tab/section.
+- Check that successful mutations refresh the child collection by parent id once and preserve the active tab. On failure keep the draft available for correction.
 - Show success/error notifications for the child operation; do not show parent save notifications for child CRUD.
 - Delete should follow the target project's confirmation pattern before calling the child delete endpoint.
 

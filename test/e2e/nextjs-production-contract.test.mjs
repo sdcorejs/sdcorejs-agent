@@ -337,10 +337,14 @@ test('contact route counts honeypot posts but never sends them to the provider',
   const source = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/contact-form.md'), 'utf8');
   let attempts = 0;
   const sent = [];
+  const validated = [];
   const contactSchema = {
-    safeParse: data => data.website === ''
-      ? { success: true, data }
-      : { success: false, error: { flatten: () => ({ fieldErrors: { website: ['invalid'] } }) } },
+    safeParse(data) {
+      validated.push(data.website);
+      return data.website === ''
+        ? { success: true, data }
+        : { success: false, error: { flatten: () => ({ fieldErrors: { website: ['invalid'] } }) } };
+    },
   };
   const { POST } = loadRecipeModule(source, 'export async function POST(', new Map([
     ['next/server', { NextResponse: Response }],
@@ -349,17 +353,21 @@ test('contact route counts honeypot posts but never sends them to the provider',
     ['@/lib/contact-schema', { contactSchema }],
     ['@/lib/email', { sendContactEmail: async payload => sent.push(payload) }],
   ]));
-  const submit = website => POST(new Request('https://example.org/api/contact', {
-    method: 'POST', body: JSON.stringify({ website }),
+  const submit = (website, email) => POST(new Request('https://example.org/api/contact', {
+    method: 'POST', body: JSON.stringify({ website, email }),
   }));
-  const ignored = await submit('filled');
+  const ignored = await submit('filled', 'invalid');
   assert.equal(ignored.status, 200);
   assert.deepEqual(await ignored.json(), { ok: true });
+  assert.deepEqual(validated, [], 'a filled string must return before strict validation');
   assert.equal((await submit(123)).status, 400);
   assert.deepEqual(sent, []);
   assert.equal((await submit('')).status, 200);
   assert.equal((await submit('filled')).status, 429);
+  assert.deepEqual(validated, [123, '']);
   assert.deepEqual(sent, [{ website: '' }]);
+  const advice = await readOnlyAdvice('Contact outcomes');
+  assert.match(advice, /before strict validation.*client.*before POST.*no (?:HTTP )?response/i);
 });
 
 test('a fresh contact window allows five deliveries and returns remaining seconds on the sixth', async () => {
@@ -470,6 +478,25 @@ test('JSON-LD builders round-trip two records and never invent business hours', 
     assert.equal(Object.hasOwn(pair[1], 'openingHours'), Boolean(hours));
     if (hours) assert.equal(pair[1].openingHours, hours);
     assert.equal(Object.hasOwn(pair[1], 'openingHoursSpecification'), false);
+  }
+});
+
+test('the page check extracts JSON-LD from the initial document and compares both original records', async () => {
+  const source = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/seo.md'), 'utf8');
+  const { assertPageJsonLd } = loadRecipeModule(source, 'export function assertPageJsonLd(', new Map([
+    ['node:assert/strict', assert],
+  ]));
+  const records = [{ name: 'A < B' }, { address: 'Đà Nẵng & Huế' }];
+  const page = (...values) => ({
+    querySelectorAll(selector) {
+      assert.equal(selector, 'script[type="application/ld+json"]');
+      return values.map(textContent => ({ textContent }));
+    },
+  });
+  const text = JSON.stringify(records).replace(/</g, '\\u003c');
+  assertPageJsonLd(page(text), records);
+  for (const invalid of [page(), page(text, text), page(text.replace('Huế', 'Hue')), page('[]')]) {
+    assert.throws(() => assertPageJsonLd(invalid, records), assert.AssertionError);
   }
 });
 
