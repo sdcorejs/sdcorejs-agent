@@ -15,7 +15,7 @@ localized messages only when `i18n` is also approved.
 
 Prerequisites:
 - Contact email destination from `sdcorejs-brainstorming` (`CONTACT_TO_EMAIL`)
-- Owner-managed server configuration for approved live delivery via Resend or SendGrid. Local tests use a capture transport without provider credentials.
+- For handover, write only `.env.example` with blank secrets such as `RESEND_API_KEY=`. The owner supplies credentials at server runtime. Test locally with synthetic contacts, capture at the provider boundary and disable webhooks. Live delivery needs explicit approval of both the destination and the send.
 - If `i18n` is approved, its message contract exists; otherwise use the
   approved single-locale content contract
 
@@ -144,11 +144,15 @@ After decoding, acknowledge a filled string honeypot before strict validation.
 Only validated requests reach delivery. The shared schema stays strict, so the
 client rejects a filled honeypot before POST.
 
-Run each case with a fresh rate-limit store and an empty outbox.
+Give each case a fresh window and an empty test outbox. Say why in the test
+plan. Both the trap and invalid input consume quota when posted directly.
+With a limit of five, those two POSTs leave only three slots. Start the
+valid-request sequence with a new test bucket and the configured interval.
 
 1. Submit the contact page in each approved locale. Check the success message,
    one captured email per submission, its reply address, escaped HTML and plain text.
-2. Send six valid submissions from the same identity within 15 minutes.
+2. **Fresh window, valid requests only.** Send six valid submissions from
+   the same identity within one window (15 minutes in this template).
    Report the status, retry header and delivery count together even if the
    question asks for counts only. Each of the first five returns 200 and
    delivers one message. The sixth returns `429 · Retry-After: <seconds> · 0 deliveries`.

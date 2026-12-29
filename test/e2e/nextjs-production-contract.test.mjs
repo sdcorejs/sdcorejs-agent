@@ -95,7 +95,12 @@ test('Next.js exposes read-only contact and locale questions without authorizing
 
 test('Next.js checks the actual SSR data and preview asset before any sharing', async () => {
   const guide = name => readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code', name + '.md'), 'utf8');
-  assert.match(await guide('seo'), /textContent.*JSON\.parse.*deep.*both.*original/is);
+  const seo = await guide('seo');
+  assert.match(seo, /textContent.*JSON\.parse.*deep.*both.*original/is);
+  const rendered = seo.split('#### Verify rendered JSON-LD')[1].split('### Step 4')[0];
+  assert.match(rendered, /private staging.*URL.*screenshots.*local/is);
+  assert.match(rendered, /approved public URL.*permission.*action and destination/is);
+  assert.ok(rendered.includes('(og-preview.md#step-5--verify-the-preview)'));
   const preview = await guide('og-preview');
   const verify = preview.split('### Step 5')[1].split('#### A.')[0];
   assert.match(verify, /absolute.*1200×630.*private.*approval.*action and destination/is);
@@ -393,6 +398,40 @@ test('a fresh contact window allows five deliveries and returns remaining second
   assert.equal(limited.headers.get('Retry-After'), '62');
   assert.deepEqual(await limited.json(), { ok: false, code: 'rate_limited', minutes: 2 });
   assert.deepEqual({ attempts, parses, deliveries }, { attempts: 6, parses: 5, deliveries: 5 });
+});
+
+test('trap and validation requests consume quota independently of the fresh delivery test', async () => {
+  const guide = name => readFile(path.join(repoRoot, '_refs/nextjs/build-website', name), 'utf8');
+  const route = await guide('write-code/contact-form.md');
+  const limits = await guide('contact-form-refs.md');
+  const exercise = async inputs => {
+    const outbox = [];
+    const { POST } = loadRecipeModule(route, 'export async function POST(', new Map([
+      ['next/server', { NextResponse: Response }],
+      ['@/lib/contact-client-ip.mjs', { clientIp: () => 'one-client' }],
+      ['@/lib/rate-limit', loadRecipeModule(limits, 'export function rateLimit(', new Map())],
+      ['@/lib/contact-schema', { contactSchema: { safeParse: data => data.email === 'invalid'
+        ? { success: false, error: { flatten: () => ({ fieldErrors: {} }) } }
+        : { success: true, data } } }],
+      ['@/lib/email', { sendContactEmail: async data => outbox.push(data) }],
+    ]));
+    const statuses = [];
+    for (const body of inputs) {
+      const res = await POST({ headers: new Headers(), json: async () => body });
+      statuses.push(res.status);
+      if (res.status === 429) assert.ok(Number(res.headers.get('Retry-After')) > 0);
+    }
+    return { statuses, deliveries: outbox.length };
+  };
+  const valid = { website: '', email: 'tester@example.test' };
+  const invalid = { ...valid, email: 'invalid' };
+  const trap = { ...invalid, website: 'filled' };
+  assert.deepEqual(await exercise([trap, invalid, valid, valid, valid, valid]),
+    { statuses: [200, 400, 200, 200, 200, 429], deliveries: 3 });
+  assert.deepEqual(await exercise(Array(6).fill(valid)),
+    { statuses: [200, 200, 200, 200, 200, 429], deliveries: 5 });
+  const plan = route.split('### Step 7')[1].split('## Rules')[0];
+  assert.match(plan, /fresh window.*(?:trap|honeypot).*invalid.*quota/is);
 });
 
 test('SEO helpers keep the site prefix and append routes outside any query or fragment', async () => {

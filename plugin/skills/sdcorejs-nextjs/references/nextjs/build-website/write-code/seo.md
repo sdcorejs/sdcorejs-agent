@@ -7,6 +7,8 @@ Use this guide for per-page metadata, structured data, the sitemap, robots and f
 For JSON-LD questions include the rendered assertion in the answer before the JSX.
 Start from a page parsed from the initial server response. A check on the
 serialized variable alone misses a lost record or extra escaping during rendering.
+When previewing private staging, keep all artifacts local. A reachable URL
+does not grant permission to share it.
 
 ## When invoked
 - The resolved execution contract includes the applicable basic or advanced SEO feature
@@ -244,6 +246,12 @@ export default async function HomePage() {
 
 #### Verify rendered JSON-LD
 
+For private staging, share nothing with an external debugger. Keep the URL,
+HTML, JSON-LD, social tags and screenshots local. Resolve the absolute
+`og:image` URL locally and check both decoded and declared dimensions (1200×630).
+An [external preview check](og-preview.md#step-5--verify-the-preview) requires
+a separate approved public URL and explicit permission for the action and destination.
+
 Test the server-rendered page with literal less-than signs, ampersands and
 Unicode. Read the `textContent` of the page's `script[type="application/ld+json"]`
 elements from the initial HTML. For the single script above, use `JSON.parse`
@@ -389,7 +397,8 @@ npm run build
 # - View source → <meta property="og:image"> with absolute URL
 ```
 
-Run `assertPageJsonLd(page, originals)` locally first. Only submit an approved public URL to [Google Rich Results Test](https://search.google.com/test/rich-results) with permission. Keep private page source local. All declared schemas should validate without errors.
+Run `assertPageJsonLd(page, originals)` locally first. Apply the same
+[sharing rules](#verify-rendered-json-ld) to the [Google Rich Results Test](https://search.google.com/test/rich-results).
 
 ## Rules
 

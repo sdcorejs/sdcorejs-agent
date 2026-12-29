@@ -164,24 +164,25 @@ HTTPS URL. Fetch the corresponding local asset and verify a successful image
 response. Decode it and compare its actual 1200×630 pixels with the declared
 width and height. Check the title, description and crop for each locale.
 
-Keep the private preview URL, source and screenshots local even with approval
+Keep the private preview URL, source, metadata and screenshots local even with approval
 to test an external platform. Stop until there is an approved public URL.
 Use that URL only after explicit approval for the action and destination,
 including chat messages and cache refreshes.
-Record each platform as verified, failed or untested.
+Record each platform as verified, failed or untested. All platform steps
+below apply only to that approved public URL and the authorized destination.
 
 #### A. Facebook & Messenger
 Use [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/):
-1. Enter the production URL
+1. Enter the approved public URL
 2. Click "Scrape Again" to invalidate Facebook's cache (essential — otherwise the old/missing image lingers)
 3. Confirm preview image appears with correct dimensions
 
 #### B. Twitter / X
-Use [Twitter Card Validator](https://cards-dev.twitter.com/validator) (deprecated UI but still works) OR post the URL in a draft tweet and preview.
+Use the approved public URL with [Twitter Card Validator](https://cards-dev.twitter.com/validator) if available. Even a draft preview can send the URL externally.
 
 #### C. Zalo
 Zalo follows the Open Graph spec. After deploy:
-1. Send the URL to yourself in a Zalo chat
+1. Share the approved public URL only in the explicitly approved Zalo chat
 2. Wait ~5 seconds for the preview card to render
 3. Confirm image + title + description
 
@@ -195,14 +196,15 @@ Zalo follows the Open Graph spec. After deploy:
 Use [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/).
 
 #### E. WhatsApp / Telegram
-Both follow OG spec. Test by sharing the URL in a chat.
+Both follow the OG spec. Share the approved public URL only if the specific
+chat and send are authorized.
 
 ### Step 6 — Common gotchas
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | Preview missing entirely | Relative URL in `og:image` | Use `absoluteUrl()` helper |
-| Old image still showing | Platform cache | Use the platform's debugger to refresh, OR append `<localized text>` |
+| Old image still showing | Platform cache | Recheck locally, then follow the [approval rules for cache refreshes](#step-5--verify-the-preview). |
 | Image upscaled / pixelated | Wrong dimensions | Stick to 1200×630 |
 | Extended Latin chars as boxes | Missing diacritic-capable font | Load font binary (Step 3) |
 | Image renders locally but 500s in prod | `runtime: 'edge'` mismatch with hosting | Use the host-supported runtime and keep Node.js when Cache Components is enabled |
