@@ -12,6 +12,10 @@ or placement. Use brainstorming when the user still needs to choose an
 approach. Intake grants no write approval. Plain Angular implementation
 stays on the generic harness.
 
+For read-only design questions, open with the applicable [answer](#read-only-answers).
+Give the fix and its regression checks together before code, links or
+workspace notes. Label proposed checks clearly when no app was tested.
+
 For existing apps, first run `core-docs-fetch.mjs --cwd <app> --inspect`
 locally. Match imports, the app's lock importer and local metadata.
 Defer `--list` and network discovery until the installed identity agrees.
@@ -218,6 +222,16 @@ session choices without reconfirmation.
 
 ## Read-only answers
 
+**Dependent selectors.** Open with two short bullets, one for the fix and
+one for both tests. On edit hydration, preserve valid saved values. On each
+user change, clear options and selection immediately. Advance the request
+generation even on clear. Only the latest generation may apply data, errors
+or loading state. Comparing parent IDs alone fails on a return visit.
+With controlled replies, repeat the first parent after another choice.
+Resolve the newest request first, then older ones. Only the newest options
+should remain. Separately, clear the parent while a request is pending,
+then resolve it. Expect empty options and a null selection.
+
 For a child collection, identify the save owner first. If the child has its
 own API, consult the [child CRUD guide](_refs/angular/write-code/form-sections.md#parent-detail-scoped-child-crud).
 Start the answer with both conditions for each independent child action, even when the question concerns only the UI flow. Require the child's own verified grant for that operation and a loaded record ID from parent DETAIL. A route value alone proves neither.
@@ -232,7 +246,6 @@ Explain mode restrictions, editor placement and the refresh that keeps the route
 For short design answers, give the relevant state change and its verification together.
 
 - Save ownership determines the form. Submit embedded rows through the parent's `FormArray`. Keep persisted IDs, strip local keys and disable edits on DETAIL. For independent records, save through the child API and refresh the tab after success.
-- For a dependent selector, preserve valid values during edit hydration. Clear immediately on user changes. Test both out-of-order replies and clearing while a request is pending, including repeated parent IDs.
 - If saving succeeds but submission fails, report the partial result and retain the ID. Retry only submission after rechecking eligibility and permission. Disable repeats while pending and refresh affected data once per confirmed change.
 - Verify direct entry before relying on menu visibility. With permissions enabled and no grants, render the public shell and logo, hide protected links and deny access before data loads. Repeat with a matching grant.
 - Test direct navigation to each lazy editor. A root consumer needs distinct registrations at the root. Keep mutable drafts local to each editor.

@@ -52,6 +52,18 @@ test('a dependent selector review separates record hydration from user changes',
   assert.match(answer, /direct.*before.*load.*grant/i);
 });
 
+test('Angular selector advice pairs the fix with both late-response regressions', async () => {
+  const entry = await readFile(path.join(repoRoot, 'skills/tracks/angular/sdcorejs-angular.md'), 'utf8');
+  const advice = entry.split('## Read-only answers')[1].split('\n\n')
+    .find(paragraph => /dependent selector/i.test(paragraph));
+  assert.ok(advice);
+  assert.match(advice, /hydration.*preserve.*valid/is);
+  assert.match(advice, /user change.*clear.*options.*selection.*immediately/is);
+  assert.match(advice, /request.*(generation|token).*latest.*(error|failure)/is);
+  assert.match(advice, /control.*repeat.*newest.*(older|late)/is);
+  assert.match(advice, /clear.*parent.*pending.*resolve.*empty.*null/is);
+});
+
 test('Angular distinguishes record identity from the grant for each child operation', async () => {
   const entry = await readFile(path.join(repoRoot, 'skills/tracks/angular/sdcorejs-angular.md'), 'utf8');
   const answer = entry.split('## Read-only answers')[1];

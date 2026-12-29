@@ -24,6 +24,37 @@ test('Next.js preserves the real contact adapter and explains the validation ord
   assert.match(form, /client.*before (?:a )?POST/is);
 });
 
+async function readOnlyAdvice(topic) {
+  const entry = await readFile(path.join(repoRoot, 'skills/tracks/nextjs/sdcorejs-nextjs.md'), 'utf8');
+  const section = entry.split('## Read-only answers')[1].split('\n## ')[0];
+  const advice = section.split(/\n- \*\*/u).find(item => item.startsWith(topic + '.**'));
+  assert.ok(advice, `Missing advice for ${topic}`);
+  return advice;
+}
+
+test('Next.js contact advice checks the real message and a sanitized delivery failure', async () => {
+  const advice = await readOnlyAdvice('Contact test plan');
+  assert.match(advice, /real.*adapter.*synthetic.*only the provider SDK.*capture.*disable webhooks/is);
+  assert.match(advice, /reply address.*plain text.*escaped HTML/is);
+  assert.match(advice, /fail.*generic.*500.*without provider details/is);
+  assert.match(advice, /approval.*destination.*send/is);
+});
+
+test('Next.js handover advice covers both an empty example and an offline test', async () => {
+  const advice = await readOnlyAdvice('Contact handover');
+  assert.match(advice, /\.env\.example.*`RESEND_API_KEY=`/is);
+  assert.match(advice, /owner.*server runtime.*never.*NEXT_PUBLIC_/is);
+  assert.match(advice, /synthetic.*local capture.*no provider calls or webhooks/is);
+});
+
+test('Next.js layout advice includes mobile navigation, image semantics and reflow', async () => {
+  const advice = await readOnlyAdvice('Mobile layout');
+  assert.match(advice, /fix the overflowing child.*avoid clipping the body/is);
+  assert.match(advice, /mobile (menu|navigation)/i);
+  assert.match(advice, /next\/image.*sizes.*alt.*decorative.*hero/is);
+  assert.match(advice, /phone width.*zoom.*reflow.*tap targets/is);
+});
+
 test('Next.js exposes read-only contact and locale questions without authorizing new features', async () => {
   const entry = await readFile(path.join(repoRoot, 'skills/tracks/nextjs/sdcorejs-nextjs.md'), 'utf8');
   const description = entry.split('\n').find(line => line.startsWith('description:'));

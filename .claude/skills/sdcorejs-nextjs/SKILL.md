@@ -16,6 +16,10 @@ metadata:
 Handle App Router implementation and caching questions here. Route audits to
 `sdcorejs-review`. A question about an optional feature does not authorize it.
 
+For read-only advice, start with the relevant [checks](#read-only-answers)
+in a few short bullets. Give the action, expected result and limits of the
+evidence before file lists, examples or links. Label unrun checks as proposed.
+
 ## Worked example
 
 **Request** — “Add a sortable customer table with a per-row action menu in the approved App Router page.”
@@ -315,10 +319,9 @@ its separate action authority; backlog reconciliation requires owner authority.
 
 ## Read-only answers
 
-Lead with the applicable check below, even for a short technical question.
-Describe the expected result and distinguish it from anything actually run.
-
-- **Contact test plan.** State the isolation and live boundary together. Keep the real adapter with synthetic data and replace only the provider SDK with local capture. Disable webhooks. Real delivery needs explicit approval for the destination and the send. Include the message and failure assertions.
+- **Contact test plan.** Cover isolation, assertions and live approval in the opening bullets. Keep the real route, adapter and renderer with synthetic contacts. Replace only the provider SDK with local capture and disable webhooks. Check the reply address, plain text and escaped HTML. Force capture to fail and expect a generic HTTP 500 without provider details. Capture proves message construction only. Live delivery needs explicit approval for the destination and the send.
+- **Contact handover.** Show the target app's [.env.example template](references/nextjs/build-website/write-code/init-site.md) with empty secrets, e.g. `RESEND_API_KEY=` for Resend. The owner supplies real secrets only at server runtime, never in `NEXT_PUBLIC_` or client code. Test with synthetic contacts and local capture, with no provider calls or webhooks.
+- **Mobile layout.** Identify and fix the overflowing child at the failing width. Avoid clipping the body. Provide a keyboard-accessible mobile menu. Give `next/image` accurate `sizes` and meaningful `alt` text (`alt=""` for decorative images). Reserve priority for the hero. Verify at phone widths with zoom and reflow, usable tap targets and no sideways scrolling. Check the actual image requests.
 - **Contact outcomes.** Use the stated limit and interval in a fresh window. Include the reason in each result, even in a short table. For a filled string honeypot always report both paths together. Direct POST returns `200 · 0 deliveries · before strict validation`. The strict client rejects it before POST. Count every attempt before decoding JSON. Ordinary invalid data yields 400 and no delivery. Always report the first blocked request as `429 · Retry-After: <seconds> · 0 deliveries`.
 - **JSON-LD implementation.** Include the round-trip test in the answer. Parse the rendered script text and deep-compare every record with the original. Show the escaped single text child and use consistent locale URLs for all page links.
 - **Social preview.** Verify the absolute image URL and compare actual and declared 1200×630 dimensions locally. State both gates. Private URLs stay local even with approval. Share only an approved public URL with explicit approval of the action and destination. Include the JSON-LD round trip above when the card has structured data.
