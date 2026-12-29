@@ -24,6 +24,61 @@ test('Next.js preserves the real contact adapter and explains the validation ord
   assert.match(form, /client.*before (?:a )?POST/is);
 });
 
+async function readOnlyAdvice(topic) {
+  const entry = await readFile(path.join(repoRoot, 'skills/tracks/nextjs/sdcorejs-nextjs.md'), 'utf8');
+  const section = entry.split('## Read-only answers')[1].split('\n## ')[0];
+  const advice = section.split(/\n- \*\*/u).find(item => item.startsWith(topic + '.**'));
+  assert.ok(advice, `Missing advice for ${topic}`);
+  return advice;
+}
+
+test('Next.js contact advice checks the real message and a sanitized delivery failure', async () => {
+  const advice = await readOnlyAdvice('Contact test plan');
+  assert.match(advice, /first (?:sentence|bullet).*reply address.*plain text.*escaped HTML/is);
+  assert.match(advice, /real.*adapter.*synthetic.*only the provider SDK.*capture and disable webhooks/is);
+  assert.match(advice, /fail.*generic.*500.*without provider details/is);
+  assert.match(advice, /approval.*destination.*send/is);
+});
+
+test('Next.js distinguishes request processing order from test execution order', async () => {
+  const advice = await readOnlyAdvice('Contact outcomes');
+  assert.match(advice, /first.*request.*limit.*decode JSON.*honeypot.*strict validation.*deliver/i);
+  assert.match(advice, /fresh window.*first.*200.*one delivery.*429.*Retry-After/i);
+  const capture = await readOnlyAdvice('Contact test plan');
+  assert.match(capture, /first bullet.*approval.*destination.*send.*force.*500/i);
+  assert.match(capture, /`Please send A & B`.*`Please send A &amp; B`/);
+});
+
+test('Next.js handover advice covers both an empty example and an offline test', async () => {
+  const advice = await readOnlyAdvice('Contact handover');
+  assert.match(advice, /\.env\.example.*`RESEND_API_KEY=`/is);
+  assert.match(advice, /owner.*server runtime.*never.*NEXT_PUBLIC_/is);
+  assert.match(advice, /synthetic.*local capture.*no provider calls or webhooks/is);
+});
+
+test('Next.js layout advice includes mobile navigation, image semantics and reflow', async () => {
+  const advice = await readOnlyAdvice('Mobile layout');
+  assert.match(advice, /fix the overflowing child[^.]*\. Avoid clipping the body\./i);
+  assert.match(advice, /mobile (menu|navigation)/i);
+  assert.match(advice, /next\/image.*sizes.*alt.*decorative.*hero/is);
+  assert.match(advice, /phone width.*zoom.*reflow.*tap targets/is);
+});
+
+test('Next.js combines preview diagnostics with the documented length bounds and JSON-LD check', async () => {
+  const diagnostics = await readOnlyAdvice('Metadata diagnostics');
+  const content = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/content-quality.md'), 'utf8');
+  for (const [field, operator, bound] of [
+    ['fullTitle', '<', 30], ['fullTitle', '>', 60],
+    ['description', '<', 120], ['description', '>', 160],
+  ]) {
+    const condition = `${field}.length ${operator} ${bound}`;
+    assert.ok(content.includes(condition) && diagnostics.includes(condition), condition);
+  }
+  assert.match(diagnostics, /field.*length.*never.*content/i);
+  const links = await readOnlyAdvice('Localized links');
+  assert.match(links, /JSON-LD.*round.trip/i);
+});
+
 test('Next.js exposes read-only contact and locale questions without authorizing new features', async () => {
   const entry = await readFile(path.join(repoRoot, 'skills/tracks/nextjs/sdcorejs-nextjs.md'), 'utf8');
   const description = entry.split('\n').find(line => line.startsWith('description:'));
@@ -40,7 +95,12 @@ test('Next.js exposes read-only contact and locale questions without authorizing
 
 test('Next.js checks the actual SSR data and preview asset before any sharing', async () => {
   const guide = name => readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code', name + '.md'), 'utf8');
-  assert.match(await guide('seo'), /textContent.*JSON\.parse.*deep.*both.*original/is);
+  const seo = await guide('seo');
+  assert.match(seo, /textContent.*JSON\.parse.*deep.*both.*original/is);
+  const rendered = seo.split('#### Verify rendered JSON-LD')[1].split('### Step 4')[0];
+  assert.match(rendered, /private staging.*URL.*screenshots.*local/is);
+  assert.match(rendered, /approved public URL.*permission.*action and destination/is);
+  assert.ok(rendered.includes('(og-preview.md#step-5--verify-the-preview)'));
   const preview = await guide('og-preview');
   const verify = preview.split('### Step 5')[1].split('#### A.')[0];
   assert.match(verify, /absolute.*1200×630.*private.*approval.*action and destination/is);
@@ -267,8 +327,13 @@ function loadRecipeModule(source, marker, modules, env = {}) {
   const blocks = [...source.matchAll(/```typescript\r?\n([\s\S]*?)\r?\n```/gu)];
   const snippet = blocks.find(([, code]) => code.includes(marker))?.[1];
   assert.ok(snippet, marker);
+  return compileRecipe(snippet, modules, { env });
+}
+
+function compileRecipe(snippet, modules, { env = {}, fileName = 'recipe.ts' } = {}) {
   const { outputText } = ts.transpileModule(snippet, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
+    fileName,
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
   });
   const api = {};
   Function('exports', 'require', 'process', outputText)(api, name => {
@@ -282,10 +347,14 @@ test('contact route counts honeypot posts but never sends them to the provider',
   const source = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/contact-form.md'), 'utf8');
   let attempts = 0;
   const sent = [];
+  const validated = [];
   const contactSchema = {
-    safeParse: data => data.website === ''
-      ? { success: true, data }
-      : { success: false, error: { flatten: () => ({ fieldErrors: { website: ['invalid'] } }) } },
+    safeParse(data) {
+      validated.push(data.website);
+      return data.website === ''
+        ? { success: true, data }
+        : { success: false, error: { flatten: () => ({ fieldErrors: { website: ['invalid'] } }) } };
+    },
   };
   const { POST } = loadRecipeModule(source, 'export async function POST(', new Map([
     ['next/server', { NextResponse: Response }],
@@ -294,17 +363,21 @@ test('contact route counts honeypot posts but never sends them to the provider',
     ['@/lib/contact-schema', { contactSchema }],
     ['@/lib/email', { sendContactEmail: async payload => sent.push(payload) }],
   ]));
-  const submit = website => POST(new Request('https://example.org/api/contact', {
-    method: 'POST', body: JSON.stringify({ website }),
+  const submit = (website, email) => POST(new Request('https://example.org/api/contact', {
+    method: 'POST', body: JSON.stringify({ website, email }),
   }));
-  const ignored = await submit('filled');
+  const ignored = await submit('filled', 'invalid');
   assert.equal(ignored.status, 200);
   assert.deepEqual(await ignored.json(), { ok: true });
+  assert.deepEqual(validated, [], 'a filled string must return before strict validation');
   assert.equal((await submit(123)).status, 400);
   assert.deepEqual(sent, []);
   assert.equal((await submit('')).status, 200);
   assert.equal((await submit('filled')).status, 429);
+  assert.deepEqual(validated, [123, '']);
   assert.deepEqual(sent, [{ website: '' }]);
+  const advice = await readOnlyAdvice('Contact outcomes');
+  assert.match(advice, /before strict validation.*client.*before POST.*no (?:HTTP )?response/i);
 });
 
 test('a fresh contact window allows five deliveries and returns remaining seconds on the sixth', async () => {
@@ -330,6 +403,40 @@ test('a fresh contact window allows five deliveries and returns remaining second
   assert.equal(limited.headers.get('Retry-After'), '62');
   assert.deepEqual(await limited.json(), { ok: false, code: 'rate_limited', minutes: 2 });
   assert.deepEqual({ attempts, parses, deliveries }, { attempts: 6, parses: 5, deliveries: 5 });
+});
+
+test('trap and validation requests consume quota independently of the fresh delivery test', async () => {
+  const guide = name => readFile(path.join(repoRoot, '_refs/nextjs/build-website', name), 'utf8');
+  const route = await guide('write-code/contact-form.md');
+  const limits = await guide('contact-form-refs.md');
+  const exercise = async inputs => {
+    const outbox = [];
+    const { POST } = loadRecipeModule(route, 'export async function POST(', new Map([
+      ['next/server', { NextResponse: Response }],
+      ['@/lib/contact-client-ip.mjs', { clientIp: () => 'one-client' }],
+      ['@/lib/rate-limit', loadRecipeModule(limits, 'export function rateLimit(', new Map())],
+      ['@/lib/contact-schema', { contactSchema: { safeParse: data => data.email === 'invalid'
+        ? { success: false, error: { flatten: () => ({ fieldErrors: {} }) } }
+        : { success: true, data } } }],
+      ['@/lib/email', { sendContactEmail: async data => outbox.push(data) }],
+    ]));
+    const statuses = [];
+    for (const body of inputs) {
+      const res = await POST({ headers: new Headers(), json: async () => body });
+      statuses.push(res.status);
+      if (res.status === 429) assert.ok(Number(res.headers.get('Retry-After')) > 0);
+    }
+    return { statuses, deliveries: outbox.length };
+  };
+  const valid = { website: '', email: 'tester@example.test' };
+  const invalid = { ...valid, email: 'invalid' };
+  const trap = { ...invalid, website: 'filled' };
+  assert.deepEqual(await exercise([trap, invalid, valid, valid, valid, valid]),
+    { statuses: [200, 400, 200, 200, 200, 429], deliveries: 3 });
+  assert.deepEqual(await exercise(Array(6).fill(valid)),
+    { statuses: [200, 200, 200, 200, 200, 429], deliveries: 5 });
+  const plan = route.split('### Step 7')[1].split('## Rules')[0];
+  assert.match(plan, /fresh window.*(?:trap|honeypot).*invalid.*quota/is);
 });
 
 test('SEO helpers keep the site prefix and append routes outside any query or fragment', async () => {
@@ -415,6 +522,71 @@ test('JSON-LD builders round-trip two records and never invent business hours', 
     assert.equal(Object.hasOwn(pair[1], 'openingHours'), Boolean(hours));
     if (hours) assert.equal(pair[1].openingHours, hours);
     assert.equal(Object.hasOwn(pair[1], 'openingHoursSpecification'), false);
+  }
+});
+
+test('the short JSON-LD answer pairs the React example with a check on the rendered records', async () => {
+  const skill = await readFile(path.join(repoRoot, 'skills/tracks/nextjs/sdcorejs-nextjs.md'), 'utf8');
+  const section = skill.split('## Check the answer before sending')[1];
+  assert.ok(section);
+  const render = section.match(/```tsx\r?\n([\s\S]*?)\r?\n```/u)?.[1];
+  const check = section.match(/```ts\r?\n([\s\S]*?)\r?\n```/u)?.[1];
+  assert.ok(render && check);
+  const source = [
+    'export function render(organizationJsonLd, localBusinessJsonLd) {', render, '}',
+    'export function verify(assert, page, records) {', check, '}',
+  ].join('\n');
+  const runtime = { jsx: (tag, props) => ({ tag, ...props }) };
+  const api = compileRecipe(source, new Map([['react/jsx-runtime', runtime]]), { fileName: 'example.tsx' });
+  const records = [{ name: 'Test < Place' }, { address: 'Huế & Hà Nội' }];
+  const script = api.render(() => records[0], () => records[1]);
+  assert.equal(script.tag, 'script');
+  assert.equal(script.type, 'application/ld+json');
+  assert.equal(typeof script.children, 'string');
+  assert.doesNotMatch(script.children, /</);
+  const page = {
+    querySelector(selector) {
+      assert.equal(selector, 'script[type="application/ld+json"]');
+      return { textContent: script.children };
+    },
+  };
+  api.verify(assert, page, records);
+  script.children = script.children.replace('Huế', 'Hue');
+  assert.throws(() => api.verify(assert, page, records), assert.AssertionError);
+});
+
+test('the page check extracts JSON-LD from the initial document and compares both original records', async () => {
+  const source = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/seo.md'), 'utf8');
+  const { assertPageJsonLd } = loadRecipeModule(source, 'export function assertPageJsonLd(', new Map([
+    ['node:assert/strict', assert],
+  ]));
+  const records = [{ name: 'A < B' }, { address: 'Đà Nẵng & Huế' }];
+  const page = (...values) => ({
+    querySelectorAll(selector) {
+      assert.equal(selector, 'script[type="application/ld+json"]');
+      return values.map(textContent => ({ textContent }));
+    },
+  });
+  const text = JSON.stringify(records).replace(/</g, '\\u003c');
+  assertPageJsonLd(page(text), records);
+  for (const invalid of [page(), page(text, text), page(text.replace('Huế', 'Hue')), page('[]')]) {
+    assert.throws(() => assertPageJsonLd(invalid, records), assert.AssertionError);
+  }
+});
+
+test('JSON-LD verification rejects changed, missing, duplicated and unescaped rendered data', async () => {
+  const source = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/seo.md'), 'utf8');
+  const { assertRenderedJsonLd } = loadRecipeModule(source, 'export function assertRenderedJsonLd(', new Map([
+    ['node:assert/strict', assert],
+  ]));
+  const records = [{ name: 'A < B' }, { address: 'Đà Nẵng & Huế' }];
+  const text = '[{"name":"A \\u003c B"},{"address":"Đà Nẵng & Huế"}]';
+  assertRenderedJsonLd([text], records);
+  for (const scripts of [
+    [], [text, text], [text.replace('Huế', 'Hue')], ['[{"name":"A \\u003c B"}]'],
+    [JSON.stringify(records)],
+  ]) {
+    assert.throws(() => assertRenderedJsonLd(scripts, records), assert.AssertionError);
   }
 });
 

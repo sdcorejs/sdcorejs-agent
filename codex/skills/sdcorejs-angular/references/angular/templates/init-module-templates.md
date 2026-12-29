@@ -184,6 +184,12 @@ The same `[Module]Module` works for both flows — that's the point of `ModuleWi
 
 ## permission.configuration.ts (keyed)
 
+Choose this file only for an independent permission domain. Use the same
+identifier for `key`, the route's `data.permissionKey` and the directive's
+module key. For a shared domain, use the [portal default](init-portal-templates.md#permissionconfigurationts-starter-default)
+and skip the extra provider. A standalone module needs the complete class
+below because it may have no host portal to import.
+
 ```typescript
 import { Injectable } from '@angular/core';
 import { ISdPermissionConfiguration } from '<CORE_UI_PACKAGE_NAME>/modules';

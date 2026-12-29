@@ -3,7 +3,12 @@
 <!-- executable-reference-default: copy-ready -->
 
 ## Purpose
-SEO on Next.js App Router is mostly automatic IF you wire 4 pieces correctly: per-page metadata, JSON-LD structured data, sitemap, robots. This skill installs all 4 in one pass + favicon variants. Skipping any of them costs Google rankings, social previews, or crawler budget.
+Use this guide for per-page metadata, structured data, the sitemap, robots and favicons.
+For JSON-LD questions include the rendered assertion in the implementation answer.
+Start from a page parsed from the initial server response. A check on the
+serialized variable alone misses a lost record or extra escaping during rendering.
+When previewing private staging, keep all artifacts local. A reachable URL
+does not grant permission to share it.
 
 ## When invoked
 - The resolved execution contract includes the applicable basic or advanced SEO feature
@@ -220,11 +225,10 @@ export function productJsonLd(p: { name: string; description: string; image: str
 In a Next.js 16 server component, pass the serialized JSON as the script's
 single text child (React 19). Escape every less-than sign so a field cannot
 close the script element, even when the value comes from an editorial feed.
-Test the server-rendered page with literal less-than signs, ampersands and
-Unicode in validated fields. Find exactly one script for this pair. Read its
-`textContent`, run `JSON.parse` and deep-compare both records to the original
-objects. Check the rendered text has no literal less-than sign. A successful
-parse alone would miss a changed value or a missing record.
+Show the script and its [round-trip check](#verify-rendered-json-ld) together.
+The escaped string is the wire format. The rendered script must recover both
+original records, including the literal less-than sign.
+
 ```typescript
 // src/app/[locale]/page.tsx
 import { organizationJsonLd, localBusinessJsonLd } from '@/lib/structured-data';
@@ -237,6 +241,38 @@ export default async function HomePage() {
       <main>{/* page sections */}</main>
     </>
   );
+}
+```
+
+#### Verify rendered JSON-LD
+
+For private staging, share nothing with an external debugger. Keep the URL,
+HTML, JSON-LD, social tags and screenshots local. Resolve the absolute
+`og:image` URL locally and check both decoded and declared dimensions (1200×630).
+An [external preview check](og-preview.md#step-5--verify-the-preview) requires
+a separate approved public URL and explicit permission for the action and destination.
+
+Test the server-rendered page with literal less-than signs, ampersands and
+Unicode. Read the `textContent` of the page's `script[type="application/ld+json"]`
+elements from the initial HTML. For the single script above, use `JSON.parse`
+and deep-compare both records to the original validated objects. A successful
+parse alone misses a changed value or a dropped record.
+
+```typescript
+// Node test helper for the two-record page above
+import { doesNotMatch, equal, deepStrictEqual } from 'node:assert/strict';
+
+export function assertRenderedJsonLd(scripts: readonly string[], originals: readonly unknown[]) {
+  equal(scripts.length, 1);
+  const [text = ''] = scripts;
+  doesNotMatch(text, /</);
+  deepStrictEqual(JSON.parse(text), originals);
+}
+
+// Pass a document parsed from the server response, before hydration.
+export function assertPageJsonLd(page: Document, originals: readonly unknown[]) {
+  const scripts = page.querySelectorAll('script[type="application/ld+json"]');
+  assertRenderedJsonLd(Array.from(scripts, script => script.textContent ?? ''), originals);
 }
 ```
 
@@ -357,11 +393,12 @@ npm run build
 # - /sitemap.xml      → XML with all routes × locales
 # - /robots.txt       → contains sitemap URL
 # - /manifest.webmanifest → JSON with icons
-# - View source of any page → <script type="application/ld+json"> present
+# - Read back the JSON-LD from the initial HTML and compare with the input records.
 # - View source → <meta property="og:image"> with absolute URL
 ```
 
-Parse JSON-LD locally first. Only submit an approved public URL to [Google Rich Results Test](https://search.google.com/test/rich-results) with permission. Keep private page source local. All declared schemas should validate without errors.
+Run `assertPageJsonLd(page, originals)` locally first. Apply the same
+[sharing rules](#verify-rendered-json-ld) to the [Google Rich Results Test](https://search.google.com/test/rich-results).
 
 ## Rules
 
@@ -393,7 +430,8 @@ Parse JSON-LD locally first. Only submit an approved public URL to [Google Rich 
 
 ## Scope boundary — what this skill does NOT cover
 
-This skill installs **technical SEO**: metadata factory, JSON-LD builders, sitemap, robots, favicons. It does NOT cover **on-page SEO** (heading hierarchy, keyword placement, internal linking, content length, title/description length warnings, Article schema authoring, bilingual translation quality). Those belong to `content-quality.md`. Dispatch both for a complete SEO setup — technical SEO alone gets you indexed; on-page SEO is what makes you rank.
+Use `content-quality.md` for headings, internal links, content length, title and
+description warnings, Article schema authoring and translation quality.
 
 ## Cross-references
 - OG image generation: `og-preview.md` (dynamic per-page OG)
@@ -401,3 +439,17 @@ This skill installs **technical SEO**: metadata factory, JSON-LD builders, sitem
 - Caching: sitemap & robots are auto-cached by Next.js; revalidate on content change
 - On-page SEO + Article schema: `content-quality.md` (heading hierarchy, content length, Article JSON-LD with author + dates)
 - Verification: `sdcorejs-ship (verify-before-done mode)` includes a "sitemap.xml renders + has all routes" criterion
+
+## When showing code
+
+Every server-component example needs its SSR test. End the answer with the
+check, even for a question about helper URLs and rendering. A claim that
+the string is safe or parseable misses lost data.
+
+**SSR test** — select the rendered script from the initial HTML and compare
+against the original records, including literal less-than signs and Unicode.
+
+```ts
+const script = page.querySelector('script[type="application/ld+json"]')!;
+assert.deepStrictEqual(JSON.parse(script.textContent!), records);
+```

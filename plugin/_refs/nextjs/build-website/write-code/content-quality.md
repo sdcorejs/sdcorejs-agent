@@ -291,7 +291,7 @@ When user asks "<localized text>" / "add article about X":
    - Run `npm run check:i18n` — locale parity
    - Run `npm run check:content` — minimum word count
    - Run Lighthouse SEO audit — target ≥ 95
-   - Validate JSON-LD at [Google Rich Results Test](https://search.google.com/test/rich-results)
+   - [Verify the rendered JSON-LD locally](seo.md#verify-rendered-json-ld). Use an external validator only for an approved public URL with explicit permission.
 
 ## Rules
 
@@ -340,7 +340,7 @@ Add these as acceptance criteria for any landing-site spec:
 | Bilingual parity | `npm run check:i18n` exits 0 |
 | Minimum content length | `npm run check:content` exits 0 |
 | Lighthouse SEO ≥ 95 | `npx lighthouse <url> --only-categories=seo` |
-| JSON-LD valid | Manual: paste page source into Google Rich Results Test, 0 errors |
+| JSON-LD valid | Parse the rendered script text and deep-compare every record with the validated input. Keep private source local. |
 | Heading hierarchy | `npx pa11y <url>` (axe rules include heading-order) |
 | No machine translation flagged | Manual: native speaker reviewed VI + EN |
 

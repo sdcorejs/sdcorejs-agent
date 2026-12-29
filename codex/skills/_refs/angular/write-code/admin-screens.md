@@ -1,8 +1,8 @@
-> **Reference for the `sdcorejs-angular` orchestrator.** Loaded on demand only
-> when an approved requirement or explicit approved profile/template contract
-> names the admin/auth/account/role/permission pack. Not a standalone skill.
-
 # Admin Screens — Account / Role / Permission (Angular)
+
+Use this pack only for administration or authentication screens in an approved requirement.
+Check each requested capability against the [approved profile](#profile-read-first),
+including a tenant-only or department-only request.
 
 ## Contents
 
@@ -179,9 +179,15 @@ export class AccountListComponent implements OnInit {
 
 Reference `list.md` for table options, bulk-delete `selector.actions`, and audit-column placement.
 
-### Create/Edit drawer — `detail.component.ts`
+### Account identity and role changes
 
-Use [create](../templates/create.md) and [update](../templates/update.md) (no DETAIL-view state needed — the list shows all fields). Reactive form controls:
+Follow the [create](../templates/create.md) and [update](../templates/update.md)
+lifecycle in `detail.component.ts`. Initialize the form, call `markAllAsTouched()` on validation,
+and use `onBack()` after a confirmed write. Enterprise drawers share these
+steps. Each screen owns its controls, permissions and endpoint.
+
+The account list already shows all fields, so the drawer needs no DETAIL state.
+Keep the username fixed after creation and handle role-only changes separately.
 
 | Control | Label | Notes |
 |---|---|---|
@@ -193,8 +199,6 @@ Use [create](../templates/create.md) and [update](../templates/update.md) (no DE
 - CREATE: `POST /api/admin/user` then reload table.
 - UPDATE: `PUT /api/admin/user/:id` then reload table. The `roleCodes` update calls `POST /api/admin/user/:id/roles` **instead of** the generic update when only roles changed — or combine into one unified save depending on BE contract.
 - No file uploads for this form.
-
-See [create](../templates/create.md) and [update](../templates/update.md) for form initialization, `markAllAsTouched()` validation gate, and `onBack()` navigation.
 
 ### `account-api.service.ts`
 

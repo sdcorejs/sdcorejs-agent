@@ -1,10 +1,6 @@
-> **Reference for the `sdcorejs-angular` orchestrator.** Loaded on demand when the
-> confirmed plan adds a new entity with full CRUD pages (model + service + routes + list +
-> detail). Not a standalone skill — the orchestrator reads this file when its dispatch table
-> routes a step here. For list-only refinement see [list](../templates/list.md); for detail/form work see
-> [detail](../templates/detail.md); for action buttons see `./actions.md`.
-
 # Init Entity — Entity CRUD Module
+
+Use this path for an approved CRUD feature with models, services, routes and screens. For narrower changes, go directly to the [list](../templates/list.md), [detail or form](../templates/detail.md) or [actions](actions.md) guide.
 
 ## Contents
 
@@ -134,33 +130,26 @@ Before writing formatter, validator, mapper, pipe helper, mock-data helper, pagi
   functions for stateless collaborators when appropriate
 - Choose the binding and validation approach from the [form guide](../templates/reactive-form-templates.md) and the target controls.
 - Use the [entity URL convention](../templates/routes.md#entity-url-convention) when registering the feature and linking to it from menus or pages. Implement the approved modes within the feature's page boundaries and apply the [route guard](../templates/routes.md#guard-and-data-handoff) to detail and update by ID.
-- Integrate with the installed host tab router when the host retains list pages.
 - Lazy-load child routes with `loadComponent()`
 - Match each control to its supported binding, with one owner for the draft.
-- Define table columns with explicit type and width
-- Use server-side pagination when the collection API pages results.
+- For a collection, follow the [table configuration](../templates/list.md#table-configuration) for columns, paging, filters and retained tabs.
 - Preserve compatible project wrappers and compose installed Core UI for screens/forms/tables/actions
 - If no approved project owner or Core UI composition fits, explain the custom gap and risk in the generation summary.
 - Style utility-first per [`_refs/angular/styling.md`](../styling.md): put Core UI utility classes (`d-flex`, `gap-16`, `col-md-6`, `text-primary`, `T14M`, `rounded-8`) on templates; keep component `.scss` near-empty. Use Tailwind instead only if the consumer app ships it. Spacing/sizing is px-based 0–200 (multiples of 4). Custom `.scss` only when no utility fits — token-based (`var(--sd-*)`), with a `// why:`. Fetch the full class list on demand: `node _refs/angular/core-docs-fetch.mjs --cwd <target-project> --require-installed --exact-version --print assets/STYLE-GUIDE`.
 - Do not modify global CSS/SCSS during entity generation (`src/styles.scss` and shared global theme files are out of scope)
-- Attach the verified permission metadata to each protected action and exercise it via the active guard. A grouping route may have its own grant where the access policy requires it.
+- Attach verified `data.permission` metadata to each protected action and exercise it via the active guard. A grouping route may have its own grant where the access policy requires it.
 - When module uses keyed permission configuration, add the matching `data.permissionKey` where an action permission is evaluated and keep it consistent inside the same module flow
 - When module uses keyed upload-file configuration, set `[key]` on `sd-upload-file` to match module upload configuration key
 - When routes have `data.permission` guard, do NOT add extra `canViewList` / `canCreate` manual checks inside list/detail components
-- For filters rendered outside table columns, define them in `tableOption.filter.externalFilters` instead of custom controls above table
-- Mark blocking external filters as `required: true` and rely on table filter validation instead of rendering guidance text like "<localized text>"
-- Do not bind template interpolation/properties/classes/conditions to component methods or getters that compute displayed or derived values each change-detection cycle. Compute once with `computed()`, `signal()`, a pure pipe, or an explicit view model and bind to that.
 - Keep naming concise and domain-focused (`projects` over `projectOptions`)
-- Use `externalFilters[].option.items` as a function when list data is only needed by filter UI; avoid storing extra component state if not reused
 - Keep variable scope minimal:
   - component-only internals -> `#privateField`
   - single-function usage -> local `const` inside that function
   - avoid unnecessary intermediate component fields
-- Lay out the approved filters using the installed table API and nearby responsive screens.
 - Only add score cards when user explicitly requests score/summary metrics for that screen
 - If score cards are present, use the dedicated score-card component once Core UI provides it; do not handcraft ad-hoc score-card UI
 - When score cards exist above table, keep cards fixed in page flow and constrain table area so only table region scrolls (`tableOption.style.maxHeight` + container `overflow: hidden`)
-- Show the audit facts that the collection returns and the design asks for. Follow the local placement, field types, sizing and formatting.
+- Use the [list rules](../templates/list.md#generation-rules) to select audit fields and row actions from the collection DTO and approved screen.
 - For related entity fields, reuse an existing imported model/summary/option type when available; use `<entity>Id` when the API only returns an id; do not inline the full related object if that entity already has its own contract
 - When a related entity's data is needed, reuse the existing related service; add the smallest compatible method to that service if needed instead of creating a duplicate service
 - Upload files BEFORE saving entity (separate step)
@@ -212,6 +201,8 @@ Before writing formatter, validator, mapper, pipe helper, mock-data helper, pagi
   ```
 - Set `changeDetection: ChangeDetectionStrategy.OnPush` on every generated or modified component; import `ChangeDetectionStrategy` from `@angular/core`
   - If component state is updated asynchronously after initialization (i.e., there is an `await` before a state assignment), inject `ChangeDetectorRef` and call `this.#cdr.markForCheck()` after the assignment; or migrate that state to a `signal()`
+### Component state and bindings
+
 - Use **signal-first UI state style** for generated components:
   - Use `signal()` for mutable UI state (`loading`, `state`, `tableOption`, selected ids, dialog flags)
   - Keep editable entity/form models as plain objects/ViewModels when using Core UI `[model]` / `[(model)]` binding; do not wrap entity objects in `signal()`
@@ -246,12 +237,14 @@ Before writing formatter, validator, mapper, pipe helper, mock-data helper, pagi
 - Replace them with `computed()` values, prebuilt maps (`fieldErrors()`), pure pipes, or table/view-model fields.
 - If table/tree/form UI needs fields such as `checked`, `selected`, `disabled`, `expanded`, `children`, `label`, `displayName`, `color`, or `icon`, generate a local ViewModel mapper (`DTO -> VM`) unless the Service DTO explicitly derives and guarantees those fields.
 - Ensure interactive elements exposed to users have accessible text: use `title` or `aria-label` on buttons/actions so screen readers can describe them; use semantic HTML where possible (`<nav>`, `<main>`, `role="toolbar"`)
+### Unit test coverage
+
 - Write runnable Arrange-Act-Assert specs beside service, routes, list and detail. Include creation checks and, at standard or full coverage, at least one behavior per unit.
 - **Generate spec files at `standard` coverage by DEFAULT — do NOT block on a question.** Tests are mandatory; never skip them and never ask "<localized text>" before writing. Write the spec RED-first (before its production file) per the orchestrator TDD gate. Coverage levels (use the matching template set from Section 5):
   - `standard` (DEFAULT): `should create` + permission validation + data visibility + sort/navigation + detail save-flow/state tests — emit this unless the user explicitly overrode it
   - `minimal`: only `should create` test (fastest) — only on explicit user request
   - `full`: + all unit tests from Section 5 (comprehensive coverage) — only on explicit user request
-- Make generated spec files runnable out-of-the-box (not placeholder-only):
+- Use real assertions in every spec and verify the suite with `ng test`:
   - Provide minimal dependency mocks for `inject()` dependencies (`Router`, `ActivatedRoute`, services)
   - Isolate template with `TestBed.overrideComponent(..., { set: { template: '<div>...</div>' } })` when Core UI dependencies are heavy
   - Ensure `fixture.detectChanges()` runs without DI/template errors
@@ -349,24 +342,10 @@ Before writing formatter, validator, mapper, pipe helper, mock-data helper, pagi
 - Depend on warning/help text to enforce required filter preconditions
 - Auto-add score cards to listing screens when the requirement does not ask for them
 - Keep external filter toolbar visible when there is only one external-filter row and no toolbar actions are needed
-- Hard-code external filter layout values without applying the auto-calculation rule above
+- Hard-code external filter layout values that conflict with the [installed table and responsive layout](../templates/list.md#table-configuration)
 - Expose extra component fields/getters when a local variable or `#privateField` is sufficient
-- Use template-bound method/getter calls for displayed/derived values, permission checks, boolean guards, titles, disabled states, classes, colors, labels, or field errors
-- Omit `data.permission` from route definitions
-- Do not omit `data.permissionKey` when the module is designed to use keyed permission configuration
-- Do not omit `sd-upload-file [key]` when the module is designed to use keyed upload-file configuration
-- Duplicate route-level permission guard as in-component `canViewList` / `canCreate` checks
-- Use constructor injection; always use `inject()` function instead
 - Introduce a different change-detection strategy without checking the target Angular version and nearby pages
-- Reorder imports arbitrarily; always follow the 5-group import order convention
-- Generate mutable UI state as plain class fields/getters when `signal()`/`computed()` can represent that state
-- Use `effect()` for pure derivations that should be `computed()`
-- Invent audit columns absent from the collection response
-- Hard-code audit field names without inspecting the DTO definition
-- Overuse signal invocations in template without considering the 2+ times rule (apply `computed()` or `@let` when signal is referenced 2+ times)
-- Skip spec files, defer them, or block spec generation behind a coverage-level question — default to `standard` and write them RED-first without asking
-- Generate placeholder specs with `// TODO add tests` or similar; all specs must be runnable and pass on first `ng test`
-- Render long multi-section page forms without anchor navigation when `sd-anchor` is already available
+- Bypass the [binding rules](#component-state-and-bindings) or ship placeholder specs instead of the [required tests](#unit-test-coverage)
 - Use editable inputs in DETAIL read-only summary sections when `AdaptiveSplitDetail` layout is selected
 - Activate DETAIL or UPDATE after a failed guard read, or start a second detail request from the component
 - Ignore provided mock API/OpenAPI/Postman/cURL contract or PRD image when they define API fields or UI sections

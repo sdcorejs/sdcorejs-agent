@@ -37,6 +37,22 @@ test('Angular references separate prototype approval from shared fixture checks'
   }
 });
 
+test('Angular prototype and entity instructions link to the published setup rules', async () => {
+  const root = path.join(repoRoot, 'codex/skills/sdcorejs-angular/references/angular');
+  for (const [source, target, section] of [
+    ['write-code/po-ba-prototype.md', 'write-code/init-portal.md', 'Template-first portal baseline'],
+    ['write-code/init-entity.md', 'templates/list.md', 'Table configuration'],
+  ]) {
+    const entry = await readFile(path.join(root, source), 'utf8');
+    const link = [...entry.matchAll(/\]\(([^)#]+)#([^)]+)\)/g)].find(([, file, fragment]) =>
+      path.resolve(root, path.dirname(source), file) === path.join(root, target)
+      && fragment === section.toLowerCase().replaceAll(' ', '-'));
+    assert.ok(link, `${source} must lead to ${target}#${section}`);
+    const contents = await readFile(path.resolve(root, path.dirname(source), link[1]), 'utf8');
+    assert.ok(contents.split('\n').includes('## ' + section), `Missing target section in ${target}`);
+  }
+});
+
 test('a dependent selector review separates record hydration from user changes', async () => {
   const review = await readFile(path.join(repoRoot, 'skills/shared/workflow/review.md'), 'utf8');
   const check = review.split('**Dependent selectors.**')[1]?.split('\n- **')[0];
@@ -50,6 +66,18 @@ test('a dependent selector review separates record hydration from user changes',
   const answer = angular.split('## Read-only answers')[1];
   assert.match(answer, /retry.*eligibility.*refresh/i);
   assert.match(answer, /direct.*before.*load.*grant/i);
+});
+
+test('Angular selector advice pairs the fix with both late-response regressions', async () => {
+  const entry = await readFile(path.join(repoRoot, 'skills/tracks/angular/sdcorejs-angular.md'), 'utf8');
+  const advice = entry.split('## Read-only answers')[1].split('\n\n')
+    .find(paragraph => /dependent selector/i.test(paragraph));
+  assert.ok(advice);
+  assert.match(advice, /hydration.*preserve.*valid/is);
+  assert.match(advice, /user change.*clear.*options.*selection.*immediately/is);
+  assert.match(advice, /request.*(generation|token).*latest.*(error|failure)/is);
+  assert.match(advice, /control.*repeat.*newest.*(older|late)/is);
+  assert.match(advice, /clear.*parent.*pending.*resolve.*empty.*null/is);
 });
 
 test('Angular distinguishes record identity from the grant for each child operation', async () => {
@@ -68,6 +96,33 @@ test('Angular distinguishes record identity from the grant for each child operat
   assert.match(crud, /operation.*unknown.*unavailable/is);
   assert.doesNotMatch(crud, /`ORDER_CREATE`/);
   assert.match(crud, /refresh the child collection by parent id/);
+});
+
+test('an independent child editor needs both a loaded detail record and its own action grant', async () => {
+  const guide = await readFile(path.join(repoRoot, '_refs/angular/write-code/form-sections.md'), 'utf8');
+  const crud = starterSnippet(guide, 'Parent detail-scoped child CRUD');
+  const { outputText } = ts.transpileModule(crud, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
+  });
+  const api = {};
+  Function('exports', outputText)(api);
+  const { canOpenChildEditor } = api;
+  for (const action of ['create', 'update']) {
+    const access = { [action]: true };
+    for (const mode of ['CREATE', 'UPDATE']) {
+      assert.equal(canOpenChildEditor(mode, 'loaded', action, access), false);
+    }
+    for (const id of [undefined, null, '']) {
+      assert.equal(canOpenChildEditor('DETAIL', id, action, access), false);
+    }
+    assert.equal(canOpenChildEditor('DETAIL', 'loaded', action, {}), false);
+    assert.equal(canOpenChildEditor('DETAIL', 'loaded', action, { [action]: false }), false);
+    assert.equal(canOpenChildEditor('DETAIL', 'loaded', action, access), true);
+    const other = action === 'create' ? 'update' : 'create';
+    assert.equal(canOpenChildEditor('DETAIL', 'loaded', other, access), false);
+  }
+  const detail = guide.split('\n').find(line => line.startsWith('| `DETAIL`'));
+  assert.match(detail, /loaded.*child grant.*modal.*child API.*refresh.*tab/i);
 });
 
 test('Angular scaffolding has one set of rules and observable checks for mutations and routing', async () => {
@@ -296,6 +351,7 @@ for (const starter of ['portal', 'module']) {
     const configExports = {};
     Function('exports', 'require', outputText)(configExports, () => ({ Injectable: () => (ctor) => ctor }));
     const config = new configExports.PermissionConfiguration();
+    assert.equal(config.key, starter === 'module' ? '[module]' : undefined);
     assert.equal(config.disabled, false);
     assert.deepEqual(await config.loadPermissions(), []);
   });
@@ -469,8 +525,28 @@ test('enterprise selectors immediately clear the department and ignore late resp
   await late;
   assert.deepEqual(drawer.departments(), []);
   assert.equal(model.departmentCode, null);
+  // Returning to the same ID must not make the original request current again.
+  for (const staleFails of [false, true]) {
+    const start = pending.length;
+    const original = drawer.onTenantChange('a');
+    const other = drawer.onTenantChange('b');
+    const current = drawer.onTenantChange('a');
+    const [a1, b, a2] = pending.slice(start);
+    assert.deepEqual([a1.tenantCode, b.tenantCode, a2.tenantCode], ['a', 'b', 'a']);
+    a2.resolve({ data: ['new'] });
+    await current;
+    model.departmentCode = 'new';
+    b.resolve({ data: ['other'] });
+    await other;
+    if (staleFails) a1.reject(Error('stale'));
+    else a1.resolve({ data: ['old'] });
+    await original;
+    assert.deepEqual(drawer.departments(), ['new']);
+    assert.equal(model.departmentCode, 'new');
+    assert.deepEqual(errors, []);
+  }
   const failed = drawer.onTenantChange('b');
-  pending[3].reject(Error('unavailable'));
+  pending.at(-1).reject(Error('unavailable'));
   await failed;
   assert.equal(errors.length, 1);
   assert.deepEqual(drawer.departments(), []);

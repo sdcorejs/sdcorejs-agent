@@ -12,12 +12,49 @@ or placement. Use brainstorming when the user still needs to choose an
 approach. Intake grants no write approval. Plain Angular implementation
 stays on the generic harness.
 
+For read-only design questions, open with the applicable [answer](#read-only-answers).
+Give the fix and its regression checks together before code, links or
+workspace notes. Label proposed checks clearly when no app was tested.
+
 For existing apps, first run `core-docs-fetch.mjs --cwd <app> --inspect`
 locally. Match imports, the app's lock importer and local metadata.
 Defer `--list` and network discovery until the installed identity agrees.
 On disagreement, recommend no version, even for a proposed next install.
 Report both observations and stop generation. Reconcile the intended state
 with the owner, then recheck. Preserve the manifest, lock and dependencies.
+
+## Read-only answers
+
+Lead with the decision and the observable result. For each applicable case
+below, include the checks in the answer even when the user wants a short plan.
+
+**Dependent selectors.** Give the fix and two separate regression cases.
+On edit hydration, preserve valid saved values. On each user change, clear
+options and selection immediately. Advance the request generation even on
+clear. Only the latest generation may set data, loading state or errors.
+- **Clear during load.** Start a request, clear the parent while it is pending,
+  then resolve it. Expect empty options and a null selection.
+- **Return to a previous parent.** Control the replies. Repeat the first parent
+  after another choice (A₁ → B → A₂). Complete the newest request first, then
+  the older two. Only A₂ may populate the choices, even when A₁ fails late.
+
+**Independent children.** Use the [mode table](_refs/angular/write-code/form-sections.md#parent-detail-scoped-child-crud)
+for tab and drawer questions. Name both the permission and the API in the DETAIL
+row, even if the caller already mentioned one.
+- Parent CREATE or UPDATE — hide independent child actions.
+- With a loaded parent ID in DETAIL, check each action's own child grant. Parent edit access alone is insufficient. Open a modal or drawer, save through the child API and refresh that collection by parent ID on success. Stay on the same route and tab.
+
+Without a permission registry, lead with **Codes unknown, actions unavailable until mapped**.
+Use operation names only. For create, view, update and delete, give the required
+child grant in plain language. Give no example identifiers or placeholders.
+Confirm custom actions separately.
+
+| Situation | What to verify |
+|---|---|
+| Saved, submission failed | Report the partial failure and keep the saved state and returned ID. Retry submission only after rechecking eligibility and permission. Block repeated clicks while pending. Refresh affected data once per confirmed change, with no extra refresh for failure. |
+| New portal | Start with permission checks enabled and an empty grant set. Verify the public Core UI home, layout and sidebar logo. Hide protected menu items and deny a direct link before loading data. Add only the matching grant and retest the menu, direct route and list load. |
+| Embedded rows | Submit the parent's `FormArray` with persisted IDs and no local keys. Disable edits on DETAIL. |
+| Lazy editors | Test direct entry to each editor. Register distinct root dependencies for a root consumer and keep mutable drafts local. |
 
 ## Worked example
 
@@ -134,30 +171,19 @@ after reload when it must persist.
 
 ## Explicit `technical-prototype` profile
 
-Enter this profile only when the approved spec/plan or current user request
-explicitly opts into the registry profile `technical-prototype`. Record that
-approval and its assumptions before writing. A prototype is demo-only and not
-production-eligible evidence. Missing API/backend/design may be handled only
-inside the approved assumptions; it is never itself a trigger. Do not infer this
-profile from PO/BA/nontechnical identity, a PRD, stakeholder notes, or phrases
-such as "quick screen" or "show a demo".
-
-Template-first is mandatory for an approved technical prototype:
-- New portal: run `init-portal.md` first, preserve the Core UI starter template
-  shell/layout/sidebar/permission bootstrap, then add only approved
-  module/entity screens inside that baseline.
-- Existing portal: extend the existing Core UI portal shell, routes, menu, and
-  local component conventions instead of creating a second shell.
-- Do not create a parallel custom portal shell, bespoke navigation system,
-  landing/dashboard layout, or hand-built list/detail/form primitives when the
-  Core UI starter template and screen refs already cover the need.
-
-This skill is an **orchestrator**: it does NOT inline the full generation rules for every file type. It picks the right **reference pack** for each scope item and reads it on demand. The detailed rules + code-template links for each concern live in `_refs/angular/write-code/*.md` (formerly the 10/11/12/20/21/31 sub-skills — consolidated here so the track exposes one skill instead of seven).
+Apply the [prototype eligibility checks](_refs/angular/write-code/po-ba-prototype.md#when-to-use)
+before choosing demo substitutes. Only an explicitly approved registry
+`technical-prototype` can use them. This is demo work, not production evidence.
+Never infer approval from a PO/BA role, missing backend or design, or a demo request.
+Record the approved assumptions and resolve the portal owner. Follow the
+[template-first rules](_refs/angular/write-code/po-ba-prototype.md#template-first-invariant)
+for both new and existing portals.
 
 ## Dispatch table
 
-For each scope item in the approved plan dispatched by
-`sdcorejs-execute-plan`, READ the matching reference pack; UI work also reads `_refs/design/uiux/index.md` for focused topics and exact-version Core UI evidence within existing approval/eligibility boundaries:
+For each approved item from `sdcorejs-execute-plan`, read its matching
+reference pack on demand. For UI work also read `_refs/design/uiux/index.md`
+for focused topics and exact-version Core UI evidence within scope.
 
 | Scope item | Reference pack to read |
 |---|---|
@@ -172,7 +198,8 @@ For each scope item in the approved plan dispatched by
 | Entity/model/service reuse preflight before generating or extending entity contracts | [`_refs/angular/write-code/reuse-existing-entities.md`](_refs/angular/write-code/reuse-existing-entities.md) |
 | List and collection query | [`_refs/angular/templates/list.md`](_refs/angular/templates/list.md) |
 | Create a new record | [`_refs/angular/templates/create.md`](_refs/angular/templates/create.md) |
-| Read-only record view and parent detail-scoped child CRUD | [`_refs/angular/templates/detail.md`](_refs/angular/templates/detail.md) |
+| Read-only record layout | [`_refs/angular/templates/detail.md`](_refs/angular/templates/detail.md) |
+| Independent child actions, permissions and saves on a detail tab | [`form-sections.md`](_refs/angular/write-code/form-sections.md#parent-detail-scoped-child-crud) |
 | Update an existing record | [`_refs/angular/templates/update.md`](_refs/angular/templates/update.md) |
 | Route declarations, permissions, record guards and status redirects | [`_refs/angular/templates/routes.md`](_refs/angular/templates/routes.md) |
 | Entity models, DTOs and request types | [`_refs/angular/templates/model.md`](_refs/angular/templates/model.md) |
@@ -215,24 +242,3 @@ API contracts or tests that only mirror declarations. Preserve tenant/auth,
 complete-data, list/detail state and meaningful assertion coverage. Use the
 agreed TDD/post-hoc strategy, then mandatory finish assessment; carry existing
 session choices without reconfirmation.
-
-## Read-only answers
-
-For a child collection, identify the save owner first. If the child has its
-own API, consult the [child CRUD guide](_refs/angular/write-code/form-sections.md#parent-detail-scoped-child-crud).
-Start the answer with both conditions for each independent child action, even when the question concerns only the UI flow. Require the child's own verified grant for that operation and a loaded record ID from parent DETAIL. A route value alone proves neither.
-
-Without a supplied permission registry, lead with **Codes unknown, actions unavailable until mapped**.
-Use operation names only. List create, view, update and delete in plain
-language with the required child grant for each. Give no example identifiers,
-even as placeholders. Remove any code absent from the registry before replying.
-Never extrapolate admin grants or equate a custom action with update or delete.
-Explain mode restrictions, editor placement and the refresh that keeps the route and tab.
-
-For short design answers, give the relevant state change and its verification together.
-
-- Save ownership determines the form. Submit embedded rows through the parent's `FormArray`. Keep persisted IDs, strip local keys and disable edits on DETAIL. For independent records, save through the child API and refresh the tab after success.
-- For a dependent selector, preserve valid values during edit hydration. Clear immediately on user changes. Test both out-of-order replies and clearing while a request is pending, including repeated parent IDs.
-- If saving succeeds but submission fails, report the partial result and retain the ID. Retry only submission after rechecking eligibility and permission. Disable repeats while pending and refresh affected data once per confirmed change.
-- Verify direct entry before relying on menu visibility. With permissions enabled and no grants, render the public shell and logo, hide protected links and deny access before data loads. Repeat with a matching grant.
-- Test direct navigation to each lazy editor. A root consumer needs distinct registrations at the root. Keep mutable drafts local to each editor.

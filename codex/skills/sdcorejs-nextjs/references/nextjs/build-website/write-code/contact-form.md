@@ -15,7 +15,7 @@ localized messages only when `i18n` is also approved.
 
 Prerequisites:
 - Contact email destination from `sdcorejs-brainstorming` (`CONTACT_TO_EMAIL`)
-- Owner-managed server configuration for approved live delivery via Resend or SendGrid. Local tests use a capture transport without provider credentials.
+- For handover, write only `.env.example` with blank secrets such as `RESEND_API_KEY=`. The owner supplies credentials at server runtime. Test locally with synthetic contacts, capture at the provider boundary and disable webhooks. Live delivery needs explicit approval of both the destination and the send.
 - If `i18n` is approved, its message contract exists; otherwise use the
   approved single-locale content contract
 
@@ -90,7 +90,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // Parse + validate
+  // Decode first. The trap needs the raw string before strict validation.
   let body;
   try {
     body = await req.json();
@@ -98,8 +98,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, code: 'invalid_body' }, { status: 400 });
   }
 
-  // The shared schema requires an empty honeypot. Count this request above,
-  // then acknowledge a filled string without sending it to the provider.
+  // Direct POST exits here with 200 and zero deliveries. The browser's
+  // strict check rejects this same value before it sends a request.
   if (typeof body?.website === 'string' && body.website.length > 0) {
     return NextResponse.json({ ok: true });
   }
@@ -144,11 +144,15 @@ After decoding, acknowledge a filled string honeypot before strict validation.
 Only validated requests reach delivery. The shared schema stays strict, so the
 client rejects a filled honeypot before POST.
 
-Run each case with a fresh rate-limit store and an empty outbox.
+Give each case a fresh window and an empty test outbox. Say why in the test
+plan. Both the trap and invalid input consume quota when posted directly.
+With a limit of five, those two POSTs leave only three slots. Start the
+valid-request sequence with a new test bucket and the configured interval.
 
 1. Submit the contact page in each approved locale. Check the success message,
    one captured email per submission, its reply address, escaped HTML and plain text.
-2. Send six valid submissions from the same identity within 15 minutes.
+2. **Fresh window, valid requests only.** Send six valid submissions from
+   the same identity within one window (15 minutes in this template).
    Report the status, retry header and delivery count together even if the
    question asks for counts only. Each of the first five returns 200 and
    delivers one message. The sixth returns `429 · Retry-After: <seconds> · 0 deliveries`.
@@ -156,10 +160,12 @@ Run each case with a fresh rate-limit store and an empty outbox.
    The body reports minutes, so its value is not the header value.
 3. Enter an invalid email. Verify client feedback, then submit the same invalid
    body directly to the route and expect HTTP 400 with no email.
-4. POST a non-empty honeypot string directly to the route. Always give the
-   result and its cause together. Expect HTTP 200 with no email because
-   the route checks the decoded trap before strict validation. The browser
-   form rejects it before POST, so there is no route response in that path.
+4. POST a non-empty honeypot string directly to the route. Include an invalid
+   email in the same request to prove which check wins. Report these together.
+   - Direct POST → HTTP 200 with no email. The server exits on the filled
+     string before strict validation, so even the invalid email cannot cause 400.
+   - Browser → no HTTP response. Strict client validation rejects the filled
+     field before POST. A non-string trap sent directly still reaches the schema.
 5. Simulate a provider failure. Expect HTTP 500, `send_failed` and localized
    feedback without provider details.
 

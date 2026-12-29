@@ -71,9 +71,11 @@ Row actions (each gated by `SdPermissionDirective`):
 Toolbar: **Create tenant** gated `admin_tenant:create`.
 Gate the entire list with `*sdPermission="'admin_tenant:view'"`.
 
-#### Create/Edit drawer — `detail.component.ts`
+#### Tenant credentials in `detail.component.ts`
 
-Use [create](../templates/create.md) and [update](../templates/update.md). Reactive form controls:
+Use the [account drawer's form lifecycle](admin-screens.md#account-identity-and-role-changes)
+with the tenant API. Keep the tenant identifier, realm and client ID fixed after creation.
+Only this form accepts a replacement client secret.
 
 | Control | Label | Notes |
 |---|---|---|
@@ -175,7 +177,11 @@ Row / node actions:
 Toolbar: **Create root department** gated `admin_department:create`.
 Gate the entire screen with `*sdPermission="'admin_department:view'"`.
 
-#### Create/Edit drawer — `detail.component.ts`
+#### Department hierarchy in `detail.component.ts`
+
+Apply the [shared drawer lifecycle](admin-screens.md#account-identity-and-role-changes)
+to department fields. Keep parent choices within the selected tenant. Changing the
+tenant in CREATE invalidates a pending parent lookup and clears its selection.
 
 | Control | Label | Notes |
 |---|---|---|

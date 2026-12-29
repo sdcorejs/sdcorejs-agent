@@ -1,8 +1,6 @@
-> **Reference for the `sdcorejs-angular` orchestrator.** Loaded before generating
-> or extending any Angular model, interface, type, service, store, repository, or
-> API client for an entity or a related entity.
-
 # Reuse Existing Entities and Services
+
+Check existing entities and their relations before adding or extending a model, interface, type, service, store, repository or API client.
 
 ## Purpose
 

@@ -1,9 +1,6 @@
-> **Reference for the `sdcorejs-angular` orchestrator.** Loaded when Angular UI
-> generation is driven by a mock API contract, OpenAPI/Swagger file, Postman
-> collection, MSW handler, endpoint list, JSON examples, API schema, or sample
-> cURL request/response. Not a standalone skill.
-
 # Mock API Input - Contract To UI Prototype
+
+Accept a mock API contract, OpenAPI or Swagger file, Postman collection, MSW handler, endpoint list, schema, JSON examples or sample cURL exchange as input to the Angular UI.
 
 ## Purpose
 

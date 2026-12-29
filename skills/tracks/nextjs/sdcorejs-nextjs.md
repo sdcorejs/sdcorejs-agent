@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-nextjs
-description: Use for Next.js questions on contact, localized URLs, social cards or JSON-LD. Build approved responsive sites with theme, SEO, ISR, CMS & analytics. Basic sites omit i18n and contact unless approved.
+description: Use for Next.js questions on contact routes, honeypots, validation, rate limits, localized URLs, social cards or JSON-LD. Build approved responsive sites with theme, SEO, ISR, CMS & analytics. Basic sites omit i18n and contact unless approved.
 required-actions: artifact.read, artifact.write, context.pass, verification.run, progress.create, progress.update, user.choose, user.approve, web.fetch, visual.present
 ---
 
@@ -8,6 +8,13 @@ required-actions: artifact.read, artifact.write, context.pass, verification.run,
 
 Handle App Router implementation and caching questions here. Route audits to
 `sdcorejs-review`. A question about an optional feature does not authorize it.
+
+For read-only advice, answer with the relevant [checks](#read-only-answers).
+Start with the applicable checks and expected results, including any
+approval needed. Keep them together before links, code or file lists.
+For private staging, lead with what stays local. Never suggest sending
+its URL, HTML, metadata or screenshots to a third-party debugger.
+Label unrun checks as proposed once.
 
 ## Worked example
 
@@ -31,6 +38,17 @@ to the owning workflow. The portable field is `state_delta.visual_companion`.
 
 Read `_refs/shared/session-authority.md` before classification or any approval/finish
 transition. Reuse scoped session authority; preserve unresolved risk decisions.
+
+## Read-only answers
+
+- **Contact test plan.** In the first bullet, state what capture proves and what still needs approval. Keep the real route, adapter and renderer with synthetic contacts. Replace only the provider SDK with local capture and disable webhooks. Capture proves construction only. Live delivery requires explicit approval for the destination and the send. Check the reply address, rendered plain text (`Please send A & B`) and escaped HTML (`Please send A &amp; B`). Force capture to fail and expect a generic HTTP 500 without provider details.
+- **Contact handover.** Start with two lines, one for setup and one for offline QA. Setup uses only the target app's [.env.example](_refs/nextjs/build-website/write-code/init-site.md) with blank secrets such as `RESEND_API_KEY=`. The owner supplies private values at server runtime, never in `NEXT_PUBLIC_` or client code. For offline QA, submit a synthetic contact such as `tester@example.test` to local capture with no provider calls or webhooks. Then list the files.
+- **Contact outcomes.** First give the request order. Rate limit every attempt → decode JSON → honeypot → strict validation → delivery. State that each test starts with a fresh window. Trap and invalid POSTs consume quota. For a filled string trap, direct POST returns `200 · 0 deliveries · before strict validation` because the server exits early. The strict client blocks it before POST, so there is no HTTP response. Other invalid input returns 400 and sends nothing. In a separate fresh window for the given interval, the first valid requests up to the limit get 200 and one delivery each. The next gets `429 · Retry-After: <seconds> · 0 deliveries`.
+- **Mobile layout.** Identify and fix the overflowing child at the failing width. Avoid clipping the body. Provide a keyboard-accessible mobile menu. Give `next/image` accurate `sizes` and meaningful `alt` text (`alt=""` for decorative images). Reserve priority for the hero. Verify at phone widths with zoom and reflow, usable tap targets and no sideways scrolling. Check the actual image requests.
+- **JSON-LD implementation.** Start with the [SSR check](_refs/nextjs/build-website/write-code/seo.md#verify-rendered-json-ld). Parse the rendered script's `textContent` with `JSON.parse` and deep-compare the result with the original records, including literal `<` and Unicode. Then show how to serialize the validated array with `JSON.stringify`, escape each `<` as `\u003c` and render one script text child.
+- **Metadata diagnostics.** Apply the [development checks](_refs/nextjs/build-website/write-code/content-quality.md) to each field, including in preview questions. Warn if `fullTitle.length < 30` or `fullTitle.length > 60`. For a supplied description, warn if `description.length < 120` or `description.length > 160`. Report the field, direction and measured length only, never the content or private URL.
+- **Social preview.** Check the absolute image URL, decoded pixels and declared dimensions locally (1200×630). Private staging stays local even with approval. A [platform debugger](_refs/nextjs/build-website/write-code/og-preview.md#step-5--verify-the-preview) may receive only an approved public URL after explicit permission for the external action and destination. Include locale-aware URLs, escaping and the rendered JSON-LD check.
+- **Localized links.** Use the site origin and any base path, excluding query and fragment. Drop an empty trailing `?` before adding the locale. Normalize separators in the path only. Compare canonical and alternate URLs with the sitemap for every locale and route, including home. For JSON-LD also give the SSR round-trip check above.
 
 ## Shared Protocols
 
@@ -306,13 +324,23 @@ its separate action authority; backlog reconciliation requires owner authority.
 - Parallel execution: `sdcorejs-parallel-dispatch`
 - Shared frontend architecture gate: `_refs/shared/frontend-architecture.md`
 
-## Read-only answers
+## Check the answer before sending
 
-Lead with the applicable check below, even for a short technical question.
-Describe the expected result and distinguish it from anything actually run.
+For any question about **rendering JSON-LD**, include the SSR test in your
+actual reply. The code has two parts. Give **both**, including when the
+user also asks about localized links. Use this compact form.
 
-- **Contact test plan.** State the isolation and live boundary together. Keep the real adapter with synthetic data and replace only the provider SDK with local capture. Disable webhooks. Real delivery needs explicit approval for the destination and the send. Include the message and failure assertions.
-- **Contact outcomes.** Use the stated limit and interval in a fresh window. Include the reason in each result, even in a short table. For a filled string honeypot always report both paths together. Direct POST returns `200 · 0 deliveries · before strict validation`. The strict client rejects it before POST. Count every attempt before decoding JSON. Ordinary invalid data yields 400 and no delivery. Always report the first blocked request as `429 · Retry-After: <seconds> · 0 deliveries`.
-- **JSON-LD implementation.** Include the round-trip test in the answer. Parse the rendered script text and deep-compare every record with the original. Show the escaped single text child and use consistent locale URLs for all page links.
-- **Social preview.** Verify the absolute image URL and compare actual and declared 1200×630 dimensions locally. State both gates. Private URLs stay local even with approval. Share only an approved public URL with explicit approval of the action and destination. Include the JSON-LD round trip above when the card has structured data.
-- **Localized links.** Use the site origin and any base path, excluding query and fragment. Drop an empty trailing `?` before adding the locale. Normalize separators in the path only. For every locale and route, compare canonical and alternate URLs in metadata with their sitemap equivalents, including the home page.
+**Server component** (validated records)
+```tsx
+const records = [organizationJsonLd(), localBusinessJsonLd()];
+const text = JSON.stringify(records).replace(/</g, '\\u003c');
+return <script type="application/ld+json">{text}</script>;
+```
+
+**SSR test** (initial HTML)
+```ts
+const script = page.querySelector('script[type="application/ld+json"]')!;
+assert.deepStrictEqual(JSON.parse(script.textContent!), records);
+```
+
+Adapt the objects to the user's page. Keep the assertion in short answers.
