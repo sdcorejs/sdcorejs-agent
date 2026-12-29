@@ -14,6 +14,7 @@ test('Next.js preserves the real contact adapter and explains the validation ord
   assert.match(answer, /synthetic.*SDK.*approval.*destination.*send/i);
   assert.match(answer, /JSON-LD.*parse.*rendered.*compare/i);
   assert.match(answer, /1200×630.*private/i);
+  assert.match(answer, /private.*even with approval.*approved public URL.*action and destination/i);
   const guide = name => readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code', name + '.md'), 'utf8');
   const email = await guide('contact-email');
   assert.match(email, /real (?:email )?adapter.*only the (?:provider )?SDK/is);
@@ -39,6 +40,7 @@ test('Next.js checks the actual SSR data and preview asset before any sharing', 
   const preview = await guide('og-preview');
   const verify = preview.split('### Step 5')[1].split('#### A.')[0];
   assert.match(verify, /absolute.*1200×630.*private.*approval.*action and destination/is);
+  assert.match(verify, /private.*even with approval.*approved public URL/is);
   assert.doesNotMatch(preview, /Always verify on each target platform|Verify on at least Facebook|Ship without testing on Zalo|Test the top 2 minimum/i);
   const layout = await guide('responsive');
   assert.match(layout, /next\/image.*sizes.*alt/is);

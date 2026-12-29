@@ -49,12 +49,15 @@ test('Angular distinguishes record identity from the grant for each child operat
   const answer = entry.split('## Read-only answers')[1];
   assert.match(answer, /each.*child.*grant/i);
   assert.match(answer, /operation names only/i);
+  assert.match(answer, /codes unknown.*actions unavailable/is);
+  assert.match(answer, /create.*view.*update.*delete.*no.*example/is);
   assert.match(answer, /loaded.*parent.*DETAIL/i);
   const guide = await readFile(path.join(repoRoot, '_refs/angular/write-code/form-sections.md'), 'utf8');
   const crud = guide.split('## Parent detail-scoped child CRUD')[1].split(/\n## /)[0];
   assert.match(crud, /loaded parent detail record/i);
   assert.match(crud, /verified child (permission|grant) for each action/i);
   assert.match(crud, /missing grant.*unavailable/i);
+  assert.match(crud, /operation.*unknown.*unavailable/is);
   assert.doesNotMatch(crud, /`ORDER_CREATE`/);
   assert.match(crud, /refresh the child collection by parent id/);
 });

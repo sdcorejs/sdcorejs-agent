@@ -229,11 +229,12 @@ For a child collection, identify the save owner first. If the child has its
 own API, consult the [child CRUD guide](references/angular/write-code/form-sections.md#parent-detail-scoped-child-crud).
 Start the answer with both conditions for each independent child action, even when the question concerns only the UI flow. Require the child's own verified grant for that operation and a loaded record ID from parent DETAIL. A route value alone proves neither.
 
-When the request supplies no permission registry, use operation names only.
-Say the codes are unknown and keep unmapped actions unavailable. Never
-invent example codes, extrapolate admin grants, or equate a custom action
-with update or delete. Then explain mode restrictions, editor placement,
-and which collection refreshes while the route and tab stay in place.
+Without a supplied permission registry, lead with **Codes unknown, actions unavailable until mapped**.
+Use operation names only. List create, view, update and delete in plain
+language with the required child grant for each. Give no example identifiers,
+even as placeholders. Remove any code absent from the registry before replying.
+Never extrapolate admin grants or equate a custom action with update or delete.
+Explain mode restrictions, editor placement and the refresh that keeps the route and tab.
 
 For short design answers, give the relevant state change and its verification together.
 

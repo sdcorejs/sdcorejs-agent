@@ -164,9 +164,10 @@ HTTPS URL. Fetch the corresponding local asset and verify a successful image
 response. Decode it and compare its actual 1200×630 pixels with the declared
 width and height. Check the title, description and crop for each locale.
 
-Keep private previews local, including their source and screenshots. Use the
-platform steps below only with an approved public URL and explicit approval
-for the action and destination, including chat messages and cache refreshes.
+Keep the private preview URL, source and screenshots local even with approval
+to test an external platform. Stop until there is an approved public URL.
+Use that URL only after explicit approval for the action and destination,
+including chat messages and cache refreshes.
 Record each platform as verified, failed or untested.
 
 #### A. Facebook & Messenger

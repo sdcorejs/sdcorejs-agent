@@ -759,11 +759,17 @@ function hasNextJsGuidanceIntent(prompt, tokens) {
   // Preserve workflow owners when the user asks for action, even on a site.
   if (hasAny(tokens, ['angular', 'nestjs', 'compare', 'choose', 'decide', 'unsure', 'review', 'audit', 'debug', 'broken',
     'wireframe', 'mockup', 'design', 'explore', 'repo', 'codebase', 'resume', 'execute'])) return false;
-  if (/\bshould (?:we|i) (?:use|pick|adopt|select|switch)\b/.test(prompt)) return false;
+  const choosing = /\bshould (?:we|i) (?:use|pick|adopt|select|switch)\b/.test(prompt);
+  if (choosing && (/\b(?:or|instead|versus|vs)\b/.test(prompt) || !/\b(?:what|which)\b.*\bshould\b/.test(prompt))) return false;
   const actions = positiveActionText(prompt).replace(/\b(?:do not|don't|never) create\b/g, '');
   if (/\b(?:fix|repair|apply|write|add|create|generate|run|implement|implementation plan)\b/.test(actions)) return false;
-  if (/\bcontinue\b.*\b(?:plan|snapshot)\b/.test(actions)) return false;
-  if (/(?:^|[.!?]\s+|\b(?:and|then|please|you)\s+)resolve\b/.test(actions) && hasRepairLoopIntent(prompt, tokens)) return false;
+  // A separate command can follow a question. Distinguish it from a verb
+  // describing what the feature does, such as links continuing to appear.
+  const commands = [...actions.matchAll(/(?:^|[,.!?]\s*|\b(?:and|then|please|you)\s+)(continue|resolve)\b/g)];
+  for (const [, verb] of commands) {
+    if (verb === 'continue' && hasAny(tokens, ['plan', 'snapshot', 'approved'])) return false;
+    if (verb === 'resolve' && hasRepairLoopIntent(prompt, tokens)) return false;
+  }
   if (hasGitArtifactIntent(prompt, tokens) || hasDocumentationIntent(prompt, tokens) ||
       hasArchitectureDesignIntent(prompt, tokens) || hasProductIntent(prompt, tokens) ||
       hasDiagnosticRequest(prompt) || hasFailingOutputTriageIntent(prompt, tokens)) return false;
