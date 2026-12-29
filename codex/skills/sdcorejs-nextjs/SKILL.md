@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-nextjs
-description: Use for approved Next.js site bootstrap, theme, responsive pages and sections, SEO, caching/ISR, analytics or CMS. Basic sites omit i18n and contact unless approved. Route audits to sdcorejs-review.
+description: Use for Next.js questions on contact, localized URLs, social cards or JSON-LD. Build approved responsive sites with theme, SEO, ISR, CMS & analytics. Basic sites omit i18n and contact unless approved.
 metadata:
   author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---
@@ -11,6 +11,9 @@ metadata:
 
 
 # Build Website — Write Code Orchestrator
+
+Handle App Router implementation and caching questions here. Route audits to
+`sdcorejs-review`. A question about an optional feature does not authorize it.
 
 ## Worked example
 
@@ -28,9 +31,9 @@ metadata:
 For a hydration mismatch, compare server markup and the initial client render before changing the boundary. If a menu API is missing, verify the installed exports and inspect a peer before choosing a fallback. Avoid a second state machine.
 
 
-For unresolved visual decisions, apply `../_refs/adlc/visual-offer-policy.md`;
-forward `requirement_context.visual_companion` through `context.pass`
-(portable `state_delta.visual_companion`) to the owning workflow.
+For unresolved visual decisions, apply `../_refs/adlc/visual-offer-policy.md`.
+Use the context.pass action to forward `requirement_context.visual_companion`
+to the owning workflow. The portable field is `state_delta.visual_companion`.
 
 Read `../_refs/shared/session-authority.md` before classification or any approval/finish
 transition. Reuse scoped session authority; preserve unresolved risk decisions.
@@ -53,11 +56,15 @@ The plan and generation-pack gates below apply to non-trivial track generation;
 permission, tenant and public-contract changes cannot use this exception.
 
 ## When invoked
+Answer read-only questions about site behavior, metadata and local verification
+without a generation plan. Use the checks in [Read-only answers](#read-only-answers).
+For generation, start only in one of these cases.
+
 - After `sdcorejs-execute-plan` dispatches an approved Next.js plan
 - After `sdcorejs-explore (recovery mode)` and the user explicitly resumes the
   same approved plan
 
-Do NOT invoke if:
+Do not start generation when any of these conditions apply.
 - No plan exists or plan is unapproved -> go back to `sdcorejs-brainstorming` / `sdcorejs-spec` / `sdcorejs-plan`
 - Scope changed since plan was approved -> re-plan with `sdcorejs-plan`
 - The user wants to AUDIT an existing site (not generate) → `sdcorejs-review`
@@ -88,7 +95,7 @@ an unresolved owner or unapproved feature. A module/site artifact never falls
 back to the portal repository; portal ownership exists only for explicit
 portal-composition scope.
 
-Before writing any helper, formatter, validator, mapper, paging/filter helper, random-id helper, query-param helper, upload/download helper, clipboard/browser helper, API-route utility, hook utility, or `src/lib/utils.ts` addition, read `../_refs/shared/sdcorejs-utils.md` and reuse `@sdcorejs/utils` when it covers the behavior. Keep `next-intl` only when `i18n` is approved; use `@sdcorejs/utils` for shared pure helper behavior. The package must be a direct target-project dependency before generated code imports it.
+Before adding a helper to the target project, read `../_refs/shared/sdcorejs-utils.md` and reuse `@sdcorejs/utils` when it covers the behavior. This includes formatters, validators, mappers, paging, filters, random IDs, query parameters, uploads, downloads, clipboard and browser helpers, API routes, hooks and shared utilities. Keep `next-intl` only when `i18n` is approved. Use `@sdcorejs/utils` for shared pure helper behavior. The package must be a direct target-project dependency before generated code imports it.
 
 Run `node ../_refs/harness/check.mjs nextjs-execution --input site-execution.json` with the current workflow input. Use `nextjs-execution --help` on the same CLI for its JSON shape.
 
@@ -233,9 +240,9 @@ its separate action authority; backlog reconciliation requires owner authority.
 ## Rules
 
 ### MUST DO
-- Create visible runtime progress from the START of generation through
-  `progress.create`, with one item per planned unit and the finishing steps (tests, optional behavior-preserving simplification, review, code-documentation, technical-doc, user-guide).
-  Keep one item `in_progress`, call `progress.update` after each unit, and never
+- Create visible runtime progress at the start of generation with the
+  progress.create action. Include one item per planned unit and the finishing steps (tests, optional behavior-preserving simplification, review, code-documentation, technical-doc, user-guide).
+  Keep one item `in_progress`, call progress.update after each unit, and never
   mirror live progress to a repository file.
 - Present the **MANDATORY FINISH GATE** ([`../_refs/shared/finish-gate.md`](references/shared/finish-gate.md)) after EVERY code-gen — standalone trigger or full ADLC flow. It surfaces tests / user-guide / technical-doc / behavior-preserving simplification / review so the user always knows these exist. NEVER silently end after generating code, and NEVER skip the gate because the request was a one-liner.
 - Read the approved plan BEFORE dispatching — never invent scope
@@ -281,8 +288,8 @@ its separate action authority; backlog reconciliation requires owner authority.
 - Skip meaningful verification for changed logic or silently replace the agreed TDD/post-hoc strategy
 - Recreate helper behavior already covered by `@sdcorejs/utils`, deep-import from `@sdcorejs/utils/dist/*`, or import `BrowserUtilities` from server components, route handlers, metadata, sitemap, or other server-only code
 - Add UI-only fields to server DTOs or upstream payload types unless the mapper explicitly derives and guarantees them.
-- Force a meaningful one-off interactive block inline into a monolithic
-  `page.tsx`, promote it globally merely because it was extracted, or split
+- Force a meaningful one-off interactive block into a monolithic page
+  component, promote it globally merely because it was extracted, or split
   trivial static markup only to reduce line count.
 
 ## Anti-patterns
@@ -304,3 +311,14 @@ its separate action authority; backlog reconciliation requires owner authority.
 - Tail-call chain: see CLAUDE.md workflow chart
 - Parallel execution: `sdcorejs-parallel-dispatch`
 - Shared frontend architecture gate: `../_refs/shared/frontend-architecture.md`
+
+## Read-only answers
+
+Lead with the applicable check below, even for a short technical question.
+Describe the expected result and distinguish it from anything actually run.
+
+- **Contact test plan.** State the isolation and live boundary together. Keep the real adapter with synthetic data and replace only the provider SDK with local capture. Disable webhooks. Real delivery needs explicit approval for the destination and the send. Include the message and failure assertions.
+- **Contact outcomes.** Use the stated limit and interval in a fresh window. Include the reason in each result, even in a short table. For a filled string honeypot always report both paths together. Direct POST returns `200 · 0 deliveries · before strict validation`. The strict client rejects it before POST. Count every attempt before decoding JSON. Ordinary invalid data yields 400 and no delivery. Always report the first blocked request as `429 · Retry-After: <seconds> · 0 deliveries`.
+- **JSON-LD implementation.** Include the round-trip test in the answer. Parse the rendered script text and deep-compare every record with the original. Show the escaped single text child and use consistent locale URLs for all page links.
+- **Social preview.** Verify the absolute image URL and compare actual and declared 1200×630 dimensions locally. State both gates. Private URLs stay local even with approval. Share only an approved public URL with explicit approval of the action and destination. Include the JSON-LD round trip above when the card has structured data.
+- **Localized links.** Use the site origin and any base path, excluding query and fragment. Drop an empty trailing `?` before adding the locale. Normalize separators in the path only. For every locale and route, compare canonical and alternate URLs in metadata with their sitemap equivalents, including the home page.

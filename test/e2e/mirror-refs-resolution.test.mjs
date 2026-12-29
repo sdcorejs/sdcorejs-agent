@@ -385,5 +385,57 @@ test('the structured data example escapes markup before rendering JSON-LD', () =
   const body = JSON.stringify([{ name: payload }, {}]).replace(/</g, '\\u003c');
   assert.equal(body.includes('<'), false);
   assert.equal(JSON.parse(body)[0].name, payload);
-  assert.match(source, /dangerouslySetInnerHTML=\{\{ __html: jsonLd \}\}/u);
+  assert.match(source, /<script type="application\/ld\+json">\{jsonLd\}<\/script>/u);
+  assert.doesNotMatch(source, /dangerouslySetInnerHTML/u);
+});
+
+test('Tier 3 stages exact guide packs and sufficient labeled cases outside the public skills', t => {
+  const out = mkdtempSync(path.join(tmpdir(), 'sdcorejs-tier3-'));
+  t.after(() => rmSync(out, { recursive: true, force: true }));
+  const stage = parent => execFileSync(process.execPath, [
+    path.join(ROOT, 'authoring/evals/guide-tier3/stage.mjs'), parent,
+  ], { encoding: 'utf8', stdio: 'pipe' }).trim();
+  assert.throws(() => stage(ROOT), /outside the repository/);
+  const staging = stage(out);
+  // Windows can expose the same temp directory through long and 8.3 names.
+  assert.equal(realpathSync.native(path.dirname(staging)), realpathSync.native(out));
+  function snapshot(dir) {
+    const files = readdirSync(dir, { recursive: true, withFileTypes: true });
+    const records = {};
+    for (const file of files.filter(f => f.isFile())) {
+      const filename = path.join(file.parentPath, file.name);
+      records[path.relative(dir, filename)] = readFileSync(filename);
+    }
+    return records;
+  }
+  for (const skill of ['sdcorejs-angular', 'sdcorejs-nextjs']) {
+    const source = path.join(ROOT, 'codex/skills', skill);
+    const staged = snapshot(path.join(staging, skill));
+    const dataset = path.join('evals', 'evals.json');
+    assert.deepEqual(staged[dataset], readFileSync(path.join(ROOT, 'authoring/evals/guide-tier3', skill, dataset)));
+    const { skill_name, evals } = JSON.parse(staged[dataset]);
+    delete staged[dataset];
+    assert.deepEqual(staged, snapshot(source));
+    assert.equal(skill_name, skill);
+    assert.ok(evals.length >= 10);
+    assert.equal(new Set(evals.map(c => c.id)).size, evals.length);
+    assert.equal(new Set(evals.map(c => c.prompt)).size, evals.length);
+    assert.ok(evals.filter(c => c.expected_skill === null).length >= 2);
+    assert.ok(evals.some(c => c.expected_skill === skill && c.prompt.includes(skill)));
+    assert.ok(evals.some(c => c.expected_skill === skill && !c.prompt.includes(skill)));
+    if (skill === 'sdcorejs-nextjs') {
+      const translation = evals.find(c => c.id === 'nextjs-unrelated');
+      assert.equal(translation.expected_skill, null);
+      assert.match(translation.expected_output, /faithful Vietnamese translation/i);
+      assert.match(translation.expected_output, /tomorrow/i);
+      assert.match(translation.assertions.join(' '), /no (?:other text|commentary)/i);
+    }
+    for (const c of evals) {
+      assert.ok([skill, null].includes(c.expected_skill));
+      assert.match(c.id, /^[a-z0-9][a-z0-9-]+$/);
+      assert.ok(c.prompt.trim() && c.expected_output.trim());
+      assert.ok(Array.isArray(c.assertions) && c.assertions.length && c.assertions.every(a => a.trim()));
+      assert.doesNotMatch(JSON.stringify(c), /SKILL\.md|_refs\//i);
+    }
+  }
 });

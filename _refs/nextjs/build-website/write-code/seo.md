@@ -38,7 +38,7 @@ import { company } from './company';
 
 export const seo = {
   defaultTitle: company.name,
-  titleTemplate: `%s | ${company.name}`,
+  titleTemplate: '%s | ' + company.name,
   defaultDescription: company.tagline,
   defaultKeywords: ['<localized text>', '<localized text>', '<localized text>', /* industry-specific */],
   twitterHandle: '', // @company if any
@@ -46,17 +46,34 @@ export const seo = {
 } as const;
 
 export function absoluteUrl(path: string = ''): string {
-  const base = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
-  const suffix = path ? (path.startsWith('/') ? path : `/${path}`) : '';
-  return `${base.replace(/\/+$/u, '')}${suffix}`;
+  const site = new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000');
+  const base = site.origin + site.pathname.replace(/\/+$/u, '');
+  const suffix = path && !path.startsWith('/') ? '/' + path : path;
+  return base + suffix;
+}
+
+export function localizedUrl(locale: string, path: string): string {
+  const route = path.replace(/^\/+/, '');
+  return absoluteUrl('/' + locale + (route ? '/' + route : ''));
 }
 ```
 
 ### Step 2 — `src/lib/seo.ts` (generateMetadata factory)
 
+Use the configured origin and optional base path. Drop the site's query
+and fragment before joining routes. For example, `https://example.org/docs/?`
+and locale `es` yield `https://example.org/docs/es` for home and
+`https://example.org/docs/es/catalogo` for `catalogo`.
+
+This example uses approved locale-prefixed routes with a common slug. Pass
+the route without its locale. Use the same localized page URL for canonical,
+Open Graph, alternate links and the sitemap. Keep shared asset URLs at the
+site root. For an unprefixed single-language site use `absoluteUrl(path)`
+for pages and omit language alternates and the sitemap locale loop.
+
 ```typescript
 import { Metadata } from 'next';
-import { seo, absoluteUrl } from '@/config/seo';
+import { seo, absoluteUrl, localizedUrl } from '@/config/seo';
 import { company } from '@/config/company';
 
 interface PageMetaInput {
@@ -83,19 +100,19 @@ export function buildMetadata(input: PageMetaInput = {}): Metadata {
   } = input;
 
   const fullTitle = title ? seo.titleTemplate.replace('%s', title) : seo.defaultTitle;
-  const url = absoluteUrl(path);
+  const url = localizedUrl(locale, path);
   const ogImage = image ?? absoluteUrl('/og-default.png');
 
   return {
     title: fullTitle,
     description,
     keywords,
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
+    metadataBase: new URL(absoluteUrl('/')),
     alternates: {
       canonical: url,
       languages: {
-        'vi-VN': absoluteUrl(`/vi${path === '/' ? '' : path}`),
-        'en-US': absoluteUrl(`/en${path === '/' ? '' : path}`),
+        'vi-VN': localizedUrl('vi', path),
+        'en-US': localizedUrl('en', path),
       },
     },
     openGraph: {
@@ -169,9 +186,8 @@ export function localBusinessJsonLd() {
     },
     telephone: company.phone,
     email: company.email,
-    openingHoursSpecification: company.openingHours
-      ? [{ '@type': 'OpeningHoursSpecification', opens: '08:00', closes: '17:00' /* parse from string */ }]
-      : undefined,
+    // Use validated Schema.org hours text only when supplied by the owner.
+    ...(company.openingHours ? { openingHours: company.openingHours } : {}),
   };
 }
 
@@ -201,7 +217,14 @@ export function productJsonLd(p: { name: string; description: string; image: str
 }
 ```
 
-Serialize structured data before embedding it. Escape every less-than sign so a field cannot close the script element, even when the value comes from an editorial feed.
+In a Next.js 16 server component, pass the serialized JSON as the script's
+single text child (React 19). Escape every less-than sign so a field cannot
+close the script element, even when the value comes from an editorial feed.
+Test the server-rendered page with literal less-than signs, ampersands and
+Unicode in validated fields. Find exactly one script for this pair. Read its
+`textContent`, run `JSON.parse` and deep-compare both records to the original
+objects. Check the rendered text has no literal less-than sign. A successful
+parse alone would miss a changed value or a missing record.
 ```typescript
 // src/app/[locale]/page.tsx
 import { organizationJsonLd, localBusinessJsonLd } from '@/lib/structured-data';
@@ -210,10 +233,7 @@ export default async function HomePage() {
   const jsonLd = JSON.stringify([organizationJsonLd(), localBusinessJsonLd()]).replace(/</g, '\\u003c');
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd }}
-      />
+      <script type="application/ld+json">{jsonLd}</script>
       <main>{/* page sections */}</main>
     </>
   );
@@ -224,7 +244,7 @@ export default async function HomePage() {
 
 ```typescript
 import { MetadataRoute } from 'next';
-import { absoluteUrl } from '@/config/seo';
+import { localizedUrl } from '@/config/seo';
 
 // Static route registry. Extend per page added.
 const STATIC_ROUTES = [
@@ -240,13 +260,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   return STATIC_ROUTES.flatMap(({ path, priority, changeFrequency }) =>
     LOCALES.map((locale) => ({
-      url: absoluteUrl(`/${locale}${path === '/' ? '' : path}`),
+      url: localizedUrl(locale, path),
       lastModified: now,
       changeFrequency,
       priority,
       alternates: {
         languages: Object.fromEntries(
-          LOCALES.map((l) => [l, absoluteUrl(`/${l}${path === '/' ? '' : path}`)]),
+          LOCALES.map((l) => [l, localizedUrl(l, path)]),
         ),
       },
     })),
@@ -325,7 +345,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function ProductsPage() { /* … */ }
 ```
 
-For per-locale URL slugs (`/san-pham` (VI) vs `/products` (EN)): see `i18n.md` `pathnames` config. The `path` arg to `buildMetadata` should match the localized path.
+When slugs differ by locale, resolve each target's own slug from the `pathnames` map in `i18n.md` before building each link. Check canonical, Open Graph, alternates and sitemap entries against the selected route for each locale.
 
 ### Step 8 — Verify
 
@@ -341,7 +361,7 @@ npm run build
 # - View source → <meta property="og:image"> with absolute URL
 ```
 
-Validate JSON-LD: paste the page's view-source into [Google Rich Results Test](https://search.google.com/test/rich-results). All declared schemas should validate without errors.
+Parse JSON-LD locally first. Only submit an approved public URL to [Google Rich Results Test](https://search.google.com/test/rich-results) with permission. Keep private page source local. All declared schemas should validate without errors.
 
 ## Rules
 
@@ -358,7 +378,7 @@ Validate JSON-LD: paste the page's view-source into [Google Rich Results Test](h
 - Hardcode the production URL — read from `NEXT_PUBLIC_SITE_URL`
 - Skip favicon variants (Google Search shows favicons in results; missing = worse CTR)
 - Use `noindex` by default — opt-in only for thank-you pages, admin, draft routes
-- Render JSON-LD with user-controlled content (XSS risk via `dangerouslySetInnerHTML`); only render server-built data
+- Inject raw HTML or user-controlled JSON-LD. Render only validated, server-built data as escaped JSON text to prevent script injection.
 - Repeat the same title on every page (Google penalty)
 - Ship without a sitemap or with a stale one
 

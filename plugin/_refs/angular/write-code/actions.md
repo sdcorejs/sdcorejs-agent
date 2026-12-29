@@ -46,64 +46,24 @@ List screen:
 
 The decisive question for placement: **does the action operate on the current record (detail) or on a selection (list)?**
 
-## Rules
+## Action rules
 
-### MUST DO ✅
+Choose one scope from the placement matrix. Group only actions that share a scope. A quick row operation stays in its action column. A selection belongs in `selector.actions`. A list-wide operation without a selection, such as exporting all filtered results, belongs on the list toolbar.
 
-- Pick the placement that matches the action's scope:
-  - Single-record action that requires the full record context → **detail header**
-  - Action that runs against N selected rows → **list `selector.actions`**
-  - Quick per-row action without leaving the list → **row action column**
-- Show actions **conditionally on state** (`CREATE` / `UPDATE` / `DETAIL`) + business flags (`approvable`, `editable`, `exportable`, `status === 'PENDING'`, etc.). Business flags used in template must be `computed()` signals or precomputed view-model fields, not component methods/getters.
-- Use the project's confirmation service for destructive or sensitive actions (`approve` / `reject` / `delete` / `bulk-*`)
-- For workflow transitions that need a reason, use the **confirm-with-input** variant — operator types a note before submitting
-- After a successful transition: notify success and invalidate affected data once through the view’s refresh owner
-- Gate every action with `*sdPermission` matching the project's chosen permission code shape
-- Keep button titles **task-oriented and domain-consistent** ("<localized text>" not "OK"; "<localized text>" not "Action")
-- For Vietnamese portals: full diacritics on button titles + confirm prompts; permission codes stay English
-- For combined save + transition ("<localized text>"): route through the **same validation gate** as plain save (`form.invalid` → `markAllAsTouched()` → notify), then call `service.create/update` first, then `service.submit/...` on the returned id
-- For bulk actions: confirm with row count in the message (`"<localized text>"`), call `bulkXxx(ids)` when supported, then invalidate the active query once
-- In explicit technical-prototype mode, an approved workflow/custom button is
-  mock-first only when `mock-service` is approved; otherwise follow the
-  approved service contract. Never infer extra actions from prototype mode.
-- Before adding action methods that call or hydrate a related entity, read `./reuse-existing-entities.md` and reuse the existing related service/model contract instead of creating duplicate action-specific services
-- Before adding action/export helpers for date/number formatting, random ids, query params, filtering, download, upload, clipboard, or browser checks, read `_refs/shared/sdcorejs-utils.md` and reuse `@sdcorejs/utils` when applicable
+| Decision | Required behavior |
+| --- | --- |
+| Visibility | Combine mode, current business flags and the verified grant for the exact operation. Bind `*sdPermission` on each button even on a guarded route. Check selection commands too. Use `computed()` signals or precomputed fields for flags, never template-called methods or getters. |
+| Transition | Standalone submit, approve and reject require a persisted DETAIL record. Recheck the current status before mutation. The combined save flow below is the only transition entry in CREATE or UPDATE. |
+| Confirmation | Use the project confirmation service for sensitive or destructive actions, including approval, rejection, deletion and bulk changes. Require confirm-with-input when the workflow needs a reason. Explain irreversible deletion. Show the selected count for bulk changes and a sample for irreversible batches. |
+| Interaction | Use task-specific localized labels, including Vietnamese diacritics where applicable. Keep permission codes in English. Disable pending controls and show `[loading]="saving()"` or the project loading service. Notify success only after confirmation from the service. |
 
-### MUST NOT ❌
+Use existing service methods. If one is missing, implement only the approved contract, including `bulkXxx(ids)` when supported. Follow [entity reuse](reuse-existing-entities.md) before adding related calls. Use the public exports covered by `_refs/shared/sdcorejs-utils.md` for formatting, IDs, queries, filters, transfers, clipboard and browser checks. Avoid deep imports.
 
-- Expose approve / reject / submit in CREATE state (no record exists yet)
-- Trigger workflow transitions WITHOUT confirmation for high-impact actions
-- Mix bulk actions into detail-only context (or vice-versa)
-- Hard-code action visibility without considering state AND permission AND business flags
-- Implement action visibility as template-called methods/getters such as `@if (canApprove())`; use `computed()` signals like `approvable()` or a precomputed view model instead
-- Call workflow methods that mutate without first reading current status (race conditions when another tab transitioned the record)
-- Skip permission directive on action buttons even when the route guard covers the page (defense in depth)
-- Forget to reload the list / detail after the transition — user sees stale data
-- Recreate helper behavior already covered by `@sdcorejs/utils` or deep-import from `@sdcorejs/utils/dist/*`
-
-## Action patterns — by category
-
-### Workflow transition (approve / reject / submit / withdraw)
-
-- Single-record: detail header, DETAIL state only, gated by `approvable` / `submittable` / etc. + permission
-- Bulk: list `selector.actions`, gated by permission, confirm with row count
-- "Save and submit" combo: replaces / adds beside the Save button in CREATE / UPDATE, routes through the same validation gate
-
-### Custom side-effect (export / re-sync / recompute / etc.)
-
-- Single-record: detail header, DETAIL state (don't surface in edit mode), gated by permission
-- Bulk: list `selector.actions` if it makes sense to run on selection; otherwise list toolbar
-- For long-running side-effects: show loading state via `SdLoadingService` + disable the button while in-flight to prevent double-clicks
-
-### Destructive (delete / archive)
-
-- Always confirm. For DELETE: highlight in confirmation that the action is irreversible
-- Single-record delete on detail is rare — usually deletion happens from the list (bulk-delete on selected rows)
-- For irreversible bulk: show the count + sample of what will be affected (`"<localized text>"`)
+In technical prototypes use mocks only with explicit `mock-service` approval. Never infer extra actions from prototype mode.
 
 ## Code templates
 
-These optional markup examples illustrate action placement. Match the actual grants, modes, event bindings and installed control APIs.
+These optional bindings illustrate placement. Resolve each permission placeholder from the project registry. Leave an operation unavailable when its grant is unknown. Do not infer a custom grant from an edit or delete grant. Use the verified save grant for the current mode. The `canSave` signal requires CREATE or editable UPDATE and the matching save permission. Offer the combined button only when save and submit are both permitted. Filter the selector examples by the applicable grant and row eligibility before rendering.
 
 ### Detail headerRight — full state-aware example
 
@@ -114,26 +74,27 @@ These optional markup examples illustrate action placement. Match the actual gra
   @if (state() === 'DETAIL' && entity.id) {
     @if (approvable()) {
       <sd-button
-        *sdPermission="'<MODULE>_C_<ENTITY>_APPROVE'; sdPermissionKey: '<module>'"
+        *sdPermission="rejectGrant; key: '<module>'"
         title="<localized text>" type="light" prefixIcon="thumb_down" color="primary"
         (click)="onReject()"></sd-button>
       <sd-button
-        *sdPermission="'<MODULE>_C_<ENTITY>_APPROVE'; sdPermissionKey: '<module>'"
+        *sdPermission="approveGrant; key: '<module>'"
         title="<localized text>" type="light" prefixIcon="thumb_up" color="primary"
         (click)="onApprove()"></sd-button>
     }
     @if (editable()) {
       <sd-button
-        *sdPermission="'<MODULE>_C_<ENTITY>_UPDATE'; sdPermissionKey: '<module>'"
+        *sdPermission="editGrant; key: '<module>'"
         title="<localized text>" type="fill" prefixIcon="edit" color="primary"
         (click)="onEdit()"></sd-button>
     }
-  } @else if (state() === 'CREATE' || (state() === 'UPDATE' && editable())) {
+  } @else if (canSave()) {
     <sd-button
+      *sdPermission="saveGrant; key: '<module>'"
       title="<localized text>" type="fill" prefixIcon="save" color="primary"
       (click)="onSave()" [loading]="saving()"></sd-button>
     <sd-button
-      *sdPermission="'<MODULE>_C_<ENTITY>_SUBMIT'; sdPermissionKey: '<module>'"
+      *sdPermission="submitGrant; key: '<module>'"
       title="<localized text>" type="fill" prefixIcon="send" color="primary"
       (click)="onSaveAndSubmit()" [loading]="saving()"></sd-button>
   }
@@ -182,32 +143,12 @@ Use the existing [service contract](../templates/service.md) and the published [
 
 Choose the post-action destination from the feature contract, including its host mount. If a retained list already listens to confirmed writes, route the refresh through that mechanism. Prevent duplicate submission while a request is pending.
 
-## Implementation checklist
+## Interaction tests
 
-- [ ] Action defined with explicit scope (single-record / bulk / row-inline)
-- [ ] Placement matches scope (detail header / list selector / row action column)
-- [ ] Visibility gated by state + business flags + permission
-- [ ] Confirm dialog for destructive or sensitive actions
-- [ ] Workflow transition that needs a note → confirm-with-input
-- [ ] Service method exists (create one if missing — single-record + bulk where applicable)
-- [ ] Existing related entity services/models are reused or minimally extended before any new service/model is created
-- [ ] Notify on confirmation and refresh affected data through its owner
-- [ ] `*sdPermission` directive on the button (defense in depth even if route guard exists)
-- [ ] For "Save and Submit": routes through validation gate before either call; retry a failed transition against the already-saved record
-- [ ] Button title task-oriented + bilingual (VI portal → diacritics)
-- [ ] Loading state via `[loading]="saving()"` or `SdLoadingService.show/hide` to prevent double-clicks
-
-## Anti-patterns
-
-- Surfacing approve / reject in CREATE / UPDATE (state mismatch → confusing UX + bad data)
-- Skipping the permission directive because "the route guard handles it" (defense in depth + UX: hide the button user can't use)
-- Hard-coding action visibility independent of business state (`@if (true)` instead of a computed `approvable()`)
-- Workflow transitions without reload — user sees stale status until manual refresh
-- Bulk action without row count in confirm prompt
-- Single action button doing both "save" AND "submit" without going through the validation gate
-- Long-running side-effect without disabling the button — multiple clicks fire duplicate calls
-- Trying to combine ALL actions into one menu — separate by scope, group only when truly the same scope
-- Creating action-specific duplicate services for related entities instead of reusing the related entity's existing service
+- Cancel a confirmation and assert zero writes. Repeat with a stale workflow status and verify the current state is shown.
+- Fail validation on Save and Submit. Assert `markAllAsTouched()`, user feedback and no request. Fail only the second call on a valid draft and check the retry uses the same persisted ID.
+- Double-click during a pending bulk operation. Return a partial success and assert one reconciliation and one refresh. Keep failed rows identifiable.
+- Run an export and check that busy state clears on error and the list receives no saved event.
 
 ## Related references
 

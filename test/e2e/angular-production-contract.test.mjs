@@ -8,6 +8,98 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
+test('Angular references separate prototype approval from shared fixture checks', async () => {
+  const ref = (file) => readFile(path.join(repoRoot, '_refs/angular', file), 'utf8');
+  const prototype = await ref('write-code/po-ba-prototype.md');
+  const mock = await ref('write-code/mock-api-input.md');
+  const mode = mock.split('## Service Mode Decision')[1].split('\n## ')[0];
+  assert.match(mode, /po-ba-prototype\.md#mock-first-service-mode/);
+  assert.match(mode, /live.*runnable backend.*base URL.*auth/is);
+  assert.doesNotMatch(mode, /MockCrudStore|localStorage/);
+  const local = prototype.split('## Mock-first service mode')[1].split('\n## ')[0];
+  assert.match(local, /mock-service.*approved assumptions.*localStorage.*MockCrudStore/is);
+  assert.match(local, /public service methods.*payloads.*status.*error/is);
+  const seeds = prototype.split('## Mock data rules')[1].split('\n## ')[0];
+  assert.match(seeds, /approved row count.*if absent, stop/is);
+  assert.match(seeds, /\(mock-api-input\.md#shared-fixture-quality\)/);
+  assert.doesNotMatch(seeds, /20-40/);
+  const quality = mock.split('### Shared fixture quality')[1].split('\n## ')[0];
+  assert.match(quality, /secrets.*important state.*orphaned foreign keys.*edge cases/is);
+  assert.doesNotMatch(quality, /20-40/);
+  assert.match(mock, /20-40 row/);
+  const review = await ref('review-code.md');
+  assert.doesNotMatch(review, /^### API\/service model boundary$/m);
+  assert.match(review, /Service contract vs raw API vs ViewModel boundary.*raw API types.*UI-only fields.*mapper\/tests/is);
+  for (const [file, focus] of [['init-entity', /CRUD.*functional/i], ['init-module', /providers.*integration/i]]) {
+    const guide = await ref('write-code/' + file + '.md');
+    const contents = guide.split('## Contents')[1].split('\n## ')[0];
+    assert.match(contents.replaceAll('\n', ' '), focus);
+  }
+});
+
+test('a dependent selector review separates record hydration from user changes', async () => {
+  const review = await readFile(path.join(repoRoot, 'skills/shared/workflow/review.md'), 'utf8');
+  const check = review.split('**Dependent selectors.**')[1]?.split('\n- **')[0];
+  assert.ok(check);
+  assert.match(check, /user change.*clear.*pending/is);
+  assert.match(check, /hydration.*preserve.*valid/is);
+  assert.match(check, /unverified/i);
+  assert.match(check, /reopen.*saved.*remains selected/is);
+  assert.match(check, /first sentence.*hydration.*preserve.*user change.*clear/is);
+  const angular = await readFile(path.join(repoRoot, 'skills/tracks/angular/sdcorejs-angular.md'), 'utf8');
+  const answer = angular.split('## Read-only answers')[1];
+  assert.match(answer, /retry.*eligibility.*refresh/i);
+  assert.match(answer, /direct.*before.*load.*grant/i);
+});
+
+test('Angular distinguishes record identity from the grant for each child operation', async () => {
+  const entry = await readFile(path.join(repoRoot, 'skills/tracks/angular/sdcorejs-angular.md'), 'utf8');
+  const answer = entry.split('## Read-only answers')[1];
+  assert.match(answer, /each.*child.*grant/i);
+  assert.match(answer, /operation names only/i);
+  assert.match(answer, /codes unknown.*actions unavailable/is);
+  assert.match(answer, /create.*view.*update.*delete.*no.*example/is);
+  assert.match(answer, /loaded.*parent.*DETAIL/i);
+  const guide = await readFile(path.join(repoRoot, '_refs/angular/write-code/form-sections.md'), 'utf8');
+  const crud = guide.split('## Parent detail-scoped child CRUD')[1].split(/\n## /)[0];
+  assert.match(crud, /loaded parent detail record/i);
+  assert.match(crud, /verified child (permission|grant) for each action/i);
+  assert.match(crud, /missing grant.*unavailable/i);
+  assert.match(crud, /operation.*unknown.*unavailable/is);
+  assert.doesNotMatch(crud, /`ORDER_CREATE`/);
+  assert.match(crud, /refresh the child collection by parent id/);
+});
+
+test('Angular scaffolding has one set of rules and observable checks for mutations and routing', async () => {
+  const guide = name => readFile(path.join(repoRoot, '_refs/angular/write-code', name + '.md'), 'utf8');
+  const actions = await guide('actions');
+  assert.match(actions, /list-wide.*without a selection.*toolbar/i);
+  assert.match(actions, /cancel.*zero (?:service calls|writes)/i);
+  assert.match(actions, /stale.*status/i);
+  const header = actions.split('```html')[1].split('```')[0];
+  assert.equal((header.match(/<sd-button\b/g) ?? []).length, (header.match(/<\/sd-button>/g) ?? []).length);
+  for (const binding of ['saveGrant', 'submitGrant', 'approveGrant', 'rejectGrant', 'editGrant']) {
+    assert.match(header, new RegExp(`\\*sdPermission="${binding}; key: '<module>'"`));
+  }
+  assert.match(await guide('init-module'), /root.*cannot.*feature.route/i);
+  const portal = await guide('init-portal');
+  assert.match(portal, /without grants.*deny access before loading data/is);
+  assert.doesNotMatch(portal, /## Validation Checklist/);
+  const entity = await guide('init-entity');
+  assert.match(entity, /route grant.*child grant.*rendered button/i);
+  assert.doesNotMatch(entity, /Testing Skeletons|## Implementation Checklist/);
+  assert.match(entity, /invalid form blocks save/);
+});
+
+test('Angular review keeps embedded rows read-only and checks independently authorized child actions', async () => {
+  const review = await readFile(path.join(repoRoot, '_refs/angular/review-code.md'), 'utf8');
+  assert.match(review, /DETAIL.*embedded.*read-only/i);
+  assert.match(review, /independent.*child.*grant/i);
+  assert.match(review, /\]\(#utility-first-styling\)/);
+  assert.match(review, /small local.*Low.*Medium/i);
+  assert.match(review, /mb-16.*mb-3/);
+});
+
 async function importRepoModule(relativePath) {
   return import(pathToFileURL(path.join(repoRoot, relativePath)).href);
 }
@@ -287,6 +379,56 @@ test('admin deletion examples bind every route to permission, confirmation and a
     assert.match(source, /confirm/i);
   }
   assert.doesNotMatch(primary, /admin_(tenant|department):delete/);
+});
+
+test('admin services keep each record identifier in one path segment', async () => {
+  for (const [file, resource, service] of [
+    ['admin-screens', 'user', 'AccountApiService'],
+    ['admin-enterprise', 'tenant', 'TenantApiService'],
+    ['admin-enterprise', 'department', 'DepartmentApiService'],
+  ]) {
+    const guide = await readFile(path.join(repoRoot, '_refs/angular/write-code', file + '.md'), 'utf8');
+    const snippet = guide.split(/```typescript\r?\n/u)
+      .find(block => block.includes('export class ' + service + ' ')).split('```')[0];
+    const { outputText } = ts.transpileModule(snippet, {
+      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, experimentalDecorators: true },
+    });
+    const api = {};
+    const http = Object.fromEntries(['get', 'put', 'post', 'delete'].map(method => [method, url => [method, url]]));
+    Function('exports', 'Injectable', 'inject', 'HttpClient', outputText)(api, () => target => target, token => token, http);
+    const client = new api[service]();
+    const id = 'region A/42';
+    const record = '/api/admin/' + resource + '/region%20A%2F42';
+    assert.deepEqual(client.detail(id), ['get', record]);
+    assert.deepEqual(client.update(id, {}), ['put', record]);
+    assert.deepEqual(client.delete(id), ['delete', record]);
+    if (resource === 'user') {
+      assert.deepEqual(client.resetPassword(id, ''), ['post', record + '/reset-password']);
+      assert.deepEqual(client.setEnabled(id, true), ['put', record + '/enabled']);
+      assert.deepEqual(client.assignRoles(id, []), ['post', record + '/roles']);
+    }
+  }
+});
+
+test('permission grid keeps each model and action pair distinct', async () => {
+  const guide = await readFile(path.join(repoRoot, '_refs/angular/write-code/admin-screens.md'), 'utf8');
+  const fields = guide.slice(guide.indexOf('readonly allPermissions'), guide.indexOf('\ntogglePermission('));
+  const { outputText } = ts.transpileModule('export class Grid {' + fields + '}', {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
+  });
+  const api = {};
+  const signal = value => Object.assign(() => value, { set: next => { value = next; } });
+  Function('exports', 'signal', 'computed', outputText)(api, signal, get => get);
+  const grid = new api.Grid();
+  const permissions = [
+    { model: 'team:member', action: 'view', code: 'a' },
+    { model: 'team', action: 'member:view', code: 'b' },
+  ];
+  grid.allPermissions.set(permissions);
+  grid.selectedCodes.set(new Set(['a']));
+  const cells = grid.permissionGrid().flatMap(row => row.cells);
+  assert.deepEqual(cells.filter(cell => cell.permission).map(cell => cell.permission.code).sort(), ['a', 'b']);
+  assert.deepEqual(cells.filter(cell => cell.checked).map(cell => cell.permission.code), ['a']);
 });
 
 test('enterprise selectors immediately clear the department and ignore late responses for an earlier tenant', async () => {

@@ -132,8 +132,7 @@ create empty i18n/contact/analytics/CMS/provider stubs.
 │   ├── og-default.png                  ← 1200×630 fallback
 │   ├── favicon.ico
 │   └── robots-static.txt               ← placeholder; app/robots.ts wins
-├── .env.local                          ← see template below — gitignored
-├── .env.example                        ← committed template
+├── .env.example                        ← committed template with placeholders only
 ├── next.config.ts
 ├── tailwind.config.ts
 ├── tsconfig.json
@@ -150,7 +149,7 @@ create empty i18n/contact/analytics/CMS/provider stubs.
 NEXT_PUBLIC_SITE_URL=https://example.com
 
 # Contact form
-RESEND_API_KEY=re_xxxxxxxx
+RESEND_API_KEY=
 CONTACT_TO_EMAIL=sales@example.com
 CONTACT_FROM_EMAIL=noreply@example.com
 # Comma-separated allow-list for reply-to handling
@@ -164,7 +163,11 @@ NEXT_PUBLIC_PLAUSIBLE_DOMAIN=
 REVALIDATE_SECRET=
 ```
 
-**`.env.local`** (gitignored, copied from `.env.example` with real values during dev).
+Generate only the template. Leave secret fields blank. The project owner
+provides server-only values at runtime through the environment's secret
+manager. Never request, read, echo or write private values during scaffolding.
+Keep local overrides out of version control. Only public settings may use
+the `NEXT_PUBLIC_` prefix.
 
 **`next.config.ts`** (basic; no optional feature imports):
 ```typescript
@@ -318,7 +321,7 @@ leave summary missing and let later work use targeted reads.
 - Record the exact selected Next.js version and lock in the auto-docs entry
 - Create the baseline folders and only optional branches authorized by
   `approved_features`
-- Write `.env.example` committed; `.env.local` gitignored
+- Commit `.env.example` with placeholders only and verify that local overrides are ignored
 - Run typecheck + dev-server smoke test before claiming "init done"
 - Keep generic helpers out of `src/lib/utils.ts` when `@sdcorejs/utils` already covers the behavior
 
@@ -326,7 +329,7 @@ leave summary missing and let later work use targeted reads.
 - Generate page content yet — that's `pages-and-blocks.md` after theme + i18n exist
 - Configure i18n / SEO / OG in this skill — each has its own sub-skill
 - Install dependencies that aren't in the standard set without flagging to user
-- Commit `.env.local` or any file with real secrets
+- Commit local overrides or any file with real secrets
 - Use Pages Router patterns (`pages/`, `getServerSideProps`, `_app.tsx`, `_document.tsx`)
 - Skip the smoke test to "save time"
 - Recreate Date/Number/String/Validation/Array/Filter/Object/Color/Browser utilities in `src/lib/utils.ts`

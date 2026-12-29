@@ -57,8 +57,8 @@ Compare project controls and supported Core UI composition before custom markup 
 | Business section | `SdSection` with utility spacing | Nested card-like wrappers, anonymous bordered panels |
 | Text / number / date / boolean / textarea / upload / editor fields | `sd-input`, `sd-input-number`, `sd-date`/`sd-datetime`, `sd-switch`, `sd-textarea`, `sd-upload-file`, `sd-editor` | Native inputs, Material form fields, custom field CSS |
 | Select / relation picker | `sd-select` with existing related model/service contracts | Inline relation objects, ad hoc dropdown markup |
-| Read-only detail facts | Core UI description-list/detail-list/property-list/read-only-field component when available; otherwise `sd-section` plus STYLE-GUIDE utilities | A tall disabled edit form for simple scalar detail data |
-| Primary/secondary/destructive actions | `sd-button` with icon/title/type/color/permission | Raw `<button>` or Material buttons mixed into Core UI screens |
+| Read-only detail facts | Use a Core UI description list, detail list, property list or read-only field when available. Otherwise use `sd-section` with STYLE-GUIDE utilities. | A tall disabled edit form for simple scalar detail data |
+| Primary, secondary and destructive actions | `sd-button` with an icon, title, type, color and permission | Raw `<button>` or Material buttons mixed into Core UI screens |
 | Multi-row child data with add/remove/edit rows | Core UI table/grid component if available; otherwise the sectioned FormArray row-editor fallback in this ref | Hand-written `<table>`, repeated card stacks, or unmanaged arrays |
 | Empty/loading/error affordance | Existing Core UI empty/loading/notify patterns when available | Silent blank areas with no spacing or action |
 
@@ -73,74 +73,10 @@ Never "self-draw" a component because the exact syntax is not remembered. Fetch 
 
 ## Detail child collections saved with the parent payload
 
-Treat child arrays in a detail screen as first-class form/UI work, not as a decorative block. This section applies when the entity has embedded line items, order details, variants, attachments with metadata, approval steps, contacts, addresses, price tiers, schedules, or any repeated sub-record that is saved together in the parent create/update payload.
-
-If the child records are independently persisted through their own service/API, route, or permission set, use the parent detail-scoped child CRUD section below instead of this `FormArray` pattern.
-
-### Detection triggers
-
-Use this pattern when any of these are true:
-
-- The request says "table in detail", "many rows", "add row", "remove row", "edit row", "line items", "chi tiet don", "dong con", "nhieu dong", "them/xoa/sua tren dong".
-- The schema has an array field (`items`, `details`, `children`, `lines`, `attachments`, `variants`, `prices`, `contacts`, `addresses`, etc.).
-- The same child fields repeat more than once in the UI.
-- Users need row-level actions, row-level validation, totals, or a row count summary.
-
-### Default UI decision
-
-1. Fetch Core UI docs for the table/grid component and examples.
-2. If the Core UI table/grid supports cell templates or projected cell content, render the child collection as an editable table.
-3. If the table/grid only supports read-only rows, use it for DETAIL state and use the sectioned `FormArray` row-editor fallback for CREATE/UPDATE.
-4. If no Core UI table/grid is available, use the sectioned `FormArray` row-editor fallback, flag the fallback, and keep all layout via utilities.
-
-Do not hand-write an HTML `<table>` unless the Core UI inventory has no table/grid candidate and an existing local screen already uses native tables for the same design system.
-
-### State behavior
-
-- CREATE/UPDATE: rows are editable, add/remove buttons are enabled, field controls bind to each row `FormGroup`.
-- DETAIL: rows are read-only; hide add/remove actions and set child controls to viewed/disabled. Keep the same visual density so users can compare detail vs update without layout jump.
-- Deleting an unsaved row removes it from the `FormArray`. Deleting a persisted row follows the API contract: either mark `_deleted: true` in payload or call the child delete endpoint, whichever existing services already use.
-- Use one validation gate for parent + rows: `form.invalid` -> `form.markAllAsTouched()` -> notify -> stop. Do not save parent data while child rows are invalid.
-
-### Editable table contract
-
-When table/grid cell templates are supported:
-
-- Source of truth is the parent `FormGroup` with a child `FormArray`; do not keep a second mutable array for the same rows.
-- Each row maps to one child `FormGroup`.
-- Each editable column maps to a Core UI form control (`sd-input`, `sd-input-number`, `sd-select`, `sd-date`/`sd-datetime`, `sd-switch`, etc.) with `[form]="rowGroup"` and `name="<field>"`.
-- Row action column uses `sd-button` icon/compact style for remove/restore actions. Gate destructive actions by state and permission when relevant.
-- Header action uses `sd-button` ("Them dong", "Them san pham", etc.) in the section/table toolbar, not a floating custom button.
-- Show empty state inside the section/table body with a clear add action in CREATE/UPDATE and read-only message in DETAIL.
-- Keep row identities stable with `track rowId`/`track $index` only when there is no stable id; prefer `id`, `tempId`, or a generated client key.
-
-### Fallback sectioned row-editor contract
-
-Use this when a Core UI table cannot host controls safely or the row has many fields:
-
-- Wrap the collection in one `sd-section` with a toolbar row: title/count on the left, add action on the right.
-- Render each row as a compact utility-grid block, not as nested cards. Use `row row-sm` or `grid-container` with `gap-12`/`gap-16`.
-- Keep each row action in a fixed-width trailing area so add/remove buttons do not shift field columns.
-- For 5+ rows, avoid tall card stacks. Prefer table/grid if possible; otherwise make each row compact and scan-friendly.
-- Surface row-level validation near the row and field-level validation near the field when business rules require messages.
-
-### Save payload
-
-Normalize child rows before save:
-
-- Use `this.form.getRawValue()` so disabled read-only fields required by the API are not accidentally dropped.
-- Remove UI-only keys (`tempId`, `_expanded`, `_editing`) before calling `service.create(...)` / `service.update(...)`.
-- Preserve existing child ids on UPDATE so the backend can distinguish update vs create.
-- Include delete markers only if the backend contract expects them.
-
-### Anti-patterns for child rows
-
-- Repeated plain `div` rows with native `<input>` while the rest of the page uses Core UI forms.
-- Maintaining `items: Child[]` and `FormArray` separately without a clear mapper.
-- Add/remove mutating a display array but not the submitted form value.
-- One large textarea containing JSON/list data instead of row controls.
-- Missing toolbar spacing, missing empty state, or action buttons glued to table edges.
-- Reusing list-page `SdTable` pagination/filter UX for a small editable child set when inline editing is the actual task.
+For embedded rows in the parent payload, follow the [form row editor](form-rows.md).
+Use one `FormArray` for both the visible rows and the save operation. Validate
+parent and child controls together. For independent persistence use the
+contract below.
 
 ## Parent detail-scoped child CRUD
 
@@ -151,7 +87,7 @@ Use this pattern when a parent DETAIL screen owns a child collection/tab/table a
 Use this pattern when any of these are true:
 
 - A detail page contains a child collection with its own entity/service/API, such as `Customer Detail -> Orders`, `Project Detail -> Tasks`, or `Invoice Detail -> Payments`.
-- The child record has its own create/update/detail/delete methods or permission codes.
+- The child record has its own methods for creating, updating, viewing or deleting records or permission codes.
 - The requested child action should not be submitted as part of the parent form payload.
 - The child collection appears in a tab, section, table, or empty-state inside the parent detail page.
 
@@ -174,14 +110,15 @@ Use this pattern when any of these are true:
 ### Child form contract
 
 - Pass the current parent id from the loaded parent detail record into the modal/drawer state before opening the child form.
-- Prefill and lock the foreign key field, such as `customerId`, `projectId`, or `invoiceId`; do not ask the user to select the same parent again.
+- Prefill and lock the foreign key field, such as `customerId`, `projectId`, or `invoiceId`. Show the current parent as read-only.
 - Remove the parent selector from the child form unless the existing business flow explicitly supports re-parenting and the request approved it.
 - Keep child form state isolated from the parent `FormGroup`; do not mark the parent form dirty for child modal/drawer edits.
 - Use child-entity services and models; reuse existing child model/service contracts before creating new ones.
 
 ### Permission and success behavior
 
-- Gate each child action with child-entity permissions, not parent permissions. Example: creating an Order inside Customer Detail uses `ORDER_CREATE`, not `CUSTOMER_UPDATE`.
+- Require the verified child grant for each action, including view. The loaded parent ID supplies the relationship only. Neither the route parameter nor permission to edit the parent authorizes a child operation.
+- A missing grant mapping leaves the action unavailable. When no registry is provided, report the operation, grant and availability in words. For example, “Edit requires the child's verified update grant. Code unknown. Edit unavailable.” Keep the same rule for custom actions. Never construct a permission identifier from an entity name or substitute a generic grant.
 - On child create/update/delete success: close the modal/drawer, refresh the child collection by parent id, keep the current parent DETAIL route, and restore the same active tab/section.
 - Show success/error notifications for the child operation; do not show parent save notifications for child CRUD.
 - Delete should follow the target project's confirmation pattern before calling the child delete endpoint.

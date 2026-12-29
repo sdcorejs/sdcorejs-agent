@@ -170,6 +170,12 @@ const PRIORITY_RULES = [
       !hasAny(tokens, ['debug', 'test', 'tests', 'failing', 'failure'])
   },
   {
+    // A concrete site question can mention tests, local checks or agreement
+    // between outputs without asking for test work or a technology choice.
+    skill: 'sdcorejs-nextjs',
+    when: ({ prompt, tokens }) => hasNextJsGuidanceIntent(prompt, tokens)
+  },
+  {
     skill: 'sdcorejs-brainstorming',
     when: ({ prompt, tokens, formIntent, engineIntent }) =>
       formIntent === 'choice' ||
@@ -426,7 +432,7 @@ const PRIORITY_RULES = [
   },
   {
     skill: 'sdcorejs-nextjs',
-    when: ({ tokens }) => hasAny(tokens, ['nextjs', 'website', 'landing', 'seo', 'sitemap', 'og'])
+    when: ({ prompt, tokens }) => /\bnext\.js\b/.test(prompt) || hasAny(tokens, ['nextjs', 'website', 'landing', 'seo', 'sitemap', 'og'])
   }
 ];
 
@@ -746,6 +752,36 @@ function hasTestIntent(tokens) {
     'tdd',
     'coverage'
   ]);
+}
+
+function hasNextJsGuidanceIntent(prompt, tokens) {
+  if (!/\bnext\.?js\b/.test(prompt)) return false;
+  // Preserve workflow owners when the user asks for action, even on a site.
+  if (hasAny(tokens, ['angular', 'nestjs', 'compare', 'choose', 'decide', 'unsure', 'review', 'audit', 'debug', 'broken',
+    'wireframe', 'mockup', 'design', 'explore', 'repo', 'codebase', 'resume', 'execute'])) return false;
+  const choosing = /\bshould (?:we|i) (?:use|pick|adopt|select|switch)\b/.test(prompt);
+  if (choosing && (/\b(?:or|instead|versus|vs)\b/.test(prompt) || !/\b(?:what|which)\b.*\bshould\b/.test(prompt))) return false;
+  const actions = positiveActionText(prompt).replace(/\b(?:do not|don't|never) create\b/g, '');
+  if (/\b(?:fix|repair|apply|write|add|create|generate|run|implement|implementation plan)\b/.test(actions)) return false;
+  // A separate command can follow a question. Distinguish it from a verb
+  // describing what the feature does, such as links continuing to appear.
+  const commands = [...actions.matchAll(/(?:^|[,.!?]\s*|\b(?:and|then|please|you)\s+)(continue|resolve)\b/g)];
+  for (const [, verb] of commands) {
+    if (verb === 'continue' && hasAny(tokens, ['plan', 'snapshot', 'approved'])) return false;
+    if (verb === 'resolve' && hasRepairLoopIntent(prompt, tokens)) return false;
+  }
+  if (hasGitArtifactIntent(prompt, tokens) || hasDocumentationIntent(prompt, tokens) ||
+      hasArchitectureDesignIntent(prompt, tokens) || hasProductIntent(prompt, tokens) ||
+      hasDiagnosticRequest(prompt) || hasFailingOutputTriageIntent(prompt, tokens)) return false;
+  // "Expected response for tests" specifies the result, not a test suite.
+  const question = prompt.replace(/\bfor (?:regression )?tests\b/g, '');
+  if (hasDirectTestWorkIntent(question, tokenizeWithAliases(question)) || /\bhow to test\b/.test(question)) return false;
+  if (question !== prompt && /\bexpected (?:http |response )?(?:status|response|behavior|output|results?)\b/.test(prompt)) return true;
+  const metadata = /\b(?:metadata|sitemap|json-ld|open graph|social cards?|seo)\b/.test(prompt);
+  if (metadata && /\b(?:plan local checks|should\b[^?]*\b(?:appear|include|contain|put in|say|omit)|(?:consistency|parity|agreement) between)\b/.test(prompt)) return true;
+  if (/\b(?:social preview checks|contact form rate limit|contact (?:form|route) return)\b/.test(prompt)) return true;
+  if (tokens.has('approved') && /\bwhat (?:to|should) (?:ship|wait|defer|include)\b/.test(prompt)) return true;
+  return tokens.has('configuration') && /\btest locally\b/.test(prompt) && /\bdescribe\b/.test(prompt);
 }
 
 function hasDirectTestWorkIntent(prompt, tokens) {

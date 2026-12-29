@@ -55,6 +55,7 @@ export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
 export default async function OpengraphImage() {
+  const gradient = ['135deg', theme.brand.primary, theme.brand.primaryDark].join(', ');
   return new ImageResponse(
     (
       <div
@@ -65,7 +66,7 @@ export default async function OpengraphImage() {
           flexDirection: 'column',
           justifyContent: 'space-between',
           padding: 80,
-          background: `linear-gradient(135deg, ${theme.brand.primary} 0%, ${theme.brand.primaryDark} 100%)`,
+          background: 'linear-gradient(' + gradient + ')',
           color: 'white',
           fontFamily: 'Be Vietnam Pro, sans-serif',
         }}
@@ -156,9 +157,18 @@ If override needed:
 
 `seo.md`'s `buildMetadata` already sets `twitter.card: 'summary_large_image'` and `twitter.images: [ogImage]`.
 
-### Step 5 — VERIFY (this is the critical step)
+### Step 5 — Verify the preview
 
-OG images frequently fail in production due to absolute-URL mistakes, cache lag, or platform-specific quirks. Always verify on each target platform after deploy.
+Inspect the rendered metadata locally. Check that `og:image` is an absolute
+HTTPS URL. Fetch the corresponding local asset and verify a successful image
+response. Decode it and compare its actual 1200×630 pixels with the declared
+width and height. Check the title, description and crop for each locale.
+
+Keep the private preview URL, source and screenshots local even with approval
+to test an external platform. Stop until there is an approved public URL.
+Use that URL only after explicit approval for the action and destination,
+including chat messages and cache refreshes.
+Record each platform as verified, failed or untested.
 
 #### A. Facebook & Messenger
 Use [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/):
@@ -214,7 +224,7 @@ If too slow on cold: simplify the OG JSX (fewer gradients, no remote image fetch
 - Use absolute URLs in `og:image` (`absoluteUrl()` helper from `seo.md`)
 - Set `og:image:width` (1200) and `og:image:height` (630) explicitly (Next.js metadata does this when you pass `width`/`height`)
 - For dynamic OG content with extended Latin diacritics: load a diacritic-capable font
-- Verify on at least Facebook + Zalo before claiming done
+- State the evidence for each target platform, including Facebook and Zalo when in scope
 - Cache OG images appropriately (Vercel + 30-min ISR handles this automatically)
 
 ### MUST NOT
@@ -224,7 +234,7 @@ If too slow on cold: simplify the OG JSX (fewer gradients, no remote image fetch
 - Generate OG images per user / per request without caching — kills perf
 - Make OG image > 5 MB — platforms reject or truncate
 - Use `runtime: 'edge'` and then deploy to a host that doesn't support edge
-- Ship without testing on Zalo specifically (most common Vietnam preview channel)
+- Claim a platform rendered the card from a local check alone
 
 ## Anti-patterns
 - Stretching a square logo to 1200×630 — looks broken; design a proper OG layout
@@ -243,7 +253,7 @@ For a localized landing site, prioritize the preview platforms most used by that
 4. **LinkedIn** (B2B sites only)
 5. **WhatsApp / Telegram** (international audience)
 
-Test the top 2 minimum before marking done.
+Use this order to plan checks within the [approved scope](#step-5--verify-the-preview). List any unapproved destinations as untested.
 
 ## Cross-references
 - Metadata factory: `seo.md` (provides `buildMetadata` with OG defaults)

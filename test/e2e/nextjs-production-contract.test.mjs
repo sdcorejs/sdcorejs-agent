@@ -1,11 +1,66 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import ts from 'typescript';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+
+test('Next.js preserves the real contact adapter and explains the validation order', async () => {
+  const entry = await readFile(path.join(repoRoot, 'skills/tracks/nextjs/sdcorejs-nextjs.md'), 'utf8');
+  const answer = entry.split('## Read-only answers')[1];
+  assert.match(answer, /synthetic.*SDK.*approval.*destination.*send/i);
+  assert.match(answer, /JSON-LD.*parse.*rendered.*compare/i);
+  assert.match(answer, /1200×630.*private/i);
+  assert.match(answer, /private.*even with approval.*approved public URL.*action and destination/i);
+  const guide = name => readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code', name + '.md'), 'utf8');
+  const email = await guide('contact-email');
+  assert.match(email, /real (?:email )?adapter.*only the (?:provider )?SDK/is);
+  assert.match(email, /synthetic.*approval.*destination.*send/is);
+  const form = await guide('contact-form');
+  assert.match(form, /limit.*before decoding.*filled string.*before strict.*deliver/is);
+  assert.match(form, /client.*before (?:a )?POST/is);
+});
+
+test('Next.js exposes read-only contact and locale questions without authorizing new features', async () => {
+  const entry = await readFile(path.join(repoRoot, 'skills/tracks/nextjs/sdcorejs-nextjs.md'), 'utf8');
+  const description = entry.split('\n').find(line => line.startsWith('description:'));
+  assert.match(description, /questions.*contact.*localized URLs/i);
+  assert.match(description, /omit i18n and contact unless approved/i);
+  const outcome = entry.split('## Read-only answers')[1].split('**Contact outcomes.**')[1].split('\n')[0];
+  assert.match(outcome, /fresh.*window.*429.*Retry-After/i);
+  assert.match(outcome, /before strict validation/i);
+  assert.match(outcome, /200 · 0 deliveries · before strict validation.*client.*before POST/i);
+  const form = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/contact-form.md'), 'utf8');
+  const direct = form.split('POST a non-empty honeypot string')[1].split('\n5.')[0];
+  assert.match(direct, /200.*before strict validation.*before POST/is);
+});
+
+test('Next.js checks the actual SSR data and preview asset before any sharing', async () => {
+  const guide = name => readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code', name + '.md'), 'utf8');
+  assert.match(await guide('seo'), /textContent.*JSON\.parse.*deep.*both.*original/is);
+  const preview = await guide('og-preview');
+  const verify = preview.split('### Step 5')[1].split('#### A.')[0];
+  assert.match(verify, /absolute.*1200×630.*private.*approval.*action and destination/is);
+  assert.match(verify, /private.*even with approval.*approved public URL/is);
+  assert.doesNotMatch(preview, /Always verify on each target platform|Verify on at least Facebook|Ship without testing on Zalo|Test the top 2 minimum/i);
+  const layout = await guide('responsive');
+  assert.match(layout, /next\/image.*sizes.*alt/is);
+  assert.match(layout, /UX-A11Y-TARGET/);
+  assert.doesNotMatch(layout, /### MUST DO[\s\S]*### MUST NOT/);
+});
+
+test('Next.js pairs the 429 response with its header and covers social card metadata', async () => {
+  const entry = await readFile(path.join(repoRoot, 'skills/tracks/nextjs/sdcorejs-nextjs.md'), 'utf8');
+  const description = entry.split('\n').find(line => line.startsWith('description:'));
+  assert.match(description, /social cards?.*JSON-LD/i);
+  const answers = entry.split('## Read-only answers')[1];
+  assert.match(answers, /429[^\n]*Retry-After: <seconds>.*0 deliver/i);
+  assert.match(answers, /social preview.*JSON-LD/i);
+  assert.match(answers, /locale.*alternate.*sitemap/i);
+});
 
 async function importRepoModule(relativePath) {
   return import(pathToFileURL(path.join(repoRoot, relativePath)).href);
@@ -189,6 +244,178 @@ test('contact recipe and golden use the same proxy identity contract', async (t)
     assert.match(source, /clientIp\(\w+\.headers, process\.env\.CONTACT_TRUSTED_PROXY\)/u);
   }
   assert.match(recipe, /rateLimit\(`contact:\$\{ip\}`/u);
+});
+
+test('contact verification isolates delivery and keeps credentials out of starter files', async () => {
+  const recipe = name => readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code', name), 'utf8');
+  const starter = await recipe('init-site.md');
+  const contact = await recipe('contact-form.md');
+  const adapter = await recipe('contact-email.md');
+  assert.match(contact, /\]\(contact-email\.md\)/u);
+  assert.match(starter, /^RESEND_API_KEY=$/mu);
+  assert.match(starter, /^REVALIDATE_SECRET=$/mu);
+  assert.doesNotMatch(starter + contact + adapter, /(?:fill|copy|write).*\.env\.local|\.env\.local.*real values/iu);
+  const checks = contact.split('### Step 7')[1].split('\n## ')[0];
+  assert.match(checks, /capture transport/iu);
+  assert.match(checks, /explicit approval/iu);
+  assert.match(checks, /429[\s\S]*Retry-After/u);
+  assert.match(checks, /400[\s\S]*honeypot[\s\S]*no email/iu);
+  assert.doesNotMatch(contact + adapter, /console\.(?:warn|error)\(.*,\s*err\b/u);
+});
+
+function loadRecipeModule(source, marker, modules, env = {}) {
+  const blocks = [...source.matchAll(/```typescript\r?\n([\s\S]*?)\r?\n```/gu)];
+  const snippet = blocks.find(([, code]) => code.includes(marker))?.[1];
+  assert.ok(snippet, marker);
+  const { outputText } = ts.transpileModule(snippet, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
+  });
+  const api = {};
+  Function('exports', 'require', 'process', outputText)(api, name => {
+    assert.ok(modules.has(name), name);
+    return modules.get(name);
+  }, { env });
+  return api;
+}
+
+test('contact route counts honeypot posts but never sends them to the provider', async () => {
+  const source = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/contact-form.md'), 'utf8');
+  let attempts = 0;
+  const sent = [];
+  const contactSchema = {
+    safeParse: data => data.website === ''
+      ? { success: true, data }
+      : { success: false, error: { flatten: () => ({ fieldErrors: { website: ['invalid'] } }) } },
+  };
+  const { POST } = loadRecipeModule(source, 'export async function POST(', new Map([
+    ['next/server', { NextResponse: Response }],
+    ['@/lib/contact-client-ip.mjs', { clientIp: () => 'unknown' }],
+    ['@/lib/rate-limit', { rateLimit: () => ({ allowed: ++attempts <= 3, remainingMs: 1000 }) }],
+    ['@/lib/contact-schema', { contactSchema }],
+    ['@/lib/email', { sendContactEmail: async payload => sent.push(payload) }],
+  ]));
+  const submit = website => POST(new Request('https://example.org/api/contact', {
+    method: 'POST', body: JSON.stringify({ website }),
+  }));
+  const ignored = await submit('filled');
+  assert.equal(ignored.status, 200);
+  assert.deepEqual(await ignored.json(), { ok: true });
+  assert.equal((await submit(123)).status, 400);
+  assert.deepEqual(sent, []);
+  assert.equal((await submit('')).status, 200);
+  assert.equal((await submit('filled')).status, 429);
+  assert.deepEqual(sent, [{ website: '' }]);
+});
+
+test('a fresh contact window allows five deliveries and returns remaining seconds on the sixth', async () => {
+  const source = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/contact-form.md'), 'utf8');
+  let attempts = 0;
+  let deliveries = 0;
+  let parses = 0;
+  const { POST } = loadRecipeModule(source, 'export async function POST(', new Map([
+    ['next/server', { NextResponse: Response }],
+    ['@/lib/contact-client-ip.mjs', { clientIp: () => 'same-client' }],
+    ['@/lib/rate-limit', { rateLimit: (key, { max, windowMs }) => {
+      assert.equal(key, 'contact:same-client');
+      assert.equal(windowMs, 15 * 60_000);
+      return { allowed: ++attempts <= max, remainingMs: 61_001 };
+    } }],
+    ['@/lib/contact-schema', { contactSchema: { safeParse: data => ({ success: true, data }) } }],
+    ['@/lib/email', { sendContactEmail: async () => { deliveries++; } }],
+  ]));
+  const submit = () => POST({ headers: new Headers(), async json() { parses++; return { website: '' }; } });
+  for (let i = 0; i < 5; i++) assert.equal((await submit()).status, 200);
+  const limited = await submit();
+  assert.equal(limited.status, 429);
+  assert.equal(limited.headers.get('Retry-After'), '62');
+  assert.deepEqual(await limited.json(), { ok: false, code: 'rate_limited', minutes: 2 });
+  assert.deepEqual({ attempts, parses, deliveries }, { attempts: 6, parses: 5, deliveries: 5 });
+});
+
+test('SEO helpers keep the site prefix and append routes outside any query or fragment', async () => {
+  const source = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/seo.md'), 'utf8');
+  for (const [site, base] of [
+    ['https://example.org/?', 'https://example.org'],
+    ['https://example.org:8443/docs/?campaign=test#section', 'https://example.org:8443/docs'],
+    ['https://example.org/a%20b///', 'https://example.org/a%20b'],
+    [undefined, 'http://localhost:3000'],
+  ]) {
+    const company = { name: 'Product', tagline: 'Example' };
+    const modules = new Map([['./company', { company }], ['@/config/company', { company }]]);
+    const load = marker => loadRecipeModule(source, marker, modules, { NEXT_PUBLIC_SITE_URL: site });
+    const helpers = load('export function absoluteUrl(');
+    modules.set('@/config/seo', helpers);
+    assert.equal(helpers.absoluteUrl(), base);
+    assert.equal(helpers.localizedUrl('es', '/'), base + '/es');
+    assert.equal(helpers.localizedUrl('es', 'catalogo'), base + '/es/catalogo');
+    assert.equal(helpers.absoluteUrl('/share.png?v=3'), base + '/share.png?v=3');
+    const { buildMetadata } = load('export function buildMetadata(');
+    const meta = buildMetadata({ locale: 'en', path: 'san-pham' });
+    assert.equal(meta.metadataBase.href, base + '/');
+    assert.equal(meta.alternates.canonical, base + '/en/san-pham');
+    assert.equal(meta.alternates.languages['en-US'], meta.alternates.canonical);
+    const pages = load('export default function sitemap(').default();
+    assert.ok(pages.some(page => page.url === meta.alternates.canonical));
+  }
+});
+
+test('SEO metadata and sitemap use the same localized URLs for root and nested routes', async () => {
+  const source = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/seo.md'), 'utf8');
+  const env = { NEXT_PUBLIC_SITE_URL: 'https://example.com/' };
+  const company = { name: 'Example', tagline: 'Test site' };
+  const modules = new Map([['./company', { company }], ['@/config/company', { company }]]);
+  const load = marker => loadRecipeModule(source, marker, modules, env);
+  modules.set('@/config/seo', load('export function absoluteUrl('));
+  const { buildMetadata } = load('export function buildMetadata(');
+  const sitemap = load('export default function sitemap(').default();
+  for (const route of ['/', '/san-pham']) {
+    const { languages } = buildMetadata({ path: route }).alternates;
+    for (const [locale, language] of [['vi', 'vi-VN'], ['en', 'en-US']]) {
+      const url = 'https://example.com/' + locale + (route === '/' ? '' : route);
+      assert.equal(languages[language], url);
+      const metadata = buildMetadata({ locale, path: route });
+      assert.equal(metadata.alternates.canonical, url);
+      assert.equal(metadata.openGraph.url, url);
+      assert.equal(metadata.openGraph.images[0].url, 'https://example.com/og-default.png');
+      const entry = sitemap.find(item => item.url === url);
+      assert.equal(entry?.alternates.languages[locale], url);
+    }
+  }
+  assert.deepEqual(buildMetadata({ path: 'san-pham' }).alternates, buildMetadata({ path: '/san-pham' }).alternates);
+});
+
+test('Localized sitemap resolves per-language slugs without adding a trailing slash to locale roots', async () => {
+  const guide = name => readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code', name + '.md'), 'utf8');
+  const modules = new Map([['./company', { company: { name: 'Store' } }]]);
+  const env = { NEXT_PUBLIC_SITE_URL: 'https://example.com/' };
+  modules.set('@/config/seo', loadRecipeModule(await guide('seo'), 'export function absoluteUrl(', modules, env));
+  const routing = { locales: ['vi', 'en'], pathnames: { '/': '/', '/san-pham': { vi: '/san-pham', en: '/products' } } };
+  modules.set('@/i18n/routing', { routing });
+  const sitemap = loadRecipeModule(await guide('i18n'), 'export default function sitemap(', modules, env).default();
+  const languages = { vi: 'https://example.com/vi/san-pham', en: 'https://example.com/en/products' };
+  assert.deepEqual(sitemap.map(row => row.url), ['https://example.com/vi', 'https://example.com/en', ...Object.values(languages)]);
+  assert.deepEqual(sitemap[2].alternates.languages, languages);
+  assert.deepEqual(sitemap[3].alternates.languages, languages);
+});
+
+test('JSON-LD builders round-trip two records and never invent business hours', async () => {
+  const source = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/seo.md'), 'utf8');
+  const company = {
+    name: 'Đà Nẵng < 3 & Co.', tagline: 'Site', address: '1 Example St',
+    social: {}, phone: '123', email: 'contact@example.com', openingHours: '',
+  };
+  const modules = new Map([['./company', { company }], ['@/config/company', { company }]]);
+  const load = marker => loadRecipeModule(source, marker, modules, { NEXT_PUBLIC_SITE_URL: 'https://example.com/' });
+  modules.set('@/config/seo', load('export function absoluteUrl('));
+  const { organizationJsonLd, localBusinessJsonLd } = load('export function organizationJsonLd(');
+  for (const hours of ['', 'Mo-Fr 09:30-16:00']) {
+    company.openingHours = hours;
+    const pair = [organizationJsonLd(), localBusinessJsonLd()];
+    assert.deepEqual(JSON.parse(JSON.stringify(pair)), pair);
+    assert.equal(Object.hasOwn(pair[1], 'openingHours'), Boolean(hours));
+    if (hours) assert.equal(pair[1].openingHours, hours);
+    assert.equal(Object.hasOwn(pair[1], 'openingHoursSpecification'), false);
+  }
 });
 
 test('Next 16 route recipes await dynamic params before reading locale or slug', async () => {

@@ -94,7 +94,8 @@ seed data, admin, auth, or extra screens merely as defaults.
 
 ## Mock-first service mode
 
-- Mock-first service mode is allowed only when named in the approved assumptions.
+- Enable mock-first service mode only when `mock-service` is explicit in the
+  approved assumptions. Check seed approval separately before adding rows.
 - Use `localStorage` by default, or reuse `MockCrudStore` when the target project
   already has that helper/convention.
 - Do not create live API calls, hard-code mock API URLs, or require backend auth.
@@ -102,8 +103,9 @@ seed data, admin, auth, or extra screens merely as defaults.
   specifically about auth.
 - Create a local/demo-only user, tenant, auth, or permission stub only when that
   exact capability is approved. A stub is never production auth evidence.
-- Keep mock services behind the same public service methods the future API mode
-  will need, so the later backend swap is mechanical.
+- Keep the same public service methods, request payloads, response fields,
+  enum and status values, and error paths as the API contract. Replacing the
+  local store with a backend should require no component changes.
 - Centralize seed rows in `services/<entity>.mock-data.ts` or the established
   project convention.
 
@@ -122,19 +124,10 @@ seed data, admin, auth, or extra screens merely as defaults.
 - Generate seed data only when `seed-data` is an approved optional feature.
 - Use the approved row count; if absent, stop and add a row-count assumption for
   approval instead of silently choosing one.
-- Seed realistic domain data. Never use generic placeholders such as `Name 1`,
-  `Code 01`, repeated identical descriptions, or meaningless lorem text.
-- Include status distribution with at least one record per important status.
-- Include approved valid edge cases that help stakeholder review behavior:
-  - nullable optional fields,
-  - long descriptions,
-  - inactive, overdue, expired, rejected, cancelled, or draft records when
-    meaningful,
-  - empty child collections when the workflow can have none,
-  - boundary amounts/dates that remain realistic.
-- Do not include real secrets, tokens, credentials, private customer data, or
-  real personal information.
-- Keep relations and lookup ids consistent across files.
+- Apply [shared fixture quality](mock-api-input.md#shared-fixture-quality)
+  within the approved count. Map each stakeholder scenario to a synthetic
+  record. If the count cannot cover the approved states, request a revised
+  count before generating rows.
 - If approved seed data needs related lookups, seed those lookup rows too or
   reuse existing lookup data.
 

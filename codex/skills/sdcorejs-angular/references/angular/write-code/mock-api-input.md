@@ -88,17 +88,14 @@ Mock API contract mapping:
 
 ## Service Mode Decision
 
-- In an explicitly approved `technical-prototype`, generate a mock-first
-  `MockCrudStore`/`localStorage` service only when `mock-service` is approved.
-  Seed rows only when `seed-data` plus a row-count assumption are approved.
+- For an approved `technical-prototype`, follow the separate decisions for
+  [local service approval](po-ba-prototype.md#mock-first-service-mode)
+  and [seed approval and row count](po-ba-prototype.md#mock-data-rules).
 - Use live `BaseService`/API integration only when a runnable backend endpoint,
   base URL/configuration, auth expectation, and project service convention are
   explicitly available or the user explicitly asks for live integration.
 - A mock API document alone is not a live backend. Do not hard-code absolute mock
   URLs into application source just because they appear in a sample.
-- Even in mock-first mode, keep method names, request payloads, response fields,
-  enum/status values, and error paths close enough to the contract that swapping
-  to live API later is mechanical.
 
 ## Model And Mapper Rules
 
@@ -117,17 +114,23 @@ Mock API contract mapping:
 
 ## Mock Data Rules
 
-- Seed from provided examples first, after removing secrets, tokens, credentials,
-  and real personal data.
-- Generate enough additional realistic rows to reach the standard 20-40 row
-  target for list UX, filtering, sorting, paging, empty states, and edge cases.
+- For a mock API contract, start with sanitized examples. Add realistic data
+  to reach the standard 20-40 row target for filtering, sorting and paging.
+  Exercise empty lists separately. Technical prototypes use their approved
+  count instead.
+
+### Shared fixture quality
+
+- Exclude secrets, tokens, credentials, customer records and personal data.
+  Use domain values rather than numbered placeholders or repeated filler.
 - Preserve enum/status distributions from the contract and include at least one
   row for each documented important state.
 - Preserve relationship ids and lookup labels consistently across related mock
   data files. Do not create orphaned foreign keys.
-- Include representative edge cases documented by the API, such as nullable
-  optional fields, long text, inactive/closed states, empty child collections, or
-  validation failures. Keep invalid records out of normal list seed data unless
+- Include representative edge cases allowed by the contract, such as nullable
+  fields, long text, inactive or overdue records, empty child collections and
+  boundary amounts or dates. Test validation failures separately. Keep invalid
+  records out of normal list seed data unless
   the UI explicitly displays invalid imports/errors.
 
 ## UI Generation Rules

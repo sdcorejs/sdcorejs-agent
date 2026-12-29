@@ -204,12 +204,16 @@ export class AccountApiService {
   private readonly http = inject(HttpClient);
   private readonly base = '/api/admin/user';
 
+  private recordUrl(id: string): string {
+    return this.base + '/' + encodeURIComponent(id);
+  }
+
   paging(req: PagingRequest): Observable<PagingResponse<UserDTO>> {
     return this.http.get<PagingResponse<UserDTO>>(this.base, { params: req as any });
   }
 
   detail(id: string): Observable<UserDTO> {
-    return this.http.get<UserDTO>(`${this.base}/${id}`);
+    return this.http.get<UserDTO>(this.recordUrl(id));
   }
 
   create(payload: UserSaveReq): Observable<UserDTO> {
@@ -217,24 +221,24 @@ export class AccountApiService {
   }
 
   update(id: string, payload: Partial<UserSaveReq>): Observable<UserDTO> {
-    return this.http.put<UserDTO>(`${this.base}/${id}`, payload);
+    return this.http.put<UserDTO>(this.recordUrl(id), payload);
   }
 
   delete(id: string): Observable<void> {
-    return this.http.delete<void>(`${this.base}/${id}`);
+    return this.http.delete<void>(this.recordUrl(id));
   }
 
   // Custom routes
   resetPassword(id: string, password: string): Observable<void> {
-    return this.http.post<void>(`${this.base}/${id}/reset-password`, { password });
+    return this.http.post<void>(this.recordUrl(id) + '/reset-password', { password });
   }
 
   setEnabled(id: string, enabled: boolean): Observable<UserDTO> {
-    return this.http.put<UserDTO>(`${this.base}/${id}/enabled`, { enabled });
+    return this.http.put<UserDTO>(this.recordUrl(id) + '/enabled', { enabled });
   }
 
   assignRoles(id: string, roleCodes: string[]): Observable<UserDTO> {
-    return this.http.post<UserDTO>(`${this.base}/${id}/roles`, { roleCodes });
+    return this.http.post<UserDTO>(this.recordUrl(id) + '/roles', { roleCodes });
   }
 }
 ```
@@ -296,13 +300,23 @@ readonly actions = computed(() => [...new Set(this.allPermissions().map(p => p.a
 
 // Set<string> of currently selected permission codes (two-way bound to form control)
 readonly selectedCodes = signal<Set<string>>(new Set());
+readonly permissionsByModel = computed(() => {
+  const index = new Map<string, Map<string, PermissionDTO>>();
+  for (const permission of this.allPermissions()) {
+    const row = index.get(permission.model) ?? new Map<string, PermissionDTO>();
+    row.set(permission.action, permission);
+    index.set(permission.model, row);
+  }
+  return index;
+});
+
 readonly permissionGrid = computed(() => {
   const selected = this.selectedCodes();
-  const byKey = new Map(this.allPermissions().map(p => [`${p.model}:${p.action}`, p]));
+  const index = this.permissionsByModel();
   return this.models().map(model => ({
     model,
     cells: this.actions().map(action => {
-      const permission = byKey.get(`${model}:${action}`);
+      const permission = index.get(model)?.get(action);
       return {
         action,
         permission,

@@ -15,7 +15,7 @@ localized messages only when `i18n` is also approved.
 
 Prerequisites:
 - Contact email destination from `sdcorejs-brainstorming` (`CONTACT_TO_EMAIL`)
-- Resend account + API key (default email service) OR SendGrid alternative
+- Owner-managed server configuration for approved live delivery via Resend or SendGrid. Local tests use a capture transport without provider credentials.
 - If `i18n` is approved, its message contract exists; otherwise use the
   approved single-locale content contract
 
@@ -55,82 +55,9 @@ For approved i18n only, add the `contact.form.*` keys (labels, status messages, 
 
 ### Step 3 — Email helper
 
-```typescript
-// src/lib/email.ts
-import { Resend } from 'resend';
-import { company } from '@/config/company';
-import type { ContactPayload } from './contact-schema';
-
-const resend = new Resend(process.env.RESEND_API_KEY);
-
-export async function sendContactEmail(payload: ContactPayload, locale: string) {
-  const to = process.env.CONTACT_TO_EMAIL?.split(',').map(s => s.trim()).filter(Boolean) ?? [];
-  if (to.length === 0) {
-    throw new Error('CONTACT_TO_EMAIL is not configured');
-  }
-
-  const isVi = locale === 'vi';
-  const subject = isVi
-    ? `<localized text>`
-    : `<localized text>`;
-
-  const html = renderEmailHtml(payload, locale);
-  const text = renderEmailText(payload, locale);
-
-  const { error } = await resend.emails.send({
-    from: process.env.CONTACT_FROM_EMAIL ?? 'noreply@example.com',
-    to,
-    replyTo: payload.email,
-    subject,
-    html,
-    text,
-  });
-
-  if (error) {
-    throw new Error(`Resend error: ${error.message}`);
-  }
-}
-
-function renderEmailHtml(p: ContactPayload, locale: string): string {
-  const isVi = locale === 'vi';
-  const labels = isVi
-    ? { name: '<localized text>', email: 'Email', phone: '<localized text>', company: '<localized text>', message: '<localized text>' }
-    : { name: 'Name', email: 'Email', phone: 'Phone', company: 'Company', message: 'Message' };
-  return `
-    <h2>${isVi ? '<localized text>' : 'New contact request'}</h2>
-    <table cellpadding="6" style="border-collapse:collapse;border:1px solid #e5e7eb;">
-      <tr><td><b>${labels.name}</b></td><td>${escapeHtml(p.name)}</td></tr>
-      <tr><td><b>${labels.email}</b></td><td>${escapeHtml(p.email)}</td></tr>
-      ${p.phone ? `<tr><td><b>${labels.phone}</b></td><td>${escapeHtml(p.phone)}</td></tr>` : ''}
-      ${p.company ? `<tr><td><b>${labels.company}</b></td><td>${escapeHtml(p.company)}</td></tr>` : ''}
-      <tr><td><b>${labels.message}</b></td><td style="white-space:pre-wrap;">${escapeHtml(p.message)}</td></tr>
-    </table>
-  `;
-}
-
-function renderEmailText(p: ContactPayload, locale: string): string {
-  const isVi = locale === 'vi';
-  return [
-    isVi ? `<localized text>` : `<localized text>`,
-    '',
-    `<localized text>`,
-    `Email: ${p.email}`,
-    p.phone && `<localized text>`,
-    p.company && `<localized text>`,
-    '',
-    `<localized text>`,
-    p.message,
-  ].filter(Boolean).join('\n');
-}
-
-function escapeHtml(s: string): string {
-  return s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-```
+Implement the [server-side email adapter](contact-email.md). Keep message
+formatting and provider errors inside the adapter. The optional webhook
+requires separate approval.
 
 ### Step 4 — Rate limiter
 
@@ -171,6 +98,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, code: 'invalid_body' }, { status: 400 });
   }
 
+  // The shared schema requires an empty honeypot. Count this request above,
+  // then acknowledge a filled string without sending it to the provider.
+  if (typeof body?.website === 'string' && body.website.length > 0) {
+    return NextResponse.json({ ok: true });
+  }
+
   const parsed = contactSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
@@ -179,19 +112,14 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // Honeypot tripped — silently succeed (don't tell the spammer)
-  if (parsed.data.website && parsed.data.website.length > 0) {
-    return NextResponse.json({ ok: true });
-  }
-
   const requestedLocale = req.headers.get('x-locale');
   const locale = requestedLocale === 'en' ? 'en' : 'vi';
 
   try {
     await sendContactEmail(parsed.data, locale);
     return NextResponse.json({ ok: true });
-  } catch (err) {
-    console.error('[contact] sendContactEmail failed:', err);
+  } catch {
+    console.error('[contact] send_failed');
     return NextResponse.json({ ok: false, code: 'send_failed' }, { status: 500 });
   }
 }
@@ -205,45 +133,40 @@ Use `renderContactFormFiles({ i18n })` from `_refs/nextjs/generator/contact-form
 
 For a single language, localize `src/content/contact.json` including its locale, labels, validation errors and status messages. This variant uses the project's content directly. For i18n, supply `contact.form` messages for every approved locale. Its adapter reads the current locale and formats status messages through next-intl.
 
-
 ### Step 7 — Verify end-to-end
 
-```bash
-# 1. Fill .env.local with real RESEND_API_KEY + CONTACT_TO_EMAIL
-npm run dev
+Start the test server with the [local capture transport](contact-email.md).
+Keep the real form, route, validation, adapter, templates and limiter in the test.
+Never log message contents, provider responses or secrets.
 
-# 2. Open /vi/lien-he (or /lien-he depending on routing) — fill the form, submit
-#    Expected: success message; email arrives at CONTACT_TO_EMAIL within ~30s
+Explain outcomes in execution order. Apply the limiter before decoding JSON.
+After decoding, acknowledge a filled string honeypot before strict validation.
+Only validated requests reach delivery. The shared schema stays strict, so the
+client rejects a filled honeypot before POST.
 
-# 3. Submit 6 times in quick succession
-#    Expected: 5 succeed, 6th returns 429 + rate-limited message
+Run each case with a fresh rate-limit store and an empty outbox.
 
-# 4. Submit with invalid email (e.g. "abc")
-#    Expected: client-side validation blocks submit; server returns 400 if bypassed
+1. Submit the contact page in each approved locale. Check the success message,
+   one captured email per submission, its reply address, escaped HTML and plain text.
+2. Send six valid submissions from the same identity within 15 minutes.
+   Report the status, retry header and delivery count together even if the
+   question asks for counts only. Each of the first five returns 200 and
+   delivers one message. The sixth returns `429 · Retry-After: <seconds> · 0 deliveries`.
+   Round the remaining milliseconds up to whole seconds for the header.
+   The body reports minutes, so its value is not the header value.
+3. Enter an invalid email. Verify client feedback, then submit the same invalid
+   body directly to the route and expect HTTP 400 with no email.
+4. POST a non-empty honeypot string directly to the route. Always give the
+   result and its cause together. Expect HTTP 200 with no email because
+   the route checks the decoded trap before strict validation. The browser
+   form rejects it before POST, so there is no route response in that path.
+5. Simulate a provider failure. Expect HTTP 500, `send_failed` and localized
+   feedback without provider details.
 
-# 5. Submit with hidden honeypot field filled (via DevTools)
-#    Expected: 200 OK BUT no email sent (silent block)
-```
-
-For email delivery testing without spamming real inboxes: use [Resend's onboarding sandbox](https://resend.com/docs/dashboard/emails/send-test-emails) which delivers to a controlled inbox.
-
-## Optional — Slack / Discord webhook in parallel with email
-
-For high-velocity sales teams that want instant notifications:
-
-```typescript
-// In sendContactEmail, after Resend success:
-const slackWebhook = process.env.SLACK_WEBHOOK_URL;
-if (slackWebhook) {
-  await fetch(slackWebhook, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      text: `<localized text>`,
-    }),
-  }).catch(err => console.warn('[contact] Slack notify failed:', err));
-}
-```
+Live delivery requires explicit approval for the destination and the send.
+Use one synthetic message and a [controlled test inbox](https://resend.com/docs/dashboard/emails/send-test-emails).
+The owner supplies credentials through the server runtime. Record delivery
+separately. A captured message alone cannot establish live delivery.
 
 ## Rules
 
@@ -286,7 +209,7 @@ if (slackWebhook) {
 - [ ] `CONTACT_TO_EMAIL` set to real address
 - [ ] `CONTACT_FROM_EMAIL` is a verified domain in Resend (not `gmail.com`)
 - [ ] DNS records (SPF + DKIM + DMARC) configured in Resend
-- [ ] Test from production URL (not localhost) — Resend free tier allows limited domains
+- [ ] Verify the approved site URL with the controlled inbox only when live testing is authorized
 - [ ] Monitor logs for "send_failed" responses
 - [ ] If using Slack webhook, restrict to private channel (contact details are PII)
 

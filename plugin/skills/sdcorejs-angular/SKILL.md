@@ -59,10 +59,9 @@ policy and records its real provenance. Missing required authority keeps the
 affected writes read-only; continue independent discovery needed to resolve it.
 A fixture, lab or disposable repository does not bypass the risk/authority gate.
 
-For unresolved visual decisions, apply `../../_refs/adlc/visual-offer-policy.md`;
-the owning workflow receives the visual decision in
-`requirement_context.visual_companion` via the context handoff action
-`context.pass` (portable field `state_delta.visual_companion`).
+For unresolved visual decisions, apply `../../_refs/adlc/visual-offer-policy.md`.
+Use the context.pass action to forward `requirement_context.visual_companion`
+to the owning workflow. The portable field is `state_delta.visual_companion`.
 
 ## Shared Protocols
 
@@ -223,3 +222,24 @@ API contracts or tests that only mirror declarations. Preserve tenant/auth,
 complete-data, list/detail state and meaningful assertion coverage. Use the
 agreed TDD/post-hoc strategy, then mandatory finish assessment; carry existing
 session choices without reconfirmation.
+
+## Read-only answers
+
+For a child collection, identify the save owner first. If the child has its
+own API, consult the [child CRUD guide](references/angular/write-code/form-sections.md#parent-detail-scoped-child-crud).
+Start the answer with both conditions for each independent child action, even when the question concerns only the UI flow. Require the child's own verified grant for that operation and a loaded record ID from parent DETAIL. A route value alone proves neither.
+
+Without a supplied permission registry, lead with **Codes unknown, actions unavailable until mapped**.
+Use operation names only. List create, view, update and delete in plain
+language with the required child grant for each. Give no example identifiers,
+even as placeholders. Remove any code absent from the registry before replying.
+Never extrapolate admin grants or equate a custom action with update or delete.
+Explain mode restrictions, editor placement and the refresh that keeps the route and tab.
+
+For short design answers, give the relevant state change and its verification together.
+
+- Save ownership determines the form. Submit embedded rows through the parent's `FormArray`. Keep persisted IDs, strip local keys and disable edits on DETAIL. For independent records, save through the child API and refresh the tab after success.
+- For a dependent selector, preserve valid values during edit hydration. Clear immediately on user changes. Test both out-of-order replies and clearing while a request is pending, including repeated parent IDs.
+- If saving succeeds but submission fails, report the partial result and retain the ID. Retry only submission after rechecking eligibility and permission. Disable repeats while pending and refresh affected data once per confirmed change.
+- Verify direct entry before relying on menu visibility. With permissions enabled and no grants, render the public shell and logo, hide protected links and deny access before data loads. Repeat with a matching grant.
+- Test direct navigation to each lazy editor. A root consumer needs distinct registrations at the root. Keep mutable drafts local to each editor.

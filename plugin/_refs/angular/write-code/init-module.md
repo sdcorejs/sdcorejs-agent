@@ -6,13 +6,12 @@
 
 ## Contents
 
-- [Reference Name](#1-reference-name)
-- [Description](#2-description)
-- [Rules](#3-rules)
-- [Templates](#4-templates)
-- [Example Input](#5-example-input)
-- [Integration Points](#integration-points)
-- [Post-init Summary](#post-init--refresh-the-project-summary)
+- [Feature module](#1-reference-name) and [configuration choices](#2-description)
+- [Providers and injection scope](#3-rules)
+- [Module configuration templates](#4-templates)
+- [New portal example](#5-example-input)
+- [Application integration](#integration-points)
+- [Refresh the project summary](#post-init--refresh-the-project-summary)
 
 ## 1. Reference Name
 **Feature Module Configuration Setup**
@@ -54,27 +53,16 @@ If unsure, skip optional files and generate the minimal module first.
 
 ## 3. Rules
 
-### MUST DO ✅
+### Module boundary
 - Apply this reference before entity CRUD when the module does not exist
-- Generate `[module].module.ts` as the primary public API (exposes `useClass()` + `useValue()` statics)
-- Put all module configuration/interceptor providers (`SD_API_CONFIGURATION`,
-  `SD_UPLOAD_FILE_CONFIGURATION`, custom interceptors, etc.) on
-  `@NgModule({ providers: [...] })`, not on the lib-root route
-- Create `routes.ts` at lib root with guards + `loadChildren`; entity feature
-  routes may register approved feature-scoped services/facades
-- Wire the lib at app root via `importProvidersFrom([Module]Module.useValue({...}))` in `main.ts` (or `imports: [[Module]Module.useValue(...)]` for legacy NgModule consumers)
+- Expose `useClass()` and `useValue()` through `[module].module.ts`. Put configuration and interceptor providers on `@NgModule({ providers: [...] })`. Wire the root through `importProvidersFrom([Module]Module.useValue({...}))` in `main.ts` or legacy `imports: [[Module]Module.useValue(...)]`. Never register module tokens on a route.
+- At the library root, `routes.ts` owns guards and lazy loading. A root service cannot read a feature-route provider. Reserve entity-route providers for approved feature-scoped services or facades.
 - Do not modify global CSS/SCSS while creating module structure/configuration
-- If `SD_PERMISSION_CONFIGURATION` is opted in: keep it at the app root injector, directly or through one root-imported module, so root-scoped `SdPermissionService` receives full configuration set immediately
-- If `SD_UPLOAD_FILE_CONFIGURATION` is opted in: keep it at the app root injector, directly or through one root-imported module, so root-scoped upload consumers can resolve all keyed configurations
-- Define unique `key` for each permission configuration when multiple permission domains exist
-- Define unique `key` for each upload-file configuration when multiple module domains exist
-- Ensure module routes set `data.permissionKey` to match the configuration `key`
-- Define module configuration interface with `InjectionToken`
-- If entity services use `providedIn: 'root'`, also provide `[MODULE]_CONFIGURATION` at app root bootstrap (`main.ts`)
-- When host-specific HTTP behavior is needed, implement it against the installed API configuration contract
+- Create `permission.configuration.ts` and `upload-file.configuration.ts` only for confirmed needs. Register `SD_PERMISSION_CONFIGURATION` and `SD_UPLOAD_FILE_CONFIGURATION` at the app root directly or through one root-imported module. Child `multi: true` providers do not merge upward into `SdPermissionService` or root upload consumers.
+- Give each configuration a unique `key` within its domain. Match `data.permissionKey` on module routes to the permission configuration.
+- Define the interface and `InjectionToken` in `[module].configuration.ts`. Root-provided entity services require `[MODULE]_CONFIGURATION` through the root module wiring. Inject host URLs. For module HTTP behavior, use the installed `SD_API_CONFIGURATION` contract with `multi: true` and error handling. Avoid global interceptors.
 - Use `canActivate` to load permissions and `canActivateChild` to enforce each protected route’s permission code. Keep checks enabled and return an empty grant list until the current user’s grants are available. Protected pages and actions require matching grants, including when the module runs standalone.
 - Add `api.configuration.ts` when the module actually contributes interceptor logic
-- Create `[module].configuration.ts` for interface definition
 - Lazy load all child entities with `loadChildren()`
 - Follow the existing public route export and use a valid TypeScript identifier for multiword module names
 - Support `skeleton module` generation when business details are missing: generate minimum routes/config/guard/index/spec scaffolding first
@@ -93,7 +81,7 @@ If unsure, skip optional files and generate the minimal module first.
   selector, or generate no wrapper
 - Keep module internals private. Add only symbols with verified external
   consumers to `index.ts`/`public-api.ts`; do not use broad export-all entries
-  for components, providers, or implementation collaborators
+  for components, providers, or implementation collaborators. Avoid cross-feature deep imports and circular barrel dependencies.
 - Generate module unit tests (`routes.spec.ts`, `guard.spec.ts`, and configuration smoke spec) in the same pass
 - If project is hybrid NgModule + standalone, generate compatibility wiring without forcing full migration
 - Run a post-generation double-check: token wiring, provider scope, route key consistency, and unresolved imports
@@ -105,31 +93,9 @@ If unsure, skip optional files and generate the minimal module first.
   - load this reference file only after request intake confirms module init is needed
   - reuse existing templates and avoid regenerating unchanged boilerplate explanations
 
-### MUST NOT ❌
-- Put module configuration/interceptor tokens in a route provider array. Use
-  `[Module]Module` for those root-visible contracts; this does not prohibit an
-  approved entity service/facade on its entity feature route.
-- Provide `[MODULE]_CONFIGURATION` directly in `main.ts` providers — go through `[Module]Module.useValue({...})` so the consumer pattern stays consistent
-- Force migration to pure standalone when developer did not request migration and existing codebase is hybrid
-- Hardcode API URLs (inject via configuration)
-- Skip error handling in interceptors
-- Use global interceptors (module-scoped only via `multi: true` on `SD_API_CONFIGURATION`)
-- Assume entity feature-route providers are visible to root-scoped services —
-  they are not
-- Generate `permission.configuration.ts` or `upload-file.configuration.ts` without confirmation that the module needs them
-- Generate `components/base-select/` speculatively, duplicate an existing
-  compatible select, create it without a same-change consumer, or create a
-  generic wrapper merely for possible future reuse
-- Export feature-private components/services through the module public barrel
-  or introduce cross-feature deep imports/circular barrel dependencies
-- Do not provide `SD_PERMISSION_CONFIGURATION` at module route level when using root-scoped `SdPermissionService`
-- Do not provide `SD_UPLOAD_FILE_CONFIGURATION` at module route level when using root-scoped upload configuration resolution
-- Do not mark module-local permission providers as `multi: true` and expect root `SdPermissionService` to auto-merge them
-- Do not mark module-local upload providers as `multi: true` and expect root consumers to auto-merge them
-- Do not reuse the same permission `key` across different configurations
-- Do not reuse the same upload `key` across different configurations
-- Do not mix route `data.permissionKey='A'` with configuration `key='B'`
-- Do not mark module init complete before test command has been executed (unless environment blocker is reported)
+### Verification before handoff
+
+Resolve the configured API through a root-provided consumer and navigate to a lazy child with a different injector. Test two keyed domains to catch configuration collisions. Record a blocked test run explicitly and leave verification pending.
 
 ## 4. Templates
 

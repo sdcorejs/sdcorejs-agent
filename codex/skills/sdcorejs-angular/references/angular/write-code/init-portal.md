@@ -14,7 +14,7 @@
 - [Generation Steps](#generation-steps)
 - [Rules](#3-rules)
 - [Template](#4-template)
-- [Validation](#validation-checklist-apply-at-end-of-generation)
+- [Verification](#verification-steps)
 - [Post-init Summary](#post-init--write-the-project-summary)
 - [Examples](#5-example-input)
 
@@ -132,35 +132,7 @@ Substitute `<CORE_UI_PACKAGE_NAME>` / `<CORE_VERSION>` before writing.
 - Exclude `.gitkeep` placeholders in generated output, especially under `src/libs/**`
 - If these folders appear in output, remove them before returning generation result
 
-**Result:** Fresh portal project with:
-
-```
-portal-new/
-├── package.json                   # <CORE_UI_PACKAGE_NAME>: <CORE_VERSION> (npm) + @sdcorejs/utils
-├── tsconfig.json                  # sample aliases only with sample scope
-├── angular.json                   # build/serve configs
-├── src/
-│   ├── main.ts                    # Bootstrap with config providers
-│   ├── app/
-│   │   ├── app.component.ts       # RouterOutlet
-│   │   ├── app.routes.ts          # lazy-loaded layout and approved features
-│   │   └── configurations/        # Auth, Layout, Permission
-│   └── libs/
-│       └── sample/                # optional sample-entities subtree
-│           ├── sample.configuration.ts
-│           ├── sample.module.ts
-│           ├── routes.ts
-│           ├── configurations/    # API interceptor, upload config
-│           ├── services/base/     # BaseService with CRUD
-│           ├── components/        # optional; only approved module-level reusables
-│           │   ├── base-select/   # conditional shared dropdown contract
-│           │   └── customer-select/ # conditional; only when consumed by Order
-│           └── features/          # greenfield fallback; preserve established project roots
-│               ├── order/         # AdaptiveSplitDetail — approved customer-selection boundary
-│               └── customer/      # UnifiedCompact full-page detail
-├── .prettierrc.json
-└── .vscode/
-```
+Compare the output with the [expected starter structure](#expected-starter-structure). Use the approved layout for each feature, such as AdaptiveSplitDetail for Order or UnifiedCompact for Customer.
 
 ### Step 2: Dependency Management
 
@@ -196,7 +168,7 @@ Report pass/fail summary and failing spec names. If E2E missing, report blocker.
 
 ## 3. Rules
 
-### MUST DO ✅
+### Starter contract
 - Read `_refs/angular/core-version.md` and substitute placeholders BEFORE writing any file
 - Render all mapped portal-shell templates from
   [`_refs/angular/templates/init-portal-templates.md`](../templates/init-portal-templates.md),
@@ -220,10 +192,9 @@ Report pass/fail summary and failing spec names. If E2E missing, report blocker.
   - Acceptable variants: `<MODULE>_C_<ENTITY>_<ACTION>` (e.g. `SAMPLE_C_ORDER_LIST`), `<MODULE>_<ENTITY>:<ACTION>`, etc.
   - REQUIREMENT: Module → Entity → Action order, large-to-small, AND a single convention across the whole portal. Never mix two conventions in one project.
   - When applying to an existing project, detect the established convention and follow it
-- Set `disabled = false` with an empty grant list until the backend supplies the current user’s permissions. Boot into the layout home, which needs no business grant. Deny protected routes, actions, and data access without matching grants. Enforce data authorization on the API as well.
-- Add a final double-check report covering: routes, provider wiring, environment scripts, unresolved imports
+- Keep checks enabled (`disabled = false`) and grants empty until the backend supplies current permissions. Boot into layout home. Protected routes, actions and API data require matching grants. The [explicit demo exception](#explicit-technical-prototypeno-backend-mode) covers only approved mock data and routes.
 
-### MUST NOT ❌
+### Starter exclusions
 - Do not hard-code fixed home/about restrictions; starter may include a customizable `src/app/pages/home` and wire `LayoutConfiguration.homeUrl`
 - Do not use local tarball dependency style (`file:sd-angular-core-*.tgz`)
 - Do not leave broken path aliases to removed libs in `tsconfig.json`
@@ -234,8 +205,6 @@ Report pass/fail summary and failing spec names. If E2E missing, report blocker.
   instead of rendering the Core UI starter template
 - Do not hard-code environment names different from the developer request
 - Do not place `SD_PERMISSION_CONFIGURATION` / `SD_UPLOAD_FILE_CONFIGURATION` in module or route providers with `multi: true` and expect root services to consume them
-- Do not grant access to sample business routes or actions just because the permission backend is unavailable
-- Do not mix two permission-code conventions in the same project
 - Do not generate external scaffold-generator files, package scripts, or dependencies beyond the standard template dependencies. Use the references to identify the approved files and responsibilities.
 
 ---
@@ -264,7 +233,7 @@ Ask the developer:
 
 ### Expected Starter Structure
 
-The `src/libs/sample/` subtree in these example trees applies only to approved sample scope.
+Include `src/libs/sample/` only for approved sample scope. Show the requested environments and approved entities. The example below illustrates four environments and two entities.
 ```text
 [project-name]/
 ├── angular.json
@@ -353,65 +322,21 @@ All file-content templates referenced by the Generation Steps above live in [`_r
 Resolve `<CORE_UI_PACKAGE_NAME>` and `<CORE_VERSION>` from `_refs/angular/core-version.md` **before** materializing any of these files (see §"<localized text>" at the top of this reference).
 
 ### Verification Steps
-```text
-After generation:
-1. Confirm package name, Angular project name, and output path match developer request
-2. Confirm every unconditional file and every approved conditional file in §"Expected Starter Structure" was rendered from `_refs/angular/templates/init-portal-templates.md`, omitted selector files were not generated, and no workspace-external dependency is referenced
-3. Confirm `public/logo.png` exists in the target project (copied from `_refs/angular/assets/logo.png`) and `LayoutConfiguration.sidebar.logoUrl === '/logo.png'`
-4. Confirm `tsconfig.json` has no unnecessary `compilerOptions.baseUrl` (or document why it is needed)
-5. Run npm install
-6. Run npm start
-7. Open / without grants. Confirm the layout home and sidebar logo render. For approved samples, verify their menus are hidden and direct routes deny access before loading data.
-8. For the approved Order example, grant its matching permission, open its detail and verify the approved customer-selection decision: reused selector, feature-local selector, or cohesive inline selection.
-9. If build config exists, run npm run build-dev
-10. Run starter unit tests (at minimum route/bootstrap smoke specs)
-```
 
----
+Run [generation steps 2–5](#step-2-dependency-management) and record command results, including route and bootstrap smoke specs. Use these observations for the handoff.
 
-## Validation Checklist (apply at end of generation)
-
-- [ ] `_refs/angular/core-version.md` read; placeholders substituted (no literal version/package string left in generated files)
-- [ ] `_refs/angular/templates/init-portal-templates.md` read and all mapped
-      portal-shell sections rendered; module/entity references used for approved
-      sample files; unapproved conditional selectors omitted
-- [ ] Template-first portal baseline confirmed for explicit technical-prototype mode; no custom portal shell was generated before the Core UI starter template
-- [ ] `public/logo.png` copied from `_refs/angular/assets/logo.png`; `LayoutConfiguration.sidebar.logoUrl === '/logo.png'`
-- [ ] `package.json` pins `<CORE_UI_PACKAGE_NAME>@<CORE_VERSION>` (npm, not tgz)
-- [ ] `package.json` includes `@sdcorejs/utils` as a direct dependency
-For an approved sample scaffold, verify the following:
-
-- [ ] `tsconfig.json` has `"baseUrl": "./"` + `"@sample": ["./src/libs/sample"]` + `"@sample/*": ["./src/libs/sample/*"]`
-- [ ] `app.routes.ts` lazy-loads the Core UI layout and only approved feature mounts
-- [ ] `SampleModule.useValue({ host: environment.sampleBackendUrl })` wired at root in `main.ts` (no route-level providers)
-- [ ] Sample lib contains exactly the approved entities under the feature root (`src/libs/sample/features/` for greenfield; the discovered coherent root for established projects):
-  - [ ] For the Order example, `order/` contains list + detail; customer selection follows the recorded reuse/feature-local/inline decision
-  - [ ] For the Customer example, `customer/` contains list + detail
-- [ ] Module-level selector decision recorded:
-  - [ ] Reuse an existing/Core UI selector, or
-  - [ ] Generate `src/libs/sample/components/base-select/` only when the stable
-        abstraction gate passes and an actual sample consumer exists
-  - [ ] Generate `src/libs/sample/components/customer-select/` only when the
-        sample Order form consumes it
-
-For every starter, verify the following:
-
-- [ ] Permission code convention is consistent across the generated portal (single style)
-- [ ] Permission behavior matches the approved profile; any bypass is explicit,
-      demo-only, and not production evidence
-- [ ] `npm install` succeeds
-- [ ] `npm run build-dev` exits 0
-- [ ] `npm start` serves at `http://localhost:4200/`
-- [ ] If Order is in scope, its list renders; create flow opens with the approved customer-selection UI populated
-- [ ] Prettier formats code on save
-- [ ] `.vscode` extensions recommended
+1. Compare package and Angular project names, output path, environment scripts and generated files with the request and approved starter structure. Check placeholder resolution, pinned dependencies, aliases, unresolved imports and workspace-external references. Document any required `baseUrl`. Verify the editor recommends extensions and formats with Prettier on save.
+2. Open `/` without grants. Confirm the layout home and sidebar logo render. For approved samples, check that menus are hidden and direct routes deny access before loading data. Record any approved mock-only exception separately from production evidence.
+3. For the sample library, inspect the `@sample` and `@sample/*` aliases, lazy mounts in `app.routes.ts` and root wiring in `main.ts` via `SampleModule.useValue({ host: environment.sampleBackendUrl })`. Verify only approved entities under the detected feature root.
+4. With matching grants, open each approved list and detail. For Order, verify the create flow populates the chosen customer control. Inspect module-level `base-select/` or `customer-select/` only if the recorded selection decision calls for it and the Order form actually consumes it.
+5. Compare the permission keys on routes and buttons against the portal convention and verify that removing one grant disables just its protected operations.
 
 ---
 
 ## Post-init — write the project summary
 
 An approved project initialization owns the first project index. After the
-validation checklist passes, the sequential workflow or integration owner may
+[verification steps](#verification-steps) pass, the sequential workflow or integration owner may
 run `sdcorejs-explore (summary-refresh)` to create summary v2 with
 repository-relative evidence and workspace/dependency/source-root fingerprints.
 Do not include branch, current HEAD as the freshness key, task/session state, or
@@ -424,58 +349,11 @@ let later work use targeted reads; project work must not be blocked.
 ## 5. Example Input
 
 ```text
-Create a portal with dev, qc, uat and prod environments and <CORE_UI_PACKAGE_NAME>.
+Create portal-ops with dev, qc, uat and prod environments and <CORE_UI_PACKAGE_NAME>.
 Include a sample module with Order and Customer list/detail screens.
 Use an approved customer selector for Order. Omit seed records.
 ```
 
 ## 6. Example Output
 
-### Agent Decision
-```text
-Render the mapped portal-shell files from _refs/angular/templates/init-portal-templates.md.
-Generate sample module/entity files from their focused references and omit any
-selector not approved by the architecture plan.
-Copy _refs/angular/assets/logo.png to public/logo.png and wire sidebar.logoUrl.
-Create project portal-starter-moi.
-Keep app shell, core configuration, environments, and generated sample files.
-Generate src/libs/sample scaffold with:
-  - conditional components/base-select only when the approved stable search contract requires it
-  - conditional components/customer-select only when the Order sample consumes it
-  - features/order (uses the approved reused, feature-local, or inline customer-selection boundary)
-  - features/customer
-Pin <CORE_UI_PACKAGE_NAME> to npm version <CORE_VERSION> via _refs/angular/core-version.md (no local tgz).
-Ship PermissionConfiguration with checks enabled and empty grants. The layout home boots locally. Sample data requires the matching grants.
-Then run npm install and npm start to verify the starter boots.
-```
-
-### Files Generated/Updated
-```text
-[project-name]/package.json
-[project-name]/angular.json
-[project-name]/tsconfig.json
-[project-name]/src/main.ts
-[project-name]/src/app/app.routes.ts
-[project-name]/src/app/components/main/main.component.ts
-[project-name]/src/app/components/main/main.component.html
-[project-name]/src/app/configurations/auth.configuration.ts
-[project-name]/src/app/configurations/layout.configuration.ts
-[project-name]/src/app/configurations/permission.configuration.ts
-[project-name]/public/logo.png
-[project-name]/src/libs/sample/sample.configuration.ts
-[project-name]/src/libs/sample/sample.module.ts
-[project-name]/src/libs/sample/routes.ts
-[project-name]/src/libs/sample/components/base-select/base-select.component.ts      # conditional
-[project-name]/src/libs/sample/components/base-select/base-select.component.html    # conditional
-[project-name]/src/libs/sample/components/customer-select/customer-select.component.ts # conditional
-[project-name]/src/libs/sample/features/order/routes.ts
-[project-name]/src/libs/sample/features/order/services/order.service.ts
-[project-name]/src/libs/sample/features/order/services/order.model.ts
-[project-name]/src/libs/sample/features/customer/routes.ts
-[project-name]/src/libs/sample/features/customer/services/customer.service.ts
-[project-name]/src/libs/sample/features/customer/services/customer.model.ts
-[project-name]/src/environments/environment.dev.ts
-[project-name]/src/environments/environment.qc.ts
-[project-name]/src/environments/environment.uat.ts
-[project-name]/src/environments/environment.prod.ts
-```
+For this example, apply the [starter structure](#expected-starter-structure) with all four requested environments, the sample module and both list/detail pairs. Record the chosen customer selector and omit any wrapper without a consumer. Use no seed data. Include actual generated paths and the [verification results](#verification-steps) in the report. List checks that could not run and the reason for each.

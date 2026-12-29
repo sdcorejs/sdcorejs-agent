@@ -98,20 +98,24 @@ export class TenantApiService {
   private readonly http = inject(HttpClient);
   private readonly base = '/api/admin/tenant';
 
+  private recordUrl(id: string): string {
+    return this.base + '/' + encodeURIComponent(id);
+  }
+
   paging(req: PagingRequest): Observable<PagingResponse<TenantDTO>> {
     return this.http.get<PagingResponse<TenantDTO>>(this.base, { params: req as any });
   }
   detail(id: string): Observable<TenantDTO> {
-    return this.http.get<TenantDTO>(`${this.base}/${id}`);
+    return this.http.get<TenantDTO>(this.recordUrl(id));
   }
   create(payload: TenantSaveReq): Observable<TenantDTO> {
     return this.http.post<TenantDTO>(this.base, payload);
   }
   update(id: string, payload: Partial<TenantSaveReq>): Observable<TenantDTO> {
-    return this.http.put<TenantDTO>(`${this.base}/${id}`, payload);
+    return this.http.put<TenantDTO>(this.recordUrl(id), payload);
   }
   delete(id: string): Observable<void> {
-    return this.http.delete<void>(`${this.base}/${id}`);
+    return this.http.delete<void>(this.recordUrl(id));
   }
 }
 ```
@@ -191,20 +195,24 @@ export class DepartmentApiService {
   private readonly http = inject(HttpClient);
   private readonly base = '/api/admin/department';
 
+  private recordUrl(id: string): string {
+    return this.base + '/' + encodeURIComponent(id);
+  }
+
   paging(req: PagingRequest): Observable<PagingResponse<DepartmentDTO>> {
     return this.http.get<PagingResponse<DepartmentDTO>>(this.base, { params: req as any });
   }
   detail(id: string): Observable<DepartmentDTO> {
-    return this.http.get<DepartmentDTO>(`${this.base}/${id}`);
+    return this.http.get<DepartmentDTO>(this.recordUrl(id));
   }
   create(payload: DepartmentSaveReq): Observable<DepartmentDTO> {
     return this.http.post<DepartmentDTO>(this.base, payload);
   }
   update(id: string, payload: Partial<DepartmentSaveReq>): Observable<DepartmentDTO> {
-    return this.http.put<DepartmentDTO>(`${this.base}/${id}`, payload);
+    return this.http.put<DepartmentDTO>(this.recordUrl(id), payload);
   }
   delete(id: string): Observable<void> {
-    return this.http.delete<void>(`${this.base}/${id}`);
+    return this.http.delete<void>(this.recordUrl(id));
   }
 }
 ```
