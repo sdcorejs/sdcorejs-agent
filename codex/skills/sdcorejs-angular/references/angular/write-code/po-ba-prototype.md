@@ -94,7 +94,8 @@ seed data, admin, auth, or extra screens merely as defaults.
 
 ## Mock-first service mode
 
-- Mock-first service mode is allowed only when named in the approved assumptions.
+- Enable mock-first service mode only when `mock-service` is explicit in the
+  approved assumptions. Check seed approval separately before adding rows.
 - Use `localStorage` by default, or reuse `MockCrudStore` when the target project
   already has that helper/convention.
 - Do not create live API calls, hard-code mock API URLs, or require backend auth.
@@ -102,8 +103,9 @@ seed data, admin, auth, or extra screens merely as defaults.
   specifically about auth.
 - Create a local/demo-only user, tenant, auth, or permission stub only when that
   exact capability is approved. A stub is never production auth evidence.
-- Keep mock services behind the same public service methods the future API mode
-  will need, so the later backend swap is mechanical.
+- Keep the same public service methods, request payloads, response fields,
+  enum and status values, and error paths as the API contract. Replacing the
+  local store with a backend should require no component changes.
 - Centralize seed rows in `services/<entity>.mock-data.ts` or the established
   project convention.
 

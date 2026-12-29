@@ -18,11 +18,11 @@ blocker. Ignore unused alternatives. Say when no defect is supported.
 
 Check valid inputs first, even for excerpts.
 
-- **Dependent selectors.** State both expectations even for excerpts.
-  A user change clears the value and options immediately and invalidates
-  pending requests. Edit hydration must preserve valid values. Reopen a
-  record and assert the saved option remains selected after loading. Mark
-  missing paths unverified. Test reordered replies and clearing mid-load.
+- **Dependent selectors.** Include this contrast in the first sentence,
+  even for excerpts. “Edit hydration preserves a valid saved selection,
+  while a user change clears it, empties the options and invalidates pending
+  requests immediately.” Reopen and check the saved value remains selected.
+  Mark missing paths unverified. Test reordered replies and clearing mid-load.
   Only the latest request may update data or errors.
 - **Complete results.** Trace continuation beyond one page and a server
   clamp. Explain records lost when one configured page cannot guarantee

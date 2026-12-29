@@ -88,17 +88,14 @@ Mock API contract mapping:
 
 ## Service Mode Decision
 
-- In an explicitly approved `technical-prototype`, generate a mock-first
-  `MockCrudStore`/`localStorage` service only when `mock-service` is approved.
-  Seed rows only when `seed-data` plus a row-count assumption are approved.
+- For an approved `technical-prototype`, follow the separate decisions for
+  [local service approval](po-ba-prototype.md#mock-first-service-mode)
+  and [seed approval and row count](po-ba-prototype.md#mock-data-rules).
 - Use live `BaseService`/API integration only when a runnable backend endpoint,
   base URL/configuration, auth expectation, and project service convention are
   explicitly available or the user explicitly asks for live integration.
 - A mock API document alone is not a live backend. Do not hard-code absolute mock
   URLs into application source just because they appear in a sample.
-- Even in mock-first mode, keep method names, request payloads, response fields,
-  enum/status values, and error paths close enough to the contract that swapping
-  to live API later is mechanical.
 
 ## Model And Mapper Rules
 

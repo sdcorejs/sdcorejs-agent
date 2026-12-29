@@ -12,6 +12,13 @@ test('Angular references separate prototype approval from shared fixture checks'
   const ref = (file) => readFile(path.join(repoRoot, '_refs/angular', file), 'utf8');
   const prototype = await ref('write-code/po-ba-prototype.md');
   const mock = await ref('write-code/mock-api-input.md');
+  const mode = mock.split('## Service Mode Decision')[1].split('\n## ')[0];
+  assert.match(mode, /po-ba-prototype\.md#mock-first-service-mode/);
+  assert.match(mode, /live.*runnable backend.*base URL.*auth/is);
+  assert.doesNotMatch(mode, /MockCrudStore|localStorage/);
+  const local = prototype.split('## Mock-first service mode')[1].split('\n## ')[0];
+  assert.match(local, /mock-service.*approved assumptions.*localStorage.*MockCrudStore/is);
+  assert.match(local, /public service methods.*payloads.*status.*error/is);
   const seeds = prototype.split('## Mock data rules')[1].split('\n## ')[0];
   assert.match(seeds, /approved row count.*if absent, stop/is);
   assert.match(seeds, /\(mock-api-input\.md#shared-fixture-quality\)/);
@@ -38,6 +45,7 @@ test('a dependent selector review separates record hydration from user changes',
   assert.match(check, /hydration.*preserve.*valid/is);
   assert.match(check, /unverified/i);
   assert.match(check, /reopen.*saved.*remains selected/is);
+  assert.match(check, /first sentence.*hydration.*preserve.*user change.*clear/is);
   const angular = await readFile(path.join(repoRoot, 'skills/tracks/angular/sdcorejs-angular.md'), 'utf8');
   const answer = angular.split('## Read-only answers')[1];
   assert.match(answer, /retry.*eligibility.*refresh/i);
