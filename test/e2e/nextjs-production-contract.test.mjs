@@ -34,8 +34,8 @@ async function readOnlyAdvice(topic) {
 
 test('Next.js contact advice checks the real message and a sanitized delivery failure', async () => {
   const advice = await readOnlyAdvice('Contact test plan');
-  assert.match(advice, /real.*adapter.*synthetic.*only the provider SDK.*capture.*disable webhooks/is);
-  assert.match(advice, /reply address.*plain text.*escaped HTML/is);
+  assert.match(advice, /first (?:sentence|bullet).*reply address.*plain text.*escaped HTML/is);
+  assert.match(advice, /real.*adapter.*synthetic.*only the provider SDK.*capture and disable webhooks/is);
   assert.match(advice, /fail.*generic.*500.*without provider details/is);
   assert.match(advice, /approval.*destination.*send/is);
 });
@@ -49,10 +49,25 @@ test('Next.js handover advice covers both an empty example and an offline test',
 
 test('Next.js layout advice includes mobile navigation, image semantics and reflow', async () => {
   const advice = await readOnlyAdvice('Mobile layout');
-  assert.match(advice, /fix the overflowing child.*avoid clipping the body/is);
+  assert.match(advice, /fix the overflowing child[^.]*\. Avoid clipping the body\./i);
   assert.match(advice, /mobile (menu|navigation)/i);
   assert.match(advice, /next\/image.*sizes.*alt.*decorative.*hero/is);
   assert.match(advice, /phone width.*zoom.*reflow.*tap targets/is);
+});
+
+test('Next.js combines preview diagnostics with the documented length bounds and JSON-LD check', async () => {
+  const diagnostics = await readOnlyAdvice('Metadata diagnostics');
+  const content = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/content-quality.md'), 'utf8');
+  for (const [field, operator, bound] of [
+    ['fullTitle', '<', 30], ['fullTitle', '>', 60],
+    ['description', '<', 120], ['description', '>', 160],
+  ]) {
+    const condition = `${field}.length ${operator} ${bound}`;
+    assert.ok(content.includes(condition) && diagnostics.includes(condition), condition);
+  }
+  assert.match(diagnostics, /field.*length.*never.*content/i);
+  const links = await readOnlyAdvice('Localized links');
+  assert.match(links, /JSON-LD.*round.trip/i);
 });
 
 test('Next.js exposes read-only contact and locale questions without authorizing new features', async () => {
