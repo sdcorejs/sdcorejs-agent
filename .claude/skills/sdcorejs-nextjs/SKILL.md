@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-nextjs
-description: Use for approved Next.js site bootstrap, theme, responsive pages and sections, SEO, caching/ISR, analytics or CMS. Answer App Router questions on contact form validation, localized URLs and social previews. Basic sites omit i18n and contact unless approved. Route audits to sdcorejs-review.
+description: Use for Next.js questions on contact, localized URLs, social cards or JSON-LD. Build approved responsive sites with theme, SEO, ISR, CMS & analytics. Basic sites omit i18n and contact unless approved.
 allowed-tools: AskUserQuestion, Bash, Edit, Glob, Grep, Read, TodoWrite, WebFetch, Write
 metadata:
   author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
@@ -12,6 +12,9 @@ metadata:
 
 
 # Build Website — Write Code Orchestrator
+
+Handle App Router implementation and caching questions here. Route audits to
+`sdcorejs-review`. A question about an optional feature does not authorize it.
 
 ## Worked example
 
@@ -54,11 +57,15 @@ The plan and generation-pack gates below apply to non-trivial track generation;
 permission, tenant and public-contract changes cannot use this exception.
 
 ## When invoked
+Answer read-only questions about site behavior, metadata and local verification
+without a generation plan. Use the checks in [Read-only answers](#read-only-answers).
+For generation, start only in one of these cases.
+
 - After `sdcorejs-execute-plan` dispatches an approved Next.js plan
 - After `sdcorejs-explore (recovery mode)` and the user explicitly resumes the
   same approved plan
 
-Do NOT invoke if:
+Do not start generation when any of these conditions apply.
 - No plan exists or plan is unapproved -> go back to `sdcorejs-brainstorming` / `sdcorejs-spec` / `sdcorejs-plan`
 - Scope changed since plan was approved -> re-plan with `sdcorejs-plan`
 - The user wants to AUDIT an existing site (not generate) → `sdcorejs-review`
@@ -312,6 +319,7 @@ Lead with the applicable check below, even for a short technical question.
 Describe the expected result and distinguish it from anything actually run.
 
 - **Contact test plan.** State the isolation and live boundary together. Keep the real adapter with synthetic data and replace only the provider SDK with local capture. Disable webhooks. Real delivery needs explicit approval for the destination and the send. Include the message and failure assertions.
-- **Contact outcomes.** Limit before decoding JSON. Acknowledge a filled string honeypot before strict validation with 200 and no delivery. Ordinary invalid data yields 400 and no delivery. The strict client rejects the trap before POST. Count all attempts against the limit. Test throttling in a fresh window and report the first blocked request, HTTP 429, `Retry-After` in seconds and zero additional deliveries.
+- **Contact outcomes.** Use the stated limit and interval. In a fresh window, always report the first blocked request as `429 · Retry-After: <seconds> · 0 deliveries`, even in a short status table. Count every attempt before decoding JSON. Acknowledge a filled string honeypot before strict validation with 200 and no delivery. Ordinary invalid data yields 400 and no delivery. The strict client rejects the trap before POST.
 - **JSON-LD implementation.** Include the round-trip test in the answer. Parse the rendered script text and deep-compare every record with the original. Show the escaped single text child and use consistent locale URLs for all page links.
-- **Social preview.** Verify the absolute image URL and compare actual and declared 1200×630 dimensions locally. Keep private previews local. External checks require a public URL and approval of the action and destination.
+- **Social preview.** Verify the absolute image URL and compare actual and declared 1200×630 dimensions locally. Keep private previews local. External checks require a public URL and approval of the action and destination. Include the JSON-LD round trip above when the card has structured data.
+- **Localized links.** Normalize separators in the path only. For every locale and route, compare canonical and alternate URLs in metadata with their sitemap equivalents, including the home page.

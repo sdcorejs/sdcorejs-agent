@@ -8,6 +8,19 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
+test('a dependent selector review separates record hydration from user changes', async () => {
+  const review = await readFile(path.join(repoRoot, 'skills/shared/workflow/review.md'), 'utf8');
+  const check = review.split('**Dependent selectors.**')[1]?.split('\n- **')[0];
+  assert.ok(check);
+  assert.match(check, /user change.*clear.*pending/is);
+  assert.match(check, /hydration.*preserve.*valid/is);
+  assert.match(check, /unverified/i);
+  const angular = await readFile(path.join(repoRoot, 'skills/tracks/angular/sdcorejs-angular.md'), 'utf8');
+  const answer = angular.split('## Read-only answers')[1];
+  assert.match(answer, /retry.*eligibility.*refresh/i);
+  assert.match(answer, /direct.*before.*load.*grant/i);
+});
+
 test('Angular distinguishes record identity from the grant for each child operation', async () => {
   const entry = await readFile(path.join(repoRoot, 'skills/tracks/angular/sdcorejs-angular.md'), 'utf8');
   const answer = entry.split('## Read-only answers')[1];

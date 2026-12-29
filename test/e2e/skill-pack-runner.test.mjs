@@ -1709,6 +1709,62 @@ test('concise descriptions retain routing for short requests', async () => {
   }
 });
 
+test('framework questions distinguish expected behavior from test work and open choices', async () => {
+  const pack = await loadSkillPack(new URL('../..', import.meta.url));
+  for (const [prompt, owner] of [
+    ['Describe the expected HTTP response for regression tests of this Next.js contact route.', 'nextjs'],
+    ['Explain consistency between canonical links and sitemap entries in Next.js.', 'nextjs'],
+    ['Explain the private Next.js social card and JSON-LD checks.', 'nextjs'],
+    ['Plan local checks for an Open Graph card in our Next.js site.', 'nextjs'],
+    ['Plan local checks for a Next.js Open Graph card.', 'nextjs'],
+    ['Give the canonical Next.js URLs and a test of parity between the sitemap and localized links.', 'nextjs'],
+    ['What should our Next.js metadata include?', 'nextjs'],
+    ['What should our Next.js sitemap contain?', 'nextjs'],
+    ['For our Next.js site, what URLs should the sitemap include?', 'nextjs'],
+    ['For Next.js, which links should appear in the sitemap?', 'nextjs'],
+    ['Can you explain the Next.js social preview checks?', 'nextjs'],
+    ['How does the Next.js contact form rate limit work?', 'nextjs'],
+    ['Continue the approved Next.js plan for the contact form rate limit.', 'execute-plan'],
+    ['Resolve the critical findings in the Next.js social preview checks.', 'repair-loop'],
+    ['What should our Next.js contact route return for the sixth request?', 'nextjs'],
+    ['Explain the Next.js contact form rate limit.', 'nextjs'],
+    ['Explain the Next.js social preview checks.', 'nextjs'],
+    ['Which localized URLs should appear in the Next.js sitemap?', 'nextjs'],
+    ['What should we use for SEO, Next.js or Astro?', 'brainstorming'],
+    ['Apply the critical findings and plan local checks for the Next.js sitemap.', 'repair-loop'],
+    ['Explore the Next.js repo and plan local checks for the sitemap.', 'explore'],
+    ['Design the UI and plan local checks for Next.js social cards.', 'design'],
+    ['Plan local checks for a Next.js social card as part of an approved implementation plan.', 'plan'],
+    ['Plan local checks for our broken Next.js social cards.', 'debug'],
+    ['Resume an approved Next.js plan and plan local checks for the sitemap.', 'execute-plan'],
+    ['Create a Next.js test plan with expected HTTP status for regression tests.', 'test'],
+    ['Generate a Playwright suite for the Next.js contact route, with expected results for tests of throttling.', 'test'],
+    ['Write regression tests for the Next.js contact route.', 'test'],
+    ['Run tests for the Next.js sitemap.', 'test'],
+    ['Give a test plan for a Next.js site.', 'test'],
+    ['Describe the Playwright tests for the Next.js site.', 'test'],
+    ['Review the Next.js site changes for correctness.', 'review'],
+    ['Explain how to run tests for Next.js routing.', 'test'],
+    ['Help me decide between Next.js and a static website.', 'brainstorming'],
+    ['Compare Next.js and Angular for the new site.', 'brainstorming'],
+    ['Explain why the Next.js contact page throws an error.', 'debug'],
+    ['Explain why our Next.js site is broken.', 'debug'],
+    ['What should we use for this site, Next.js or Astro?', 'brainstorming'],
+    ['Recommend a framework for our site. We are not sure if Next.js is right.', 'brainstorming'],
+    ['Explain the test failures for our Next.js site.', 'test'],
+    ['Sketch a wireframe for the Next.js contact page.', 'design'],
+    ['Give me a UI mockup of the Next.js contact page.', 'design'],
+    ['Give me a plan for the approved Next.js site spec.', 'plan'],
+    ['Explain our Next.js site codebase.', 'explore'],
+    ['Explain this stack trace from the Next.js contact page.', 'debug'],
+    ['Explain what to fix from the critical findings on our Next.js site.', 'repair-loop'],
+    ['Give a test for the Next.js contact route.', 'test'],
+    ['Explain what failed in the Next.js sitemap test.', 'debug'],
+    ['Give me a summary of the Next.js site repo.', 'explore'],
+    ['Explain how to test the Next.js contact page.', 'test'],
+  ]) assert.equal(dispatchPrompt(pack, prompt)?.name, 'sdcorejs-' + owner, prompt);
+});
+
 test('phase 1: explore encodes read-only-safe context production invariants', async () => {
   const pack = await loadSkillPack(new URL('../..', import.meta.url));
   const sourceByName = new Map(await Promise.all(pack.sourceSkills.map(async (skill) => [skill.name, await publishedContract(skill.text)])));

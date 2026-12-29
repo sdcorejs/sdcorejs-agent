@@ -24,6 +24,11 @@ blocker. Ignore unused alternatives. Say when no defect is supported.
 
 Check valid inputs first, even for excerpts.
 
+- **Dependent selectors.** Start race reviews with both paths. A user change
+  clears the value and options immediately. Clearing invalidates pending
+  requests. Edit hydration must preserve a valid saved selection. Mark absent
+  paths unverified. Test out-of-order replies, clearing mid-load and reopening
+  a record. Only the latest request may update data or errors.
 - **Complete results.** Trace continuation beyond one page and a server
   clamp. Explain records lost when one configured page cannot guarantee
   completeness. A budget that throws without returning partial data is
@@ -76,7 +81,7 @@ track enum in this skill.
 
 ## Design artifact review
 
-When the user supplies a frame or prototype and asks for design findings, start with the artifact and `../_refs/shared/review-design.md`; score ops, dashboard and web surfaces with `../_refs/shared/review-design-rubric.md`. This bounded route can answer from the brief and supplied frame alone. Load a UI/UX topic when the finding needs an applicable external rule. Open the governed workflow for a change gate, formal score or durable report, and the running-app review when implementation fidelity is in scope.
+Review a supplied frame or prototype against its brief with `../_refs/shared/review-design.md`. Score ops, dashboard and web surfaces with `../_refs/shared/review-design-rubric.md`. Load UI/UX topics only for applicable external rules. Use the governed workflow for a change gate, formal score or durable report. Review the running app for implementation fidelity.
 
 ## Bounded code review
 
@@ -143,18 +148,13 @@ Read the selected files, inspect the nearest callers, and cite a path, line, obs
 
 ### When verification fails
 
-- A shared guide will not open. Check its relative path and pack version.
-  Request the complete installation if absent. Report only supported
-  findings and leave dependent governed checks unverified.
-- A test command exits before running the selected test. Record the
-  command, sanitized error and untested behavior. Check the package's
-  test script and working directory, then retry the correct targeted
-  command if read-only execution is permitted. If setup requires writes,
-  request a run from the owner and leave verification open.
-- The cited lines changed during review. Reopen the diff at the intended
-  revision and confirm the evidence before reusing a finding. If revisions
-  cannot be reconciled, identify the conflicting revisions and request the
-  intended one. Do not combine their evidence.
+- For a missing guide, check its path and pack version. Request a complete
+  install if absent. Leave dependent checks unverified.
+- If a test never ran, record the command, sanitized error and gap. Check
+  the package script and directory. Retry read-only if permitted. For setup
+  requiring writes, ask the owner to run it and leave verification open.
+- For changed lines, recheck the diff at the intended revision. If revisions
+  conflict, name them and ask which to use. Never combine their evidence.
 
 ## Direct report permission
 

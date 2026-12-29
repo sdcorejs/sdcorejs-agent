@@ -148,8 +148,12 @@ Run each case with a fresh rate-limit store and an empty outbox.
 
 1. Submit the contact page in each approved locale. Check the success message,
    one captured email per submission, its reply address, escaped HTML and plain text.
-2. Send six valid submissions from the same identity within 15 minutes. Expect
-   five messages, then HTTP 429 with `Retry-After` and no sixth message.
+2. Send six valid submissions from the same identity within 15 minutes.
+   Report the status, retry header and delivery count together even if the
+   question asks for counts only. Each of the first five returns 200 and
+   delivers one message. The sixth returns `429 · Retry-After: <seconds> · 0 deliveries`.
+   Round the remaining milliseconds up to whole seconds for the header.
+   The body reports minutes, so its value is not the header value.
 3. Enter an invalid email. Verify client feedback, then submit the same invalid
    body directly to the route and expect HTTP 400 with no email.
 4. POST a non-empty honeypot string directly to the route. Expect HTTP 200

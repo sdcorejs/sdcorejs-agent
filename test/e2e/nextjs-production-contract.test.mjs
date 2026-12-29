@@ -46,6 +46,16 @@ test('Next.js checks the actual SSR data and preview asset before any sharing', 
   assert.doesNotMatch(layout, /### MUST DO[\s\S]*### MUST NOT/);
 });
 
+test('Next.js pairs the 429 response with its header and covers social card metadata', async () => {
+  const entry = await readFile(path.join(repoRoot, 'skills/tracks/nextjs/sdcorejs-nextjs.md'), 'utf8');
+  const description = entry.split('\n').find(line => line.startsWith('description:'));
+  assert.match(description, /social cards?.*JSON-LD/i);
+  const answers = entry.split('## Read-only answers')[1];
+  assert.match(answers, /429[^\n]*Retry-After: <seconds>.*0 deliver/i);
+  assert.match(answers, /social preview.*JSON-LD/i);
+  assert.match(answers, /locale.*alternate.*sitemap/i);
+});
+
 async function importRepoModule(relativePath) {
   return import(pathToFileURL(path.join(repoRoot, relativePath)).href);
 }
@@ -289,6 +299,31 @@ test('contact route counts honeypot posts but never sends them to the provider',
   assert.equal((await submit('')).status, 200);
   assert.equal((await submit('filled')).status, 429);
   assert.deepEqual(sent, [{ website: '' }]);
+});
+
+test('a fresh contact window allows five deliveries and returns remaining seconds on the sixth', async () => {
+  const source = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/contact-form.md'), 'utf8');
+  let attempts = 0;
+  let deliveries = 0;
+  let parses = 0;
+  const { POST } = loadRecipeModule(source, 'export async function POST(', new Map([
+    ['next/server', { NextResponse: Response }],
+    ['@/lib/contact-client-ip.mjs', { clientIp: () => 'same-client' }],
+    ['@/lib/rate-limit', { rateLimit: (key, { max, windowMs }) => {
+      assert.equal(key, 'contact:same-client');
+      assert.equal(windowMs, 15 * 60_000);
+      return { allowed: ++attempts <= max, remainingMs: 61_001 };
+    } }],
+    ['@/lib/contact-schema', { contactSchema: { safeParse: data => ({ success: true, data }) } }],
+    ['@/lib/email', { sendContactEmail: async () => { deliveries++; } }],
+  ]));
+  const submit = () => POST({ headers: new Headers(), async json() { parses++; return { website: '' }; } });
+  for (let i = 0; i < 5; i++) assert.equal((await submit()).status, 200);
+  const limited = await submit();
+  assert.equal(limited.status, 429);
+  assert.equal(limited.headers.get('Retry-After'), '62');
+  assert.deepEqual(await limited.json(), { ok: false, code: 'rate_limited', minutes: 2 });
+  assert.deepEqual({ attempts, parses, deliveries }, { attempts: 6, parses: 5, deliveries: 5 });
 });
 
 test('SEO metadata and sitemap use the same localized URLs for root and nested routes', async () => {

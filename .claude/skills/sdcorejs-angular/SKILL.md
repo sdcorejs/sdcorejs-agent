@@ -234,3 +234,11 @@ Say the codes are unknown and keep unmapped actions unavailable. Never
 invent example codes, extrapolate admin grants, or equate a custom action
 with update or delete. Then explain mode restrictions, editor placement,
 and which collection refreshes while the route and tab stay in place.
+
+For short design answers, give the relevant state change and its verification together.
+
+- Save ownership determines the form. Submit embedded rows through the parent's `FormArray`. Keep persisted IDs, strip local keys and disable edits on DETAIL. For independent records, save through the child API and refresh the tab after success.
+- For a dependent selector, preserve valid values during edit hydration. Clear immediately on user changes. Test both out-of-order replies and clearing while a request is pending, including repeated parent IDs.
+- If saving succeeds but submission fails, report the partial result and retain the ID. Retry only submission after rechecking eligibility and permission. Disable repeats while pending and refresh affected data once per confirmed change.
+- Verify direct entry before relying on menu visibility. With permissions enabled and no grants, render the public shell and logo, hide protected links and deny access before data loads. Repeat with a matching grant.
+- Test direct navigation to each lazy editor. A root consumer needs distinct registrations at the root. Keep mutable drafts local to each editor.
