@@ -3,7 +3,10 @@
 <!-- executable-reference-default: copy-ready -->
 
 ## Purpose
-SEO on Next.js App Router is mostly automatic IF you wire 4 pieces correctly: per-page metadata, JSON-LD structured data, sitemap, robots. This skill installs all 4 in one pass + favicon variants. Skipping any of them costs Google rankings, social previews, or crawler budget.
+Use this guide for per-page metadata, structured data, the sitemap, robots and favicons.
+For JSON-LD questions include the rendered assertion in the answer before the JSX.
+Start from a page parsed from the initial server response. A check on the
+serialized variable alone misses a lost record or extra escaping during rendering.
 
 ## When invoked
 - The resolved execution contract includes the applicable basic or advanced SEO feature
@@ -230,7 +233,6 @@ import { organizationJsonLd, localBusinessJsonLd } from '@/lib/structured-data';
 
 export default async function HomePage() {
   const jsonLd = JSON.stringify([organizationJsonLd(), localBusinessJsonLd()]).replace(/</g, '\\u003c');
-  // SSR test on the rendered script: deepStrictEqual(JSON.parse(script.textContent), originals)
   return (
     <>
       <script type="application/ld+json">{jsonLd}</script>
@@ -419,7 +421,8 @@ Run `assertPageJsonLd(page, originals)` locally first. Only submit an approved p
 
 ## Scope boundary — what this skill does NOT cover
 
-This skill installs **technical SEO**: metadata factory, JSON-LD builders, sitemap, robots, favicons. It does NOT cover **on-page SEO** (heading hierarchy, keyword placement, internal linking, content length, title/description length warnings, Article schema authoring, bilingual translation quality). Those belong to `content-quality.md`. Dispatch both for a complete SEO setup — technical SEO alone gets you indexed; on-page SEO is what makes you rank.
+Use `content-quality.md` for headings, internal links, content length, title and
+description warnings, Article schema authoring and translation quality.
 
 ## Cross-references
 - OG image generation: `og-preview.md` (dynamic per-page OG)
@@ -427,3 +430,13 @@ This skill installs **technical SEO**: metadata factory, JSON-LD builders, sitem
 - Caching: sitemap & robots are auto-cached by Next.js; revalidate on content change
 - On-page SEO + Article schema: `content-quality.md` (heading hierarchy, content length, Article JSON-LD with author + dates)
 - Verification: `sdcorejs-ship (verify-before-done mode)` includes a "sitemap.xml renders + has all routes" criterion
+
+## Short answer for a server component
+
+Include both lines even when the question also asks about locale links.
+
+1. **SSR test** — From the initial HTML, select the JSON-LD script and assert
+   `deepStrictEqual(JSON.parse(script.textContent), originals)`. For example,
+   `A < B` must come back as `A < B` in the parsed record.
+2. **Render** — Use one script text child containing the validated records
+   serialized with `JSON.stringify` and every `<` escaped as `\u003c`.

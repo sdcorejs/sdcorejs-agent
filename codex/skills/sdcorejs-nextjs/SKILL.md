@@ -18,7 +18,9 @@ Handle App Router implementation and caching questions here. Route audits to
 For read-only advice, answer with the relevant [checks](#read-only-answers).
 Start with the applicable checks and expected results, including any
 approval needed. Keep them together before links, code or file lists.
-Label unrun checks as proposed once.
+Label unrun checks as proposed once. For JSON-LD, put the rendered
+round-trip test in the answer **before** showing the component, even
+when the question combines URLs and code.
 
 ## Worked example
 
@@ -49,10 +51,10 @@ transition. Reuse scoped session authority; preserve unresolved risk decisions.
 - **Contact handover.** Start with two lines, one for setup and one for offline QA. Setup uses only the target app's [.env.example](references/nextjs/build-website/write-code/init-site.md) with blank secrets such as `RESEND_API_KEY=`. The owner supplies private values at server runtime, never in `NEXT_PUBLIC_` or client code. For offline QA, submit a synthetic contact such as `tester@example.test` to local capture with no provider calls or webhooks. Then list the files.
 - **Contact outcomes.** First give the request order. Rate limit → decode JSON → honeypot → strict validation → delivery. Include the stopping point alongside each status and count. For a filled string trap, explain both paths together. **Direct POST** returns `200 · 0 deliveries · before strict validation` because the server exits early. **Browser** strict client validation blocks it before POST, so there is no HTTP response. Other invalid input returns 400 with no delivery. Use the given interval and a fresh window. The first valid requests up to the limit get 200 and one delivery each. The next gets `429 · Retry-After: <seconds> · 0 deliveries`.
 - **Mobile layout.** Identify and fix the overflowing child at the failing width. Avoid clipping the body. Provide a keyboard-accessible mobile menu. Give `next/image` accurate `sizes` and meaningful `alt` text (`alt=""` for decorative images). Reserve priority for the hero. Verify at phone widths with zoom and reflow, usable tap targets and no sideways scrolling. Check the actual image requests.
-- **JSON-LD implementation.** Give **Render** and **Verify** together even for a short code answer. Render the validated array with `JSON.stringify`, escape each `<` as `\u003c` and use one script text child. [Verify](references/nextjs/build-website/write-code/seo.md#verify-rendered-json-ld) by reading the initial HTML. Parse the rendered script and compare both original records with `assert.deepStrictEqual(JSON.parse(script.textContent), records)`. A literal `<` and Unicode must survive.
+- **JSON-LD implementation.** Start with the [SSR check](references/nextjs/build-website/write-code/seo.md#verify-rendered-json-ld). Parse the rendered script's `textContent` with `JSON.parse` and deep-compare the result with the original records, including literal `<` and Unicode. Then show how to serialize the validated array with `JSON.stringify`, escape each `<` as `\u003c` and render one script text child.
 - **Metadata diagnostics.** Apply the [development checks](references/nextjs/build-website/write-code/content-quality.md) to each field, including in preview questions. Warn if `fullTitle.length < 30` or `fullTitle.length > 60`. For a supplied description, warn if `description.length < 120` or `description.length > 160`. Report the field, direction and measured length only, never the content or private URL.
 - **Social preview.** Start with the image check. Resolve the absolute image URL locally. Verify both the decoded image and declared dimensions are 1200×630. Private staging stays local even with approval. Use only an approved public URL after explicit permission for the external action and destination. For structured data include locale-aware URLs, escaping and the rendered JSON-LD check.
-- **Localized links.** Use the site origin and any base path, excluding query and fragment. Drop an empty trailing `?` before adding the locale. Normalize separators in the path only. Compare canonical and alternate URLs with the sitemap for every locale and route, including home. For mixed URL and JSON-LD questions include the rendered round-trip assertion in the answer, alongside the script.
+- **Localized links.** Use the site origin and any base path, excluding query and fragment. Drop an empty trailing `?` before adding the locale. Normalize separators in the path only. Compare canonical and alternate URLs with the sitemap for every locale and route, including home. For JSON-LD also give the SSR round-trip check above.
 
 ## Shared Protocols
 
