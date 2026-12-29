@@ -32,6 +32,10 @@ test('Next.js exposes read-only contact and locale questions without authorizing
   const outcome = entry.split('## Read-only answers')[1].split('**Contact outcomes.**')[1].split('\n')[0];
   assert.match(outcome, /fresh.*window.*429.*Retry-After/i);
   assert.match(outcome, /before strict validation/i);
+  assert.match(outcome, /200 · 0 deliveries · before strict validation.*client.*before POST/i);
+  const form = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/contact-form.md'), 'utf8');
+  const direct = form.split('POST a non-empty honeypot string')[1].split('\n5.')[0];
+  assert.match(direct, /200.*before strict validation.*before POST/is);
 });
 
 test('Next.js checks the actual SSR data and preview asset before any sharing', async () => {

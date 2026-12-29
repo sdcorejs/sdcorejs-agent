@@ -156,8 +156,10 @@ Run each case with a fresh rate-limit store and an empty outbox.
    The body reports minutes, so its value is not the header value.
 3. Enter an invalid email. Verify client feedback, then submit the same invalid
    body directly to the route and expect HTTP 400 with no email.
-4. POST a non-empty honeypot string directly to the route. Expect HTTP 200
-   with no email. The form itself rejects that value before submission.
+4. POST a non-empty honeypot string directly to the route. Always give the
+   result and its cause together. Expect HTTP 200 with no email because
+   the route checks the decoded trap before strict validation. The browser
+   form rejects it before POST, so there is no route response in that path.
 5. Simulate a provider failure. Expect HTTP 500, `send_failed` and localized
    feedback without provider details.
 
