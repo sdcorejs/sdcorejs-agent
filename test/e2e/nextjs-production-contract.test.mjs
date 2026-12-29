@@ -327,8 +327,13 @@ function loadRecipeModule(source, marker, modules, env = {}) {
   const blocks = [...source.matchAll(/```typescript\r?\n([\s\S]*?)\r?\n```/gu)];
   const snippet = blocks.find(([, code]) => code.includes(marker))?.[1];
   assert.ok(snippet, marker);
+  return compileRecipe(snippet, modules, { env });
+}
+
+function compileRecipe(snippet, modules, { env = {}, fileName = 'recipe.ts' } = {}) {
   const { outputText } = ts.transpileModule(snippet, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
+    fileName,
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
   });
   const api = {};
   Function('exports', 'require', 'process', outputText)(api, name => {
@@ -518,6 +523,36 @@ test('JSON-LD builders round-trip two records and never invent business hours', 
     if (hours) assert.equal(pair[1].openingHours, hours);
     assert.equal(Object.hasOwn(pair[1], 'openingHoursSpecification'), false);
   }
+});
+
+test('the short JSON-LD answer pairs the React example with a check on the rendered records', async () => {
+  const skill = await readFile(path.join(repoRoot, 'skills/tracks/nextjs/sdcorejs-nextjs.md'), 'utf8');
+  const section = skill.split('## Check the answer before sending')[1];
+  assert.ok(section);
+  const render = section.match(/```tsx\r?\n([\s\S]*?)\r?\n```/u)?.[1];
+  const check = section.match(/```ts\r?\n([\s\S]*?)\r?\n```/u)?.[1];
+  assert.ok(render && check);
+  const source = [
+    'export function render(organizationJsonLd, localBusinessJsonLd) {', render, '}',
+    'export function verify(assert, page, records) {', check, '}',
+  ].join('\n');
+  const runtime = { jsx: (tag, props) => ({ tag, ...props }) };
+  const api = compileRecipe(source, new Map([['react/jsx-runtime', runtime]]), { fileName: 'example.tsx' });
+  const records = [{ name: 'Test < Place' }, { address: 'Huế & Hà Nội' }];
+  const script = api.render(() => records[0], () => records[1]);
+  assert.equal(script.tag, 'script');
+  assert.equal(script.type, 'application/ld+json');
+  assert.equal(typeof script.children, 'string');
+  assert.doesNotMatch(script.children, /</);
+  const page = {
+    querySelector(selector) {
+      assert.equal(selector, 'script[type="application/ld+json"]');
+      return { textContent: script.children };
+    },
+  };
+  api.verify(assert, page, records);
+  script.children = script.children.replace('Huế', 'Hue');
+  assert.throws(() => api.verify(assert, page, records), assert.AssertionError);
 });
 
 test('the page check extracts JSON-LD from the initial document and compares both original records', async () => {

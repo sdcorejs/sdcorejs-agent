@@ -14,9 +14,7 @@ Start with the applicable checks and expected results, including any
 approval needed. Keep them together before links, code or file lists.
 For private staging, lead with what stays local. Never suggest sending
 its URL, HTML, metadata or screenshots to a third-party debugger.
-Label unrun checks as proposed once. For JSON-LD, put the rendered
-round-trip test in the answer **before** showing the component, even
-when the question combines URLs and code.
+Label unrun checks as proposed once.
 
 ## Worked example
 
@@ -325,3 +323,24 @@ its separate action authority; backlog reconciliation requires owner authority.
 - Tail-call chain: see CLAUDE.md workflow chart
 - Parallel execution: `sdcorejs-parallel-dispatch`
 - Shared frontend architecture gate: `_refs/shared/frontend-architecture.md`
+
+## Check the answer before sending
+
+For any question about **rendering JSON-LD**, include the SSR test in your
+actual reply. The code has two parts. Give **both**, including when the
+user also asks about localized links. Use this compact form.
+
+**Server component** (validated records)
+```tsx
+const records = [organizationJsonLd(), localBusinessJsonLd()];
+const text = JSON.stringify(records).replace(/</g, '\\u003c');
+return <script type="application/ld+json">{text}</script>;
+```
+
+**SSR test** (initial HTML)
+```ts
+const script = page.querySelector('script[type="application/ld+json"]')!;
+assert.deepStrictEqual(JSON.parse(script.textContent!), records);
+```
+
+Adapt the objects to the user's page. Keep the assertion in short answers.

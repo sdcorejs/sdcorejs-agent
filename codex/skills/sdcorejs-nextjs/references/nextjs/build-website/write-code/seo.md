@@ -4,7 +4,7 @@
 
 ## Purpose
 Use this guide for per-page metadata, structured data, the sitemap, robots and favicons.
-For JSON-LD questions include the rendered assertion in the answer before the JSX.
+For JSON-LD questions include the rendered assertion in the implementation answer.
 Start from a page parsed from the initial server response. A check on the
 serialized variable alone misses a lost record or extra escaping during rendering.
 When previewing private staging, keep all artifacts local. A reachable URL
@@ -440,12 +440,16 @@ description warnings, Article schema authoring and translation quality.
 - On-page SEO + Article schema: `content-quality.md` (heading hierarchy, content length, Article JSON-LD with author + dates)
 - Verification: `sdcorejs-ship (verify-before-done mode)` includes a "sitemap.xml renders + has all routes" criterion
 
-## Short answer for a server component
+## When showing code
 
-Include both lines even when the question also asks about locale links.
+Every server-component example needs its SSR test. End the answer with the
+check, even for a question about helper URLs and rendering. A claim that
+the string is safe or parseable misses lost data.
 
-1. **SSR test** — From the initial HTML, select the JSON-LD script and assert
-   `deepStrictEqual(JSON.parse(script.textContent), originals)`. For example,
-   `A < B` must come back as `A < B` in the parsed record.
-2. **Render** — Use one script text child containing the validated records
-   serialized with `JSON.stringify` and every `<` escaped as `\u003c`.
+**SSR test** — select the rendered script from the initial HTML and compare
+against the original records, including literal less-than signs and Unicode.
+
+```ts
+const script = page.querySelector('script[type="application/ld+json"]')!;
+assert.deepStrictEqual(JSON.parse(script.textContent!), records);
+```
