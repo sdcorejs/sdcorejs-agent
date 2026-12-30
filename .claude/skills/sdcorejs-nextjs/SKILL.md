@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-nextjs
-description: Use for Next.js questions on mobile layout, horizontal overflow, navigation, image priority, contact POSTs, honeypots, validation, rate limits, localized URLs, social card previews or JSON-LD. Build approved responsive sites with theme, SEO, ISR, CMS and analytics. Basic sites omit i18n and contact unless approved.
+description: Use for Next.js questions on mobile layout, horizontal overflow, navigation, image priority and alt text, contact POSTs, honeypots, validation, rate limits, localized URLs, social card previews or JSON-LD. Build approved responsive sites with theme, SEO, ISR, CMS and analytics. Basic sites omit i18n and contact unless approved.
 allowed-tools: AskUserQuestion, Bash, Edit, Glob, Grep, Read, TodoWrite, WebFetch, Write
 metadata:
   author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
@@ -20,12 +20,18 @@ For read-only advice, answer with the relevant [checks](#read-only-answers).
 Start with the applicable checks and expected results, including any
 approval needed. Keep them together before links, code or file lists.
 
-For mobile layouts, include both checks even in a short answer.
+For mobile layout advice, lead with the image fix. Show `alt`, `sizes` and
+loading on the same `next/image` element, even in a short answer. For example,
+a full-width gallery card that spans half the viewport from 768px up:
 
-- Images — pair `sizes` and loading with a contextual example such as
-  `alt="Backpack with the side pocket open"`. Use `alt=""` for decoration.
-  Avoid repeating the caption.
-- Phone — test the menu by keyboard. Check text zoom, reflow and tap targets.
+```tsx
+<Image src={photo} width={800} height={600} alt="Backpack with the side pocket open"
+  sizes="(min-width: 768px) 50vw, 100vw" loading="lazy" />
+```
+
+Use `alt=""` for decoration. Describe what the photo adds without repeating
+the caption. Reserve priority for the hero. Include a keyboard menu test,
+text zoom, reflow and tap targets in the phone checks.
 
 For form validation, contrast the browser result with both invalid and
 honeypot POSTs before listing the successful sends.
