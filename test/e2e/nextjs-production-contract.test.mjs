@@ -702,10 +702,11 @@ test('social preview advice connects localized identity to the rendered JSON-LD'
 test('mobile advice pairs the image decision with observable zoom and touch checks', async () => {
   const entry = await readFile(path.join(repoRoot, 'skills/tracks/nextjs/sdcorejs-nextjs.md'), 'utf8');
   const opening = entry.split('## Worked example')[0];
-  assert.match(opening, /^description: .*mobile.*preview/im);
-  assert.match(opening, /mobile.*alt.*zoom.*reflow.*tap targets/is);
+  assert.match(opening, /^description: .*mobile layout.*image priority.*preview/im);
+  assert.match(opening, /mobile.*alt="[^"]+".*alt="".*caption/is);
+  assert.match(opening, /text zoom.*reflow.*tap targets/is);
   const mobile = await readOnlyAdvice('Mobile layout');
-  assert.match(mobile, /phone width.*200%.*reflow.*(?:horizontal|sideways)/is);
+  assert.match(mobile, /phone width.*200% text zoom.*reflow.*(?:horizontal|sideways)/is);
   assert.match(mobile, /tap targets.*(?:adjacent|neighbor)/is);
 });
 
