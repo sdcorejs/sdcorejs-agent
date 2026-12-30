@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-angular
-description: Use for Angular form, drawer or dialog intake and approved Core UI work in @sdcorejs/angular or @sd-angular/core apps, portal setup, CRUD, prototypes and migrations. Exclude plain Angular implementation. Admin and auth require approval.
+description: Use for Angular Core UI table state, DTO mapping and update payloads, form/drawer/dialog intake and approved CRUD, portals, prototypes or migrations (@sdcorejs/angular, @sd-angular/core). Exclude plain Angular builds. Admin and auth require approval.
 required-actions: artifact.read, artifact.write, context.pass, verification.run, progress.create, progress.update, user.choose, user.approve, web.fetch, visual.present
 ---
 
@@ -27,6 +27,13 @@ with the owner, then recheck. Preserve the manifest, lock and dependencies.
 
 Lead with the decision and the observable result. For each applicable case
 below, include the checks in the answer even when the user wants a short plan.
+
+**Table rows and updates.** Keep the raw response DTO on the API side. The
+service contract exposes domain data. Only the screen's view model adds
+`checked`, `expanded` and a derived label. Build the update from an allow-list
+of writable fields. For a name-only edit with the ID in the URL, assert the
+exact request body `{ name: 'Ada' }` and the target ID. Toggle the row flags
+and change the label, then expect the same payload. Never spread the row.
 
 **Dependent selectors.** Give the fix and two separate regression cases.
 On edit hydration, preserve valid saved values. On each user change, clear

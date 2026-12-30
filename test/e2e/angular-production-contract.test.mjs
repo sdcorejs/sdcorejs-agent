@@ -68,6 +68,20 @@ test('a dependent selector review separates record hydration from user changes',
   assert.match(answer, /direct.*before.*load.*grant/i);
 });
 
+test('Core UI table mapping is discoverable and tests the outgoing update body', async () => {
+  const entry = await readFile(path.join(repoRoot, 'skills/tracks/angular/sdcorejs-angular.md'), 'utf8');
+  const description = entry.match(/^description: (.+)$/m)[1];
+  assert.match(description, /Core UI table.*DTO.*(?:update|payload)/i);
+  assert.match(description, /plain Angular/i);
+  const section = entry.split('## Read-only answers')[1].split('## Worked example')[0];
+  const mapping = section.split('\n\n').find(block => block.startsWith('**Table'));
+  assert.ok(mapping, 'Give a read-only table mapping example');
+  assert.match(mapping, /response DTO.*service contract.*(?:screen|view model)/is);
+  assert.match(mapping, /checked.*expanded.*label/is);
+  assert.match(mapping, /allow.?list.*(?:assert|expect).*exact.*\{ name: .*\}/is);
+  assert.match(mapping, /(?:change|toggle).*same (?:body|payload)/is);
+});
+
 test('Angular selector advice pairs the fix with both late-response regressions', async () => {
   const entry = await readFile(path.join(repoRoot, 'skills/tracks/angular/sdcorejs-angular.md'), 'utf8');
   const advice = entry.split('## Read-only answers')[1].split('\n\n')

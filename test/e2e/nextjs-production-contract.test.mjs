@@ -49,6 +49,15 @@ test('Next.js distinguishes request processing order from test execution order',
   assert.match(capture, /`Please send A & B`.*`Please send A &amp; B`/);
 });
 
+test('contact outcome advice separates blocked submissions from both direct POST results', async () => {
+  const outcomes = await readOnlyAdvice('Contact outcomes');
+  const rows = outcomes.split('\n');
+  assert.ok(rows.some(line => /browser.*strict.*before POST.*no HTTP.*0 deliveries/i.test(line)));
+  assert.ok(rows.some(line => /direct POST.*filled string.*200.*0 deliveries/i.test(line)));
+  assert.ok(rows.some(line => /direct POST.*invalid.*400.*0 deliveries/i.test(line)));
+  assert.ok(rows.some(line => /fresh window.*200.*one delivery.*429.*Retry-After.*seconds.*0 deliveries/i.test(line)));
+});
+
 test('short contact answers keep the retry header with each throttled result', async () => {
   const outcomes = await readOnlyAdvice('Contact outcomes');
   assert.match(outcomes, /status.*Retry-After.*deliver(?:ies|y count).*even.*(?:counts|brief)/i);
@@ -90,7 +99,7 @@ test('Next.js exposes read-only contact and locale questions without authorizing
   const description = entry.split('\n').find(line => line.startsWith('description:'));
   assert.match(description, /questions.*contact.*localized URLs/i);
   assert.match(description, /omit i18n and contact unless approved/i);
-  const outcome = entry.split('## Read-only answers')[1].split('**Contact outcomes.**')[1].split('\n')[0];
+  const outcome = (await readOnlyAdvice('Contact outcomes')).replace(/\s+/gu, ' ');
   assert.match(outcome, /fresh.*window.*429.*Retry-After/i);
   assert.match(outcome, /before strict validation/i);
   assert.match(outcome, /200 · 0 deliveries · before strict validation.*client.*before POST/i);
@@ -383,7 +392,7 @@ test('contact route counts honeypot posts but never sends them to the provider',
   assert.deepEqual(validated, [123, '']);
   assert.deepEqual(sent, [{ website: '' }]);
   const advice = await readOnlyAdvice('Contact outcomes');
-  assert.match(advice, /before strict validation.*client.*before POST.*no (?:HTTP )?response/i);
+  assert.match(advice, /before strict validation.*client.*before POST.*no (?:HTTP )?response/is);
 });
 
 test('a fresh contact window allows five deliveries and returns remaining seconds on the sixth', async () => {
@@ -688,6 +697,13 @@ test('social preview advice connects localized identity to the rendered JSON-LD'
   assert.match(preview, /preserve.*organization.*site URL/i);
   assert.match(preview, /validated.*array.*escape.*<.*one script text child/i);
   assert.match(preview, /JSON\.parse.*textContent.*compare.*original/i);
+});
+
+test('mobile image advice distinguishes contextual alt text from decorative images', async () => {
+  const mobile = await readOnlyAdvice('Mobile layout');
+  assert.match(mobile, /alt.*(?:context|distinguishing).*caption/is);
+  assert.match(mobile, /alt="".*decorative/i);
+  assert.match(mobile, /overflowing child.*keyboard.*zoom.*reflow.*tap targets/is);
 });
 
 test('phone guidance pairs product image alt text with sizes before layout details', async () => {
