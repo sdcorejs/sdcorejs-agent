@@ -72,13 +72,13 @@ test('Core UI table mapping is discoverable and tests the outgoing update body',
   const entry = await readFile(path.join(repoRoot, 'skills/tracks/angular/sdcorejs-angular.md'), 'utf8');
   const description = entry.match(/^description: (.+)$/m)[1];
   assert.match(description, /Core UI table.*DTO.*(?:update|payload)/i);
-  assert.match(description, /plain Angular/i);
+  assert.match(description, /exclude plain Angular/i);
   const section = entry.split('## Read-only answers')[1].split('## Worked example')[0];
   const mapping = section.split('\n\n').find(block => block.startsWith('**Table'));
   assert.ok(mapping, 'Give a read-only table mapping example');
   assert.match(mapping, /response DTO.*service contract.*(?:screen|view model)/is);
   assert.match(mapping, /checked.*expanded.*label/is);
-  assert.match(mapping, /allow.?list.*(?:assert|expect).*exact.*\{ name: .*\}/is);
+  assert.match(mapping, /allow.?list.*(?:assert|expect).*exact.*\{\s*name:\s*'Ada'\s*\}/is);
   assert.match(mapping, /(?:change|toggle).*same (?:body|payload)/is);
 });
 

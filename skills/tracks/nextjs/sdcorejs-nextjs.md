@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-nextjs
-description: Use for Next.js questions on contact POST routes, honeypots, validation, rate limits, localized URLs, social cards or JSON-LD. Build approved responsive sites with theme, SEO, ISR, CMS and analytics. Basic sites omit i18n and contact unless approved.
+description: Use for Next.js questions on contact POSTs, honeypots, validation, rate limits, localized URLs, mobile images, social card previews or JSON-LD. Build approved responsive sites (theme, SEO, ISR, CMS). Basic sites omit i18n and contact unless approved.
 required-actions: artifact.read, artifact.write, context.pass, verification.run, progress.create, progress.update, user.choose, user.approve, web.fetch, visual.present
 ---
 
@@ -12,7 +12,8 @@ Handle App Router implementation, contact form validation and caching questions 
 For read-only advice, answer with the relevant [checks](#read-only-answers).
 Start with the applicable checks and expected results, including any
 approval needed. Keep them together before links, code or file lists.
-For image performance, pair the loading fix with an explicit `alt` decision.
+For mobile layouts, include both an image example (`sizes`, `alt`, loading)
+and a phone test (zoom, reflow and tap targets) in the answer.
 For form validation, contrast the browser result with both invalid and
 honeypot POSTs before listing the successful sends.
 For private staging, lead with what stays local. Never suggest sending
@@ -51,7 +52,8 @@ transition. Reuse scoped session authority; preserve unresolved risk decisions.
   - **Browser** → keep strict client validation against the shared schema before POST. A filled trap or invalid email blocks submission → no HTTP response · 0 deliveries.
   - **Direct POST, invalid email with empty trap** → `400 · 0 deliveries`.
   - **Valid requests in a fresh window** → the first requests up to the configured limit get 200 and one delivery each. The next gets `429 · Retry-After: <seconds> · 0 deliveries`. Round remaining time up to whole seconds for the header. The body reports minutes.
-- **Mobile layout.** Give a `next/image` example with slot-based `sizes`, meaningful product `alt` (`alt=""` for decorative images) and priority for the hero alone. Describe the distinguishing detail in context, such as `alt="Backpack with the side pocket open"`, without repeating the caption. Lazy-load the gallery. Verify the accessible names and actual image requests. Find and fix the overflowing child at the failing width. Avoid clipping the body. Keep a keyboard-accessible mobile menu. Check phone widths, zoom, reflow, tap targets and horizontal scrolling.
+- **Mobile layout.** Pair `next/image` slot-based `sizes` and contextual `alt` (`alt=""` for decorative images) with priority for the hero alone. Lazy-load the gallery. Describe a distinguishing detail such as `alt="Backpack with the side pocket open"` without repeating the caption. Find and fix the overflowing child at the failing width. Avoid clipping the body. Keep a keyboard-accessible mobile menu.
+  - **Phone test.** At the reported phone width, zoom to 200% and check that text and images reflow without clipping or horizontal scrolling. Press each menu item and check that tap targets work without triggering adjacent links. Verify keyboard focus, image descriptions and actual image requests.
 - **JSON-LD implementation.** Start with the [SSR check](_refs/nextjs/build-website/write-code/seo.md#verify-rendered-json-ld). Parse the rendered script's `textContent` with `JSON.parse` and deep-compare the result with the original records, including literal `<` and Unicode. Then show how to serialize the validated array with `JSON.stringify`, escape each `<` as `\u003c` and render one script text child.
 - **Metadata diagnostics.** Apply the [development checks](_refs/nextjs/build-website/write-code/content-quality.md) to each field, including in preview questions. Warn if `fullTitle.length < 30` or `fullTitle.length > 60`. For a supplied description, warn if `description.length < 120` or `description.length > 160`. Report the field, direction and measured length only, never the content or private URL.
 - **Social preview.** Check the absolute image URL, decoded pixels and declared dimensions locally (1200×630). Private staging stays local even with approval. Send only an approved public URL to a [debugger](_refs/nextjs/build-website/write-code/og-preview.md#step-5--verify-the-preview) with explicit permission for the external action and destination. Normalize each locale’s page URL for the canonical link, social tags and JSON-LD page references. Preserve the organization’s site URL. Serialize both validated records as an array, escape `<` as `\u003c` and use one script text child. Run `JSON.parse(script.textContent)` on the initial HTML and compare both objects to the originals.
