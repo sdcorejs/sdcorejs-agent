@@ -347,6 +347,10 @@ const PRIORITY_RULES = [
       (!hasAny(tokens, ['angular', 'portal']) || hasAny(tokens, ['design', 'wireframe', 'mockup', 'handoff']))
   },
   {
+    skill: 'sdcorejs-angular',
+    when: ({ prompt, tokens }) => hasAngularTableAdviceIntent(prompt, tokens)
+  },
+  {
     skill: 'sdcorejs-test',
     when: ({ prompt, tokens }) =>
       (hasTestIntent(tokens) || /\btest[- ]only\b/u.test(prompt)) &&
@@ -752,6 +756,22 @@ function hasTestIntent(tokens) {
     'tdd',
     'coverage'
   ]);
+}
+
+function hasAngularTableAdviceIntent(prompt, tokens) {
+  if (!tokens.has('angular') || !/\bcore ui\b/.test(prompt) || !hasAny(tokens, ['table', 'grid'])) return false;
+  const example = /\b(?:and|with) a (?:regression )?test\b/;
+  const [question] = prompt.split(example);
+  if (question === prompt || !/\b(?:explain|describe|specify)\b.*\b(?:dto mapping|model boundaries)\b/.test(question)) return false;
+
+  // Only the example assertion is incidental. Preserve any separate test request.
+  const remaining = prompt.replace(example, '');
+  if (hasTestIntent(tokenizeWithAliases(remaining)) || /\btest[- ]only\b/.test(prompt)) return false;
+  if (/\b(?:add|apply|implement|draft|write|run|generate|execute|create)\b/.test(positiveActionText(prompt))) return false;
+  if (hasDirectTestWorkIntent(prompt, tokens) || hasGitArtifactIntent(prompt, tokens) ||
+      hasAny(tokens, ['review', 'audit', 'explore', 'codebase', 'repo'])) return false;
+  // API names the source of the row here, not a documentation deliverable.
+  return !hasDocumentationIntent(prompt, new Set([...tokens].filter(word => word !== 'api')));
 }
 
 function hasNextJsGuidanceIntent(prompt, tokens) {

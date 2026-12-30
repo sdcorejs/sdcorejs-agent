@@ -68,6 +68,20 @@ test('a dependent selector review separates record hydration from user changes',
   assert.match(answer, /direct.*before.*load.*grant/i);
 });
 
+test('Core UI table mapping is discoverable and tests the outgoing update body', async () => {
+  const entry = await readFile(path.join(repoRoot, 'skills/tracks/angular/sdcorejs-angular.md'), 'utf8');
+  const description = entry.match(/^description: (.+)$/m)[1];
+  assert.match(description, /Core UI table.*DTO.*(?:update|payload)/i);
+  assert.match(description, /exclude plain Angular/i);
+  const section = entry.split('## Read-only answers')[1].split('## Worked example')[0];
+  const mapping = section.split('\n\n').find(block => block.startsWith('**Table'));
+  assert.ok(mapping, 'Give a read-only table mapping example');
+  assert.match(mapping, /response DTO.*service contract.*(?:screen|view model)/is);
+  assert.match(mapping, /checked.*expanded.*label/is);
+  assert.match(mapping, /allow.?list.*(?:assert|expect).*exact.*\{\s*name:\s*'Ada'\s*\}/is);
+  assert.match(mapping, /(?:change|toggle).*same (?:body|payload)/is);
+});
+
 test('Angular selector advice pairs the fix with both late-response regressions', async () => {
   const entry = await readFile(path.join(repoRoot, 'skills/tracks/angular/sdcorejs-angular.md'), 'utf8');
   const advice = entry.split('## Read-only answers')[1].split('\n\n')
@@ -608,4 +622,11 @@ test('the saved draft retry admits one eligible transition and one refresh on su
   assert.equal(staleView.pending, false);
   await retry(staleView, port);
   assert.equal(calls.length, 3);
+});
+
+test('Angular injector advice verifies cold links without warming another editor first', async () => {
+  const entry = await readFile(path.join(repoRoot, 'skills/tracks/angular/sdcorejs-angular.md'), 'utf8');
+  const advice = entry.split('## Read-only answers')[1].split('**Dependent selectors')[0];
+  assert.match(advice, /direct(?:ly)? (?:link|entry).*each editor/is);
+  assert.match(advice, /fresh.*(?:upload key|configuration).*draft/is);
 });

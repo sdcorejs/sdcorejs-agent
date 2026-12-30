@@ -139,13 +139,15 @@ Start the test server with the [local capture transport](contact-email.md).
 Keep the real form, route, validation, adapter, templates and limiter in the test.
 Never log message contents, provider responses or secrets.
 
-Explain outcomes in execution order. Apply the limiter before decoding JSON.
-After decoding, acknowledge a filled string honeypot before strict validation.
-Only validated requests reach delivery. The shared schema stays strict, so the
-client rejects a filled honeypot before POST.
+**Request order.** Apply the limiter before decoding JSON. A limited request
+returns `429` with `Retry-After` in whole seconds and zero deliveries. After
+decoding, a filled string honeypot returns `200` before strict validation.
+Invalid data otherwise returns `400`. Neither path sends mail. Only validated
+requests reach delivery. The strict client schema blocks a filled honeypot or
+invalid email before POST, so the browser gets no HTTP response.
 
-Give each case a fresh window and an empty test outbox. Say why in the test
-plan. Both the trap and invalid input consume quota when posted directly.
+**Test isolation.** Give each case a fresh window and an empty test outbox.
+Both the trap and invalid input consume quota when posted directly.
 With a limit of five, those two POSTs leave only three slots. Start the
 valid-request sequence with a new test bucket and the configured interval.
 

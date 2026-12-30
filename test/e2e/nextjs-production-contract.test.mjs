@@ -49,6 +49,15 @@ test('Next.js distinguishes request processing order from test execution order',
   assert.match(capture, /`Please send A & B`.*`Please send A &amp; B`/);
 });
 
+test('contact outcome advice separates blocked submissions from both direct POST results', async () => {
+  const outcomes = await readOnlyAdvice('Contact outcomes');
+  const rows = outcomes.split('\n');
+  assert.ok(rows.some(line => /browser.*strict.*before POST.*no HTTP.*0 deliveries/i.test(line)));
+  assert.ok(rows.some(line => /direct POST.*filled string.*200.*0 deliveries/i.test(line)));
+  assert.ok(rows.some(line => /direct POST.*invalid.*400.*0 deliveries/i.test(line)));
+  assert.ok(rows.some(line => /fresh window.*200.*one delivery.*429.*Retry-After.*seconds.*0 deliveries/i.test(line)));
+});
+
 test('short contact answers keep the retry header with each throttled result', async () => {
   const outcomes = await readOnlyAdvice('Contact outcomes');
   assert.match(outcomes, /status.*Retry-After.*deliver(?:ies|y count).*even.*(?:counts|brief)/i);
@@ -90,7 +99,7 @@ test('Next.js exposes read-only contact and locale questions without authorizing
   const description = entry.split('\n').find(line => line.startsWith('description:'));
   assert.match(description, /questions.*contact.*localized URLs/i);
   assert.match(description, /omit i18n and contact unless approved/i);
-  const outcome = entry.split('## Read-only answers')[1].split('**Contact outcomes.**')[1].split('\n')[0];
+  const outcome = (await readOnlyAdvice('Contact outcomes')).replace(/\s+/gu, ' ');
   assert.match(outcome, /fresh.*window.*429.*Retry-After/i);
   assert.match(outcome, /before strict validation/i);
   assert.match(outcome, /200 · 0 deliveries · before strict validation.*client.*before POST/i);
@@ -383,7 +392,7 @@ test('contact route counts honeypot posts but never sends them to the provider',
   assert.deepEqual(validated, [123, '']);
   assert.deepEqual(sent, [{ website: '' }]);
   const advice = await readOnlyAdvice('Contact outcomes');
-  assert.match(advice, /before strict validation.*client.*before POST.*no (?:HTTP )?response/i);
+  assert.match(advice, /before strict validation.*client.*before POST.*no (?:HTTP )?response/is);
 });
 
 test('a fresh contact window allows five deliveries and returns remaining seconds on the sixth', async () => {
@@ -690,6 +699,30 @@ test('social preview advice connects localized identity to the rendered JSON-LD'
   assert.match(preview, /JSON\.parse.*textContent.*compare.*original/i);
 });
 
+test('mobile advice pairs the image decision with observable zoom and touch checks', async () => {
+  const entry = await readFile(path.join(repoRoot, 'skills/tracks/nextjs/sdcorejs-nextjs.md'), 'utf8');
+  const opening = entry.split('## Worked example')[0];
+  assert.match(opening, /^description: .*mobile layout.*image priority.*alt text.*preview/im);
+  const example = opening.match(/<Image\s[^>]*\/>/u)?.[0];
+  assert.ok(example, 'Show an image with its accessible name, slot width and loading policy together');
+  assert.match(example, /alt="[^"]+"/);
+  assert.match(example, /sizes="[^"]+"/);
+  assert.match(example, /loading="lazy"/);
+  assert.doesNotMatch(example, /priority|preload/);
+  assert.match(opening, /mobile.*alt="[^"]+".*alt="".*caption/is);
+  assert.match(opening, /text zoom.*reflow.*tap targets/is);
+  const mobile = await readOnlyAdvice('Mobile layout');
+  assert.match(mobile, /phone width.*200% text zoom.*reflow.*(?:horizontal|sideways)/is);
+  assert.match(mobile, /tap targets.*(?:adjacent|neighbor)/is);
+});
+
+test('mobile image advice distinguishes contextual alt text from decorative images', async () => {
+  const mobile = await readOnlyAdvice('Mobile layout');
+  assert.match(mobile, /alt.*(?:context|distinguishing).*caption/is);
+  assert.match(mobile, /alt="".*decorative/i);
+  assert.match(mobile, /overflowing child.*keyboard.*zoom.*reflow.*tap targets/is);
+});
+
 test('phone guidance pairs product image alt text with sizes before layout details', async () => {
   const mobile = await readOnlyAdvice('Mobile layout');
   assert.match(mobile.split('.** ')[1].split('. ')[0], /next\/image.*sizes.*alt.*hero/i);
@@ -698,4 +731,49 @@ test('phone guidance pairs product image alt text with sizes before layout detai
   assert.match(card, /alt=\{[^}]+\}/);
   assert.doesNotMatch(card, /priority|preload|loading="eager"/i);
   assert.match(card, /25vw.*50vw.*100vw/);
+});
+
+test('Next.js discovery covers read-only starter scope and contact route regressions', async () => {
+  const entry = await readFile(path.join(repoRoot, 'skills/tracks/nextjs/sdcorejs-nextjs.md'), 'utf8');
+  const description = entry.match(/^description: (.*)$/m)[1];
+  assert.match(description, /read.only/i);
+  assert.match(description, /brochure|starter/i);
+  assert.match(description, /contact route/i);
+  assert.match(description, /regression/i);
+  const basic = await readOnlyAdvice('Basic site');
+  assert.match(basic, /pages.*theme.*responsive/is);
+  assert.match(basic, /defer.*form.*analytics.*(?:language|locale|i18n).*approv/is);
+  assert.match(basic, /(?:skip|no|avoid).*dependenc.*credential/is);
+});
+
+test('a brief contact answer keeps request order and retry units with the expected outcomes', async () => {
+  const entry = await readFile(path.join(repoRoot, 'skills/tracks/nextjs/sdcorejs-nextjs.md'), 'utf8');
+  const opening = entry.split('## Worked example')[0];
+  const form = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/contact-form.md'), 'utf8');
+  const verification = form.split('### Step 7')[1].split('1. Submit')[0];
+  for (const guidance of [opening, verification]) {
+    assert.match(guidance, /limit.*(?:decod|read|pars).*JSON.*honeypot.*strict.*deliver/is);
+    assert.match(guidance, /429.*Retry-After.*seconds/is);
+    assert.match(guidance, /(?:before|no|without).*POST/is);
+  }
+});
+
+test('the initial guidance exposes blank setup values and the JSON-LD rendering contract', async () => {
+  const entry = await readFile(path.join(repoRoot, 'skills/tracks/nextjs/sdcorejs-nextjs.md'), 'utf8');
+  const opening = entry.split('## Worked example')[0];
+  assert.match(opening, /\.env\.example.*`RESEND_API_KEY=`/is);
+  assert.match(opening, /JSON-LD.*(?:one|single).*text child.*JSON\.parse/is);
+});
+
+test('gallery images fit their rendered slot while retaining the intrinsic ratio', async () => {
+  const entry = await readFile(path.join(repoRoot, 'skills/tracks/nextjs/sdcorejs-nextjs.md'), 'utf8');
+  const image = entry.match(/<Image\s[^>]*\/>/u)?.[0];
+  const classes = image?.match(/className="([^"]*)"/u)?.[1].split(/\s+/u);
+  assert.ok(classes?.includes('w-full') && classes.includes('h-auto'));
+});
+
+test('contact test isolation accounts for admitted invalid requests only', async () => {
+  const outcomes = await readOnlyAdvice('Contact outcomes');
+  assert.doesNotMatch(outcomes, /every POST consumes quota/i);
+  assert.match(outcomes, /(?:trap|honeypot).*invalid.*(?:slots|quota)/i);
 });
