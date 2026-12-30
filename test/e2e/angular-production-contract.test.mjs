@@ -623,3 +623,10 @@ test('the saved draft retry admits one eligible transition and one refresh on su
   await retry(staleView, port);
   assert.equal(calls.length, 3);
 });
+
+test('Angular injector advice verifies cold links without warming another editor first', async () => {
+  const entry = await readFile(path.join(repoRoot, 'skills/tracks/angular/sdcorejs-angular.md'), 'utf8');
+  const advice = entry.split('## Read-only answers')[1].split('**Dependent selectors')[0];
+  assert.match(advice, /direct(?:ly)? (?:link|entry).*each editor/is);
+  assert.match(advice, /fresh.*(?:upload key|configuration).*draft/is);
+});

@@ -2570,3 +2570,62 @@ test('Git owns explicit tag creation and publication while Ship owns tag readine
   assert.match(git.description, /create[^.]*tag/iu);
   assert.match(git.text, /^\| `tag` \|/mu);
 });
+
+test('Core UI table mapping advice can include a check without taking over test work', async () => {
+  const pack = await loadSkillPack(new URL('../..', import.meta.url));
+  for (const [prompt, owner] of [
+    ['For an Angular Core UI table, specify the model boundaries and a test for updating one row.', 'angular'],
+    ['Explain DTO mapping for a Core UI Angular grid and a test for the update payload.', 'angular'],
+    ['Write a test for the update payload of an Angular Core UI table.', 'test'],
+    ['Run tests for DTO mapping of an Angular Core UI grid.', 'test'],
+    ['Review the DTO mapping and a test for our Angular Core UI table.', 'review'],
+    ['Write a test for mapping a plain Angular table to a DTO.', 'test'],
+  ]) assert.equal(dispatchPrompt(pack, prompt)?.name, 'sdcorejs-' + owner, prompt);
+});
+
+test('Angular mapping keywords preserve explicit work requested from another owner', async () => {
+  const pack = await loadSkillPack(new URL('../..', import.meta.url));
+  const subject = 'explain DTO mapping for an Angular Core UI table';
+  for (const [action, owner] of [
+    ['Run API tests and', 'test'],
+    ['Write an API test and', 'test'],
+    ['Generate a test and', 'test'],
+    ['Write a technical guide to', 'documentation'],
+    ['Update the README to', 'documentation'],
+    ['Explore the codebase and', 'explore'],
+    ['Create a PR to', 'git'],
+  ]) {
+    const prompt = action + ' ' + subject + '.';
+    assert.equal(dispatchPrompt(pack, prompt)?.name, 'sdcorejs-' + owner, prompt);
+  }
+});
+
+test('a separate test command still owns work after a table mapping question', async () => {
+  const pack = await loadSkillPack(new URL('../..', import.meta.url));
+  const question = 'Explain DTO mapping for an Angular Core UI table and a test for its update payload.';
+  for (const action of ['Make test-only changes.', 'Implement the test.', 'Draft a test.', 'Run API tests.']) {
+    const prompt = question + ' ' + action;
+    assert.equal(dispatchPrompt(pack, prompt)?.name, 'sdcorejs-test', prompt);
+  }
+});
+
+test('the incidental assertion exception does not claim combined review requests', async () => {
+  const pack = await loadSkillPack(new URL('../..', import.meta.url));
+  for (const action of ['Review', 'Audit']) {
+    const prompt = action + ' this feature and explain DTO mapping for an Angular Core UI table and a test for its update payload.';
+    assert.notEqual(dispatchPrompt(pack, prompt)?.name, 'sdcorejs-angular', prompt);
+  }
+});
+
+test('test-only patches and requests to implement the example belong to Test', async () => {
+  const pack = await loadSkillPack(new URL('../..', import.meta.url));
+  for (const ending of [
+    'with a test-only patch.',
+    'and a test only.',
+    'with a test for the payload. Add it to the suite.',
+    'and a test to verify it. Implement it.',
+  ]) {
+    const prompt = 'Explain DTO mapping for an Angular Core UI table ' + ending;
+    assert.equal(dispatchPrompt(pack, prompt)?.name, 'sdcorejs-test', prompt);
+  }
+});

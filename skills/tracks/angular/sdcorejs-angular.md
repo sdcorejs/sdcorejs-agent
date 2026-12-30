@@ -35,6 +35,12 @@ of writable fields. For a name-only edit with the ID in the URL, assert the
 exact request body `{ name: 'Ada' }` and the target ID. Toggle the row flags
 and change the label, then expect the same payload. Never spread the row.
 
+**Lazy editors.** Register both upload configurations at the app root with distinct keys.
+The root consumer cannot see lazy route providers.
+Scope the mutable draft facade per editor. Test direct entry to each editor.
+In a fresh session, open its link before loading the other library. Check the
+upload key and verify that no draft state carries over between editors.
+
 **Dependent selectors.** Give the fix and two separate regression cases.
 On edit hydration, preserve valid saved values. On each user change, clear
 options and selection immediately. Advance the request generation even on
@@ -61,7 +67,6 @@ Confirm custom actions separately.
 | Saved, submission failed | Lead with the [retry sequence](_refs/angular/write-code/actions.md#retry-after-a-partial-save). Report the partial failure, keep the saved record and returned ID. Retry only submission after rechecking eligibility and permission. Ignore clicks while pending. Refresh affected data once per confirmed change (one for save, none for failure, one for successful submission). Never create again. |
 | New portal | Start with permission checks enabled and an empty grant set. Verify the public Core UI home, layout and sidebar logo. Hide protected menu items and deny a direct link before loading data. Add only the matching grant and retest the menu, direct route and list load. |
 | Embedded rows | Submit the parent's `FormArray` with persisted IDs and no local keys. Disable edits on DETAIL. |
-| Lazy editors | Register both upload configurations once at the app root with distinct keys. The root consumer cannot see lazy route providers. Keep a separate draft facade per editor. Test direct entry to each editor in a fresh session and verify its key and draft isolation. |
 
 ## Worked example
 
