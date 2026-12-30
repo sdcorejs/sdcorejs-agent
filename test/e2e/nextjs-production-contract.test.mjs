@@ -49,6 +49,12 @@ test('Next.js distinguishes request processing order from test execution order',
   assert.match(capture, /`Please send A & B`.*`Please send A &amp; B`/);
 });
 
+test('short contact answers keep the retry header with each throttled result', async () => {
+  const outcomes = await readOnlyAdvice('Contact outcomes');
+  assert.match(outcomes, /status.*Retry-After.*deliver(?:ies|y count).*even.*(?:counts|brief)/i);
+  assert.match(outcomes, /remaining.*seconds.*(?:body|minutes)/i);
+});
+
 test('Next.js handover advice covers both an empty example and an offline test', async () => {
   const advice = await readOnlyAdvice('Contact handover');
   assert.match(advice, /\.env\.example.*`RESEND_API_KEY=`/is);
