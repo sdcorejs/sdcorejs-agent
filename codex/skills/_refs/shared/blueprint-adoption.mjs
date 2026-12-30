@@ -193,10 +193,11 @@ export function reviewBlueprint(options) {
           return declined('Route groups or slots need URL ownership review');
         }
       }
-      const pages = ['tsx', 'jsx', 'js', 'ts'].map(ext => folder + '/page.' + ext).filter(path => existsSync(local(dir, path)));
+      const extensions = ['tsx', 'jsx', 'js', 'ts'];
+      const pages = extensions.map(ext => folder + '/page.' + ext).filter(path => existsSync(local(dir, path)));
       if (pages.length > 1) return declined('Ambiguous route entries');
       target = pages[0] ?? folder + '/page.tsx';
-      const conflict = ['ts', 'js'].some(ext => existsSync(local(dir, folder + '/route.' + ext)));
+      const conflict = extensions.some(ext => existsSync(local(dir, folder + '/route.' + ext)));
       violated = conflict || !read(dir, target)?.length;
       if (conflict) result.conflict = 'Existing route handler owns the URL';
     } else if (check.kind === 'required-file' && safe(check.path)) {

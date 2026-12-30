@@ -164,6 +164,13 @@ HTTPS URL. Fetch the corresponding local asset and verify a successful image
 response. Decode it and compare its actual 1200×630 pixels with the declared
 width and height. Check the title, description and crop for each locale.
 
+When the page includes structured data, use the same normalized locale URL
+for the canonical link, `og:url` and corresponding page references in JSON-LD.
+Serialize the validated records together with `JSON.stringify`, escape every
+`<` as `\u003c` and render one script text child. In the initial HTML, parse
+its `textContent` with `JSON.parse` and compare both records to the originals,
+including Unicode. Use the [SSR verifier](seo.md#verify-rendered-json-ld).
+
 Keep the private preview URL, source, metadata and screenshots local even with approval
 to test an external platform. Stop until there is an approved public URL.
 Use that URL only after explicit approval for the action and destination,

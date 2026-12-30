@@ -551,3 +551,61 @@ test('enterprise selectors immediately clear the department and ignore late resp
   assert.equal(errors.length, 1);
   assert.deepEqual(drawer.departments(), []);
 });
+
+test('a cold lazy editor can resolve its upload key without sharing mutable drafts', async () => {
+  const entry = await readFile(path.join(repoRoot, 'skills/tracks/angular/sdcorejs-angular.md'), 'utf8');
+  const advice = entry.split('## Read-only answers')[1].split('## Worked example')[0];
+  assert.match(advice, /both upload configurations.*app root.*distinct keys/i);
+  assert.match(advice, /root.*cannot.*lazy.*provider/i);
+  assert.match(advice, /draft.*per editor.*direct entry.*each/i);
+  assert.match(advice, /clear.*no (?:new )?request/is);
+});
+
+test('the saved draft retry admits one eligible transition and one refresh on success', async () => {
+  const doc = await readFile(path.join(repoRoot, '_refs/angular/write-code/actions.md'), 'utf8');
+  const code = doc.split('### Retry after a partial save')[1]?.match(/```ts\n([\s\S]*?)\n```/)?.[1];
+  assert.ok(code, 'missing retry example');
+  const js = ts.transpileModule(code, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
+  const retry = new Function(js + '\nreturn retrySubmission;')();
+  const calls = [];
+  let complete;
+  const port = {
+    eligible: () => true,
+    permitted: () => true,
+    submit: id => new Promise(resolve => { calls.push(['submit', id]); complete = resolve; }),
+    refresh: id => calls.push(['refresh', id]),
+  };
+  const saved = { id: 'draft-9', pending: false, submitted: false };
+  for (const key of ['eligible', 'permitted']) await retry(saved, { ...port, [key]: () => false });
+  await retry({ ...saved, id: null }, port);
+  assert.deepEqual(calls, []);
+  const pending = retry(saved, port);
+  await retry(saved, port);
+  assert.deepEqual(calls, [['submit', 'draft-9']]);
+  complete(false);
+  assert.equal(await pending, 'saved-only');
+  assert.deepEqual(saved, { id: 'draft-9', pending: false, submitted: false });
+  const next = retry(saved, port);
+  complete(true);
+  await next;
+  await retry(saved, port);
+  assert.deepEqual(calls, [['submit', 'draft-9'], ['submit', 'draft-9'], ['refresh', 'draft-9']]);
+  assert.equal(saved.pending, false);
+  assert.equal(saved.submitted, true);
+
+  const uncertain = { id: 'draft-10', pending: false, submitted: false };
+  const lostResponse = { ...port, submit: async () => { throw new Error('timeout'); } };
+  assert.equal(await retry(uncertain, lostResponse), 'verify-status');
+  assert.equal(uncertain.pending, false);
+  assert.equal(uncertain.needsRecheck, true);
+  await retry(uncertain, port);
+  assert.equal(calls.length, 3);
+  const staleView = { id: 'draft-11', pending: false, submitted: false };
+  await assert.rejects(retry(staleView, {
+    ...port, submit: async () => true, refresh() { throw new Error('offline'); },
+  }), /offline/);
+  assert.equal(staleView.submitted, true);
+  assert.equal(staleView.pending, false);
+  await retry(staleView, port);
+  assert.equal(calls.length, 3);
+});

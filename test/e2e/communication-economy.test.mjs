@@ -2930,3 +2930,37 @@ test('partial or interrupted run facts and unresolved targets never confer ticke
   assert.match(draft.items[0].summary, /smoke/);
   assert.equal(draft.identity_hash, undefined);
 });
+
+test('ticket evidence excludes runs from a different configuration or environment', async () => {
+  const { evaluateImplementationCompletion } = await import('../../_refs/harness/communication-economy.mjs');
+  const { current } = ticketWork();
+  current.ticket.surfaces = [];
+  current.changed_paths = ['backend/orders.mjs'];
+  delete current.ui_captures;
+  const fingerprints = { config_fingerprint: 'sha256:v1:' + '1'.repeat(64),
+    environment_fingerprint: 'sha256:v1:' + '2'.repeat(64) };
+  Object.assign(current, fingerprints);
+  const run = { ...fingerprints, command: 'node --test', cwd: '.', run_id: 'current', stale: false, redactions_applied: true,
+    passed: 1, failed: 0, skipped: 0, failed_specs: [], exit_code: 0, interrupted: false, output_digest: 'f'.repeat(64) };
+  const check = (runs, status = { execution: 'executed', result: 'pass', evidence: 'current' }) => evaluateImplementationCompletion({ current, requestedStatus: 'complete',
+    test_evidence: { schema_version: 2, associated_HEAD_or_diff: current.revision, runs, ...(status && { status }) } });
+  assert.equal(check([run]).status, 'complete');
+  assert.equal(check([run]).ticket_evidence.verification, 'verified');
+  for (const key of Object.keys(fingerprints)) {
+    for (const value of [undefined, 'sha256:v1:' + '3'.repeat(64)]) {
+      const other = { ...run, run_id: 'other', output_digest: 'e'.repeat(64), [key]: value };
+      const result = check([other]);
+      assert.equal(result.status, 'partial');
+      for (const status of [null, { result: 'not-applicable' }]) {
+        assert.equal(check([other], status).status, 'partial');
+      }
+      const only = result.ticket_evidence;
+      assert.equal(only.verification, 'unverified');
+      assert.deepEqual(only.items, []);
+      const mixed = check([run, other]).ticket_evidence;
+      assert.equal(mixed.verification, 'partial');
+      assert.deepEqual(mixed.items.map(item => item.digest), [run.output_digest]);
+      assert.match(mixed.gaps.join(' '), /configuration|environment/i);
+    }
+  }
+});

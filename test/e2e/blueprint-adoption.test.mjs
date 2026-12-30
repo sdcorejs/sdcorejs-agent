@@ -179,3 +179,21 @@ test('explicit source versions and grouped route ownership constrain adoption', 
   const source = { ...opts.source, file: 'nestjs/architecture.md' };
   assert.match(exploreBlueprint({ ...opts, app: 'apps/api', source }).gaps.join(' '), /version/i);
 });
+
+for (const ext of ['js', 'ts', 'jsx', 'tsx']) {
+  test(`a route.${ext} handler owns the URL even before a page exists`, t => {
+    const { opts } = fixture(t);
+    const approved = approve(opts);
+    const writePath = 'apps/web/src/app/catalog/page.tsx';
+    put(opts.root, 'apps/web/src/app/catalog/route.' + ext, 'export function GET() { return new Response("data"); }');
+    for (const hasPage of [false, true]) {
+      if (hasPage) put(opts.root, writePath, 'export default function Page() { return null; }');
+      const before = inventory(opts.root);
+      const review = reviewBlueprint(approved);
+      assert.equal(review.blocking, true);
+      assert.match(review.conflict ?? '', /route handler/i);
+      assert.throws(() => generateApprovedPage(approved, { writePath }), /route conflict/);
+      assert.deepEqual(inventory(opts.root), before);
+    }
+  });
+}

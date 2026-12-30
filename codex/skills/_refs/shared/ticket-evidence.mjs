@@ -11,6 +11,12 @@ export function safeEvidenceText(value) {
     !scanSecrets(value).findings.length && !screenConventionEvidence({ observed: value }).length;
 }
 
+// Compact runs can omit fingerprints when the observer has no pins either.
+export function ticketRunMatches(run, current) {
+  return ['config_fingerprint', 'environment_fingerprint'].every(key =>
+    run?.[key] === current[key] && (current[key] === undefined || isUiFingerprint(current[key])));
+}
+
 function surfaceMatches(capture, target, current) {
   return capture?.source === 'real-browser' && capture.associated_HEAD_or_diff === current.associated_HEAD_or_diff &&
     capture.screen === target.screen && capture.state === target.state && isUiFingerprint(capture.evidence_hash) &&
@@ -57,6 +63,10 @@ export function ticketEvidence(current, evidence, status) {
     if (evidence.runs.length && (aggregate?.execution !== 'executed' || aggregate.result !== 'pass' ||
         aggregate.evidence !== 'current')) gaps.push('Aggregate test result unverified');
     for (const run of evidence.runs) {
+      if (!ticketRunMatches(run, current)) {
+        gaps.push('Test configuration or environment unverified');
+        continue;
+      }
       if (run?.redactions_applied !== true || run.stale !== false || !Number.isInteger(run.exit_code) ||
           (run.associated_HEAD_or_diff !== undefined && run.associated_HEAD_or_diff !== revision) ||
           !safeEvidenceText(run.run_id) || !/^(?:sha256:(?:v1:)?)?[a-f0-9]{64}$/u.test(run.output_digest)) continue;

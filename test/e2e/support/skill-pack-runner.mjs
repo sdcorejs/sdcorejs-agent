@@ -779,7 +779,7 @@ function hasNextJsGuidanceIntent(prompt, tokens) {
   if (question !== prompt && /\bexpected (?:http |response )?(?:status|response|behavior|output|results?)\b/.test(prompt)) return true;
   const metadata = /\b(?:metadata|sitemap|json-ld|open graph|social cards?|seo)\b/.test(prompt);
   if (metadata && /\b(?:plan local checks|should\b[^?]*\b(?:appear|include|contain|put in|say|omit)|(?:consistency|parity|agreement) between)\b/.test(prompt)) return true;
-  if (/\b(?:social preview checks|contact form rate limit|contact (?:form|route) return)\b/.test(prompt)) return true;
+  if (/\b(?:social preview checks|contact form rate limit|contact (?:form|(?:post )?route) return)\b/.test(prompt)) return true;
   if (tokens.has('approved') && /\bwhat (?:to|should) (?:ship|wait|defer|include)\b/.test(prompt)) return true;
   return tokens.has('configuration') && /\btest locally\b/.test(prompt) && /\bdescribe\b/.test(prompt);
 }

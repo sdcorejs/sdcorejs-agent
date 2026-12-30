@@ -7,6 +7,45 @@ Node workspace is not distributed through npm.
 
 ## Unreleased
 
+## 1.3.0 — 2026-12-30
+
+- New Angular, Next.js and NestJS projects select compatible stable
+  dependencies, respect explicit pins and record the installed versions.
+  Existing applications keep their package identities and router. NestJS
+  projects that need tenant isolation require the enterprise profile.
+- Explore and Review distinguish approved Blueprint rules from proposals
+  for the selected application. Next.js generation preserves existing
+  routes, including JSX and TSX route handlers.
+- Delivery checks reject stale and contradictory evidence. Ticket summaries
+  match observations to the current checkout and source before reporting
+  acceptance criteria as verified.
+- Angular guidance separates draft edits from saved state, limits retries
+  and handles late responses after a selection changes. Next.js guidance
+  covers form submissions, private previews, localized links, structured
+  data and responsive images.
+- Cleanup groups storage by age and shows the exact files in each proposed
+  batch. Removing a batch requires approval for that selection.
+- The public catalog still contains 25 skills. The authoring workspace uses
+  TypeScript 6.0.3.
+
+### Verification
+
+- **Local contracts.** The deterministic evaluation passed all 10 scenarios.
+  Generated Angular and Next.js projects passed browser checks. Both NestJS
+  profiles passed their tests, runtime checks and independent Blueprint checks.
+- **Full E2E.** All eight Phase 4 tests, both NestJS project tests and the
+  PostgreSQL and Keycloak integration test passed on Linux.
+- **Live agents.** GPT-5.4 passed 34 read-only cases in OpenAI Agents SDK
+  0.27.0. GPT-5.4 mini initially omitted the retry header in one of three
+  cases. After the contact guidance changed, all nine Next.js cases on
+  GPT-5.4 and all three follow-ups on GPT-5.4 mini passed.
+- **Codex.** Angular and Next.js each passed 10 required checks. Angular
+  activated in 7 of 8 relevant cases and Next.js in all 8. Two Next.js
+  responses missed details about image alt text and form validation.
+  The final Next.js comparison used a compatible retained baseline after
+  two fresh control trials hit the budget limit. Each condition had one
+  attempt per case. Other hosts and attached repositories remain untested.
+
 ## 1.2.1 — 2026-12-20
 
 - Design now offers two or three options for an ops portal, dashboard or
