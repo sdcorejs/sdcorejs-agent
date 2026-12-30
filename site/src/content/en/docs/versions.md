@@ -6,7 +6,7 @@ description: Identify your installed version, look up each skill’s source and 
 
 ## Which version do these docs cover?
 
-The install examples use **1.2.1**. There are 25 public skills. Each skill page links to its canonical file at commit `028e7560986bb86d48c9bcf786ee4f163aa6a472`. Internal authoring tools are excluded from the catalog.
+The install examples use **1.3.0**. There are 25 public skills. Each skill page links to its canonical file at commit `bd076873ee844e53840922e29e1b731ea8f6d87b`. Internal authoring tools are excluded from the catalog.
 
 ## Check your installation
 
