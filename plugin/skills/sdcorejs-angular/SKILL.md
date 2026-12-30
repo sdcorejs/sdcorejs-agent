@@ -38,7 +38,7 @@ below, include the checks in the answer even when the user wants a short plan.
 **Dependent selectors.** Give the fix and two separate regression cases.
 On edit hydration, preserve valid saved values. On each user change, clear
 options and selection immediately. Advance the request generation even on
-clear. Only the latest generation may set data, loading state or errors.
+clear. An empty parent starts no new request. Only the latest generation may set data, loading state or errors.
 - **Clear during load.** Start a request, clear the parent while it is pending,
   then resolve it. Expect empty options and a null selection.
 - **Return to a previous parent.** Control the replies. Repeat the first parent
@@ -58,10 +58,10 @@ Confirm custom actions separately.
 
 | Situation | What to verify |
 |---|---|
-| Saved, submission failed | Report the partial failure and keep the saved state and returned ID. Retry submission only after rechecking eligibility and permission. Block repeated clicks while pending. Refresh affected data once per confirmed change, with no extra refresh for failure. |
+| Saved, submission failed | Lead with the [retry sequence](references/angular/write-code/actions.md#retry-after-a-partial-save). Report the partial failure, keep the saved record and returned ID. Retry only submission after rechecking eligibility and permission. Ignore clicks while pending. Refresh affected data once per confirmed change (one for save, none for failure, one for successful submission). Never create again. |
 | New portal | Start with permission checks enabled and an empty grant set. Verify the public Core UI home, layout and sidebar logo. Hide protected menu items and deny a direct link before loading data. Add only the matching grant and retest the menu, direct route and list load. |
 | Embedded rows | Submit the parent's `FormArray` with persisted IDs and no local keys. Disable edits on DETAIL. |
-| Lazy editors | Test direct entry to each editor. Register distinct root dependencies for a root consumer and keep mutable drafts local. |
+| Lazy editors | Register both upload configurations once at the app root with distinct keys. The root consumer cannot see lazy route providers. Keep a separate draft facade per editor. Test direct entry to each editor in a fresh session and verify its key and draft isolation. |
 
 ## Worked example
 

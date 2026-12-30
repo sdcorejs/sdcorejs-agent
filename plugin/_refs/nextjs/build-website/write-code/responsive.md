@@ -49,7 +49,10 @@ Why not just `container`: Tailwind's `container` utility scales to specific widt
 
 ## Image policy (the #1 perf lever)
 
-`next/image` requires `sizes` prop on responsive images for correct srcset generation. Without it, Next.js falls back to serving the largest size to every device → slow mobile.
+Give responsive `next/image` photos an accurate `sizes` value and localized
+`alt` text together. Describe the product or distinguishing detail. For a
+decorative duplicate, use `alt=""`. Without `sizes` the browser may assume
+the full viewport width and download an oversized image.
 
 ```tsx
 // Hero image (full width on every breakpoint)
@@ -65,7 +68,7 @@ Why not just `container`: Tailwind's `container` utility scales to specific widt
 // Feature card image (4-up on desktop, 2-up on tablet, 1-up on phone)
 <Image
   src="/images/feature-1.jpg"
-  alt="..."
+  alt={product.imageAlt}
   width={600}
   height={400}
   sizes="(min-width: 1024px) 25vw, (min-width: 768px) 50vw, 100vw"
@@ -188,7 +191,7 @@ For closely-stacked elements (footer links, table rows), increase `py-` and `gap
 <article className="flex flex-col gap-6 md:flex-row">
   <div className="md:w-1/3">
     <Image
-      src="..." alt="..."
+      src={feature.imageUrl} alt={feature.imageAlt}
       width={400} height={300}
       sizes="(min-width: 768px) 33vw, 100vw"
       className="rounded-lg w-full h-auto"

@@ -669,3 +669,27 @@ for (const profile of ['contact', 'contact-i18n', 'caching']) {
     assert.equal(Boolean(JSON.parse(await file('package.json')).dependencies['next-intl']), localized);
   });
 }
+
+test('Next.js discovery includes direct contact POST validation and request limits', async () => {
+  const entry = await readFile(path.join(repoRoot, 'skills/tracks/nextjs/sdcorejs-nextjs.md'), 'utf8');
+  const description = entry.split('\n').find(line => line.startsWith('description:'));
+  assert.match(description, /contact.*POST.*honeypot.*validation.*rate limit/i);
+});
+
+test('social preview advice connects localized identity to the rendered JSON-LD', async () => {
+  const preview = await readOnlyAdvice('Social preview');
+  assert.match(preview, /normaliz.*locale.*canonical.*page references/i);
+  assert.match(preview, /preserve.*organization.*site URL/i);
+  assert.match(preview, /validated.*array.*escape.*<.*one script text child/i);
+  assert.match(preview, /JSON\.parse.*textContent.*compare.*original/i);
+});
+
+test('phone guidance pairs product image alt text with sizes before layout details', async () => {
+  const mobile = await readOnlyAdvice('Mobile layout');
+  assert.match(mobile.split('.** ')[1].split('. ')[0], /next\/image.*sizes.*alt.*hero/i);
+  const source = await readFile(path.join(repoRoot, '_refs/nextjs/build-website/write-code/responsive.md'), 'utf8');
+  const card = source.split('// Feature card image')[1].split('/>')[0];
+  assert.match(card, /alt=\{[^}]+\}/);
+  assert.doesNotMatch(card, /priority|preload|loading="eager"/i);
+  assert.match(card, /25vw.*50vw.*100vw/);
+});

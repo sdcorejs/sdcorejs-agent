@@ -1,6 +1,6 @@
 ---
 name: sdcorejs-nextjs
-description: Use for Next.js questions on contact routes, honeypots, validation, rate limits, localized URLs, social cards or JSON-LD. Build approved responsive sites with theme, SEO, ISR, CMS & analytics. Basic sites omit i18n and contact unless approved.
+description: Use for Next.js questions on contact POST routes, honeypots, validation, rate limits, localized URLs, social cards or JSON-LD. Build approved responsive sites with theme, SEO, ISR, CMS and analytics. Basic sites omit i18n and contact unless approved.
 metadata:
   author: "SDCoreJS <19191193+sdcorejs@users.noreply.github.com>"
 ---
@@ -12,7 +12,7 @@ metadata:
 
 # Build Website — Write Code Orchestrator
 
-Handle App Router implementation and caching questions here. Route audits to
+Handle App Router implementation, contact form validation and caching questions here. Route audits to
 `sdcorejs-review`. A question about an optional feature does not authorize it.
 
 For read-only advice, answer with the relevant [checks](#read-only-answers).
@@ -50,10 +50,10 @@ transition. Reuse scoped session authority; preserve unresolved risk decisions.
 - **Contact test plan.** In the first bullet, state what capture proves and what still needs approval. Keep the real route, adapter and renderer with synthetic contacts. Replace only the provider SDK with local capture and disable webhooks. Capture proves construction only. Live delivery requires explicit approval for the destination and the send. Check the reply address, rendered plain text (`Please send A & B`) and escaped HTML (`Please send A &amp; B`). Force capture to fail and expect a generic HTTP 500 without provider details.
 - **Contact handover.** Start with two lines, one for setup and one for offline QA. Setup uses only the target app's [.env.example](references/nextjs/build-website/write-code/init-site.md) with blank secrets such as `RESEND_API_KEY=`. The owner supplies private values at server runtime, never in `NEXT_PUBLIC_` or client code. For offline QA, submit a synthetic contact such as `tester@example.test` to local capture with no provider calls or webhooks. Then list the files.
 - **Contact outcomes.** First give the request order. Rate limit every attempt → decode JSON → honeypot → strict validation → delivery. State that each test starts with a fresh window. Trap and invalid POSTs consume quota. For a filled string trap, direct POST returns `200 · 0 deliveries · before strict validation` because the server exits early. The strict client blocks it before POST, so there is no HTTP response. Other invalid input returns 400 and sends nothing. In a separate fresh window for the given interval, the first valid requests up to the limit get 200 and one delivery each. The next gets `429 · Retry-After: <seconds> · 0 deliveries`.
-- **Mobile layout.** Identify and fix the overflowing child at the failing width. Avoid clipping the body. Provide a keyboard-accessible mobile menu. Give `next/image` accurate `sizes` and meaningful `alt` text (`alt=""` for decorative images). Reserve priority for the hero. Verify at phone widths with zoom and reflow, usable tap targets and no sideways scrolling. Check the actual image requests.
+- **Mobile layout.** First pair `next/image` responsive `sizes` and descriptive product `alt` text (`alt=""` for decorative images) with priority for the hero alone. Lazy-load the gallery and check actual requests. Find and fix the overflowing child at the failing width. Avoid clipping the body. Keep a keyboard-accessible mobile menu. Check phone widths, zoom, reflow, tap targets and horizontal scrolling.
 - **JSON-LD implementation.** Start with the [SSR check](references/nextjs/build-website/write-code/seo.md#verify-rendered-json-ld). Parse the rendered script's `textContent` with `JSON.parse` and deep-compare the result with the original records, including literal `<` and Unicode. Then show how to serialize the validated array with `JSON.stringify`, escape each `<` as `\u003c` and render one script text child.
 - **Metadata diagnostics.** Apply the [development checks](references/nextjs/build-website/write-code/content-quality.md) to each field, including in preview questions. Warn if `fullTitle.length < 30` or `fullTitle.length > 60`. For a supplied description, warn if `description.length < 120` or `description.length > 160`. Report the field, direction and measured length only, never the content or private URL.
-- **Social preview.** Check the absolute image URL, decoded pixels and declared dimensions locally (1200×630). Private staging stays local even with approval. A [platform debugger](references/nextjs/build-website/write-code/og-preview.md#step-5--verify-the-preview) may receive only an approved public URL after explicit permission for the external action and destination. Include locale-aware URLs, escaping and the rendered JSON-LD check.
+- **Social preview.** Check the absolute image URL, decoded pixels and declared dimensions locally (1200×630). Private staging stays local even with approval. Send only an approved public URL to a [debugger](references/nextjs/build-website/write-code/og-preview.md#step-5--verify-the-preview) with explicit permission for the external action and destination. Normalize each locale’s page URL for the canonical link, social tags and JSON-LD page references. Preserve the organization’s site URL. Serialize both validated records as an array, escape `<` as `\u003c` and use one script text child. Run `JSON.parse(script.textContent)` on the initial HTML and compare both objects to the originals.
 - **Localized links.** Use the site origin and any base path, excluding query and fragment. Drop an empty trailing `?` before adding the locale. Normalize separators in the path only. Compare canonical and alternate URLs with the sitemap for every locale and route, including home. For JSON-LD also give the SSR round-trip check above.
 
 ## Shared Protocols
@@ -332,9 +332,9 @@ its separate action authority; backlog reconciliation requires owner authority.
 
 ## Check the answer before sending
 
-For any question about **rendering JSON-LD**, include the SSR test in your
-actual reply. The code has two parts. Give **both**, including when the
-user also asks about localized links. Use this compact form.
+For **rendering JSON-LD**, state the expected SSR result before showing code.
+Pair the component with its assertion even in a short answer. When the page
+has a locale prefix, keep page URLs distinct from shared organization URLs.
 
 **Server component** (validated records)
 ```tsx

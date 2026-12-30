@@ -140,6 +140,48 @@ Use the existing [service contract](../templates/service.md) and the published [
 
 Choose the post-action destination from the feature contract, including its host mount. If a retained list already listens to confirmed writes, route the refresh through that mechanism. Prevent duplicate submission while a request is pending.
 
+### Retry after a partial save
+
+Keep the saved record and its ID on screen. Report which operation failed.
+After a confirmed save, refresh affected data once, even if submission fails.
+A confirmed rejection allows a submit-only retry. Check current eligibility and
+permission first. Disable the control until the request settles.
+
+This example uses a per-record draft. The submit adapter resolves `true` only
+on confirmed success and `false` on confirmed rejection. A lost response
+requires a server status check before another attempt. Only that check may
+clear `needsRecheck` and it must also update `submitted`.
+
+```ts
+async function retrySubmission(
+  draft: { id: string | null, pending: boolean, submitted: boolean, needsRecheck?: boolean },
+  actions: {
+    eligible(id: string): boolean,
+    permitted(id: string): boolean,
+    submit(id: string): Promise<boolean>,
+    refresh(id: string): void
+  }
+) {
+  const { id } = draft;
+  if (!id || draft.pending || draft.submitted || draft.needsRecheck) return;
+  if (!actions.eligible(id) || !actions.permitted(id)) return;
+  draft.pending = true;
+  try {
+    try {
+      draft.submitted = await actions.submit(id);
+    } catch {
+      draft.needsRecheck = true;
+      return 'verify-status';
+    }
+    if (!draft.submitted) return 'saved-only';
+    actions.refresh(id);
+    return 'submitted';
+  } finally {
+    draft.pending = false;
+  }
+}
+```
+
 ## Interaction tests
 
 - Cancel a confirmation and assert zero writes. Repeat with a stale workflow status and verify the current state is shown.

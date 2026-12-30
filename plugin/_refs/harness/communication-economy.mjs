@@ -1,4 +1,4 @@
-import { observeTicketSurfaces, ticketEvidence } from '../shared/ticket-evidence.mjs';
+import { observeTicketSurfaces, ticketEvidence, ticketRunMatches } from '../shared/ticket-evidence.mjs';
 import { validUiCapabilities, validUiReuseHandoff } from '../shared/ui-reuse-policy.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { evaluateConventionContext, validateConsistencyFinding } from '../shared/convention-contract.mjs';
@@ -1421,6 +1421,7 @@ export function evaluateImplementationCompletion({ requestedStatus, validation_m
   } else if ((functional !== undefined && functional?.result !== 'not-applicable' &&
       (functional?.result !== 'pass' || test_evidence.associated_HEAD_or_diff !== current.associated_HEAD_or_diff ||
       !Array.isArray(test_evidence.runs) || validateTestEvidenceSemantics('implementation completion', test_evidence).length)) ||
+      (current.ticket && Array.isArray(test_evidence?.runs) && test_evidence.runs.some(run => !ticketRunMatches(run, current))) ||
       !mappedTestsSupportCompletion(approved, test_evidence, current)) {
     blockers.push({ code: 'COMPLETION_TEST_UNVERIFIED', path: 'test_evidence.status',
       message: 'Required functional verification lacks a current passing run.' });
